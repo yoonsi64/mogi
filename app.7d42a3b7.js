@@ -37011,16 +37011,15 @@
     // One entry: [pattern, reading, meaning in simple Japanese, Korean gloss, example sentences ({漢字|よみ} for furigana,
     // <b> on the pattern), the patterns of MogiGram.p it covers, level (1 = N1, 2 = N2, 3 = N3 and below), 接続,
     // its group of look-alike patterns (-1: none), what sets it apart in that group, 敬語 kind ('' for a pattern),
-    // for each example the slot its pattern sits in, 'left|right' ('' when it has more than one piece): see gidxClozeMake,
-    // a 文の組み立て question made from one example (0: none): see gidxQuizMake].
+    // for each example the slot its pattern sits in, a 文の組み立て question made from one example (these two are still in
+    // the file, but the quiz no longer asks from the examples: 穴うめ and 組み立て come only from the 問題集), Korean of each example].
     // The meanings, glosses, levels, 接続, look-alike notes and furigana are written for the app, not taken from the books.
     // Loaded when 文型 is first opened, with 統計 (the link from 苦手な文型) and with the first 文法 解説 (its link).
-    var gidxSlots = {}, gidxSlotsF = {};          // examples by the slot their pattern sits in ({ slot: [[entry, example]] }), exactly and loosely
     // 文型クイズの問題集 (grambank): 例文の穴うめ and 文の組み立て problems written for the quiz, by pattern name:
     // { f: { name: [[difficulty, sentence with （　　）, right, wrong, wrong, wrong, Korean, readings]] },
     //   c: { name: [[difficulty, before, piece ×4 in order, after, ★ place, Korean, readings]] } }
     // (two blanks: the choices are pairs, "a／b"; readings: see gidxFuri). Difficulty is on the app's scale (3 N1標準,
-    // 4 むずかしい). A pattern that has them is asked from here, not from its index examples.
+    // 4 むずかしい). 穴うめ and 組み立て are asked only from here: a pattern with none is asked only for its meaning.
     var GBANK_SRC = 'grambank.56bb9c79.js';
     // 文章の文法 (grampass): passages of about 750 characters with five blanks each, as in JLPT 問題7, written for the quiz:
     // { p: [[difficulty, title, text (¶ between paragraphs, 【1】…【5】 at the blanks), [[right, wrong, wrong, wrong, note] ×5],
@@ -37110,20 +37109,11 @@
         var done = function(failed) {
             gidxLoading = false;
             if (!failed && window.MogiGramIdx) {
-                gidxByPat = {}; gidxSim = {}; gidxSlots = {}; gidxSlotsF = {};
+                gidxByPat = {}; gidxSim = {};
                 var GB = window.MogiGramBank || {};
                 gidxPass = ((window.MogiGramPass || {}).p || []).map(function(a, b) { return { b: b, d: a[0], title: a[1], t: a[2], bl: a[3], ko: a[4], fu: a[5] || null }; });
                 gidxE = window.MogiGramIdx.e.map(function(a, i) {
-                    var e = { i: i, n: a[0], y: a[1], j: a[2], k: a[3], x: a[4], g: a[5], lv: a[6], c: a[7], s: a[8], sn: a[9], kd: a[10], cz: a[11] || [], cp: a[12] || null, xk: a[13] || [] };          // xk: Korean gloss of each example
-                    e.cz.forEach(function(c, k) {
-                        // a highlight that takes in a word of the sentence (包まれ<b>たままだ</b> written as <b>包まれたままだ</b>) is no
-                        // use as a blank: that word would mark the answer, and would be nonsense as a wrong choice elsewhere
-                        var kanji = gidxPlain(gidxBold(e.x[k])).match(/[\u4e00-\u9fff々]/g) || [];
-                        if (c && kanji.some(function(ch) { return e.n.indexOf(ch) < 0; })) c = e.cz[k] = '';
-                        if (!c) return;
-                        (gidxSlots[c] || (gidxSlots[c] = [])).push([i, k]);
-                        var f = gidxSlotFam(c); (gidxSlotsF[f] || (gidxSlotsF[f] = [])).push([i, k]);
-                    });
+                    var e = { i: i, n: a[0], y: a[1], j: a[2], k: a[3], x: a[4], g: a[5], lv: a[6], c: a[7], s: a[8], sn: a[9], kd: a[10], xk: a[13] || [] };          // xk: Korean gloss of each example
                     e.g.forEach(function(p) { gidxByPat[p] = i; });
                     if (e.s >= 0) (gidxSim[e.s] || (gidxSim[e.s] = [])).push(i);
                     e.f = [e.n, e.y, e.j, e.k, e.kd].map(gidxFold).join('|');          // what the search looks in
@@ -37133,10 +37123,15 @@
                     e.f1 = '|' + (e.j + '／' + e.k).split(/[／\/,、・①②③]/).map(gidxFold).join('|');          // then a meaning that begins with the words
                     return e;
                 });
+                // the questions once made from the index examples (穴うめ and 組み立て of a pattern, one record each) are
+                // asked no more: their records are dropped, so they are not counted as resting or due
+                var drop = 0;
+                gidxE.forEach(function(e) { ['cloze', 'comp'].forEach(function(t) { var k = gidxQKey(e, t, ''); if (gidxSeen.q[k]) { delete gidxSeen.q[k]; drop++; } }); });
+                if (drop) gidxStore(GIDX_REST_KEY, gidxSeen);
             }
             var w = gidxWaiters; gidxWaiters = []; w.forEach(function(f) { try { f(failed); } catch (e) {} });
         };
-        // one after another: the 問題集 and the 文章の文法 passages (the quiz runs without them: on the index examples, with
+        // one after another: the 問題集 and the 文章の文法 passages (the quiz runs without them: meanings only, with
         // no passages), then the index itself (without it there is nothing to show)
         var steps = [[GBANK_SRC, 'MogiGramBank'], [GPASS_SRC, 'MogiGramPass'], [GIDX_SRC, 'MogiGramIdx']];
         var next = function(at) {
@@ -37351,11 +37346,8 @@
     // progress, 問題文, four choices, 正解／不正解, 解説, 次の問題へ fixed at the bottom). The kinds of question:
     //   m2p    the meaning (Japanese and Korean) is shown, you pick the pattern
     //   p2m    the pattern is shown, you pick its meaning
-    //   cloze  a sentence with the pattern taken out, you pick what goes in the [ ]: a 問題集 problem, or else one of the
-    //          entry's examples (see gidxClozeMake)
-    //   comp   文の組み立て: four pieces of a sentence to put in order, marked on the ★ piece: a 問題集 problem, or else
-    //          e.cp, made and checked by hand when the index is built (only sentences where no other order puts a
-    //          different piece on the ★)
+    //   cloze  a sentence with the pattern taken out, you pick what goes in the [ ]: a 問題集 problem only
+    //   comp   文の組み立て: four pieces of a sentence to put in order, marked on the ★ piece: a 問題集 problem only
     //   pass   文章の文法: a passage with five blanks (see gidxPassRender); not asked by pattern
     // You choose the kinds (any mix), the range (all, a level, 敬語, or 苦手), the 難易度 and how many. What you answer is kept by
     // pattern in GIDX_QZ_KEY ({ pattern: [right, wrong, last answer right 1/0] }); it is not part of the 統計. 苦手 = patterns
@@ -37385,11 +37377,11 @@
         if (gidxQzSet.d) list = list.filter(function(x) { return gidxDiffOk(x[0]); });
         return list.length ? list : null;
     }
-    // whether entry e can be asked as kind t: every pattern has a meaning; 例文の穴うめ and 文の組み立て need an example that works
+    // whether entry e can be asked as kind t: every pattern has a meaning; 例文の穴うめ and 文の組み立て need 問題集 problems
     function gidxCanAsk(e, t) {
         if (t === 'pass') return false;          // 文章の文法 is not asked by pattern: see gidxPassPick
         if (gidxQzSet.d && gidxBankKind(t)) return !!gidxBankList(e, gidxBankKind(t));
-        return t === 'cloze' ? gidxCanCloze(e) : t === 'comp' ? !!(e.bc || e.cp) : true;
+        return t === 'cloze' ? !!e.bf : t === 'comp' ? !!e.bc : true;
     }
     // the kinds pressed on the setup page (S.types); an older saved setting had one kind, ミックス or 穴うめ＋組み立て
     function gidxQzKinds(S) {
@@ -37405,7 +37397,7 @@
     // (the second correct answer in a row GIDX_REST[1], from the third on GIDX_REST[2]). One answered wrong is due again at
     // once. Kept by question in GIDX_REST_KEY: { n: questions answered so far, q: { key: [n when it was answered, correct
     // answers in a row (0 = the last one was wrong)] } }. A question is one 問題集 problem, or, for the kinds made from the
-    // index (意味→文型, 文型→意味, and 穴うめ／組み立て of patterns with no 問題集 problem), the pattern in that kind.
+    // index (意味→文型, 文型→意味), the pattern in that kind.
     var GIDX_REST_KEY = 'jlptGramQuizRest', GIDX_REST = [100, 300, 1000];
     var gidxSeen = (function() { var r = loadJSON(GIDX_REST_KEY, null); return r && r.q && typeof r.q === 'object' && r.n >= 0 ? r : { v: 1, n: 0, q: {} }; })();
     function gidxQKey(e, t, text) {
@@ -37753,99 +37745,6 @@
         var list = shuffleInPlace(gidxE.filter(function(o) { return gidxOtherOk(e, o); }));
         return list.map(function(o, k) { return [score(o), k, o]; }).sort(function(a, b) { return b[0] - a[0] || a[1] - b[1]; }).map(function(x) { return x[2]; });
     }
-    // 例文の穴うめ for entry e, or null. The wrong choices have to fit the blank the way the answer does, or the question
-    // gives itself away (a choice beginning with を cannot follow に): each example carries what its pattern sits between
-    // (e.cz: the form on its left | what follows it), and the wrong choices are taken only from other patterns' examples
-    // with the same slot; failing that, the same slot more loosely (any plain form on the left; any sentence end on the right).
-    function gidxSlotFam(c) {
-        var p = c.split('|'), L = p[0], R = p[1];
-        if (L === 'Vd' || L === 'A' || L === 'X:た:基本形' || L === 'X:ない:基本形') L = 'F'; else if (L === 'Na') L = 'N';
-        if (R === 'x:だ' || R === 'x:です') R = 'c'; else if (R === 'j:か' || R === 'j:ね' || R === 'j:よ') R = 'e';          // before だ／です only what a noun could be: 〜の極み, never 〜はしない
-        return L + '|' + R;
-    }
-    // A wrong choice must also not be a second right answer. Beyond what gidxQuizOthers leaves out (look-alikes, the same
-    // gloss), a blank never offers a pattern that does the same job as the answer (GIDX_FN, read off the meanings: both
-    // concessive, both a reason, …) or one that begins with the same words (〜こととする for 〜ことといたします). 敬語 is
-    // not asked this way at all: いただきました and 拝見しました both follow お手紙を.
-    var GIDX_FN = [/けれども|のに(?!対)|だが|ても|でも|事実だが|とは言っても|言うが/, /とは反対に|比べ|一方/, /ために|目的|目標|目指/, /ので|理由|原因|せい|おかげ|だから|からこそ|から（/,
-        /だけでなく|加えて|さらに|もちろん|そのうえ/, /すぐ|同時|瞬間|ちょうどその時/, /かもしれない|だろう|らしい|ようだ|考えられる|きっと|はずだ/,
-        /しなければ|当然|のが普通|べき|ほうがいい|いちばんいい|必要|わけにはいかない|ほかに方法|しかない/, /できない|無理|絶対に|まったく|決して|少しも/, /もし|仮定|場合|すれば|したら|なら/,
-        /とても|この上なく|本当に|ほど|くらい|程度|すぎる|我慢できない|抑えられない/, /とき|あとで|してから|ずっと|段階|最後/, /立場|から見ると|から考えると|によって|で決まる|関係なく|合わせて|従って/, /だけだ|ただ〜|以外|しか/, /という|と聞いた|と言/];
-    // read off the names: the patterns that end a sentence by passing judgement on it stand in for one another
-    // (〜に違いない, 〜らしい, 〜と言ってもいい, 〜にほかならない … all fit 彼の努力が優勝に導いた［　］。), and so do the
-    // ones for a habit and the ones for a bad ending
-    var GIDX_FN_N = [[20, /と言(え|って)|といえ|と思われ|と見られ|に違いない|に決まって|らしい|みたい|だろうに|ではないか|じゃない$|のでは|ものと|〜ものだ|〜もの／|ものがある|わけ(です|では)|〜んだ$|からだ|からであろう|からにほかならない|否めない|限らない|かぎらない|〜とか$|としている|〜とする$|〜たとする|同然|にすぎない|にほかならない|でしかない|以外のなにものでもない|おそれがある|かねない|〜ほどだ|次第です|というものだ|のやら/],
-        [21, /傾向|きらいがある|がちな|っぽい/], [22, /はめになる|始末だ|にいたる|ずじまい|そびれる/],
-        [23, /^〜は(ともかく|さておき|もとより|言うに|おろか|というと)/], [24, /を皮切り|をはじめ|を最後に|を限りに/]];
-    function gidxFn(e) {
-        if (!e.fn) {
-            e.fn = GIDX_FN.map(function(rx, k) { return rx.test(e.j) ? k : -1; }).filter(function(k) { return k >= 0; });
-            GIDX_FN_N.forEach(function(c) { if (c[1].test(e.n)) e.fn.push(c[0]); });
-            if (/^(ですら|すら|さえ|まで$|こそ|だけは|なんか|なんて|だって|とて|でも)/.test(e.nf)) e.fn.push(99);          // the particles that single a word out stand in for one another
-        }
-        return e.fn;
-    }
-    // Never a wrong choice: a judgement pattern (it can close almost any sentence: 一日20人にすぎない is as good as
-    // 一日20人といったところだ), a pattern the answer's meaning is explained with (〜てしまう for 〜ちゃう), and a
-    // spoken-only pattern beside a written one (うれしいんだもん for うれしいかぎりだ).
-    function gidxClozeOk(e, o) {
-        if (!gidxOtherOk(e, o)) return false;
-        var same = 0, fn = gidxFn(e), fo = gidxFn(o);
-        while (same < 3 && o.nf.charAt(same) && o.nf.charAt(same) === e.nf.charAt(same)) same++;
-        if (same >= 3 || fo.indexOf(20) >= 0 || fo.some(function(k) { return fn.indexOf(k) >= 0; })) return false;
-        if (e.jf === undefined) e.jf = gidxFold(e.j);
-        if (o.jf === undefined) o.jf = gidxFold(o.j);
-        if ((o.nf.length >= 3 && e.jf.indexOf(o.nf) >= 0) || (e.nf.length >= 3 && o.jf.indexOf(e.nf) >= 0)) return false;
-        return /話し言葉/.test(e.j) === /話し言葉/.test(o.j);
-    }
-    // In the looser list a blank after 引っ越した may only take patterns that can follow た: the pattern's own example
-    // has the same form on its left, or its 接続 says 普通形 or names that form.
-    var GIDX_LEFT = { 'Vd': '辞書形', 'X:た:基本形': 'た形', 'X:ない:基本形': 'ない形', 'A': 'い形容詞' };
-    function gidxLeftFits(L, o, oc) {
-        var want = GIDX_LEFT[L];
-        if (!want || oc.split('|')[0] === L) return true;
-        return o.c.indexOf('普通形') >= 0 || new RegExp('(^|[／・])' + want + '($|[／・（＋])').test(o.c);
-    }
-    function gidxPolite(t) { return /(ます|です|ません|ました|でした|でしょうか|ください)$/.test(t); }
-    // check: only whether a question can be made (no shuffling, nothing built)
-    function gidxClozeMake(e, check) {
-        if (e.kd) return null;
-        var found = null, order = e.x.map(function(x, k) { return k; });
-        // the wrong choices that look most like the answer come first: the same 接続 and level, the same first letter
-        // (に〜 beside に〜), about the same length, the same politeness; a little chance keeps the three from always being the same
-        var score = function(o, txt, ans) {
-            return (o.c === e.c ? 2 : 0) + (o.lv === e.lv ? 2 : Math.abs(o.lv - e.lv) === 1 ? 1 : 0) + (txt.charAt(0) === ans.charAt(0) ? 2 : 0) +
-                (Math.abs(txt.length - ans.length) <= 2 ? 1 : 0) + (gidxPolite(txt) === gidxPolite(ans) ? 4 : 0) + Math.random() * 1.5;
-        };
-        (check ? order : shuffleInPlace(order)).some(function(k) {
-            var code = e.cz[k]; if (!code) return false;
-            var ans = gidxBold(e.x[k]), used = [gidxPlain(ans)], seen = {}, opts = [{ html: gidxRuby(ans), ok: true }];
-            var L = code.split('|')[0], inn = function(c) { return gidxBold(gidxE[c[0]].x[c[1]]); };
-            // before だ／です and before だろう／でしょう are different places (〜といえるだろう, never 〜といえるだ)
-            var cop = /\|x:(だ|です)$/.test(code), tail = function(en, n) { return /^(だろ|でしょ)/.test(gidxPlain(en.x[n].split('</b>').pop())); }, myTail = cop && tail(e, k);
-            [gidxSlots[code] || [], gidxSlotsF[gidxSlotFam(code)] || []].some(function(list) {
-                var cands = list.filter(function(c) {
-                    var o = gidxE[c[0]];
-                    return !seen[c[0]] && gidxClozeOk(e, o) && gidxLeftFits(L, o, o.cz[c[1]]) && (!cop || tail(o, c[1]) === myTail);
-                });
-                if (!check) cands = cands.map(function(c) { return [score(gidxE[c[0]], gidxPlain(inn(c)), used[0]), c]; })
-                    .sort(function(a, b) { return b[0] - a[0]; }).map(function(x) { return x[1]; });
-                cands.some(function(c) {
-                    if (seen[c[0]]) return false;
-                    var inner = inn(c), txt = gidxPlain(inner);
-                    if (used.some(function(u) { return u.indexOf(txt) >= 0 || txt.indexOf(u) >= 0; })) return false;
-                    seen[c[0]] = 1; used.push(txt); opts.push({ html: gidxRuby(inner), ok: false });
-                    return opts.length >= 4;
-                });
-                return opts.length >= 4;
-            });
-            if (opts.length < 4) return false;
-            found = { k: k, sent: e.x[k].replace(/<b>[\s\S]*?<\/b>/, '\u0001'), parts: [ans], opts: opts };
-            return true;
-        });
-        return found;
-    }
-    function gidxCanCloze(e) { if (e.cq === undefined) e.cq = !!e.bf || !!gidxClozeMake(e, true); return e.cq; }
     // the next 問題集 problem of a pattern: they come round in turn, so the same one is not asked twice running
     function gidxBankNext(e, kind) { var list = gidxBankList(e, kind); return list[e.bn[kind]++ % list.length]; }
     // the 問題集 problem of list kind ('f', 'c') that item asks: the one it names (a quiz taken up again, a question asked
@@ -37861,34 +37760,20 @@
     function gidxCompOrder() { var o; do { o = shuffleInPlace([0, 1, 2, 3]); } while (o.join('') === '0123'); return o; }
     // one question: { e, t, opts: [{ html, ok }], key, d (difficulty), ko, fu (readings);
     //   cloze: sent (the sentence, \u0001 where the pattern is taken out), parts (what goes in each);
-    //   comp: tpl (the sentence, \u0001 at each piece), frags (the pieces in order), star, order (see gidxCompOrder), full or k (the example) }
+    //   comp: tpl (the sentence, \u0001 at each piece), frags (the pieces in order), star, order (see gidxCompOrder), full (the sentence put together) }
     function gidxQuizMake(item) {
         var e = gidxE[item.i], t = item.t, q = { e: e, t: t, opts: [] }, x;
         if (t === 'cloze' && (x = gidxBankRow(e, item, 'f'))) {
             q.d = x[0]; q.ko = x[6] || ''; q.fu = x[7] || ''; q.sent = x[1].replace(/（　　）/g, '\u0001'); q.parts = x[2].split('／'); q.key = gidxBankKey(e, 'f', x);
             q.opts = x.slice(2, 6).map(function(o, n) { return { html: o.replace(/／/g, ' ／ '), ok: n === 0 }; });          // two blanks: the choices are pairs, "a／b"
-        } else if (t === 'cloze') {
-            var c = gidxClozeMake(e);
-            if (c) { q.sent = c.sent; q.parts = c.parts; q.opts = c.opts; q.ko = e.xk[c.k] || ''; }
-            else t = q.t = 'm2p';          // no example of this pattern has a blank that three other patterns fit: ask for the pattern instead
-        }
+        } else if (t === 'cloze') t = q.t = 'm2p';          // no 問題集 problem (a quiz taken up again from before): ask for the pattern instead
         if (t === 'comp' && (x = gidxBankRow(e, item, 'c'))) {
             q.d = x[0]; q.ko = x[8] || ''; q.fu = x[9] || ''; q.frags = x.slice(2, 6); q.star = x[7]; q.key = gidxBankKey(e, 'c', x);
             q.tpl = x[1] + '\u0001\u0001\u0001\u0001' + x[6]; q.full = x[1] + q.frags.join('') + x[6];
             q.order = gidxCompOrder();
             return q;
         }
-        if (t === 'comp') {
-            if (e.cp) {
-                var p = e.cp;          // [example, before, piece, between, piece, between, piece, between, piece, after, ★ position]
-                q.k = p[0]; q.frags = [p[2], p[4], p[6], p[8]]; q.star = p[10]; q.ko = e.xk[p[0]] || '';
-                q.tpl = p[1] + '\u0001' + p[3] + '\u0001' + p[5] + '\u0001' + p[7] + '\u0001' + p[9];
-                q.order = gidxCompOrder();
-                q.key = gidxQKey(e, 'comp', '');
-                return q;
-            }
-            t = q.t = 'm2p';
-        }
+        if (t === 'comp') t = q.t = 'm2p';
         if (t !== 'cloze') {
             var others = gidxQuizOthers(e, function(o) { return o.lv === e.lv ? 1 : 0; }).slice(0, 3);
             q.opts = [e].concat(others).map(function(o) {
@@ -37991,7 +37876,7 @@
             var box = document.getElementById('gx-qz-ex');
             // 正しい文 (穴うめ and 組み立て): the whole sentence with the answer in it, with its readings (the index example's own,
             // or the 問題集 problem's) and its Korean gloss (問題集 problems carry their own; an index example has one too)
-            var k = 0, full = comp ? (q.full || e.x[q.k]) : q.t === 'cloze' ? q.sent.replace(/\u0001/g, function() { return '<b>' + q.parts[k++] + '</b>'; }) : '';
+            var k = 0, full = comp ? q.full : q.t === 'cloze' ? q.sent.replace(/\u0001/g, function() { return '<b>' + q.parts[k++] + '</b>'; }) : '';
             box.innerHTML = '<div class="explain-card mx"><div class="explain-title">解説</div>' +
                 (full ? gidxFullHtml(gidxFuri(gidxRuby(full), q.fu), q.ko ? '<div class="gx-ko" lang="ko" hidden>' + escapeHtml(q.ko) + '</div>' : '') : '') +
                 '<div class="mx-head"><b>' + escapeHtml(e.n) + '</b>' + gidxLv(e) + '</div>' +
