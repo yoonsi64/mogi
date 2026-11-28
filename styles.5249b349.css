@@ -1838,7 +1838,7 @@
         .bousen { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
         .reading-box.vertical .bousen { text-underline-position: right; }
         .reading-box rt { font-size: 0.55em; color: var(--text-sub); }
-        ruby { ruby-align: center; }   /* one reading per kanji where it fits (2 kana or less); otherwise one reading centered over the word */
+        ruby { ruby-align: center; white-space: nowrap; }   /* one reading per kanji where it fits (2 kana or less); otherwise one reading centered over the word. A word and its reading never break across two lines (the reading would sit over the wrong kanji) */
         /* Vertical text (縦書き), read right to left; scrolls sideways when longer than the screen */
         .reading-box.vertical { font-family: var(--reading-font); writing-mode: vertical-rl; -webkit-writing-mode: vertical-rl; text-orientation: mixed; height: min(25em, 64vh); overflow-x: auto; overflow-y: hidden; line-height: 1.9; padding: 14px 12px; -webkit-overflow-scrolling: touch; }
         .reading-box.vertical p { margin: 0 0 0 0.5em; }
