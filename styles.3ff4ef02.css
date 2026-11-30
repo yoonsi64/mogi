@@ -85,9 +85,12 @@
             background: var(--bg-paper); border-top: 1px solid var(--border-light); display: flex; z-index: 900; }
         .bottom-nav button { flex: 1; background: none; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
             color: var(--text-sub); font-size: 0.7rem; font-weight: bold; min-height: 44px; }
-        .bottom-nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        /* bold solid icons; only the open tab shows its name, under a slightly smaller icon */
+        .bottom-nav svg { width: 29px; height: 29px; fill: currentColor; stroke: none; flex-shrink: 0; }
+        .bottom-nav button span { display: none; }
         .bottom-nav button.active { color: var(--active-blue); }
-        .bottom-nav button.active svg { stroke-width: 2.2; }
+        .bottom-nav button.active svg { width: 26px; height: 26px; }
+        .bottom-nav button.active span { display: block; font-size: 0.7rem; font-weight: 800; line-height: 1.2; }
         /* 設定: a gear at the right of home's header row (the row keeps its height: the 44px target overhangs it) */
         .header-gear { width: 44px; height: 44px; margin: -8px -10px -8px auto; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: none; border: none; color: var(--text-sub); }
         .header-gear[hidden] { display: none; }
@@ -1648,7 +1651,7 @@
         .wordlist-tools input { flex: 1; min-width: 0; padding: 9px 10px; font-size: 0.9rem; border: 1px solid var(--border-light); background: var(--surface); color: var(--text-main); border-radius: 8px; }
         #wordlist-search { flex: 1.25; padding-left: 36px; border-radius: 999px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") no-repeat 12px 50% / 17px 17px; }
         #wordlist-search:focus { outline: none; border-color: var(--active-blue); box-shadow: 0 0 0 2px color-mix(in srgb, var(--active-blue) 25%, transparent); }
-        .wordlist-tools select { padding: 8px 6px; font-size: 0.85rem; border: 1px solid var(--border-light); background: var(--surface); color: var(--text-main); border-radius: 8px; }
+        .wordlist-tools select { flex: 0 1 auto; min-width: 0; max-width: 45%; padding: 8px 6px; font-size: 0.85rem; border: 1px solid var(--border-light); background: var(--surface); color: var(--text-main); border-radius: 8px; }
         .wordlist-toggles { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
         .toggle-chip { padding: 6px 12px; border: 1px solid var(--border-light); background: var(--surface); color: var(--text-sub); border-radius: 16px; font-size: 0.78rem; font-weight: bold; }
         .toggle-chip.on { background: var(--accent-soft); border-color: var(--active-blue); color: var(--active-blue); }
