@@ -867,10 +867,19 @@
         .ar-view { --ar-q-color: #6a63b8; --ar-badge: 11.3px;   /* fixed size: never grows with the text zoom */
             /* the 「?」 is drawn (not typed) so it is centered the same way on every phone, whatever its fonts */
             --ar-q-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.65 6.15a2.35 2.35 0 1 1 3.45 2.05c-.75.42-1.1.92-1.1 1.7' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='8' cy='12.35' r='1.05' fill='white'/%3E%3C/svg%3E"); }
-        .ar-tabbar { padding: 8px var(--rp-side); border-bottom: 1px solid var(--border-light); }
-        .ar-tabs { display: flex; width: 100%; }
-        .ar-tabs button { flex: 1; font-size: 0.82rem; padding: 7px 4px; }
-        .ar-tools { display: flex; align-items: center; gap: 8px; }
+        /* tabs: one line of names with a line under the open one; a tab is never squeezed onto two lines — when they do not
+           all fit, the strip scrolls sideways and a fade at the edge shows there is more */
+        .ar-tabbar { position: relative; padding: 0 calc(var(--rp-side) - 8px); border-bottom: 1px solid var(--border-light); }
+        .ar-tabs { display: flex; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+        .ar-tabs::-webkit-scrollbar { display: none; }
+        .ar-tabs button { flex: 1 0 auto; white-space: nowrap; min-height: 42px; padding: 0 6px; margin-bottom: -1px; background: none; border: none; border-bottom: 2.5px solid transparent;
+            font-size: 0.82rem; font-weight: bold; color: var(--text-sub); cursor: pointer; }
+        .ar-tabs button.active { color: var(--active-blue); border-bottom-color: var(--active-blue); }
+        .ar-tabbar::before, .ar-tabbar::after { content: ''; position: absolute; top: 0; bottom: 1px; width: 28px; pointer-events: none; opacity: 0; transition: opacity .15s; }
+        .ar-tabbar::before { left: 0; background: linear-gradient(90deg, var(--bg-paper), transparent); }
+        .ar-tabbar::after { right: 0; background: linear-gradient(270deg, var(--bg-paper), transparent); }
+        .ar-tabbar.more-left::before, .ar-tabbar.more-right::after { opacity: 1; }
+        .ar-tools { display: flex; align-items: center; gap: 6px; }
         .ar-furi { flex: 0 0 auto; width: 36px; height: 32px; padding: 0; border: 1px solid var(--border-light); border-radius: 8px; background: var(--surface); color: var(--text-sub); font-family: var(--reading-font); font-size: 0.95rem; line-height: 1; position: relative; }
         .ar-furi ruby { ruby-position: over; }
         .ar-furi rt { font-size: 0.5em; }
@@ -879,7 +888,8 @@
         #ar-view.ar-nofuri .ar-body rt { display: none; }
         #ar-view.ar-nofuri .ar-body .aw-rb rt { display: revert; }
         .ar-head-title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.95rem; }
-        .ar-mode button { font-size: 0.8rem; padding: 5px 10px; }
+        .ar-mode { border-color: var(--border-light); border-radius: 8px; }   /* 縦／横: the same height and frame as the buttons beside it */
+        .ar-mode button { font-size: 0.8rem; padding: 0 10px; min-height: 32px; }
         .ar-play, .ar-restart { width: 36px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-light); background: var(--surface); color: var(--text-main); border-radius: 8px; cursor: pointer; padding: 0; }
         .ar-play.on { border-color: var(--active-blue); color: var(--active-blue); }
         .ar-rate { min-width: 44px; height: 32px; padding: 0 6px; border: 1px solid var(--border-light); background: var(--surface); color: var(--text-main); border-radius: 8px; font-size: 0.78rem; font-weight: bold; font-variant-numeric: tabular-nums; cursor: pointer; }
@@ -898,10 +908,10 @@
         .ar-hl-layer i { position: absolute; border-radius: 3px; background: rgba(64, 112, 214, 0.16); }
         html.dark .ar-hl-layer i { background: rgba(130, 165, 255, 0.22); }
         #ar-view .ar-book rt { position: relative; z-index: 1; }   /* furigana stay on top of the highlight */
-        .ar-pagebar { position: sticky; top: -14px; z-index: 2; display: flex; align-items: center; gap: 6px; margin: -14px calc(-1 * var(--rp-side)) 10px; padding: 8px var(--rp-side); background: var(--bg-paper); border-bottom: 1px solid var(--border-light); overflow-x: auto; scrollbar-width: none; }
+        .ar-pagebar { position: sticky; top: -14px; z-index: 2; display: flex; align-items: center; gap: 6px; margin: -14px calc(-1 * var(--rp-side)) 10px; padding: 6px var(--rp-side); background: var(--bg-paper); border-bottom: 1px solid var(--border-light); overflow-x: auto; scrollbar-width: none; }
         .ar-pagebar::-webkit-scrollbar { display: none; }
         .ar-pagebar-label { font-size: 0.75rem; font-weight: bold; color: var(--text-sub); margin-right: 2px; white-space: nowrap; }
-        .ar-pagebar button { flex-shrink: 0; min-width: 40px; height: 32px; padding: 0 10px; border: 1px solid var(--border-light); border-radius: 16px; background: var(--surface); color: var(--text-main); font-size: 0.85rem; font-weight: bold; cursor: pointer; font-variant-numeric: tabular-nums; }
+        .ar-pagebar button { flex-shrink: 0; min-width: 38px; height: 28px; padding: 0 9px; border: 1px solid var(--border-light); border-radius: 14px; background: var(--surface); color: var(--text-main); font-size: 0.8rem; font-weight: bold; cursor: pointer; font-variant-numeric: tabular-nums; }
         .ar-pagebar button.active { background: var(--active-blue); border-color: var(--active-blue); color: #fff; }
         html.dark .ar-pagebar button.active { background: var(--text-main); border-color: var(--text-main); color: var(--bg-paper); }
         .ar-hint-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; }

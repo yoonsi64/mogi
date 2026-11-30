@@ -36739,10 +36739,12 @@
         v.id = 'ar-view'; v.className = 'rp-view ar-view';
         v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', '上級読解');
         v.innerHTML = '<div class="rp-head"><button class="flash-close ar-close" aria-label="閉じる">✕</button><span class="rp-title ar-head-title"></span><span class="ar-tools"></span></div>' +
-            '<div class="ar-tabbar"><span class="seg ar-tabs"></span></div>' +
+            '<div class="ar-tabbar"><div class="ar-tabs" role="tablist"></div></div>' +
             '<div class="rp-body ar-body"></div>';
         v.querySelector('.ar-close').addEventListener('click', closeReading);
         v.querySelector('.ar-tabs').addEventListener('click', function(e) { var b = e.target.closest('button[data-t]'); if (b) arSetTab(b.dataset.t); });
+        v.querySelector('.ar-tabs').addEventListener('scroll', arTabsEdge, { passive: true });
+        window.addEventListener('resize', function() { if (arOpen()) arTabsEdge(); });
         var body = v.querySelector('.ar-body'), saveTimer = null;
         var pill = document.createElement('button');
         pill.className = 'ar-zoom-pill'; pill.type = 'button';
@@ -36774,7 +36776,7 @@
         ar = { id: id, r: READINGS[id], tab: tab || st.tab || 'text' };
         var tabs = ar.r.tabs || AR_TABS;
         if (!tabs.some(function(t) { return t[0] === ar.tab; })) ar.tab = tabs[0][0];          // a reading without 本文 (情報検索, ふくしゅう) opens on its first tab
-        document.querySelector('#ar-view .ar-tabs').innerHTML = tabs.map(function(t) { return '<button data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+        document.querySelector('#ar-view .ar-tabs').innerHTML = tabs.map(function(t) { return '<button role="tab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
         document.getElementById('ar-view').style.setProperty('--ar-zoom', arZoom());
         document.getElementById('ar-view').classList.add('active');
         document.getElementById('ar-view').classList.toggle('ar-nofuri', !getSetting('arFuri', true));
@@ -37241,11 +37243,28 @@
         arTtsClearMark();
     }
 
+    // the tab strip: one line, each tab as wide as its name (sharing out any room left); when they do not all fit (a
+    // phone with 6–7 tabs) it scrolls sideways, the open tab is kept in view, and a fade at an edge shows there is more
+    function arTabsEdge(reveal) {
+        var t = document.querySelector('#ar-view .ar-tabs'); if (!t) return;
+        if (reveal === true) {
+            var a = t.querySelector('button.active');
+            if (a && t.scrollWidth > t.clientWidth + 1) {
+                var l = a.getBoundingClientRect().left - t.getBoundingClientRect().left + t.scrollLeft, r = l + a.offsetWidth;
+                if (l < t.scrollLeft + 24) t.scrollLeft = Math.max(0, l - 24);
+                else if (r > t.scrollLeft + t.clientWidth - 24) t.scrollLeft = r - t.clientWidth + 24;
+            }
+        }
+        var bar = t.parentNode;
+        bar.classList.toggle('more-left', t.scrollLeft > 2);
+        bar.classList.toggle('more-right', t.scrollLeft + t.clientWidth < t.scrollWidth - 2);
+    }
     function renderAr() {
         var v = document.getElementById('ar-view'), body = v.querySelector('.ar-body'), r = ar.r, st = advState(ar.id);
         hideFootnote();
         v.querySelector('.ar-head-title').textContent = r.title;
-        v.querySelectorAll('.ar-tabs button').forEach(function(b) { b.classList.toggle('active', b.dataset.t === ar.tab); });
+        v.querySelectorAll('.ar-tabs button').forEach(function(b) { b.classList.toggle('active', b.dataset.t === ar.tab); b.setAttribute('aria-selected', b.dataset.t === ar.tab); });
+        arTabsEdge(true);
         v.querySelector('.ar-zoom-ctl').style.display = ar.tab === 'text' ? '' : 'none';
         v.querySelector('.ar-zoom-val').textContent = Math.round(arZoom() * 100) + '%';
         arRefreshTools();
