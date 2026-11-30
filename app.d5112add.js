@@ -28509,6 +28509,7 @@
         "title": "親から子への恩返し",
         "author": "山田風太郎",
         "authorHtml": "<ruby>山<rt>やま</rt>田<rt>だ</rt></ruby>　<ruby>風<rt>ふう</rt>太<rt>た</rt>郎<rt>ろう</rt></ruby>",
+        "ttsKana": { "風太郎": "ふうたろう", "佳織": "かおり", "知樹": "ともき" },
         "tabs": [
             [
                 "text",
@@ -29008,6 +29009,7 @@
         "title": "栄光と挫折から真髄を極める",
         "author": "羽生善治",
         "authorHtml": "<ruby>羽<rt>は</rt>生<rt>ぶ</rt></ruby>　<ruby>善<rt>よし</rt>治<rt>はる</rt></ruby>",
+        "ttsKana": { "羽生": "はぶ" },
         "tabs": [
             [
                 "text",
@@ -30192,6 +30194,7 @@
         "title": "天分をもってサービスにつくせ――神様の経営哲学",
         "author": "松下幸之助",
         "authorHtml": "<ruby>松<rt>まつ</rt>下<rt>した</rt></ruby>　<ruby>幸<rt>こう</rt>之<rt>の</rt>助<rt>すけ</rt></ruby>",
+        "ttsKana": { "三種の神器": "さんしゅのじんぎ" },
         "tabs": [
             [
                 "text",
@@ -36773,10 +36776,12 @@
         var st = advState(id);
         // when it was last opened: 学ぶ › 教材's 最近使った順 for the 読解 books
         st.at = Date.now(); saveAdv();
-        ar = { id: id, r: arColSplit(READINGS[id]), tab: tab || st.tab || 'text' };
+        ar = { id: id, baseId: id, full: arColSplit(READINGS[id]), tab: tab || st.tab || 'text' };
+        ar.r = ar.full;
         var tabs = ar.r.tabs || AR_TABS;
         if (ar.r.colPages) tabs = tabs.slice(0, 1).concat([['column', 'コラム']], tabs.slice(1));     // the コラム: its own tab, next to 本文
         if (!tabs.some(function(t) { return t[0] === ar.tab; })) ar.tab = tabs[0][0];          // a reading without 本文 (情報検索, ふくしゅう) opens on its first tab
+        arPickTab(ar.tab);
         document.querySelector('#ar-view .ar-tabs').innerHTML = tabs.map(function(t) { return '<button role="tab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
         document.getElementById('ar-view').style.setProperty('--ar-zoom', arZoom());
         document.getElementById('ar-view').classList.add('active');
@@ -36793,15 +36798,24 @@
             colPages: r.pages.filter(function(pg) { return AR_COL.test(pg.lines[0] || ''); })
         });
     }
-    // the コラム tab: the page(s) as plain text, in the same type and size as the 本文 (its 縦/横 aside), with furigana as set
-    function renderArColumn(body, r) {
-        var c = Object.assign({}, r, { pages: r.colPages, verse: false });
-        body.innerHTML = '<div class="ar-colbook ar-h">' + arParagraphsHtml(c).replace(/<span class="ar-pganchor"[^>]*><\/span>/g, '') + '</div>';
-        body.querySelectorAll('.ar-colbook .ar-fn').forEach(function(el) { arBindTap(el, function() {
-            var nt = r.notes && r.notes[el.dataset.n]; if (!nt) return;
-            arPopup(el, '<span class="footnote-pop-word">' + escapeHtml(nt.word) + '</span>' + escapeHtml(nt.text));
-        }); });
-        body.scrollTop = 0;
+    // the コラム tab is a second 本文: the same reader (縦／横, 読み上げ, ふりがな, the place you were) on a text of its own —
+    // its heading as the title, no author — kept under its own name (<id>~col) so its place and 読み上げ do not mix with
+    // the 本文's; 縦／横 is shared with the 本文
+    function arColView(full) {
+        if (full.colView) return full.colView;
+        var pages = full.colPages.map(function(pg) { return { p: pg.p, lines: pg.lines.slice() }; });
+        var head = String(pages[0].lines[0] || '');
+        pages[0].lines.shift();
+        full.colView = Object.assign({}, full, { id: full.id + '~col', pages: pages, title: head.replace(/<[^>]+>/g, '').replace(/\{r\|([^|{}]+)\|[^{}]+\}/g, '$1'),
+            author: '', authorHtml: '', intro: null, isCol: true, colPages: null, colView: null });
+        return full.colView;
+    }
+    function arPickTab(t) {
+        ar.col = t === 'column' && !!ar.full.colPages;
+        ar.tab = ar.col ? 'text' : t;
+        ar.id = ar.col ? ar.baseId + '~col' : ar.baseId;
+        ar.r = ar.col ? arColView(ar.full) : ar.full;
+        if (ar.col) advState(ar.id).mode = advState(ar.baseId).mode;
     }
     function closeReading() {
         arStopAudio();
@@ -36818,8 +36832,9 @@
     function arSetTab(t) {
         arStopAudio();
         arSavePos();
-        ar.tab = t;
-        advState(ar.id).tab = t; saveAdv();
+        if (arTts && arTts.playing && (t === 'column') !== !!ar.col) arTtsPause();      // 本文 ⇄ コラム: the other text is not read on
+        arPickTab(t);
+        advState(ar.baseId).tab = t; saveAdv();
         renderAr();
     }
     // Where you were in the text, per layout
@@ -36831,7 +36846,7 @@
         else st.pos.h = document.querySelector('#ar-view .ar-body').scrollTop;
         saveAdv();
     }
-    function arSource() { return ar ? (arBookOf(ar.r).short + '・' + ar.r.title) : ''; }
+    function arSource() { return ar ? (arBookOf(ar.r).short + '・' + (ar.full || ar.r).title) : ''; }
 
     // The 本文 as it is shown. In a book whose furigana are ours (not printed), a word keeps its reading only the first
     // time it appears in the 課; later appearances are plain. Books that print their own furigana are shown as printed.
@@ -36924,7 +36939,7 @@
         if (!tools || !ar) return;
         tools.innerHTML = arToolsHtml();
         tools.querySelectorAll('.ar-mode button').forEach(function(b) {
-            b.addEventListener('click', function() { arSavePos(); advState(ar.id).mode = b.dataset.m; saveAdv(); renderAr(); });
+            b.addEventListener('click', function() { arSavePos(); advState(ar.id).mode = b.dataset.m; advState(ar.baseId).mode = b.dataset.m; saveAdv(); renderAr(); });
         });
         var furiB = tools.querySelector('.ar-furi');
         if (furiB) furiB.addEventListener('click', function() {
@@ -37283,15 +37298,15 @@
     function renderAr() {
         var v = document.getElementById('ar-view'), body = v.querySelector('.ar-body'), r = ar.r, st = advState(ar.id);
         hideFootnote();
-        v.querySelector('.ar-head-title').textContent = r.title;
-        v.querySelectorAll('.ar-tabs button').forEach(function(b) { b.classList.toggle('active', b.dataset.t === ar.tab); b.setAttribute('aria-selected', b.dataset.t === ar.tab); });
+        v.querySelector('.ar-head-title').textContent = (ar.full || r).title;          // on the コラム tab too: the reading's own title
+        var shown = ar.col ? 'column' : ar.tab;
+        v.querySelectorAll('.ar-tabs button').forEach(function(b) { b.classList.toggle('active', b.dataset.t === shown); b.setAttribute('aria-selected', b.dataset.t === shown); });
         arTabsEdge(true);
         v.querySelector('.ar-zoom-ctl').style.display = ar.tab === 'text' ? '' : 'none';
         v.querySelector('.ar-zoom-val').textContent = Math.round(arZoom() * 100) + '%';
         arRefreshTools();
         body.classList.toggle('ar-body-v', ar.tab === 'text' && arLayout(st, r) === 'v');
         if (ar.tab === 'text') renderArText(body, r, st);
-        else if (ar.tab === 'column') renderArColumn(body, r);
         else if (ar.tab === 'q') renderArQuestions(body, r, st);
         else if (ar.tab === 'kanji') renderArKanji(body, r, st);
         else if (ar.tab === 'words') renderArWords(body, r);
@@ -37344,12 +37359,12 @@
             ? arBookHtml(r)
             : '<div class="ar-book ar-h"><h2 class="ar-h-title">' + arTitleHtml(r, escapeHtml(r.title)) + '</h2><div class="ar-h-author">' + r.authorHtml + '</div>' + (r.intro ? arIntroHtml(r) : '') + arParagraphsHtml(r) + '</div>') +
             // at the end of the text: mark it read (the shelf's 未読 becomes 通読 ✓)
-            '<label class="ar-check ar-read-check"><input type="checkbox"' + (st.done.t1 ? ' checked' : '') + '> 最後まで読んだ（通読）</label>' + hint;
+            (r.isCol ? '' : '<label class="ar-check ar-read-check"><input type="checkbox"' + (st.done.t1 ? ' checked' : '') + '> 最後まで読んだ（通読）</label>') + hint;
         var book = body.querySelector('.ar-book');
         book.classList.toggle('no-marks', !marksOn);
         if (mode === 'h') arPlacePageBadges(book);
         arFitRight(book);
-        body.querySelector('.ar-read-check input').addEventListener('change', function() { st.done.t1 = this.checked; saveAdv(); });
+        if (!r.isCol) body.querySelector('.ar-read-check input').addEventListener('change', function() { st.done.t1 = this.checked; saveAdv(); });
         body.querySelectorAll('.ar-pagebar button').forEach(function(b) {
             b.addEventListener('click', function() { arGoToPage(b.dataset.p); });
         });
