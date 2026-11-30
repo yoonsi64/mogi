@@ -23336,6 +23336,42 @@
             { id: 'dk-15', no: 15, title: '裁判員制度', author: '～べく・～といえども・～かたわら・～かねない' }
         ] }] }]
     });
+    // ===== 메이겐 독해 일본어 1「名言」(다락원) =====
+    // Each 課 = one 名言. Pages are added as they arrive; the rest show as 未追加.
+    READING_BOOKS.push({
+        id: 'meigen-dokkai-1',
+        title: '메이겐 독해 일본어 1',
+        short: '메이겐 독해 1',
+        publisher: '다락원',
+        edition: '조남성・김의영・田中祐輔・飯塚知子・川端紘一郎 공저　스토리로 읽는 유명인의 말・말・말',
+        isbn: '978-89-5995-404-9',
+        badge: '名',
+        color: '#c8792e',
+        cover: 'data:image/jpeg;base64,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',
+        unit: '課',
+        layout: 'h',
+        labels: { q: '考えよう', kanji: '読解チェック' },
+        toc: [{ part: '目次', chapters: [{ items: [
+            { id: 'mg1-1', no: 1, genre: "文学", title: "身体の「不自由」は個性のひとつ", author: "乙武洋匡" },
+            { id: 'mg1-2', no: 2, genre: "文学", title: "親から子への恩返し", author: "山田風太郎" },
+            { id: 'mg1-3', no: 3, genre: "スポーツ", title: "栄光と挫折から真髄を極める", author: "羽生善治" },
+            { id: 'mg1-4', no: 4, genre: "スポーツ", title: "最大のライバルは自分自身", author: "イチロー" },
+            { id: 'mg1-5', no: 5, genre: "経営者", title: "天分をもってサービスにつくせ－神様の経営哲学", author: "松下幸之助" },
+            { id: 'mg1-6', no: 6, genre: "経営者", title: "全ての人に知を与えるために", author: "岩波茂雄" },
+            { no: 7, genre: "アニメ・マンガ", title: "少女たちの「常住」と「無常」", author: "川原泉" },
+            { no: 8, genre: "アニメ・マンガ", title: "非情な男の思いやり", author: "手塚治虫" },
+            { no: 9, genre: "文学", title: "歴史を越えた相互理解", author: "鷺沢萠" },
+            { no: 10, genre: "文学", title: "多様性を認める愛の詩", author: "金子みすゞ" },
+            { no: 11, genre: "スポーツ", title: "「ありきたり」な努力を着実にこなし、成果へとつなげる", author: "松井秀喜" },
+            { no: 12, genre: "歴史", title: "つまらない世の中を面白く生きるためには", author: "高杉晋作" },
+            { no: 13, genre: "歴史", title: "成功や失敗にとらわれず努力し続けた実業家", author: "渋沢栄一" },
+            { no: 14, genre: "映画", title: "自分のスタイルに従う映画作り", author: "小津安二郎" },
+            { no: 15, genre: "アニメ・マンガ", title: "好奇心を持つことの大切さ", author: "浦沢直樹" },
+            { no: 16, genre: "音楽", title: "日本のポップミュージックをリードするロックバンド", author: "Mr.Children" },
+            { no: 17, genre: "文学", title: "逆境を糧とし、最後までやり抜くこと", author: "広中平祐" },
+            { no: 18, genre: "文学", title: "日本語と冷静につきあうために", author: "金田一春彦" }
+        ] }] }]
+    });
     // ===== 중급일본어독해「中級日本語読解」(한국외국어대학교 출판부) =====
     // 目次 only for now: each 課 shows as 未追加 until its pages are added.
     READING_BOOKS.push({
@@ -28002,6 +28038,3218 @@
             ] }
         ],
         bio: { years: '1889〜1961', text: '宗教哲学者・民芸研究家。東京生れ。東京大哲学科（心理学）。『柳宗悦宗教選集』『柳宗悦選集』『私版本柳宗悦集』『民芸四十年』など。', source: '本の「作者」欄より' }
+    };
+    READINGS['mg1-1'] = {
+        "id": "mg1-1",
+        "book": "meigen-dokkai-1",
+        "no": 1,
+        "chapter": "身体の「不自由」は個性のひとつ",
+        "title": "身体の「不自由」は個性のひとつ",
+        "author": "乙武洋匡",
+        "authorHtml": "<ruby>乙<rt>おと</rt>武<rt>たけ</rt></ruby>　<ruby>洋<rt>ひろ</rt>匡<rt>ただ</rt></ruby>",
+        "tabs": [
+            [
+                "text",
+                "本文"
+            ],
+            [
+                "q",
+                "考えよう"
+            ],
+            [
+                "kanji",
+                "読解チェック"
+            ],
+            [
+                "words",
+                "語彙"
+            ],
+            [
+                "bunkei",
+                "表現・文法"
+            ],
+            [
+                "kaiwa",
+                "会話"
+            ],
+            [
+                "bio",
+                "人物"
+            ]
+        ],
+        "pages": [
+            {
+                "p": 12,
+                "lines": [
+                    "　新しい生命の誕生を迎える時、人々が願うのは、何よりも「健康",
+                    "で体に障害がなく生まれてくること」ではないでしょうか。そのこ",
+                    "とを日本語の表現では「{r|五体|ご/たい}満足に生まれる」といいます。「五体」と",
+                    "は頭・両手・両足を指しますが要するに全身のことで、それらが、",
+                    "「満足」、つまり何の問題もなく健康であるという意味です。",
+                    "　1976年4月6日、東京の{r|乙武|おと/たけ}家に、{r|先天性四肢切断|せん/てん/せい/し/し/せつ/だん}(生まれつき両",
+                    "腕両足がない)という重い障害を持った赤ちゃんが生まれました。",
+                    "そういう赤ちゃんを授かったら、両親は「なんてかわいそうな子な",
+                    "んだろう」と驚き悲しむのが普通です。しかし、彼の母親は違って",
+                    "いました。「なんてかわいい」と思ったそうです。",
+                    "　障害を苦と思わない明るい家庭に育った彼は、サッカー<b>から</b>水泳<b>にいたるまで</b>",
+                    "何にでも挑戦する元気な男の子に育ちました。彼は、",
+                    "障害児のための学校には通わず、通常の義務教育を終えて大学にま",
+                    "で進学し、卒業しました。その後、自分自身の生活や体験を{r|綴|つづ}っ",
+                    "た『{r|五体不満足|ご/たい/ふ/まん/ぞく}』という本を執筆しました。障害を持って生まれたの",
+                    "で、五体が満足ではなく「不満足」という意味です。その本は、大き",
+                    "な反響と人々の共感をよび、大ベストセラーとなりました。",
+                    "　その本の中で彼は、ヘレン・ケラーの言葉を借りて、「障害は不",
+                    "便です。だけど、不幸ではありません」と語っています。視力の弱",
+                    "い人がメガネをかけているのと同じことで、身体に障害をもってい",
+                    "るというのは、不便だが決して不幸なことではありません。五体満",
+                    "足な人々は、障害は不幸なもの、障害者は不幸な人々であると決め",
+                    "付けていますが、彼の言葉<b>によって</b>、障害の本質とは「不幸」なので",
+                    "はなく、その人に与えられた「個性」の一つなのだと認識させられま",
+                    "した。障害を理由に何かに挑戦するのをためらったり、諦めたり、"
+                ]
+            },
+            {
+                "p": 13,
+                "lines": [
+                    "あるいは失敗の原因を障害に求めたりすること<b>こそ</b>が不幸なので",
+                    "す。",
+                    "　彼は障害を苦にする<b>ことなく</b>テレビの報道番組のサブキャスター",
+                    "となり、ジャーナリストの経験を経て、現在は小学校{r|教諭|きょう/ゆ}として勤",
+                    "務しています。その間に恋をし、結婚し、2008年1月には第{r|一子|いっ/し}も",
+                    "誕生しています。",
+                    "　何か大きな失敗をしたとき、あるいは挑戦がうまくいかなかった",
+                    "とき、他の人と比べて自分がつまらない人間に思えたときに勇気を",
+                    "与えてくれる言葉に出会ったことはありますか。彼の言葉は、人生",
+                    "に言い訳をしないで、まっすぐに歩んでいく勇気を私たちに与えて",
+                    "くれます。",
+                    "{>|名言の{r|出典|しゅっ/てん}：{r|乙武洋匡|おと/たけ/ひろ/ただ}『五体不満足』{r|講談社|こう/だん/しゃ}}"
+                ]
+            }
+        ],
+        "qTitle": "ウォームアップ・読む前に",
+        "tebiki": [
+            {
+                "t": "ウォームアップ：あなたは子供の頃、コンプレックスを抱いていたことはありますか。理由を含めて当時のコンプレックスを話し、他の人の目にはどのように映ったのかを聞いてみましょう。その後、自分がコンプレックスだと思っていたことは、本当にそうであるか、もう一度考え直してみましょう。"
+            },
+            {
+                "t": "「五体」とは具体的に何ですか。5つ挙げましょう。",
+                "ex": "頭・右手・左手・右足・左足（本文では「頭・両手・両足」）。",
+                "quote": "頭・両手・両足",
+                "page": 12
+            },
+            {
+                "t": "どうして『五体不満足』というタイトルになったのでしょうか。",
+                "ex": "障害を持って生まれたので、五体が満足ではなく「不満足」という意味だから。",
+                "quote": "障害を持って生まれたの",
+                "page": 12
+            },
+            {
+                "t": "乙武の言葉から、「障害」の本質は何であるといえますか。",
+                "ex": "障害の本質は「不幸」ではなく、その人に与えられた「個性」の一つである。",
+                "quote": "障害の本質とは",
+                "page": 12
+            }
+        ],
+        "ronriTitle": "タスク",
+        "ronri": [
+            {
+                "t": "腕を骨折し、手から肩までギプスをしている。",
+                "note": "五体満足であっても、怪我をして身体の一部がいつも通り使えなくなる可能性もあります。そのような時、何に困るでしょうか。また、そのような人を手助けする場合、何か出来ることはあるでしょうか。以下の状況に自分が陥った場合と、友人がそうなった場合を想定し、困難なこと・してあげられることを考えましょう。また、他の人の意見も聞き、捉え方を深めましょう。"
+            },
+            {
+                "t": "松葉杖をつかないと歩けない怪我をした。",
+                "note": "自分が陥った場合・友人がそうなった場合の、困難なこと・してあげられること"
+            },
+            {
+                "t": "両脚をリハビリ中で、車椅子が無いと移動できない。",
+                "note": "自分が陥った場合・友人がそうなった場合の、困難なこと・してあげられること"
+            }
+        ],
+        "kanjiIntro": "本の「読解チェック」です。答えは本の解答ではなく、Claude が本文から選んだものです。",
+        "kanji": [
+            {
+                "title": "Q1「五体満足に生まれる」とは、どのように生まれてくることを言うか。10字で抜き出して答えなさい。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "（　　　　　　　　）生まれてくること。",
+                        "a": "健康で体に障害がなく",
+                        "opts": [
+                            "両親に祝福されて",
+                            "健康で体に障害がなく",
+                            "頭・両手・両足があり",
+                            "全身が満足な状態で"
+                        ],
+                        "note": "※原本は書き込み式の問題（選択肢はClaudeが作成）。本文1段落目「健康で体に障害がなく生まれてくること」から。"
+                    }
+                ]
+            },
+            {
+                "title": "Q2 乙武の少年時代について、本文の内容と当てはまるものには○、当てはまらないものには×をつけなさい。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "1　スポーツにも積極的に挑戦した。",
+                        "a": "○",
+                        "opts": [
+                            "○",
+                            "×"
+                        ],
+                        "note": "「サッカーから水泳にいたるまで何にでも挑戦する元気な男の子に育ちました」"
+                    },
+                    {
+                        "q": "2　何かができないことを障害のせいにすることが多かった。",
+                        "a": "×",
+                        "opts": [
+                            "○",
+                            "×"
+                        ],
+                        "note": "障害を苦と思わない明るい家庭に育ち、何にでも挑戦した。"
+                    },
+                    {
+                        "q": "3　大学に進学することはあきらめた。",
+                        "a": "×",
+                        "opts": [
+                            "○",
+                            "×"
+                        ],
+                        "note": "「大学にまで進学し、卒業しました」"
+                    },
+                    {
+                        "q": "4　障害のない子供と同じ教育を受けた。",
+                        "a": "○",
+                        "opts": [
+                            "○",
+                            "×"
+                        ],
+                        "note": "「障害児のための学校には通わず、通常の義務教育を終えて」"
+                    }
+                ]
+            },
+            {
+                "title": "Q3 障害について、乙武の考えとして不適当なものを一つ選びなさい。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "不適当なものはどれか。",
+                        "a": "障害を、あきらめや失敗の原因にしてもよい。",
+                        "opts": [
+                            "障害は、その人の個性の一つである。",
+                            "障害があることで、不便に思うこともある。",
+                            "障害を、あきらめや失敗の原因にしてもよい。",
+                            "障害があっても、色々なことに挑戦できる。"
+                        ],
+                        "note": "「障害を理由に何かに挑戦するのをためらったり、諦めたり、あるいは失敗の原因を障害に求めたりすることこそが不幸なのです」"
+                    }
+                ]
+            }
+        ],
+        "wordsIntro": "本の「語彙・表現ボックス」です。言葉をタップすると読み上げます。＋で単語帳に追加（意味は韓国語のまま入ります）。",
+        "words": [
+            {
+                "sec": "語彙・表現ボックス",
+                "list": [
+                    [
+                        "個性",
+                        "こせい",
+                        "개성"
+                    ],
+                    [
+                        "授かる",
+                        "さずかる",
+                        "내려주시다"
+                    ],
+                    [
+                        "苦",
+                        "く",
+                        "근심, 걱정"
+                    ],
+                    [
+                        "挑戦する",
+                        "ちょうせんする",
+                        "도전하다"
+                    ],
+                    [
+                        "通常",
+                        "つうじょう",
+                        "통상, 보통"
+                    ],
+                    [
+                        "体験",
+                        "たいけん",
+                        "체험"
+                    ],
+                    [
+                        "綴る",
+                        "つづる",
+                        "쓰다, 글로 엮어 짓다"
+                    ],
+                    [
+                        "反響",
+                        "はんきょう",
+                        "반향"
+                    ],
+                    [
+                        "共感",
+                        "きょうかん",
+                        "공감"
+                    ],
+                    [
+                        "視力",
+                        "しりょく",
+                        "시력"
+                    ],
+                    [
+                        "決め付ける",
+                        "きめつける",
+                        "단정하다"
+                    ],
+                    [
+                        "本質",
+                        "ほんしつ",
+                        "본질"
+                    ],
+                    [
+                        "認識する",
+                        "にんしきする",
+                        "인식하다"
+                    ],
+                    [
+                        "苦にする",
+                        "くにする",
+                        "근심하다, 괴로워하다"
+                    ],
+                    [
+                        "報道",
+                        "ほうどう",
+                        "보도"
+                    ],
+                    [
+                        "経る",
+                        "へる",
+                        "경과하다, 지나다"
+                    ],
+                    [
+                        "教諭",
+                        "きょうゆ",
+                        "교사"
+                    ],
+                    [
+                        "勤務する",
+                        "きんむする",
+                        "근무하다"
+                    ],
+                    [
+                        "言い訳",
+                        "いいわけ",
+                        "변명, 해명"
+                    ],
+                    [
+                        "歩む",
+                        "あゆむ",
+                        "걷다"
+                    ]
+                ]
+            }
+        ],
+        "bunkeiIntro": "本の「語彙・表現を深める」（1〜8）と「重要文法」（9〜12）です。例文をタップすると読み上げます。",
+        "bunkei": [
+            {
+                "p": "授かる",
+                "ex": "誰かから何かを与えてもらうこと",
+                "exJa": true,
+                "s": [
+                    "春に生まれたその子は、「さくら」という名を<b>{r|授|さず}かった</b>。"
+                ]
+            },
+            {
+                "p": "綴る",
+                "ex": "言葉を連ね、文章などをつくること",
+                "exJa": true,
+                "s": [
+                    "祖父の日記には取りとめもないことや大切な思い出が<b>{r|綴|つづ}られていた</b>。"
+                ]
+            },
+            {
+                "p": "決め付ける",
+                "ex": "一方的に、こうであると断定する",
+                "exJa": true,
+                "s": [
+                    "{r|万|まん}{r|引|び}き{r|犯|はん}と<b>{r|決|き}め{r|付|つ}けられ</b>、不愉快な思いをした。"
+                ]
+            },
+            {
+                "p": "認識する",
+                "ex": "物事を見分け、正しく判断すること",
+                "exJa": true,
+                "s": [
+                    "銀行のATMに、顔を<b>{r|認識|にん/しき}する</b>監視カメラが設置された。"
+                ]
+            },
+            {
+                "p": "苦",
+                "ex": "ひどく気にして、苦しみ悩むこと",
+                "exJa": true,
+                "s": [
+                    "借金を<b>{r|苦|く}</b>に、彼は自殺を試みようとした。"
+                ]
+            },
+            {
+                "p": "教諭",
+                "ex": "学校や幼稚園の先生",
+                "exJa": true,
+                "s": [
+                    "私の目標は幼稚園<b>{r|教諭|きょう/ゆ}</b>の資格を取ることです。"
+                ]
+            },
+            {
+                "p": "言い訳",
+                "ex": "自分の発言や行動を正当化するために、事情の説明や弁解をすること、また、その言葉",
+                "exJa": true,
+                "s": [
+                    "彼の話は<b>{r|言|い}い{r|訳|わけ}</b>がましくて聞いていられなかった。"
+                ]
+            },
+            {
+                "p": "歩む",
+                "ex": "(歩いて)すすむ",
+                "exJa": true,
+                "s": [
+                    "自分が信じた道を<b>{r|歩|あゆ}んで</b>いれば、いつかは目標を達成することができる。"
+                ]
+            },
+            {
+                "p": "～から…にいたるまで",
+                "ko": "~부터 …에 이르기까지",
+                "exJa": true,
+                "ex": "ある事柄の両端の事例を示し、その範囲のもの全て、という意味を表す。時間的な範囲を示す場合、「～から」が省略されることもある。",
+                "src": "サッカー<b>から</b>水泳<b>にいたるまで</b>何にでも挑戦する元気な男の子に育ちました。",
+                "s": [
+                    "薬品の開発<b>から</b>不動産業<b>にいたるまで</b>、彼の会社は様々な事業を手がけている。",
+                    "{r|今日|こん/にち}<b>にいたるまで</b>、『五体不満足』は多くの人に勇気と感動を与えてきました。"
+                ]
+            },
+            {
+                "p": "～によって",
+                "ko": "~에 따라서, ~에 의해",
+                "exJa": true,
+                "ex": "原因・理由を表す。多くの場合「で」に置き換えることができるが、「～によって」のほうが原因・理由の意味が明確に示される。",
+                "src": "彼の言葉<b>によって</b>、障害の本質とは「不幸」なのではなく、その人に与えられた「個性」の一つなのだと認識させられました。",
+                "s": [
+                    "地球温暖化<b>によって</b>、北極の氷は年々減少している。",
+                    "毎日会社まで歩くこと<b>によって</b>、運動不足を{r|解消|かい/しょう}しています。"
+                ]
+            },
+            {
+                "p": "～こそ",
+                "ko": "~야말로",
+                "exJa": true,
+                "ex": "「他ではなく、これ」というように、ある事柄を強調する時に使う。",
+                "src": "失敗の原因を障害に求めたりすること<b>こそ</b>が不幸なのです。",
+                "s": [
+                    "今年の夏<b>こそ</b>海外旅行へ行きたい。",
+                    "オリンピックでメダルを取ること<b>こそ</b>が、私の夢なのです。"
+                ]
+            },
+            {
+                "p": "～ことなく",
+                "ko": "~하지 않고, ~하는 일 없이",
+                "exJa": true,
+                "ex": "「それをしないで」という状況や手段を表す。書き言葉として使われることが多い。",
+                "src": "彼は障害を苦にする<b>ことなく</b>テレビの報道番組のサブキャスターとなり…",
+                "s": [
+                    "彼は、高校を卒業する<b>ことなく</b>単身でアメリカへ渡り、プロゴルファーの道を目指した。",
+                    "私の父は、土日も休む<b>ことなく</b>、家族のために働いてくれている。"
+                ]
+            }
+        ],
+        "kaiwa": {
+            "scene": "＜図書館にて＞",
+            "names": {"A": "ヨンハ", "B": "彩"},
+            "answers": [],
+            "lines": [
+                [
+                    "A",
+                    "あ、彩。何の本を読んでるの？"
+                ],
+                [
+                    "B",
+                    "『五体不満足』だよ。生まれつき両腕と両足がないという障害を持った乙武さんの本。"
+                ],
+                [
+                    "A",
+                    "乙武さんって……あぁ。テレビで見たことがあるなぁ。明るくて優秀で、キャスターをしたり、本を書いたり、先生をしたり、何でも出来るすごい人だよね。どんなことが書いてあるの？"
+                ],
+                [
+                    "B",
+                    "一番印象が強かったのは、「障害は不便です。だけど、不幸ではありません」という言葉かな。私、今までは障害がある人と自分達とは違う人間で、そういう人たちは不幸なんじゃないかって思っている部分があって。"
+                ],
+                [
+                    "A",
+                    "彼らに対する見方が変わったっていうことだね。僕も読んでみたいな。読み終わったら貸してもらってもいいかな。"
+                ],
+                [
+                    "B",
+                    "うん、もちろん。ヨンハの感想も聞かせてね。"
+                ]
+            ]
+        },
+        "bio": {
+            "years": "（1976～）",
+            "text": "ジャーナリストを経て教師。障害者としての生活体験を綴った『五体不満足』の作者。",
+            "note": "名言：「障害は不便です。だけど、不幸ではありません。」",
+            "source": "名言の出典：乙武洋匡『五体不満足』講談社"
+        }
+    };
+    READINGS['mg1-2'] = {
+        "id": "mg1-2",
+        "book": "meigen-dokkai-1",
+        "no": 2,
+        "chapter": "親から子への恩返し",
+        "title": "親から子への恩返し",
+        "author": "山田風太郎",
+        "authorHtml": "<ruby>山<rt>やま</rt>田<rt>だ</rt></ruby>　<ruby>風<rt>ふう</rt>太<rt>た</rt>郎<rt>ろう</rt></ruby>",
+        "tabs": [
+            [
+                "text",
+                "本文"
+            ],
+            [
+                "q",
+                "考えよう"
+            ],
+            [
+                "kanji",
+                "読解チェック"
+            ],
+            [
+                "words",
+                "語彙"
+            ],
+            [
+                "bunkei",
+                "表現・文法"
+            ],
+            [
+                "kaiwa",
+                "会話"
+            ],
+            [
+                "bio",
+                "人物"
+            ]
+        ],
+        "notes": {
+            "1": {
+                "word": "時代小説",
+                "text": "古い時代を舞台にした小説"
+            },
+            "2": {
+                "word": "『忍法帖』シリーズ",
+                "text": "雑誌で連載していた風太郎の小説。『忍法帖』と名前のつく一連の小説。"
+            },
+            "3": {
+                "word": "東京医専",
+                "text": "東京医学専門学校。現在の東京医科大学。"
+            },
+            "4": {
+                "word": "拱手傍観",
+                "text": "何もしないで、ただ眺めていること。"
+            }
+        },
+        "pages": [
+            {
+                "p": 22,
+                "lines": [
+                    "　{r|山田風太郎|やま/だ/ふう/た/ろう}は、推理小説、{n1|時代小説}などの分野で数多くの作品",
+                    "を残した作家で、60年代に{n2|『{r|忍法帖|にん/ぽう/ちょう}』シリーズ}で{r|一世|いっ/せい}を{r|風靡|ふう/び}しまし",
+                    "た。映画化、テレビドラマ化された作品もいくつかあり、最近では",
+                    "2005年に、『{r|甲賀忍法帖|こう/が/にん/ぽう/ちょう}』が『SHINOBI』というタイトルで映画化さ",
+                    "れました。",
+                    "　風太郎は、戦時中から戦後にかけて{n3|{r|東京医専|とう/きょう/い/せん}}(東京医学専門学校)",
+                    "という学校で医学を学んでいましたが、在学中の1947年に作家と",
+                    "してデビューを果たします。そして1953年に妻・{r|啓子|けい/こ}さんと結婚",
+                    "し、翌54年に長女の{r|佳織|か/おり}さん、57年に長男の{r|知樹|とも/き}さんが誕生しま",
+                    "した。",
+                    "　風太郎は戦時中の1942年(当時19歳)から晩年に至るまで、ほとん",
+                    "ど欠かすことなく日記を付け続けていました。そのうち{r|初期|しょ/き}のもの",
+                    "は{r|単行本|たん/こう/ぼん}として出版されていて、私たちも読むことができます。",
+                    "後に作家となる人物が書いたもの<b>だけあって</b>、終戦前後の東京の人",
+                    "々の暮らしぶりが詳しく記録されており、激しい{r|空襲|くう/しゅう}のあった日な",
+                    "ど、一日分の日記が数十ページに及んでいることもあります。これ",
+                    "らの記録は、個人の日記<b>といえども</b>、歴史的価値の高い資料として",
+                    "よく知られています。",
+                    "　佳織さんが中学2年生になる年に、風太郎はそれまでに付けてい",
+                    "た日記の中から、佳織さんと知樹さんが登場する部分だけを抜き出",
+                    "し、別の日記帳に書き写しました。その{r|巻頭|かん/とう}には、「これ父の眼よ",
+                    "り見たる佳織知樹の、彼らにも{r|混沌|こん/とん}たる幼年時代の記録なり。ほと",
+                    "んど{n4|{r|拱手傍観|きょう/しゅ/ぼう/かん}}していたる父の眼にすら、かくのごとき景あり、終始",
+                    "一貫して傍らにありその世話をせる母にもし筆あらばその記録はこ",
+                    "れに数万倍するものあらん」と記されています。(簡単な日本語に直"
+                ]
+            },
+            {
+                "p": 23,
+                "lines": [
+                    "すと、「これは、父の眼から見た佳織と知樹の、彼ら自身にとって",
+                    "も混沌とした幼年時代の記録である。ほとんど腕組みして眺めてい",
+                    "ただけの父の眼にすら、こんなにも豊かに色々な出来事が映ってい",
+                    "た。いつもそばで世話をしていた母親が、もし同じように日記を付",
+                    "けていたならば、その記録はこの数万倍に及ぶだろう」という内容",
+                    "です。)",
+                    "　風太郎は、自分が幼い頃に両親を亡くしていることもあって、家",
+                    "族をとても大切にする人物だったようです。日記には、二人の子ど",
+                    "もが生まれ、名前を付けられ、歩きはじめ、言葉を覚え、学校へ入",
+                    "り、毎日喧嘩しながら元気に育ってゆく姿が、愛情あふれる{r|筆致|ひっ/ち}で",
+                    "{r|克明|こく/めい}に記録されています。そして佳織さんが結婚して家を出ること",
+                    "になったとき、娘を送り出す父・風太郎は、大切に保管していたこ",
+                    "の「{r|育児日記|いく/じ/にっ/き}」をプレゼントしたのでした。作家である父<b>ならではの</b>",
+                    "贈り物を受け取った佳織さんは、感激<b>のきわみ</b>であったことでしょう。",
+                    "この日記は、風太郎の{r|没後|ぼっ/こ}2006年に公開・出版されています。",
+                    "{>|名言の出典：山田風太郎『山田風太郎 育児日記』{r|朝日新聞社|あさ/ひ/しん/ぶん/しゃ}}"
+                ]
+            },
+            {
+                "p": 29,
+                "lines": [
+                    "<b>コラム　交換日記</b>",
+                    "　日本には、「交換日記」といって、1冊の日記帳を友人などの間で{r|共有|きょう/ゆう}し、順番に回しながら",
+                    "日記をつけたりメッセージを書き込んだりする習慣があります。",
+                    "　例えば、{r|鈴木|すず/き}さんと{r|山田|やま/だ}さんが交換日記をしていたとしましょう。鈴木さんがその日の出来",
+                    "事や、山田さんに対するメッセージをノートに書き、それを次の日に山田さんに渡します。山",
+                    "田さんは、鈴木さんの書いた前日の日記に対するコメントや、その日の出来事を日記に記し、",
+                    "次の日にはまた鈴木さんに渡します。個人的な体験を共有し、またそれに対するメッセージを",
+                    "伝え合うので、友情や愛情が深まるコミュニケーション方法として親しまれてきました。",
+                    "　1990年代に小・中学生、特に女の子の間で流行し、現在ではインターネットが発達した",
+                    "ためそれほど一般的ではありませんが、若い女性の中には交換日記を楽しんでいる人もいま",
+                    "す。交換日記の起源は定かではありませんが、古くは江戸時代から存在していたという記録",
+                    "も残っているそうです。",
+                    "　あなたも友達との友情、あるいは恋人との愛情を深めるために、「交換日記」を始めてみるの",
+                    "も良いかもしれません。"
+                ]
+            }
+        ],
+        "qTitle": "ウォームアップ・読む前に",
+        "tebiki": [
+            {
+                "t": "ウォームアップ：名言を読んでみましょう。この言葉は、山田風太郎が娘にプレゼントした『育児日記』に書かれたものです。あなたにとって親からもらったプレゼントや言葉の中で一番の思い出のものは何ですか。その理由は何でしょう。隣の人と話し合いましょう。"
+            },
+            {
+                "t": "山田風太郎は、どのようなジャンルの作品を残した作家ですか。",
+                "ex": "推理小説、時代小説などの分野で数多くの作品を残した作家。",
+                "quote": "推理小説",
+                "page": 22
+            },
+            {
+                "t": "娘にプレゼントした『育児日記』には何が詳しく記録されていますか。",
+                "ex": "二人の子どもが生まれ、名前を付けられ、歩きはじめ、言葉を覚え、学校へ入り、毎日喧嘩しながら元気に育ってゆく姿。",
+                "quote": "日記には、二人の子ど",
+                "page": 23
+            }
+        ],
+        "ronriTitle": "タスク",
+        "ronri": [
+            {
+                "t": "もし自分の子供がいたら、どのように感じるのでしょうか。また、子供に何をしてあげたいと考えますか。それは自分が親から受けてきたものと同じでしょうか。",
+                "note": "山田は「子供は存在するだけで幸せ」というようなことを言っています。そして、子供の成長の記録である『育児日記』を娘にプレゼントします。文章にまとめ、他の人とも比べてみましょう。"
+            }
+        ],
+        "kanjiIntro": "本の「読解チェック」です。答えは本の解答ではなく、Claude が本文から選んだものです。",
+        "kanji": [
+            {
+                "title": "Q1 山田風太郎は自分の娘に、いつ、何をプレゼントしたか答えなさい。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "いつ、何をプレゼントしたか。",
+                        "a": "娘が結婚して家を出るときに、子供たちの成長を記録した「育児日記」",
+                        "opts": [
+                            "娘が中学2年生になる年に、自分が書いた小説の単行本",
+                            "娘が結婚して家を出るときに、子供たちの成長を記録した「育児日記」",
+                            "娘が結婚して家を出るときに、戦時中から付けていた日記の全て",
+                            "自分が亡くなった後の2006年に、出版された「育児日記」"
+                        ],
+                        "note": "※原本は書き込み式の問題（選択肢はClaudeが作成）。「佳織さんが結婚して家を出ることになったとき、…この「育児日記」をプレゼントしたのでした」"
+                    }
+                ]
+            },
+            {
+                "title": "Q2 山田風太郎が家族を大切にしたのには、どんな理由があると言われているか答えなさい。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "どんな理由があると言われているか。",
+                        "a": "自分が幼い頃に両親を亡くしていたから。",
+                        "opts": [
+                            "自分が幼い頃に両親を亡くしていたから。",
+                            "戦争で家族と離れて暮らしていたから。",
+                            "医学を学び、命の大切さを知っていたから。",
+                            "妻が一生懸命に子供の世話をしていたから。"
+                        ],
+                        "note": "※原本は書き込み式の問題（選択肢はClaudeが作成）。「風太郎は、自分が幼い頃に両親を亡くしていることもあって、家族をとても大切にする人物だったようです」"
+                    }
+                ]
+            },
+            {
+                "title": "Q3 本文の内容にふさわしいものを一つ選びなさい。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "ふさわしいものはどれか。",
+                        "a": "山田風太郎は、終戦前後の東京の人々の暮らしを日記に書きとめていた。",
+                        "opts": [
+                            "山田風太郎は、妻よりも一生懸命に子供たちの世話をした。",
+                            "山田風太郎は、子供に関する日記しか書かなかった。",
+                            "山田風太郎は、幼い頃に両親を亡くしたので、家族よりも仕事を大事にした。",
+                            "山田風太郎は、終戦前後の東京の人々の暮らしを日記に書きとめていた。"
+                        ],
+                        "note": "「終戦前後の東京の人々の暮らしぶりが詳しく記録されており」"
+                    }
+                ]
+            }
+        ],
+        "wordsIntro": "本の「語彙・表現ボックス」です。言葉をタップすると読み上げます。＋で単語帳に追加（意味は韓国語のまま入ります）。",
+        "words": [
+            {
+                "sec": "語彙・表現ボックス",
+                "list": [
+                    [
+                        "報酬",
+                        "ほうしゅう",
+                        "보수, 보답"
+                    ],
+                    [
+                        "声を張り上げる",
+                        "こえをはりあげる",
+                        "소리를 지르다"
+                    ],
+                    [
+                        "一世を風靡する",
+                        "いっせいをふうびする",
+                        "일세를 풍미하다"
+                    ],
+                    [
+                        "果たす",
+                        "はたす",
+                        "완수하다, 달성하다"
+                    ],
+                    [
+                        "晩年",
+                        "ばんねん",
+                        "만년"
+                    ],
+                    [
+                        "欠かす",
+                        "かかす",
+                        "빠뜨리다, 빼다"
+                    ],
+                    [
+                        "初期",
+                        "しょき",
+                        "초기"
+                    ],
+                    [
+                        "単行本",
+                        "たんこうぼん",
+                        "단행본"
+                    ],
+                    [
+                        "暮らしぶり",
+                        "くらしぶり",
+                        "생활방식"
+                    ],
+                    [
+                        "空襲",
+                        "くうしゅう",
+                        "공습"
+                    ],
+                    [
+                        "抜き出す",
+                        "ぬきだす",
+                        "빼다, 골라내다"
+                    ],
+                    [
+                        "巻頭",
+                        "かんとう",
+                        "권두, 책머리"
+                    ],
+                    [
+                        "混沌",
+                        "こんとん",
+                        "혼돈"
+                    ],
+                    [
+                        "幼年",
+                        "ようねん",
+                        "유년"
+                    ],
+                    [
+                        "拱手傍観",
+                        "きょうしゅぼうかん",
+                        "수수방관"
+                    ],
+                    [
+                        "終始一貫",
+                        "しゅうしいっかん",
+                        "시종일관"
+                    ],
+                    [
+                        "傍ら",
+                        "かたわら",
+                        "곁, 옆"
+                    ],
+                    [
+                        "腕組みする",
+                        "うでぐみする",
+                        "팔짱을 끼다"
+                    ],
+                    [
+                        "筆致",
+                        "ひっち",
+                        "필치"
+                    ],
+                    [
+                        "克明に",
+                        "こくめいに",
+                        "자세하게"
+                    ],
+                    [
+                        "保管する",
+                        "ほかんする",
+                        "보관하다"
+                    ],
+                    [
+                        "没後",
+                        "ぼつご",
+                        "사망 후"
+                    ],
+                    [
+                        "公開する",
+                        "こうかいする",
+                        "공개하다"
+                    ]
+                ]
+            }
+        ],
+        "bunkeiIntro": "本の「語彙・表現を深める」（1〜9）と「重要文法」（10〜13）です。例文をタップすると読み上げます。",
+        "bunkei": [
+            {
+                "p": "声を張り上げる",
+                "ex": "大きな声を出す",
+                "exJa": true,
+                "s": [
+                    "子供がいたずらをしたので、お母さんは<b>{r|声|こえ}を{r|張|は}り{r|上|あ}げて</b>叱った。"
+                ]
+            },
+            {
+                "p": "一世を風靡する",
+                "ex": "ある時代に広く知れわたり、流行する",
+                "exJa": true,
+                "s": [
+                    "{r|鳥山明|とり/やま/あき/ら}は『Dr.スランプ』や『ドラゴンボール』などの作品を描き、日本を代表する漫画家として<b>{r|一世|いっ/せい}を{r|風靡|ふう/び}しました</b>。"
+                ]
+            },
+            {
+                "p": "欠かす",
+                "ex": "怠る／間を抜かす",
+                "exJa": true,
+                "s": [
+                    "私の友人はその日に食べた物を毎日<b>{r|欠|か}かさず</b>、日記に書き記しています。"
+                ]
+            },
+            {
+                "p": "暮らしぶり",
+                "ex": "日々の生活の様子",
+                "exJa": true,
+                "s": [
+                    "戦争直後は、日本全国の人々の<b>{r|暮|く}らしぶり</b>はひどい状態でした。"
+                ]
+            },
+            {
+                "p": "終始一貫",
+                "ex": "はじめから終わりまで変わらないこと",
+                "exJa": true,
+                "s": [
+                    "彼はどんなに{r|反論|はん/ろん}されても、<b>{r|終始一貫|しゅう/し/いっ/かん}</b>、自分の意見を主張し続けた。"
+                ]
+            },
+            {
+                "p": "傍ら",
+                "ex": "そば／近く",
+                "exJa": true,
+                "s": [
+                    "<b>{r|傍|かたわ}ら</b>で寝ている子供の顔を見て、とても可愛いと感じた。"
+                ]
+            },
+            {
+                "p": "腕組みする",
+                "ex": "両腕を胸の前で組む",
+                "exJa": true,
+                "s": [
+                    "私は小さい頃、帰りが少しでも遅くなると、玄関で<b>{r|腕組|うで/ぐ}みして</b>待っている父によく叱られた。"
+                ]
+            },
+            {
+                "p": "没後",
+                "ex": "死んだ後／亡くなった後",
+                "exJa": true,
+                "s": [
+                    "風太郎の作品は時代を超えて読み{r|継|つ}がれており、生前はもとより、<b>{r|没後|ぼっ/こ}</b>にも非常に評価が高い。"
+                ]
+            },
+            {
+                "p": "克明に",
+                "ex": "細かな点まではっきりと",
+                "exJa": true,
+                "s": [
+                    "山田風太郎の『{r|戦中派不戦日記|せん/ちゅう/は/ふ/せん/にっ/き}』は、一人の医大生の視点から昭和20年の東京での体験と心情を<b>{r|克明|こく/めい}に</b>描いた日記である。"
+                ]
+            },
+            {
+                "p": "～だけあって",
+                "ko": "~답게, 한 만큼",
+                "exJa": true,
+                "ex": "「AだけあってB」の形で、AはBの理由を表す。「～ので、それにふさわしく」という意味を含み、Bには感心や褒めの表現がくることが多い。",
+                "src": "後に作家となる人物が書いたもの<b>だけあって</b>、終戦前後の東京の人々の暮らしぶりが詳しく記録されており…",
+                "s": [
+                    "5年もアメリカに住んでいた<b>だけあって</b>、彼女の英語の発音はきれいだ。",
+                    "さすが山田風太郎の原作<b>だけあって</b>、『SHINOBI』は面白い映画だった。"
+                ]
+            },
+            {
+                "p": "～と(は)いえども",
+                "ko": "~라고(는) 해도",
+                "exJa": true,
+                "ex": "「～であっても／～と言っても」という意味。何かの程度がはなはだしいものを取りあげ、その特性に反することを後ろで述べる。",
+                "src": "これらの記録は、個人の日記<b>といえども</b>、歴史的価値の高い資料としてよく知られています。",
+                "s": [
+                    "あの厳しくて怖い先生<b>といえども</b>、家では奥さんに頭が上がらないらしい。",
+                    "家族から離れての一人暮らしは寂しい<b>とはいえども</b>、友達がすぐ近くに住んでいるから、そのような気持ちにはならない。"
+                ]
+            },
+            {
+                "p": "～ならではの",
+                "ko": "~만이 가능한",
+                "exJa": true,
+                "ex": "「～だからこそできる／～でなければできない」という意味。それ以外では不可能である、あるいは、それでなければならないことを表す。",
+                "src": "作家である父<b>ならではの</b>贈り物を受け取った佳織さんは…",
+                "s": [
+                    "実家から{r|仕送|し/おく}りが届いた。私のことをよく知る母<b>ならではの</b>ものが箱に詰まっていた。",
+                    "味付けが薄く、{r|食材|しょく/ざい}の色を生かした料理は、{r|京都|きょう/と}<b>ならではの</b>ものと言える。"
+                ]
+            },
+            {
+                "p": "～のきわみ",
+                "ko": "~의 궁극, 최고의 ~",
+                "exJa": true,
+                "ex": "物事が最高の状態になること。「感激のきわみ」のように感情を表す言葉とともに使われることが多い。",
+                "src": "佳織さんは、感激<b>のきわみ</b>であったことでしょう。",
+                "s": [
+                    "風太郎の「明治もの」は、彼の構成力の{r|緻密|ち/みつ}さ<b>のきわみ</b>と言えよう。",
+                    "金や名誉を得ることよりも、家族が健康で仲良く暮らせることこそ、幸せ<b>のきわみ</b>であろう。"
+                ]
+            }
+        ],
+        "kaiwa": {
+            "scene": "＜食堂で＞",
+            "names": {
+                "A": "拓也",
+                "B": "ジウ"
+            },
+            "note": "＊馴れ初め：恋愛関係、あるいは、結婚関係である二人が、知り合ったきっかけ。恋愛を始めたきっかけ。",
+            "answers": [],
+            "lines": [
+                [
+                    "A",
+                    "昨日、両親と話をしていたら二人の＊{r|馴|な}れ{r|初|そ}めを聞いたんだ。"
+                ],
+                [
+                    "B",
+                    "へぇー、面白いね。どんな馴れ初め？"
+                ],
+                [
+                    "A",
+                    "二人が大学の同級生だったとき、{r|親父|おや/じ}がお{r|袋|ふくろ}に「僕と交換日記をしてください」って告白したんだって。"
+                ],
+                [
+                    "B",
+                    "ははは、面白いお父さんだね。"
+                ],
+                [
+                    "A",
+                    "結局、その交換日記は6年も続いたとかで、ある日、親父が日記の中に「一生二人で日記を書き続けたいね」と書いて、お袋が「そうだね」と返事したら、親父から「あのメッセージは俺からのプロポーズ。返事してくれてありがとう」と言われたんだって。お袋はわけのわからないプロポーズをされて少し不満だったみたいだけど、結局二人は結婚して、僕が生まれたってわけ。"
+                ],
+                [
+                    "B",
+                    "へぇー、ドラマみたいな話だね。いいな～、素敵。"
+                ],
+                [
+                    "A",
+                    "うーん、そうだけど、自分の親の話だから変な気分だよ。"
+                ],
+                [
+                    "B",
+                    "確かに。私も自分の親がそうだったら複雑かも。私も今度両親の馴れ初めについて聞いてみようかな。"
+                ]
+            ]
+        },
+        "bio": {
+            "years": "（1922～2001）",
+            "text": "小説家。『忍法帖』シリーズなどの小説や本人の日記が有名。また、風太郎の作品は映画や漫画になっている。",
+            "note": "名言：「子供というものは、存在するだけで親はその報酬を受けている。テーブルの向こうに小さな赤い顔をならべて飯を食っている風景、午後になると佳織は学校から、夕方になると知樹は外から「タダイマー」と声はりあげて帰って来る声、それで充分である。」（説明：親は自分の子供がそこにいるというだけで幸せになるものだ。健康で、生き生きと成長してゆく子供。子供たちがご飯を食べている姿を見、学校や遊びから帰ってくる声を聞くだけで、親にとっては十分なのである。その日常的な子供の姿の全てが、親に十分な恩恵をもたらしている。）",
+            "source": "名言の出典：山田風太郎『山田風太郎 育児日記』朝日新聞社"
+        }
+    };
+    READINGS['mg1-3'] = {
+        "id": "mg1-3",
+        "book": "meigen-dokkai-1",
+        "no": 3,
+        "chapter": "栄光と挫折から真髄を極める",
+        "title": "栄光と挫折から真髄を極める",
+        "author": "羽生善治",
+        "authorHtml": "<ruby>羽<rt>は</rt>生<rt>ぶ</rt></ruby>　<ruby>善<rt>よし</rt>治<rt>はる</rt></ruby>",
+        "tabs": [
+            [
+                "text",
+                "本文"
+            ],
+            [
+                "q",
+                "考えよう"
+            ],
+            [
+                "kanji",
+                "読解チェック"
+            ],
+            [
+                "words",
+                "語彙"
+            ],
+            [
+                "bunkei",
+                "表現・文法"
+            ],
+            [
+                "kaiwa",
+                "会話"
+            ],
+            [
+                "bio",
+                "人物"
+            ]
+        ],
+        "notes": {
+            "1": {
+                "word": "NHK",
+                "en": "Nippon Hoso Kyokai",
+                "text": "日本放送協会。日本の公共放送局。"
+            },
+            "2": {
+                "word": "棋士",
+                "text": "将棋のプロ。"
+            },
+            "3": {
+                "word": "指し手",
+                "text": "将棋で駒（こま）を進める方法。"
+            },
+            "4": {
+                "word": "七冠",
+                "text": "日本の将棋には、「竜王（りゅうおう）」「名人（めいじん）」「王将（おうしょう）」「王座（おうざ）」「棋聖（きせい）」「棋王（きおう）」「王位（おうい）」の名のつく試合があり、勝者には称号としてその名が与えられる。7つ全ての称号を獲得することを「七冠（ななかん）」と呼ぶ。"
+            }
+        },
+        "pages": [
+            {
+                "p": 32,
+                "lines": [
+                    "　{n1|NHK}が放送しているテレビ番組に、❶<u>『プロフェッショナル　仕事の{r|流儀|りゅう/ぎ}』</u>",
+                    "というものがあります。大工、医師、パイロット、学者、",
+                    "スポーツ選手、料理人、農家、経営者、教師、芸術家などあらゆる",
+                    "分野<b>にわたって</b>、第一線で活躍する「プロフェッショナル」をゲスト",
+                    "に招き、脳科学者の{r|茂木健一郎|も/ぎ/けん/いち/ろう}が対談する番組です。どんな分野<b>であれ</b>、",
+                    "一流の仕事を成し遂げている「プロフェッショナル」たちの人",
+                    "生経験と仕事哲学は、深い{r|含蓄|がん/ちく}が込められていて聴き応えがあるも",
+                    "ので、『プロフェッショナル』はたいへんな人気番組となっていま",
+                    "す。",
+                    "　この番組の第20回放送のゲストが{r|羽生善治|は/ぶ/よし/はる}でした。羽生は現代の",
+                    "日本で最も有名な{n2|{r|棋士|き/し}}です。稀に見る発想力・直感力を武器に大",
+                    "胆な{n3|指し手}で周囲をうならせる天才で、2005年に出版された『決断",
+                    "力』という著書は、将棋ファンに限らず幅広く読まれてベストセラ",
+                    "ーとなりました。",
+                    "　羽生は15歳で棋士となり、19歳で「竜王」の称号を獲得し、25歳",
+                    "で史上初の{n4|七冠}制覇を成し遂げました。しかし、デビューからわず",
+                    "か10年で{r|棋界|き/かい}の頂点に立ってしまった後は、❷<u>「この先、何をすれば良いのか」が分からなくなった</u>",
+                    "そうです。不安や迷いが生じ、30",
+                    "歳を過ぎると自信を持っていた「ひらめき」や「記憶力」にもかげりが",
+                    "見え始め、持っていた7つの称号も、「王座」のほかは全てライバル",
+                    "たちに奪われてしまいました。",
+                    "　そんなある日、見慣れているはずの光景に目が留まりました。ベ",
+                    "テランの棋士が、還暦を過ぎてもなお{r|若手|わか/て}の棋士を相手に真剣勝負",
+                    "で将棋を指している姿を見て、はっとしたのです。「<b>ただ</b>勝負に勝",
+                    "つこと<b>のみ</b>を考えるのではなく、生涯をかけて、自分の将棋を究め"
+                ]
+            },
+            {
+                "p": 33,
+                "lines": [
+                    "ること」――❸<u>羽生に新たな目標が生まれました</u>。",
+                    "　「情熱を持って続けていくことって、20代の頃は当たり前のこと",
+                    "だと思っていたんですが、じつはこれが果てしなく難しいことなん",
+                    "です。瞬間のひらめきとかきらめきっていうのも、もちろん大事な",
+                    "要素ではありますが、長く走り続けられることこそが一番の才能で",
+                    "す。」",
+                    "　羽生は38歳となった現在も、己の将棋を{r|究|きわ}める<b>べく</b>、棋界の最前",
+                    "線でライバルたちと{r|鎬|しのぎ}を削っています。",
+                    "{>|名言の出典：NHK『プロフェッショナル 仕事の流儀』2006年7月13日放送}"
+                ]
+            },
+            {
+                "p": 39,
+                "lines": [
+                    "<b>コラム　日本のテレビ局</b>",
+                    "　本文中にNHK(日本放送協会)が出てきました。これは日本の公共放送局で、テレビ放送や",
+                    "ラジオ放送を行っています。公共放送とは、営利を目的とせず、かといって国家の統制下に",
+                    "あるわけでもなく、誰もが等しく必要な情報を得ることができるために行われる放送です。",
+                    "日本でテレビを持っている世帯はすべて、NHKに受信料を支払っています。NHKはこの受",
+                    "信料収入で番組を制作し、放送しているため、いわゆるテレビCMのような広告は流れま",
+                    "せん。",
+                    "　これに対して、民間放送(民放)というものも存在します。全国ネットを持っている主要な",
+                    "民放テレビ局は、日本テレビ、TBS、フジテレビ、テレビ朝日、テレビ東京の5つです。民",
+                    "放は、スポンサーとなっている企業のCMによって、広告収入を得て番組を制作・放送して",
+                    "おり、視聴者は視聴料を支払う必要がありません。こうした放送は従来「地上波放送」と呼ば",
+                    "れ、日本のテレビの主流でした。しかし近年では、有料で視聴する「衛星放送」や「ケーブルテ",
+                    "レビ」の利用者も増加しつつあります。",
+                    "　さらに、地方に行けばその地方のテレビ局が存在することも多く、地元の話題やニュースを",
+                    "取り上げて、地域に{r|密着|みっ/ちゃく}した特色ある番組を放送しています。日本を訪れた際に、機会があ",
+                    "ればこうしたローカル放送に注目してみるのも面白いかも知れません。"
+                ]
+            }
+        ],
+        "qTitle": "ウォームアップ・読む前に",
+        "tebiki": [
+            {
+                "t": "ウォームアップ：名言を読んでみましょう。羽生は才能をどんなものだと思っていますか。それに対してあなたはどう思いますか。そして、人間の才能に関して知っている名言(ことば)があれば、発表してみましょう。"
+            },
+            {
+                "t": "読む前に（羽生の棋士としての成功と挫折、そしてあるきっかけに注目しながら読み、ポイントをまとめましょう）① 成功：",
+                "ex": "15歳で棋士となり、19歳で「竜王」の称号を獲得し、25歳で史上初の七冠制覇を成し遂げた。",
+                "quote": "羽生は15歳で棋士",
+                "page": 32
+            },
+            {
+                "t": "② 挫折：",
+                "ex": "棋界の頂点に立った後、「この先、何をすれば良いのか」が分からなくなり、30歳を過ぎると「ひらめき」や「記憶力」にもかげりが見え始め、「王座」のほかの称号を全てライバルたちに奪われた。",
+                "quote": "しかし、デビューからわず",
+                "page": 32
+            },
+            {
+                "t": "③ きっかけ：",
+                "ex": "ベテランの棋士が、還暦を過ぎてもなお若手の棋士を相手に真剣勝負で将棋を指している姿を見て、はっとした。",
+                "quote": "そんなある日",
+                "page": 32
+            },
+            {
+                "t": "読解チェックQ4：そこから生まれた新たな目標を韓国語に訳しなさい。",
+                "ex": "단지 승부에 이기는 것만을 생각하는 것이 아니라, 평생을 걸고 자신의 장기를 끝까지 추구하는 것.",
+                "quote": "ること」",
+                "page": 33
+            }
+        ],
+        "ronriTitle": "タスク：失敗から学んだこと",
+        "ronri": [
+            {
+                "t": "成功や失敗・挫折とはどういうものか。",
+                "note": "人生において「成功」だけしかないということはなく、誰でも数多くの「失敗」や「挫折」を繰り返していることでしょう。あなたが「失敗」や「挫折」から学んだこと、また、それが自分にとってプラスになったことなどを具体的にまとめてみましょう。以下の要素を盛り込んで文章を書きましょう。"
+            },
+            {
+                "t": "自分の失敗・挫折の経験談。"
+            },
+            {
+                "t": "その経験は自分にどのような影響を与えたのか。"
+            }
+        ],
+        "kanjiIntro": "本の「読解チェック」です。答えは本の解答ではなく、Claude が本文から選んだものです。",
+        "kanji": [
+            {
+                "title": "Q1 本文の内容に合致するものを一つ選びなさい。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "合致するものはどれか。",
+                        "a": "羽生は、一瞬のうちに判断することよりも、長く努力することのほうが大切だと考えている。",
+                        "opts": [
+                            "羽生は、七冠制覇はしたが、その後全ての称号を取られてしまった。",
+                            "羽生は、一瞬のうちに判断することよりも、長く努力することのほうが大切だと考えている。",
+                            "羽生は、今まで常に自分に自信があり、困難に出会うことなど無かった。",
+                            "羽生は、挫折から立ち直ったが、第一線で活躍するほどの力を取り戻していない。"
+                        ],
+                        "note": "「長く走り続けられることこそが一番の才能です」。1は「王座」が残った、3は不安や迷いが生じた、4は今も最前線にいるので×。"
+                    }
+                ]
+            },
+            {
+                "title": "Q2 ❶『プロフェッショナル 仕事の流儀』とは、どんな番組であるか、説明しなさい。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "どんな番組か。",
+                        "a": "あらゆる分野で第一線で活躍するプロフェッショナルをゲストに招き、茂木健一郎が対談する番組。",
+                        "opts": [
+                            "あらゆる分野で第一線で活躍するプロフェッショナルをゲストに招き、茂木健一郎が対談する番組。",
+                            "若手のプロフェッショナルが、ベテランに仕事の流儀を教わる番組。",
+                            "脳科学者の茂木健一郎が、脳の仕組みについて解説する番組。",
+                            "将棋の棋士たちが真剣勝負で将棋を指す様子を放送する番組。"
+                        ],
+                        "note": "※原本は書き込み式の問題（選択肢はClaudeが作成）。"
+                    }
+                ]
+            },
+            {
+                "title": "Q3 ❷「この先、何をすれば良いのか」が分からなくなった理由を、「～こと」につながるように本文から抜き出しなさい。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "（　　　　）こと",
+                        "a": "デビューからわずか10年で棋界の頂点に立ってしまった",
+                        "opts": [
+                            "デビューからわずか10年で棋界の頂点に立ってしまった",
+                            "「ひらめき」や「記憶力」にもかげりが見え始め",
+                            "持っていた7つの称号を全てライバルたちに奪われた",
+                            "還暦を過ぎてもなお若手の棋士を相手に将棋を指している"
+                        ],
+                        "note": "※原本は書き込み式の問題（選択肢はClaudeが作成）。"
+                    }
+                ]
+            },
+            {
+                "title": "Q4 ❸「羽生に新たな目標が生まれました」のきっかけとなった出来事：（❶　）を過ぎた（❷　）が、若い棋士を相手に、（❸　）ことなく、将棋を指していたこと。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "❶",
+                        "a": "還暦",
+                        "opts": [
+                            "還暦",
+                            "30歳",
+                            "生涯",
+                            "最前線"
+                        ],
+                        "note": "※原本は書き込み式の問題（選択肢はClaudeが作成）。"
+                    },
+                    {
+                        "q": "❷",
+                        "a": "ベテランの棋士",
+                        "opts": [
+                            "ベテランの棋士",
+                            "若手の棋士",
+                            "ライバルたち",
+                            "脳科学者"
+                        ],
+                        "note": "※原本は書き込み式の問題（選択肢はClaudeが作成）。"
+                    },
+                    {
+                        "q": "❸",
+                        "a": "手を抜く",
+                        "opts": [
+                            "手を抜く",
+                            "勝負に勝つ",
+                            "真剣に考える",
+                            "自分の将棋を究める"
+                        ],
+                        "note": "※原本は書き込み式の問題（選択肢はClaudeが作成）。本文の「真剣勝負で」を言い換えたもので、Claude の推測です。新たな目標の韓国語訳は「考えよう」タブにあります。"
+                    }
+                ]
+            }
+        ],
+        "wordsIntro": "本の「語彙・表現ボックス」です。言葉をタップすると読み上げます。＋で単語帳に追加（意味は韓国語のまま入ります）。",
+        "words": [
+            {
+                "sec": "語彙・表現ボックス",
+                "list": [
+                    [
+                        "ひらめき",
+                        "",
+                        "번쩍임, 빛남"
+                    ],
+                    [
+                        "きらめき",
+                        "",
+                        "반짝임"
+                    ],
+                    [
+                        "情熱",
+                        "じょうねつ",
+                        "정열"
+                    ],
+                    [
+                        "流儀",
+                        "りゅうぎ",
+                        "양식, 방식"
+                    ],
+                    [
+                        "第一線",
+                        "だいいっせん",
+                        "제일선"
+                    ],
+                    [
+                        "対談する",
+                        "たいだんする",
+                        "대담하다"
+                    ],
+                    [
+                        "成し遂げる",
+                        "なしとげる",
+                        "성취하다, 완수하다"
+                    ],
+                    [
+                        "含蓄",
+                        "がんちく",
+                        "함축"
+                    ],
+                    [
+                        "聴き応え",
+                        "ききごたえ",
+                        "들은 보람"
+                    ],
+                    [
+                        "棋士",
+                        "きし",
+                        "기사"
+                    ],
+                    [
+                        "稀に",
+                        "まれに",
+                        "드물게"
+                    ],
+                    [
+                        "直感力",
+                        "ちょっかんりょく",
+                        "직감력"
+                    ],
+                    [
+                        "大胆",
+                        "だいたん",
+                        "대담함"
+                    ],
+                    [
+                        "天才",
+                        "てんさい",
+                        "천재"
+                    ],
+                    [
+                        "決断力",
+                        "けつだんりょく",
+                        "결단력"
+                    ],
+                    [
+                        "著書",
+                        "ちょしょ",
+                        "저서"
+                    ],
+                    [
+                        "幅広い",
+                        "はばひろい",
+                        "폭 넓다"
+                    ],
+                    [
+                        "称号",
+                        "しょうごう",
+                        "칭호"
+                    ],
+                    [
+                        "獲得する",
+                        "かくとくする",
+                        "획득하다"
+                    ],
+                    [
+                        "史上初",
+                        "しじょうはつ",
+                        "사상 처음"
+                    ],
+                    [
+                        "制覇",
+                        "せいは",
+                        "제패"
+                    ],
+                    [
+                        "棋界",
+                        "きかい",
+                        "기계, 바둑・장기의 세계"
+                    ],
+                    [
+                        "かげり",
+                        "",
+                        "그늘"
+                    ],
+                    [
+                        "目が留まる",
+                        "めがとまる",
+                        "눈이 머물다"
+                    ],
+                    [
+                        "還暦",
+                        "かんれき",
+                        "환갑, 회갑"
+                    ],
+                    [
+                        "若手",
+                        "わかて",
+                        "젊은이"
+                    ],
+                    [
+                        "将棋を指す",
+                        "しょうぎをさす",
+                        "장기를 두다"
+                    ],
+                    [
+                        "はっとする",
+                        "",
+                        "깜짝 놀라다"
+                    ],
+                    [
+                        "生涯",
+                        "しょうがい",
+                        "생애"
+                    ],
+                    [
+                        "究める",
+                        "きわめる",
+                        "깊이 연구하다, 끝까지 가다"
+                    ],
+                    [
+                        "果てしない",
+                        "はてしない",
+                        "한이 없다, 끝없다"
+                    ],
+                    [
+                        "己",
+                        "おのれ",
+                        "자기자신"
+                    ],
+                    [
+                        "最前線",
+                        "さいぜんせん",
+                        "최전선"
+                    ],
+                    [
+                        "鎬を削る",
+                        "しのぎをけずる",
+                        "격전을 벌이다, 맹렬히 싸우다"
+                    ]
+                ]
+            }
+        ],
+        "bunkeiIntro": "本の「語彙・表現を深める」（1〜11）と「重要文法」（12〜15）です。例文をタップすると読み上げます。",
+        "bunkei": [
+            {
+                "p": "流儀",
+                "ex": "ある分野についてのその人独自の考え方や振る舞いのこと",
+                "exJa": true,
+                "s": [
+                    "業界ごとに仕事の<b>{r|流儀|りゅう/ぎ}</b>は決まってくるものだ。"
+                ]
+            },
+            {
+                "p": "聴き応え",
+                "ex": "聴く価値",
+                "exJa": true,
+                "s": [
+                    "その情熱的な音楽は非常に<b>{r|聴|き}き{r|応|ごた}え</b>がある。"
+                ]
+            },
+            {
+                "p": "稀に",
+                "ex": "めったにない様子",
+                "exJa": true,
+                "s": [
+                    "昨晩、東京では<b>{r|稀|まれ}に</b>見る大雪が降り、交通に{r|支障|し/しょう}が出ました。"
+                ]
+            },
+            {
+                "p": "ひらめき",
+                "ex": "突然頭に浮かぶ、すばらしい考え／直感",
+                "exJa": true,
+                "s": [
+                    "彼の著書には、自身の<b>ひらめき</b>によって生まれた商品の数々が紹介されている。"
+                ]
+            },
+            {
+                "p": "かげり",
+                "ex": "おとろえ／(ある物事に見られる)暗い部分",
+                "exJa": true,
+                "s": [
+                    "還暦をむかえても、プロの腕には<b>かげり</b>など少しも見られなかった。"
+                ]
+            },
+            {
+                "p": "目が留まる",
+                "ex": "気になったものに視線がとまり、見る",
+                "exJa": true,
+                "s": [
+                    "雑誌を見ていたら、京都の紅葉の写真に<b>{r|目|め}が{r|留|と}まった</b>。"
+                ]
+            },
+            {
+                "p": "若手",
+                "ex": "ある分野や仕事における、若く経験の浅い人たち",
+                "exJa": true,
+                "s": [
+                    "<b>{r|若手|わか/て}</b>の棋士と作家がゲストとして番組に出演した。"
+                ]
+            },
+            {
+                "p": "はっとする",
+                "ex": "急に息を飲み込む／意外なことに出会って驚く",
+                "exJa": true,
+                "s": [
+                    "普段は見上げたりしない夜空を眺め、きらめく星の美しさに<b>はっとした</b>。"
+                ]
+            },
+            {
+                "p": "究める",
+                "ex": "ある物事について限界まで明らかにする",
+                "exJa": true,
+                "s": [
+                    "研究熱心な彼に<b>{r|究|きわ}められない</b>ことはないだろう。"
+                ]
+            },
+            {
+                "p": "果てしない",
+                "ex": "終わりのないこと",
+                "exJa": true,
+                "s": [
+                    "山の中で迷い、<b>{r|果|は}てしなく</b>遠く思える街を目指して歩いた。"
+                ]
+            },
+            {
+                "p": "鎬を削る",
+                "ex": "はげしく戦う",
+                "exJa": true,
+                "s": [
+                    "{r|空手|から/て}の試合の世界大会で、各国の選手が優勝を目指して、<b>{r|鎬|しのぎ}を{r|削|けず}っている</b>。"
+                ]
+            },
+            {
+                "p": "～にわたって",
+                "ko": "~에 걸쳐서",
+                "exJa": true,
+                "ex": "「ある範囲のなかの全てにおいて」という事を述べる際に用いる。",
+                "src": "あらゆる分野<b>にわたって</b>、第一線で活躍する「プロフェッショナル」をゲストに招き…",
+                "s": [
+                    "会社の業績が回復しないことから、全ての課<b>にわたって</b>人員が削減されるそうだ。",
+                    "2008年の{r|北京|ペ/キン}オリンピックでは、17日間<b>にわたって</b>{r|熱戦|ねっ/せん}が繰り広げられた。"
+                ]
+            },
+            {
+                "p": "～であれ",
+                "ko": "비록 ~일지라도",
+                "exJa": true,
+                "ex": "「～でも／～であっても」という意味。「AであれBであれ」と繰り返して使うこともあり、「A、B、どちらの場合でも」ということを表す。",
+                "src": "どんな分野<b>であれ</b>、一流の仕事を成し遂げている「プロフェッショナル」たち…",
+                "s": [
+                    "誰<b>であれ</b>、失敗の一つや二つは犯すに決まっている。",
+                    "ご飯<b>であれ</b>、パン<b>であれ</b>、腹が満たされるなら何だって食べる。"
+                ]
+            },
+            {
+                "p": "ただ～のみ",
+                "ko": "오직 ~만(뿐)",
+                "exJa": true,
+                "ex": "「ひたすら～をするだけだ」という意味。",
+                "src": "「<b>ただ</b>勝負に勝つこと<b>のみ</b>を考えるのではなく、生涯をかけて、自分の将棋を究めること」",
+                "s": [
+                    "他人がどんなことを言おうが、私は<b>ただ</b>自然の流れに従う<b>のみ</b>だ。",
+                    "ランチバイキングに行ったら、誰もが{r|満腹|まん/ぷく}になるまで<b>ただ</b>食べる<b>のみ</b>だ。"
+                ]
+            },
+            {
+                "p": "～べく",
+                "ko": "~을 위해, 그럴 작정으로",
+                "exJa": true,
+                "ex": "当然しなくてはならないことを思って、「～しようと考えて」ということを表す。「～ために」に近いが、「～べく」には義務の意味合いが強い。",
+                "src": "羽生は38歳となった現在も、己の将棋を究める<b>べく</b>、棋界の最前線でライバルたちと鎬を削っています。",
+                "s": [
+                    "新しい車を買う<b>べく</b>、毎月5万円ずつ貯金している。",
+                    "今月の売り上げ目標を達成す<b>べく</b>、朝から夜まで必死に働いた。"
+                ]
+            }
+        ],
+        "kaiwa": {
+            "scene": "＜映画を見終わって……＞",
+            "names": {
+                "A": "拓哉",
+                "B": "ジウ"
+            },
+            "note": "＊どんでん返し：ものごとが逆転すること。",
+            "answers": [],
+            "lines": [
+                [
+                    "A",
+                    "今日の映画、面白かったな。"
+                ],
+                [
+                    "B",
+                    "うん！　最後に、思いもよらない＊どんでん{r|返|がえ}しがあったのが良かったね。"
+                ],
+                [
+                    "A",
+                    "俺もいつかあんな映画、作ってみたいけどなー。あんなふうにすごい作品を作る力なんて、まだまだ……。"
+                ],
+                [
+                    "B",
+                    "なんでやる前からあきらめてるの？　やってみなきゃ、分かんないでしょ？"
+                ],
+                [
+                    "A",
+                    "ま、そうだけどさ。こう、やりたいことはパッ、パッと思い浮かぶけど、全部を考えると、上手くいかないな、って感じるんだよ。"
+                ],
+                [
+                    "B",
+                    "そっか……。でも、そうやって少しずつ考えていくといいんじゃないの？　羽生さんが「情熱を持って努力し続ける力が才能」だって言ってたよ。"
+                ],
+                [
+                    "A",
+                    "少しずつ、{r|着実|ちゃく/じつ}にってことだな。頑張ってみるか！"
+                ]
+            ]
+        },
+        "bio": {
+            "years": "（1970～）",
+            "text": "日本を代表する棋士。平成最強の棋士と言われる腕の持ち主。",
+            "note": "名言：「才能とは瞬間のひらめきやきらめきではなく、情熱を持って努力を続ける力のことである。」（説明：才能というものは、瞬間で何かを思いつく発想力のことをいうのではなく、仕事に情熱を持ち続け、長く努力することが出来る力のことをいうのである。）",
+            "source": "名言の出典：NHK『プロフェッショナル 仕事の流儀』2006年7月13日放送"
+        }
+    };
+    READINGS['mg1-4'] = {
+        "id": "mg1-4",
+        "book": "meigen-dokkai-1",
+        "no": 4,
+        "chapter": "最大のライバルは自分自身",
+        "title": "最大のライバルは自分自身",
+        "author": "イチロー",
+        "authorHtml": "イチロー",
+        "tabs": [
+            [
+                "text",
+                "本文"
+            ],
+            [
+                "q",
+                "考えよう"
+            ],
+            [
+                "kanji",
+                "読解チェック"
+            ],
+            [
+                "words",
+                "語彙"
+            ],
+            [
+                "bunkei",
+                "表現・文法"
+            ],
+            [
+                "kaiwa",
+                "会話"
+            ],
+            [
+                "bio",
+                "人物"
+            ]
+        ],
+        "notes": {
+            "1": {
+                "word": "メジャーリーグ",
+                "en": "Major League Baseball",
+                "text": "アメリカ合衆国(29チーム)及びカナダ(1チーム)の30球団により編成されるプロ野球リーグのこと。大リーグともいう。"
+            },
+            "2": {
+                "word": "パ・リーグ",
+                "en": "Pacific League",
+                "text": "日本のプロ野球リーグの2つのリーグの内の1つ。もう1つのリーグはセ・リーグ(Central League)である。"
+            },
+            "3": {
+                "word": "ア・リーグ",
+                "en": "American League",
+                "text": "メジャーリーグの2つのリーグの内の1つ。もう1つのリーグはナ・リーグ(National League)である。"
+            },
+            "4": {
+                "word": "シスラー",
+                "text": "1910〜20年代のメジャーリーグ選手。"
+            }
+        },
+        "pages": [
+            {
+                "p": 42,
+                "lines": [
+                    "　この名言はアメリカの{n1|メジャーリーグ}で活躍しているイチロー",
+                    "(本名：{r|鈴木一朗|すず/き/いち/ろう})が、2002年のシーズン後に{r|首位打者|しゅ/い/だ/しゃ}のタイトルを",
+                    "逃したこと<b>について</b>インタビューされた時のコメントだ。イチロー",
+                    "は、1994年から2000年までの7年間、連続して{n2|パ・リーグ}の首位",
+                    "打者となった。これは日本最長記録となっている。",
+                    "　2001年にメジャーリーグに{r|移籍|い/せき}し、年間200本{r|安打|あん/だ}に加え{n3|ア・リーグ}",
+                    "の新人王・MVP・首位打者・{r|盗塁|とう/るい}王を獲得するという衝撃的",
+                    "なデビューを飾った。しかし翌年、❶<u>年間200本安打は達成していた<b>ものの</b>首位打者は逃した</u>。",
+                    "周囲からは、首位打者になれなかったことを残念がる声も挙がったが、それだけ彼に対する期待が大きかっ",
+                    "たということだろう。しかし、イチローにとっての目標は、「首位",
+                    "打者」ではなく「年間200本安打」にあったようだ。それは、「やれる",
+                    "ことはすべてやりましたし、手を抜いたこともありません」という",
+                    "彼の発言やその後の彼の成績を見ても明らかである。メジャーリー",
+                    "グでも、2001年から7年連続で200本安打を達成し、2004年には",
+                    "84年ぶりに{n4|シスラー}の記録を破ってメジャー最多安打記録を{r|更新|こう/しん}",
+                    "した。",
+                    "　イチローは、「比較するのは、あくまで自分です。もちろん他人",
+                    "の記録も尊いと思いますけど、まずは自分の能力を競わないと……」",
+                    "と言う。彼にとって最終的な評価の物差しは、自分の外のどこかに",
+                    "ではなく自分自身の内にあるのだ。それは、自らの「美学」を徹底的",
+                    "に追求する、職人や芸術家に似た{r|資質|し/しつ}といってもいい。そうした美",
+                    "学をはっきりと言葉にして語っているイチローは、本気で何かを追",
+                    "い求めるとはどういうことなのかを、我々に教えてくれるのである。"
+                ]
+            },
+            {
+                "p": 43,
+                "lines": [
+                    "　❷<u>「人に勝つためという価値観」ではない生き方</u>の方が、外に価値",
+                    "基準を置くことより難しいことなのかも知れない。なぜなら、痛切",
+                    "な孤独感を覚悟しなければならないし、他人との比較でトップに立っ",
+                    "たとしても、自分自身への挑戦に終わりが来ることはないからだ。",
+                    "だからこそイチローは、あきれる<b>ほど</b>たくさんの記録を樹立してき",
+                    "たのだろう。そして、今後もさらに新たな記録を生み出してゆくだ",
+                    "ろう。",
+                    "{>|名言の出典：{r|児玉光雄|こ/だま/みつ/お}『イチロー選手の「夢」をつかむ言葉』{r|日刊|にっ/かん}スポーツ{r|出版社|しゅっ/ぱん/しゃ}}"
+                ]
+            },
+            {
+                "p": 49,
+                "lines": [
+                    "<b>コラム　高校野球　―甲子園での全国大会―</b>",
+                    "　高校の部活動の中で、どこの高校にもほぼ必ずあるのは「野球部」です。高校の野球部と言え",
+                    "ば、誰もが「{r|甲子園|こう/し/えん}」のことを思い浮かべます。甲子園というのは、高校野球の全国大会が行",
+                    "われる「甲子園球場」のことで、高校野球の{r|代名詞|だい/めい/し}とも言えます。",
+                    "　高校野球の全国大会は春と夏に行われます。日本には野球部が全国で約4,000あると言われ",
+                    "ています。これだけたくさんのチームが、各{r|都道府県|と/どう/ふ/けん}での厳しい予選大会を勝ち抜き、よう",
+                    "やく甲子園の舞台に立てるわけですから、「甲子園の土を踏む」だけでもたいへん名誉なこと",
+                    "なのです。",
+                    "　甲子園ではトーナメント戦によって、日本一の野球部を決定します。甲子園での活躍は、多",
+                    "くの国民に注目されるのはもちろん、大学野球やプロ野球の関係者も目を付けているため、",
+                    "日本の有名な野球選手の多くが、甲子園で活躍した経験を持っています。"
+                ]
+            }
+        ],
+        "qTitle": "ウォームアップ・読む前に",
+        "tebiki": [
+            {
+                "t": "ウォームアップ：あなたは目標を立てたとき、それを達成するために、どのように物事を進めていきますか。また、失敗してしまった場合は、どのように考え、その後どのような行動をとりますか。自分の考えをまとめてみましょう。"
+            },
+            {
+                "t": "イチローはどんな人物でしょうか。分かったことを箇条書きにしてみましょう。",
+                "ex": "・アメリカのメジャーリーグで活躍している野球選手（本名：鈴木一朗）\n・日本で7年連続パ・リーグの首位打者になった\n・メジャーリーグでも数々の記録を作った\n・比較するのは他人ではなく自分自身だと考えている",
+                "quote": "本名",
+                "page": 42
+            },
+            {
+                "t": "イチローは日本とアメリカでそれぞれどのような記録を出しましたか。（日本／アメリカ）",
+                "ex": "日本：1994年から2000年までの7年間、連続してパ・リーグの首位打者となった（日本最長記録）。\nアメリカ：2001年に年間200本安打、ア・リーグの新人王・MVP・首位打者・盗塁王を獲得。2001年から7年連続で200本安打を達成し、2004年には84年ぶりにシスラーの記録を破ってメジャー最多安打記録を更新した。",
+                "quote": "1994年から",
+                "page": 42
+            },
+            {
+                "t": "イチローの持っている価値観とはどのようなものですか。",
+                "ex": "人に勝つためではなく、比較するのはあくまで自分自身であり、評価の物差しは自分の内にあるという価値観。",
+                "quote": "比較するのは",
+                "page": 42
+            }
+        ],
+        "ronriTitle": "タスク",
+        "ronri": [
+            {
+                "t": "何かをした時、その結果には関係なく、その過程で最善を尽くした自分自身に誇りを感じたことがありますか。その経験を600字以内にまとめましょう。"
+            }
+        ],
+        "kanjiIntro": "本の「読解チェック」です。答えは本の解答ではなく、Claude が本文から選んだものです。",
+        "kanji": [
+            {
+                "title": "Q1 イチローについて、本文の内容に当てはまるものには○、当てはまらないものには×をつけなさい。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "1　2002年は、メジャーリーグの首位打者となったが、年間200本安打は達成できなかった。",
+                        "a": "×",
+                        "opts": [
+                            "○",
+                            "×"
+                        ],
+                        "note": "逆。年間200本安打は達成したが、首位打者は逃した。"
+                    },
+                    {
+                        "q": "2　メジャーリーグに移籍して始めの年に、年間200本安打を達成した。",
+                        "a": "○",
+                        "opts": [
+                            "○",
+                            "×"
+                        ],
+                        "note": "「2001年にメジャーリーグに移籍し、年間200本安打に加え…」"
+                    },
+                    {
+                        "q": "3　2002年の目標は、首位打者となることであった。",
+                        "a": "×",
+                        "opts": [
+                            "○",
+                            "×"
+                        ],
+                        "note": "目標は「首位打者」ではなく「年間200本安打」にあった。"
+                    },
+                    {
+                        "q": "4　日本では、7年の間、首位打者の地位にあり続けた。",
+                        "a": "○",
+                        "opts": [
+                            "○",
+                            "×"
+                        ],
+                        "note": "「1994年から2000年までの7年間、連続してパ・リーグの首位打者となった」"
+                    }
+                ]
+            },
+            {
+                "title": "Q2 ❶「年間200本安打は達成していたが首位打者は逃した」時のイチローの心情について、不適当だと思われるものを一つ選びなさい。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "不適当なものはどれか。",
+                        "a": "もう少し改善すべき点があったと反省している。",
+                        "opts": [
+                            "自分ではやれることはすべてやったので、後悔はない。",
+                            "首位打者は最も重視する目標ではないため、それほど気にしていない。",
+                            "努力を重ねてきた自分を、とても誇りに思っている。",
+                            "もう少し改善すべき点があったと反省している。"
+                        ],
+                        "note": "「やれることはすべてやりましたし、手を抜いたこともありません」と言っているので、反省はしていない。"
+                    }
+                ]
+            },
+            {
+                "title": "Q3 ❷「「人に勝つためという価値観」ではない生き方」について：最終的な（❶）の基準は自分の（❷）ではなく（❸）にあり、それは大きな（❹）を覚悟しなければならないため、自分の外に（❺）を置くより（❻）ことであるかもしれない。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "❶",
+                        "a": "評価",
+                        "opts": [
+                            "評価",
+                            "記録",
+                            "比較",
+                            "目標"
+                        ],
+                        "note": "※原本は書き込み式の問題（選択肢はClaudeが作成）。「最終的な評価の物差し」"
+                    },
+                    {
+                        "q": "❷",
+                        "a": "外",
+                        "opts": [
+                            "外",
+                            "内",
+                            "能力",
+                            "記録"
+                        ],
+                        "note": "※原本は書き込み式の問題（選択肢はClaudeが作成）。"
+                    },
+                    {
+                        "q": "❸",
+                        "a": "自分自身の内",
+                        "opts": [
+                            "自分自身の内",
+                            "他人の記録",
+                            "周囲の期待",
+                            "職人や芸術家"
+                        ],
+                        "note": "※原本は書き込み式の問題（選択肢はClaudeが作成）。「自分の外のどこかにではなく自分自身の内にある」"
+                    },
+                    {
+                        "q": "❹",
+                        "a": "孤独感",
+                        "opts": [
+                            "孤独感",
+                            "期待",
+                            "美学",
+                            "挑戦"
+                        ],
+                        "note": "※原本は書き込み式の問題（選択肢はClaudeが作成）。「痛切な孤独感を覚悟しなければならない」"
+                    },
+                    {
+                        "q": "❺",
+                        "a": "価値基準",
+                        "opts": [
+                            "価値基準",
+                            "目標",
+                            "物差し",
+                            "記録"
+                        ],
+                        "note": "※原本は書き込み式の問題（選択肢はClaudeが作成）。「外に価値基準を置くことより」"
+                    },
+                    {
+                        "q": "❻",
+                        "a": "難しい",
+                        "opts": [
+                            "難しい",
+                            "易しい",
+                            "尊い",
+                            "新しい"
+                        ],
+                        "note": "※原本は書き込み式の問題（選択肢はClaudeが作成）。「難しいことなのかも知れない」"
+                    }
+                ]
+            }
+        ],
+        "wordsIntro": "本の「語彙・表現ボックス」です。言葉をタップすると読み上げます。＋で単語帳に追加（意味は韓国語のまま入ります）。",
+        "words": [
+            {
+                "sec": "語彙・表現ボックス",
+                "list": [
+                    [
+                        "手を抜く",
+                        "てをぬく",
+                        "대충하다"
+                    ],
+                    [
+                        "本名",
+                        "ほんみょう",
+                        "본명"
+                    ],
+                    [
+                        "逃す",
+                        "のがす",
+                        "놓치다, 놓아주다"
+                    ],
+                    [
+                        "首位",
+                        "しゅい",
+                        "수위, 수석"
+                    ],
+                    [
+                        "移籍する",
+                        "いせきする",
+                        "이적하다"
+                    ],
+                    [
+                        "安打",
+                        "あんだ",
+                        "안타"
+                    ],
+                    [
+                        "盗塁",
+                        "とうるい",
+                        "(야구) 도루"
+                    ],
+                    [
+                        "衝撃的",
+                        "しょうげきてき",
+                        "충격적"
+                    ],
+                    [
+                        "翌年",
+                        "よくねん",
+                        "다음 해"
+                    ],
+                    [
+                        "達成する",
+                        "たっせいする",
+                        "달성하다"
+                    ],
+                    [
+                        "発言",
+                        "はつげん",
+                        "발언"
+                    ],
+                    [
+                        "更新する",
+                        "こうしんする",
+                        "갱신하다"
+                    ],
+                    [
+                        "尊い",
+                        "とうとい",
+                        "존귀하다, 귀중하다"
+                    ],
+                    [
+                        "競う",
+                        "きそう",
+                        "겨루다, 경쟁하다"
+                    ],
+                    [
+                        "美学",
+                        "びがく",
+                        "미학"
+                    ],
+                    [
+                        "追求する",
+                        "ついきゅうする",
+                        "추구하다"
+                    ],
+                    [
+                        "資質",
+                        "ししつ",
+                        "자질"
+                    ],
+                    [
+                        "追い求める",
+                        "おいもとめる",
+                        "추구하다"
+                    ],
+                    [
+                        "基準",
+                        "きじゅん",
+                        "기준"
+                    ],
+                    [
+                        "痛切",
+                        "つうせつ",
+                        "통절함, 절실함"
+                    ],
+                    [
+                        "孤独感",
+                        "こどくかん",
+                        "고독감"
+                    ]
+                ]
+            }
+        ],
+        "bunkeiIntro": "本の「語彙・表現を深める」（1〜8）と「重要文法」（9〜12）です。例文をタップすると読み上げます。",
+        "bunkei": [
+            {
+                "p": "手を抜く",
+                "ex": "本気で取り組まず、いい加減にすます／不真面目に行う",
+                "exJa": true,
+                "s": [
+                    "弱い相手と思い込んで、<b>{r|手|て}を{r|抜|ぬ}いて</b>ボールを投げたら、ホームランを打たれてしまった。"
+                ]
+            },
+            {
+                "p": "逃す",
+                "ex": "とらえそこなう／つかまえるのを失敗する",
+                "exJa": true,
+                "s": [
+                    "夢をかなえる{r|絶好|ぜっ/こう}のチャンスを<b>{r|逃|のが}して</b>しまった。"
+                ]
+            },
+            {
+                "p": "移籍する",
+                "ex": "所属している団体やチームから、他の団体やチームへ移る",
+                "exJa": true,
+                "s": [
+                    "そのサッカー選手は、海外に<b>{r|移籍|い/せき}して</b>からケガをし、活躍の場がめっきり減ってしまった。"
+                ]
+            },
+            {
+                "p": "競う",
+                "ex": "競争する",
+                "exJa": true,
+                "s": [
+                    "クロスカントリースキーとは、専用のスキー板とストックを使って{r|滑走|かっ/そう}し、タイムを<b>{r|競|きそ}う</b>ものです。"
+                ]
+            },
+            {
+                "p": "追求する",
+                "ex": "あるものを得ようとして、どこまでも追いかける",
+                "exJa": true,
+                "s": [
+                    "幸福を<b>{r|追求|つい/きゅう}する</b>という気持ちは、誰もが持っているでしょう。"
+                ]
+            },
+            {
+                "p": "追い求める",
+                "ex": "求め続ける",
+                "exJa": true,
+                "s": [
+                    "夢ばかり<b>{r|追|お}い{r|求|もと}めて</b>いたら、気づくとこんな歳になっていた。"
+                ]
+            },
+            {
+                "p": "痛切に",
+                "ex": "ある思いや感情を痛いほど身にしみて感じる様子",
+                "exJa": true,
+                "s": [
+                    "世間の冷たい目を、彼は<b>{r|痛切|つう/せつ}に</b>感じた。"
+                ]
+            },
+            {
+                "p": "尊い",
+                "ex": "たいへん価値がある",
+                "exJa": true,
+                "s": [
+                    "その飛行機事故によって200人もの<b>{r|尊|とうと}い</b>命が犠牲となった。"
+                ]
+            },
+            {
+                "p": "～わけだ／～わけではない",
+                "ko": "~할 만도 하다/~한 것은 아니다",
+                "exJa": true,
+                "ex": "事実や状況をもとに考えた結論を述べるときに使う。「～わけではない」は、「～わけだ」の否定の用法だけでなく、「全てが(必ず)～とは言えない」という部分否定の用法もある。",
+                "src": "人に勝つためという価値観で野球をやっている<b>わけではありません</b>。（名言）",
+                "s": [
+                    "彼は全く泳げないらしい。それで海に行きたがらない<b>わけだ</b>。",
+                    "まだ子供だからといって{r|万引|まん/び}きが許される<b>わけではない</b>。",
+                    "日本の有名な食べ物は{r|寿司|す/し}だが、日本人みんなが寿司を好きな<b>わけではない</b>。"
+                ]
+            },
+            {
+                "p": "～について／～につき",
+                "ko": "~에 대해서/~로 인한",
+                "exJa": true,
+                "ex": "「～に関して」という意味。「～につき」は理由や原因を述べる表現で、掲示や通知文などの書き言葉で使用される。",
+                "src": "首位打者のタイトルを逃したこと<b>について</b>インタビューされた時のコメントだ。",
+                "s": [
+                    "世界で起こっている環境問題<b>について</b>来週までに各自調べてきてください。",
+                    "工事中<b>につき</b>{r|片側|かた/がわ}通行にご協力お願いいたします。"
+                ]
+            },
+            {
+                "p": "～ものの",
+                "ko": "~하기는 하였으나, ~라고는 하지만",
+                "exJa": true,
+                "ex": "「～けれど」という意味で、逆接を表すもの。書き言葉で使われることが多い。",
+                "src": "年間200本安打は達成していた<b>ものの</b>首位打者は逃した。",
+                "s": [
+                    "タバコは体に悪いと分かっている<b>ものの</b>、やめることができない。",
+                    "彼女と遊園地に行った<b>ものの</b>、とても混んでいてほとんどアトラクションに乗れなかった。"
+                ]
+            },
+            {
+                "p": "～ほど",
+                "ko": "~할 만큼",
+                "exJa": true,
+                "ex": "程度を表すときに使う。「～くらい」と同じ意味。",
+                "src": "だからこそイチローは、あきれる<b>ほど</b>たくさんの記録を樹立してきたのだろう。",
+                "s": [
+                    "本場のインドカレーは口から火が出る<b>ほど</b>辛かった。",
+                    "全国大会で優勝したときは涙が出る<b>ほど</b>うれしかった。"
+                ]
+            }
+        ],
+        "kaiwa": {
+            "scene": "＜拓哉が韓国に留学して、1年たった頃＞",
+            "names": {
+                "A": "光一",
+                "B": "拓哉"
+            },
+            "note": "＊光一（こういち）：拓哉が所属するサークルの先輩",
+            "answers": [],
+            "lines": [
+                [
+                    "A",
+                    "どうした？　最近何か悩みでもあるみたいな感じだけど。"
+                ],
+                [
+                    "B",
+                    "はい。韓国に来てもう1年になるんですが、韓国語があまり上達してないな、と……。"
+                ],
+                [
+                    "A",
+                    "俺は韓国に来て2年過ぎたけど、まだまだだよ。"
+                ],
+                [
+                    "B",
+                    "僕から見ればかなり上手いですよ。僕は発音も悪いし、後から来た留学生より韓国語が下手だし、情けないです。"
+                ],
+                [
+                    "A",
+                    "誰だってそう思ってるさ。それでも、あきらめずに自分なりの勉強法を見つけて日々頑張る、そういう人が上達するんじゃないかな。"
+                ],
+                [
+                    "B",
+                    "自分なりの勉強法って、例えばどんなのですか。"
+                ],
+                [
+                    "A",
+                    "俺の場合は、毎日10分放送されるニュースを録音して、シャドーイングしてるんだ。短い時間だけど、徐々に力になってるように思う。"
+                ],
+                [
+                    "B",
+                    "すげ〜、そうですね。まず、自分の中で納得できるように頑張ってみることが大事ですね。"
+                ],
+                [
+                    "A",
+                    "他の人と比較する必要はない。昨日より成長した今日の自分がいればいい。他の人より上手いというより、日々頑張っている自分に誇りを持てる人になりたい。そんなふうに俺は思うんだ。"
+                ],
+                [
+                    "B",
+                    "他人と比較して落ちこんでいる場合ではないですね！"
+                ]
+            ]
+        },
+        "bio": {
+            "years": "（1973～）",
+            "text": "日本の野球選手。現在、メジャーリーグのシアトル・マリナーズに所属している。",
+            "note": "名言：「続けていたものが止まるということは残念ではありますが、人に勝つためという価値観で野球をやっているわけではありません。やれることはすべてやりましたし、手を抜いたこともありません。やろうとしていた自分、準備をした自分がいたことを誇りに思っています。」",
+            "source": "名言の出典：児玉光雄『イチロー選手の「夢」をつかむ言葉』日刊スポーツ出版社"
+        }
+    };
+    READINGS['mg1-5'] = {
+        "id": "mg1-5",
+        "book": "meigen-dokkai-1",
+        "no": 5,
+        "chapter": "天分をもってサービスにつくせ――神様の経営哲学",
+        "title": "天分をもってサービスにつくせ――神様の経営哲学",
+        "author": "松下幸之助",
+        "authorHtml": "<ruby>松<rt>まつ</rt>下<rt>した</rt></ruby>　<ruby>幸<rt>こう</rt>之<rt>の</rt>助<rt>すけ</rt></ruby>",
+        "tabs": [
+            [
+                "text",
+                "本文"
+            ],
+            [
+                "q",
+                "考えよう"
+            ],
+            [
+                "kanji",
+                "読解チェック"
+            ],
+            [
+                "words",
+                "語彙"
+            ],
+            [
+                "bunkei",
+                "表現・文法"
+            ],
+            [
+                "kaiwa",
+                "会話"
+            ],
+            [
+                "bio",
+                "人物"
+            ]
+        ],
+        "notes": {
+            "1": {
+                "word": "小僧",
+                "text": "少年の店員。"
+            },
+            "2": {
+                "word": "アタッチメントプラグ",
+                "text": "電灯のソケットにねじ込み、コードを延長して電灯・電熱器などを使用するためのプラグ。"
+            },
+            "3": {
+                "word": "PHP研究所",
+                "text": "松下が設立した研究所で、書籍の出版や、経済や政策の研究活動などを行っている。PHPは、Peace and Happiness through Prosperity(＝繁栄によって平和と幸福を)の略。"
+            }
+        },
+        "pages": [
+            {
+                "p": 52,
+                "lines": [
+                    "　{r|松下電器産業|まつ/した/でん/き/さん/ぎょう}の創業者である{r|松下幸之助|まつ/した/こう/の/すけ}は「経営の神様」と呼ばれ",
+                    "る。彼の奥深い経営哲学は、一企業の売上や利潤を最大化するとい",
+                    "う小さな目的の中にとどまるものではなく、社会全体の繁栄や幸福",
+                    "をもたらそうとするものだ。だからこそ、産業界に限らず多くの人",
+                    "が松下のことを「神様」と呼んで尊敬するのだろう。",
+                    "　松下は1894年に{r|和歌山県|わ/か/やま/けん}{r|和佐村|わ/さ/むら}に生まれた。9歳の時に{r|火鉢|ひ/ばち}店",
+                    "で{r|奉公|ほう/こう}を始め、その後自転車店でも{n1|{r|小僧|こ/ぞう}}<b>として</b>商売の実務経験を積",
+                    "んだ。1918年には松下電器製作所(現在の松下電器産業)を創立し、",
+                    "{n2|アタッチメントプラグ}や自転車用の電池ランプの開発と販売に成功",
+                    "して、{r|確固|かっ/こ}たる事業基盤を確立した。事業が拡大すると、大掛かり",
+                    "な組織改革や週5日制の導入などを、働き詰めの多くの日本企業<b>をよそに</b>",
+                    "実施した。また、1946年には{n3|PHP研究所}を創設し、人々の",
+                    "平和と繁栄・幸福に関する諸問題を研究するなど、94歳で{r|逝去|せい/きょ}す",
+                    "るまで、<u>明るく住みよい社会を築くための継続的な努力</u>を惜しまな",
+                    "かった。",
+                    "　松下は、すべての人間には使命があり、各人が天から与えられた",
+                    "才能を最大限に発揮して働けば、より良い社会が実現すると信じて",
+                    "いた。頭の良い人は頭脳で、力のある人は大きな力で、優しい人は",
+                    "その心をもって精一杯のサービスをする。そうすれば社会全体の繁",
+                    "栄が自然と導かれることになると考えた。こうした松下の哲学は、<b>ひとり</b>",
+                    "経営者の力に頼る<b>だけ</b>でなく、{r|衆知|しゅう/ち}を集めた全員参加型の企",
+                    "業経営を重要視する姿勢にも明確に表現されている。",
+                    "　人間は、自分がいかに恵まれた存在であるかを忘れ、周囲や社会",
+                    "に対してあまりにも多くのことを要求し<b>がちである</b>。ここに人間の",
+                    "最大の弱さがあるといってよい。行き過ぎた要求は{r|利己|り/こ}主義の表れ"
+                ]
+            },
+            {
+                "p": 53,
+                "lines": [
+                    "であり、そのような人ばかりの世の中が平和と幸福に満たされるこ",
+                    "とはない。そこで私たちはまず各々の持っている力で、世間に対し",
+                    "て最大限のサービスを提供する必要がある。",
+                    "　自らの力を{r|過大視|か/だい/し}したり{r|卑下|ひ/げ}したりせずに、自分にしかできない",
+                    "ことを粘り強く探し出し、自信を持って謙虚な心で懸命に働こう。",
+                    "不平不満で心を暗くする前に、自らの力で少しでも世の中を明るく",
+                    "するよう努力してゆこう。松下の言葉は極めてシンプルであるが、",
+                    "そこには、「人間はいかに生きるべきか」を問い続けた松下の{r|深遠|しん/えん}な",
+                    "哲学が含まれているのである。",
+                    "{>|名言の出典：松下幸之助『道をひらく』PHP{r|研究所|けん/きゅう/じょ}}"
+                ]
+            },
+            {
+                "p": 59,
+                "lines": [
+                    "<b>コラム　家電製品に見る消費生活　―三種の神器―</b>",
+                    "　1950年代に、白黒テレビ、電気冷蔵庫、電気洗濯機を当時の人々がこぞって買い求めま",
+                    "した。これら3つは合わせて「{r|三種|さん/しゅ}の{r|神器|じん/ぎ}」と呼ばれ、豊かさの象徴でした。「三種の神器」と",
+                    "は、もともと天皇家に伝えられる{r|宝物|たから/もの}(「鏡・玉・剣」)のことです。",
+                    "　その後、1960年代の高度経済成長期に入ると、＊クーラー(Cooler)、カラーテレビ(Color",
+                    "television)、自動車(Car)が、「新三種の神器」とか、その{r|頭文字|かしら/も/じ}をとって「3C」と呼ばれるよう",
+                    "になりました。",
+                    "　さらに、「平成の三種の神器」というのもあります。2003年ごろ、急速に普及し始めたデジ",
+                    "タル家電製品であるデジタルカメラ、DVDレコーダー、{r|薄型|うす/がた}テレビがそれに当たります。",
+                    "　今後、さらなる技術革新が起こることで、また新たな「三種の神器」が登場することでしょ",
+                    "う。",
+                    "＊クーラー：エアコン(Air Conditioner)のうち、室内の気温を下げる機能のこと。冷房。"
+                ]
+            }
+        ],
+        "qTitle": "ウォームアップ・読む前に",
+        "tebiki": [
+            {
+                "t": "ウォームアップ：明るく住みよい社会を築くために、あなたは自分の能力や技術、行動力を活かして、何ができると思いますか。また、それはどんな力や技術ですか。ボランティア活動や様々な人との交流、仕事や学問などいろいろなものをもとにして、考えてみましょう。"
+            },
+            {
+                "t": "松下はどのような人物でしょうか。彼の生いたちをまとめましょう。",
+                "ex": "1894年に和歌山県和佐村に生まれる。9歳で火鉢店に奉公し、自転車店でも小僧として働く。1918年に松下電器製作所を創立。アタッチメントプラグや電池ランプで事業基盤を確立し、組織改革や週5日制を導入。1946年にPHP研究所を創設し、94歳で逝去した。",
+                "quote": "松下は1894年",
+                "page": 52
+            },
+            {
+                "t": "松下の経営哲学を表す文をいくつか挙げてみましょう。",
+                "ex": "・一企業の売上や利潤を最大化するという小さな目的の中にとどまるものではなく、社会全体の繁栄や幸福をもたらそうとするもの。\n・各人が天から与えられた才能を最大限に発揮して働けば、より良い社会が実現する。\n・衆知を集めた全員参加型の企業経営を重要視する。",
+                "quote": "彼の奥深い経営哲学",
+                "page": 52
+            }
+        ],
+        "ronriTitle": "タスク",
+        "ronri": [
+            {
+                "t": "あなたにとって、得意なこと・自信のあることとは何ですか。いくつか挙げてみましょう。それをグループ内で紹介し合い、このメンバーで何か「世の中へのサービス」ができないか、考えてみましょう。",
+                "note": "（例えば、語学が得意な人・観光地に詳しい人・運転が上手い人が集まれば、外国からの旅行者を車で案内するガイドの仕事が成立するという具合に……）"
+            }
+        ],
+        "kanjiIntro": "本の「読解チェック」です。答えは本の解答ではなく、Claude が本文から選んだものです。",
+        "kanji": [
+            {
+                "title": "Q1 松下が「経営の神様」とまであがめられ、尊敬される最も適当な理由を選びなさい。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "最も適当な理由はどれか。",
+                        "a": "一企業の利潤の追求だけでなく、明るい社会を目指した企業経営を試みたから。",
+                        "opts": [
+                            "アタッチメントプラグや自転車用のランプの開発と販売に成功し、大儲けしたから。",
+                            "奉公や小僧という身から、企業の社長になるという大出世を成し遂げたから。",
+                            "一企業の利潤の追求だけでなく、明るい社会を目指した企業経営を試みたから。",
+                            "大掛かりな組織改革や週5日制の導入など、他の企業に先駆けて、新しい試みを行ったから。"
+                        ],
+                        "note": "「一企業の売上や利潤を最大化するという小さな目的の中にとどまるものではなく、社会全体の繁栄や幸福をもたらそうとするものだ。だからこそ…尊敬するのだろう」"
+                    }
+                ]
+            },
+            {
+                "title": "Q2 下線部「明るく住みよい社会を築くための継続的な努力」の具体例を二つ、それぞれ35字以内で書きなさい。（　　）した。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "1（　　）した。",
+                        "a": "大掛かりな組織改革や週5日制の導入などを、働き詰めの日本企業をよそに実施",
+                        "opts": [
+                            "大掛かりな組織改革や週5日制の導入などを、働き詰めの日本企業をよそに実施",
+                            "自転車店で小僧として商売の実務経験を積",
+                            "火鉢店で奉公を始め、商売の基礎を勉強",
+                            "一企業の売上や利潤を最大化することを目指"
+                        ],
+                        "note": "※原本は書き込み式の問題（選択肢はClaudeが作成）。本文の段落順に、もう一つの例は2で選びます。"
+                    },
+                    {
+                        "q": "2（　　）した。",
+                        "a": "PHP研究所を創設し、人々の平和と繁栄・幸福に関する諸問題を研究",
+                        "opts": [
+                            "PHP研究所を創設し、人々の平和と繁栄・幸福に関する諸問題を研究",
+                            "松下電器製作所を創立し、電池ランプの開発と販売に成功",
+                            "経営者一人の力だけで会社を大きく",
+                            "自分の力を過大視せず、世の中に不平不満を表明"
+                        ],
+                        "note": "※原本は書き込み式の問題（選択肢はClaudeが作成）。"
+                    }
+                ]
+            },
+            {
+                "title": "Q3 松下の経営の哲学の内容として最も適当なものを以下の選択肢から一つ選びなさい。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "最も適当なものはどれか。",
+                        "a": "企業は社会の全体の繁栄や幸福を追求すべきであり、各個人がその才能を最大限に生かして働くことによって、自ずとよりよい社会が導かれる。",
+                        "opts": [
+                            "企業にとって、売上や利潤を追求し、経営基盤を固めることが最も重要な使命である。",
+                            "企業は社会の全体の繁栄や幸福を追求すべきであり、各個人がその才能を最大限に生かして働くことによって、自ずとよりよい社会が導かれる。",
+                            "企業をうまく経営するためには、他の企業に遅れをとらないように、常に新しい改革を目指すことが重要である。",
+                            "企業を創立するときには、自分の力を過大視してしまう傾向があるので、自分の力を卑下するくらいがちょうどよい。"
+                        ],
+                        "note": "「各人が天から与えられた才能を最大限に発揮して働けば、より良い社会が実現する」「社会全体の繁栄が自然と導かれる」"
+                    }
+                ]
+            }
+        ],
+        "wordsIntro": "本の「語彙・表現ボックス」です。言葉をタップすると読み上げます。＋で単語帳に追加（意味は韓国語のまま入ります）。",
+        "words": [
+            {
+                "sec": "語彙・表現ボックス",
+                "list": [
+                    [
+                        "探し出す",
+                        "さがしだす",
+                        "찾아내다"
+                    ],
+                    [
+                        "天分",
+                        "てんぶん",
+                        "천부, 천성"
+                    ],
+                    [
+                        "奥深い",
+                        "おくぶかい",
+                        "깊숙하다, 심오하다"
+                    ],
+                    [
+                        "利潤",
+                        "りじゅん",
+                        "이윤"
+                    ],
+                    [
+                        "最大化する",
+                        "さいだいかする",
+                        "최대화하다"
+                    ],
+                    [
+                        "繁栄",
+                        "はんえい",
+                        "번영"
+                    ],
+                    [
+                        "もたらす",
+                        "",
+                        "초래하다, 가져오다"
+                    ],
+                    [
+                        "尊敬する",
+                        "そんけいする",
+                        "존경하다"
+                    ],
+                    [
+                        "火鉢",
+                        "ひばち",
+                        "화로"
+                    ],
+                    [
+                        "奉公",
+                        "ほうこう",
+                        "봉공, 남의 집에서 일함, 나라를 위해 일함"
+                    ],
+                    [
+                        "実務",
+                        "じつむ",
+                        "실무"
+                    ],
+                    [
+                        "創立する",
+                        "そうりつする",
+                        "창립하다"
+                    ],
+                    [
+                        "確固たる",
+                        "かっこたる",
+                        "확고하다"
+                    ],
+                    [
+                        "大掛かり",
+                        "おおがかり",
+                        "대규모임"
+                    ],
+                    [
+                        "改革",
+                        "かいかく",
+                        "개혁"
+                    ],
+                    [
+                        "導入",
+                        "どうにゅう",
+                        "도입"
+                    ],
+                    [
+                        "創設する",
+                        "そうせつする",
+                        "창설하다"
+                    ],
+                    [
+                        "逝去する",
+                        "せいきょする",
+                        "서거하다, 죽다"
+                    ],
+                    [
+                        "築く",
+                        "きずく",
+                        "쌓다, 구축하다"
+                    ],
+                    [
+                        "惜しむ",
+                        "おしむ",
+                        "아까워하다, 꺼리다"
+                    ],
+                    [
+                        "使命",
+                        "しめい",
+                        "사명"
+                    ],
+                    [
+                        "最大限",
+                        "さいだいげん",
+                        "최대한"
+                    ],
+                    [
+                        "精一杯",
+                        "せいいっぱい",
+                        "있는 힘을 다함, 힘껏"
+                    ],
+                    [
+                        "導く",
+                        "みちびく",
+                        "안내하다, 지도하다"
+                    ],
+                    [
+                        "衆知を集める",
+                        "しゅうちをあつめる",
+                        "중지를 모으다"
+                    ],
+                    [
+                        "重要視する",
+                        "じゅうようしする",
+                        "중요시하다"
+                    ],
+                    [
+                        "恵む",
+                        "めぐむ",
+                        "은혜를 베풀다"
+                    ],
+                    [
+                        "利己主義",
+                        "りこしゅぎ",
+                        "이기주의"
+                    ],
+                    [
+                        "満たす",
+                        "みたす",
+                        "채우다, 만족시키다"
+                    ],
+                    [
+                        "提供する",
+                        "ていきょうする",
+                        "제공하다"
+                    ],
+                    [
+                        "過大視する",
+                        "かだいしする",
+                        "과대시하다"
+                    ],
+                    [
+                        "卑下する",
+                        "ひげする",
+                        "비하하다"
+                    ],
+                    [
+                        "粘り強い",
+                        "ねばりづよい",
+                        "끈기 있다"
+                    ],
+                    [
+                        "不平不満",
+                        "ふへいふまん",
+                        "불평불만"
+                    ],
+                    [
+                        "深遠",
+                        "しんえん",
+                        "심원함"
+                    ]
+                ]
+            }
+        ],
+        "bunkeiIntro": "本の「語彙・表現を深める」（1〜7）と「重要文法」（8〜11）です。例文をタップすると読み上げます。",
+        "bunkei": [
+            {
+                "p": "天分",
+                "ex": "生まれながらに与えられた才能",
+                "exJa": true,
+                "s": [
+                    "彼は何でも{r|率先|そっ/せん}してやるという<b>{r|天分|てん/ぶん}</b>をもっているから、仕事をどんどんやってしまう。"
+                ]
+            },
+            {
+                "p": "奉公",
+                "ex": "商人や職人の家に住みこんで、働くこと",
+                "exJa": true,
+                "s": [
+                    "祖父は小学生くらいの時に、傘職人のもとに<b>{r|奉公|ほう/こう}</b>に行っていたそうだ。"
+                ]
+            },
+            {
+                "p": "大掛かり",
+                "ex": "人手や費用が多くかかるような様子",
+                "exJa": true,
+                "s": [
+                    "来月に来るサーカス団は<b>{r|大掛|おお/が}かり</b>な装置を使うという噂を聞いた。"
+                ]
+            },
+            {
+                "p": "築く",
+                "ex": "建造物を作る／体制や財政などを作る",
+                "exJa": true,
+                "s": [
+                    "会社を立派に<b>{r|築|きず}き{r|上|あ}げる</b>ためには、多くの時間を必要とする。"
+                ]
+            },
+            {
+                "p": "精一杯",
+                "ex": "力を最大限にふりしぼるさま",
+                "exJa": true,
+                "s": [
+                    "今回のプロジェクトも<b>{r|精一杯|せい/いっ/ぱい}</b>頑張りたいと思います。"
+                ]
+            },
+            {
+                "p": "衆知を集める",
+                "ex": "多くの人の知恵を集める",
+                "exJa": true,
+                "s": [
+                    "<b>{r|衆知|しゅう/ち}を{r|集|あつ}めれば</b>、滞っていた問題も解決されやすくなるだろう。"
+                ]
+            },
+            {
+                "p": "粘り強い",
+                "ex": "途中であきらめず辛抱強く続ける様子",
+                "exJa": true,
+                "s": [
+                    "論文を書いていると{r|行|い}き{r|詰|づ}まることはよくあるが、なんとか<b>{r|粘|ねば}り{r|強|づよ}く</b>続けていけば必ず完成にたどり着ける。"
+                ]
+            },
+            {
+                "p": "～として",
+                "ko": "~로서",
+                "exJa": true,
+                "ex": "「～の立場で」という意味を表す。「～」には、資格や役割などがくることが多い。",
+                "src": "その後自転車店でも小僧<b>として</b>商売の実務経験を積んだ。",
+                "s": [
+                    "父は38年間、数学の教師<b>として</b>高校で働いていた。",
+                    "今回の発表に関してわたし<b>としては</b>特にコメントはありません。",
+                    "野球部の{r|甲子園|こう/し/えん}出場が決まった。学校側<b>としても</b>全面的に応援していくつもりだ。"
+                ]
+            },
+            {
+                "p": "～をよそに",
+                "ko": "~을 개의치 않고, ~을 생각치 않고",
+                "exJa": true,
+                "ex": "「～を無視して／～を気にしないで」ということを表す。「～」をまったく見ようとしない様を示す。",
+                "src": "大掛かりな組織改革や週5日制の導入などを、働き詰めの多くの日本企業<b>をよそに</b>実施した。",
+                "s": [
+                    "周囲の心配<b>をよそに</b>、彼女は一人で海外を回ることにわくわくしていた。",
+                    "話しかけようとする父親<b>をよそに</b>、娘は夕食を終えると、さっさと自分の部屋へ行ってしまった。"
+                ]
+            },
+            {
+                "p": "ひとり～だけ(のみ)",
+                "ko": "오직 ~만",
+                "exJa": true,
+                "ex": "「～だけである」ということを強調する表現。人間以外について言う場合にも使う。",
+                "src": "<b>ひとり</b>経営者の力に頼る<b>だけ</b>でなく、衆知を集めた全員参加型の企業経営を重要視する…",
+                "s": [
+                    "子供を育てるには、<b>ひとり</b>母親<b>だけ</b>でなく、父親や周りを取り巻く人の助けが必要である。",
+                    "この業界で、<b>ひとり</b>我が社<b>のみ</b>が業績を伸ばし続けているのは、いち早く生産{r|拠点|きょ/てん}を海外に移したからにほかならない。"
+                ]
+            },
+            {
+                "p": "～がちだ／～がちの",
+                "ko": "자주 ~하다, ~이 많다/자주 ~하는",
+                "exJa": true,
+                "ex": "「～が多い」、「よく～する」ということを表す。よくない傾向にあることを述べる場合に使うことが多い。",
+                "src": "周囲や社会に対してあまりにも多くのことを要求し<b>がちである</b>。",
+                "s": [
+                    "{r|加藤|か/とう}君は小学生のころから体調を崩して学校を休み<b>がちだった</b>。",
+                    "六月に入ってから曇り<b>がちの</b>天気が続いている。"
+                ]
+            }
+        ],
+        "kaiwa": {
+            "scene": "＜授業の前に教室で＞",
+            "names": {
+                "A": "ジウ",
+                "B": "拓哉"
+            },
+            "note": "＊インターン：実習生。　＊就活：就職活動のこと。会社などに就職するために、テストや面接を受けること。",
+            "answers": [],
+            "lines": [
+                [
+                    "A",
+                    "おはよう、拓哉。あれ？　ど、どうしたの？"
+                ],
+                [
+                    "B",
+                    "いや、ちょっとね……。実は昨日、大きな失敗をしちゃってさ。"
+                ],
+                [
+                    "A",
+                    "えー、それは災難だったね。で、何をしたの？"
+                ],
+                [
+                    "B",
+                    "{r|若手|わか/て}＊インターンのプレゼン大会があったんだけど、俺、すっごい緊張して全然だめだったんだ。上司達からは「落ち着きが無い」「わかりづらい」って、さんざんだったよ。"
+                ],
+                [
+                    "A",
+                    "ああ、拓哉らしい失敗だね。{r|人前|ひと/まえ}で話すの苦手だもんね。"
+                ],
+                [
+                    "B",
+                    "笑い事じゃないんだよ……。俺、仕事向いてないかも。これから、社会人になる自信ないよ。＊{r|就活|しゅう/かつ}諦めようかなー。"
+                ],
+                [
+                    "A",
+                    "まあまあ、そう落ち込まないで。先週は、報告書の書き方がうまいって、誉められたんでしょ。"
+                ],
+                [
+                    "B",
+                    "ま、まあな。文書にまとめることなら誰にも負けないつもりだから。"
+                ],
+                [
+                    "A",
+                    "松下幸之助がね、「どんな人にでも、探し出してくれば、その人だけに与えられている尊い天分というものがある」って言葉を残しているんだけど、拓哉は文章が書けるならそれでいいじゃない。人前で話すことが得意な人たちは他にもいるんだから、拓哉は拓哉の良いところに自信を持って働きなよ。"
+                ],
+                [
+                    "B",
+                    "うーん、自分だけの天分か。天分と言えるかは分からないけど、今できることを一生懸命やれば道は開けるかもな。"
+                ],
+                [
+                    "A",
+                    "そうそう、諦めないでやってみなよ。"
+                ]
+            ]
+        },
+        "bio": {
+            "years": "（1894～1989）",
+            "text": "実業家。松下電器産業の創業者。政治家の育成なども行っていた。",
+            "note": "名言：「どんな人にでも、探し出してくれば、その人だけに与えられている尊い天分というものがある。その天分で、世の中にサービスをすればよいのである。」",
+            "source": "名言の出典：松下幸之助『道をひらく』PHP研究所"
+        }
+    };
+    READINGS['mg1-6'] = {
+        "id": "mg1-6",
+        "book": "meigen-dokkai-1",
+        "no": 6,
+        "chapter": "全ての人に知を与えるために",
+        "title": "全ての人に知を与えるために",
+        "author": "岩波茂雄",
+        "authorHtml": "<ruby>岩<rt>いわ</rt>波<rt>なみ</rt></ruby>　<ruby>茂<rt>しげ</rt>雄<rt>お</rt></ruby>",
+        "tabs": [
+            [
+                "text",
+                "本文"
+            ],
+            [
+                "q",
+                "考えよう"
+            ],
+            [
+                "kanji",
+                "読解チェック"
+            ],
+            [
+                "words",
+                "語彙"
+            ],
+            [
+                "bunkei",
+                "表現・文法"
+            ],
+            [
+                "kaiwa",
+                "会話"
+            ],
+            [
+                "bio",
+                "人物"
+            ]
+        ],
+        "notes": {
+            "1": {
+                "word": "夏目漱石",
+                "text": "作家の一人。作品は『こゝろ』、『坊ちゃん』、『吾輩（わがはい）は猫である』など。"
+            }
+        },
+        "pages": [
+            {
+                "p": 62,
+                "lines": [
+                    "　{r|岩波茂雄|いわ/なみ/しげ/お}は、日本で最も有名な出版社のひとつである{r|岩波書店|いわ/なみ/しょ/てん}の",
+                    "創業者です。彼は{r|長野県|なが/の/けん}の農家に生まれ、学生時代を東京で過ご",
+                    "し、教育雑誌の編集者や教師を経験した後、1913年(32歳の時)に東",
+                    "京で{r|古書店|こ/しょ/てん}を開業しました。",
+                    "　開業当初の岩波書店はとても小さな店でしたが、岩波は、“人脈”",
+                    "を築くこと<b>にかけては</b>一流でした。例えば、知人を通じて、当時す",
+                    "でに人気作家となっていた{n1|{r|夏目漱石|なつ/め/そう/せき}}に店の看板への{r|揮毫|き/ごう}を依頼し、",
+                    "それがきっかけとなって、漱石が{r|東京朝日|とう/きょう/あさ/ひ}新聞(現在の朝日新聞)に",
+                    "連載していた『{r|こゝろ|こ/ゝ/ろ}』を出版する権利を得ます。『こゝろ』は、今も",
+                    "高校の国語の教科書などに載っている漱石の代表作のひとつで、こ",
+                    "の出版が大成功した<b>おかげで</b>、その後『{r|道草|みち/くさ}』や『{r|明暗|めい/あん}』といった漱石",
+                    "の有名な作品も岩波書店から出版されることになりました。",
+                    "　また、岩波は哲学論文の出版にも力を入れており、たちまち「哲",
+                    "学書の岩波書店」という評判が定着しました。今でも岩波書店とい",
+                    "えば、多くの学術書を刊行する「知的」な出版社というイメージを持",
+                    "つ人が多いのではないでしょうか。",
+                    "　以後、岩波書店の経営は順調に拡大し、商売としては大繁盛でし",
+                    "た。しかし岩波は、人から「金儲けが上手い」などと言われると本気",
+                    "で腹を立てる人物だったそうです。なぜなら、<u>彼には金儲け以上の「理想」があった</u>",
+                    "からです。",
+                    "　1927年、岩波書店は「岩波{r|文庫|ぶん/こ}」を創刊しました。「岩波文庫」",
+                    "は、文学・哲学・科学・歴史などあらゆる分野にわたって、日本や",
+                    "世界の有名な著作を{r|低廉|てい/れん}な価格で販売するシリーズです。現在でも",
+                    "日本では「教養」や「知性」を象徴する文庫として親しまれており、少",
+                    "し大き目の書店に行けば必ず「岩波文庫」のコーナーが設けられてい"
+                ]
+            },
+            {
+                "p": 63,
+                "lines": [
+                    "て、数百冊の古典的名著が並んでいます。",
+                    "　万人が読むべき古典の{r|指針|し/しん}、必読書の目録としての役割を果たす",
+                    "とともに、それまでは一部のエリート階級しか触れることのできな",
+                    "かった「教養」を庶民のものとすること――それが「岩波文庫」の使",
+                    "命であり、岩波茂雄の理想でした。それ<b>ゆえ</b>、「岩波文庫」はきわめ",
+                    "て価値の高い作品を収録し<b>ながらも</b>、現在でも1冊600円前後とい",
+                    "う安い価格で販売されています。",
+                    "　「真理は万人によって求められることを自ら欲し、芸術は万人に",
+                    "よって愛されることを自ら望む」という言葉は、「岩波文庫」の創刊",
+                    "宣言の冒頭の一文です。岩波文庫は現在でも、すべての作品の最後",
+                    "のページにこの宣言文を掲載しています。",
+                    "{>|名言の出典：岩波茂雄「{r|読書子|どく/しょ/し}に{r|寄|よ}す ― 岩波文庫発刊に際して ―」}"
+                ]
+            },
+            {
+                "p": 69,
+                "lines": [
+                    "<b>コラム　本も無料の時代に</b>",
+                    "　{r|首都圏|しゅ/と/けん}の地下鉄の駅やコンビニで必ず目にするラックに入った{r|冊子|さっ/し}。かつてはアルバイトの",
+                    "情報が載った求人雑誌ぐらいしかありませんでしたが、ここ数年のうちに質の高い「フリーペ",
+                    "ーパー」が急速に増えています。フリーペーパーとは、広告収入を元に制作され、無料で配布",
+                    "される印刷物のことです。広告が多いと思われてしまうものですが、近年発行されるものは",
+                    "いわゆる「雑誌」と同じくらいの情報を掲載しています。",
+                    "　「R25」という、25歳以上で仕事をしている男性向けのフリーペーパーがあります。これに",
+                    "は、政治経済や社会情勢から雑学、スポーツ、さらには最近の流行に至るまで様々な情報が",
+                    "載っています。読み手の求める情報が{r|満載|まん/さい}で人気があり、駅という、通勤や仕事で必ず訪れ",
+                    "る場所に置いてあることから、数日のうちにラックは空になるといいます。また、女性向け",
+                    "の「L25」というフリーペーパーもあります。内容は美容やファッション、恋愛や仕事などとなっ",
+                    "ています。どちらもターゲットの{r|嗜好|し/こう}を的確にとらえています。",
+                    "　フリーペーパーには他にも、各地で発行されている地域情報誌や、「コミックガンボ」のよう",
+                    "な漫画雑誌など様々です。今後、さらに注目されるメディアに成長していくのではないでしょ",
+                    "うか。"
+                ]
+            }
+        ],
+        "qTitle": "ウォームアップ・読む前に",
+        "tebiki": [
+            {
+                "t": "ウォームアップ：最近、本を読んでいますか。自分の読書生活について隣の人と話してみましょう。\n・今読んでいる本のタイトル、内容、作家などについて\n・自分の読書生活について：好きなジャンル、好きな作家、一ヶ月何冊くらい読むか、どうして本を読むかなどについて"
+            },
+            {
+                "t": "読む前に（岩波書店は日本で有名な出版社の一つです。以下の言葉に注目しながら、読んでみましょう）① 人脈を築く…誰と？",
+                "ex": "当時すでに人気作家となっていた夏目漱石と（知人を通じて）。",
+                "quote": "人脈",
+                "page": 62
+            },
+            {
+                "t": "② 岩波文庫…どんなシリーズ？",
+                "ex": "文学・哲学・科学・歴史などあらゆる分野にわたって、日本や世界の有名な著作を低廉な価格で販売するシリーズ。",
+                "quote": "文学・哲学",
+                "page": 62
+            },
+            {
+                "t": "③ 岩波文庫の使命と理想…どんなこと？",
+                "ex": "万人が読むべき古典の指針、必読書の目録としての役割を果たすとともに、それまでは一部のエリート階級しか触れることのできなかった「教養」を庶民のものとすること。",
+                "quote": "万人が読むべき",
+                "page": 63
+            }
+        ],
+        "ronriTitle": "タスク：読書のすゝめ",
+        "ronri": [
+            {
+                "t": "読書に関する名言をいくつか調べてみましょう。",
+                "note": "「本を読むこと」の大切さは小さい頃からもよく言われてきたことでしょう。「本を読む」ことで、新しいことを知ったり、当たり前と思っていたことへの疑問が生み出されたりします。これまでに読書を薦（すす）める言葉を言った人は多くいます。どのような人が名言にそのような気持ちを込めていたのでしょうか。"
+            }
+        ],
+        "kanjiIntro": "本の「読解チェック」です。答えは本の解答ではなく、Claude が本文から選んだものです。",
+        "kanji": [
+            {
+                "title": "Q1 初めは小さな出版社であった岩波書店が、後に大成功を収めた理由の一つに、岩波茂雄のある能力が役に立ったのだが、それは何か。最も適切なものを以下から選びなさい。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "それは何か。",
+                        "a": "知り合いを作る力",
+                        "opts": [
+                            "知り合いを作る力",
+                            "人を説得する力",
+                            "文章を書く力",
+                            "人を教育する力"
+                        ],
+                        "note": "「“人脈”を築くことにかけては一流でした」"
+                    }
+                ]
+            },
+            {
+                "title": "Q2 「彼には金儲け以上の「理想」があった」とあるが、彼の理想だったことは何か、本文中から90字程度で抜き出しなさい。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "彼の理想は何か。",
+                        "a": "万人が読むべき古典の指針、必読書の目録としての役割を果たすとともに、それまでは一部のエリート階級しか触れることのできなかった「教養」を庶民のものとすること",
+                        "opts": [
+                            "万人が読むべき古典の指針、必読書の目録としての役割を果たすとともに、それまでは一部のエリート階級しか触れることのできなかった「教養」を庶民のものとすること",
+                            "文学・哲学・科学・歴史などあらゆる分野にわたって、日本や世界の有名な著作を出版し、「哲学書の岩波書店」という評判を定着させること",
+                            "当時すでに人気作家となっていた夏目漱石の作品を出版する権利を得て、岩波書店の経営を順調に拡大し、商売として大繁盛させること",
+                            "多くの学術書を刊行する「知的」な出版社として、少し大き目の書店には必ず「岩波文庫」のコーナーを設けてもらうこと"
+                        ],
+                        "note": "※原本は書き込み式の問題（選択肢はClaudeが作成）。"
+                    }
+                ]
+            },
+            {
+                "title": "Q3 本文の内容にふさわしいものはどれですか。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "ふさわしいものはどれか。",
+                        "a": "岩波文庫は多くの学術書を刊行し、日本では教養や知性を象徴する文庫として知られている。",
+                        "opts": [
+                            "夏目漱石は岩波書店から『こゝろ』を出版して有名な作家になった。",
+                            "岩波文庫は多くの学術書を刊行し、日本では教養や知性を象徴する文庫として知られている。",
+                            "岩波茂雄は経営を順調に拡大させ、お金をたくさん儲けることを理想と思っていた。",
+                            "岩波文庫は古典の指針となるような必読書の目録を出版し、庶民に低廉な価格で提供した。"
+                        ],
+                        "note": "1は漱石が「すでに人気作家」だったので×、3は「金儲け以上の理想」があったので×、4は岩波文庫そのものが指針・目録の役割を果たしたのであって、目録を出版したのではない。"
+                    }
+                ]
+            }
+        ],
+        "wordsIntro": "本の「語彙・表現ボックス」です。言葉をタップすると読み上げます。＋で単語帳に追加（意味は韓国語のまま入ります）。",
+        "words": [
+            {
+                "sec": "語彙・表現ボックス",
+                "list": [
+                    [
+                        "真理",
+                        "しんり",
+                        "진리"
+                    ],
+                    [
+                        "万人",
+                        "ばんにん",
+                        "만인, 모든 사람"
+                    ],
+                    [
+                        "欲する",
+                        "ほっする",
+                        "바라다, 원하다"
+                    ],
+                    [
+                        "古書",
+                        "こしょ",
+                        "고서"
+                    ],
+                    [
+                        "開業する",
+                        "かいぎょうする",
+                        "개업하다"
+                    ],
+                    [
+                        "当初",
+                        "とうしょ",
+                        "당초, 최초"
+                    ],
+                    [
+                        "人脈",
+                        "じんみゃく",
+                        "인맥"
+                    ],
+                    [
+                        "揮毫",
+                        "きごう",
+                        "휘호, 붓으로 글씨나 그림을 그림"
+                    ],
+                    [
+                        "連載する",
+                        "れんさいする",
+                        "연재하다"
+                    ],
+                    [
+                        "力を入れる",
+                        "ちからをいれる",
+                        "힘을 쓰다"
+                    ],
+                    [
+                        "定着する",
+                        "ていちゃくする",
+                        "정착하다"
+                    ],
+                    [
+                        "刊行する",
+                        "かんこうする",
+                        "간행하다"
+                    ],
+                    [
+                        "知的",
+                        "ちてき",
+                        "지적"
+                    ],
+                    [
+                        "繁盛",
+                        "はんじょう",
+                        "번성"
+                    ],
+                    [
+                        "本気",
+                        "ほんき",
+                        "본심, 진심"
+                    ],
+                    [
+                        "腹を立てる",
+                        "はらをたてる",
+                        "화를 내다"
+                    ],
+                    [
+                        "創刊する",
+                        "そうかんする",
+                        "창간하다"
+                    ],
+                    [
+                        "著作",
+                        "ちょさく",
+                        "저작"
+                    ],
+                    [
+                        "低廉",
+                        "ていれん",
+                        "저렴함"
+                    ],
+                    [
+                        "知性",
+                        "ちせい",
+                        "지성"
+                    ],
+                    [
+                        "象徴する",
+                        "しょうちょうする",
+                        "상징하다"
+                    ],
+                    [
+                        "親しむ",
+                        "したしむ",
+                        "친하게 지내다, 가까이하다"
+                    ],
+                    [
+                        "設ける",
+                        "もうける",
+                        "설치하다, 준비하다"
+                    ],
+                    [
+                        "名著",
+                        "めいちょ",
+                        "명저"
+                    ],
+                    [
+                        "指針",
+                        "ししん",
+                        "지침"
+                    ],
+                    [
+                        "必読書",
+                        "ひつどくしょ",
+                        "필독서"
+                    ],
+                    [
+                        "目録",
+                        "もくろく",
+                        "목록"
+                    ],
+                    [
+                        "階級",
+                        "かいきゅう",
+                        "계급"
+                    ],
+                    [
+                        "庶民",
+                        "しょみん",
+                        "서민"
+                    ],
+                    [
+                        "宣言",
+                        "せんげん",
+                        "선언"
+                    ],
+                    [
+                        "冒頭",
+                        "ぼうとう",
+                        "서두, 첫머리"
+                    ],
+                    [
+                        "掲載する",
+                        "けいさいする",
+                        "게재하다"
+                    ]
+                ]
+            }
+        ],
+        "bunkeiIntro": "本の「語彙・表現を深める」（1〜6）と「重要文法」（7〜10）です。例文をタップすると読み上げます。",
+        "bunkei": [
+            {
+                "p": "欲する",
+                "ex": "欲しいと思う／必要とする／願う",
+                "exJa": true,
+                "s": [
+                    "{r|真夏|ま/なつ}に外で運動すれば、身体が水分を<b>{r|欲|ほっ}している</b>と感じる。"
+                ]
+            },
+            {
+                "p": "揮毫",
+                "ex": "筆で文字や絵をかくこと",
+                "exJa": true,
+                "s": [
+                    "先生にお願いした挨拶状への<b>{r|揮毫|き/ごう}</b>は、非常に{r|見栄|み/ば}えのするものだった。"
+                ]
+            },
+            {
+                "p": "力を入れる",
+                "ex": "ある物事を一生懸命行う／努力する",
+                "exJa": true,
+                "s": [
+                    "学力調査の結果が悪かったので、政府は教育に<b>{r|力|ちから}を{r|入|い}れる</b>ことを発表した。"
+                ]
+            },
+            {
+                "p": "本気",
+                "ex": "真剣な気持ち",
+                "exJa": true,
+                "s": [
+                    "<b>{r|本気|ほん/き}</b>で経営者を目指すなら、この本は必ず読むべきだ。"
+                ]
+            },
+            {
+                "p": "腹を立てる",
+                "ex": "怒る／不愉快に感じ、怒りを覚える",
+                "exJa": true,
+                "s": [
+                    "国民は税金の無駄遣いをする政府に<b>{r|腹|はら}を{r|立|た}てている</b>。"
+                ]
+            },
+            {
+                "p": "設ける",
+                "ex": "①設置する　②機会をつくる／用意する",
+                "exJa": true,
+                "s": [
+                    "①図書館では、利用者の意見を聞くために、投書箱を<b>{r|設|もう}けた</b>。",
+                    "②{r|懇親会|こん/しん/かい}の主催者は、参加者全員がスピーチできる時間を<b>設けました</b>。"
+                ]
+            },
+            {
+                "p": "～にかけては",
+                "ko": "~에 있어서는",
+                "exJa": true,
+                "ex": "ある分野に限定して、それについては特別に優れていることを表す。",
+                "src": "岩波は、“人脈”を築くこと<b>にかけては</b>一流でした。",
+                "s": [
+                    "イベントの演出<b>にかけては</b>、彼の右に出る者はいない。",
+                    "新商品開発の技術<b>にかけては</b>、我が社は他の会社よりも先をいっていると{r|自負|じ/ふ}している。"
+                ]
+            },
+            {
+                "p": "～おかげだ／～おかげで",
+                "ko": "~덕분이다/~덕분에",
+                "exJa": true,
+                "ex": "「～の力によって／～の助けがあって」という意味。皮肉を込めて、悪い結果を招いた原因を指す場合にも使う。",
+                "src": "この出版が大成功した<b>おかげで</b>、その後『道草』や『明暗』といった漱石の有名な作品も岩波書店から出版されることになりました。",
+                "s": [
+                    "今の私があるのは、つらい{r|闘病|とう/びょう}生活を一生懸命支えてくれた妻の<b>おかげだ</b>。",
+                    "先生がご指導してくださった<b>おかげで</b>希望の大学に合格することができました。"
+                ]
+            },
+            {
+                "p": "～ゆえ",
+                "ko": "① ~때문에, ~로 인한　② 까닭, 이유",
+                "exJa": true,
+                "ex": "原因や理由を表す。{r|接続詞|せつ/ぞく/し}の場合、{r|名詞|めい/し}にそのまま接続することが多い。名詞としての用法もある。",
+                "src": "それ<b>ゆえ</b>、「岩波文庫」はきわめて価値の高い作品を収録しながらも…",
+                "s": [
+                    "この過ちは若さ<b>ゆえ</b>だろう。これからもっと{r|精進|しょう/じん}しなさい。",
+                    "大人には大人<b>ゆえ</b>の悩みがある。",
+                    "<b>ゆえ</b>あって、{r|里帰|さと/がえ}りしなければならない。"
+                ]
+            },
+            {
+                "p": "～ながらも",
+                "ko": "~면서도, ~지만",
+                "exJa": true,
+                "ex": "「～であるが、それとともに…」という意味を表す逆接の表現。※「テレビゲームをしながら、ご飯を食べる」(並行動作)とは異なるので注意。",
+                "src": "「岩波文庫」はきわめて価値の高い作品を収録し<b>ながらも</b>、現在でも1冊600円前後という安い価格で販売されています。",
+                "s": [
+                    "携帯電話は小さい<b>ながらも</b>、様々な機能を持っているので便利である。",
+                    "狭い家<b>ながらも</b>、楽しい家庭であるならば、十分だろう。"
+                ]
+            }
+        ],
+        "kaiwa": {
+            "scene": "＜本屋の前で＞",
+            "names": {
+                "A": "拓哉",
+                "B": "彩"
+            },
+            "answers": [],
+            "lines": [
+                [
+                    "A",
+                    "「古代哲学概論」のレポート書いた？"
+                ],
+                [
+                    "B",
+                    "うーん、一応参考図書は買ってみましたけど、まだ全然書いてません。"
+                ],
+                [
+                    "A",
+                    "何買ったの？"
+                ],
+                [
+                    "B",
+                    "『ソクラテスの{r|弁明|べん/めい}』です。これをもとに、現在の大衆が引き起こす社会問題を論じようと思うんですけどね。"
+                ],
+                [
+                    "A",
+                    "へー、面白そうだね。哲学書とかって普段あまり読まないけど、実際読んでみると現代にも通じる真理が書かれてたりするからね。"
+                ],
+                [
+                    "B",
+                    "そうですよね、やっぱり古典作品を読むのは重要ですよね。でも、出版社としては哲学書はあまり儲からないと思いますけど。"
+                ],
+                [
+                    "A",
+                    "確かに。そういう意味においては岩波文庫って偉いよね。儲けよりも学問の普及を追求して社会に貢献してるから。"
+                ],
+                [
+                    "B",
+                    "岩波文庫の本の巻末には、創業者の岩波茂雄さんが「真理は万人によって求められることを望んでいる」って書いてるけど、今でもその意志が引き継がれているって言えますね。"
+                ]
+            ]
+        },
+        "bio": {
+            "years": "（1881～1946）",
+            "text": "岩波書店という出版社の創業者。",
+            "note": "名言：「真理は万人によって求められることを自ら欲し、芸術は万人によって愛されることを自ら望む。」（説明：真理は、一部の人だけではなく、全ての人によって求められることを自ら欲し、芸術は、一部の人だけではなく、全ての人によって愛されることを自ら望んでいるのである。）",
+            "source": "名言の出典：岩波茂雄「読書子に寄す ― 岩波文庫発刊に際して ―」"
+        }
     };
     READINGS['dk-1'] = {
         id: 'dk-1', book: 'darakwon-dokkai-chukyu', no: 1, chapter: '日本の国技',
@@ -34692,6 +37940,16 @@
             var used = {};
             ans.forEach(function(a, i) { if (ok(i + 1)) used[a] = true; });
             var bank = arShuffled(ans, ar.id + 'kaiwa').map(function(a) { return '<button class="kw-chip"' + (used[a] ? ' disabled' : '') + ' data-v="' + escapeHtml(a) + '">' + escapeHtml(a) + '</button>'; }).join('');
+            // a dialogue with no blanks (kw.answers empty): just the lines to read and hear; kw.names = who A and B are
+            if (!ans.length) {
+                body.innerHTML = '<div class="ar-intro">' + (kw.scene ? escapeHtml(kw.scene) + '　' : '') + '本文に関連した会話です。🔊で一行ずつ読み上げを聞けます（本ではCDの音声を聞きます）。' +
+                    (kw.names ? '<br>' + Object.keys(kw.names).map(function(k) { return '<b>' + escapeHtml(k) + '</b>＝' + escapeHtml(kw.names[k]); }).join('　') : '') + '</div>' +
+                    '<div class="kw-dialog">' + lines + '</div>' + (kw.note ? '<div class="ar-intro">' + escapeHtml(kw.note) + '</div>' : '');
+                body.querySelectorAll('.kw-say').forEach(function(b) {
+                    b.addEventListener('click', function() { speakText(escapeHtml(arTtsKana(arPlainLine(kw.lines[b.dataset.l][1])))); });
+                });
+                return;
+            }
             body.innerHTML = '<div class="kj-score"><span>正解 <b>' + right + '</b> / ' + ans.length + '</span><span><button class="ar-link" id="kw-show">答えを見る</button>　<button class="ar-link" id="kw-reset">やり直す</button></span></div>' +
                 '<div class="ar-intro">' + (player ? '本文に関連した会話です。音声を聞きながら（　）をタップして、下の語群から入る言葉を選びましょう。' + (kw.segs ? '🔊でその行だけをもう一度聞けます。' : '🔊は一行ずつの読み上げです。') + (kw.guess ? '答えは Claude が本文から推測したものです（本の解答が分かれば直します）。' : '答えは本の正答です。')
                     : '本文に関連した会話です。（　）をタップして、下の語群から入る言葉を選びましょう（本ではCDを聞きながら書き取ります。🔊で読み上げを聞けます）。答えは本の正答です。') + '</div>' +
