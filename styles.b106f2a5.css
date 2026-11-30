@@ -890,6 +890,7 @@
         .ar-furi:not(.on)::after { content: ''; position: absolute; left: 7px; right: 7px; top: 50%; border-top: 1.5px solid currentColor; transform: rotate(-35deg); }
         #ar-view.ar-nofuri .ar-body rt { display: none; }
         #ar-view.ar-nofuri .ar-body .aw-rb rt { display: revert; }
+        #ar-view.aw-nofuri .ar-body .aw-rb rt { display: none; }   /* 語彙 with its readings hidden (the word keeps the room under it: the rows do not move) */
         .ar-head-title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.95rem; }
         .ar-mode { border-color: var(--border-light); border-radius: 8px; }   /* 縦／横: the same height and frame as the buttons beside it */
         .ar-mode button { font-size: 0.8rem; padding: 0 10px; min-height: 32px; }

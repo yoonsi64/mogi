@@ -36792,6 +36792,7 @@
         document.getElementById('ar-view').style.setProperty('--ar-zoom', arZoom());
         document.getElementById('ar-view').classList.add('active');
         document.getElementById('ar-view').classList.toggle('ar-nofuri', !getSetting('arFuri', true));
+        document.getElementById('ar-view').classList.toggle('aw-nofuri', !getSetting('awFuri', true));
         renderAr();
     }
     // a page that is a コラム (it starts with 「<b>コラム」, as in メイゲン読解) is not part of the 本文: it gets its own
@@ -36935,8 +36936,8 @@
         var player = '<button class="ar-rate" aria-label="読み上げの速さ ' + arRate() + '倍" title="読み上げの速さ（押すたびに変わります）">' + arRateLabel(arRate()) + '</button>' +
             (t && t.idx > 0 ? '<button class="ar-restart" aria-label="最初から読み上げ" title="最初から">' + AR_ICONS.restart + '</button>' : '') +
             '<button class="ar-play' + (playing ? ' on' : '') + '" aria-label="' + (playing ? '一時停止' : '読み上げ') + '" title="' + (playing ? '一時停止' : (t && t.idx > 0 ? '続きから読み上げ' : '読み上げ')) + '">' + (playing ? AR_ICONS.pause : AR_ICONS.play) + '</button>';
-        var furiOn = getSetting('arFuri', true);
-        var furi = ar.tab === 'words' ? '' : '<button class="ar-furi' + (furiOn ? ' on' : '') + '" aria-pressed="' + furiOn + '" aria-label="ふりがな ' + (furiOn ? '表示中' : '非表示') + '" title="ふりがなの表示・非表示"><ruby>漢<rt>かん</rt></ruby></button>';
+        var furiOn = getSetting(ar.tab === 'words' ? 'awFuri' : 'arFuri', true);     // the 語彙 list keeps a switch of its own: hide its readings to test yourself, the 本文's furigana as they were
+        var furi = '<button class="ar-furi' + (furiOn ? ' on' : '') + '" aria-pressed="' + furiOn + '" aria-label="ふりがな ' + (furiOn ? '表示中' : '非表示') + '" title="ふりがなの表示・非表示"><ruby>漢<rt>かん</rt></ruby></button>';
         if (ar.tab !== 'text') return furi + (playing || (t && t.idx > 0) ? player : '');
         return furi + '<span class="seg ar-mode"><button data-m="v"' + (mode === 'v' ? ' class="active"' : '') + '>縦</button><button data-m="h"' + (mode === 'h' ? ' class="active"' : '') + '>横</button></span>' + player;
     }
@@ -36949,9 +36950,9 @@
         });
         var furiB = tools.querySelector('.ar-furi');
         if (furiB) furiB.addEventListener('click', function() {
-            var on = !getSetting('arFuri', true);
-            setSetting('arFuri', on);
-            document.getElementById('ar-view').classList.toggle('ar-nofuri', !on);
+            var wl = ar.tab === 'words', on = !getSetting(wl ? 'awFuri' : 'arFuri', true);
+            setSetting(wl ? 'awFuri' : 'arFuri', on);
+            document.getElementById('ar-view').classList.toggle(wl ? 'aw-nofuri' : 'ar-nofuri', !on);
             if (on) splitGroupRubyIn(document.getElementById('ar-view'));          // furigana shown again: fit them (hidden ones were skipped)
             showToast(on ? 'ふりがなを表示' : 'ふりがなを非表示', 1200);
             arRefreshTools();
