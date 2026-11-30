@@ -37902,7 +37902,7 @@
             return '<section class="ar-card ab-card"><div class="ab-head"><span class="ar-qno">' + (i + 1) + '</span><b class="ab-p">' + escapeHtml(b.p) + '</b>' +
                 (b.ko ? '<span class="ab-ko" lang="ko">' + escapeHtml(b.ko) + '</span>' : '') + '</div>' +
                 (b.src ? '<button class="ab-say ab-src" data-t="' + escapeHtml(arPlainLine(b.src)) + '">' + arMarkup(b.src) + '<small>本文より</small></button>' : '') +
-                (b.ex ? '<p class="ab-ex"' + (b.exJa ? '' : ' lang="ko"') + '>' + escapeHtml(b.ex) + '</p>' : '') +
+                (b.ex ? '<p class="ab-ex"' + (b.exJa ? '' : ' lang="ko"') + '>' + (b.exJa ? arMarkup(escapeHtml(b.ex)) : escapeHtml(b.ex)) + '</p>' : '') +
                 '<ul class="ab-list">' + b.s.map(function(t, j) {
                     var nt = b.notes && b.notes[j];
                     return '<li><button class="ab-say" data-t="' + escapeHtml(arPlainLine(t)) + '">' + arMarkup(t) + '</button>' +
