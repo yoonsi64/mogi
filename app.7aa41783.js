@@ -36773,14 +36773,35 @@
         var st = advState(id);
         // when it was last opened: 学ぶ › 教材's 最近使った順 for the 読解 books
         st.at = Date.now(); saveAdv();
-        ar = { id: id, r: READINGS[id], tab: tab || st.tab || 'text' };
+        ar = { id: id, r: arColSplit(READINGS[id]), tab: tab || st.tab || 'text' };
         var tabs = ar.r.tabs || AR_TABS;
+        if (ar.r.colPages) tabs = tabs.slice(0, 1).concat([['column', 'コラム']], tabs.slice(1));     // the コラム: its own tab, next to 本文
         if (!tabs.some(function(t) { return t[0] === ar.tab; })) ar.tab = tabs[0][0];          // a reading without 本文 (情報検索, ふくしゅう) opens on its first tab
         document.querySelector('#ar-view .ar-tabs').innerHTML = tabs.map(function(t) { return '<button role="tab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
         document.getElementById('ar-view').style.setProperty('--ar-zoom', arZoom());
         document.getElementById('ar-view').classList.add('active');
         document.getElementById('ar-view').classList.toggle('ar-nofuri', !getSetting('arFuri', true));
         renderAr();
+    }
+    // a page that is a コラム (it starts with 「<b>コラム」, as in メイゲン読解) is not part of the 本文: it gets its own
+    // tab, so the 本文 (its pages, 読み上げ, 最後まで読んだ) ends where the reading ends
+    var AR_COL = /^<b>コラム/;
+    function arColSplit(r) {
+        if (!r || !r.pages || !r.pages.some(function(pg) { return AR_COL.test(pg.lines[0] || ''); })) return r;
+        return Object.assign({}, r, {
+            pages: r.pages.filter(function(pg) { return !AR_COL.test(pg.lines[0] || ''); }),
+            colPages: r.pages.filter(function(pg) { return AR_COL.test(pg.lines[0] || ''); })
+        });
+    }
+    // the コラム tab: the page(s) as plain text, in the same type and size as the 本文 (its 縦/横 aside), with furigana as set
+    function renderArColumn(body, r) {
+        var c = Object.assign({}, r, { pages: r.colPages, verse: false });
+        body.innerHTML = '<div class="ar-colbook ar-h">' + arParagraphsHtml(c).replace(/<span class="ar-pganchor"[^>]*><\/span>/g, '') + '</div>';
+        body.querySelectorAll('.ar-colbook .ar-fn').forEach(function(el) { arBindTap(el, function() {
+            var nt = r.notes && r.notes[el.dataset.n]; if (!nt) return;
+            arPopup(el, '<span class="footnote-pop-word">' + escapeHtml(nt.word) + '</span>' + escapeHtml(nt.text));
+        }); });
+        body.scrollTop = 0;
     }
     function closeReading() {
         arStopAudio();
@@ -37270,6 +37291,7 @@
         arRefreshTools();
         body.classList.toggle('ar-body-v', ar.tab === 'text' && arLayout(st, r) === 'v');
         if (ar.tab === 'text') renderArText(body, r, st);
+        else if (ar.tab === 'column') renderArColumn(body, r);
         else if (ar.tab === 'q') renderArQuestions(body, r, st);
         else if (ar.tab === 'kanji') renderArKanji(body, r, st);
         else if (ar.tab === 'words') renderArWords(body, r);
