@@ -171,27 +171,30 @@ function leafAmt(q){return 0.06+0.94*Math.pow(clamp(q),1.7);}
 var LIGHT_BASE={
 morning:{
 sun:norm([-0.74,0.46,-0.3]),sunc:[0.98,0.92,0.84],amb:[0.6,0.66,0.78],ls:[-0.74,-0.62],
-skyTop:[176,196,218],skyHor:[232,230,224],haze:[214,220,226],sunX:0.08,sunY:-0.04,sunGlow:'rgba(255,244,222,0.85)',
-shadow:[70,86,124],shadowA:0.42,hazeK:1.35,lit:false,wash:['rgba(230,240,255,0.30)','rgba(220,232,250,0.08)'],
-grade:[[236,242,252],[226,232,240],[200,204,214]],bloom:0.24,vig:[200,202,206]
+skyTop:[136,176,224],skyHor:[234,232,228],haze:[212,220,230],sunX:0.08,sunY:-0.04,sunGlow:'rgba(255,244,222,0.85)',
+shadow:[60,76,122],shadowA:0.5,hazeK:1.35,lit:false,wash:['rgba(230,240,255,0.30)','rgba(220,232,250,0.08)'],washK:0.26,
+grade:[[236,242,252],[226,232,240],[200,204,214]],bloom:0.24,vig:[188,190,198],
+tone:{c:0.16,sat:1.06,warm:[7,5,-2],cool:[-6,-2,8]}
 },
 day:{
 sun:norm([0.80,0.56,-0.22]),sunc:[1.0,0.86,0.66],amb:[0.52,0.57,0.70],ls:[0.76,-0.65],
-skyTop:[200,210,220],skyHor:[238,228,208],haze:[222,216,204],sunX:0.94,sunY:-0.04,sunGlow:'rgba(255,240,205,0.8)',
-shadow:[64,74,112],shadowA:0.5,hazeK:1,lit:false,wash:['rgba(255,214,150,0.38)','rgba(255,200,140,0.10)'],
-grade:null,bloom:0.22,vig:[196,182,170]
+skyTop:[96,146,212],skyHor:[198,216,234],haze:[204,214,224],sunX:0.94,sunY:-0.04,sunGlow:'rgba(255,244,222,0.55)',
+shadow:[52,64,110],shadowA:0.6,hazeK:1,lit:false,wash:['rgba(255,214,150,0.38)','rgba(255,200,140,0.10)'],washK:0.2,
+grade:null,bloom:0.22,vig:[182,174,170],
+tone:{c:0.2,sat:1.06,warm:[9,5,-6],cool:[-7,-2,9]}
 },
-dusk:{ls:[0.9,-0.4],sunX:0.86,sunY:0.24,lit:true,gradeMid:0.42},
+dusk:{ls:[0.9,-0.4],sunX:0.86,sunY:0.24,lit:true,gradeMid:0.42,tone:{c:0.14,sat:1.05,warm:[8,3,-6],cool:[-5,-4,7]}},
 night:{
 sun:norm([-0.46,0.62,0.5]),amb:[0.23,0.26,0.34],ls:[-0.6,-0.8],
 skyTop:[12,16,30],skyHor:[50,58,78],haze:[42,48,64],sunX:0.17,sunY:0.1,sunGlow:'rgba(190,200,230,0.3)',
-shadow:[16,18,30],shadowA:0.48,hazeK:0.9,lit:true,wash:['rgba(160,172,205,0.14)','rgba(110,120,150,0.05)'],bloom:0.3,moon:true
+shadow:[16,18,30],shadowA:0.48,hazeK:0.9,lit:true,wash:['rgba(160,172,205,0.14)','rgba(110,120,150,0.05)'],bloom:0.3,moon:true,
+tone:{c:0.1,sat:1.0,warm:[4,1,-3],cool:[-2,-2,4]}
 }
 };
 var LIGHT_TUNE={
 garden:{
 morning:{mist:0.55,folShade:[0.9,0.96,1.06],folLit:[1.05,1.0,0.86]},
-day:{mist:0.3},
+day:{mist:0.3,skyTop:[84,136,208],skyHor:[182,206,232]},
 dusk:{
 sun:norm([0.86,0.26,0.3]),sunc:[1.0,0.62,0.36],amb:[0.44,0.45,0.59],
 skyTop:[96,92,140],skyHor:[252,168,98],haze:[204,146,150],sunGlow:'rgba(255,170,90,0.9)',
@@ -306,6 +309,28 @@ mx2.setTransform(1,0,0,1,0,0);mx2.globalCompositeOperation='destination-in';mx2.
 mx2.globalCompositeOperation='destination-out';mx2.drawImage(gc,x0,y0,w,h,0,0,w,h);mx2.drawImage(obj,x0,y0,w,h,0,0,w,h);
 kc.width=kc.height=0;
 return{c:mc2,x:x0,y:y0,M:M};
+}
+// The last touch of a painting (garden and town): a gentle S-curve for depth, warmer light and cooler shade (split
+// toning), and a little more color. L.tone = {c: contrast, sat, warm: RGB added to the brightest, cool: to the darkest};
+// eased under cloud. One pass over the pixels with lookup tables, so it costs a few tens of ms even on a phone.
+function toneGrade(ctx,bw,bh,L){
+var T=L&&L.tone;if(!T)return;
+var oc=L.overcast?Math.min(1,L.overcast):0,c=(T.c||0)*(1-0.6*oc),sat=1+((T.sat||1)-1)*(1-0.7*oc),wk=1-0.7*oc,w=T.warm||[0,0,0],k=T.cool||[0,0,0];
+if(c<=0.001&&Math.abs(sat-1)<0.001&&wk<=0)return;
+var im;try{im=ctx.getImageData(0,0,bw,bh);}catch(e){return;}
+var d=im.data,lut=new Uint8ClampedArray(256),oR=new Float32Array(256),oG=new Float32Array(256),oB=new Float32Array(256),i;
+for(i=0;i<256;i++){
+var x=i/255,s=x<0.5?0.5*Math.pow(2*x,1+c):1-0.5*Math.pow(2*(1-x),1+c);lut[i]=Math.round(s*255);
+var hi=x<0.55?0:(x-0.55)/0.45,lo=x>0.45?0:(0.45-x)/0.45;hi=hi*hi*(3-2*hi);lo=lo*lo*(3-2*lo);
+oR[i]=(w[0]*hi+k[0]*lo)*wk;oG[i]=(w[1]*hi+k[1]*lo)*wk;oB[i]=(w[2]*hi+k[2]*lo)*wk;
+}
+for(i=0;i<d.length;i+=4){
+if(d[i+3]===0)continue;
+var r=lut[d[i]],g=lut[d[i+1]],b=lut[d[i+2]],y=(r*77+g*150+b*29)>>8;
+if(sat!==1){r=y+(r-y)*sat;g=y+(g-y)*sat;b=y+(b-y)*sat;}
+d[i]=r+oR[y];d[i+1]=g+oG[y];d[i+2]=b+oB[y];
+}
+ctx.putImageData(im,0,0);
 }
 function paintSkyGradient(ctx,top,hor,W,yH,fillH){
 var g=ctx.createLinearGradient(0,0,0,yH);g.addColorStop(0,rgb(top));g.addColorStop(0.6,rgb(mixc(top,hor,0.7)));g.addColorStop(1,rgb(hor));ctx.fillStyle=g;ctx.fillRect(0,0,W,fillH);
@@ -1569,7 +1594,7 @@ return moonCrisp(gc,obj,M,KS,function(kx){MOONKEY=true;try{paintBackdrop(kx,true
 function paintClouds(ctx,yo,night,dusk,spanW){return paintCloudsS(ctx,yo,night,dusk,spanW,{W:W,H:H,L:LIT,season:SEA.name,snow:SEA.snow,wx:F.wx});}
 return{pull:pull,fn:{drawBlizzard:drawBlizzard,drawWaterRain:drawWaterRain,drawWeatherFx:drawWeatherFx,initWeatherFx:initWeatherFx,moonLayer:moonLayer,moonPos:moonPos,moonSpot:moonSpot,paintBackdrop:paintBackdrop,paintClouds:paintClouds,paintWhiteout:paintWhiteout,sakuraState:sakuraState,weatherLight:weatherLight,windVec:windVec,seasonProgressT:seasonProgressT,seasonStepT:seasonStepT,springProgress:springProgress},pure:{sakuraState:1,weatherLight:1,windVec:1,springProgress:1},val:{LIGHTS:LIGHTS},mut:{MOONP:function(v){if(arguments.length)MOONP=v;return MOONP;},RANGE_PATH:function(v){if(arguments.length)RANGE_PATH=v;return RANGE_PATH;}}};
 };
-var COMMON={CLOUD_NZ:CLOUD_NZ,FW_COLS:FW_COLS,FW_KEYS:FW_KEYS,LIGHT_BASE:LIGHT_BASE,LIGHT_TUNE:LIGHT_TUNE,SK:SK,SPR:SPR,WIND_SEASON:WIND_SEASON,WX_KINDS:WX_KINDS,WX_TABLE:WX_TABLE,afterRainAt:afterRainAt,calQuant:calQuant,calSteps:calSteps,calTag:calTag,cloudLayers:cloudLayers,cloudNoise:cloudNoise,ditherSky:ditherSky,drawFireworkPond:drawFireworkPond,drawFireworkReflections:drawFireworkReflections,drawFireworks:drawFireworks,drawLightning:drawLightning,drawLightningFlash:drawLightningFlash,drawRain:drawRain,fireworksAt:fireworksAt,fnv1a:fnv1a,fwBurst:fwBurst,fwFloor:fwFloor,fwLaunch:fwLaunch,fwStarPos:fwStarPos,knots:knots,leafAmt:leafAmt,lightFor:lightFor,lightName:lightName,lightningLevel:lightningLevel,lightsFor:lightsFor,makeBolt:makeBolt,makeFireworks:makeFireworks,makeRain:makeRain,moonCrisp:moonCrisp,newDrop:newDrop,paintCloudsS:paintCloudsS,paintDuskSun:paintDuskSun,paintFireworkHaze:paintFireworkHaze,paintFullMoon:paintFullMoon,paintRainbow:paintRainbow,paintSkyGradient:paintSkyGradient,paintStars:paintStars,paintSunGlow:paintSunGlow,rainSlant:rainSlant,rareBlock:rareBlock,rareDay:rareDay,sakuraCal:sakuraCal,seasonFor:seasonFor,seasonProgress:seasonProgress,sprite:sprite,stamp:stamp,stepFireworks:stepFireworks,stepRain:stepRain,tintedSprite:tintedSprite,toDate:toDate,weatherAt:weatherAt,windAt:windAt,windDayKey:windDayKey,windNoise:windNoise,wxBlock:wxBlock,wxFinal:wxFinal,wxRow:wxRow,wxSnowy:wxSnowy,wxWet:wxWet};
+var COMMON={toneGrade:toneGrade,CLOUD_NZ:CLOUD_NZ,FW_COLS:FW_COLS,FW_KEYS:FW_KEYS,LIGHT_BASE:LIGHT_BASE,LIGHT_TUNE:LIGHT_TUNE,SK:SK,SPR:SPR,WIND_SEASON:WIND_SEASON,WX_KINDS:WX_KINDS,WX_TABLE:WX_TABLE,afterRainAt:afterRainAt,calQuant:calQuant,calSteps:calSteps,calTag:calTag,cloudLayers:cloudLayers,cloudNoise:cloudNoise,ditherSky:ditherSky,drawFireworkPond:drawFireworkPond,drawFireworkReflections:drawFireworkReflections,drawFireworks:drawFireworks,drawLightning:drawLightning,drawLightningFlash:drawLightningFlash,drawRain:drawRain,fireworksAt:fireworksAt,fnv1a:fnv1a,fwBurst:fwBurst,fwFloor:fwFloor,fwLaunch:fwLaunch,fwStarPos:fwStarPos,knots:knots,leafAmt:leafAmt,lightFor:lightFor,lightName:lightName,lightningLevel:lightningLevel,lightsFor:lightsFor,makeBolt:makeBolt,makeFireworks:makeFireworks,makeRain:makeRain,moonCrisp:moonCrisp,newDrop:newDrop,paintCloudsS:paintCloudsS,paintDuskSun:paintDuskSun,paintFireworkHaze:paintFireworkHaze,paintFullMoon:paintFullMoon,paintRainbow:paintRainbow,paintSkyGradient:paintSkyGradient,paintStars:paintStars,paintSunGlow:paintSunGlow,rainSlant:rainSlant,rareBlock:rareBlock,rareDay:rareDay,sakuraCal:sakuraCal,seasonFor:seasonFor,seasonProgress:seasonProgress,sprite:sprite,stamp:stamp,stepFireworks:stepFireworks,stepRain:stepRain,tintedSprite:tintedSprite,toDate:toDate,weatherAt:weatherAt,windAt:windAt,windDayKey:windDayKey,windNoise:windNoise,wxBlock:wxBlock,wxFinal:wxFinal,wxRow:wxRow,wxSnowy:wxSnowy,wxWet:wxWet};
 function create(world,host){
 var V=WORLD[world](host),depth=0,api={world:world};
 function wrap(f){return function(){if(depth++===0){try{V.pull();}catch(e){depth--;throw e;}}try{return f.apply(this,arguments);}finally{depth--;}};}

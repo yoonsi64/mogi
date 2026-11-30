@@ -1028,9 +1028,10 @@ function sceneLight(st) {
   var mK = st.moonUp && st.moonDir && st.moonDir[2] > 0.02 ? st.moonIllum : 0;
   var sun = st.sunDir || [0, -0.5, 0.8];
   if (Lt === 'night') L = {
-    amb: town ? [0.12, 0.11, 0.125] : [0.075, 0.09, 0.14], gnd: town ? [0.09, 0.064, 0.042] : [0.02, 0.024, 0.032],   // (the town's walls away from the lanterns dim, not black: the glow of the town on the sky lights them)
+    amb: town ? [0.27, 0.27, 0.34] : [0.105, 0.128, 0.2], gnd: town ? [0.16, 0.12, 0.085] : [0.028, 0.034, 0.048],   // (the town's walls away from the lanterns dim blue-grey, not black: the glow of the town on the sky lights them)
     haze: town ? [46, 44, 60] : [24, 32, 58], hazeD: town ? 260 : 340, hazeK: 0.9, trK: 0.55,
-    key: mK > 0.05 ? { d: st.moonDir, c: [0.42 * mK, 0.48 * mK, 0.62 * mK] } : null
+    key: mK > 0.05 ? { d: st.moonDir, c: vsc([0.45, 0.52, 0.7], Math.pow(mK, 0.75)) } : null, rim: 1,   // (the moon a little stronger than its share: roofs and leaves catch it silver)
+    ambSnow: town ? [0.14, 0.135, 0.16] : null   // (the town's snow lit as it was: on the brighter sky it went a glaring lilac)
   };
   else if (Lt === 'dusk') L = {
     amb: [0.34, 0.27, 0.34], gnd: [0.12, 0.09, 0.08], haze: [168, 124, 146], hazeD: 420, hazeK: 0.82, trK: 0.9,
@@ -1050,7 +1051,7 @@ function sceneLight(st) {
   var wx = st.weather || 'clear';
   if (wx === 'rain' || wx === 'storm' || wx === 'snow' || wx === 'typhoon' || wx === 'blizzard') { // overcast: no key light, a soft grey dome
     L.key = null; var k = wx === 'storm' || wx === 'typhoon' ? 0.55 : wx === 'snow' || wx === 'blizzard' ? 0.95 : 0.72;
-    if (Lt === 'night') { L.amb = vsc(L.amb, 0.75); if (town) L.amb = [L.amb[0] * 1.15, L.amb[1], L.amb[2] * 0.9]; }
+    if (Lt === 'night') { L.amb = vsc(L.amb, 0.75); if (town) L.amb = [L.amb[0] * 1.15, L.amb[1], L.amb[2] * 0.9]; if (L.ambSnow) L.ambSnow = [L.ambSnow[0] * 0.86, L.ambSnow[1] * 0.75, L.ambSnow[2] * 0.68]; }
     else { var gm = (L.amb[0] + L.amb[1] + L.amb[2]) / 3; L.amb = vsc(mix(L.amb, [gm, gm, gm * 1.05], 0.7), k * 1.05); L.gnd = vsc(L.gnd, k); L.trK *= 0.6; }
     L.haze = Lt === 'night' ? (town ? [44, 38, 38] : [18, 19, 24]) : mix(L.haze, [150, 154, 162], 0.6); L.hazeD *= wx === 'blizzard' ? 0.12 : wx === 'snow' ? 0.35 : wx === 'typhoon' ? 0.3 : 0.5;
   } else if (wx === 'cloudy' && L.key) { L.key = { d: L.key.d, c: vsc(L.key.c, 0.55) }; L.amb = vsc(L.amb, 0.95); }
@@ -1061,33 +1062,52 @@ function sceneLight(st) {
   if (L.dark && snow && !L.wet) {   // snow at night, as the GL ground has it: to the dark-adapted eye the palest thing there is, silver-blue under the moon, its shadows a soft blue
     var kz = L.key ? Math.max(0, L.key.d[2]) : 0, kc = L.key ? L.key.c : [0, 0, 0];
     L.gnd = [L.gnd[0] + kc[0] * kz * 0.85, L.gnd[1] + kc[1] * kz * 0.9, L.gnd[2] + kc[2] * kz * 1.0];   // the moonlit snow lights the walls from below: a house is dim in it, not black
-    L.snowL = { amb: [L.amb[0] * 1.75 + kc[0] * kz * 1.2, L.amb[1] * 1.95 + kc[1] * kz * 1.2, L.amb[2] * 2.5 + kc[2] * kz * 1.2], gnd: [L.gnd[0] * 1.75, L.gnd[1] * 1.95, L.gnd[2] * 2.5],
+    var sa = L.ambSnow || L.amb;
+    L.snowL = { amb: [sa[0] * 1.75 + kc[0] * kz * 1.2, sa[1] * 1.95 + kc[1] * kz * 1.2, sa[2] * 2.5 + kc[2] * kz * 1.2], gnd: [L.gnd[0] * 1.75, L.gnd[1] * 1.95, L.gnd[2] * 2.5],
       key: L.key ? { d: L.key.d, c: vsc(kc, 1.9) } : null, pts: L.pts };
   }
   return L;
 }
 /* radiance multiplier at P for a surface facing N */
+var ILLUM_PT = [0, 0, 0];   // the share of the last illum() that came from the lanterns
 function illum(L, P, N, wrap) {
   var nz = N[2], hs = 0.5 + 0.5 * nz, r = L.amb[0] * hs + L.gnd[0] * (1 - hs), g = L.amb[1] * hs + L.gnd[1] * (1 - hs), b = L.amb[2] * hs + L.gnd[2] * (1 - hs);
   if (L.key) { var k = N[0] * L.key.d[0] + N[1] * L.key.d[1] + N[2] * L.key.d[2]; if (wrap) k = (k + wrap) / (1 + wrap); if (k > 0) { r += L.key.c[0] * k; g += L.key.c[1] * k; b += L.key.c[2] * k; } }
-  var pts = L.pts, i;
+  if (L.rim) {   // night: an edge turned from you catches the sky (and the moon, on its side) as a faint rim, so a roof or a crown is drawn against the dark, not cut out of it
+    var pl = Math.sqrt(P[0] * P[0] + P[1] * P[1] + P[2] * P[2]) || 1, nv = Math.abs(N[0] * P[0] + N[1] * P[1] + N[2] * P[2]) / pl, rm = 1 - nv; rm = rm * rm * rm * clamp(1.6 - pl / 50, 0, 1);   // (near things only: the far hills and woods are lit as land)
+    if (rm > 0.01) {
+      var rs = (0.35 + 0.65 * Math.max(0, N[2])) * rm * 0.55; r += L.amb[0] * rs; g += L.amb[1] * rs; b += L.amb[2] * rs * 1.1;
+      if (L.key) { var km = (N[0] * L.key.d[0] + N[1] * L.key.d[1] + N[2] * L.key.d[2]) * 0.5 + 0.5, rk = rm * km * km * 0.9; r += L.key.c[0] * rk; g += L.key.c[1] * rk; b += L.key.c[2] * rk; }
+    }
+  }
+  var pts = L.pts, i, pr = 0, pg = 0, pb = 0;
   for (i = 0; i < pts.length; i++) {
     var q = pts[i], dx = q.p[0] - P[0], dy = q.p[1] - P[1], dz = q.p[2] - P[2], d2 = dx * dx + dy * dy + dz * dz;
     if (d2 > q.cut2) continue;
     var id = 1 / Math.sqrt(d2 + 1e-6), nl = (dx * N[0] + dy * N[1] + dz * N[2]) * id;
     nl = nl > 0 ? 0.3 + 0.7 * nl : 0.3 + 0.3 * nl;   // soft wrap: paper lanterns light all round
     var a = q.I / (d2 + q.r2) * nl * (1 - d2 / q.cut2);
-    r += q.c[0] * a; g += q.c[1] * a; b += q.c[2] * a;
+    pr += q.c[0] * a; pg += q.c[1] * a; pb += q.c[2] * a;
   }
-  return [r, g, b];
+  ILLUM_PT[0] = pr; ILLUM_PT[1] = pg; ILLUM_PT[2] = pb;
+  return [r + pr, g + pg, b + pb];
 }
-function addLight(L, p, col, I, reach) { L.pts.push({ p: p, c: col, I: I, r2: 0.09, cut2: reach * reach }); }
+function addLight(L, p, col, I, reach) {   // (at night the lanterns throw wider, softer pools onto the walls, eaves and ground round them)
+  var nk = L.dark ? 1.5 : 1, rk = L.dark ? 1.3 : 1;
+  L.pts.push({ p: p, c: col, I: I * nk, r2: 0.18, cut2: reach * reach * rk * rk });
+}
 function fog(L, c, dist) {
   var f = L.hazeK * (1 - Math.exp(-dist / L.hazeD));
   return [c[0] + (L.haze[0] - c[0]) * f, c[1] + (L.haze[1] - c[1]) * f, c[2] + (L.haze[2] - c[2]) * f];
 }
 function shade(L, alb, P, N, wrap, gain) {
   var l = illum(L.snowL && alb[2] > alb[0] && alb[0] >= 196 ? L.snowL : L, P, N, wrap), k = gain || 1;   // (snow by its colour: pale, and bluer than it is red)
+  if (L.dark) {   // by night the eye sees colour faintly, and blue the best: so under the sky and the moon; in a lantern's light colour comes back
+    var yl = alb[0] * 0.25 + alb[1] * 0.55 + alb[2] * 0.2, pt = ILLUM_PT, ap = [alb[0] + (yl * 0.9 - alb[0]) * 0.38, alb[1] + (yl * 0.98 - alb[1]) * 0.38, alb[2] + (yl * 1.12 - alb[2]) * 0.38];
+    var c0 = [ap[0] * (l[0] - pt[0]) + alb[0] * pt[0], ap[1] * (l[1] - pt[1]) + alb[1] * pt[1], ap[2] * (l[2] - pt[2]) + alb[2] * pt[2]];
+    if (L.wet) { k *= 0.72; var s0 = wetSpec(L, P, N); return fog(L, [c0[0] * k + s0[0], c0[1] * k + s0[1], c0[2] * k + s0[2]], vlen(P)); }
+    return fog(L, vsc(c0, k), vlen(P));
+  }
   if (L.wet) { k *= 0.72; var s = wetSpec(L, P, N); return fog(L, [alb[0] * l[0] * k + s[0], alb[1] * l[1] * k + s[1], alb[2] * l[2] * k + s[2]], vlen(P)); }
   return fog(L, [alb[0] * l[0] * k, alb[1] * l[1] * k, alb[2] * l[2] * k], vlen(P));
 }
@@ -1778,10 +1798,18 @@ function treeRing(S, dist, se, seed, density) {
   }
   swells.forEach(function (w) { if (!(town && riverEyeD(w.c[0], w.c[1]) < TWN.HW + 8)) list.push({ sw: w, d: w.d }); });
   list.sort(function (a, b) { return b.d - a.d; });
+  if (!list.length) return;
+  var g0 = S.g, cv0 = g0.canvas, soft = cam.cube && cv0 && cv0.width > 64 && typeof document !== 'undefined', lay = null;
+  if (soft) {   // (on a face of the cube: painted on a layer of its own, then laid in with a breath of blur)
+    if (FILTER_OK === null) { try { var tc = document.createElement('canvas').getContext('2d'); tc.filter = 'blur(1px)'; FILTER_OK = tc.filter === 'blur(1px)'; } catch (e) { FILTER_OK = false; } }
+    if (FILTER_OK) { if (!RING_C) RING_C = document.createElement('canvas'); if (RING_C.width !== cv0.width || RING_C.height !== cv0.height) { RING_C.width = cv0.width; RING_C.height = cv0.height; }
+      lay = RING_C.getContext('2d'); lay.setTransform(1, 0, 0, 1, 0, 0); lay.globalAlpha = 1; lay.globalCompositeOperation = 'source-over'; lay.filter = 'none'; lay.clearRect(0, 0, RING_C.width, RING_C.height); S.g = lay; }
+  }
   var g = S.g; g.save(); g.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
-  list.forEach(function (t) { if (t.sw) farSwell(S, t.sw, se); else { farCrown(S, t, se); farSkirt(S, t, se); } });
-  g.restore();
+  try { list.forEach(function (t) { if (t.sw) farSwell(S, t.sw, se); else { farCrown(S, t, se); farSkirt(S, t, se); } }); } finally { g.restore(); S.g = g0; }
+  if (lay) { g0.save(); g0.setTransform(1, 0, 0, 1, 0, 0); g0.globalAlpha = 1; g0.filter = 'blur(' + (0.8 * S.dpr * Math.max(1, cv0.width / 1024)).toFixed(2) + 'px)'; g0.drawImage(RING_C, 0, 0); g0.filter = 'none'; g0.restore(); }
 }
+var RING_C = null;
 /* one far tree as a painter would put it in, told by its shape: 欅, 楠, 紅葉 and 桜 as broad billowing crowns; a 杉 as a narrow dark
    spire of drooping tiers (bronzed in winter); a 松 as flat cloud-pads held out on a leaning trunk; a bare tree in winter as a
    trunk, a few limbs and the purple-grey haze of its twigs. In a wood (t.low) the foliage runs on down to the ground, so the
@@ -2020,6 +2048,13 @@ function hills(S, ranges, se, town) {
       for (var t = 0; t < arr.length; t += 3) { var x = arr[t], y = arr[t + 1], rr = arr[t + 2]; g.moveTo(x + rr * 1.1, y); g.ellipse(x, y, rr * 1.1, rr * 0.72, 0, 0, TAU); }
       g.fill();
     });
+    // mist lying in the valley at its foot, so each range stands clear of the one in front of it (thickest in the morning)
+    var mK = (L.light === 'morning' ? 0.74 : L.light === 'dusk' ? 0.52 : L.dark ? 0.36 : 0.5) * (last ? 0.55 : 1) * (L.wet ? 0.5 : 1), pM = cam.p(PA(cam.yaw, dist, GZ + R.h0 + R.h1 * (last ? 0.36 : 0.62)));
+    if (mK > 0 && pM && pB && pB[1] - pM[1] > 1) {
+      var mc = L.dark ? vsc(L.haze, 1.25) : L.light === 'dusk' ? mix(L.haze, [255, 214, 186], 0.22) : L.light === 'morning' ? mix(L.haze, [250, 248, 244], 0.4) : mix(L.haze, [244, 248, 252], 0.3);
+      var mg = g.createLinearGradient(0, pM[1], 0, pB[1]); mg.addColorStop(0, rgbas(mc, 0)); mg.addColorStop(0.6, rgbas(mc, mK * 0.55)); mg.addColorStop(1, rgbas(mc, mK));
+      g.fillStyle = mg; g.fillRect(-4, pM[1], cam.W + 8, pB[1] - pM[1] + 2);
+    }
     g.restore();
     // crowns breaking the ridge line
     g.save(); g.setTransform(S.dpr, 0, 0, S.dpr, 0, 0); g.fillStyle = rgbs(L.snow && ri === 0 && !last ? sn : mix(top, dk, 0.35)); g.beginPath();
@@ -7163,7 +7198,7 @@ var GLSL_MAIN = GLSL_P + GLSL_COMMON + '\n' + GLSL_DOME + '\n' + [
   'uniform vec4 uRv[10]; uniform vec2 uRvK;',   // the town's river as segments (eye metres), for the land beyond the ground map
   'uniform sampler2D uGM; uniform vec2 uGMR; uniform vec4 uRk[4]; uniform vec4 uGS; uniform vec4 uKoi[6]; uniform vec3 uMoss0, uMoss1, uMoss2; uniform vec3 uKeyK;',
   'uniform samplerCube uCS, uCW, uCF; uniform vec3 uFA, uFB; uniform vec3 uSway; uniform vec3 uFgFlash; uniform float uWrap; uniform float uFgOn;',
-  'uniform sampler2D uBack; uniform float uBackOn;',
+  'uniform sampler2D uBack; uniform float uBackOn; uniform vec4 uHG;',
   // tone: a soft shoulder on luminance (hue kept), then chroma eased so no channel clips: a bright horizon goes
   // pale blue-white and the sun white, never cyan
   'vec3 tone(vec3 c) { c = max(c, vec3(0.0)); float l = dot(c, vec3(0.2126, 0.7152, 0.0722));',
@@ -7596,7 +7631,7 @@ var GLSL_MAIN = GLSL_P + GLSL_COMMON + '\n' + GLSL_DOME + '\n' + [
   '  if (f.a > 0.996) { gl_FragColor = vec4(f.rgb + dith, 1.0); return; }',   // behind a wall or a tree: nothing else to do
   '  float gk = smoothstep(0.6 * uPix, -0.6 * uPix, d.z);',
   '  vec3 disp = vec3(0.0);',
-  '  if (gk < 1.0) disp = tone(skyLin(d));',
+  '  if (gk < 1.0) disp = tone(skyLin(d)) + uHG.rgb * exp(-max(d.z, 0.0) / uHG.w);',
   '  if (gk > 0.0) { float tg; disp = mix(disp, groundD(d, tg), gk); }',
   '#ifdef F_BACK',
   '  { vec4 bk = texture2D(uBack, vP * 0.5 + 0.5) * (1.0 - gk); disp = disp * (1.0 - bk.a) + bk.rgb; }',   // fireworks, meteors, bolts: over the sky only, under the world
@@ -8083,7 +8118,7 @@ function mountSky(el, opts) {
   var snapC = mk(), extC = mk(), snapCam = null, lastRoughT = -1e9, settleAt = 0, lastMoveT = -1e9, bg = mk(), cache = mk(), prevC = mk(), starC = mk(), scene = mk(), folC = mk(), frontC = mk(), nearC = mk(), nearB = mk(), maskS = mk(), tintC = mk(), wrapC = mk(), blurSky = mk(), tmpC = mk(), moonC = mk();
   var LAYERS = [scene, folC, frontC, nearC, nearB];
   st.cat = cat; st.sprites = makeStarSprites(); st.glowSpr = makeGlowSprites(); st.dust = makeDust(cat); st.faint = makeFaint(cat);
-  var PITCH_MIN = GLR ? -20 : 15, PITCH_MAX = GLR ? 90 : 80;
+  var PITCH_MIN = GLR ? -40 : 15, PITCH_MAX = GLR ? 90 : 80;   // (with the world drawn all round, you can look down over the garden or the street at your feet)
   if (GLR) { try { GLR.setStars(cat, st.faint, st.dust); GLR.gen(cat); } catch (e) { GLR = null; if (glc && glc.parentNode) glc.parentNode.removeChild(glc); glc = null; PITCH_MIN = 15; PITCH_MAX = 80; } }
   st.namedIdx = {}; for (var nk in SKY_NAMED) st.namedIdx[SKY_NAMED[nk]] = nk;
   st.reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -8745,6 +8780,9 @@ function mountSky(el, opts) {
     U.uSunK[3] = !over && sEl > -8 && sEl < 3 ? clamp(1 - Math.abs(sEl + 2.5) / 5.5, 0, 1) : 0;
     var mistK = wxs === 'fog' ? 0.7 : wetW ? 0.5 : wxs === 'snow' || wxs === 'blizzard' ? 0.35 : st.light === 'morning' ? 0.45 : 0;
     U.uMist = [mistK, wetW || wxs === 'fog' ? 6 : 10, 0, 0];
+    // the glow along the horizon, over the hills: a pale band by day, warm at dusk, a faint lift of the dark at night (none under cloud)
+    var hgK = over || wetW || wxs === 'fog' ? 0 : 1, hgC = st.light === 'dusk' ? [0.11, 0.06, 0.035] : st.light === 'morning' ? [0.07, 0.065, 0.06] : night ? (town ? [0.03, 0.024, 0.026] : [0.018, 0.024, 0.04]) : [0.07, 0.074, 0.078];
+    U.uHG = [hgC[0] * hgK, hgC[1] * hgK, hgC[2] * hgK, st.light === 'dusk' ? 0.09 : 0.065];
     var mc = vsc(pal.hor || [200, 210, 220], 1 / 255); U.uMistC = wetW ? mix(mc, [0.66, 0.68, 0.7], 0.5) : night ? vsc(mc, 0.6) : mix(mc, [0.92, 0.92, 0.9], 0.3);
     var cS = cloudSpec(st);
     U.uOver = over && cS ? [1].concat(lin3(cS.far)) : [0, 0, 0, 0];
@@ -8755,7 +8793,7 @@ function mountSky(el, opts) {
     var Lg = GS.L || sceneLight(st), kz = Lg.key && Lg.key.d[2] > 0 ? Lg.key.d[2] : 0;
     U.uAmb = Lg.key ? v3(Lg.amb, Lg.key.c, kz) : Lg.amb; U.uKeyK = Lg.key ? vsc(Lg.key.c, kz * 0.92) : [0, 0, 0];
     if (Lg.dark && Lg.snow && !Lg.wet) { // snow at night: to the dark-adapted eye the palest thing there is, silver-blue under the moon, the shadows a soft blue
-      var sb = [1.75, 1.95, 2.5], mk2 = 2.3; U.uAmb = [Lg.amb[0] * sb[0] + U.uKeyK[0] / 0.92 * mk2, Lg.amb[1] * sb[1] + U.uKeyK[1] / 0.92 * mk2, Lg.amb[2] * sb[2] + U.uKeyK[2] / 0.92 * mk2]; U.uKeyK = vsc(U.uKeyK, mk2 * 0.9); }
+      var sb = [1.75, 1.95, 2.5], mk2 = 2.3, sa = Lg.ambSnow || Lg.amb; U.uAmb = [sa[0] * sb[0] + U.uKeyK[0] / 0.92 * mk2, sa[1] * sb[1] + U.uKeyK[1] / 0.92 * mk2, sa[2] * sb[2] + U.uKeyK[2] / 0.92 * mk2]; U.uKeyK = vsc(U.uKeyK, mk2 * 0.9); }
     else if (Lg.snow && !Lg.wet && Lg.light !== 'dusk') U.uAmb = [U.uAmb[0] * 1.15, U.uAmb[1] * 1.2, U.uAmb[2] * 1.35];   // (by day the sky lights snow in shade a clear pale blue, not slate)
     else if (Lg.light === 'dusk' && Lg.snow && !Lg.wet) U.uAmb = [U.uAmb[0] * 1.3, U.uAmb[1] * 1.35, U.uAmb[2] * 1.5];   // (snow at dusk under a grey sky still holds the last light: it read as dark slate)
     U.uHaze = vsc(Lg.haze, 1 / 255); U.uHz = [Lg.hazeD, Lg.hazeK];
