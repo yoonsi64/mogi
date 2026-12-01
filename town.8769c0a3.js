@@ -9535,8 +9535,15 @@ zeye(ctx,hr*0.32,-hr*0.12,hr*0.19,S.eye,1,false);ctx.restore();
 ctx.strokeStyle=zc(S.legs,0.9);ctx.lineWidth=Math.max(L*0.016,0.6/Math.max(1,RL.k));ctx.lineCap='round';var fq=B(-rx*0.2,ry*0.8),fq2=B(-rx*0.6,ry*0.75);ctx.beginPath();ctx.moveTo(fq[0],fq[1]);ctx.lineTo(fq2[0],fq2[1]);ctx.stroke();ctx.lineCap='butt';
 wing(false);
 }
-function birdPaint2(ctx,kind,o){sb3Paint(ctx,kind,o);}
-function birdFlyPaint2(ctx,kind,o){sb3Fly(ctx,kind,o);}
+// a solid small bird, drawn in the place already set for it: seen a little from in front and from above, as the scene is seen
+function bird3Local(ctx,kind,o,fly){
+var T=ctx.getTransform(),det=T.a*T.d-T.b*T.c||1,ll=[(T.d*LS[0]-T.c*LS[1])/det,(-T.b*LS[0]+T.a*LS[1])/det];
+var s=CAM&&CAM.s?Math.min(0.9,CAM.s):0.55,tp=s/Math.sqrt(1-s*s),ph=(fly?-0.3:-0.45)-(o.turn||0)*0.6,cy=Math.cos(ph),sy=Math.sin(ph),p={},k;for(k in o)p[k]=o[k];
+p.spec=SB3[kind];p.kind=kind;p.fly=fly?1:0;p.bv=BIRDV;
+AT.bird3(ctx,function(X,Y,Z){var xs=X*cy-Z*sy,za=X*sy+Z*cy;return{x:xs,y:-(Y+za*tp),k:1,d:50+za};},{x:0,y:0,z:0,hx:1,hz:0,m:1},p,{ls:ll,tint:RL.tint,night:RL.night,lod:MODE==='m'});
+}
+function birdPaint2(ctx,kind,o){if(AT.bird3&&SB3[kind])bird3Local(ctx,kind,o,false);else sb3Paint(ctx,kind,o);}
+function birdFlyPaint2(ctx,kind,o){if(AT.bird3&&SB3[kind])bird3Local(ctx,kind,o,true);else sb3Fly(ctx,kind,o);}
 var WADE={
 sagi:{L:0.62,legH:0.36,body:0.1,neck:0.42,head:0.032,bill:0.085,white:[248,248,244],shade:[196,204,216],billC:[26,24,24],legs:[30,28,28],feet:[214,190,60],lore:[220,210,120],eye:[220,190,50]},
 tsuru:{L:1.4,legH:0.78,body:0.2,neck:0.62,head:0.06,bill:0.15,white:[248,248,246],shade:[200,206,218],billC:[150,156,120],legs:[44,42,44],feet:[44,42,44],black:[22,22,26],red:[214,32,36],eye:[60,40,30]}
@@ -10349,6 +10356,8 @@ ctx.globalAlpha=GA;
 }
 function townGarden(paint,ctx,x,y,k,o,g,wx,wz,fs,mag){
 var face=o.face||1;zrl(g,face);RL.lum=g.lum;if(wx!==undefined&&!(y>0.3))zShade(g,wx,wz);
+var f3=wx!==undefined&&o.hd?(paint===harePaint2?AT.hare3:paint===tanukiPaint2?AT.tanuki3:null):null;   // (with its heading given, the creature is drawn as a solid thing set in the town's own space)
+if(f3){zPlace(ctx,wx,y,wz,face,fs||1,mag||1);ctx.restore();f3(ctx,function(X,Y,Z){return P(X,Y,Z);},{x:wx,y:y+(o.lift||0)*(mag||1),z:wz,hx:o.hd[0],hz:o.hd[1],m:mag||1},o,{ls:LS,tint:RL.tint,night:RL.night,lod:MODE==='m'});return;}
 if(wx!==undefined)zPlace(ctx,wx,y,wz,face,fs||1,mag||1);else{ctx.save();ctx.transform(face*k*(mag||1),0,0,k*(mag||1),x,y);}
 paint(ctx,o);ctx.restore();
 }
@@ -10971,6 +10980,7 @@ return o;
 function townSika(ctx,x,y,k,o,g,wx,wz,fs,mag){
 var face=o.face||1;sikaSeason(o,o.season||g.season);
 zrl(g,face);RL.lum=g.lum;if(wx!==undefined&&!(y>0.3))zShade(g,wx,wz);
+if(wx!==undefined&&o.hd&&AT.deer3){zPlace(ctx,wx,y,wz,face,fs||1,mag||1);ctx.restore();AT.deer3(ctx,function(X,Y,Z){return P(X,Y,Z);},{x:wx,y:y+(o.lift||0)*(mag||1),z:wz,hx:o.hd[0],hz:o.hd[1],m:mag||1},o,{ls:LS,tint:RL.tint,night:RL.night,lod:MODE==='m'});return;}   // (a solid deer)
 if(wx!==undefined)zPlace(ctx,wx,y,wz,face,fs||1,mag||1);
 else{ctx.save();ctx.transform(face*k,0,0,k,x,y);}
 sikaPaint(ctx,o);ctx.restore();
@@ -11067,7 +11077,9 @@ var pitch=(q.headDown||0)*1.1-(q.headUp||0)*0.3+(q.groom||0)*0.7;if(pitch)o.head
 if(q.earFlick)o.ears=Math.min(1,q.earFlick)*0.5;
 var y=S.y||0,a=P(S.x,y,S.z),b2=P(S.x+S.dx*0.2,y,S.z+S.dz*0.2),fs=0.42+0.58*Math.min(1,Math.abs(b2.x-a.x)/(a.k*0.2));
 pbShadow(c,a.x,a.y,a.k,face,(kind==='dog'?0.26:0.2)*(mag||1)*(0.5+0.5*fs),null,pbLight(g),g.LIT&&g.LIT.ls?g.LIT.ls[0]*face:0.6);
-if(kind==='dog')townDog(c,0,y,a.k,o,g,S.x,S.z,fs,mag);else townCat(c,0,y,a.k,o,g,S.x,S.z,fs,mag);
+var f3=kind==='dog'?AT.dog3:AT.cat3;
+if(f3){zrl(g,face);RL.lum=g.lum;zShade(g,S.x,S.z);zPlace(c,S.x,y,S.z,face,fs,mag||1);c.restore();f3(c,function(X,Y,Z){return P(X,Y,Z);},{x:S.x,y:y+(o.lift||0)*(mag||1),z:S.z,hx:S.dx,hz:S.dz,m:mag||1},o,{ls:LS,tint:RL.tint,night:RL.night,lod:MODE==='m'});}   // (a solid cat, or dog)
+else if(kind==='dog')townDog(c,0,y,a.k,o,g,S.x,S.z,fs,mag);else townCat(c,0,y,a.k,o,g,S.x,S.z,fs,mag);
 }
 var KOI_VARS=['kohaku','ogon','showa','sanke','orenji','asagi','tancho'];
 function koiBlob(rng,fc,vc,rf,rv){var n=9,pts=[],j;for(j=0;j<n;j++){var a=j/n*TAU,r=0.7+rng()*0.45;pts.push([fc+Math.cos(a)*rf*r,vc+Math.sin(a)*rv*r]);}return pts;}
@@ -11157,7 +11169,12 @@ var w=(f>0.92?0.028:koiHalfW(f))*L*vv;
 if(S.air){var hw=w*1.35;return P(x-tx*sp*hw*0,y+hw*cp,z);}
 return P(x+A.nx*w,y,z+A.nz*w);
 }
-return{at:at,S:S,k:P(spine[4].x,spine[4].y,spine[4].z).k,head:spine[0],beat:beat,amp:amp,mid:spine[4]};
+function w3(f){   // a point of its spine in the world, and the way across it
+var uu=clamp(f/0.92)*(N-1),j=Math.min(N-2,Math.floor(uu)),r=uu-j,A=spine[j],B=spine[j+1],x=lerp(A.x,B.x,r),y=lerp(A.y,B.y,r),z=lerp(A.z,B.z,r),tx=lerp(A.tx,B.tx,r),tz=lerp(A.tz,B.tz,r);
+if(f>0.92){var e=(f-0.92)*L;x-=tx*e*(S.air?cp:1);z-=tz*e*(S.air?cp:1);y-=S.air?e*sp:0;}else if(f<0){x-=tx*f*L;z-=tz*f*L;}
+return{p:[x,y,z],n:[A.nx,0,A.nz]};
+}
+return{at:at,w3:w3,L:L,S:S,k:P(spine[4].x,spine[4].y,spine[4].z).k,head:spine[0],beat:beat,amp:amp,mid:spine[4]};
 }
 function drawKoiWater(ctx,g,st,u,t){
 var Fm=koiFrame(st,u,t),S=Fm.S,pxL=st.len*Fm.k,tint=g.tint,fa=fadeIO(u);
@@ -11166,7 +11183,8 @@ function col(c,a){return rgb(mixc(mulc(c,tint),water,dk),(a===undefined?1:a)*fa*
 if(!S.air){
 ctx.save();
 var wob=Math.sin(t*2.3+Fm.mid.x)*0.25*clamp(1-S.depth);ctx.translate(wob,0);
-koiBody(ctx,Fm.at,st.pat,col,pxL,t,st.ph,Fm.beat,Fm.amp,false);
+if(AT.koi3){var sq=P(Fm.mid.x,Fm.mid.y,Fm.mid.z);st.scr=[sq.x,sq.y,sq.k];var ga0=ctx.globalAlpha;ctx.globalAlpha=ga0*fa*(1-dk*0.35);AT.koi3(ctx,function(X,Y,Z){return P(X,Y,Z);},Fm,{pat:st.pat,t:t,ph:st.ph,beat:Fm.beat,amp:Fm.amp,air:false,halfW:koiHalfW,col:function(c){return mixc(mulc(c,tint),water,dk);}},{ls:LS});ctx.globalAlpha=ga0;}   // (a solid fish, seen down through the water)
+else koiBody(ctx,Fm.at,st.pat,col,pxL,t,st.ph,Fm.beat,Fm.amp,false);
 if(pxL>8){
 ctx.strokeStyle='rgba(240,248,255,'+(0.16*(1-S.depth)*fa)+')';ctx.lineWidth=Math.max(0.3,pxL*0.015);
 ctx.beginPath();for(var c2=0;c2<4;c2++){var f0=((t*0.21+c2*0.27)%1)*0.9,q0=Fm.at(f0,-0.9),q1=Fm.at(f0+0.05,0.9);ctx.moveTo(q0.x,q0.y);ctx.quadraticCurveTo((q0.x+q1.x)/2+1,(q0.y+q1.y)/2,q1.x,q1.y);}ctx.stroke();
@@ -11187,7 +11205,8 @@ function drawKoiAir(ctx,g,st,u,t){
 var Fm=koiFrame(st,u,t),S=Fm.S,pxL=st.len*Fm.k,tint=g.tint,L0=pbLight(g);
 function col(c,a){return rgb(pbLit(c,0.7,L0),a===undefined?1:a);}
 if(S.air){
-koiBody(ctx,Fm.at,st.pat,col,pxL,t,st.ph,Fm.beat,Fm.amp,true);
+if(AT.koi3)AT.koi3(ctx,function(X,Y,Z){return P(X,Y,Z);},Fm,{pat:st.pat,t:t,ph:st.ph,beat:Fm.beat,amp:Fm.amp,air:true,halfW:koiHalfW,col:function(c){return pbLit(c,0.7,L0);}},{ls:LS});   // (a solid fish, arcing through the air)
+else koiBody(ctx,Fm.at,st.pat,col,pxL,t,st.ph,Fm.beat,Fm.amp,true);
 ctx.fillStyle='rgba(236,244,250,0.8)';for(var d=0;d<7;d++){var f=pbHash(d,11),q=Fm.at(f*0.9,(pbHash(d,12)-0.5)*1.5),dy=((t*3+d*0.3)%1)*0.5*Fm.k;ctx.beginPath();ctx.arc(q.x,q.y+dy,Math.max(0.3,0.025*Fm.k),0,TAU);ctx.fill();}
 }
 [[st.lu,0.9],[st.lu+st.ld,1.4]].forEach(function(e){
@@ -11226,7 +11245,8 @@ var wb={th:0.05+0.8*wx,dth:-wy,fold:0};
 var k=q.k*(ks||1),bb=[q.x-4*k,q.y-3*k,q.x+4*k,q.y+3*k];
 drawCut(ctx,g,bb,dkey===undefined?q.d-0.2:dkey,function(c){
 if(p0[1]<WL+0.6){var sh=P(p0[0],WL,p0[2]);c.fillStyle='rgba(20,24,34,'+(0.18*g.lum)+')';c.beginPath();c.ellipse(sh.x,sh.y,0.12*sh.k,0.03*sh.k,0,0,TAU);c.fill();}
-drawFlyer(c,q.x,q.y,k,'swallow',{psi:C.__f>0?0:Math.PI,bank:bank,th:wb.th,dth:wb.dth,fold:wb.fold,glide:false,tint:g.tint});
+if(AT.bird3){zrl(g,C.__f);zPlace(c,p0[0],p0[1],p0[2],C.__f,1,1);c.restore();AT.bird3(c,function(X,Y,Z){return P(X,Y,Z);},{x:p0[0],y:p0[1],z:p0[2],hx:Math.cos(psi),hz:Math.sin(psi),m:ks||1},{spec:AT.TSUBAME3,kind:'tsubame',fly:1,t:t,ph:fb,glide:1-bk,bank:-bank*0.7,pitch:-Math.atan(climb)*0.7},{ls:LS,tint:RL.tint,night:RL.night});}   // (a solid swallow, turned the way it flies and banked into its turns)
+else drawFlyer(c,q.x,q.y,k,'swallow',{psi:C.__f>0?0:Math.PI,bank:bank,th:wb.th,dth:wb.dth,fold:wb.fold,glide:false,tint:g.tint});
 });
 void psi;
 }
@@ -11247,10 +11267,10 @@ st.face=dr;var land=e.out?0:sstep(0.72,0.98,q.u),takeoff=e.out?1-sstep(0,0.3,q.u
 seen(q.p,function(c){
 if(fade<1)c.globalAlpha=fade;
 if(q.p[1]<2.5){var gp=P(q.p[0],0,q.p[2]);pbShadow(c,gp.x,gp.y,gp.k*mag,dr,S.L*0.32*(1-q.p[1]/2.5),null,pbLight(g),g.LIT&&g.LIT.ls?g.LIT.ls[0]*dr:0.6);}
-if(kind==='sagi'&&AT.heron3){   // (the egret on the wing: a solid bird, turned the way it flies)
+if((kind==='sagi'||kind==='tsuru')&&AT.heron3){   // (the egret, or the crane, on the wing: a solid bird, turned the way it flies)
 zrl(g,dr);RL.lum=g.lum;zPlace(c,q.p[0],q.p[1],q.p[2],dr,1,mag);c.restore();
 var hv=[e.b[0]-e.a[0],e.b[2]-e.a[2]];if(e.out&&st.walkH)hv=zHeadMix(st.walkH,hv,sstep(0.02,0.3,q.u));st.airH=hv;
-AT.heron3(c,function(X,Y,Z){return P(X,Y,Z);},{x:q.p[0],y:q.p[1],z:q.p[2],hx:hv[0],hz:hv[1],m:mag},{t:t,fly:1,ph:ph,glide:gl,land:e.out?takeoff:land,flapK:e.out?1:0,spread:e.out?clamp((T-e.t0)/0.25):1,climb:clamp(Math.atan2(q2.p[1]-q.p[1],Math.hypot(q2.p[0]-q.p[0],q2.p[2]-q.p[2])+0.004),-0.5,0.5),plumes:true},{ls:LS,tint:RL.tint,night:RL.night});
+AT.heron3(c,function(X,Y,Z){return P(X,Y,Z);},{x:q.p[0],y:q.p[1],z:q.p[2],hx:hv[0],hz:hv[1],m:mag*(kind==='tsuru'?2.3:1)},{t:t,fly:1,crane:kind==='tsuru',ph:ph,glide:gl,land:e.out?takeoff:land,flapK:e.out?1:0,spread:e.out?clamp((T-e.t0)/0.25):1,climb:clamp(Math.atan2(q2.p[1]-q.p[1],Math.hypot(q2.p[0]-q.p[0],q2.p[2]-q.p[2])+0.004),-0.5,0.5),plumes:true},{ls:LS,tint:RL.tint,night:RL.night});
 }else townBirdPlace(c,g,q.p[0],q.p[1],q.p[2],dr,mag,function(cc){
 if((land>0.85&&!e.out)||takeoff>0.85){var ze=zEase(st,t,{ext:0.7,wings:1,pitch:0,hp:0},0.08);waderPaint(cc,kind,{t:t,ext:ze.ext,wings:ze.wings,pitch:ze.pitch,head:{pitch:ze.hp},step:null});}
 else{cc.translate(0,-S.L*0.45);waderFlyPaint(cc,kind,{ph:ph,glide:gl,land:Math.max(land,takeoff*0.7),pitch:clamp(Math.atan2(dy,Math.abs(dx)+0.01),-0.4,0.4)*dr*0.6});}
@@ -11279,7 +11299,7 @@ o.ext=zw.ext;o.wings=zw.wings;o.pitch=zw.pitch;o.head={pitch:zw.hp};
 var y=lift,wet=kind==='sagi'&&g.SEA.paddy==='flood'?-0.05:0;
 seen([Sx.x,y,Sx.z],function(c){
 var gp=P(Sx.x,0,Sx.z);pbShadow(c,gp.x,gp.y,gp.k*mag,st.face,S.L*0.32*(1-lift),null,pbLight(g),g.LIT&&g.LIT.ls?g.LIT.ls[0]*st.face:0.6);
-if(kind==='sagi'&&AT.heron3&&!(lift>0.01)){zrl(g,st.face);zPlace(c,Sx.x,y+wet,Sx.z,st.face,1,mag);c.restore();var hw=[Sx.dx,Sx.dz];if(st.airH&&Sx.act==='settle')hw=zHeadMix(st.airH,hw,sstep(0.3,1.4,au));st.walkH=hw;AT.heron3(c,function(X,Y,Z){return P(X,Y,Z);},{x:Sx.x,y:y+wet,z:Sx.z,hx:hw[0],hz:hw[1],m:mag},o,{ls:LS,tint:RL.tint,night:RL.night});}   // (the egret on its feet: a solid bird that turns as it wades; as it lands it keeps the way it flew in, then turns)
+if((kind==='sagi'||kind==='tsuru')&&AT.heron3){zrl(g,st.face);zPlace(c,Sx.x,y+wet,Sx.z,st.face,1,mag);c.restore();var hw=[Sx.dx,Sx.dz];if(st.airH&&Sx.act==='settle')hw=zHeadMix(st.airH,hw,sstep(0.3,1.4,au));st.walkH=hw;o.crane=kind==='tsuru';AT.heron3(c,function(X,Y,Z){return P(X,Y,Z);},{x:Sx.x,y:y+wet,z:Sx.z,hx:hw[0],hz:hw[1],m:mag*(o.crane?2.3:1)},o,{ls:LS,tint:RL.tint,night:RL.night});}   // (the egret on its feet: a solid bird that turns as it wades; as it lands it keeps the way it flew in, then turns)
 else townBirdPlace(c,g,Sx.x,y+wet,Sx.z,st.face,mag,function(cc){waderPaint(cc,kind,o);});
 });
 }
@@ -11434,7 +11454,10 @@ var sA=st.a.len*(1-Math.pow(1-Math.min(T,tA)/tA,1.4)),sB=st.b.len*Math.pow(clamp
 if(T<tA)swallowDraw(ctx,g,st.a,sA,t,0.1,undefined,1+0.2*(1-clamp((st.a.len-sA)/3)));
 else if(T<tA+tP){
 var q=Pa(st.perch),k=q.k,b=null;townPlan(F).forEach(function(r){if(r.type==='shoka')b=r;});
-drawCut(ctx,g,[q.x-3*k,q.y-2*k,q.x+3*k,q.y+1*k],q.d-1.5,function(c){drawPerched(c,q.x,q.y,k*1.2,'swallow',{face:st.a.__f||-1,look:sstep(0.25,0.55,Math.sin(t*3)),peck:0,bob:Math.max(0,Math.sin(t*9))*0.5,wings:T-tA<0.3?1-(T-tA)/0.3:T>tA+tP-0.25?(T-tA-tP+0.25)/0.25:0,tint:g.tint,shadow:false});});
+drawCut(ctx,g,[q.x-3*k,q.y-2*k,q.x+3*k,q.y+1*k],q.d-1.5,function(c){
+if(AT.bird3){var fc=st.a.__f||-1,sC=Math.min(0.9,CAM.s||0.55);zrl(g,fc);c.save();c.translate(q.x,q.y);c.scale(fc*k*1.2,k*1.2*Math.sqrt(1-sC*sC));var T0=c.getTransform(),dt=T0.a*T0.d-T0.b*T0.c||1,tpp=sC/Math.sqrt(1-sC*sC),wgs=T-tA<0.3?1-(T-tA)/0.3:T>tA+tP-0.25?(T-tA-tP+0.25)/0.25:0;
+AT.bird3(c,function(X,Y,Z){var xs=X*0.9+Z*0.43,za=-X*0.43+Z*0.9;return{x:xs,y:-(Y+za*tpp),k:1,d:50+za};},{x:0,y:0,z:0,hx:1,hz:0,m:1},{spec:AT.TSUBAME3,kind:'tsubame',t:t,wings:wgs,head:{yaw:sstep(0.25,0.55,Math.sin(t*3))*0.8},blink:zblink(t,31)},{ls:[(T0.d*LS[0]-T0.c*LS[1])/dt,(-T0.b*LS[0]+T0.a*LS[1])/dt],tint:RL.tint,night:RL.night});c.restore();return;}   // (a solid swallow on its perch)
+drawPerched(c,q.x,q.y,k*1.2,'swallow',{face:st.a.__f||-1,look:sstep(0.25,0.55,Math.sin(t*3)),peck:0,bob:Math.max(0,Math.sin(t*9))*0.5,wings:T-tA<0.3?1-(T-tA)/0.3:T>tA+tP-0.25?(T-tA-tP+0.25)/0.25:0,tint:g.tint,shadow:false});});
 }else swallowDraw(ctx,g,st.b,sB,t,0.3,undefined,1+0.2*(1-clamp(sB/3)));
 if(T>0.4){swallowDraw(ctx,g,st.c,st.c.len*clamp((T-0.4)/12.6),t,0.7);st.now=swallowAt(st.c,st.c.len*clamp((T-0.4)/12.6));}
 }},
@@ -11471,7 +11494,7 @@ var dh=o.head,dz=zEase(d,t,{neck:dh.neck,ang:dh.ang,bend:dh.bend||0,yaw:dh.yaw||
 o.head={neck:dz.neck,ang:dz.ang,bend:dz.bend,yaw:dz.yaw};o.ears=dz.ears;o.mouth=dz.mouth;o.bodyPitch=dz.bp;
 var q=P(S.x,S.y||0,S.z),q2=P(S.x+S.dx*0.2,S.y||0,S.z+S.dz*0.2),fs=0.42+0.58*Math.min(1,Math.abs(q2.x-q.x)/(q.k*0.2));
 pbShadow(c,q.x,q.y,q.k,face,0.62*d.mag*(0.45+0.55*fs),null,L,g.LIT&&g.LIT.ls?g.LIT.ls[0]*face:0.6);
-townSika(c,0,S.y||0,k,o,g,S.x,S.z,fs,d.mag);
+o.hd=[S.dx,S.dz];townSika(c,0,S.y||0,k,o,g,S.x,S.z,fs,d.mag);
 },1.5*TZ.shika);
 d.scr=RARE_LAST;RARE_LAST=null;
 });
@@ -11506,7 +11529,7 @@ o.ears=uz.ears;o.head={pitch:uz.hp,yaw:uz.hy};o.up=uz.up;o.sniff=uz.sn;
 st.now=[S.x,0,S.z];
 drawCut(ctx,g,[q.x-1.2*k*TZ.usagi,q.y-1.2*k*TZ.usagi,q.x+1.2*k*TZ.usagi,q.y+0.4*k*TZ.usagi],q.d-0.15,function(c){
 if(a0<1)c.globalAlpha=a0;pbShadow(c,q.x,q.y,k,st.face,0.22*TZ.usagi*(1-clamp((o.lift||0)*3)*0.5),null,pbLight(g),g.LIT&&g.LIT.ls?g.LIT.ls[0]*st.face:0.6);
-townGarden(harePaint2,c,0,0,k,o,g,S.x,S.z,fs,TZ.usagi);c.globalAlpha=1;
+o.hd=[S.dx,S.dz];townGarden(harePaint2,c,0,0,k,o,g,S.x,S.z,fs,TZ.usagi);c.globalAlpha=1;
 });
 if(RARE_LAST){var qr=P(sx0,0,sz0);RARE_LAST={x:qr.x,y:qr.y,k:qr.k};}
 }},
@@ -11543,7 +11566,7 @@ else o.head={pitch:0.25+0.05*Math.sin(o.ph*TAU*2),yaw:0};
 var th0=o.head||{},tz=zEase(st,t,{pitch:th0.pitch===undefined?0.15:th0.pitch,yaw:th0.yaw||0,crouch:o.crouch||0,sniff:o.sniff||0},0.12);o.head={pitch:tz.pitch,yaw:tz.yaw};o.crouch=tz.crouch;o.sniff=tz.sniff;
 var q=P(wx,0,wz),q2=P(wx+S.dx*0.2,0,wz+S.dz*0.2),fs=0.42+0.58*Math.min(1,Math.abs(q2.x-q.x)/(q.k*0.2));o.toward=S.walk?clamp((q.d-q2.d)/(0.2*(Math.hypot(S.dx,S.dz)||1)))*o.amp:0;
 pbShadow(c,q.x,q.y,q.k,face,0.26*TZ.tanuki,null,pbLight(g),g.LIT&&g.LIT.ls?g.LIT.ls[0]*face:0.6);
-townGarden(tanukiPaint2,c,0,0,q.k,o,g,wx,wz,fs,TZ.tanuki);
+o.hd=[S.dx,S.dz];townGarden(tanukiPaint2,c,0,0,q.k,o,g,wx,wz,fs,TZ.tanuki);
 },0.7*TZ.tanuki);
 }},
 {id:'nishikigoi',name:'大きな錦鯉',season:['spring','summer','autumn'],light:['morning','day','dusk'],minStage:SI.stoneBridge,w:0.5,dur:16,desc:'大きな錦鯉が、川面で高く跳ねました',
@@ -15494,7 +15517,7 @@ tancho:[1.8,'winter',function(c){waderPaint(c,'tsuru',{t:0.4,ext:0.5});},true],
 tsubame:[0.5,'spring',function(c,k){c.strokeStyle='rgb(92,70,52)';c.lineWidth=k*0.025;c.lineCap='round';c.beginPath();c.moveTo(-k*0.13,2);c.lineTo(k*0.13,2);c.stroke();drawPerched(c,0,0,k,'swallow',{face:-1,look:false,peck:0,bob:0,wings:0,tint:[1,1,1],shadow:false});},false,true],
 shika:[2.2,'autumn',function(c){sikaPaint(c,{t:0.4});},true],
 usagi:[0.8,'winter',function(c){harePaint2(c,{t:0.4,blink:1});},true],
-kawasemi:[0.75,'summer',function(c){c.strokeStyle='rgb(92,70,52)';c.lineWidth=0.03;c.lineCap='round';c.beginPath();c.moveTo(-0.16,0.012);c.lineTo(0.14,0.008);c.stroke();birdPaint2(c,'kawasemi',{t:0.4,blink:1});},false],
+kawasemi:[0.75,'summer',function(c){c.strokeStyle='rgb(92,70,52)';c.lineWidth=0.03;c.lineCap='round';c.beginPath();c.moveTo(-0.16,0.012);c.lineTo(0.14,0.008);c.stroke();sb3Paint(c,'kawasemi',{t:0.4,blink:1});},false],
 tanuki:[1.1,'autumn',function(c){tanukiPaint2(c,{t:0.4,blink:1});},true],
 nishikigoi:[1.4,'summer',function(c,k){
 var pat=koiPattern('kohaku',mulberry32(5)),L=k*1.1;

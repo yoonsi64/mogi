@@ -10728,8 +10728,15 @@ zeye(ctx,hr*0.32,-hr*0.12,hr*0.19,S.eye,1,false);ctx.restore();
 ctx.strokeStyle=zc(S.legs,0.9);ctx.lineWidth=Math.max(L*0.016,0.6/Math.max(1,RL.k));ctx.lineCap='round';var fq=B(-rx*0.2,ry*0.8),fq2=B(-rx*0.6,ry*0.75);ctx.beginPath();ctx.moveTo(fq[0],fq[1]);ctx.lineTo(fq2[0],fq2[1]);ctx.stroke();ctx.lineCap='butt';
 wing(false);
 }
-function birdPaint2(ctx,kind,o){sb3Paint(ctx,kind,o);}
-function birdFlyPaint2(ctx,kind,o){sb3Fly(ctx,kind,o);}
+// a solid small bird, drawn in the place already set for it: seen a little from in front and from above, as the scene is seen
+function bird3Local(ctx,kind,o,fly){
+var T=ctx.getTransform(),det=T.a*T.d-T.b*T.c||1,ll=[(T.d*LS[0]-T.c*LS[1])/det,(-T.b*LS[0]+T.a*LS[1])/det];
+var s=CAM&&CAM.s?Math.min(0.9,CAM.s):0.55,tp=s/Math.sqrt(1-s*s),ph=(fly?-0.3:-0.45)-(o.turn||0)*0.6,cy=Math.cos(ph),sy=Math.sin(ph),p={},k;for(k in o)p[k]=o[k];
+p.spec=SB3[kind];p.kind=kind;p.fly=fly?1:0;p.bv=BIRDV;
+AT.bird3(ctx,function(X,Y,Z){var xs=X*cy-Z*sy,za=X*sy+Z*cy;return{x:xs,y:-(Y+za*tp),k:1,d:50+za};},{x:0,y:0,z:0,hx:1,hz:0,m:1},p,{ls:ll,tint:RL.tint,night:RL.night,lod:MODE==='m'});
+}
+function birdPaint2(ctx,kind,o){if(AT.bird3&&SB3[kind])bird3Local(ctx,kind,o,false);else sb3Paint(ctx,kind,o);}
+function birdFlyPaint2(ctx,kind,o){if(AT.bird3&&SB3[kind])bird3Local(ctx,kind,o,true);else sb3Fly(ctx,kind,o);}
 var WADE={
 sagi:{L:0.62,legH:0.36,body:0.1,neck:0.42,head:0.032,bill:0.085,white:[248,248,244],shade:[196,204,216],billC:[26,24,24],legs:[30,28,28],feet:[214,190,60],lore:[220,210,120],eye:[220,190,50]},
 tsuru:{L:1.4,legH:0.78,body:0.2,neck:0.62,head:0.06,bill:0.15,white:[248,248,246],shade:[200,206,218],billC:[150,156,120],legs:[44,42,44],feet:[44,42,44],black:[22,22,26],red:[214,32,36],eye:[60,40,30]}
@@ -11102,7 +11109,7 @@ else if(q.gait==='trot')o.head={pitch:0.3,neck:0.62,ang:0.32,yaw:0};
 else if(q.gait==='stalk')o.head={pitch:0.5,neck:1.15,ang:0.8+0.03*Math.sin(t*3),yaw:0};
 else o.head={pitch:0.3+0.03*Math.sin(q.ph*TAU*2),yaw:0};
 o.lift=lift;
-var ry=zRockY(g,q.x,q.z);a.dOcc=P(q.x,0,q.z).d-(ry>0.02?0.9:0);
+var ry=zRockY(g,q.x,q.z);a.dOcc=P(q.x,0,q.z).d-(ry>0.02?0.55:0);
 zShadow(ctx,g,q.x,q.z,q.hx,1.0*VZ.kitsune,0.28*VZ.kitsune,0.45*VZ.kitsune,0.9,ry);
 zrl(g,fc.dir);RL.lum=g.lum;zShade(g,q.x,q.z);zPlace(ctx,q.x,ry,q.z,fc.dir,fc.fs,0.95*VZ.kitsune);
 if(AT.fox3){ctx.restore();AT.fox3(ctx,function(X,Y,Z){return P(X,Y,Z);},{x:q.x,y:ry+(o.lift||0)*0.95*VZ.kitsune,z:q.z,hx:q.hx,hz:q.hz,m:0.95*VZ.kitsune},o,{ls:LS,tint:RL.tint,night:RL.night,lod:MODE==='m'});}   // (a solid fox, set in the garden's own space: it turns as it walks)
@@ -11141,9 +11148,11 @@ if(g.light==='night'||g.light==='dusk')o.shine=lk*(g.light==='night'?0.9:0.4);
 else o.head={pitch:0.25+0.05*Math.sin(q.ph*TAU*2),yaw:0};
 var pA=P(q.x,0,q.z),pB=P(q.x+q.hx*0.2,0,q.z+q.hz*0.2),hl1=Math.hypot(q.hx,q.hz)||1;o.toward=q.amp>0.05?clamp((pA.d-pB.d)/(0.2*hl1)):0;
 a.dOcc=pA.d;
-var ry=zRockY(g,q.x,q.z);if(ry>0.02&&a.dOcc!==undefined)a.dOcc-=0.9;
+var ry=zRockY(g,q.x,q.z);if(ry>0.02&&a.dOcc!==undefined)a.dOcc-=0.55;
 zShadow(ctx,g,q.x,q.z,q.hx,0.6*VZ.tanuki,0.26*VZ.tanuki,0.3*VZ.tanuki,0.95,ry);
-zrl(g,fc.dir);RL.lum=g.lum;zShade(g,q.x,q.z);zPlace(ctx,q.x,ry,q.z,fc.dir,fc.fs,VZ.tanuki);tanukiPaint2(ctx,o);ctx.restore();
+zrl(g,fc.dir);RL.lum=g.lum;zShade(g,q.x,q.z);zPlace(ctx,q.x,ry,q.z,fc.dir,fc.fs,VZ.tanuki);
+if(AT.tanuki3){ctx.restore();AT.tanuki3(ctx,function(X,Y,Z){return P(X,Y,Z);},{x:q.x,y:ry,z:q.z,hx:q.hx,hz:q.hz,m:VZ.tanuki},o,{ls:LS,tint:RL.tint,night:RL.night,lod:MODE==='m'});}   // (a solid tanuki, set in the garden's own space)
+else{tanukiPaint2(ctx,o);ctx.restore();}
 return t<a.T;
 }
 };
@@ -11206,9 +11215,11 @@ var dx=p2.x-p.x,dy=p2.y-p.y;ctx.beginPath();ctx.ellipse(p.x,p.y,Math.max(0.5,Mat
 });
 }
 var lift=o.lift||0;
-var ry=zRockY(g,q.x,q.z);if(ry>0.02)a.dOcc-=0.9;
+var ry=zRockY(g,q.x,q.z);if(ry>0.02)a.dOcc-=0.55;
 zShadow(ctx,g,q.x,q.z,q.hx,0.45*VZ.usagi,0.2*VZ.usagi,0.3*VZ.usagi,0.9*(1-clamp(lift*3)*0.5),ry);
-zrl(g,fc.dir);RL.lum=g.lum;zShade(g,q.x,q.z);zPlace(ctx,q.x,ry,q.z,fc.dir,fc.fs,VZ.usagi);harePaint2(ctx,o);ctx.restore();
+zrl(g,fc.dir);RL.lum=g.lum;zShade(g,q.x,q.z);zPlace(ctx,q.x,ry,q.z,fc.dir,fc.fs,VZ.usagi);
+if(AT.hare3){ctx.restore();AT.hare3(ctx,function(X,Y,Z){return P(X,Y,Z);},{x:q.x,y:ry+(o.lift||0)*VZ.usagi,z:q.z,hx:q.hx,hz:q.hz,m:VZ.usagi},o,{ls:LS,tint:RL.tint,night:RL.night,lod:MODE==='m'});}   // (a solid hare)
+else{harePaint2(ctx,o);ctx.restore();}
 return t<a.T;
 }
 };
@@ -11318,7 +11329,10 @@ var q=it.q,d=it.d,p0=P(q.x,0,q.z),k=p0.k*d.mag,b2=[p0.x-1.25*k,p0.y-2.0*k,p0.x+1
 bx=bx?[Math.min(bx[0],b2[0]),Math.min(bx[1],b2[1]),Math.max(bx[2],b2[2]),Math.max(bx[3],b2[3])]:b2;
 var ry=zRockY(g,q.x,q.z);
 zShadow(ctx,g,q.x,q.z,q.hx,1.3*d.mag,0.36*d.mag,1.1*d.mag,0.9,ry);
-zrl(g,it.fc.dir);RL.lum=g.lum;zShade(g,q.x,q.z);ZF_TOW=it.fc.tow;ZF_LDY=it.fc.ldy;zPlace(ctx,q.x,ry,q.z,it.fc.dir,it.fc.fs,d.mag,it.fc.sh);sikaPaint(ctx,it.o);ctx.restore();ZF_LDY=0;
+zrl(g,it.fc.dir);RL.lum=g.lum;zShade(g,q.x,q.z);ZF_TOW=it.fc.tow;ZF_LDY=it.fc.ldy;zPlace(ctx,q.x,ry,q.z,it.fc.dir,it.fc.fs,d.mag,it.fc.sh);
+if(AT.deer3){ctx.restore();AT.deer3(ctx,function(X,Y,Z){return P(X,Y,Z);},{x:q.x,y:ry+(it.o.lift||0)*d.mag,z:q.z,hx:q.hx,hz:q.hz,m:d.mag},it.o,{ls:LS,tint:RL.tint,night:RL.night,lod:MODE==='m'});}   // (a solid deer)
+else{sikaPaint(ctx,it.o);ctx.restore();}
+ZF_LDY=0;
 });
 if(MODE!=='m')a.box=bx;
 return t<a.T;
@@ -11774,10 +11788,10 @@ var ph=t*(kind==='tsuru'?6.5:9)+a.seed,gy=waderGround(q.p[0],q.p[2]),hgt=q.p[1]-
 var M=VZ[kind]||1;
 if(hgt<2.5)zShadow(ctx,g,q.p[0],q.p[2],1,WADE[kind].L*0.8*M,WADE[kind].L*0.3*M,0.2,0.7*(1-hgt/2.5),gy<0?undefined:0);
 zrl(g,dr);zPlace(ctx,q.p[0],q.p[1],q.p[2],dr,1,M);
-if(kind==='sagi'&&AT.heron3){   // (the egret on the wing: a solid bird, turned the way it flies, its wings beating in the scene's own space)
+if((kind==='sagi'||kind==='tsuru')&&AT.heron3){   // (the egret, or the crane, on the wing: a solid bird, turned the way it flies, its wings beating in the scene's own space)
 ctx.restore();
 var hv=[e.b[0]-e.a[0],e.b[2]-e.a[2]];if(e.out&&a.walkH)hv=zHeadMix(a.walkH,hv,sstep(0.02,0.3,q.u));a.airH=hv;
-AT.heron3(ctx,function(X,Y,Z){return P(X,Y,Z);},{x:q.p[0],y:q.p[1],z:q.p[2],hx:hv[0],hz:hv[1],m:M},{t:t,fly:1,ph:ph,glide:e.out?0:sstep(0.3,0.4,q.u)*(1-sstep(0.62,0.72,q.u)),land:e.out?takeoff:land,flapK:e.out?1:0,spread:e.out?clamp((t-e.t0)/0.25):1,climb:clamp(Math.atan2(q2.p[1]-q.p[1],Math.hypot(q2.p[0]-q.p[0],q2.p[2]-q.p[2])+0.004),-0.5,0.5),plumes:g.season==='spring'||g.season==='summer'},{ls:LS,tint:RL.tint,night:RL.night,lod:MODE==='m'});
+AT.heron3(ctx,function(X,Y,Z){return P(X,Y,Z);},{x:q.p[0],y:q.p[1],z:q.p[2],hx:hv[0],hz:hv[1],m:M*(kind==='tsuru'?2.3:1)},{t:t,fly:1,crane:kind==='tsuru',ph:ph,glide:e.out?0:sstep(0.3,0.4,q.u)*(1-sstep(0.62,0.72,q.u)),land:e.out?takeoff:land,flapK:e.out?1:0,spread:e.out?clamp((t-e.t0)/0.25):1,climb:clamp(Math.atan2(q2.p[1]-q.p[1],Math.hypot(q2.p[0]-q.p[0],q2.p[2]-q.p[2])+0.004),-0.5,0.5),plumes:g.season==='spring'||g.season==='summer'},{ls:LS,tint:RL.tint,night:RL.night,lod:MODE==='m'});
 return;
 }
 if((land>0.85&&!e.out)||takeoff>0.85)waderPaint(ctx,kind,{t:t,ext:0.7,wings:1,step:null});
@@ -11792,7 +11806,7 @@ for(var r=0;r<2;r++){var u=(rph+r*0.5)%1,rr=(0.06+u*0.3)*c.k*M;ctx.strokeStyle='
 }
 if(y>=-0.01&&!o.lift)zShadow(ctx,g,q.x,q.z,q.hx,WADE[kind].L*0.5*M,WADE[kind].L*0.2*M,WADE[kind].legH*1.4*M,0.85);
 zrl(g,fc.dir);zPlace(ctx,q.x,y,q.z,fc.dir,fc.fs,M);
-if(kind==='sagi'&&AT.heron3&&!o.lift){ctx.restore();var hw=[q.hx,q.hz];if(a.airH&&q.act==='settle')hw=zHeadMix(a.airH,hw,sstep(0.3,1.6,q.au));a.walkH=hw;AT.heron3(ctx,function(X,Y,Z){return P(X,Y,Z);},{x:q.x,y:y,z:q.z,hx:hw[0],hz:hw[1],m:M},o,{ls:LS,tint:RL.tint,night:RL.night,lod:MODE==='m'});}   // (the egret on its feet: a solid bird that turns as it wades; as it lands it keeps the way it flew in, then turns)
+if((kind==='sagi'||kind==='tsuru')&&AT.heron3){ctx.restore();var hw=[q.hx,q.hz];if(a.airH&&q.act==='settle')hw=zHeadMix(a.airH,hw,sstep(0.3,1.6,q.au));a.walkH=hw;o.crane=kind==='tsuru';AT.heron3(ctx,function(X,Y,Z){return P(X,Y,Z);},{x:q.x,y:y,z:q.z,hx:hw[0],hz:hw[1],m:M*(o.crane?2.3:1)},o,{ls:LS,tint:RL.tint,night:RL.night,lod:MODE==='m'});}   // (the egret on its feet: a solid bird that turns as it wades; as it lands it keeps the way it flew in, then turns)
 else{waderPaint(ctx,kind,o);ctx.restore();}
 if(y<-0.01&&MODE!=='m'){var wc=mulc(g.SEA.pond||[70,90,90],g.tint),b=P(q.x,WL+0.005,q.z);ctx.fillStyle=rgb(wc,0.55);ctx.beginPath();ctx.ellipse(b.x,b.y+0.02*b.k*M,0.07*b.k*M,0.045*b.k*M,0,0,TAU);ctx.fill();}
 }
@@ -13480,7 +13494,7 @@ if(!any)return null;
 x.clearRect(0,0,c.width,c.height);x.putImageData(im,0,0);
 return{c:c,sx:0,sy:0,sw:w,sh:h,x:x0/ms,y:y0/ms,w:w/ms,h:h/ms};
 }
-var STUDY={bird2:function(c,o){if(o.twig){c.strokeStyle='rgb(92,70,52)';c.lineWidth=0.012;c.lineCap='round';c.beginPath();c.moveTo(-0.12,0.007);c.lineTo(0.12,0.004);c.stroke();}if(o.rot)c.rotate(o.rot);if(o.fly)birdFlyPaint2(c,o.kind,o);else birdPaint2(c,o.kind,o);},hare2:function(c,o){if(o.hop!==undefined){var hp=hareHop(o.hop,o.hh||0.12,o.hl||0.3);for(var k in hp)if(o[k]===undefined)o[k]=hp[k];}harePaint2(c,o);},qdbg:function(c,o){var R=qRig(o.sp==='tan'?TANS:FOXS),Po=qPose(R,o);window.__sk=JSON.stringify({farH:Po.farH.map(function(b){return[b.a.map(function(v){return+v.toFixed(3)}),+b.th.toFixed(2)];}),B:Po.B.slice(5,9).map(function(b){return[b.a.map(function(v){return+v.toFixed(3)}),+b.th.toFixed(2)];})});},tan2:function(c,o){tanukiPaint2(c,o);},fox2:function(c,o){foxPaint2(c,o);},sika:function(c,o){sikaPaint(c,o);},wader:function(c,o){if(o.fly)waderFlyPaint(c,o.kind,o);else waderPaint(c,o.kind,o);},fox:function(c,o){foxPaint(c,o);},tanuki:function(c,o){tanukiPaint(c,o);},hare:function(c,o){if(o.hop!==undefined){var hp=hareHop(o.hop,0.12,0.3);for(var k in hp)if(o[k]===undefined)o[k]=hp[k];}harePaint(c,o);}};
+var STUDY={bird2:function(c,o){if(o.twig){c.strokeStyle='rgb(92,70,52)';c.lineWidth=0.012;c.lineCap='round';c.beginPath();c.moveTo(-0.12,0.007);c.lineTo(0.12,0.004);c.stroke();}if(o.rot)c.rotate(o.rot);if(o.fly)sb3Fly(c,o.kind,o);else sb3Paint(c,o.kind,o);},hare2:function(c,o){if(o.hop!==undefined){var hp=hareHop(o.hop,o.hh||0.12,o.hl||0.3);for(var k in hp)if(o[k]===undefined)o[k]=hp[k];}harePaint2(c,o);},qdbg:function(c,o){var R=qRig(o.sp==='tan'?TANS:FOXS),Po=qPose(R,o);window.__sk=JSON.stringify({farH:Po.farH.map(function(b){return[b.a.map(function(v){return+v.toFixed(3)}),+b.th.toFixed(2)];}),B:Po.B.slice(5,9).map(function(b){return[b.a.map(function(v){return+v.toFixed(3)}),+b.th.toFixed(2)];})});},tan2:function(c,o){tanukiPaint2(c,o);},fox2:function(c,o){foxPaint2(c,o);},sika:function(c,o){sikaPaint(c,o);},wader:function(c,o){if(o.fly)waderFlyPaint(c,o.kind,o);else waderPaint(c,o.kind,o);},fox:function(c,o){foxPaint(c,o);},tanuki:function(c,o){tanukiPaint(c,o);},hare:function(c,o){if(o.hop!==undefined){var hp=hareHop(o.hop,0.12,0.3);for(var k in hp)if(o[k]===undefined)o[k]=hp[k];}harePaint(c,o);}};
 var STUDY_EXTRA=STUDY;
 function rareStudy(canvas,name,o){
 o=o||{};var st=saveState();
