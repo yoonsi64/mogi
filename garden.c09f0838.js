@@ -4160,7 +4160,16 @@ if(tf&&SEA.snow<0.5){
 ctx.save();poly(ctx,tf.pp);ctx.clip();
 var a=P(I.x-I.ux*I.hl,I.y0+I.t,I.z-I.uz*I.hl),b=P(I.x+I.ux*I.hl,I.y0+I.t,I.z+I.uz*I.hl),g=ctx.createLinearGradient(a.x,a.y,b.x,b.y);
 g.addColorStop(0,rgb(scl(SEA.moss[1],0.9),0.35));g.addColorStop(0.18,'rgba(0,0,0,0)');g.addColorStop(0.82,'rgba(0,0,0,0)');g.addColorStop(1,rgb(scl(SEA.moss[1],0.9),0.35));
-ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();
+ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+// the path worn pale down the middle by feet, and a fine crack or two across it
+var wa=P(I.x-vx*I.hw,I.y0+I.t,I.z-vz*I.hw),wb=P(I.x+vx*I.hw,I.y0+I.t,I.z+vz*I.hw),wg=ctx.createLinearGradient(wa.x,wa.y,wb.x,wb.y),wc=shade([206,200,188],[0,1,0]);
+wg.addColorStop(0,'rgba(0,0,0,0.12)');wg.addColorStop(0.3,rgb(wc,0));wg.addColorStop(0.5,rgb(wc,0.2));wg.addColorStop(0.7,rgb(wc,0));wg.addColorStop(1,'rgba(0,0,0,0.12)');ctx.fillStyle=wg;ctx.fillRect(0,0,W,H);
+if(c0.k>14){var cr=mulberry32(2419);ctx.strokeStyle=rgb(shade([84,80,74],[0,1,0]),0.5);ctx.lineWidth=Math.max(0.3,0.008*c0.k);ctx.beginPath();for(var ci=0;ci<2;ci++){var cu=(cr()-0.5)*I.hl*1.4,cv=-I.hw*0.9,cp=P(I.x+I.ux*cu+vx*cv,I.y0+I.t,I.z+I.uz*cu+vz*cv);ctx.moveTo(cp.x,cp.y);for(var cs2=1;cs2<=4;cs2++){cv=-I.hw*0.9+cs2*I.hw*0.45;cu+=(cr()-0.5)*0.08;var cq=P(I.x+I.ux*cu+vx*cv,I.y0+I.t,I.z+I.uz*cu+vz*cv);ctx.lineTo(cq.x,cq.y);}}ctx.stroke();}
+ctx.restore();
+// its near long edge catches the light; the face below it falls into shade
+var ed=null,eb=-1e9;for(var ei=0;ei<4;ei++){var p0=tf.pp[ei],p1=tf.pp[(ei+1)%4],my=(p0.y+p1.y)/2;if(my>eb){eb=my;ed=[p0,p1];}}
+if(ed){ctx.lineCap='round';ctx.strokeStyle=rgb(shade([236,232,222],[0,1,0]),0.55);ctx.lineWidth=Math.max(0.4,0.02*c0.k);ctx.beginPath();ctx.moveTo(ed[0].x,ed[0].y-0.3);ctx.lineTo(ed[1].x,ed[1].y-0.3);ctx.stroke();
+ctx.strokeStyle='rgba(20,22,20,0.3)';ctx.lineWidth=Math.max(0.4,0.03*c0.k);ctx.beginPath();ctx.moveTo(ed[0].x,ed[0].y+Math.max(0.6,0.03*c0.k));ctx.lineTo(ed[1].x,ed[1].y+Math.max(0.6,0.03*c0.k));ctx.stroke();ctx.lineCap='butt';}
 }
 }
 function nagareBand(off0,off1){
