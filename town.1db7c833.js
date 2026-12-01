@@ -350,7 +350,7 @@ function inPrecinct(x,z,m){var q=streetTW(x,z),t=q[0],w=q[1];m=m||0;return t>4.4
 var SEASONS={
 spring:{
 moss:[[30,50,20],[52,82,30],[82,116,40],[124,150,58],[170,184,92]],
-grass:[[84,116,44],[146,170,74]],grassAmt:0.9,soil:[[118,98,72],[156,134,100]],flowers:[[236,214,92],[244,240,226],[226,170,196]],
+grass:[[80,112,54],[140,164,86]],grassAmt:0.9,soil:[[118,98,72],[156,134,100]],flowers:[[236,214,92],[244,240,226],[226,170,196]],
 broad:[[22,44,18],[40,72,24],[66,104,34],[104,140,50],[150,176,80],[196,210,128],[226,232,170]],
 maple:[[24,40,14],[44,70,20],[72,106,28],[108,140,40],[146,172,60],[184,198,92],[214,220,130],[236,238,176]],
 mapleAlt:[[44,14,12],[86,26,18],[132,46,26],[170,74,38],[198,108,58],[222,146,92],[238,182,132],[246,210,170]],altAmt:0.35,
@@ -361,7 +361,7 @@ paddy:'flood',cherry:'bloom',snow:0,fx:'petal',river:[78,104,96],sky:[206,214,22
 },
 summer:{
 moss:[[18,40,16],[36,68,24],[60,98,34],[96,130,48],[140,160,70]],
-grass:[[52,86,30],[104,134,52]],grassAmt:1,soil:[[110,92,68],[148,126,96]],flowers:[[236,240,246],[150,150,220],[240,220,120]],
+grass:[[50,84,40],[98,130,62]],grassAmt:1,soil:[[110,92,68],[148,126,96]],flowers:[[236,240,246],[150,150,220],[240,220,120]],
 broad:[[8,22,12],[16,38,18],[28,60,26],[46,86,34],[72,114,44],[108,144,62],[148,172,92]],
 maple:[[10,24,12],[18,40,16],[30,60,22],[46,84,28],[70,112,36],[104,140,50],[144,168,74],[184,196,112]],
 mapleAlt:null,altAmt:0,
@@ -4204,7 +4204,7 @@ return{nx:nx,nz:nz,soil:soil,grass:grass,snow:snow,gnz:gnz,path:path,chan:chan,r
 }
 function rampS(p,t,out){t=t<0?0:t>1?1:t;t*=p.length-1;var i=t|0;if(i>p.length-2)i=p.length-2;var f=t-i,a=p[i],b=p[i+1];out[0]=a[0]+(b[0]-a[0])*f;out[1]=a[1]+(b[1]-a[1])*f;out[2]=a[2]+(b[2]-a[2])*f;}
 function groundRows(D,M,PW,y0,y1,S){
-var gi=S.gi,snow=S.snow,sky=S.sky,skyP=S.skyP,Lhx=S.Lh[0],Lhz=S.Lh[2],moonSnow=snow&&LIT.moonSnow?(LIT.moonSnow===true?1:LIT.moonSnow):0,snA=0;
+var gi=S.gi,snow=S.snow,sky=S.sky,skyP=S.skyP,nightF=LIT.name==='night'&&!(LIT.overcast>0.5),skyNF=mixc(sky,[92,106,146],0.6),Lhx=S.Lh[0],Lhz=S.Lh[2],moonSnow=snow&&LIT.moonSnow?(LIT.moonSnow===true?1:LIT.moonSnow):0,snA=0;
 var s0=SEA.soil[0],s1=SEA.soil[1],g0=SEA.grass[0],g1=SEA.grass[1],grassAmt=SEA.grassAmt,flw=SEA.flowers;
 var rc=SEA.river,haze=LIT.haze,hazeK=LIT.hazeK,pmode=SEA.paddy,paddyOn=F.paddy,town=F.town,street=F.street,gutter=F.machiya;
 var n2=NZ.n2,fbm=NZ.fbm;
@@ -4257,7 +4257,7 @@ var rowp=Math.sin(pc.fu*18.5)*0.5+0.5;
 if(pmode==='flood'){
 var wv=fbm(x*0.45+4,z*0.45,2),ruf=n2(x*0.8+hv*5,z*0.8),rip2=n2(x*2.6+hv*3+z*0.9,z*2.6-x*0.7),mud=fbm(x*0.6+7,z*0.6,2);
 var ref=clamp(0.42+0.2*clamp((z+10)/40)+(wv-0.5)*0.18-(ruf>0.6?(ruf-0.6)*0.5:0));
-var mr=72+22*mud,mg=78+20*mud,mb=50+10*mud,skB=[sky[0]*0.86,sky[1]*0.94,Math.min(255,sky[2]*1.06)];
+var mr=72+22*mud,mg=78+20*mud,mb=50+10*mud,skF=nightF?skyNF:sky,skB=[skF[0]*0.86,skF[1]*0.94,Math.min(255,skF[2]*1.06)];
 pr=mr+(skB[0]-mr)*ref;pg=mg+(skB[1]-mg)*ref;pb=mb+(skB[2]-mb)*ref;
 if(rip2>0.72){var gl2=(rip2-0.72)/0.28*(0.35+0.65*lr)*0.35;pr+=(sky[0]-pr)*gl2;pg+=(sky[1]-pg)*gl2;pb+=(sky[2]-pb)*gl2;}
 var plantF=SEA.seedlings===undefined?1:SEA.seedlings,planted=hv<plantF*1.05?1:(hv<plantF*1.3&&pc.fv/P0.cd<(plantF*1.3-hv)/(plantF*0.25)?1:0);
@@ -5256,6 +5256,7 @@ var rng=mulberry32(808),gcol=LIT.name==='night'?[196,204,226]:LIT.name==='dusk'?
 riverSheen(sx,rng,gcol);
 sx.setTransform(1,0,0,1,0,0);sx.globalCompositeOperation='destination-in';sx.drawImage(mc,0,0);
 ctx.drawImage(sc,0,0);
+if(AT.waterLight)AT.waterLight(ctx,mc,bw,bh,{L:LIT,KS:KS,W:W,H:H,yH:CAM.cy,moon:AT.MOONP,seed:809,DQ:DQ,wet:+F.wet||0});
 mark('water');
 await tick(true);
 }
@@ -5434,6 +5435,28 @@ if(best<1e8)d[i]=best;
 return{w:w,h:h,d:d};
 }catch(e){return null;}
 }
+// The shadows of the clouds going over: broad soft patches on the fields, roofs and river, smaller and fainter
+// toward the hills (laid on the ground plane, so they lie flat in the picture). Fair days only.
+function cloudShade(ctx,bw,bh){
+var L=LIT,ov=L.overcast||0,k=(L.name==='day'?1:L.name==='morning'?0.75:0)*clamp(1-ov*1.4)*(F.wx==='cloudy'?1.3:1);
+if(k<=0.05||SEA.snow)return;
+var q=8,cw=Math.ceil(bw/q),ch=Math.ceil(bh/q),c=mkCanvas(cw,ch),x=c.getContext('2d'),im=x.createImageData(cw,ch),d=im.data,s=CAM.s,co=CAM.c,fb=NZ.fbm,any=false;
+for(var j=0;j<ch;j++){
+var Y=(j+0.5)*q/KS,b=(CAM.cy-Y)/CAM.F,den=s-co*b;if(den<=1e-4)continue;
+var t=CAM.y/den,z=CAM.z+t*(co+s*b);if(z>420)continue;
+var fade=1-clamp((z-140)/280);
+for(var i=0;i<cw;i++){
+var X=(i+0.5)*q/KS,xg=CAM.x+(X-CAM.cx)/CAM.F*t,n=fb(xg*0.021+3.1,z*0.026-7.7,3),v=sstep(0.5,0.64,n)*fade;
+if(v>0){d[(j*cw+i)*4+3]=255*v;any=true;}
+}
+}
+if(!any)return;
+x.putImageData(im,0,0);
+var t2=mkCanvas(bw,bh),tx=t2.getContext('2d');tx.imageSmoothingEnabled=true;tx.imageSmoothingQuality='high';tx.drawImage(softBlur(c,1.2),0,0,bw,bh);
+tx.globalCompositeOperation='source-in';tx.fillStyle=rgb(mixc(L.shadow||[60,70,110],[255,255,255],0.3));tx.fillRect(0,0,bw,bh);
+ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='multiply';ctx.globalAlpha=0.42*k;ctx.drawImage(t2,0,0);ctx.restore();
+t2.width=t2.height=0;
+}
 function post(ctx,bw,bh,glows,reflGlows,mc){
 var yo=skyBand(),i;
 ctx.save();ctx.setTransform(1,0,0,1,0,0);
@@ -5443,6 +5466,7 @@ function st(ly){return clamp((ly+yo)/H);}
 var gm=tbx.createLinearGradient(0,0,0,bh);
 gm.addColorStop(0,'rgba(0,0,0,0.35)');gm.addColorStop(st(0.12*300),'rgba(0,0,0,0.12)');gm.addColorStop(st(0.22*300),'rgba(0,0,0,0)');gm.addColorStop(Math.max(st(0.36*300)+0.01,st(0.88*300)),'rgba(0,0,0,0)');gm.addColorStop(1,'rgba(0,0,0,0.7)');
 tbx.fillStyle=gm;tbx.fillRect(0,0,bw,bh);ctx.drawImage(tb,0,0);
+if(!LIT.blizzard&&!LIT.fog)cloudShade(ctx,bw,bh);
 if(!LIT.blizzard&&!LIT.fog){
 var ap0=P(0,0,110).y*KS,ap1=P(0,0,58).y*KS,apa=(LIT.name==='night'?0.06:LIT.name==='dusk'?0.1:0.14)*(LIT.hazeK||1);
 if(ap1>ap0+4){var apg=ctx.createLinearGradient(0,ap0,0,ap1);apg.addColorStop(0,rgb(LIT.haze,apa));apg.addColorStop(1,rgb(LIT.haze,0));ctx.fillStyle=apg;ctx.fillRect(0,0,bw,Math.ceil(ap1));}

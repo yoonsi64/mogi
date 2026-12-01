@@ -1594,7 +1594,58 @@ return moonCrisp(gc,obj,M,KS,function(kx){MOONKEY=true;try{paintBackdrop(kx,true
 function paintClouds(ctx,yo,night,dusk,spanW){return paintCloudsS(ctx,yo,night,dusk,spanW,{W:W,H:H,L:LIT,season:SEA.name,snow:SEA.snow,wx:F.wx});}
 return{pull:pull,fn:{drawBlizzard:drawBlizzard,drawWaterRain:drawWaterRain,drawWeatherFx:drawWeatherFx,initWeatherFx:initWeatherFx,moonLayer:moonLayer,moonPos:moonPos,moonSpot:moonSpot,paintBackdrop:paintBackdrop,paintClouds:paintClouds,paintWhiteout:paintWhiteout,sakuraState:sakuraState,weatherLight:weatherLight,windVec:windVec,seasonProgressT:seasonProgressT,seasonStepT:seasonStepT,springProgress:springProgress},pure:{sakuraState:1,weatherLight:1,windVec:1,springProgress:1},val:{LIGHTS:LIGHTS},mut:{MOONP:function(v){if(arguments.length)MOONP=v;return MOONP;},RANGE_PATH:function(v){if(arguments.length)RANGE_PATH=v;return RANGE_PATH;}}};
 };
-var COMMON={toneGrade:toneGrade,CLOUD_NZ:CLOUD_NZ,FW_COLS:FW_COLS,FW_KEYS:FW_KEYS,LIGHT_BASE:LIGHT_BASE,LIGHT_TUNE:LIGHT_TUNE,SK:SK,SPR:SPR,WIND_SEASON:WIND_SEASON,WX_KINDS:WX_KINDS,WX_TABLE:WX_TABLE,afterRainAt:afterRainAt,calQuant:calQuant,calSteps:calSteps,calTag:calTag,cloudLayers:cloudLayers,cloudNoise:cloudNoise,ditherSky:ditherSky,drawFireworkPond:drawFireworkPond,drawFireworkReflections:drawFireworkReflections,drawFireworks:drawFireworks,drawLightning:drawLightning,drawLightningFlash:drawLightningFlash,drawRain:drawRain,fireworksAt:fireworksAt,fnv1a:fnv1a,fwBurst:fwBurst,fwFloor:fwFloor,fwLaunch:fwLaunch,fwStarPos:fwStarPos,knots:knots,leafAmt:leafAmt,lightFor:lightFor,lightName:lightName,lightningLevel:lightningLevel,lightsFor:lightsFor,makeBolt:makeBolt,makeFireworks:makeFireworks,makeRain:makeRain,moonCrisp:moonCrisp,newDrop:newDrop,paintCloudsS:paintCloudsS,paintDuskSun:paintDuskSun,paintFireworkHaze:paintFireworkHaze,paintFullMoon:paintFullMoon,paintRainbow:paintRainbow,paintSkyGradient:paintSkyGradient,paintStars:paintStars,paintSunGlow:paintSunGlow,rainSlant:rainSlant,rareBlock:rareBlock,rareDay:rareDay,sakuraCal:sakuraCal,seasonFor:seasonFor,seasonProgress:seasonProgress,sprite:sprite,stamp:stamp,stepFireworks:stepFireworks,stepRain:stepRain,tintedSprite:tintedSprite,toDate:toDate,weatherAt:weatherAt,windAt:windAt,windDayKey:windDayKey,windNoise:windNoise,wxBlock:wxBlock,wxFinal:wxFinal,wxRow:wxRow,wxSnowy:wxSnowy,wxWet:wxWet};
+// The light on open water, laid over the pond or the river (mc: the water mask, full size) before anything stands on it:
+// the sky's sheen, more of it where the water is seen at a slant; the sun's glitter by day, gathered under the sun;
+// at dusk the sun's road, and by night the moon's, a path of broken light from the far water to the near.
+function waterLight(ctx,mc,bw,bh,o){
+var L=o.L,id=L.id||L.name,night=id==='night',dusk=id==='dusk',ov=L.overcast||0,KS=o.KS,W=o.W,H=o.H,yH=o.yH,i;
+if(!mc||L.fog||ov>0.85)return;
+var q=4,qw=Math.max(1,Math.round(bw/q)),qh=Math.max(1,Math.round(bh/q)),mq=mkCanvas(qw,qh),mqx=mq.getContext('2d'),md;
+mqx.drawImage(mc,0,0,qw,qh);try{md=mqx.getImageData(0,0,qw,qh).data;}catch(e){return;}
+var pts=[];for(i=0;i<qw*qh;i++)if(md[i*4+3]>170)pts.push(i);
+mq.width=mq.height=0;if(pts.length<6)return;
+var sq=q/KS,rng=mulberry32(o.seed||917),dq=Math.sqrt(o.DQ||1),cl=1-ov;
+function depth(Y){return clamp((Y-yH)/Math.max(20,H-yH));}
+ctx.save();ctx.setTransform(1,0,0,1,0,0);
+// 1. the sky in it
+var sk=night?(o.moon?[64,76,110]:[40,48,72]):dusk?mixc(L.skyHor,[255,190,150],0.25):mixc(L.skyHor,[255,255,255],0.12);
+var sa=(night?(o.moon?0.34:0.22):dusk?0.2:id==='morning'?0.2:0.16)*(1-0.55*ov)*(o.sheen||1);
+var c=mkCanvas(bw,bh),x=c.getContext('2d'),g=x.createLinearGradient(0,yH*KS,0,bh);
+g.addColorStop(0,rgb(sk,sa));g.addColorStop(0.5,rgb(sk,sa*0.55));g.addColorStop(1,rgb(sk,sa*0.2));
+x.fillStyle=g;x.fillRect(0,0,bw,bh);
+var mb=mkCanvas(bw,bh),mbx=mb.getContext('2d');mbx.drawImage(mc,0,0);mbx.globalCompositeOperation='lighter';mbx.drawImage(mc,0,0);mbx.drawImage(mc,0,0);   // (shallow water, flooded fields: their faint mask lifted, so they mirror the sky too)
+x.globalCompositeOperation='destination-in';x.drawImage(mb,0,0);mb.width=mb.height=0;
+ctx.globalCompositeOperation='screen';ctx.drawImage(c,0,0);
+// 2. glitter and the road of light
+x.globalCompositeOperation='source-over';x.clearRect(0,0,bw,bh);x.setTransform(KS,0,0,KS,0,0);x.lineCap='round';
+var src=null;
+if((o.wet||0)>0.5){}   // (rain on the water: no glitter, no road)
+else if(night&&o.moon)src={x:o.moon.x,r:Math.max(4,o.moon.r),col:[236,240,255],k:0.95,road:1};
+else if(dusk&&!ov&&L.sunX>-0.05&&L.sunX<1.05)src={x:W*L.sunX,r:9,col:[255,206,140],k:1,road:1};
+else if(!night&&!dusk&&cl>0.3)src={x:W*L.sunX,r:W*0.5,col:id==='morning'?[255,244,222]:[255,252,240],k:0.85*cl,road:0};
+if(src){
+var n=Math.round((src.road?3200:1100)*dq),drawn=0,cap=Math.round((src.road?560:300)*dq);
+for(i=0;i<n&&drawn<cap;i++){
+var pi=pts[(rng()*pts.length)|0],X=((pi%qw)+rng())*sq,Y=(((pi/qw)|0)+rng())*sq,dk=depth(Y),w;
+if(src.road){var sp=src.r*(0.9+3.6*dk),dx=(X-src.x)/sp;w=Math.exp(-dx*dx);if(rng()>w*0.985+0.015)continue;}
+else{var dxs=(X-src.x)/(W*0.42);w=0.25+0.75*Math.exp(-dxs*dxs);if(rng()>w*0.5)continue;}
+var len=(src.road?0.5+rng()*1.9:0.3+rng()*1.1)*(0.35+0.9*dk)*(src.road?0.6+0.6*w:1),lw=(0.16+rng()*0.22)*(0.45+0.8*dk),al=(src.road?0.28+0.7*w:0.3+rng()*0.55)*src.k*(0.7+0.3*rng());
+x.strokeStyle=rgb(src.col,al);x.lineWidth=lw;x.beginPath();x.moveTo(X-len,Y);x.lineTo(X+len,Y);x.stroke();drawn++;
+if(!src.road&&rng()<0.07){var sr=(0.9+rng()*1.3)*(0.5+0.8*dk),sg=x.createRadialGradient(X,Y,0,X,Y,sr);sg.addColorStop(0,rgb(src.col,0.85*src.k));sg.addColorStop(1,rgb(src.col,0));x.fillStyle=sg;x.fillRect(X-sr,Y-sr,sr*2,sr*2);}
+}
+if(src.road){   // the soft column under the broken light
+var y0=yH,y1=H,cg=x.createLinearGradient(0,y0,0,y1);cg.addColorStop(0,rgb(src.col,0.16*src.k));cg.addColorStop(1,rgb(src.col,0.05*src.k));
+x.save();x.translate(src.x,0);x.scale(src.r*2.4/(y1-y0),1);x.translate(-src.x,0);
+var rg=x.createRadialGradient(src.x,(y0+y1)/2,0,src.x,(y0+y1)/2,(y1-y0)/2);rg.addColorStop(0,rgb(src.col,0.14*src.k));rg.addColorStop(0.6,rgb(src.col,0.05*src.k));rg.addColorStop(1,rgb(src.col,0));
+x.fillStyle=rg;x.fillRect(src.x-(y1-y0),y0,(y1-y0)*2,y1-y0);x.restore();
+}
+x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-in';x.drawImage(mc,0,0);
+ctx.globalCompositeOperation='lighter';ctx.drawImage(c,0,0);
+}
+c.width=c.height=0;
+ctx.restore();
+}
+var COMMON={toneGrade:toneGrade,waterLight:waterLight,CLOUD_NZ:CLOUD_NZ,FW_COLS:FW_COLS,FW_KEYS:FW_KEYS,LIGHT_BASE:LIGHT_BASE,LIGHT_TUNE:LIGHT_TUNE,SK:SK,SPR:SPR,WIND_SEASON:WIND_SEASON,WX_KINDS:WX_KINDS,WX_TABLE:WX_TABLE,afterRainAt:afterRainAt,calQuant:calQuant,calSteps:calSteps,calTag:calTag,cloudLayers:cloudLayers,cloudNoise:cloudNoise,ditherSky:ditherSky,drawFireworkPond:drawFireworkPond,drawFireworkReflections:drawFireworkReflections,drawFireworks:drawFireworks,drawLightning:drawLightning,drawLightningFlash:drawLightningFlash,drawRain:drawRain,fireworksAt:fireworksAt,fnv1a:fnv1a,fwBurst:fwBurst,fwFloor:fwFloor,fwLaunch:fwLaunch,fwStarPos:fwStarPos,knots:knots,leafAmt:leafAmt,lightFor:lightFor,lightName:lightName,lightningLevel:lightningLevel,lightsFor:lightsFor,makeBolt:makeBolt,makeFireworks:makeFireworks,makeRain:makeRain,moonCrisp:moonCrisp,newDrop:newDrop,paintCloudsS:paintCloudsS,paintDuskSun:paintDuskSun,paintFireworkHaze:paintFireworkHaze,paintFullMoon:paintFullMoon,paintRainbow:paintRainbow,paintSkyGradient:paintSkyGradient,paintStars:paintStars,paintSunGlow:paintSunGlow,rainSlant:rainSlant,rareBlock:rareBlock,rareDay:rareDay,sakuraCal:sakuraCal,seasonFor:seasonFor,seasonProgress:seasonProgress,sprite:sprite,stamp:stamp,stepFireworks:stepFireworks,stepRain:stepRain,tintedSprite:tintedSprite,toDate:toDate,weatherAt:weatherAt,windAt:windAt,windDayKey:windDayKey,windNoise:windNoise,wxBlock:wxBlock,wxFinal:wxFinal,wxRow:wxRow,wxSnowy:wxSnowy,wxWet:wxWet};
 function create(world,host){
 var V=WORLD[world](host),depth=0,api={world:world};
 function wrap(f){return function(){if(depth++===0){try{V.pull();}catch(e){depth--;throw e;}}try{return f.apply(this,arguments);}finally{depth--;}};}
