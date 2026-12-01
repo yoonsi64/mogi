@@ -11264,7 +11264,8 @@ o.ext=zw.ext;o.wings=zw.wings;o.pitch=zw.pitch;o.head={pitch:zw.hp};
 var y=lift,wet=kind==='sagi'&&g.SEA.paddy==='flood'?-0.05:0;
 seen([Sx.x,y,Sx.z],function(c){
 var gp=P(Sx.x,0,Sx.z);pbShadow(c,gp.x,gp.y,gp.k*mag,st.face,S.L*0.32*(1-lift),null,pbLight(g),g.LIT&&g.LIT.ls?g.LIT.ls[0]*st.face:0.6);
-townBirdPlace(c,g,Sx.x,y+wet,Sx.z,st.face,mag,function(cc){waderPaint(cc,kind,o);});
+if(kind==='sagi'&&AT.heron3&&!(lift>0.01)&&!(o.wings>0.02)){zrl(g,st.face);zPlace(c,Sx.x,y+wet,Sx.z,st.face,1,mag);c.restore();AT.heron3(c,function(X,Y,Z){return P(X,Y,Z);},{x:Sx.x,y:y+wet,z:Sx.z,hx:Sx.dx,hz:Sx.dz,m:mag},o,{ls:LS,tint:RL.tint,night:RL.night});}   // (the egret on its feet: a solid bird that turns as it wades)
+else townBirdPlace(c,g,Sx.x,y+wet,Sx.z,st.face,mag,function(cc){waderPaint(cc,kind,o);});
 });
 }
 function townWaderRings(ctx,g,st,T,t){
@@ -11372,7 +11373,8 @@ o.crouch=ez.crouch;o.arch=ez.arch;o.tailA=ez.tailA;o.ears=ez.ears;o.head={pitch:
 o.lift=lift;
 var q=P(S.x,0,S.z),q2=P(S.x+S.dx*0.2,0,S.z+S.dz*0.2),fs=0.42+0.58*Math.min(1,Math.abs(q2.x-q.x)/(q.k*0.2));
 pbShadow(c,q.x,q.y,q.k,face,0.3*TZ.kitsune*(1-lift*0.8),null,pbLight(g),g.LIT&&g.LIT.ls?g.LIT.ls[0]*face:0.6);
-townGarden(foxPaint2,c,0,0,q.k,o,g,S.x,S.z,fs,0.95*TZ.kitsune);
+if(AT.fox3){zrl(g,face);zShade(g,S.x,S.z);zPlace(c,S.x,0,S.z,face,fs,0.95*TZ.kitsune);c.restore();AT.fox3(c,function(X,Y,Z){return P(X,Y,Z);},{x:S.x,y:lift*0.95*TZ.kitsune,z:S.z,hx:S.dx,hz:S.dz,m:0.95*TZ.kitsune},o,{ls:LS,tint:RL.tint,night:RL.night});}   // (a solid fox, set in the town's own space: it turns as it walks)
+else townGarden(foxPaint2,c,0,0,q.k,o,g,S.x,S.z,fs,0.95*TZ.kitsune);
 if(S.act==='pounce'&&au>2.0&&au<2.9){
 var pw=(au-2.0)/0.9,nz=P(S.x+S.dx*0.42*TZ.kitsune,0,S.z+S.dz*0.42*TZ.kitsune),col=g.season==='winter'?[240,244,250]:g.season==='autumn'?[168,140,70]:[92,128,58];
 c.fillStyle=rgb(tc(col,g.tint));for(var i=0;i<7;i++){var a=-Math.PI/2+(i-3)*0.38,rr=(0.1+0.25*pw)*q.k,hy=Math.sin(pw*Math.PI)*0.18*q.k*(1-Math.abs(i-3)*0.12);c.globalAlpha=(1-pw)*0.85;c.fillRect(nz.x+Math.cos(a)*rr-0.4,nz.y-hy+Math.sin(a)*rr*0.3-0.4,0.8,0.8);}

@@ -11103,7 +11103,9 @@ else o.head={pitch:0.3+0.03*Math.sin(q.ph*TAU*2),yaw:0};
 o.lift=lift;
 var ry=zRockY(g,q.x,q.z);a.dOcc=P(q.x,0,q.z).d-(ry>0.02?0.9:0);
 zShadow(ctx,g,q.x,q.z,q.hx,1.0*VZ.kitsune,0.28*VZ.kitsune,0.45*VZ.kitsune,0.9,ry);
-zrl(g,fc.dir);RL.lum=g.lum;zShade(g,q.x,q.z);zPlace(ctx,q.x,ry,q.z,fc.dir,fc.fs,0.95*VZ.kitsune);foxPaint2(ctx,o);ctx.restore();
+zrl(g,fc.dir);RL.lum=g.lum;zShade(g,q.x,q.z);zPlace(ctx,q.x,ry,q.z,fc.dir,fc.fs,0.95*VZ.kitsune);
+if(AT.fox3){ctx.restore();AT.fox3(ctx,function(X,Y,Z){return P(X,Y,Z);},{x:q.x,y:ry+(o.lift||0)*0.95*VZ.kitsune,z:q.z,hx:q.hx,hz:q.hz,m:0.95*VZ.kitsune},o,{ls:LS,tint:RL.tint,night:RL.night});}   // (a solid fox, set in the garden's own space: it turns as it walks)
+else{foxPaint2(ctx,o);ctx.restore();}
 return t<a.T;
 }
 };
@@ -11781,7 +11783,9 @@ var c=P(q.x,WL,q.z),rph=(a.t*0.7)%1,cfs=gfs(q.x,WL,q.z);
 for(var r=0;r<2;r++){var u=(rph+r*0.5)%1,rr=(0.06+u*0.3)*c.k*M;ctx.strokeStyle='rgba(232,240,246,'+(0.4*(1-u)*(q.amp>0.1||o.strike?1:0.5))+')';ctx.lineWidth=Math.max(0.5,0.01*c.k);ctx.beginPath();ctx.ellipse(c.x,c.y,rr,rr*cfs*0.9,0,0,TAU);ctx.stroke();}
 }
 if(y>=-0.01&&!o.lift)zShadow(ctx,g,q.x,q.z,q.hx,WADE[kind].L*0.5*M,WADE[kind].L*0.2*M,WADE[kind].legH*1.4*M,0.85);
-zrl(g,fc.dir);zPlace(ctx,q.x,y,q.z,fc.dir,fc.fs,M);waderPaint(ctx,kind,o);ctx.restore();
+zrl(g,fc.dir);zPlace(ctx,q.x,y,q.z,fc.dir,fc.fs,M);
+if(kind==='sagi'&&AT.heron3&&!o.lift&&!o.wings){ctx.restore();AT.heron3(ctx,function(X,Y,Z){return P(X,Y,Z);},{x:q.x,y:y,z:q.z,hx:q.hx,hz:q.hz,m:M},o,{ls:LS,tint:RL.tint,night:RL.night});}   // (the egret on its feet: a solid bird that turns as it wades)
+else{waderPaint(ctx,kind,o);ctx.restore();}
 if(y<-0.01&&MODE!=='m'){var wc=mulc(g.SEA.pond||[70,90,90],g.tint),b=P(q.x,WL+0.005,q.z);ctx.fillStyle=rgb(wc,0.55);ctx.beginPath();ctx.ellipse(b.x,b.y+0.02*b.k*M,0.07*b.k*M,0.045*b.k*M,0,0,TAU);ctx.fill();}
 }
 RV.sagi={
