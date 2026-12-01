@@ -1675,7 +1675,44 @@ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.lineCap='round';
 for(i=0;i<3;i++){ctx.lineWidth=Math.max(0.6,(0.2+0.16*i)*KS);ctx.strokeStyle=rgb(dc,da);ctx.stroke(DK[i]);ctx.strokeStyle=rgb(lc,la);ctx.stroke(LT[i]);}
 ctx.restore();
 }
-var COMMON={toneGrade:toneGrade,grassBlades:grassBlades,waterLight:waterLight,CLOUD_NZ:CLOUD_NZ,FW_COLS:FW_COLS,FW_KEYS:FW_KEYS,LIGHT_BASE:LIGHT_BASE,LIGHT_TUNE:LIGHT_TUNE,SK:SK,SPR:SPR,WIND_SEASON:WIND_SEASON,WX_KINDS:WX_KINDS,WX_TABLE:WX_TABLE,afterRainAt:afterRainAt,calQuant:calQuant,calSteps:calSteps,calTag:calTag,cloudLayers:cloudLayers,cloudNoise:cloudNoise,ditherSky:ditherSky,drawFireworkPond:drawFireworkPond,drawFireworkReflections:drawFireworkReflections,drawFireworks:drawFireworks,drawLightning:drawLightning,drawLightningFlash:drawLightningFlash,drawRain:drawRain,fireworksAt:fireworksAt,fnv1a:fnv1a,fwBurst:fwBurst,fwFloor:fwFloor,fwLaunch:fwLaunch,fwStarPos:fwStarPos,knots:knots,leafAmt:leafAmt,lightFor:lightFor,lightName:lightName,lightningLevel:lightningLevel,lightsFor:lightsFor,makeBolt:makeBolt,makeFireworks:makeFireworks,makeRain:makeRain,moonCrisp:moonCrisp,newDrop:newDrop,paintCloudsS:paintCloudsS,paintDuskSun:paintDuskSun,paintFireworkHaze:paintFireworkHaze,paintFullMoon:paintFullMoon,paintRainbow:paintRainbow,paintSkyGradient:paintSkyGradient,paintStars:paintStars,paintSunGlow:paintSunGlow,rainSlant:rainSlant,rareBlock:rareBlock,rareDay:rareDay,sakuraCal:sakuraCal,seasonFor:seasonFor,seasonProgress:seasonProgress,sprite:sprite,stamp:stamp,stepFireworks:stepFireworks,stepRain:stepRain,tintedSprite:tintedSprite,toDate:toDate,weatherAt:weatherAt,windAt:windAt,windDayKey:windDayKey,windNoise:windNoise,wxBlock:wxBlock,wxFinal:wxFinal,wxRow:wxRow,wxSnowy:wxSnowy,wxWet:wxWet};
+// A bird crossing the sky, as it is seen at a distance: body, head and tail in profile, and its two wings beating -
+// raised together on the upstroke with the wrist bent, driven down straight - the far wing behind the near one.
+// (s: its size, the body about 2.7s long; f: the beat, 1 wings up, -1 down; df: which way they are moving;
+// fold: wings shut against the body, a small bird's bounding flight.)
+function skyBird(ctx,x,y,s,dir,f,df,col,o){
+o=o||{};
+var bw=o.broad||1,fold=o.fold||0;
+ctx.save();ctx.translate(x,y);ctx.scale(dir*s,s);ctx.rotate(-0.05-0.1*fold);ctx.fillStyle=col;
+function wing(k,ox,oy){
+var sx=0.3+ox,sy=-0.12+oy,up=df>0?1:0,lv=1-Math.abs(f),L=2.55*k,tx=sx-(0.6+0.85*lv)*bw*k,ty=sy-f*L+up*0.55*lv*k,rx=sx-1.3*bw*k,ry=sy+0.14;
+var wx=sx-0.2*k,wy=sy-f*L*0.5-up*0.5*(1-lv*0.5)*k;   // the wrist, lifted on the upstroke
+ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(sx+0.1,(sy+wy)/2,wx,wy);ctx.quadraticCurveTo((wx+tx)/2+0.1,(wy+ty)/2-f*0.12,tx,ty);
+ctx.quadraticCurveTo((tx+rx)/2-0.3*bw*k,(ty+ry)/2+f*0.25,rx,ry);ctx.closePath();ctx.fill();
+}
+if(fold<0.6){ctx.globalAlpha*=0.82;wing(0.86,-0.22,0.02);ctx.globalAlpha/=0.82;}
+ctx.beginPath();ctx.moveTo(-0.9,-0.14);ctx.quadraticCurveTo(-1.7,-0.22,-2.35,-0.3*(o.tail||1));ctx.lineTo(-2.3,0.2*(o.tail||1));ctx.quadraticCurveTo(-1.6,0.22,-0.9,0.24);ctx.closePath();ctx.fill();   // tail
+ctx.beginPath();ctx.ellipse(0,0.04,1.3,0.4,0,0,6.2832);ctx.fill();   // body
+ctx.beginPath();ctx.arc(1.22,-0.1,0.36,0,6.2832);ctx.fill();   // head
+ctx.beginPath();ctx.moveTo(1.48,-0.22);ctx.lineTo(1.48+(o.bill||0.5),-0.04);ctx.lineTo(1.46,0.06);ctx.closePath();ctx.fill();   // bill
+if(fold<0.6)wing(1,0,0);
+else{ctx.beginPath();ctx.moveTo(0.4,-0.22);ctx.quadraticCurveTo(-0.6,-0.42,-1.5,0.02);ctx.quadraticCurveTo(-0.5,0.12,0.4,-0.22);ctx.fill();}
+ctx.restore();
+}
+// How lit the ground is, read from the finished picture: a small map of its brightness against the brightness of open
+// ground, so that a creature walking into a tree's or a wall's shade can be shaded with it (and not look pasted on).
+function shadeMap(img){
+var w=96,h=Math.max(8,Math.round(96*(img.height||3)/(img.width||4))),c=mkCanvas(w,h),x=c.getContext('2d');x.drawImage(img,0,0,w,h);
+var d=x.getImageData(0,0,w,h).data,L=new Uint8Array(w*h),hist=new Uint32Array(256),n=0,i,g0=w*Math.floor(h*0.4);
+for(i=0;i<w*h;i++){var v=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;L[i]=v;if(i>=g0){hist[v]++;n++;}}
+var acc=0,ref=128;for(i=0;i<256;i++){acc+=hist[i];if(acc>=n*0.7){ref=i;break;}}
+c.width=c.height=0;return{w:w,h:h,L:L,ref:Math.max(24,ref)};
+}
+function shadeAt(M,nx,ny){
+var fx=clamp(nx)*(M.w-1),fy=clamp(ny)*(M.h-1),x0=Math.floor(fx),y0=Math.floor(fy),x1=Math.min(M.w-1,x0+1),y1=Math.min(M.h-1,y0+1),tx=fx-x0,ty=fy-y0,L=M.L;
+var v=(L[y0*M.w+x0]*(1-tx)+L[y0*M.w+x1]*tx)*(1-ty)+(L[y1*M.w+x0]*(1-tx)+L[y1*M.w+x1]*tx)*ty,s=clamp((v/M.ref-0.3)/0.45);s=s*s*(3-2*s);
+return 0.7+0.3*s;
+}
+var COMMON={toneGrade:toneGrade,shadeMap:shadeMap,shadeAt:shadeAt,skyBird:skyBird,grassBlades:grassBlades,waterLight:waterLight,CLOUD_NZ:CLOUD_NZ,FW_COLS:FW_COLS,FW_KEYS:FW_KEYS,LIGHT_BASE:LIGHT_BASE,LIGHT_TUNE:LIGHT_TUNE,SK:SK,SPR:SPR,WIND_SEASON:WIND_SEASON,WX_KINDS:WX_KINDS,WX_TABLE:WX_TABLE,afterRainAt:afterRainAt,calQuant:calQuant,calSteps:calSteps,calTag:calTag,cloudLayers:cloudLayers,cloudNoise:cloudNoise,ditherSky:ditherSky,drawFireworkPond:drawFireworkPond,drawFireworkReflections:drawFireworkReflections,drawFireworks:drawFireworks,drawLightning:drawLightning,drawLightningFlash:drawLightningFlash,drawRain:drawRain,fireworksAt:fireworksAt,fnv1a:fnv1a,fwBurst:fwBurst,fwFloor:fwFloor,fwLaunch:fwLaunch,fwStarPos:fwStarPos,knots:knots,leafAmt:leafAmt,lightFor:lightFor,lightName:lightName,lightningLevel:lightningLevel,lightsFor:lightsFor,makeBolt:makeBolt,makeFireworks:makeFireworks,makeRain:makeRain,moonCrisp:moonCrisp,newDrop:newDrop,paintCloudsS:paintCloudsS,paintDuskSun:paintDuskSun,paintFireworkHaze:paintFireworkHaze,paintFullMoon:paintFullMoon,paintRainbow:paintRainbow,paintSkyGradient:paintSkyGradient,paintStars:paintStars,paintSunGlow:paintSunGlow,rainSlant:rainSlant,rareBlock:rareBlock,rareDay:rareDay,sakuraCal:sakuraCal,seasonFor:seasonFor,seasonProgress:seasonProgress,sprite:sprite,stamp:stamp,stepFireworks:stepFireworks,stepRain:stepRain,tintedSprite:tintedSprite,toDate:toDate,weatherAt:weatherAt,windAt:windAt,windDayKey:windDayKey,windNoise:windNoise,wxBlock:wxBlock,wxFinal:wxFinal,wxRow:wxRow,wxSnowy:wxSnowy,wxWet:wxWet};
 function create(world,host){
 var V=WORLD[world](host),depth=0,api={world:world};
 function wrap(f){return function(){if(depth++===0){try{V.pull();}catch(e){depth--;throw e;}}try{return f.apply(this,arguments);}finally{depth--;}};}
@@ -1685,7 +1722,7 @@ Object.keys(V.mut).forEach(function(k){Object.defineProperty(api,k,{get:function
 Object.keys(COMMON).forEach(function(k){if(!(k in api))api[k]=COMMON[k];});
 return api;
 }
-var API={create:create,src:SRC};
+var API={create:create,src:SRC,skyBird:skyBird};
 ['weatherAt','afterRainAt','fireworksAt','windAt','seasonFor','lightFor','seasonProgress','sakuraCal','wxWet','wxSnowy'].forEach(function(k){if(COMMON[k])API[k]=COMMON[k];});
 (typeof window!=='undefined'?window:self).MogiAtmos=API;
 })();

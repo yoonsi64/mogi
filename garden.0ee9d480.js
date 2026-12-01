@@ -3349,16 +3349,17 @@ o=o||{};
 var pp=[E0,E1,R1,R0].map(Pa);poly(ctx,pp);
 if(sil()){ctx.fillStyle='#000';ctx.fill();return;}
 var snow=SEA.snowO?SEA.snowO*(1-(SEA.melt||0)*clamp(dot(n,SUN)*1.6+0.2)):0,vmx=snow>=1?0.18:snow>=0.5?0.18+(1-snow)*1.1:1;
-var base=shade(snow>=0.5?[222,226,232]:[150,126,88],n);ctx.fillStyle=rgb(base);ctx.fill();ctx.strokeStyle=rgb(base);ctx.lineWidth=0.5;ctx.stroke();
+var base=shade(snow>=0.5?[222,226,232]:[130,114,88],n);ctx.fillStyle=rgb(base);ctx.fill();ctx.strokeStyle=rgb(base);ctx.lineWidth=0.5;ctx.stroke();
 ctx.save();poly(ctx,pp);ctx.clip();
 var NB=8,paths=[],b;for(b=0;b<NB;b++)paths.push(new Path2D());
 var cnt=(o.cnt||2600)*DQ*(snow>=1?0.35:snow>=0.5?Math.min(1,0.35*vmx/0.18):1);
 for(var i=0;i<cnt;i++){
 var u=rng(),v=snow>=0.5?rng()*vmx:rng(),a=mixc(mixc(E0,E1,u),mixc(R0,R1,u),v),up=sub(mixc(R0,R1,u),mixc(E0,E1,u)),bb=add(a,mul(up,0.07+rng()*0.06));
-var pa=Pa(a),pb=Pa(bb),nn=NZ.n2(a[0]*2.5,a[2]*2.5+a[1]*2.5),l=clamp(0.25+0.5*nn+(rng()-0.5)*0.5-0.25*(1-v)*0.3),ix=Math.min(NB-1,(l*NB)|0);
+var pa=Pa(a),pb=Pa(bb),nn=NZ.n2(a[0]*2.5,a[2]*2.5+a[1]*2.5),cb=(v*7+NZ.n2(a[0]*1.4,a[2]*1.4)*0.4)%1;
+var l=clamp(0.34+0.28*nn+(rng()-0.5)*0.42-0.25*(1-v)*0.3-0.2*sstep(0.72,1,cb)+0.1*sstep(0,0.22,cb)*(1-sstep(0.22,0.4,cb))),ix=Math.min(NB-1,(l*NB)|0);   // (laid in courses: each one's butt end in shade, its top catching the light)
 paths[ix].moveTo(pa.x,pa.y);paths[ix].lineTo(pb.x,pb.y);
 }
-var pal=[[70,58,42],[96,80,58],[120,100,70],[142,120,84],[160,138,96],[176,154,110],[194,172,126],[214,194,146]];
+var pal=[[56,48,38],[78,68,52],[100,88,68],[120,106,82],[138,124,98],[156,141,112],[174,158,126],[196,180,146]];   // (weathered thatch: grey-brown, not new straw)
 for(b=0;b<NB;b++){ctx.strokeStyle=rgb(shade(pal[b],n,{amb:1.15}));ctx.lineWidth=0.5/Math.sqrt(DQ)*1.2;ctx.stroke(paths[b]);}
 if(snow>=0.5){
 var sGr=new Path2D(),sCr=new Path2D(),ssd=Math.sign(LS[0])||1;
@@ -7468,8 +7469,11 @@ function drawBird(ctx,g,b,t){
 var u=(t-b.t0)/b.dur;if(u<0||u>1)return;
 var gl=Math.sin(t*0.55+b.s*7)>0.35,x=lerp(b.x0,b.x1,u),y=b.y+Math.sin(u*TAU*1.5)*2.5-u*b.rise,fl=gl?0.28:Math.sin(t*b.flap*1.5),s=b.s;
 var night=g.LIT.id==='night',col=g.LIT.id==='dusk'?'rgba(40,24,30,0.8)':night?'rgba(10,14,30,0.8)':'rgba(46,44,48,0.72)';
+var dir=b.x1>b.x0?1:-1;
+if(AT.skyBird){var w=t*b.flap*1.5,bd=Math.sin(t*b.flap*0.19+b.s*11)>0.45&&!gl;   // (a small bird: a burst of beats, then a moment shut, dipping)
+AT.skyBird(ctx,x,y+(bd?1.2*s:0),s*1.45,dir,gl?0.22:Math.sin(w),gl?0:Math.cos(w),col,{fold:bd?1:0});return;}
 ctx.strokeStyle=col;ctx.lineWidth=0.55*s;ctx.lineCap='round';ctx.lineJoin='round';
-var dir=b.x1>b.x0?1:-1,wy=fl*2.2*s;
+var wy=fl*2.2*s;
 ctx.beginPath();ctx.moveTo(x-3*s,y-wy);ctx.quadraticCurveTo(x-1.4*s,y-wy*0.2-0.8*s,x,y);ctx.quadraticCurveTo(x+1.4*s,y-wy*0.2-0.8*s,x+3*s,y-wy);ctx.stroke();
 ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x+dir*0.4*s,y+0.2*s,1.0*s,0.45*s,0,0,TAU);ctx.fill();
 ctx.lineCap='butt';ctx.lineJoin='miter';
@@ -8117,6 +8121,14 @@ RL.lx=(LS[0]>=0?1:-1)*(dir<0?-1:1);
 RL.hi=RL.night?1.04:1.1;RL.lo=RL.night?0.72:g.light==='dusk'?0.6:0.56;
 RL.rimC=mixc(g.LIT.skyHor,[255,255,255],0.35);RL.rimA=RL.night?0.3:g.light==='dusk'?0.34:0.26;
 }
+// the shade a creature stands in, taken from the picture under its feet: its coat dims and cools with it (by day)
+function zShade(g,x,z){
+if(!g||g.light==='night')return;
+if(g.shK===undefined){g.shK=null;try{if(g.img&&AT.shadeMap)g.shK=AT.shadeMap(g.img);}catch(e){g.shK=null;}}
+if(!g.shK)return;
+var p=P(x,0,z),f=AT.shadeAt(g.shK,p.x/g.W,p.y/g.H);
+if(f<0.995)RL.tint=[RL.tint[0]*f*0.97,RL.tint[1]*f*0.99,RL.tint[2]*Math.min(1,f*1.05)];
+}
 function zc(c,k,a){var t=RL.tint;k=k===undefined?1:k;return rgb([c[0]*t[0]*k,c[1]*t[1]*k,c[2]*t[2]*k],a);}
 function zgrad(ctx,cx,cy,r,c,hi,lo){
 var lx=RL.lx*0.45,gr=ctx.createLinearGradient(cx+lx*r,cy-r,cx-lx*r,cy+r);
@@ -8197,7 +8209,7 @@ ctx.fillStyle=RL.night?'rgba(220,230,255,0.55)':'rgba(255,255,255,0.8)';ctx.begi
 function zblink(t,seed){var per=3.2+(seed%7)*0.4,u=(t+seed*0.37)%per;return u<0.13?Math.abs(u-0.065)/0.065:1;}
 function zPlace(ctx,x,y,z,dir,fs,mag,sh){
 var p=P(x,y,z),q=P(x,y+0.1,z),m=mag||1,ux=(q.x-p.x)*10*m,uy=(q.y-p.y)*10*m;
-if(MODE!=='m')RARE_LAST={x:p.x,y:p.y,k:p.k};
+if(MODE!=='m')RARE_LAST={x:p.x,y:p.y,k:p.k,dir:dir,fs:fs||1,m:m};
 ctx.save();ctx.transform(dir*(fs||1)*p.k*m,(sh||0)*p.k*m,-ux,-uy,p.x,p.y);return p;
 }
 function zShadow(ctx,g,x,z,hx,len,wid,ht,a,yb){
@@ -8216,11 +8228,11 @@ var g2=ctx.createRadialGradient(0,0,0,0,0,rx);g2.addColorStop(0,'rgba(18,16,22,'
 ctx.fillStyle=g2;ctx.beginPath();ctx.arc(0,0,rx,0,TAU);ctx.fill();ctx.restore();
 }
 function rareObstacles(){
-var C=[],B=[],i;
+var C=[],B=[],LOW=[],i;
 function c(x,z,r){C.push([x,z,r]);}
-if(F.rock1)c(LAY.rock1.x,LAY.rock1.z,0.7);
+// a low rock is no obstacle: an animal walks up and over it (its top under the feet); only the tall standing stone is walked round
+if(F.rock1||F.kare)KARE.stones.forEach(function(s){if(!F.kare&&!s.rock1)return;var h=s.ry*(1-(s.bury||0));if(h>0.6){c(s.x,s.z,Math.max(s.rx,s.rz)+0.04);return;}LOW.push([s.x,s.z,s.rx*0.92,s.rz*0.92,h*0.9]);});
 if(F.lantern)c(LAY.lantern.x,LAY.lantern.z,0.4);
-if(F.kare)KARE.stones.forEach(function(s){if(!s.rock1)c(s.x,s.z,Math.max(s.rx,s.rz)+0.04);});
 var rocks=[];
 if(F.pond){
 var rr=mulberry32(77),placed=[];
@@ -8258,7 +8270,7 @@ if(F.teahouse){c(TSU.x,TSU.z,0.42);B.push([KIKU.x0,KIKU.x1,KIKU.z-0.2,KIKU.z+0.2
 if(F.nagare)AJI.forEach(function(q){c(q.x,q.z,q.R*0.8);});
 if(F.sodegaki)B.push([SODE.x0-0.06,SODE.x1+0.06,SODE.z-0.12,SODE.z+0.12]);
 if(F.chikurin)genChikurin(F.chikurin).forEach(function(cu){c(cu.x,cu.z,0.12);});
-if(F.teahouse)B.push([TH.X0-0.22,TH.X1+0.22,TH.ZE-0.28,TH.ZB+0.05]);
+if(F.teahouse)B.push([TH.X0-0.22,TH.X1+0.22,TH.ZE-0.28,LAY.fenceZ+1]);   // (and nothing passes behind the teahouse: it would be drawn across its wall)
 if(F.bridge)B.push([BRIDGE.x0+0.15,BRIDGE.x1-0.15,BRIDGE.zc-0.75,BRIDGE.zc+0.75]);
 if(F.marsh)yatsuPieces().forEach(function(pc){c(pc.x,pc.z,0.32);});
 if(EVT){c(EV_POS.spot[0],EV_POS.spot[1],0.5);c(EV_POS.entL[0],EV_POS.entL[1],0.4);c(EV_POS.entR[0],EV_POS.entR[1],0.4);if(EVT==='kodomo')c(EV_POS.pole[0],EV_POS.pole[1],0.3);}
@@ -8266,7 +8278,13 @@ if(EVT==='obon'){var bfp=bonFirePos();c(bfp[0],bfp[1],0.3);if(!F.teahouse)[-0.72
 if(EVT==='tsukimi'&&F.teahouse)c(TSUKI_SET.gx,TSUKI_SET.gz,0.26);
 if(F.gate)c(SUSU_CLUMP.x,SUSU_CLUMP.z,SUSU_CLUMP.R+0.1);
 if(CAM&&CAM.yaw)engBorderObs(c);
-return{C:C,B:B,rocks:rocks};
+return{C:C,B:B,rocks:rocks,low:LOW};
+}
+// the height of the low rock under a point (0 on open ground): eased up from its rim to its top
+function zRockY(g,x,z){
+var L=g&&g.rp&&g.rp.obs&&g.rp.obs.low,y=0;if(!L)return 0;
+for(var i=0;i<L.length;i++){var s=L[i],dx=(x-s[0])/s[2],dz=(z-s[1])/s[3],d=dx*dx+dz*dz;if(d<1){var h=s[4]*sstep(0,0.8,1-d);if(h>y)y=h;}}
+return y;
 }
 function zGrid(R){
 if(R.grid)return R.grid;
@@ -8281,17 +8299,18 @@ if(sd<0)k=sd>-0.42?3:2;else if(sd<0.16)k=4;
 if(z>zf-0.16)k=1;
 if(CAM.yaw&&(z<ENG_FZ+0.16||x>ENG_XS-0.16))k=1;
 if(F.hill&&hillH(x,z)>0.03)k=1;
+if(F.hill&&z>LAY.hill.z-LAY.hill.rz*0.2&&Math.abs(x-LAY.hill.x)<LAY.hill.rx*1.15)k=1;   // (nor behind the hill and its waterfall: a creature there would be drawn over them)
 if(k!==2){
 for(m=0;m<ob.C.length;m++){var o=ob.C[m];if((x-o[0])*(x-o[0])+(z-o[1])*(z-o[1])<o[2]*o[2]){k=1;break;}}
 for(m=0;m<ob.B.length;m++){var b=ob.B[m];if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]){k=1;break;}}
 }
 K[j*nx+i]=k;SD[j*nx+i]=sd;
-if(GV){var gx=(x-GV.cx)/GV.rx,gz=(z-GV.cz)/GV.rz,gr=gx*gx+gz*gz;if(gr<1.05){CO[j*nx+i]=5;if(k===0&&gr<0.9)K[j*nx+i]=5;}}
+if(GV){var gx=(x-GV.cx)/GV.rx,gz=(z-GV.cz)/GV.rz,gr=gx*gx+gz*gz;if(k===0&&gr<0.9)K[j*nx+i]=5;}   // (the raked gravel: ground like any other to an animal)
 }
 R.grid={cs:cs,x0:xl,z0:z0,nx:nx,nz:nz,K:K,SD:SD,CO:CO,cl:{},R:R};
 return R.grid;
 }
-function zOk(cls,k){return cls==='wade'?k===3||k===4||k===0:cls==='wet'?k===3||k===4:k===0;}
+function zOk(cls,k){return cls==='wade'?k===3||k===4||k===0||k===5:cls==='wet'?k===3||k===4:k===0||k===5;}
 function zClear(G,cls){
 if(G.cl[cls])return G.cl[cls];
 var nx=G.nx,nz=G.nz,D=new Float32Array(nx*nz),a=G.cs,b=G.cs*1.4142,i,j,k,v;
@@ -11082,9 +11101,9 @@ else if(q.gait==='trot')o.head={pitch:0.3,neck:0.62,ang:0.32,yaw:0};
 else if(q.gait==='stalk')o.head={pitch:0.5,neck:1.15,ang:0.8+0.03*Math.sin(t*3),yaw:0};
 else o.head={pitch:0.3+0.03*Math.sin(q.ph*TAU*2),yaw:0};
 o.lift=lift;
-a.dOcc=P(q.x,0,q.z).d;
-zShadow(ctx,g,q.x,q.z,q.hx,1.0*VZ.kitsune,0.28*VZ.kitsune,0.45*VZ.kitsune,0.9);
-zrl(g,fc.dir);RL.lum=g.lum;zPlace(ctx,q.x,0,q.z,fc.dir,fc.fs,0.95*VZ.kitsune);foxPaint2(ctx,o);ctx.restore();
+var ry=zRockY(g,q.x,q.z);a.dOcc=P(q.x,0,q.z).d-(ry>0.02?0.9:0);
+zShadow(ctx,g,q.x,q.z,q.hx,1.0*VZ.kitsune,0.28*VZ.kitsune,0.45*VZ.kitsune,0.9,ry);
+zrl(g,fc.dir);RL.lum=g.lum;zShade(g,q.x,q.z);zPlace(ctx,q.x,ry,q.z,fc.dir,fc.fs,0.95*VZ.kitsune);foxPaint2(ctx,o);ctx.restore();
 return t<a.T;
 }
 };
@@ -11119,8 +11138,9 @@ if(g.light==='night'||g.light==='dusk')o.shine=lk*(g.light==='night'?0.9:0.4);
 else o.head={pitch:0.25+0.05*Math.sin(q.ph*TAU*2),yaw:0};
 var pA=P(q.x,0,q.z),pB=P(q.x+q.hx*0.2,0,q.z+q.hz*0.2),hl1=Math.hypot(q.hx,q.hz)||1;o.toward=q.amp>0.05?clamp((pA.d-pB.d)/(0.2*hl1)):0;
 a.dOcc=pA.d;
-zShadow(ctx,g,q.x,q.z,q.hx,0.6*VZ.tanuki,0.26*VZ.tanuki,0.3*VZ.tanuki,0.95);
-zrl(g,fc.dir);RL.lum=g.lum;zPlace(ctx,q.x,0,q.z,fc.dir,fc.fs,VZ.tanuki);tanukiPaint2(ctx,o);ctx.restore();
+var ry=zRockY(g,q.x,q.z);if(ry>0.02&&a.dOcc!==undefined)a.dOcc-=0.9;
+zShadow(ctx,g,q.x,q.z,q.hx,0.6*VZ.tanuki,0.26*VZ.tanuki,0.3*VZ.tanuki,0.95,ry);
+zrl(g,fc.dir);RL.lum=g.lum;zShade(g,q.x,q.z);zPlace(ctx,q.x,ry,q.z,fc.dir,fc.fs,VZ.tanuki);tanukiPaint2(ctx,o);ctx.restore();
 return t<a.T;
 }
 };
@@ -11183,8 +11203,9 @@ var dx=p2.x-p.x,dy=p2.y-p.y;ctx.beginPath();ctx.ellipse(p.x,p.y,Math.max(0.5,Mat
 });
 }
 var lift=o.lift||0;
-zShadow(ctx,g,q.x,q.z,q.hx,0.45*VZ.usagi,0.2*VZ.usagi,0.3*VZ.usagi,0.9*(1-clamp(lift*3)*0.5));
-zrl(g,fc.dir);RL.lum=g.lum;zPlace(ctx,q.x,0,q.z,fc.dir,fc.fs,VZ.usagi);harePaint2(ctx,o);ctx.restore();
+var ry=zRockY(g,q.x,q.z);if(ry>0.02)a.dOcc-=0.9;
+zShadow(ctx,g,q.x,q.z,q.hx,0.45*VZ.usagi,0.2*VZ.usagi,0.3*VZ.usagi,0.9*(1-clamp(lift*3)*0.5),ry);
+zrl(g,fc.dir);RL.lum=g.lum;zShade(g,q.x,q.z);zPlace(ctx,q.x,ry,q.z,fc.dir,fc.fs,VZ.usagi);harePaint2(ctx,o);ctx.restore();
 return t<a.T;
 }
 };
@@ -11292,8 +11313,9 @@ var bx=null;
 items.forEach(function(it){
 var q=it.q,d=it.d,p0=P(q.x,0,q.z),k=p0.k*d.mag,b2=[p0.x-1.25*k,p0.y-2.0*k,p0.x+1.25*k,p0.y+0.35*k];
 bx=bx?[Math.min(bx[0],b2[0]),Math.min(bx[1],b2[1]),Math.max(bx[2],b2[2]),Math.max(bx[3],b2[3])]:b2;
-zShadow(ctx,g,q.x,q.z,q.hx,1.3*d.mag,0.36*d.mag,1.1*d.mag,0.9);
-zrl(g,it.fc.dir);RL.lum=g.lum;ZF_TOW=it.fc.tow;ZF_LDY=it.fc.ldy;zPlace(ctx,q.x,0,q.z,it.fc.dir,it.fc.fs,d.mag,it.fc.sh);sikaPaint(ctx,it.o);ctx.restore();ZF_LDY=0;
+var ry=zRockY(g,q.x,q.z);
+zShadow(ctx,g,q.x,q.z,q.hx,1.3*d.mag,0.36*d.mag,1.1*d.mag,0.9,ry);
+zrl(g,it.fc.dir);RL.lum=g.lum;zShade(g,q.x,q.z);ZF_TOW=it.fc.tow;ZF_LDY=it.fc.ldy;zPlace(ctx,q.x,ry,q.z,it.fc.dir,it.fc.fs,d.mag,it.fc.sh);sikaPaint(ctx,it.o);ctx.restore();ZF_LDY=0;
 });
 if(MODE!=='m')a.box=bx;
 return t<a.T;
@@ -15752,7 +15774,7 @@ rakeClear:rakeClear,
 get raked(){return RAKE_ON?RK.list.length:0;},
 get _play(){return{RK:RK,rakeData:rakeData,LAMP:LAMP,RWD:RWD,FUR:FUR,rewardPick:function(){return cur?rewardPick(cur.geo):null;},rewardPlay:function(m){return cur?rewardPlay(m,cur.geo):false;},rewardSoon:function(){RWD.tried=null;RWD.t=clock;},lamps:function(){if(!cur||!cur.lamps)return null;var g=cur.geo;return inGeo(g,function(){return cur.lamps.map(function(L){var p=P(L.at[0],L.at[1],L.at[2]);return{id:L.id,nx:p.x/g.W,ny:p.y/g.H,baked:!!L.baked};});});}};},
 _visit:function(id){return visit(id);},
-get _dbg(){return{hv:hv,door:{pos:doorPos,state:door,time:function(t){door.tFix=t===undefined||t===null?null:t;}},fv:fv,cv:cv,tv:tv,cur:cur,wl:wl,ol:ol,petals:petals,leafs:leafs,wfx:wfx,fws:fws,taps:taps,sway:sway,fallers:fallers,dragons:dragons,flutters:flutters,rare:rare,bird:bird,clock:clock,conditions:conditions,targets:function(){if(!cur)return[];var g=cur.geo;return inGeo(g,function(){var T=hitTargets(g).map(function(h){return{id:h.id,kind:h.kind,tag:h.tag,nx:h.x/g.W,ny:h.y/g.H,r:h.r/g.W,pri:h.pri};});if(g.F.pond){var pc=P(LAY.pondA[0]+0.3,WL,LAY.pondA[1]-0.2);T.push({id:'pond',nx:pc.x/g.W,ny:pc.y/g.H});}return T;});},frame:function(){clock+=1/30;tickFx(1/30);drawFrame(false);},flb:flb,flbGo:flbGo,rarePixels:rarePixels,perf:perf,setLevel:setLevel,QL:QL,weeds:weedDbg()};},
+get _dbg(){return{get rareLast(){return RARE_LAST;},hv:hv,door:{pos:doorPos,state:door,time:function(t){door.tFix=t===undefined||t===null?null:t;}},fv:fv,cv:cv,tv:tv,cur:cur,wl:wl,ol:ol,petals:petals,leafs:leafs,wfx:wfx,fws:fws,taps:taps,sway:sway,fallers:fallers,dragons:dragons,flutters:flutters,rare:rare,bird:bird,clock:clock,conditions:conditions,targets:function(){if(!cur)return[];var g=cur.geo;return inGeo(g,function(){var T=hitTargets(g).map(function(h){return{id:h.id,kind:h.kind,tag:h.tag,nx:h.x/g.W,ny:h.y/g.H,r:h.r/g.W,pri:h.pri};});if(g.F.pond){var pc=P(LAY.pondA[0]+0.3,WL,LAY.pondA[1]-0.2);T.push({id:'pond',nx:pc.x/g.W,ny:pc.y/g.H});}return T;});},frame:function(){clock+=1/30;tickFx(1/30);drawFrame(false);},flb:flb,flbGo:flbGo,rarePixels:rarePixels,perf:perf,setLevel:setLevel,QL:QL,weeds:weedDbg()};},
 get stats(){return{source:stats.source,ms:stats.ms,history:stats.history.slice(),running:running()};}
 };
 if(opts.visitor)adopt(opts.visitor);
