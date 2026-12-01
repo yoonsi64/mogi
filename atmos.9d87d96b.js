@@ -1607,6 +1607,14 @@ mq.width=mq.height=0;if(pts.length<6)return;
 var sq=q/KS,rng=mulberry32(o.seed||917),dq=Math.sqrt(o.DQ||1),cl=1-ov;
 function depth(Y){return clamp((Y-yH)/Math.max(20,H-yH));}
 ctx.save();ctx.setTransform(1,0,0,1,0,0);
+// 0. the far bank in it: the wall and its trees mirrored dark along the water's far edge, fading out toward you
+if(o.bank){
+var bc=mkCanvas(bw,bh),bx=bc.getContext('2d'),bcol=night?[8,10,16]:dusk?[40,30,34]:[30,42,38],steps=[3,7,12,19,28];
+for(i=0;i<steps.length;i++){bx.globalCompositeOperation='source-over';bx.clearRect(0,0,bw,bh);bx.drawImage(mc,0,0);bx.globalCompositeOperation='destination-out';bx.drawImage(mc,0,Math.round(steps[i]*KS*o.bank));
+bx.globalCompositeOperation='source-in';bx.fillStyle=rgb(bcol,1);bx.fillRect(0,0,bw,bh);
+ctx.globalCompositeOperation='source-over';ctx.globalAlpha=(night?0.2:0.13)*(1-0.4*ov);ctx.drawImage(bc,0,0);}
+ctx.globalAlpha=1;bc.width=bc.height=0;
+}
 // 1. the sky in it
 var sk=night?(o.moon?[64,76,110]:[40,48,72]):dusk?mixc(L.skyHor,[255,190,150],0.25):mixc(L.skyHor,[255,255,255],0.12);
 var sa=(night?(o.moon?0.34:0.22):dusk?0.2:id==='morning'?0.2:0.16)*(1-0.55*ov)*(o.sheen||1);
@@ -1631,7 +1639,7 @@ if(src.road){var sp=src.r*(0.9+3.6*dk),dx=(X-src.x)/sp;w=Math.exp(-dx*dx);if(rng
 else{var dxs=(X-src.x)/(W*0.42);w=0.25+0.75*Math.exp(-dxs*dxs);if(rng()>w*0.5)continue;}
 var len=(src.road?0.5+rng()*1.9:0.3+rng()*1.1)*(0.35+0.9*dk)*(src.road?0.6+0.6*w:1),lw=(0.16+rng()*0.22)*(0.45+0.8*dk),al=(src.road?0.28+0.7*w:0.3+rng()*0.55)*src.k*(0.7+0.3*rng());
 x.strokeStyle=rgb(src.col,al);x.lineWidth=lw;x.beginPath();x.moveTo(X-len,Y);x.lineTo(X+len,Y);x.stroke();drawn++;
-if(!src.road&&rng()<0.07){var sr=(0.9+rng()*1.3)*(0.5+0.8*dk),sg=x.createRadialGradient(X,Y,0,X,Y,sr);sg.addColorStop(0,rgb(src.col,0.85*src.k));sg.addColorStop(1,rgb(src.col,0));x.fillStyle=sg;x.fillRect(X-sr,Y-sr,sr*2,sr*2);}
+if(!src.road&&rng()<0.05){var sr=(0.35+rng()*0.4)*(0.5+0.8*dk),sg=x.createRadialGradient(X,Y,0,X,Y,sr);sg.addColorStop(0,rgb(src.col,0.85*src.k));sg.addColorStop(1,rgb(src.col,0));x.fillStyle=sg;x.fillRect(X-sr,Y-sr,sr*2,sr*2);}
 }
 if(src.road){   // the soft column under the broken light
 var y0=yH,y1=H,cg=x.createLinearGradient(0,y0,0,y1);cg.addColorStop(0,rgb(src.col,0.16*src.k));cg.addColorStop(1,rgb(src.col,0.05*src.k));
@@ -1645,7 +1653,29 @@ ctx.globalCompositeOperation='lighter';ctx.drawImage(c,0,0);
 c.width=c.height=0;
 ctx.restore();
 }
-var COMMON={toneGrade:toneGrade,waterLight:waterLight,CLOUD_NZ:CLOUD_NZ,FW_COLS:FW_COLS,FW_KEYS:FW_KEYS,LIGHT_BASE:LIGHT_BASE,LIGHT_TUNE:LIGHT_TUNE,SK:SK,SPR:SPR,WIND_SEASON:WIND_SEASON,WX_KINDS:WX_KINDS,WX_TABLE:WX_TABLE,afterRainAt:afterRainAt,calQuant:calQuant,calSteps:calSteps,calTag:calTag,cloudLayers:cloudLayers,cloudNoise:cloudNoise,ditherSky:ditherSky,drawFireworkPond:drawFireworkPond,drawFireworkReflections:drawFireworkReflections,drawFireworks:drawFireworks,drawLightning:drawLightning,drawLightningFlash:drawLightningFlash,drawRain:drawRain,fireworksAt:fireworksAt,fnv1a:fnv1a,fwBurst:fwBurst,fwFloor:fwFloor,fwLaunch:fwLaunch,fwStarPos:fwStarPos,knots:knots,leafAmt:leafAmt,lightFor:lightFor,lightName:lightName,lightningLevel:lightningLevel,lightsFor:lightsFor,makeBolt:makeBolt,makeFireworks:makeFireworks,makeRain:makeRain,moonCrisp:moonCrisp,newDrop:newDrop,paintCloudsS:paintCloudsS,paintDuskSun:paintDuskSun,paintFireworkHaze:paintFireworkHaze,paintFullMoon:paintFullMoon,paintRainbow:paintRainbow,paintSkyGradient:paintSkyGradient,paintStars:paintStars,paintSunGlow:paintSunGlow,rainSlant:rainSlant,rareBlock:rareBlock,rareDay:rareDay,sakuraCal:sakuraCal,seasonFor:seasonFor,seasonProgress:seasonProgress,sprite:sprite,stamp:stamp,stepFireworks:stepFireworks,stepRain:stepRain,tintedSprite:tintedSprite,toDate:toDate,weatherAt:weatherAt,windAt:windAt,windDayKey:windDayKey,windNoise:windNoise,wxBlock:wxBlock,wxFinal:wxFinal,wxRow:wxRow,wxSnowy:wxSnowy,wxWet:wxWet};
+// Grass as grass: over the painted ground, wherever it is green, fine blades and tufts - lighter ones catching the sun,
+// darker ones the shade between them - small and close-set far off, longer toward you. (Read from the picture itself,
+// so it follows lawn, bank and field alike and leaves paths, sand, water and snow alone.)
+function grassBlades(ctx,bw,bh,o){
+var L=o.L,id=L.id||L.name,KS=o.KS,H=o.H,yH=Math.max(0,o.yH),y0=Math.round(yH*KS),im;
+if(L.fog||y0>=bh-4)return;
+try{im=ctx.getImageData(0,y0,bw,bh-y0);}catch(e){return;}
+var d=im.data,hh=bh-y0,rng=mulberry32(o.seed||4141),dq=o.DQ||1,n=Math.round(52000*dq*(o.k||1)),i,night=id==='night';
+var LT=[new Path2D(),new Path2D(),new Path2D()],DK=[new Path2D(),new Path2D(),new Path2D()],lean=(L.ls?L.ls[0]:0.6)*0.35;
+for(i=0;i<n;i++){
+var py=(Math.pow(rng(),0.8)*hh)|0,px=(rng()*bw)|0,q=(py*bw+px)*4,r=d[q],g=d[q+1],b=d[q+2];
+if(g<28||g<r*1.07||g<b*1.22)continue;
+var dk=py/hh,tier=dk<0.3?0:dk<0.62?1:2,len=(0.5+2.6*dk*dk+0.9*dk)*KS*(0.6+rng()*0.8),X=px,Y=py+y0,lit=rng()<0.5,P=(lit?LT:DK)[tier];
+var nb=dk>0.45&&rng()<0.4?3:1;
+for(var k=0;k<nb;k++){var ox=(k-(nb-1)/2)*len*0.28,tl=(lean+(rng()-0.5)*0.7+(k-(nb-1)/2)*0.35)*len;P.moveTo(X+ox,Y);P.lineTo(X+ox+tl,Y-len*(0.75+rng()*0.4));}
+}
+var sat=1-0.7*(L.overcast||0),la=(night?0.1:id==='dusk'?0.17:0.2)*(0.55+0.45*sat),da=night?0.2:0.22;
+var lc=night?[150,170,200]:id==='dusk'?[255,214,150]:id==='morning'?[236,244,170]:[226,240,150],dc=[14,30,16];
+ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.lineCap='round';
+for(i=0;i<3;i++){ctx.lineWidth=Math.max(0.6,(0.2+0.16*i)*KS);ctx.strokeStyle=rgb(dc,da);ctx.stroke(DK[i]);ctx.strokeStyle=rgb(lc,la);ctx.stroke(LT[i]);}
+ctx.restore();
+}
+var COMMON={toneGrade:toneGrade,grassBlades:grassBlades,waterLight:waterLight,CLOUD_NZ:CLOUD_NZ,FW_COLS:FW_COLS,FW_KEYS:FW_KEYS,LIGHT_BASE:LIGHT_BASE,LIGHT_TUNE:LIGHT_TUNE,SK:SK,SPR:SPR,WIND_SEASON:WIND_SEASON,WX_KINDS:WX_KINDS,WX_TABLE:WX_TABLE,afterRainAt:afterRainAt,calQuant:calQuant,calSteps:calSteps,calTag:calTag,cloudLayers:cloudLayers,cloudNoise:cloudNoise,ditherSky:ditherSky,drawFireworkPond:drawFireworkPond,drawFireworkReflections:drawFireworkReflections,drawFireworks:drawFireworks,drawLightning:drawLightning,drawLightningFlash:drawLightningFlash,drawRain:drawRain,fireworksAt:fireworksAt,fnv1a:fnv1a,fwBurst:fwBurst,fwFloor:fwFloor,fwLaunch:fwLaunch,fwStarPos:fwStarPos,knots:knots,leafAmt:leafAmt,lightFor:lightFor,lightName:lightName,lightningLevel:lightningLevel,lightsFor:lightsFor,makeBolt:makeBolt,makeFireworks:makeFireworks,makeRain:makeRain,moonCrisp:moonCrisp,newDrop:newDrop,paintCloudsS:paintCloudsS,paintDuskSun:paintDuskSun,paintFireworkHaze:paintFireworkHaze,paintFullMoon:paintFullMoon,paintRainbow:paintRainbow,paintSkyGradient:paintSkyGradient,paintStars:paintStars,paintSunGlow:paintSunGlow,rainSlant:rainSlant,rareBlock:rareBlock,rareDay:rareDay,sakuraCal:sakuraCal,seasonFor:seasonFor,seasonProgress:seasonProgress,sprite:sprite,stamp:stamp,stepFireworks:stepFireworks,stepRain:stepRain,tintedSprite:tintedSprite,toDate:toDate,weatherAt:weatherAt,windAt:windAt,windDayKey:windDayKey,windNoise:windNoise,wxBlock:wxBlock,wxFinal:wxFinal,wxRow:wxRow,wxSnowy:wxSnowy,wxWet:wxWet};
 function create(world,host){
 var V=WORLD[world](host),depth=0,api={world:world};
 function wrap(f){return function(){if(depth++===0){try{V.pull();}catch(e){depth--;throw e;}}try{return f.apply(this,arguments);}finally{depth--;}};}

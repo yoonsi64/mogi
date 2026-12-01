@@ -6738,6 +6738,7 @@ gx.putImageData(img,0,0);img=null;wetGround(gx,bw,bh);
 ctx.drawImage(gc,0,0);
 var mc=null;
 if(F.pond){mc=tmpCanvas(bw,bh);mc.getContext('2d').putImageData(mimg,0,0);mimg=null;}
+if(AT.grassBlades&&MODE==='n')AT.grassBlades(ctx,bw,bh,{L:LIT,KS:KS,H:H,yH:hYo(),seed:4141,DQ:DQ});
 mark('ground');
 await tick(true);
 if(F.pond){

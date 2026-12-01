@@ -703,8 +703,16 @@ if(mode==='bloom'&&SEA.sak){drawSakuraSpring(ctx,t,o,SEA.sak,dab,cap,cd);return;
 var opt=mode==='bloom'?{pal:SAKURA.bloom,alt:SAKURA.bloomAlt,altK:o.pink?0.85:0.45,kind:'blossom',density:(o.density||1)*0.85,haze:o.haze,dab:dab,cap:cap,batch:o.batch}
 :mode==='leaf'?{pal:SAKURA.leaf,kind:'leaf',density:(o.density||1)*0.8,haze:o.haze,dab:dab||0.08,cap:cap,batch:o.batch}
 :{pal:SAKURA.autumn,alt:SAKURA.autumnAlt,altK:0.6,kind:'leaf',density:(o.density||1)*0.6,haze:o.haze,dab:dab||0.08,cap:cap,batch:o.batch};
+var und=null,bark=SAKURA.bark;
+if(mode!=='bloom'&&!far&&!sil()){   // in leaf: the crown's shaded mass first, then finer leaves over it; its limbs in the crown's shade
+und={pal:opt.pal.map(function(c){return[c[0]*0.5,c[1]*0.56,c[2]*0.54];}),kind:'leaf',density:opt.density,haze:opt.haze,dab:(opt.dab||0.08)*1.15,cap:opt.cap*0.7,batch:opt.batch};
+opt.dab=(opt.dab||0.08)*0.6;opt.cap=opt.cap*2.2;
+var blt=lightTint(1);bark=bark.map(function(c){return mulc([c[0]*0.72,c[1]*0.7,c[2]*0.68],blt);});
+}
+if(und)paintSprays(ctx,t,function(p){return p.d>cd+0.25;},und);
 paintSprays(ctx,t,function(p){return p.d>cd+0.25;},opt);
-drawBranches(ctx,t.segs,SAKURA.bark);
+drawBranches(ctx,t.segs,bark);
+if(und)paintSprays(ctx,t,function(p){return p.d<=cd+0.25;},und);
 paintSprays(ctx,t,function(p){return p.d<=cd+0.25;},opt);
 }
 function mapleAO(ctx,t){var p=Pa(t.base),r=t.segs[0].r0*p.k*3.2+2;ctx.beginPath();ctx.ellipse(p.x,p.y,r*1.6,r*0.55,0,0,TAU);ctx.fill();}
@@ -4517,11 +4525,15 @@ return t;
 function drawBroad(ctx,t,o){
 o=o||{};
 if(!SEA.broad){drawBareTree(ctx,t,[[44,36,32],[84,72,64],[124,112,100]]);if(o.fruit)kakiFruit(ctx,t,0.35);return;}
-var cp=Pa(t.center),cd=cp.d,dab=o.dab||0.3,dens=(o.density||1)*2.6/(0.6*0.0049*cp.k*cp.k)*(SEA.leafK===undefined?1:0.15+0.85*SEA.leafK);
+var cp=Pa(t.center),cd=cp.d,dab=(o.dab||0.3)*0.56,dens=(o.density||1)*2.6/(0.6*0.0049*cp.k*cp.k)*(SEA.leafK===undefined?1:0.15+0.85*SEA.leafK);
 if(SEA.leafK!==undefined&&SEA.leafK<0.1&&!o.pal){drawBareTree(ctx,t,[[44,36,32],[84,72,64],[124,112,100]]);return;}
-var opt={pal:o.pal||SEA.broad,kind:'leaf',dab:dab,cap:(o.cap||34)/dens*1,density:dens,accent:o.accent,batch:true};
+var opt={pal:o.pal||SEA.broad,kind:'leaf',dab:dab,cap:(o.cap||34)/dens*2.4,density:dens,accent:o.accent,batch:true};
+// the mass of the crown first, in its own shade: broad dark leaves the fine ones are laid over (a crown with depth, not a scatter on sticks)
+var dab0=dab/0.56,dens0=(o.density||1)*2.6/(0.6*0.0049*cp.k*cp.k)*(SEA.leafK===undefined?1:0.15+0.85*SEA.leafK),und={pal:(o.pal||SEA.broad).map(function(c){return[c[0]*0.5,c[1]*0.56,c[2]*0.54];}),kind:'leaf',dab:dab0*1.15,cap:(o.cap||34)/dens0*0.8,density:dens0,batch:true};
+if(!sil()){paintSprays(ctx,t,function(p){return p.d>cd+0.3;},und);}
 paintSprays(ctx,t,function(p){return p.d>cd+0.3;},opt);
 var blt=lightTint(1);drawBranches(ctx,t.segs,[[34,28,24],[58,48,40],[84,72,60]].map(function(c){return mulc(c,blt);}));   // (the limbs inside a crown in leaf lie in its shade, not lit like bare wood)
+if(!sil())paintSprays(ctx,t,function(p){return p.d<=cd+0.3;},und);
 paintSprays(ctx,t,function(p){return p.d<=cd+0.3;},opt);
 }
 function sakDens(t){var k=Pa(t.center).k;return 2.4/(0.6*0.0049*k*k);}
@@ -5253,6 +5265,7 @@ gx.putImageData(img,0,0);img=null;
 ctx.drawImage(gc,0,0);
 var mc=null;
 mc=tmpCanvas(bw,bh);mc.getContext('2d').putImageData(mimg,0,0);mimg=null;
+if(AT.grassBlades)AT.grassBlades(ctx,bw,bh,{L:LIT,KS:KS,H:H,yH:CAM.cy,seed:4142,DQ:DQ,k:0.6});
 mark('ground');
 await tick(true);
 if(!QK){
@@ -5271,7 +5284,7 @@ var rng=mulberry32(808),gcol=LIT.name==='night'?[196,204,226]:LIT.name==='dusk'?
 riverSheen(sx,rng,gcol);
 sx.setTransform(1,0,0,1,0,0);sx.globalCompositeOperation='destination-in';sx.drawImage(mc,0,0);
 ctx.drawImage(sc,0,0);
-if(AT.waterLight)AT.waterLight(ctx,mc,bw,bh,{L:LIT,KS:KS,W:W,H:H,yH:CAM.cy,moon:AT.MOONP,seed:809,DQ:DQ,wet:+F.wet||0});
+if(AT.waterLight)AT.waterLight(ctx,mc,bw,bh,{L:LIT,KS:KS,W:W,H:H,yH:CAM.cy,moon:AT.MOONP,seed:809,DQ:DQ,wet:+F.wet||0,bank:0.5});
 mark('water');
 await tick(true);
 }
