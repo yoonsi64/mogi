@@ -11222,6 +11222,7 @@ void psi;
 }
 var RARE_N={};
 function townBirdPlace(c,g,x,y,z,dir,mag,paint){zrl(g,dir);RL.lum=g.lum;zPlace(c,x,y,z,dir,1,mag);paint(c);c.restore();}
+function zHeadMix(h0,h1,w){var a0=Math.atan2(h0[1],h0[0]),a1=Math.atan2(h1[1],h1[0]),d=a1-a0;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;var an=a0+d*clamp(w);return[Math.cos(an),Math.sin(an)];}   // (one heading turned toward another)
 function townAir(e,t){
 var u=clamp((t-e.t0)/(e.t1-e.t0)),out=!!e.out,w=out?u*u:1-(1-u)*(1-u);
 var p=[lerp(e.a[0],e.b[0],w),out?lerp(e.a[1],e.b[1],Math.pow(u,1.8)):lerp(e.a[1],e.b[1],1-Math.pow(1-u,0.7)*(1-sstep(0.7,1,u))),lerp(e.a[2],e.b[2],w)];
@@ -11236,7 +11237,11 @@ st.face=dr;var land=e.out?0:sstep(0.72,0.98,q.u),takeoff=e.out?1-sstep(0,0.3,q.u
 seen(q.p,function(c){
 if(fade<1)c.globalAlpha=fade;
 if(q.p[1]<2.5){var gp=P(q.p[0],0,q.p[2]);pbShadow(c,gp.x,gp.y,gp.k*mag,dr,S.L*0.32*(1-q.p[1]/2.5),null,pbLight(g),g.LIT&&g.LIT.ls?g.LIT.ls[0]*dr:0.6);}
-townBirdPlace(c,g,q.p[0],q.p[1],q.p[2],dr,mag,function(cc){
+if(kind==='sagi'&&AT.heron3){   // (the egret on the wing: a solid bird, turned the way it flies)
+zrl(g,dr);RL.lum=g.lum;zPlace(c,q.p[0],q.p[1],q.p[2],dr,1,mag);c.restore();
+var hv=[e.b[0]-e.a[0],e.b[2]-e.a[2]];if(e.out&&st.walkH)hv=zHeadMix(st.walkH,hv,sstep(0.02,0.3,q.u));st.airH=hv;
+AT.heron3(c,function(X,Y,Z){return P(X,Y,Z);},{x:q.p[0],y:q.p[1],z:q.p[2],hx:hv[0],hz:hv[1],m:mag},{t:t,fly:1,ph:ph,glide:gl,land:e.out?takeoff:land,flapK:e.out?1:0,spread:e.out?clamp((T-e.t0)/0.25):1,climb:clamp(Math.atan2(q2.p[1]-q.p[1],Math.hypot(q2.p[0]-q.p[0],q2.p[2]-q.p[2])+0.004),-0.5,0.5),plumes:true},{ls:LS,tint:RL.tint,night:RL.night});
+}else townBirdPlace(c,g,q.p[0],q.p[1],q.p[2],dr,mag,function(cc){
 if((land>0.85&&!e.out)||takeoff>0.85){var ze=zEase(st,t,{ext:0.7,wings:1,pitch:0,hp:0},0.08);waderPaint(cc,kind,{t:t,ext:ze.ext,wings:ze.wings,pitch:ze.pitch,head:{pitch:ze.hp},step:null});}
 else{cc.translate(0,-S.L*0.45);waderFlyPaint(cc,kind,{ph:ph,glide:gl,land:Math.max(land,takeoff*0.7),pitch:clamp(Math.atan2(dy,Math.abs(dx)+0.01),-0.4,0.4)*dr*0.6});}
 });
@@ -11264,7 +11269,7 @@ o.ext=zw.ext;o.wings=zw.wings;o.pitch=zw.pitch;o.head={pitch:zw.hp};
 var y=lift,wet=kind==='sagi'&&g.SEA.paddy==='flood'?-0.05:0;
 seen([Sx.x,y,Sx.z],function(c){
 var gp=P(Sx.x,0,Sx.z);pbShadow(c,gp.x,gp.y,gp.k*mag,st.face,S.L*0.32*(1-lift),null,pbLight(g),g.LIT&&g.LIT.ls?g.LIT.ls[0]*st.face:0.6);
-if(kind==='sagi'&&AT.heron3&&!(lift>0.01)&&!(o.wings>0.02)){zrl(g,st.face);zPlace(c,Sx.x,y+wet,Sx.z,st.face,1,mag);c.restore();AT.heron3(c,function(X,Y,Z){return P(X,Y,Z);},{x:Sx.x,y:y+wet,z:Sx.z,hx:Sx.dx,hz:Sx.dz,m:mag},o,{ls:LS,tint:RL.tint,night:RL.night});}   // (the egret on its feet: a solid bird that turns as it wades)
+if(kind==='sagi'&&AT.heron3&&!(lift>0.01)){zrl(g,st.face);zPlace(c,Sx.x,y+wet,Sx.z,st.face,1,mag);c.restore();var hw=[Sx.dx,Sx.dz];if(st.airH&&Sx.act==='settle')hw=zHeadMix(st.airH,hw,sstep(0.3,1.4,au));st.walkH=hw;AT.heron3(c,function(X,Y,Z){return P(X,Y,Z);},{x:Sx.x,y:y+wet,z:Sx.z,hx:hw[0],hz:hw[1],m:mag},o,{ls:LS,tint:RL.tint,night:RL.night});}   // (the egret on its feet: a solid bird that turns as it wades; as it lands it keeps the way it flew in, then turns)
 else townBirdPlace(c,g,Sx.x,y+wet,Sx.z,st.face,mag,function(cc){waderPaint(cc,kind,o);});
 });
 }
