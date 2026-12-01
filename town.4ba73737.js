@@ -529,8 +529,8 @@ ctx.strokeStyle=rgb(snowLt(lightTint(1)));ctx.lineCap='round';
 for(var j=0;j<pr.length;j++){
 var A=pr[j].a,B=pr[j].b,S=pr[j].s,w=Math.max(0.3,S.r0*A.k*wmul);
 var dir=sub(S.b,S.a),horiz=1-Math.abs(dir[1])/(Math.hypot(dir[0],dir[1],dir[2])||1);
-if(horiz<0.35||w<0.35)continue;
-ctx.lineWidth=Math.min(w*0.9,2.2)*snowK*horiz;ctx.beginPath();ctx.moveTo(A.x,A.y-w*0.75);ctx.lineTo(B.x,B.y-w*0.7);ctx.stroke();
+if(horiz<0.3||w<0.24)continue;
+ctx.lineWidth=clamp(w*1.15,0.55,2.4)*snowK*(0.55+0.45*horiz);ctx.beginPath();ctx.moveTo(A.x,A.y-w*0.85);ctx.lineTo(B.x,B.y-w*0.8);ctx.stroke();   // (a line of snow along the top of every limb that can carry it)
 }
 ctx.lineCap='butt';
 }
@@ -745,7 +745,7 @@ var PINE_PAL=[[10,22,18],[18,36,26],[28,54,36],[44,74,44],[66,98,54],[98,124,64]
 function paintPad(ctx,pad,rng){
 var p=P(pad.x,pad.y,pad.z),rx=pad.r*p.k,ry=pad.r*p.k*0.3+pad.t*p.k*0.3,i;
 if(sil()){ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(p.x,p.y,rx*1.05,ry*1.1,0,0,TAU);ctx.fill();return;}
-var tint=LIT.foliageTint||null,pal=PINE_PAL.map(function(c){return tc(c,tint);});
+var tint=LIT.foliageTint||null,pal=PINE_PAL.map(function(c){return tc(nightFol(c),tint);});
 ctx.fillStyle=rgb(pal[0]);
 for(i=0;i<7;i++){var u=(i/6-0.5)*1.5;ctx.beginPath();ctx.ellipse(p.x+u*rx*0.62,p.y+ry*0.25+(rng()-0.5)*ry*0.2,rx*0.42,ry*0.62,0,0,TAU);ctx.fill();}
 ctx.fillStyle=rgb(pal[1]);ctx.beginPath();ctx.ellipse(p.x,p.y+ry*0.05,rx*0.92,ry*0.78,0,0,TAU);ctx.fill();
@@ -764,8 +764,13 @@ for(var j=0;j<6;j++){var an=-Math.PI/2+(rng()-0.5)*2.6+uu*0.5,L=nl*(0.6+rng()*0.
 for(i=0;i<NB;i++){ctx.strokeStyle=rgb(pal[i]);ctx.lineWidth=(i>4?0.45:0.55)/Math.sqrt(DQ)*1.2;ctx.stroke(paths[i]);}
 if(candle){ctx.strokeStyle=rgb(tc([196,206,140],tint));ctx.lineWidth=0.7;ctx.stroke(candle);}
 if(snowP){
-var sc=snowLt(lightTint(1));
-ctx.fillStyle=rgb(scl(sc,0.82));ctx.beginPath();ctx.ellipse(p.x,p.y-ry*0.18,rx*0.86,ry*0.5,0,Math.PI,TAU);ctx.fill();
+// the snow on the pad: a lumpy cap over its crown, its lower edge in blue shade, not a flat oval
+var sc=snowLt(lightTint(1)),sS=[sc[0]*0.72,sc[1]*0.79,sc[2]*0.9],sph=rng()*TAU,SN=18,sk,su;
+var stop=function(q){return p.y-ry*(0.2+0.62*Math.sqrt(Math.max(0,1-q*q)));};
+var slay=function(lo,col){ctx.beginPath();for(sk=0;sk<=SN;sk++){su=-0.92+1.84*sk/SN;if(sk)ctx.lineTo(p.x+su*rx,stop(su)-ry*0.1);else ctx.moveTo(p.x+su*rx,stop(su)-ry*0.1);}
+for(sk=SN;sk>=0;sk--){su=-0.92+1.84*sk/SN;ctx.lineTo(p.x+su*rx,stop(su)+ry*lo*Math.sqrt(Math.max(0,1-su*su))*(0.7+0.5*Math.abs(Math.sin(su*7+sph))));}
+ctx.closePath();ctx.fillStyle=rgb(col);ctx.fill();};
+slay(0.62,sS);slay(0.36,sc);
 ctx.fillStyle=rgb(sc);ctx.fill(snowP);
 }
 }
@@ -3817,25 +3822,45 @@ drawBranches(ctx,t.segs,[[52,36,34],[92,70,62],[130,110,100]]);
 paintSprays(ctx,t,function(p){return p.d<=cd+0.3;},opt);
 }
 var MOMO=[[150,40,80],[196,66,112],[226,110,150],[240,150,180],[248,190,210],[252,220,232]];
+// Evergreen leaves by night: not a black cut-out - the sky, and snow on the ground, lend them a little light.
+function nightFol(c){
+if(!LIT||LIT.name!=='night')return c;var k=SEA&&SEA.snow?1:0.6;
+return[c[0]+(c[0]+18)*k,c[1]+(c[1]*0.9+24)*k,c[2]+(c[2]+34)*k];
+}
+// Snow lying along the boughs of one tier of a cedar: a lumpy shelf that follows the droop of the boughs, thin at the
+// tips and broken here and there so the dark needles show; its underside in blue shade, its sunward half a touch brighter.
+function cedarSnow(ctx,c,rr,r,amt,sT,sS,sH,lsx,apex){
+if(rr<1.2){ctx.fillStyle=rgb(sT);ctx.beginPath();ctx.ellipse(c.x,c.y+rr*0.1,rr*0.8,rr*0.3,0,0,TAU);ctx.fill();return;}
+var ph=r()*TAU,ph2=r()*TAU,g1=-0.6+r()*1.2,g2=r()<0.5?-0.9+r()*1.8:9,gw=0.07+0.08*r(),th=(0.12+0.07*r())*(0.55+0.45*amt),N=22,k,u;
+function tk(u){var e=Math.min(1,(1-Math.abs(u))/0.16),a=Math.min(1,Math.abs(u-g1)/gw),b=Math.min(1,Math.abs(u-g2)/gw);return th*Math.sqrt(Math.max(0,e))*a*b*(0.75+0.25*Math.abs(Math.sin(u*8+ph)));}
+function yTop(u){return c.y+(Math.abs(u)*0.35-0.05+0.03*Math.sin(u*6+ph2))*rr;}
+function lay(raise,col){
+ctx.beginPath();
+for(k=0;k<=N;k++){u=-0.98+1.96*k/N;var X=c.x+u*rr*0.97,Y=yTop(u)-tk(u)*rr;if(k)ctx.lineTo(X,Y);else ctx.moveTo(X,Y);}
+for(k=N;k>=0;k--){u=-0.98+1.96*k/N;ctx.lineTo(c.x+u*rr*0.97,yTop(u)+tk(u)*rr*(0.55-raise)*(0.8+0.5*Math.abs(Math.sin(u*11+ph2))));}
+ctx.closePath();ctx.fillStyle=rgb(col);ctx.fill();
+}
+lay(0,sS);lay(0.45,sT);
+ctx.save();ctx.beginPath();ctx.rect(lsx>0?c.x:c.x-rr,c.y-rr,rr,rr*2);ctx.clip();lay(0.62,sH);ctx.restore();
+if(apex){ctx.fillStyle=rgb(sT);ctx.beginPath();ctx.ellipse(c.x,c.y-rr*0.25,rr*0.5,rr*0.3,0,0,TAU);ctx.fill();}
+}
 function drawCedar(ctx,x,z,h,seed){
 var S=sil(),r=mulberry32(seed),base=P(x,0,z),top=P(x,h,z),k=base.k;
 ctx.strokeStyle=S?'#000':rgb(shade([110,62,44],[0.5,0.3,-0.8]));ctx.lineWidth=Math.max(0.5,0.35*k);ctx.beginPath();ctx.moveTo(base.x,base.y);ctx.lineTo(top.x,top.y);ctx.stroke();
-var tiers=11,pal=[[10,22,18],[16,34,24],[24,48,32],[34,62,40],[50,80,50],[70,100,60]],NB=pal.length,paths=[],snowP=SEA.snow&&!S?new Path2D():null,i;
-for(i=0;i<NB;i++)paths.push(new Path2D());
-var lsx=Math.sign(LS[0])||1;
-for(var t=0;t<tiers;t++){
+var tiers=11,pal=[[10,22,18],[16,34,24],[24,48,32],[34,62,40],[50,80,50],[70,100,60]].map(nightFol),NB=pal.length,i;
+var lsx=Math.sign(LS[0])||1,tint=LIT.foliageTint||null,snow=S?0:(SEA.snow||0);
+var sT=snow?snowLt(lightTint(1)):null,sS=snow?[sT[0]*0.72,sT[1]*0.79,sT[2]*0.9]:null,sH=snow?[Math.min(255,sT[0]*1.05),Math.min(255,sT[1]*1.05),Math.min(255,sT[2]*1.04)]:null;
+for(var t=tiers-1;t>=0;t--){   // (from the lowest boughs up: each tier hangs over the snow on the one below)
 var f=t/(tiers-1),y=h*(0.98-f*0.68),rad=0.35+f*h*0.17,c=P(x,y,z),rr=rad*c.k,n=S?3:Math.round(8+f*14);
 if(S){ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(c.x,c.y+rr*0.25,rr,rr*0.45,0,0,TAU);ctx.fill();continue;}
+var paths=[];for(i=0;i<NB;i++)paths.push(new Path2D());
 for(var j=0;j<n;j++){
 var u=(r()-0.5)*2,ox=u*rr,oy=(Math.abs(u)*0.35+r()*0.25)*rr,l=clamp(0.35+0.35*u*lsx-oy/rr*0.5+(r()-0.5)*0.3+(1-f)*0.1),d=Math.max(0.6,rr*0.28);
 var pa=paths[Math.min(NB-1,Math.round(l*(NB-1)))];pa.moveTo(c.x+ox+d,c.y+oy);pa.ellipse(c.x+ox,c.y+oy,d,d*0.55,u*0.4,0,TAU);
-if(snowP&&oy<rr*0.25&&r()<0.5){snowP.moveTo(c.x+ox+d*0.8,c.y+oy-d*0.3);snowP.ellipse(c.x+ox,c.y+oy-d*0.3,d*0.8,d*0.35,0,0,TAU);}
 }
-}
-if(S)return;
-var tint=LIT.foliageTint||null;
 for(i=0;i<NB;i++){ctx.fillStyle=rgb(tc(pal[i],tint));ctx.fill(paths[i]);}
-if(snowP){ctx.fillStyle=rgb(snowLt(lightTint(1)));ctx.fill(snowP);}
+if(snow)cedarSnow(ctx,c,rr,r,snow,sT,sS,sH,lsx,t===0);
+}
 }
 function fence(ctx,a,b,h,kind){
 var S=sil(),dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),n=Math.max(2,Math.round(L/1.8)),col=kind==='wood'?[92,72,56]:[172,158,104];
@@ -3916,7 +3941,9 @@ return{side:[36,62,42],top:[56,86,52],flush:0,flower:0};
 }
 function teaPickers(){var R=teaRows();return[[CHA.x0+2.6,R[1].z-R[1].sp/2],[CHA.x0+6.4,R[2].z-R[2].sp/2],[CHA.x0+8.6,R[0].z-R[0].sp/2]];}
 function drawTeaRow(ctx,r){
-var S=sil(),L=teaLeaf(),hw=0.6,h=0.95,e=teaRowEnds(r),x0=e[0],x1=e[1],N=Math.max(10,Math.round((x1-x0)/0.3)),k;
+var S=sil(),L=teaLeaf(),hw=0.6,h=0.95,e=teaRowEnds(r),j;
+if(LIT.name==='night'){var L0=L,lq0;L={};for(lq0 in L0)L[lq0]=L0[lq0];L.side=nightFol(L0.side);L.top=nightFol(L0.top);}
+var x0=e[0],x1=e[1],N=Math.max(10,Math.round((x1-x0)/0.3)),k;
 var rng=mulberry32(700+r.i*13),hb=[];
 for(k=0;k<=N;k++){var f=k/N,cap=Math.min(1,f/0.06,(1-f)/0.06);hb.push(h*(0.88+0.09*Math.abs(Math.sin(k*0.9+r.i*2))+(rng()-0.5)*0.05)*(0.55+0.45*Math.sqrt(Math.max(0,cap))));}
 function pt(k2,a,y){var x=lerp(x0,x1,k2/N);return P(x,y,teaRowZ(r,x)+a);}
@@ -3945,7 +3972,19 @@ var c=tp?mixc(L.top,L.flush>0.3?[206,222,104]:[140,172,96],0.2+0.45*rng()):(rng(
 ctx.fillStyle=rgb(shade(c,tp?[0,0.85,-0.5]:[0,0.3,-1]));ctx.beginPath();ctx.ellipse(p.x,p.y,s,s*0.62,rng()*3,0,TAU);ctx.fill();
 }
 if(L.flower>0.05){ctx.fillStyle=rgb(shade([246,244,232],[0,0.5,-1],{amb:1.2}));for(j=0;j<(x1-x0)*6*L.flower;j++){var fq=rng()*N,fp=pt(fq,-hw*(0.4+0.5*rng()),hb[Math.floor(fq)]*(0.35+0.5*rng()));ctx.beginPath();ctx.arc(fp.x,fp.y,Math.max(0.35,0.05*fp.k),0,TAU);ctx.fill();}}
-if(SEA.snow){strip(-hw*0.5,0.84,hw*0.4,0.98);ctx.fillStyle=rgb(snowLt(lightTint(1)));ctx.fill();}
+if(SEA.snow){   // snow on the hedge: banked along its foot, a shaded cap over its top, and clumps hanging down its face with the dark leaves between
+var sT=snowLt(lightTint(1)),sS=[sT[0]*0.74,sT[1]*0.8,sT[2]*0.9],sr=mulberry32(900+r.i*31),sk=SEA.snow;
+strip(-hw-0.22,-1,-hw+0.05,0.16);ctx.fillStyle=rgb(sS,0.92);ctx.fill();
+strip(-hw-0.22,-1,-hw-0.02,0.07);ctx.fillStyle=rgb(sT,0.92);ctx.fill();
+strip(-hw*0.74,0.6,hw*0.4,0.98);ctx.fillStyle=rgb(sS);ctx.fill();
+strip(-hw*0.56,0.8,hw*0.4,0.99);ctx.fillStyle=rgb(sT);ctx.fill();
+var cp=[new Path2D(),new Path2D()];
+for(j=0;j<(x1-x0)*5*sk;j++){
+var q2=sr()*N,qi2=Math.min(N,Math.floor(q2)),dn=Math.pow(sr(),1.6),a2=lerp(-hw*0.7,-hw*0.97,dn),p2=pt(q2,a2,hb[qi2]*lerp(0.68,0.3,dn)),w2=(0.16+0.2*sr())*p2.k*(1-0.4*dn),h2=w2*(0.38+0.2*sr());
+var cq=cp[sr()<0.35+0.5*dn?1:0];cq.moveTo(p2.x+w2,p2.y);cq.ellipse(p2.x,p2.y,w2,h2,0,0,TAU);
+}
+ctx.fillStyle=rgb(sS);ctx.fill(cp[1]);ctx.fillStyle=rgb(sT);ctx.fill(cp[0]);
+}
 }
 function teaRowAO(ctx,r){var e=teaRowEnds(r),N=12,pp=[];for(var k=0;k<=N;k++){var x=lerp(e[0],e[1],k/N);pp.push(P(x,0,teaRowZ(r,x)-0.75));}for(k=N;k>=0;k--){var x2=lerp(e[0],e[1],k/N);pp.push(P(x2,0,teaRowZ(r,x2)+0.75));}poly(ctx,pp);ctx.fill();}
 function smithyFrame(){return BF(SMITHY.x,SMITHY.z,SMITHY.u,0);}
