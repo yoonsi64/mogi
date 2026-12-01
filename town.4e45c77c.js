@@ -7893,6 +7893,8 @@ if(F.kosatsu)box(kosatsuFrame(),-2.9,2.9,-1.75,1.0);
 if(F.terakoya)box(terakoyaFrame(),-TERA_W/2-0.3,TERA_W/2+0.3,-TERA_D/2-0.9,TERA_D/2+0.3);
 if(F.sakagura)box(sakaguraFrame(),-SAKE_W/2-0.35,SAKE_W/2+1.1,-SAKE_D/2-0.35,SAKE_D/2+0.35);
 if(F.kido){var kb=kidoFrame();box(kb,-STREET_HW-0.2,-KIDO_GO+0.1,-0.35,0.35);box(kb,KIDO_GO-0.1,STREET_HW+0.2,-0.35,0.35);if(LIT.name==='night')box(kb,-KIDO_GO,KIDO_GO,-0.3,0.3);box(banyaFrame(),-1.45,1.45,-1.1,1.1);}
+// a creature keeps clear of every tree by more than its own half-length: it is never drawn half before and half behind a trunk, nor through its boughs
+try{buildScene().up.forEach(function(ob){if(ob.tap&&ob.tap!=='bell'&&ob.x!==undefined)rect(ob.x,ob.z,[1,0],ob.tap==='pine'||ob.tap==='willow'?2.4:1.9,ob.tap==='pine'||ob.tap==='willow'?2.4:1.9,0.1);});}catch(e){}
 var G={nx:nx,nz:nz,cost:cost,avoid:lifeSites().map(function(q){return[q.x,q.z];})};
 RW.cache[key]=G;return G;
 }
@@ -10994,6 +10996,14 @@ n.push(o[o.length-1]);o=n;
 }
 return o;
 }
+// Would a creature standing here be lost behind a tree's crown? (trees: tapTreeList(), each a box on the screen and a depth)
+function treeHid(trees,x,z){var p=P(x,0.4,z);for(var i=0;i<trees.length;i++){var T=trees[i];if(p.d>T.d+0.2&&Math.abs(p.x-T.x)<T.rx+p.k*0.5&&Math.abs(p.y-T.y)<T.ry+p.k*0.3)return true;}return false;}
+// the nearest free spot to (x,z) where it stands in the open
+function openSpot(G,x,z,trees){
+var best=rwNearest(G,x,z);if(!trees||!trees.length||!treeHid(trees,best[0],best[1]))return best;
+for(var r=1;r<=7;r++)for(var a=0;a<8;a++){var q=rwNearest(G,x+Math.cos(a*0.7854)*r*1.1,z+Math.sin(a*0.7854)*r*1.1);if(q&&!treeHid(trees,q[0],q[1]))return q;}
+return best;
+}
 function landPlan(start,plan,dur){
 var cur=start,tl=[],T=0,waitT=0,dist=0,y=0;
 plan.forEach(function(q){
@@ -11347,7 +11357,8 @@ if(st.now)st.bench=st.now;
 setup:function(){
 var n=(RARE_N.kitsune=(RARE_N.kitsune||0)+1),r=mulberry32(700+n*13),fromR=n%2===1;
 var A=fromR?[34,18]:[20,9],B=fromR?[16,8]:[36,13.5];
-var G=rwBuild(),s1=rwNearest(G,17+r()*4,20+r()*1.5),s2=rwNearest(G,s1[0]-6-r()*2,s1[1]+0.6+r()*1.2);
+var trs=[];try{trs=tapTreeList();}catch(e){trs=[];}
+var G=rwBuild(),s1=openSpot(G,17+r()*4,20+r()*1.5,trs),s2=openSpot(G,s1[0]-6-r()*2,s1[1]+0.6+r()*1.2,trs);   // (it stops to look, and to pounce, where it can be seen: not behind a tree's crown)
 var dx=s2[0]-s1[0],dz=s2[1]-s1[1],dl=Math.hypot(dx,dz)||1,sk=rwNearest(G,s2[0]-dx/dl*1.3,s2[1]-dz/dl*1.3);
 var mid=[lerp(A[0],s1[0],0.75),lerp(A[1],s1[1],0.75)];
 var pl=landPlan(A,[{go:mid,v:1.7,gait:'trot'},{wait:0.45,act:'pause',fill:false},{go:s1,v:0.9},{wait:4.2,act:'look'},{go:sk,v:1.7,gait:'trot'},{wait:0.6,act:'freeze',fill:false},{go:s2,v:0.38,gait:'stalk'},
@@ -11378,7 +11389,7 @@ o.crouch=ez.crouch;o.arch=ez.arch;o.tailA=ez.tailA;o.ears=ez.ears;o.head={pitch:
 o.lift=lift;
 var q=P(S.x,0,S.z),q2=P(S.x+S.dx*0.2,0,S.z+S.dz*0.2),fs=0.42+0.58*Math.min(1,Math.abs(q2.x-q.x)/(q.k*0.2));
 pbShadow(c,q.x,q.y,q.k,face,0.3*TZ.kitsune*(1-lift*0.8),null,pbLight(g),g.LIT&&g.LIT.ls?g.LIT.ls[0]*face:0.6);
-if(AT.fox3){zrl(g,face);zShade(g,S.x,S.z);zPlace(c,S.x,0,S.z,face,fs,0.95*TZ.kitsune);c.restore();AT.fox3(c,function(X,Y,Z){return P(X,Y,Z);},{x:S.x,y:lift*0.95*TZ.kitsune,z:S.z,hx:S.dx,hz:S.dz,m:0.95*TZ.kitsune},o,{ls:LS,tint:RL.tint,night:RL.night});}   // (a solid fox, set in the town's own space: it turns as it walks)
+if(AT.fox3){zrl(g,face);zShade(g,S.x,S.z);zPlace(c,S.x,0,S.z,face,fs,0.95*TZ.kitsune);c.restore();AT.fox3(c,function(X,Y,Z){return P(X,Y,Z);},{x:S.x,y:lift*0.95*TZ.kitsune,z:S.z,hx:S.dx,hz:S.dz,m:0.95*TZ.kitsune},o,{ls:LS,tint:RL.tint,night:RL.night,lod:MODE==='m'});}   // (a solid fox, set in the town's own space: it turns as it walks)
 else townGarden(foxPaint2,c,0,0,q.k,o,g,S.x,S.z,fs,0.95*TZ.kitsune);
 if(S.act==='pounce'&&au>2.0&&au<2.9){
 var pw=(au-2.0)/0.9,nz=P(S.x+S.dx*0.42*TZ.kitsune,0,S.z+S.dz*0.42*TZ.kitsune),col=g.season==='winter'?[240,244,250]:g.season==='autumn'?[168,140,70]:[92,128,58];

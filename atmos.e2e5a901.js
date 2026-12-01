@@ -1810,7 +1810,8 @@ if(FN){ctx.lineCap='round';ctx.lineWidth=0.95*pxl;ctx.globalAlpha*=0.6;for(var k
 }
 var HL=null,HK=null;
 var hA=Math.max(0.11,Math.min(0.2,0.09+M.dp/5000))*(L.furA===undefined?1:L.furA);   // (small on the screen, its coat is quieter)
-function flush(){if(HL){ctx.lineCap='round';ctx.lineWidth=0.9*pxl;ctx.strokeStyle='rgba(255,250,240,'+hA+')';ctx.stroke(HL);ctx.strokeStyle='rgba(30,16,8,'+hA+')';ctx.stroke(HK);HL=HK=null;}}
+var hLc='rgba('+Math.round(Math.min(255,255*T[0]))+','+Math.round(Math.min(255,250*T[1]))+','+Math.round(Math.min(255,240*T[2]))+','+hA*(L.night?0.6:1)+')';   // (the hairs that catch the light take the light's own colour: dim at night)
+function flush(){if(HL){ctx.lineCap='round';ctx.lineWidth=0.9*pxl;ctx.strokeStyle=hLc;ctx.stroke(HL);ctx.strokeStyle='rgba(30,16,8,'+hA+')';ctx.stroke(HK);HL=HK=null;}}
 for(i=0;i<ps.length;i++){
 var p=ps[i],A=p.A,kk=p.o.k||1,j;
 if(p.t!==5&&HL)flush();
@@ -1889,7 +1890,7 @@ out.push(P[P.length-1].slice());return out;
 // The fox. o: {t, ph (strides walked), amp (0 standing .. 1), gait, stride, head:{yaw (0..1: it looks at us), pitch (0.12 level .. 0.9 nose to the ground)}, tailA, crouch, arch, tuck, swish, blink, winter, shine}
 function fox3(ctx,proj,O,o,L){
 var m0=O.m||1,t=o.t||0,amp=o.amp||0,ph=o.ph||0,gait=o.gait||'walk',hd=o.head||{},i,wn=o.winter?1:0,fl=1+wn*0.12;
-var M=c3Make(proj,{x:O.x,y:O.y,z:O.z,hx:O.hx,hz:O.hz,m:m0,pitch:-(o.arch||0)*0.7,pv:[0,0.3]},ctx),dp=M.dp,FUR=dp>110?1:0;
+var M=c3Make(proj,{x:O.x,y:O.y,z:O.z,hx:O.hx,hz:O.hz,m:m0,pitch:-(o.arch||0)*0.7,pv:[0,0.3]},ctx),dp=(M.dp*=L.lod?0.45:1),FUR=dp>110&&!L.lod?1:0;   // (lod: its reflection, drawn coarsely)
 var COAT=wn?[212,138,74]:[206,122,58],BACK=[146,84,48],GRZ=[190,150,112],CREAM=[236,222,198],WH=L.night?[250,232,204]:[247,243,234],STK=[104,68,46],BK=[30,24,22],mix=c3Mix,sm=c3Sm;
 var G=gait==='gallop'?{b:0.34,off:[0.5,0.6,0,0.08],lift:0.11}:gait==='trot'?{b:0.46,off:[0,0.5,0.5,0],lift:0.075}:gait==='stalk'?{b:0.78,off:[0.25,0.75,0,0.5],lift:0.05}:{b:0.62,off:[0.25,0.75,0,0.5],lift:0.06};   // (fore left, fore right, hind left, hind right)
 var stride=Math.min(0.7,(o.stride||0.5*m0)/m0),cr=o.crouch||0,up=Math.sin(ph*12.566)*0.005*amp-cr*0.075,tk=o.tuck||0;
@@ -1972,7 +1973,7 @@ c3Paint(ctx,M,{ls:L.ls,tint:L.tint,night:L.night,fur:1});
 // The egret (and, grey, the heron). On its feet: o: {t, step (the phase of its stride, or null standing), ext (neck: 0 folded .. 1 stretched), strike, head:{pitch}, pitch, crouch, stir, plumes, blink, fish, wings (0 folded .. 1 held out), grey}
 // On the wing: o: {fly:1, ph (the beat of its wings), glide (0..1), land (0 flying .. 1 feet down, wings still out), climb (its path's rise, radians)}
 function heron3(ctx,proj,O,o,L){
-var m0=O.m||1,M=c3Make(proj,O,ctx),dp=M.dp,mix=c3Mix,sm=c3Sm;
+var m0=O.m||1,M=c3Make(proj,O,ctx),dp=(M.dp*=L.lod?0.45:1),mix=c3Mix,sm=c3Sm;
 var t=o.t||0,e=o.ext===undefined?0.5:Math.max(0,Math.min(1,o.ext)),sk=Math.max(0,Math.min(1,o.strike||0)),st=o.step,mv=!(st===null||st===undefined),hd=o.head||{},i,j;
 var WH=o.grey?[196,202,212]:[250,250,246],SH=o.grey?[120,130,150]:[188,198,214],BILL=o.grey?[214,170,60]:[28,26,26],LEGC=o.grey?[120,110,84]:[32,30,30],FEET=o.grey?[120,110,84]:[216,192,62],LORE=o.grey?[214,190,90]:[222,212,118],WO={hi:1.04,lo:0.74};
 function lerp(a,b,u){return a+(b-a)*u;}
@@ -2022,7 +2023,10 @@ var HSh=[[-0.8,0,0.12,0.12,0.12],[-0.5,0.02,0.55,0.52,0.5],[-0.1,0.04,0.74,0.7,0
 M.loft(HSh.map(function(q){return{p:HH(q[0]*hr,q[1]*hr),r:[q[2]*hr,q[3]*hr,q[4]*hr],v:q[0]};}),0,function(k,sn,cs,a){
 if(a<0.95)return WH;if(a<1.5)return mix(WH,LORE,sm((sn+0.45)/0.3)*sm((a-0.7)/0.3));
 return sn<-0.15&&a<3?mix(BILL,[130,120,92],0.45*(1-sm((a-2)/1))):BILL;},{hi:1.04,lo:0.74,ref:[-hs,hc,0],z:-0.02*m0,nmin:10});
-if(o.blink===undefined||o.blink>0.35)[1,-1].forEach(function(sd){var ep=HH(hr*0.5,hr*0.16,hr*0.7*sd);if(M.faces(ep,[0.1,0.15,sd])>0.1){M.dot(ep,hr*0.24,[30,28,26],{z:-0.032*m0});M.dot(ep,hr*0.19,[226,196,56],{z:-0.034*m0});M.dot(HH(hr*0.52,hr*0.16,hr*0.71*sd),hr*0.1,[14,12,10],{z:-0.036*m0});}});
+if(o.blink===undefined||o.blink>0.35)[1,-1].forEach(function(sd){   // (its eyes lie flat on the sides of its head: seen from in front they are slivers at its edges, never discs standing off it)
+var fc=M.faces(HH(hr*0.5,hr*0.14,hr*0.6*sd),[0.12,0.1,sd]);if(fc<0.06)return;
+var EY=function(ra,rb,da){var q=[];for(var k=0;k<10;k++){var an=k/10*6.2832,ea=ra*Math.cos(an)+(da||0),eb=rb*Math.sin(an);q.push(HH(hr*0.5+ea,hr*0.14+eb,(hr*0.62-ea*0.42-Math.abs(eb)*0.3)*sd));}return q;},zb=-0.03*m0;
+M.poly(EY(hr*0.25,hr*0.21),[30,28,26],{flat:1,z:zb});M.poly(EY(hr*0.19,hr*0.16),[226,196,56],{flat:1,z:zb*1.05});M.poly(EY(hr*0.09,hr*0.09,hr*0.02),[14,12,10],{flat:1,z:zb*1.1});});
 if(o.fish&&!(o.fish.slide>=1)){var fc=o.fish.cross===undefined?1:Math.max(0,Math.min(1,o.fish.cross)),fsl=Math.max(0,Math.min(1,o.fish.slide||0)),fa=hr*1.05+0.085*(0.8-0.7*(1-fc)-0.1*fsl),fl2=0.03*(1-fsl*0.6),wig=(o.fish.bend||0)*0.006;   // (its catch: held across the bill, then turned and swallowed)
 M.cap(HH(fa-fl2*(1-fc),-hr*0.2-0.004+wig,-fl2*fc),HH(fa+fl2*(1-fc),-hr*0.2-0.004-wig,fl2*fc),0.0075,0.004,[176,190,204],{bare:1,hi:1.25,lo:0.7,z:-0.004*m0});}
 // the wings

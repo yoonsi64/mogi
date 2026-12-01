@@ -8249,14 +8249,15 @@ placed.push([px,pz]);
 placed.forEach(function(p,ii){var sz=0.18+((ii*37)%10)/10*0.17;rocks.push({x:p[0],z:p[1],rx:sz*1.3,ry:pondRockRy(ii,sz),rz:sz});c(p[0],p[1],sz*1.3);});
 rocks.push({x:LX(4.95),z:LZ(4.75),rx:0.5,ry:0.46,rz:0.4,big:true});c(LX(4.95),LZ(4.75),0.52);
 }
-if(F.maple>0)c(LAY.maple.x,LAY.maple.z,0.14+0.16*Math.min(1,F.maple));
-if(F.ycherry>0)c(LAY.ycherry.x,LAY.ycherry.z,0.1+0.12*Math.min(1,F.ycherry));
-if(F.pine>0)c(LAY.pine.x,LAY.pine.z,0.12+0.2*Math.min(1,F.pine));
+if(F.maple>0)c(LAY.maple.x,LAY.maple.z,0.34+0.3*Math.min(1,F.maple));
+if(F.maple2>0)c(LAY.maple2.x,LAY.maple2.z,0.34+0.3*Math.min(1,F.maple2));   // (a creature keeps clear of a trunk by more than its own half-length: it is never drawn half before and half behind one, nor through the low boughs)
+if(F.ycherry>0)c(LAY.ycherry.x,LAY.ycherry.z,0.3+0.28*Math.min(1,F.ycherry));
+if(F.pine>0)c(LAY.pine.x,LAY.pine.z,0.36+0.5*Math.min(1,F.pine));
 if(F.azaleas>0)AZALEAS.forEach(function(a,ii){if(ii===AZ_TEA&&!F.teahouse)return;c(a[0],a[1],a[2]*F.azaleas*0.92);});
 if(F.tsukubai){var t=LAY.tsukubai;c(t.x,t.z,0.32);c(t.x-0.75,t.z-0.35,0.34);c(t.x+0.62,t.z-0.12,0.26);c(t.x+0.05,t.z-0.62,0.3);c(t.x-0.62,t.z+0.12,0.1);}
 if(F.shishi){var s=LAY.shishi;B.push([s.x-1.12,s.x+0.45,s.z-0.32,s.z+0.32]);}
 if(F.smallLanterns){c(LX(-2.55),LZ(7.25),0.22);c(LX(4.7),LZ(5.55),0.22);}
-if(F.wisteria){var w=LAY.wis;[[w.x0,w.z0],[w.x1,w.z0],[w.x0,w.z1],[w.x1,w.z1]].forEach(function(q){c(q[0],q[1],0.13);});}
+if(F.wisteria){var w=LAY.wis;[[w.x0,w.z0],[w.x1,w.z0],[w.x0,w.z1],[w.x1,w.z1]].forEach(function(q){c(q[0],q[1],0.13);});B.push([w.x0-0.1,w.x1+0.1,w.z0-0.1,w.z1+0.1]);}   // (nor under the wisteria: its hanging sprays would be drawn through whatever walked there)
 if(F.nagare)NAGARE_STONES.concat(NAGARE_RIFFLE).forEach(function(q){c(q.x,q.z,q.rx);});
 if(F.ishibashi){var I=ISHI;[-1,1].forEach(function(s){[-1,1].forEach(function(t2){var e=ishiEnd(s);c(e[0]-I.uz*(I.hw+0.12)*t2-I.ux*0.05*s,e[1]+I.ux*(I.hw+0.12)*t2-I.uz*0.05*s,0.2);});c(ishiEnd(s)[0],ishiEnd(s)[1],0.3);});}
 if(F.yukimi)c(YUKIMI.x,YUKIMI.z,0.46);
@@ -8265,7 +8266,7 @@ if(F.tsukubai)c(SENRYO_CLUMP.x,SENRYO_CLUMP.z,0.18);
 if(F.nagare){BOTAN_BED.concat(SHAKU_BED).forEach(function(q){c(q.x,q.z,q.R*0.85);});c(YAMABUKI_BUSH.x,YAMABUKI_BUSH.z,0.32);}
 if(F.gate)c(HAGI_BUSH.x,HAGI_BUSH.z,0.38);
 if(F.hill)c(KINMOKU_TREE.x,KINMOKU_TREE.z,0.5);
-if(F.kakiG>=0)c(KAKI_TREE.x,KAKI_TREE.z,0.2);
+if(F.kakiG>=0)c(KAKI_TREE.x,KAKI_TREE.z,0.5);
 if(F.teahouse){c(TSU.x,TSU.z,0.42);B.push([KIKU.x0,KIKU.x1,KIKU.z-0.2,KIKU.z+0.2]);}
 if(F.nagare)AJI.forEach(function(q){c(q.x,q.z,q.R*0.8);});
 if(F.sodegaki)B.push([SODE.x0-0.06,SODE.x1+0.06,SODE.z-0.12,SODE.z+0.12]);
@@ -11104,7 +11105,7 @@ o.lift=lift;
 var ry=zRockY(g,q.x,q.z);a.dOcc=P(q.x,0,q.z).d-(ry>0.02?0.9:0);
 zShadow(ctx,g,q.x,q.z,q.hx,1.0*VZ.kitsune,0.28*VZ.kitsune,0.45*VZ.kitsune,0.9,ry);
 zrl(g,fc.dir);RL.lum=g.lum;zShade(g,q.x,q.z);zPlace(ctx,q.x,ry,q.z,fc.dir,fc.fs,0.95*VZ.kitsune);
-if(AT.fox3){ctx.restore();AT.fox3(ctx,function(X,Y,Z){return P(X,Y,Z);},{x:q.x,y:ry+(o.lift||0)*0.95*VZ.kitsune,z:q.z,hx:q.hx,hz:q.hz,m:0.95*VZ.kitsune},o,{ls:LS,tint:RL.tint,night:RL.night});}   // (a solid fox, set in the garden's own space: it turns as it walks)
+if(AT.fox3){ctx.restore();AT.fox3(ctx,function(X,Y,Z){return P(X,Y,Z);},{x:q.x,y:ry+(o.lift||0)*0.95*VZ.kitsune,z:q.z,hx:q.hx,hz:q.hz,m:0.95*VZ.kitsune},o,{ls:LS,tint:RL.tint,night:RL.night,lod:MODE==='m'});}   // (a solid fox, set in the garden's own space: it turns as it walks)
 else{foxPaint2(ctx,o);ctx.restore();}
 return t<a.T;
 }
@@ -11776,7 +11777,7 @@ zrl(g,dr);zPlace(ctx,q.p[0],q.p[1],q.p[2],dr,1,M);
 if(kind==='sagi'&&AT.heron3){   // (the egret on the wing: a solid bird, turned the way it flies, its wings beating in the scene's own space)
 ctx.restore();
 var hv=[e.b[0]-e.a[0],e.b[2]-e.a[2]];if(e.out&&a.walkH)hv=zHeadMix(a.walkH,hv,sstep(0.02,0.3,q.u));a.airH=hv;
-AT.heron3(ctx,function(X,Y,Z){return P(X,Y,Z);},{x:q.p[0],y:q.p[1],z:q.p[2],hx:hv[0],hz:hv[1],m:M},{t:t,fly:1,ph:ph,glide:e.out?0:sstep(0.3,0.4,q.u)*(1-sstep(0.62,0.72,q.u)),land:e.out?takeoff:land,flapK:e.out?1:0,spread:e.out?clamp((t-e.t0)/0.25):1,climb:clamp(Math.atan2(q2.p[1]-q.p[1],Math.hypot(q2.p[0]-q.p[0],q2.p[2]-q.p[2])+0.004),-0.5,0.5),plumes:g.season==='spring'||g.season==='summer'},{ls:LS,tint:RL.tint,night:RL.night});
+AT.heron3(ctx,function(X,Y,Z){return P(X,Y,Z);},{x:q.p[0],y:q.p[1],z:q.p[2],hx:hv[0],hz:hv[1],m:M},{t:t,fly:1,ph:ph,glide:e.out?0:sstep(0.3,0.4,q.u)*(1-sstep(0.62,0.72,q.u)),land:e.out?takeoff:land,flapK:e.out?1:0,spread:e.out?clamp((t-e.t0)/0.25):1,climb:clamp(Math.atan2(q2.p[1]-q.p[1],Math.hypot(q2.p[0]-q.p[0],q2.p[2]-q.p[2])+0.004),-0.5,0.5),plumes:g.season==='spring'||g.season==='summer'},{ls:LS,tint:RL.tint,night:RL.night,lod:MODE==='m'});
 return;
 }
 if((land>0.85&&!e.out)||takeoff>0.85)waderPaint(ctx,kind,{t:t,ext:0.7,wings:1,step:null});
@@ -11785,13 +11786,13 @@ ctx.restore();
 }
 function waderDrawWalk(ctx,a,g,kind,q,o){
 var M=VZ[kind]||1,fc=zFacing(a,q.x,q.z,q.hx,q.hz),y=o.lift?o.lift*M:waderGround(q.x,q.z),sp=P(q.x,y,q.z);a.dOcc=sp.d;
-if(y<-0.01&&MODE!=='m'){
+if(y<-0.01&&MODE==='m'){   // (the rings round its legs belong to the water: drawn with the water, they show only on it, never across a rock or the bank)
 var c=P(q.x,WL,q.z),rph=(a.t*0.7)%1,cfs=gfs(q.x,WL,q.z);
-for(var r=0;r<2;r++){var u=(rph+r*0.5)%1,rr=(0.06+u*0.3)*c.k*M;ctx.strokeStyle='rgba(232,240,246,'+(0.4*(1-u)*(q.amp>0.1||o.strike?1:0.5))+')';ctx.lineWidth=Math.max(0.5,0.01*c.k);ctx.beginPath();ctx.ellipse(c.x,c.y,rr,rr*cfs*0.9,0,0,TAU);ctx.stroke();}
+for(var r=0;r<2;r++){var u=(rph+r*0.5)%1,rr=(0.06+u*0.3)*c.k*M;ctx.strokeStyle='rgba(232,240,246,'+Math.min(1,0.85*(1-u)*(q.amp>0.1||o.strike?1:0.5))+')';ctx.lineWidth=Math.max(0.5,0.01*c.k);ctx.beginPath();ctx.ellipse(c.x,c.y,rr,rr*cfs*0.9,0,0,TAU);ctx.stroke();}
 }
 if(y>=-0.01&&!o.lift)zShadow(ctx,g,q.x,q.z,q.hx,WADE[kind].L*0.5*M,WADE[kind].L*0.2*M,WADE[kind].legH*1.4*M,0.85);
 zrl(g,fc.dir);zPlace(ctx,q.x,y,q.z,fc.dir,fc.fs,M);
-if(kind==='sagi'&&AT.heron3&&!o.lift){ctx.restore();var hw=[q.hx,q.hz];if(a.airH&&q.act==='settle')hw=zHeadMix(a.airH,hw,sstep(0.3,1.6,q.au));a.walkH=hw;AT.heron3(ctx,function(X,Y,Z){return P(X,Y,Z);},{x:q.x,y:y,z:q.z,hx:hw[0],hz:hw[1],m:M},o,{ls:LS,tint:RL.tint,night:RL.night});}   // (the egret on its feet: a solid bird that turns as it wades; as it lands it keeps the way it flew in, then turns)
+if(kind==='sagi'&&AT.heron3&&!o.lift){ctx.restore();var hw=[q.hx,q.hz];if(a.airH&&q.act==='settle')hw=zHeadMix(a.airH,hw,sstep(0.3,1.6,q.au));a.walkH=hw;AT.heron3(ctx,function(X,Y,Z){return P(X,Y,Z);},{x:q.x,y:y,z:q.z,hx:hw[0],hz:hw[1],m:M},o,{ls:LS,tint:RL.tint,night:RL.night,lod:MODE==='m'});}   // (the egret on its feet: a solid bird that turns as it wades; as it lands it keeps the way it flew in, then turns)
 else{waderPaint(ctx,kind,o);ctx.restore();}
 if(y<-0.01&&MODE!=='m'){var wc=mulc(g.SEA.pond||[70,90,90],g.tint),b=P(q.x,WL+0.005,q.z);ctx.fillStyle=rgb(wc,0.55);ctx.beginPath();ctx.ellipse(b.x,b.y+0.02*b.k*M,0.07*b.k*M,0.045*b.k*M,0,0,TAU);ctx.fill();}
 }
