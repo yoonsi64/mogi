@@ -2240,30 +2240,39 @@ var tu=[e1[0]-ec[0],e1[1]-ec[1],e1[2]-ec[2]],tul=Math.hypot(tu[0],tu[1],tu[2])||
 var tv=[e2[0]-ec[0],e2[1]-ec[1],e2[2]-ec[2]],tdv=tv[0]*tu[0]+tv[1]*tu[1]+tv[2]*tu[2];tv=[tv[0]-tu[0]*tdv,tv[1]-tu[1]*tdv,tv[2]-tu[2]*tdv];var tvl=Math.hypot(tv[0],tv[1],tv[2])||1;tv=[tv[0]/tvl,tv[1]/tvl,tv[2]/tvl];
 var en=[tu[1]*tv[2]-tu[2]*tv[1],tu[2]*tv[0]-tu[0]*tv[2],tu[0]*tv[1]-tu[1]*tv[0]],eo=HD(d0[0],d0[1],d0[2]*sd);if(en[0]*eo[0]+en[1]*eo[1]+en[2]*eo[2]<0)en=[-en[0],-en[1],-en[2]];
 var cl=Math.cos(Y.slant||0),sl2=Math.sin(Y.slant||0),ef=M.faces(ec,en);
-if(ef>0.06){
-var zb=-ZL*2,r=Y.r,rh=Y.r*Y.h,fineE=dp>150,EP=function(u,v){var a=u*cl-v*sl2,b=u*sl2+v*cl;return[ec[0]+tu[0]*a+tv[0]*b+en[0]*r*0.06,ec[1]+tu[1]*a+tv[1]*b+en[1]*r*0.06,ec[2]+tu[2]*a+tv[2]*b+en[2]*r*0.06];};   // (u: toward its nose; v: up)
+if(ef>-0.3){
+var zb=-ZL*2,r=Y.r,rh=Y.r*Y.h,fineE=dp>150,O0=HP(YC[0],YC[1],0);
+// The eye is laid round the head, not stood off it as a flat disc: every point of it is carried in along the line from within the head until it meets the skin, and set down there;
+// a point that comes down on skin turned away from us is left out (so the far eye in a turned face is cut off by the face's own edge, and nothing of it stands beyond that edge)
+var EP=function(u,v){var a=u*cl-v*sl2,b=u*sl2+v*cl,px=ec[0]+tu[0]*a+tv[0]*b,py=ec[1]+tu[1]*a+tv[1]*b,pz=ec[2]+tu[2]*a+tv[2]*b;   // (u: toward its nose; v: up)
+if(!fineE)return[px+en[0]*r*0.03,py+en[1]*r*0.03,pz+en[2]*r*0.03];
+var dx=px-O0[0],dy=py-O0[1],dz=pz-O0[2],lo=0.3,hi=1.25,k,m;for(k=0;k<9;k++){m=(lo+hi)/2;if(M.inside(HNw,O0[0]+dx*m,O0[1]+dy*m,O0[2]+dz*m,1,true))lo=m;else hi=m;}
+var sx=O0[0]+dx*lo,sy=O0[1]+dy*lo,sz=O0[2]+dz*lo;M.prox(HNw,sx,sy,sz,9);var nb=M.normalB(HNw._b);if(nb&&-nb[2]<0.04)return null;
+var dl2=r*0.03/(Math.hypot(dx,dy,dz)||1);return[sx+dx*dl2,sy+dy*dl2,sz+dz*dl2];};
+var fullE=fineE&&ef>0.3;   // (seen from far round the head, only the eye's solid parts are drawn: its lights and shadows would show as scraps)
+var eP=function(pts,col,oo){pts=pts.filter(function(p){return p;});if(pts.length>2)M.poly(pts,col,oo);},eLn=function(pts,w,col,oo){pts=pts.filter(function(p){return p;});if(pts.length>1)M.line(pts,w,col,oo);},eD=function(p,rr,col,oo){if(p)M.dot(p,rr,col,oo);};
 var EL=function(A,Bq,pw,du,dv,up){var q=[],nk=fineE?16:10;for(var k=0;k<nk;k++){var an=k/nk*6.2832,sv=Math.sin(an),uu=A*Math.cos(an)+(du||0),vv=Bq*(sv<0?-(Y.bot||1):1)*Math.pow(Math.abs(sv),pw)+(dv||0);q.push(up?EP(uu*cl+vv*sl2,-uu*sl2+vv*cl):EP(uu,vv));}return q;};   // (up: upright in its head, whatever the slant of its lids)
 var pwk=L.night&&Y.pwN?Y.pwN:Y.pw,dk=C.eyeRim;
-if(fineE&&Y.sock!==0)M.poly(EL(r*1.8,rh*1.75,1,-r*0.12,r*0.04),dk,{flat:1,a:Y.sock||0.14,z:zb*0.9});
-M.poly(EL(r*(Y.rim||1.3),rh*(Y.rim||1.3)*0.985,1.25),dk,{flat:1,z:zb});
-if(Y.duct)M.poly([EP(r*0.78,r*0.12),EP(r*(1.04+Y.duct),-r*(0.16+Y.duct*0.6)),EP(r*0.66,-rh*(Y.bot||1)*0.5)],C.duct||dk,{flat:1,z:zb*0.98});   // (the dark wedge at its inner corner, drawn down toward its nose)
-else if(Y.corner)M.line([EP(r*1.1,-r*0.1),EP(r*(1.1+Y.corner),-r*(0.1+Y.corner*0.5))],r*0.3,dk,{a:0.7,z:zb});   // (the dark line drawn out from its inner corner)
+if(fineE&&Y.sock!==0)eP(EL(r*1.8,rh*1.75,1,-r*0.12,r*0.04),dk,{flat:1,a:Y.sock||0.14,z:zb*0.9});
+eP(EL(r*(Y.rim||1.3),rh*(Y.rim||1.3)*0.985,1.25),dk,{flat:1,z:zb});
+if(Y.duct){if(ef>0.3)eP([EP(r*0.78,r*0.12),EP(r*(1.04+Y.duct),-r*(0.16+Y.duct*0.6)),EP(r*0.66,-rh*(Y.bot||1)*0.5)],C.duct||dk,{flat:1,z:zb*0.98});}   // (the dark wedge at its inner corner, drawn down toward its nose)
+else if(Y.corner)eLn([EP(r*1.1,-r*0.1),EP(r*(1.1+Y.corner),-r*(0.1+Y.corner*0.5))],r*0.3,dk,{a:0.7,z:zb});   // (the dark line drawn out from its inner corner)
 if(open){
-if(o.shine){M.poly(EL(r,rh,1),C.shine,{flat:1,z:zb*1.05});M.dot(EP(0,0),r*1.6,C.shine,{glow:0.35*o.shine,z:zb*1.1});}
-else{M.poly(EL(r,rh,1.08),C.irisEdge||mix(C.iris,[10,8,6],0.5),{flat:1,z:zb*1.05});
-if(C.irisR)C.irisR.forEach(function(g,gi){if(gi<2||fineE)M.poly(EL(r*g[0],rh*g[0],1),g[1],{flat:1,z:zb*(1.06+0.004*gi)});});
-else{M.poly(EL(r*0.87,rh*0.87,1),C.iris,{flat:1,z:zb*1.06});
-if(C.iris2&&fineE)M.poly(EL(r*0.58,rh*0.62,1),C.iris2,{flat:1,z:zb*1.07});}
-if(Y.slit){var pp=[],kp;for(kp=0;kp<16;kp++){var ap=kp/16*6.2832,cp=Math.cos(ap),uu=r*pwk*(cp<0?-1:1)*Math.pow(Math.abs(cp),1.5-0.45*pwk),vv=rh*Y.ph2*Math.sin(ap);pp.push(EP(uu*cl+vv*sl2,-uu*sl2+vv*cl));}M.poly(pp,[12,9,8],{flat:1,z:zb*1.1});}
-else M.poly(EL(r*pwk,rh*Y.ph2,pwk<0.4?1.15:1,0,0,1),[12,9,8],{flat:1,z:zb*1.1});
-if(fineE&&Y.glow){var gl=[],kg;for(kg=0;kg<=8;kg++){var ag=3.1416*(1.12+0.76*kg/8);gl.push(EP(r*0.8*Math.cos(ag),rh*0.8*Math.sin(ag)));}for(kg=8;kg>=0;kg--){var ag2=3.1416*(1.12+0.76*kg/8);gl.push(EP(r*0.52*Math.cos(ag2),rh*0.5*Math.sin(ag2)));}M.poly(gl,[255,255,250],{flat:1,a:Y.glow,z:zb*1.11});}   // (the light that gathers in the lower part of the iris, across from the point of light)
-if(fineE){var cr=[],k;for(k=0;k<=8;k++){var an=3.1416*k/8;cr.push(EP(r*Math.cos(an),rh*Math.sin(an)));}for(k=8;k>=0;k--){var an2=3.1416*k/8;cr.push(EP(r*Math.cos(an2),rh*(0.22+0.34*Math.sin(an2))));}
-M.poly(cr,[8,6,6],{flat:1,a:Y.shade||0.34,z:zb*1.12});   // (the shadow its upper lid casts across the eye)
-M.dot(EP(-r*0.3,-rh*0.32),r*0.1,[255,252,244],{z:zb*1.16,a:0.45});}
-M.dot(EP(r*0.3,rh*0.34),r*(Y.hl||(fineE?0.23:0.2)),[255,252,244],{z:zb*1.16,a:0.95});}
-if(fineE){var lid=[],k3;for(k3=1;k3<=9;k3++){var an3=3.1416*k3/10;lid.push(EP(r*(Y.lidR||1.2)*Math.cos(an3),rh*(Y.lidR?Y.lidR*0.985:1.16)*Math.pow(Math.sin(an3),1.2)));}if(Y.lid!==0)M.line(lid,r*(Y.lid||0.2),dk,{z:zb*1.18,min:0.5});}   // (the upper lid, drawn the heavier)
+if(o.shine){eP(EL(r,rh,1),C.shine,{flat:1,z:zb*1.05});eD(EP(0,0),r*1.6,C.shine,{glow:0.35*o.shine,z:zb*1.1});}
+else{eP(EL(r,rh,1.08),C.irisEdge||mix(C.iris,[10,8,6],0.5),{flat:1,z:zb*1.05});
+if(C.irisR)C.irisR.forEach(function(g,gi){if(gi<2||fineE)eP(EL(r*g[0],rh*g[0],1),g[1],{flat:1,z:zb*(1.06+0.004*gi)});});
+else{eP(EL(r*0.87,rh*0.87,1),C.iris,{flat:1,z:zb*1.06});
+if(C.iris2&&fineE)eP(EL(r*0.58,rh*0.62,1),C.iris2,{flat:1,z:zb*1.07});}
+if(Y.slit){var pp=[],kp;for(kp=0;kp<16;kp++){var ap=kp/16*6.2832,cp=Math.cos(ap),uu=r*pwk*(cp<0?-1:1)*Math.pow(Math.abs(cp),1.5-0.45*pwk),vv=rh*Y.ph2*Math.sin(ap);pp.push(EP(uu*cl+vv*sl2,-uu*sl2+vv*cl));}eP(pp,[12,9,8],{flat:1,z:zb*1.1});}
+else eP(EL(r*pwk,rh*Y.ph2,pwk<0.4?1.15:1,0,0,1),[12,9,8],{flat:1,z:zb*1.1});
+if(fullE&&Y.glow){var gl=[],kg;for(kg=0;kg<=8;kg++){var ag=3.1416*(1.12+0.76*kg/8);gl.push(EP(r*0.8*Math.cos(ag),rh*0.8*Math.sin(ag)));}for(kg=8;kg>=0;kg--){var ag2=3.1416*(1.12+0.76*kg/8);gl.push(EP(r*0.52*Math.cos(ag2),rh*0.5*Math.sin(ag2)));}eP(gl,[255,255,250],{flat:1,a:Y.glow,z:zb*1.11});}   // (the light that gathers in the lower part of the iris, across from the point of light)
+if(fullE){var cr=[],k;for(k=0;k<=8;k++){var an=3.1416*k/8;cr.push(EP(r*Math.cos(an),rh*Math.sin(an)));}for(k=8;k>=0;k--){var an2=3.1416*k/8;cr.push(EP(r*Math.cos(an2),rh*(0.22+0.34*Math.sin(an2))));}
+eP(cr,[8,6,6],{flat:1,a:Y.shade||0.34,z:zb*1.12});   // (the shadow its upper lid casts across the eye)
+eD(EP(-r*0.3,-rh*0.32),r*0.1,[255,252,244],{z:zb*1.16,a:0.45});}
+if(!fineE||ef>0.3)eD(EP(r*0.3,rh*0.34),r*(Y.hl||(fineE?0.23:0.2)),[255,252,244],{z:zb*1.16,a:0.95});}
+if(fullE){var lid=[],k3;for(k3=1;k3<=9;k3++){var an3=3.1416*k3/10;lid.push(EP(r*(Y.lidR||1.2)*Math.cos(an3),rh*(Y.lidR?Y.lidR*0.985:1.16)*Math.pow(Math.sin(an3),1.2)));}if(Y.lid!==0)eLn(lid,r*(Y.lid||0.2),dk,{z:zb*1.18,min:0.5});}   // (the upper lid, drawn the heavier)
 }
-else M.line([EP(-r,0),EP(0,-r*0.25),EP(r,0)],r*0.3,dk,{z:zb*1.05});
+else eLn([EP(-r,0),EP(0,-r*0.25),EP(r,0)],r*0.3,dk,{z:zb*1.05});
 }
 });
 function surf(f,an){   // a point on the trunk's skin at f along it, an round it (0: its side, 1.57: its back), and the way the skin faces there
@@ -2339,7 +2348,7 @@ lcol:function(fore,dn,sn,o,C){return C.cal&&!fore&&dn<0.4?c3Mix(C.org,C.white,c3
 loafPaws:[0.045],
 nb:[0.112,0.198],nk:{back:0.05,down:0.042,hb:0.026,R:[[0.036,0.034,0.04],[0.042,0.041,0.045],[0.039,0.037,0.04],[0.037,0.035,0.035]]},hd0:[0.05,0.046],hd1:[0.085,-0.11],hdUp:0.25,sitHead:0.012,loafHead:-0.012,tilt0:0.03,tiltK:0.9,
 // the head: all but a ball, broad between the ears and across the cheeks, with a short blunt muzzle
-HS:[[-0.018,0.004,0.038,0.038,0.032],[0.0,0.006,0.047,0.044,0.037],[0.018,0.005,0.049,0.043,0.039],[0.032,0.002,0.045,0.037,0.038],[0.042,-0.002,0.036,0.028,0.034],[0.049,-0.005,0.024,0.018,0.026],[0.052,-0.006,0.01,0.008,0.012]],
+HS:[[-0.018,0.004,0.038,0.038,0.032],[0.0,0.006,0.047,0.044,0.037],[0.018,0.005,0.049,0.043,0.039],[0.032,0.002,0.047,0.039,0.038],[0.042,-0.001,0.042,0.033,0.036],[0.049,-0.004,0.034,0.026,0.031],[0.0535,-0.006,0.021,0.016,0.021],[0.055,-0.0065,0.008,0.006,0.008]],
 // its muzzle: small and blunt, set low in the front of its face: the whisker pads, the nose between them, the chin beneath
 muz:{S:[[0.03,-0.014,0.02,0.012,0.014],[0.046,-0.015,0.0235,0.0135,0.016],[0.057,-0.016,0.0215,0.012,0.0155],[0.064,-0.017,0.016,0.009,0.012],[0.0675,-0.0175,0.008,0.005,0.006]],col:function(v,sn,cs,o,C){return sn<-0.4?c3Mix(C.white,C.shade,0.4):C.white;}},
 ncol:function(v,sn,cs,o,C){return C.cal&&sn>0.2&&cs>0?c3Mix(C.org,C.white,1-c3Sm((sn-0.2)/0.3)):C.white;},
