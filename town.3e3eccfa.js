@@ -9536,6 +9536,13 @@ ctx.strokeStyle=zc(S.legs,0.9);ctx.lineWidth=Math.max(L*0.016,0.6/Math.max(1,RL.
 wing(false);
 }
 // a solid small bird, drawn in the place already set for it: seen a little from in front and from above, as the scene is seen
+// A special visitor as a solid figure, for its portrait: standing in the picture's own space, seen a little from above and turned partly toward us (false: no such figure to be had)
+function fig3(ctx,fn,o,yaw,tp,m){
+if(!fn)return false;
+var T=ctx.getTransform(),det=T.a*T.d-T.b*T.c||1,ll=[(T.d*LS[0]-T.c*LS[1])/det,(-T.b*LS[0]+T.a*LS[1])/det],cy=Math.cos(yaw),sy=Math.sin(yaw);
+fn(ctx,function(X,Y,Z){var xs=X*cy-Z*sy,za=X*sy+Z*cy;return{x:xs,y:-(Y+za*tp),k:1,d:50+za};},{x:0,y:0,z:0,hx:1,hz:0,m:m||1},o,{ls:ll,tint:[1,1,1],night:false});
+return true;
+}
 function bird3Local(ctx,kind,o,fly){
 var T=ctx.getTransform(),det=T.a*T.d-T.b*T.c||1,ll=[(T.d*LS[0]-T.c*LS[1])/det,(-T.b*LS[0]+T.a*LS[1])/det];
 var s=CAM&&CAM.s?Math.min(0.9,CAM.s):0.55,tp=s/Math.sqrt(1-s*s),ph=(fly?-0.3:-0.45)-(o.turn||0)*0.6,cy=Math.cos(ph),sy=Math.sin(ph),p={},k;for(k in o)p[k]=o[k];
@@ -15509,22 +15516,24 @@ if(size)lastReq=refresh(false);
 return api;
 }
 var PORTRAIT={
-shironeko:[0.62,'autumn',function(c){catPaint(c,{pose:'sit',coat:'white',face:1,t:0.4});},true],
-mikeneko:[0.62,'summer',function(c){catPaint(c,{pose:'loaf',coat:'mike',face:1,t:0.4});},true],
-kitsune:[1.3,'autumn',function(c){foxPaint2(c,{t:0.4,blink:1});},true],
-shirasagi:[1.1,'summer',function(c){waderPaint(c,'sagi',{t:0.4,ext:0.5});},true],
-tancho:[1.8,'winter',function(c){waderPaint(c,'tsuru',{t:0.4,ext:0.5});},true],
-tsubame:[0.5,'spring',function(c,k){c.strokeStyle='rgb(92,70,52)';c.lineWidth=k*0.025;c.lineCap='round';c.beginPath();c.moveTo(-k*0.13,2);c.lineTo(k*0.13,2);c.stroke();drawPerched(c,0,0,k,'swallow',{face:-1,look:false,peck:0,bob:0,wings:0,tint:[1,1,1],shadow:false});},false,true],
-shika:[2.2,'autumn',function(c){sikaPaint(c,{t:0.4});},true],
-usagi:[0.8,'winter',function(c){harePaint2(c,{t:0.4,blink:1});},true],
-kawasemi:[0.75,'summer',function(c){c.strokeStyle='rgb(92,70,52)';c.lineWidth=0.03;c.lineCap='round';c.beginPath();c.moveTo(-0.16,0.012);c.lineTo(0.14,0.008);c.stroke();sb3Paint(c,'kawasemi',{t:0.4,blink:1});},false],
-tanuki:[1.1,'autumn',function(c){tanukiPaint2(c,{t:0.4,blink:1});},true],
+shironeko:[0.62,'autumn',function(c){if(!fig3(c,AT.cat3,{t:0.4,sit:1,coat:'white',head:{yaw:0.9,pitch:0.05}},-0.6,0.3,1.6))catPaint(c,{pose:'sit',coat:'white',face:1,t:0.4});},true],
+mikeneko:[0.62,'summer',function(c){if(!fig3(c,AT.cat3,{t:0.4,loaf:1,coat:'calico',head:{yaw:0.8}},-0.6,0.3,1.6))catPaint(c,{pose:'loaf',coat:'mike',face:1,t:0.4});},true],
+kitsune:[1.3,'autumn',function(c){if(!fig3(c,AT.fox3,{t:0.4,amp:0,head:{yaw:0.9,pitch:0.1}},-0.55,0.3,1.3))foxPaint2(c,{t:0.4,blink:1});},true],
+shirasagi:[1.1,'summer',function(c){if(!fig3(c,AT.heron3,{t:0.4,ext:0.75},-0.45,0.26,2))waderPaint(c,'sagi',{t:0.4,ext:0.5});},true],
+tancho:[1.8,'winter',function(c){if(!fig3(c,AT.heron3,{t:0.4,ext:0.8,crane:true},-0.45,0.26,3))waderPaint(c,'tsuru',{t:0.4,ext:0.5});},true],
+tsubame:[0.5,'spring',function(c,k){if(AT.bird3){c.scale(k,k);c.strokeStyle='rgb(92,70,52)';c.lineWidth=0.012;c.lineCap='round';c.beginPath();c.moveTo(-0.13,0.006);c.lineTo(0.13,0.004);c.stroke();fig3(c,AT.bird3,{spec:AT.TSUBAME3,kind:'tsubame',fly:0,t:0.4,bv:BIRDV},-0.45,0.4,1);return;}c.strokeStyle='rgb(92,70,52)';c.lineWidth=k*0.025;c.lineCap='round';c.beginPath();c.moveTo(-k*0.13,2);c.lineTo(k*0.13,2);c.stroke();drawPerched(c,0,0,k,'swallow',{face:-1,look:false,peck:0,bob:0,wings:0,tint:[1,1,1],shadow:false});},false,true],
+shika:[2.2,'autumn',function(c){if(!fig3(c,AT.deer3,{t:0.4,amp:0,antler:1,coatK:0.2,head:{yaw:0.8}},-0.5,0.26,1.8))sikaPaint(c,{t:0.4});},true],
+usagi:[0.8,'winter',function(c){if(!fig3(c,AT.hare3,{t:0.4,head:{yaw:0.7}},-0.5,0.3,1.7))harePaint2(c,{t:0.4,blink:1});},true],
+kawasemi:[0.75,'summer',function(c){c.strokeStyle='rgb(92,70,52)';c.lineWidth=0.03;c.lineCap='round';c.beginPath();c.moveTo(-0.16,0.012);c.lineTo(0.14,0.008);c.stroke();birdPaint2(c,'kawasemi',{t:0.4,blink:1});},false],
+tanuki:[1.1,'autumn',function(c){if(!fig3(c,AT.tanuki3,{t:0.4,amp:0,head:{yaw:0.8,pitch:0.08}},-0.55,0.3,1.45))tanukiPaint2(c,{t:0.4,blink:1});},true],
 nishikigoi:[1.4,'summer',function(c,k){
+if(AT.koi3){c.scale(k,k);var pt=koiPattern('kohaku',mulberry32(5)),Lk=1.1,T=c.getTransform(),det=T.a*T.d-T.b*T.c||1,ll=[(T.d*LS[0]-T.c*LS[1])/det,(-T.b*LS[0]+T.a*LS[1])/det];   // (the solid fish, seen from above and a little to one side, so that its pattern shows)
+AT.koi3(c,function(X,Y,Z){return{x:X,y:Z*0.84-Y*0.54-0.36,k:1,d:50-Y*0.84-Z*0.54};},{L:Lk,w3:function(f){return{p:[(0.5-f)*Lk,0,Math.sin(f*2.4-0.6)*Lk*0.05],n:[0,0,1]};}},{pat:pt,t:0.4,ph:0,beat:0,amp:0,air:true,halfW:koiHalfW,col:function(q){return q;}},{ls:ll});return;}
 var pat=koiPattern('kohaku',mulberry32(5)),L=k*1.1;
 var at=function(f,v){return{x:(0.5-f)*L,y:-k*0.35+Math.sin(f*2.4-0.6)*L*0.05+v*koiHalfW(f)*L*0.85};};
 koiBody(c,at,pat,function(col,a){return rgb(col,a===undefined?1:a);},L,0,0,0,0,true);
 },false,true],
-inu:[1.0,'summer',function(c){dogPaint(c,{pose:'stand',face:1,t:0.4,wag:0.3});},true]
+inu:[1.0,'summer',function(c){if(!fig3(c,AT.dog3,{t:0.4,amp:0,wag:0.3,head:{yaw:0.9,pitch:0.05}},-0.55,0.3,1.6))dogPaint(c,{pose:'stand',face:1,t:0.4,wag:0.3});},true]
 };
 function rarePortrait(canvas,id,opts){
 opts=opts||{};
