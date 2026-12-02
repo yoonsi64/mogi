@@ -2495,11 +2495,16 @@ var hip=[lp(lp(lp(-0.12,-0.1,up),-0.16,e),-0.115,ar),-lp(lp(lp(-0.172,-0.14,up),
 [1,-1].forEach(function(sd){
 var far=sd*cs0<0?0.86:1,z=0.034*sd,sit=1-cl(th*3),tS=1-0.32*e;
 // the hind leg: a great round haunch, a short shin, the long foot laid along the ground (or trailed behind it in the leap)
-var tf=[hf[0],-hf[1]+0.02*sit,z*1.3],h0=[hip[0],hip[1]-0.02,z];
-// Its foot turns about the ball of it and keeps its length: flat while it sits; as the leg thrusts, the heel rises and the foot comes to lie along the line from its toes toward its hip
-// (so at the push it stands on its toes under its rump, and in the air the whole leg trails behind it: thigh, shin and foot all one way)
-var aH=Math.PI-Math.atan2(h0[1]-tf[1],h0[0]-tf[0]),fa=th*Math.max(1,Math.min(2.85,aH)),heel=[tf[0]-0.135*Math.cos(fa),Math.min(tf[1]+0.135*Math.sin(fa)+0.004*sit+hH,Math.max(tf[1]+0.02,h0[1]-0.014)),z*1.25],kn=c3Knee(h0,heel,0.12,0.11,1);kn[2]=z*lp(1.08,1.3,e);
-var ta=fa*cl(-hf[1]/0.05),toe=[tf[0]+0.068*Math.cos(ta),tf[1]-0.068*Math.sin(ta)-0.003*sit,z*1.3],td=[toe[0]-tf[0],toe[1]-tf[1]],tl=Math.hypot(td[0],td[1])||1;
+var h0=[hip[0],hip[1]-0.02,z],bx=hf[0],by=-hf[1]+0.02*sit,air=cl(-hf[1]/0.04),wz=Math.max(th,air);
+// The leg is a chain of three: thigh, shin, foot. Sitting, the foot lies flat and the rest follows from it. Thrusting or in the air, it is folded as a Z:
+// the thigh forward of the line from hip to toes, the shin back from the knee, the foot again the way the thigh goes. A Z cannot pass through itself:
+// stretched far behind it opens almost straight, all three parts trailing one way; drawn up beneath the body it closes, the knee forward, the heel back, the toes forward.
+// (Where the toes are asked to be nearer the hip than a folded leg can bring them, or further than it can reach, they are put as near to that as the leg allows.)
+var ddx=bx-h0[0],ddy=by-h0[1],DD=Math.hypot(ddx,ddy)||1e-6,Dc=Math.max(0.172,Math.min(0.36,DD));if(wz>0&&Dc!==DD){var kq=lp(1,Dc/DD,wz);bx=h0[0]+ddx*kq;by=h0[1]+ddy*kq;ddx=bx-h0[0];ddy=by-h0[1];DD=Math.hypot(ddx,ddy)||1e-6;}
+var phi=Math.atan2(ddy,ddx);if(phi>0.5)phi-=6.2832;var AAz=0.255,alZ=Math.min(0.1,phi+Math.acos(Math.max(-1,Math.min(1,(AAz*AAz+DD*DD-0.0121)/(2*AAz*DD))))),gam=wz*alZ;
+var tf=[bx,by,z*1.3],heel=[bx-0.135*Math.cos(gam),by-0.135*Math.sin(gam)+0.004*sit+hH*(1-wz),z*1.25];
+var kdx=heel[0]-h0[0],kdy=heel[1]-h0[1],kd=Math.hypot(kdx,kdy)||1e-6,kdd=Math.max(0.012,Math.min(0.2298,kd)),ka=(0.0144-0.0121+kdd*kdd)/(2*kdd),kh=Math.sqrt(Math.max(0,0.0144-ka*ka)),kn=[h0[0]+kdx/kd*ka-kdy/kd*kh,h0[1]+kdy/kd*ka+kdx/kd*kh,z*lp(1.08,1.3,e)];   // (the knee: always to the fore of the line from hip to heel)
+var ta=gam*air,toe=[tf[0]+0.068*Math.cos(ta),tf[1]+0.068*Math.sin(ta)-0.003*sit,z*1.3],td=[toe[0]-tf[0],toe[1]-tf[1]],tl=Math.hypot(td[0],td[1])||1;
 // It is built of three parts, as the leg itself is: the thigh, a full rounded mass against its side; the shin, slimmer, folded beneath it when it sits; and the foot, long, broad and flat, round at heel and toe.
 // (One skin swept through all three would crease like a string of sausages where the leg folds sharp at knee and heel.)
 function rfd(a,b){return[-(b[1]-a[1]),b[0]-a[0],0];}   // (a direction across a part within the plane it moves in: its skin's breadth is then always measured from side to side)
@@ -2511,7 +2516,7 @@ var fu=[(tf[0]-heel[0]),(tf[1]-heel[1])],ful=Math.hypot(fu[0],fu[1])||1;
 var FQ=[{p:[heel[0]-fu[0]/ful*0.006,heel[1]-fu[1]/ful*0.006,heel[2]],r:[0.019,0.019]},{p:mix(heel,tf,0.32),r:[0.0235,0.021]},{p:mix(heel,tf,0.7),r:[0.025,0.0205]},{p:tf,r:[0.025,0.0195]},{p:toe,r:[0.0225,0.0165]},{p:[toe[0]+td[0]/tl*0.013,toe[1]+td[1]/tl*0.013-0.002*sit,toe[2]],r:[0.016,0.011]}];if(SM){FQ.splice(5,1);FQ.splice(1,1);}
 var Hfo=J.add(M.root(M.shape(FQ,{fur:FUR*1.3,fd:1,k:far,z:-ZL*1.1,nmin:8,nmax:16,fine:4.2,submin:2,ref0:rfd(heel,tf)}),99));
 LATER.push(function(){M.loft(Ht,0,function(){return hc;},J.limb(Ht));M.loft(Hk,0,function(){return hc;},J.limb(Hk));M.loft(Hfo,0,function(k,sn){return sn<-0.3?mix(FC,C.shade,0.3):FC;},J.limb(Hfo));});
-if(dp>170&&fa<0.5){var tw=0.025;[-0.42,0,0.42].forEach(function(j){var zz=j*tw*0.8,q3=[[0.78,0.0205],[1,0.0195]].map(function(w){var p=mix(heel,tf,w[0]);return[p[0],p[1]+w[1]*Math.sqrt(Math.max(0.05,1-zz*zz/(tw*tw)))*1.05,p[2]+zz];});q3.push([toe[0]+0.002,toe[1]+0.0165*0.9,toe[2]+zz*0.9]);q3.push([toe[0]+0.014,toe[1]+0.004,toe[2]+zz*0.8]);
+if(dp>170&&gam>-0.5){var tw=0.025;[-0.42,0,0.42].forEach(function(j){var zz=j*tw*0.8,q3=[[0.78,0.0205],[1,0.0195]].map(function(w){var p=mix(heel,tf,w[0]);return[p[0],p[1]+w[1]*Math.sqrt(Math.max(0.05,1-zz*zz/(tw*tw)))*1.05,p[2]+zz];});q3.push([toe[0]+0.002,toe[1]+0.0165*0.9,toe[2]+zz*0.9]);q3.push([toe[0]+0.014,toe[1]+0.004,toe[2]+zz*0.8]);
 M.line(q3,0.0018,o.brown?[70,50,40]:[120,108,100],{a:0.5,z:-ZL*1.7,min:0.4});});}   // (its toes)
 // the foreleg
 var ft=[ff[0],-ff[1]+0.018,z*0.8],el=[lp(sh[0],ft[0],0.5)-0.02-fx*0.03,lp(sh[1],ft[1],0.5)-fx*0.02,z*0.85],wr=mix(el,ft,0.78),pw=[ft[0]+0.014,ft[1]-0.004,ft[2]];
