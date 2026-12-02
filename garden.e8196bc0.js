@@ -10739,7 +10739,7 @@ return true;
 function bird3Local(ctx,kind,o,fly){
 var T=ctx.getTransform(),det=T.a*T.d-T.b*T.c||1,ll=[(T.d*LS[0]-T.c*LS[1])/det,(-T.b*LS[0]+T.a*LS[1])/det];
 var s=CAM&&CAM.s?Math.min(0.9,CAM.s):0.55,tp=s/Math.sqrt(1-s*s),ph=(fly?-0.3:-0.45)-(o.turn||0)*0.6,cy=Math.cos(ph),sy=Math.sin(ph),p={},k;for(k in o)p[k]=o[k];
-p.spec=SB3[kind];p.kind=kind;p.fly=fly?1:0;p.bv=BIRDV;
+p.spec=(AT.BIRD3T&&AT.BIRD3T[kind])||SB3[kind];p.kind=kind;p.fly=fly?1:0;p.bv=BIRDV;
 AT.bird3(ctx,function(X,Y,Z){var xs=X*cy-Z*sy,za=X*sy+Z*cy;return{x:xs,y:-(Y+za*tp),k:1,d:50+za};},{x:0,y:0,z:0,hx:1,hz:0,m:1},p,{ls:ll,tint:RL.tint,night:RL.night,lod:MODE==='m'});
 }
 function birdPaint2(ctx,kind,o){if(AT.bird3&&SB3[kind])bird3Local(ctx,kind,o,false);else sb3Paint(ctx,kind,o);}
