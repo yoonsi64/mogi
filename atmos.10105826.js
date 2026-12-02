@@ -2415,7 +2415,7 @@ function dog3(ctx,proj,O,o,L){var p={},k;for(k in o)p[k]=o[k];quad3(ctx,proj,O,p
 // The sika deer: long-legged, chestnut and spotted in summer, grey-brown in winter, a white rump; the stag carries antlers.
 var DEER3={hnmaxB:24,hfineB:4.2,hsub:2,
 G:(function(){var g=q3G(2.2);g.walk={b:0.66,off:[0.2,0.7,0,0.5],lift:0.12};g.bound={b:0.3,off:[0.06,0.1,0,0.04],lift:0.2};return g;})(),strideMax:2.0,stride:0.8,furMin:70,zl:0.03,bob:0.008,belly:0.43,loafY:0.02,crouchK:0.1,sitDrop:0.3,sitPitch:0.3,bowPitch:0.3,bowDrop:0,farK:0.8,furA:0.7,
-C:function(o,L){var w=o.coatK===undefined?0.5:o.coatK,k=o.hind?0.94:1;return{w:w,k:k,fat:1,neck:1+(o.rut||0)*0.22,coat:c3Mix([176,98,50],[104,90,76],w),dor:c3Mix([84,48,30],[58,50,46],w),belly:[208,190,162],white:[242,238,228],blk:[34,28,26],leg:c3Mix([146,98,64],[104,90,78],w),nose:[30,24,24],earIn:[226,206,186],earDeep:[170,130,110],earEdge:[236,224,206],eyeRim:[30,22,20],iris:[52,34,24],shine:[214,240,200],bone:o.velvet?[136,104,84]:[216,198,164]};},
+C:function(o,L){var w=o.coatK===undefined?0.5:o.coatK,k=o.hind?0.94:1;return{w:w,k:k,fat:1,neck:1+(o.rut||0)*0.22,coat:c3Mix([176,98,50],[104,90,76],w),dor:c3Mix([84,48,30],[58,50,46],w),belly:[208,190,162],white:[242,238,228],blk:[34,28,26],leg:c3Mix([146,98,64],[104,90,78],w),nose:[30,24,24],earIn:[236,214,196],earDeep:[188,140,122],earEdge:[244,234,218],eyeRim:[26,18,16],iris:[52,34,24],irisEdge:[30,20,14],irisR:[[0.93,[44,28,20]],[0.8,[70,46,28]],[0.5,[52,34,22]]],shine:[214,240,200],bone:o.velvet?[136,104,84]:[216,198,164]};},
 T:[[-0.43,0.662,0.562,0.02],[-0.402,0.7,0.5,0.075],[-0.32,0.716,0.456,0.105],[-0.2,0.72,0.45,0.11],[-0.06,0.72,0.445,0.115],[0.08,0.725,0.43,0.115],[0.2,0.736,0.415,0.11],[0.3,0.736,0.43,0.095],[0.362,0.712,0.47,0.065],[0.396,0.672,0.53,0.02]],
 tcol:function(f,sn,cs,o,C){var c=C.coat;if(sn>0.72)c=c3Mix(c,C.dor,c3Sm((sn-0.72)/0.2)*0.85);if(sn<-0.3)c=c3Mix(c,C.belly,c3Sm((-sn-0.3)/0.45));
 if(f<-0.35){var rp=c3Sm((-0.35-f)/0.04)*c3Sm((0.75-Math.abs(sn-0.05))/0.3);c=c3Mix(c,C.white,rp);if(sn>0.62)c=c3Mix(c,C.blk,0.7*c3Sm((sn-0.62)/0.12)*c3Sm((-0.35-f)/0.03));}return c;},
@@ -2424,17 +2424,27 @@ hind:{l1:0.21,l2:0.25,pn:0.21,f0:-0.03,sitF:0.2,tk:[-0.16,0.2],pdx:-0.2,toe:0.03
 fore:{l1:0.17,l2:0.21,pn:0.2,f0:-0.012,sitF:0.03,bowF:0.25,tk:[0.06,0.2],toe:0.03,pw:0.018,rootUp:0.06,R:{root:[0.026,0.055],top:[0.044,0.068],mid:[0.036,0.052],kn:[0.026,0.032],sh:0.0185,ho:0.018,ca:0.014}},
 lcol:function(fore,dn,sn,o,C){return dn>0.9?C.blk:c3Mix(c3Mix(C.coat,C.leg,c3Sm(dn/0.35)),C.belly,sn<0?0.4*c3Sm(-sn/0.7):0);},
 nb:[0.335,0.69],nk:{back:0.1,down:0.1,hb:0.06,R:[[0.1,0.12,0.13],[0.076,0.085,0.1],[0.058,0.06,0.07],[0.05,0.048,0.05]]},hd0:[0.2,0.3],hd1:[0.37,-0.53],hdUp:0.5,sitHead:0,loafHead:0,tilt0:0.12,tiltK:1.15,
-HS:[[-0.03,0.005,0.052,0.053,0.05],[0.005,0.007,0.061,0.06,0.056],[0.048,0.002,0.058,0.055,0.058],[0.09,-0.01,0.047,0.044,0.05],[0.128,-0.022,0.038,0.035,0.04],[0.164,-0.032,0.034,0.03,0.033],[0.194,-0.039,0.031,0.026,0.028],[0.212,-0.042,0.022,0.019,0.02],[0.219,-0.043,0.004,0.004,0.004]],
+HS:[[-0.03,0.006,0.05,0.052,0.05],[0.0,0.01,0.06,0.06,0.058],[0.04,0.008,0.062,0.058,0.064],[0.08,0.0,0.055,0.05,0.062],[0.11,-0.011,0.045,0.041,0.05],[0.14,-0.021,0.038,0.034,0.041],[0.168,-0.03,0.035,0.031,0.035],[0.189,-0.036,0.033,0.029,0.031],[0.2,-0.039,0.026,0.023,0.024],[0.2045,-0.04,0.008,0.007,0.007]],
 ncol:function(v,sn,cs,o,C){var c=C.coat;if(sn<-0.2)c=c3Mix(c,C.belly,c3Sm((-sn-0.2)/0.5)*0.8);if(sn>0.7)c=c3Mix(c,C.dor,0.5);return c;},
-hcol:function(v,sn,cs,o,C){var ac=Math.abs(cs),c=c3Mix(C.coat,C.dor,0.45*c3Sm((sn-0.45)/0.3)*c3Sm((v-0.18)/0.15)*(1-c3Sm((v-0.7)/0.12)));   // (darker down its brow and the bridge of its nose)
-if(sn<-0.15)c=c3Mix(c,C.belly,c3Sm((-sn-0.15)/0.4));   // (pale under the jaw)
-c=c3Mix(c,C.belly,0.55*c3Sm((v-0.2)/0.08)*(1-c3Sm((v-0.5)/0.1))*c3Sm((ac-0.45)/0.25)*c3Sm((sn+0.3)/0.3)*(1-c3Sm((sn-0.75)/0.2)));   // (a paler ring about its eye)
-if(v>0.9)c=c3Mix(c,C.blk,0.9);else if(v>0.7)c=c3Mix(c,C.white,0.75*c3Sm((v-0.7)/0.08)*c3Sm((0.45-sn)/0.5));   // (white round its muzzle and chin, behind the black nose)
+hcol:function(v,sn,cs,o,C){var ac=Math.abs(cs),c=c3Mix(C.coat,C.dor,0.5*c3Sm((sn-0.5)/0.3)*c3Sm((v-0.1)/0.1)*(1-c3Sm((v-0.62)/0.14)));   // (darker down its brow and the bridge of its nose)
+if(sn<-0.2)c=c3Mix(c,C.belly,c3Sm((-sn-0.2)/0.4));   // (pale under the jaw)
+c=c3Mix(c,C.belly,0.6*c3Sm((v-0.24)/0.06)*(1-c3Sm((v-0.46)/0.08))*c3Sm((ac-0.4)/0.25)*c3Sm((sn-0.05)/0.25)*(1-c3Sm((sn-0.88)/0.1)));   // (a paler ring about its eye)
+c=c3Mix(c,C.white,0.85*c3Sm((v-0.58)/0.08)*c3Sm((0.35-sn)/0.5));if(sn<-0.35&&v>0.55)c=c3Mix(c,C.white,0.9*c3Sm((v-0.55)/0.1));   // (white round its muzzle behind the nose, and its chin)
+if(v>0.72)c=c3Mix(c,C.blk,0.94*c3Sm((v-0.72)/0.05)*c3Sm((sn+0.38)/0.2));   // (its nose: black over the whole blunt end of the muzzle, down to the lip)
 return c;},
-nose:[0.2115,-0.038,0.0165],
-ear:{base:[-0.03,0.036,0.042],tip:[-0.07,0.098,0.128],w:0.04,th:0.014,belly:1.12,mid:0.84,round:0.007,lay:0.05,face:[0.82,0.25,0.5]},earBack:function(k,o,C){return c3Mix(C.coat,C.dor,0.4);},
-eye:{c:[0.062,0.004],dir:[0.22,0.33,0.92],r:0.0128,h:0.78,slant:0.18,pw:0.86,pwN:0.92,ph2:0.6,corner:0.7,sock:0.1},
+
+ear:{base:[-0.026,0.04,0.04],tip:[-0.052,0.15,0.108],w:0.042,th:0.016,belly:1.16,mid:0.86,round:0.008,lay:0.05,face:[0.78,0.1,0.62]},earBack:function(k,o,C){return c3Mix(C.coat,C.dor,0.4);},
+eye:{c:[0.085,0.0],dir:[0.2,0.5,0.84],r:0.0165,h:0.74,slant:0.2,pw:0.7,pwN:0.9,ph2:0.5,rim:1.2,lid:0.24,lidR:1.1,hl:0.2,glow:0.14,shade:0.3,sock:0},
 extra:function(M,HP,HD,o,C,E){
+if(E.dp>150){var zf=-E.ZL*2.2;   // its face: the dark slit of the gland before each eye, the line of its mouth, its nostrils, the light on its wet nose
+[1,-1].forEach(function(sd){var g1=E.hcast([0.102,-0.006],[0.3,0.34,0.89],sd),g2=E.hcast([0.114,-0.011],[0.3,0.24,0.92],sd);if(M.faces(g1,HD(0.2,0.3,0.9*sd))>0.1)M.line([g1,g2],0.0034,[60,38,30],{a:0.6,z:zf,min:0.5});
+var q=[E.hsurf(0.198,-0.95,sd),E.hsurf(0.182,-0.72,sd),E.hsurf(0.155,-0.66,sd),E.hsurf(0.128,-0.7,sd)];if(M.faces(q[2],HD(0.1,-0.4,0.9*sd))>0)M.line(q,0.0022,[70,40,34],{a:0.7,z:zf,min:0.5});
+var n1=E.hcast([0.176,-0.037],[0.9,0.16,0.4],sd),n2=E.hcast([0.176,-0.037],[0.78,0.3,0.55],sd);if(M.faces(n1,HD(0.9,0.1,0.4*sd))>0)M.line([n1,n2],0.0036,[6,5,5],{z:zf,min:0.5});});
+// (the long pale hairs within its ears)
+var eB=DEER3.ear.base,eT=DEER3.ear.tip,eF=DEER3.ear.face,eA=[eT[0]-eB[0],eT[1]-eB[1],eT[2]-eB[2]],eS=[eA[1]*eF[2]-eA[2]*eF[1],eA[2]*eF[0]-eA[0]*eF[2],eA[0]*eF[1]-eA[1]*eF[0]],eSl=Math.hypot(eS[0],eS[1],eS[2])||1;
+[1,-1].forEach(function(sd){if(M.faces(null,HD(eF[0],eF[1],eF[2]*sd))<0.15)return;for(var h=0;h<6;h++){var sx=(h-2.5)*0.0085/eSl,u0=0.1,u1=0.36+0.07*((h*7)%3);
+M.line([HP(eB[0]+eA[0]*u0+eS[0]*sx+eF[0]*0.01,eB[1]+eA[1]*u0+eS[1]*sx+eF[1]*0.01,(eB[2]+eA[2]*u0+eS[2]*sx+eF[2]*0.01)*sd),HP(eB[0]+eA[0]*u1+eS[0]*sx*1.5+eF[0]*0.012,eB[1]+eA[1]*u1+eS[1]*sx*1.5+eF[1]*0.012,(eB[2]+eA[2]*u1+eS[2]*sx*1.5+eF[2]*0.012)*sd)],0.0016,[250,244,232],{a:0.5,z:zf*1.1,min:0.45});}});
+var hl=E.hcast([0.176,-0.037],[0.86,0.5,0],1);if(M.faces(hl,HD(0.8,0.5,0))>0.1)M.dot(hl,0.004,[226,226,232],{a:0.4,z:zf});}
 if(C.w<0.5&&E.dp>55){   // its summer spots, in rows along its sides and back
 var al=(1-C.w*2)*0.9,row,k;
 var NRW=E.dp>120?6:5;for(row=0;row<NRW;row++)for(k=0;k<13;k++)[1,-1].forEach(function(sd){var h1=c3Hash(k*31+row*7+(sd>0?0:500)),h2=c3Hash(k*17+row*13+(sd>0?900:77)),h3=c3Hash(k*5+row*29+(sd>0?40:333));
@@ -2446,7 +2456,7 @@ var B=[[-0.01,0.05,0.028],[-0.04,0.13,0.07],[-0.09,0.24,0.11],[-0.1,0.36,0.12],[
 for(i=1;i<B.length;i++)M.cap(HP(B[i-1][0],B[i-1][1],B[i-1][2]*sd),HP(B[i][0],B[i][1],B[i][2]*sd),r[i-1],r[i],C.bone,{bare:1,tube:r[i-1],hi:1.25,lo:0.62,z:-E.ZL});
 [[1,[0.06,0.2,0.08],0.008],[2,[0.0,0.34,0.15],0.007],[3,[-0.16,0.44,0.13],0.0065]].forEach(function(q){M.cap(HP(B[q[0]][0],B[q[0]][1],B[q[0]][2]*sd),HP(q[1][0],q[1][1],q[1][2]*sd),q[2],0.002,C.bone,{bare:1,tube:q[2],hi:1.25,lo:0.62,z:-E.ZL});});
 });
-if(o.mouth)M.cap(HP(0.165,-0.06-0.012*o.mouth,0),HP(0.204,-0.062-0.02*o.mouth,0),0.014,0.009,c3Mix(C.coat,C.blk,0.4),{bare:1});
+if(o.mouth)M.cap(HP(0.152,-0.058-0.012*o.mouth,0),HP(0.19,-0.06-0.02*o.mouth,0),0.014,0.009,c3Mix(C.coat,C.blk,0.4),{bare:1});
 },
 tail:{at:[-0.41,0.655],a0:-1.15,sway:0.03,curl:-0.05,seg:0.045,R:[0.02,0.027,0.022,0.008,0.002],wagF:8,wagA:0.02,sitWrap:0,wrapR:0.1},
 tailcol:function(u,sn,o,C){return sn>0.3?c3Mix(C.dor,C.blk,0.4):C.white;},
