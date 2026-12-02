@@ -3294,6 +3294,7 @@ var A=f.pts,qq=function(u,v){var b=mixc(A[0],A[1],u),t=mixc(A[3],A[2],u);return 
 poly(ctx,[qq(0.25,0.2),qq(0.75,0.2),qq(0.75,0.82),qq(0.25,0.82)]);ctx.fillStyle=lit?'rgb(255,200,120)':'rgb(32,28,26)';ctx.fill();
 if(lit)addGlow(qq(0.5,0.5),12,0.75,true);
 });
+if(lit&&MODE==='n'){var gp=P(x,0.02,z);GLOWS.push({x:gp.x,y:gp.y,r:(LIT.id==='night'?1.1:0.7)*gp.k,a:LIT.id==='night'?0.5:0.38,pool:CAM.s?1/Math.max(0.25,gfs(x,0,z)*0.9):3});}   // (its light on the ground about it, as the bigger lanterns have)
 var rf=prism(ctx,x,z,0.5,0.64,0.27,0.04,4,rot,st,O);
 if(SEA.snowO>0&&MODE!=='s')snowShell(ctx,x,z,snowProf(0.04,0.64,0.262,0.508,snowTh(0.045),0.012),4,rot,5,undefined,snowPatch());
 prism(ctx,x,z,0.64,0.72,0.045,0.0,8,0,st,O);
@@ -6796,7 +6797,8 @@ await tick(true);
 if(LIT.gold&&!(LIT.overcast>0.7)){goldLight(ctx,gc,obj,bw,bh);mark('gold');}
 var mlay=AT.MOONP?moonLayer(gc,obj):null;
 var reflGlows=GLOWS.filter(function(g){return g.refl;}),glows=GLOWS.filter(function(g){return!g.refl;});
-post(ctx,bw,bh,glows,reflGlows,mc,mlay);
+var mcR=mc;if(mc&&reflGlows.length&&LIT.lit){mcR=tmpCanvas(bw,bh);var mrx=mcR.getContext('2d');mrx.drawImage(mc,0,0);mrx.globalCompositeOperation='destination-out';mrx.drawImage(obj,0,0);lsT(mrx,KS);MODE='k';scene.surf.forEach(function(f){f(mrx);});MODE='n';}   // (lamps shine back only from water that shows, not across a bridge or stone laid over it)
+post(ctx,bw,bh,glows,reflGlows,mcR,mlay);
 mark('post');
 var wm=null;
 if(F.pond&&job.mask!==false){
