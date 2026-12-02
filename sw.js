@@ -2,7 +2,7 @@
 // The page itself (index.html) is always asked for fresh, so updates show right away; the big script and style
 // files carry a fingerprint in their names and never change once published, so they are kept on the device and
 // served from there, and only re-downloaded when a new version has a new name.
-var ASSETS = ["kankenprac.a5ce6863.js", "hanjastrokes.1a0b52ba.js", "kanjistrokes.9f373bbe.js", "glyphs.d5166e4c.js", "ambience.6ba0c55d.js", "atmos.dd35a478.js", "app.2b6ac806.js", "explain.3aa45335.js", "readex.8b5092ff.js", "garden.e8196bc0.js", "gistsync.419c20f9.js", "omikuji.3243c2a2.js", "opening.941aac6c.js", "styles.b106f2a5.css", "town.b906fd53.js", "wordseg.bd5ebcae.js", "grampat.6868e2c7.js", "gramidx.24bd4b60.js", "grambank.2b447383.js", "grampass.a1ca0697.js", "gramwhy.9f06fa9c.js", "ttssafe.3624e9c8.js"];
+var ASSETS = ["kankenprac.a5ce6863.js", "hanjastrokes.1a0b52ba.js", "kanjistrokes.9f373bbe.js", "glyphs.d5166e4c.js", "ambience.6ba0c55d.js", "atmos.dd35a478.js", "app.cd38b97a.js", "explain.b1deec26.js", "readex.e05ce923.js", "garden.e8196bc0.js", "gistsync.419c20f9.js", "omikuji.3243c2a2.js", "opening.941aac6c.js", "styles.b106f2a5.css", "town.b906fd53.js", "wordseg.bd5ebcae.js", "grampat.6868e2c7.js", "gramidx.24bd4b60.js", "grambank.2b447383.js", "grampass.a1ca0697.js", "gramwhy.9f06fa9c.js", "ttssafe.3624e9c8.js"];
 var CACHE = 'mogi-' + ASSETS.join('|').length + '-' + ASSETS.map(function(a) { return a.split('.')[1]; }).join('');
 var FINGERPRINTED = /\.[0-9a-f]{8}\.(js|css)$/;
 var ART = 'mogi-art-1';           // the prints: kept across app updates
