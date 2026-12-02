@@ -15528,7 +15528,7 @@ kawasemi:[0.75,'summer',function(c){c.strokeStyle='rgb(92,70,52)';c.lineWidth=0.
 tanuki:[1.1,'autumn',function(c){if(!fig3(c,AT.tanuki3,{t:0.4,amp:0,head:{yaw:0.8,pitch:0.08}},-0.55,0.3,1.45))tanukiPaint2(c,{t:0.4,blink:1});},true],
 nishikigoi:[1.4,'summer',function(c,k){
 if(AT.koi3){c.scale(k,k);var pt=koiPattern('kohaku',mulberry32(5)),Lk=1.1,T=c.getTransform(),det=T.a*T.d-T.b*T.c||1,ll=[(T.d*LS[0]-T.c*LS[1])/det,(-T.b*LS[0]+T.a*LS[1])/det];   // (the solid fish, seen from above and a little to one side, so that its pattern shows)
-AT.koi3(c,function(X,Y,Z){return{x:X,y:Z*0.84-Y*0.54-0.36,k:1,d:50-Y*0.84-Z*0.54};},{L:Lk,w3:function(f){return{p:[(0.5-f)*Lk,0,Math.sin(f*2.4-0.6)*Lk*0.05],n:[0,0,1]};}},{pat:pt,t:0.4,ph:0,beat:0,amp:0,air:true,halfW:koiHalfW,col:function(q){return q;}},{ls:ll});return;}
+var cr=Math.cos(0.42),sr=Math.sin(0.42);AT.koi3(c,function(X,Y,Z){var X2=X*cr-Z*sr,Z2=X*sr+Z*cr;return{x:X2,y:Z2*0.64-Y*0.77-0.36,k:1,d:50-Y*0.64-Z2*0.77};},{L:Lk,w3:function(f){var a=f*3.1-0.9,z=Math.sin(a)*Lk*0.09,dz=Math.cos(a)*3.1*0.09,nl=Math.hypot(1,dz);return{p:[(0.5-f)*Lk,0,z],n:[dz/nl,0,1/nl]};}},{pat:pt,t:0.4,ph:0,beat:0,amp:0,air:true,halfW:koiHalfW,col:function(q){return q;}},{ls:ll});return;}
 var pat=koiPattern('kohaku',mulberry32(5)),L=k*1.1;
 var at=function(f,v){return{x:(0.5-f)*L,y:-k*0.35+Math.sin(f*2.4-0.6)*L*0.05+v*koiHalfW(f)*L*0.85};};
 koiBody(c,at,pat,function(col,a){return rgb(col,a===undefined?1:a);},L,0,0,0,0,true);
