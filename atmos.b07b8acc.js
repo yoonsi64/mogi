@@ -2208,35 +2208,64 @@ function HP(a,b,c){var f2=a*cm-b*sm2,u2=a*sm2+b*cm;return[H[0]+f2*cf-c*sf,H[1]+u
 function HD(a,b,c){var q=HP(a,b,c),z=HP(0,0,0);return[q[0]-z[0],q[1]-z[1],q[2]-z[2]];}
 var HS=S.HS,HB=HP(HS[0][0]-S.nk.hb,-0.004,0),NKR=S.nk.R,NH=[{p:nlo,r:NKR[0],v:-1},{p:nb,r:[NKR[1][0]*C.neck,NKR[1][1],NKR[1][2]],v:-0.75},{p:mix(nb,HB,0.52),r:[NKR[2][0]*C.neck,NKR[2][1],NKR[2][2]*C.neck],v:-0.5},{p:HB,r:NKR[3],v:-0.25,ref:HD(0,1,0)}].concat(HS.map(function(q,k){return{p:HP(q[0],q[1],0),r:[q[2],q[3],q[4]],v:k/(HS.length-1),ref:HD(0,1,0)};}));
 var HN=M.root(M.shape(NH,{fur:FUR*S.fur.head,fd:-1,z:-ZL*1.1,nmin:S.hn||14,nmax:S.hnmax||16,fine:S.hfine||6.5,submin:S.hsub||1,nocap0:1,ref0:[-0.6,0.8,0]}),5);HN.pri=3;LIMB.push(HN);
-LATER.push(function(){M.loft(HN,0,function(k,sn,cs,v){return v<0?S.ncol(-v,sn,cs,o,C):S.hcol(v,sn,cs,o,C);},J.limb(HN));});
+// the head may carry a muzzle of its own (S.muz): a second skin set into the front of the skull, joined to it as a limb is to the trunk; its nose, mouth and whiskers are then laid on that
+var HNw={G:HN.G,F:HN.F,o:HN.o,rpx:HN.rpx,box:null,rn:0,sub:HN.sub},oHN=J.limb(HN),HM=null,MZ=S.muz;   // (HNw: the head and neck whole, for asking what lies inside them)
+if(MZ){var J2=c3Join(M,HNw,ZL*0.5,0.8);
+HM=J2.add(M.shape(MZ.S.map(function(q,k){return{p:HP(q[0],q[1],0),r:[q[2],q[3],q[4]],v:k/(MZ.S.length-1),ref:HD(0,1,0)};}),{fur:FUR*S.fur.head*(MZ.fur===undefined?0.6:MZ.fur),fd:-1,z:-ZL*1.5,nmin:12,nmax:S.hnmax||16,fine:S.hfine||6.5,submin:2,nocap0:1,ref0:HD(0,1,0)}));
+(function(oL,oT){oHN={hide:function(x,y,z){return oL.hide(x,y,z)||oT.hide(x,y,z);},seam:oL.seam,bis:oL.bis};
+if(oL.near){oHN.near=function(x,y,z){return Math.max(oL.near(x,y,z),oT.near(x,y,z));};oHN.seamN=function(x,y,z){return oL.near(x,y,z)>=oT.near(x,y,z)?oL.seamN(x,y,z):oT.seamN(x,y,z);};}})(oHN,J2.trunk(1.2));
+LATER.push(function(){M.loft(HM,0,function(k,sn,cs,v){return MZ.col(v,sn,cs,o,C);},J2.limb(HM));});}
+LATER.push(function(){M.loft(HN,0,function(k,sn,cs,v){return v<0?S.ncol(-v,sn,cs,o,C):S.hcol(v,sn,cs,o,C);},oHN);});
 var nz=S.nose;if(nz)M.dot(HP(nz[0],nz[1],0),nz[2],C.nose,{z:-ZL*1.5});
 function hsurf(a,ph,sd){   // a point on the skin of its head: a along it, ph round it from its side (up positive), on side sd
 for(var k=1;k<HS.length-1&&HS[k][0]<a;k++);var w=Math.max(0,Math.min(1,(a-HS[k-1][0])/(HS[k][0]-HS[k-1][0]))),A=HS[k-1],B=HS[k],sn=Math.sin(ph),rt=sn>=0?A[3]+(B[3]-A[3])*w:A[4]+(B[4]-A[4])*w;
 return HP(a,A[1]+(B[1]-A[1])*w+rt*sn*1.02,(A[2]+(B[2]-A[2])*w)*Math.cos(ph)*1.02*sd);}
+function hsec(a){for(var k=1;k<HS.length-1&&HS[k][0]<a;k++);var w=Math.max(0,Math.min(1,(a-HS[k-1][0])/(HS[k][0]-HS[k-1][0]))),A=HS[k-1],B=HS[k];return[A[1]+(B[1]-A[1])*w,A[2]+(B[2]-A[2])*w,A[3]+(B[3]-A[3])*w,A[4]+(B[4]-A[4])*w];}
+function hcast(c,d,sd,H){   // from c=[along, up] within its head, out along d=[forward, up, to its side]: the place where that line comes out through its skin
+var lo=0,hi=S.castT||0.12,k,m,p;H=H||HNw;for(k=0;k<11;k++){m=(lo+hi)/2;p=HP(c[0]+d[0]*m,c[1]+d[1]*m,d[2]*m*sd);if(M.inside(H,p[0],p[1],p[2],1,true))lo=m;else hi=m;}return HP(c[0]+d[0]*lo,c[1]+d[1]*lo,d[2]*lo*sd);}
+function msurf(a,ph,sd){   // a point on the skin of its muzzle: a along it, ph round it from its side (up positive)
+var Q=MZ.S;for(var k=1;k<Q.length-1&&Q[k][0]<a;k++);var w=Math.max(0,Math.min(1,(a-Q[k-1][0])/(Q[k][0]-Q[k-1][0]))),A=Q[k-1],B=Q[k],sn=Math.sin(ph),rt=sn>=0?A[3]+(B[3]-A[3])*w:A[4]+(B[4]-A[4])*w;
+return HP(a,A[1]+(B[1]-A[1])*w+rt*sn*1.03,(A[2]+(B[2]-A[2])*w)*Math.cos(ph)*1.03*sd);}
+function mfront(y,z){var H=HM||HNw,lo=MZ?MZ.S[1][0]:0,hi=lo+0.2,k,m,p;for(k=0;k<11;k++){m=(lo+hi)/2;p=HP(m,y,z);if(M.inside(H,p[0],p[1],p[2],1,true))lo=m;else hi=m;}return HP(lo+0.0008,y,z);}   // (the front of its muzzle at height y and z to its side)
 var open=o.blink===undefined||o.blink>0.35,ek=o.ears||0;
 [1,-1].forEach(function(sd){
 var E=S.ear,et=E.tip,eb=E.base,lay=ek*E.lay;   // the ear: cupped, dark behind (or as its kind has it), pale within; laid back when it is uneasy
-M.loft([{p:HP(eb[0],eb[1],eb[2]*sd),r:[E.w,E.th]},{p:HP(eb[0]+(et[0]-eb[0])*0.36-lay*0.3,eb[1]+(et[1]-eb[1])*0.36,(eb[2]+(et[2]-eb[2])*0.36)*sd),r:[E.w*E.belly,E.th*0.8]},{p:HP(eb[0]+(et[0]-eb[0])*0.72-lay*0.7,eb[1]+(et[1]-eb[1])*0.72-lay*0.12,(eb[2]+(et[2]-eb[2])*0.72)*sd),r:[E.w*E.mid,E.th*0.5]},{p:HP(et[0]-lay,et[1]-lay*0.3,et[2]*sd),r:[E.round||0.0012,0.001]}],0,function(k,sn,cs){
-return sn>0.1?mix(mix(C.earIn,C.earDeep,0.5*(1-Math.abs(cs))),C.earEdge,0.5*Math.abs(cs)):S.earBack(k,o,C);},{ref:HD(E.face[0],E.face[1],E.face[2]*sd),fur:FUR*0.5,fd:1,z:-ZL*1.3,nmin:8,submin:2,nocap0:1,hide:function(x,y,z){return M.inside(HN,x,y,z,0.9,true);}});
-// the eye: laid on the skin of its head (so that from no side does it stand off it), dark-rimmed; its pupil a slit or a round as its kind has it, and a point of light
-var Y=S.eye,cl=Math.cos(Y.slant||0),sl2=Math.sin(Y.slant||0),ec=hsurf(Y.a,Y.ph,sd),ef=M.faces(ec,HD(Y.nx||0.3,Math.sin(Y.ph),Math.cos(Y.ph)*sd));
-if(ef>0.08){
-var zb=-ZL*2,EP=function(u,v){return hsurf(Y.a+u*cl+v*sl2*0.6,Y.ph+(v*cl-u*sl2)/Y.R,sd);};
-var EL=function(A,Bq,pw,du){var q=[];for(var k=0;k<14;k++){var an=k/14*6.2832,sv=Math.sin(an);q.push(EP(A*Math.cos(an)+(du||0),Bq*(sv<0?-1:1)*Math.pow(Math.abs(sv),pw)));}return q;};
-var pwk=L.night&&Y.pwN?Y.pwN:Y.pw;
-M.poly(EL(Y.r*1.3,Y.r*Y.h*1.28,1.25),C.eyeRim,{flat:1,z:zb});
-if(Y.corner)M.line([EP(Y.r*1.1,-Y.r*0.1),EP(Y.r*(1.1+Y.corner),-Y.r*(0.1+Y.corner*0.5))],Y.r*0.3,C.eyeRim,{a:0.7,z:zb});   // (the dark line drawn out from its inner corner)
-if(open){M.poly(EL(Y.r,Y.r*Y.h,1),o.shine?C.shine:C.iris,{flat:1,z:zb*1.05});
-if(o.shine)M.dot(EP(0,0),Y.r*1.6,C.shine,{glow:0.35*o.shine,z:zb*1.1});
-else{if(C.iris2)M.poly(EL(Y.r*0.72,Y.r*Y.h*0.72,1),C.iris2,{flat:1,z:zb*1.07});
-M.poly(EL(Y.r*pwk,Y.r*Y.h*Y.ph2,1),[14,10,8],{flat:1,z:zb*1.1});M.dot(EP(Y.r*0.28,Y.r*Y.h*0.4),Y.r*0.2,[255,252,240],{z:zb*1.15,a:0.92});}}
-else M.line([EP(-Y.r,0),EP(0,-Y.r*0.25),EP(Y.r,0)],Y.r*0.3,C.eyeRim,{z:zb*1.05});
+M.loft([{p:HP(eb[0],eb[1],eb[2]*sd),r:[E.w,E.th]},{p:HP(eb[0]+(et[0]-eb[0])*0.13-lay*0.1,eb[1]+(et[1]-eb[1])*0.13,(eb[2]+(et[2]-eb[2])*0.13)*sd),r:[E.w*(1+(E.belly-1)*0.5),E.th*0.93]},{p:HP(eb[0]+(et[0]-eb[0])*0.36-lay*0.3,eb[1]+(et[1]-eb[1])*0.36,(eb[2]+(et[2]-eb[2])*0.36)*sd),r:[E.w*E.belly,E.th*0.8]},{p:HP(eb[0]+(et[0]-eb[0])*0.72-lay*0.7,eb[1]+(et[1]-eb[1])*0.72-lay*0.12,(eb[2]+(et[2]-eb[2])*0.72)*sd),r:[E.w*E.mid,E.th*0.5]},{p:HP(et[0]-lay,et[1]-lay*0.3,et[2]*sd),r:[E.round||0.0012,0.001]}],0,function(k,sn,cs){
+return sn>0.1?mix(mix(C.earIn,C.earDeep,0.5*(1-Math.abs(cs))),C.earEdge,0.5*Math.abs(cs)):S.earBack(k,o,C);},{ref:HD(E.face[0],E.face[1],E.face[2]*sd),fur:FUR*0.5,fd:1,z:-ZL*1.3,nmin:8,submin:2,nocap0:1,hide:function(x,y,z){return M.inside(HNw,x,y,z,0.985,true);}});
+// the eye: found on the skin of its head by looking out from within along the way the eye faces, and laid flat on the skin there (so that from no side does it stand off it):
+// a shadowed socket, dark lids, the iris ringed and lit, its pupil a slit or a round as its kind has it, the upper lid's shadow across it, two points of light
+var Y=S.eye,YC=Y.c,YD=Y.dir;if(!YD){var hq=hsec(Y.a);YC=[Y.a,hq[0]];YD=[0,hq[2]*Math.sin(Y.ph),hq[1]*Math.cos(Y.ph)];}
+var dl=Math.hypot(YD[0],YD[1],YD[2])||1,d0=[YD[0]/dl,YD[1]/dl,YD[2]/dl],ec=hcast(YC,d0,sd),e1=hcast(YC,[d0[0]+0.07,d0[1],d0[2]],sd),e2=hcast(YC,[d0[0],d0[1]+0.07,d0[2]],sd);
+var tu=[e1[0]-ec[0],e1[1]-ec[1],e1[2]-ec[2]],tul=Math.hypot(tu[0],tu[1],tu[2])||1;tu=[tu[0]/tul,tu[1]/tul,tu[2]/tul];
+var tv=[e2[0]-ec[0],e2[1]-ec[1],e2[2]-ec[2]],tdv=tv[0]*tu[0]+tv[1]*tu[1]+tv[2]*tu[2];tv=[tv[0]-tu[0]*tdv,tv[1]-tu[1]*tdv,tv[2]-tu[2]*tdv];var tvl=Math.hypot(tv[0],tv[1],tv[2])||1;tv=[tv[0]/tvl,tv[1]/tvl,tv[2]/tvl];
+var en=[tu[1]*tv[2]-tu[2]*tv[1],tu[2]*tv[0]-tu[0]*tv[2],tu[0]*tv[1]-tu[1]*tv[0]],eo=HD(d0[0],d0[1],d0[2]*sd);if(en[0]*eo[0]+en[1]*eo[1]+en[2]*eo[2]<0)en=[-en[0],-en[1],-en[2]];
+var cl=Math.cos(Y.slant||0),sl2=Math.sin(Y.slant||0),ef=M.faces(ec,en);
+if(ef>0.06){
+var zb=-ZL*2,r=Y.r,rh=Y.r*Y.h,fineE=dp>150,EP=function(u,v){var a=u*cl-v*sl2,b=u*sl2+v*cl;return[ec[0]+tu[0]*a+tv[0]*b+en[0]*r*0.06,ec[1]+tu[1]*a+tv[1]*b+en[1]*r*0.06,ec[2]+tu[2]*a+tv[2]*b+en[2]*r*0.06];};   // (u: toward its nose; v: up)
+var EL=function(A,Bq,pw,du,dv,up){var q=[],nk=fineE?16:10;for(var k=0;k<nk;k++){var an=k/nk*6.2832,sv=Math.sin(an),uu=A*Math.cos(an)+(du||0),vv=Bq*(sv<0?-1:1)*Math.pow(Math.abs(sv),pw)+(dv||0);q.push(up?EP(uu*cl+vv*sl2,-uu*sl2+vv*cl):EP(uu,vv));}return q;};   // (up: upright in its head, whatever the slant of its lids)
+var pwk=L.night&&Y.pwN?Y.pwN:Y.pw,dk=C.eyeRim;
+if(fineE&&Y.sock!==0)M.poly(EL(r*1.8,rh*1.75,1,-r*0.12,r*0.04),dk,{flat:1,a:Y.sock||0.14,z:zb*0.9});
+M.poly(EL(r*(Y.rim||1.3),rh*(Y.rim||1.3)*0.985,1.25),dk,{flat:1,z:zb});
+if(Y.corner)M.line([EP(r*1.1,-r*0.1),EP(r*(1.1+Y.corner),-r*(0.1+Y.corner*0.5))],r*0.3,dk,{a:0.7,z:zb});   // (the dark line drawn out from its inner corner)
+if(open){
+if(o.shine){M.poly(EL(r,rh,1),C.shine,{flat:1,z:zb*1.05});M.dot(EP(0,0),r*1.6,C.shine,{glow:0.35*o.shine,z:zb*1.1});}
+else{M.poly(EL(r,rh,1.08),C.irisEdge||mix(C.iris,[10,8,6],0.5),{flat:1,z:zb*1.05});
+M.poly(EL(r*0.87,rh*0.87,1),C.iris,{flat:1,z:zb*1.06});
+if(C.iris2&&fineE)M.poly(EL(r*0.58,rh*0.62,1),C.iris2,{flat:1,z:zb*1.07});
+M.poly(EL(r*pwk,rh*Y.ph2,pwk<0.4?1.15:1,0,0,1),[12,9,8],{flat:1,z:zb*1.1});
+if(fineE){var cr=[],k;for(k=0;k<=8;k++){var an=3.1416*k/8;cr.push(EP(r*Math.cos(an),rh*Math.sin(an)));}for(k=8;k>=0;k--){var an2=3.1416*k/8;cr.push(EP(r*Math.cos(an2),rh*(0.22+0.34*Math.sin(an2))));}
+M.poly(cr,[8,6,6],{flat:1,a:0.34,z:zb*1.12});   // (the shadow its upper lid casts across the eye)
+M.dot(EP(-r*0.3,-rh*0.32),r*0.1,[255,252,244],{z:zb*1.16,a:0.45});}
+M.dot(EP(r*0.3,rh*0.34),r*(fineE?0.23:0.2),[255,252,244],{z:zb*1.16,a:0.95});}
+if(fineE){var lid=[],k3;for(k3=1;k3<=9;k3++){var an3=3.1416*k3/10;lid.push(EP(r*1.2*Math.cos(an3),rh*1.16*Math.pow(Math.sin(an3),1.2)));}M.line(lid,r*0.2,dk,{z:zb*1.18,min:0.5});}   // (the upper lid, drawn the heavier)
+}
+else M.line([EP(-r,0),EP(0,-r*0.25),EP(r,0)],r*0.3,dk,{z:zb*1.05});
 }
 });
 function surf(f,an){   // a point on the trunk's skin at f along it, an round it (0: its side, 1.57: its back), and the way the skin faces there
 for(var k=1;k<T.length-1&&T[k][0]<f;k++);var w=(f-T[k-1][0])/(T[k][0]-T[k-1][0]),a=Tw[k-1],b=Tw[k],cx=a.p[0]+(b.p[0]-a.p[0])*w,cy=a.p[1]+(b.p[1]-a.p[1])*w,rw=a.r[0]+(b.r[0]-a.r[0])*w,rh=a.r[1]+(b.r[1]-a.r[1])*w,cs=Math.cos(an),sn=Math.sin(an),tl=THA(f),stl=Math.sin(tl),ctl=Math.cos(tl);
 return{p:[cx-stl*rh*sn,cy+ctl*rh*sn,rw*cs],n:[-stl*sn,ctl*sn,cs]};}
-if(S.extra)S.extra(M,HP,HD,o,C,{TR:TR,dp:dp,ZL:ZL,FUR:FUR,cs0:cs0,m0:m0,t:t,sit:sit,surf:surf,hsurf:hsurf,L:L,open:open,inLimb:inLimb});
+if(S.extra)S.extra(M,HP,HD,o,C,{TR:TR,dp:dp,ZL:ZL,FUR:FUR,cs0:cs0,m0:m0,t:t,sit:sit,surf:surf,hsurf:hsurf,L:L,open:open,inLimb:inLimb,msurf:msurf,mfront:mfront,hcast:hcast,HM:HM});
 // the tail
 var TL=S.tail,ta=(o.tailA===undefined?TL.a0:o.tailA)+Math.sin(t*1.7)*TL.sway,wag=(o.wag||0),swi=o.swish||0,prev=TR(TL.at[0],TL.at[1]),pts=[prev],n=TL.R.length-1;
 for(i=1;i<=n;i++){var an=ta+TL.curl*i+0.04*Math.sin(t*1.3+i*0.4)+th*(TL.sitK===undefined?1:TL.sitK),pt=[prev[0]-TL.seg*Math.cos(an),prev[1]+TL.seg*Math.sin(an),(wag*Math.sin(t*TL.wagF)*TL.wagA+swi*TL.wagA*Math.sin(t*6-i*0.4)+(o.flick||0)*TL.wagA*0.8)*i/n+0.004*i*Math.sin(t*1.1+i*0.3)];pts.push(pt);prev=pt;}
@@ -2269,7 +2298,7 @@ ncol:function(v,sn,cs,o,C){var c=c3Mix(c3Mix(C.coat,C.frost,0.6-0.4*Math.abs(sn)
 hcol:function(v,sn,cs,o,C){var c=c3Mix(C.coat,C.frost,0.5);if(v>0.42){c=c3Mix(C.face,[236,228,210],0.3);if(v>0.9)c=c3Mix(c,C.dark,0.8);}
 var mk=c3Sm((v-0.06)/0.1)*(1-c3Sm((v-0.58)/0.1))*c3Sm((Math.abs(cs)-0.18)/0.2)*c3Sm((sn+0.9)/0.25)*(1-c3Sm((sn-0.38)/0.2));c=c3Mix(c,C.dark,0.95*mk);
 if(v>0.12&&v<0.5&&sn>0.5)c=c3Mix(c,C.face,0.6*c3Sm((sn-0.5)/0.3));if(v<0.3&&sn<-0.2)c=c3Mix(c,C.ruff,0.7);return c;},
-nose:[0.105,-0.023,0.0095],
+nose:[0.1045,-0.0235,0.0078],
 ear:{base:[-0.014,0.044,0.05],tip:[-0.024,0.092,0.064],w:0.026,th:0.011,belly:1,mid:0.82,round:0.009,lay:0.03,face:[0.75,0,0.66]},earBack:function(k,o,C){return c3Mix(C.coat,C.dark,0.35+0.5*c3Sm(k/2.5));},
 eye:{a:0.052,ph:0.4,R:0.046,slant:0.18,r:0.0066,h:0.85,pw:0.7,pwN:0.85,ph2:0.75},
 extra:function(M,HP,HD,o,C,E){[1,-1].forEach(function(sd){   // its mask: a dark patch round each eye, drawn down across the cheek
@@ -2292,7 +2321,7 @@ M.poly(j?[a.p,b.p,c.p,d.p]:[a.p,c.p,d.p],col,{z:z,grow:0.7,lit:[c.n[0]+d.n[0],c.
 var CAT3={
 G:q3G(0.45),strideMax:0.3,stride:0.24,furMin:120,zl:0.012,bob:0.003,belly:0.097,loafY:0.006,crouchK:0.07,sitDrop:0.118,sitPitch:1.12,sitBend:-3.9,bowPitch:0.55,bowDrop:0,farK:0.88,furA:0.55,
 tn:14,tnmax:20,tfine:5,tsub:2,hn:14,hnmax:20,hfine:4.5,hsub:2,
-C:function(o,L){var cal=o.coat==='calico'||o.coat==='mike';return{cal:cal,fat:1,neck:1,white:[250,248,242],shade:[214,214,222],org:[214,136,62],blk:[44,38,38],nose:[226,150,150],earIn:[244,200,196],earDeep:[222,156,154],earEdge:[250,246,240],eyeRim:[48,38,34],iris:cal?[206,180,62]:[110,170,204],iris2:cal?[170,150,40]:[78,140,186],shine:[220,244,170],soft:false};},
+C:function(o,L){var cal=o.coat==='calico'||o.coat==='mike';return{cal:cal,fat:1,neck:1,white:[250,248,242],shade:[214,214,222],org:[214,136,62],blk:[44,38,38],nose:[226,150,150],earIn:[244,200,196],earDeep:[222,156,154],earEdge:[250,246,240],eyeRim:[40,32,30],iris:cal?[190,160,52]:[92,156,204],iris2:cal?[226,206,98]:[154,206,234],shine:[220,244,170],soft:false};},
 T:[[-0.158,0.184,0.15,0.016],[-0.142,0.206,0.119,0.042],[-0.096,0.216,0.099,0.055],[-0.03,0.216,0.094,0.057],[0.04,0.214,0.097,0.055],[0.09,0.214,0.1,0.052],[0.122,0.208,0.112,0.043],[0.14,0.193,0.14,0.02]],
 // sitting: its weight settles into its haunches, which spread, and its back rounds
 Tsit:[[-0.15,0.176,0.142,0.02],[-0.136,0.204,0.104,0.056],[-0.094,0.222,0.086,0.07],[-0.03,0.224,0.092,0.064],[0.04,0.216,0.1,0.055],[0.09,0.212,0.104,0.05],[0.122,0.206,0.114,0.042],[0.14,0.193,0.14,0.02]],
@@ -2306,18 +2335,26 @@ lcol:function(fore,dn,sn,o,C){return C.cal&&!fore&&dn<0.4?c3Mix(C.org,C.white,c3
 loafPaws:[0.045],
 nb:[0.112,0.198],nk:{back:0.05,down:0.042,hb:0.026,R:[[0.036,0.034,0.04],[0.042,0.041,0.045],[0.039,0.037,0.04],[0.037,0.035,0.035]]},hd0:[0.05,0.046],hd1:[0.085,-0.11],hdUp:0.25,sitHead:0.012,loafHead:-0.012,tilt0:0.03,tiltK:0.9,
 // the head: all but a ball, broad between the ears and across the cheeks, with a short blunt muzzle
-HS:[[-0.016,0.004,0.04,0.04,0.034],[0.004,0.005,0.0475,0.043,0.037],[0.022,0.003,0.047,0.039,0.038],[0.036,-0.002,0.041,0.031,0.037],[0.046,-0.007,0.031,0.022,0.033],[0.053,-0.011,0.024,0.0155,0.027],[0.059,-0.013,0.018,0.011,0.02],[0.0625,-0.014,0.009,0.006,0.01]],
+HS:[[-0.018,0.004,0.038,0.038,0.032],[0.0,0.006,0.047,0.044,0.037],[0.018,0.005,0.049,0.043,0.039],[0.032,0.002,0.045,0.037,0.038],[0.042,-0.002,0.036,0.028,0.034],[0.049,-0.005,0.024,0.018,0.026],[0.052,-0.006,0.01,0.008,0.012]],
+// its muzzle: small and blunt, set low in the front of its face: the whisker pads, the nose between them, the chin beneath
+muz:{S:[[0.03,-0.014,0.02,0.012,0.014],[0.046,-0.015,0.0235,0.0135,0.016],[0.057,-0.016,0.0215,0.012,0.0155],[0.064,-0.017,0.016,0.009,0.012],[0.0675,-0.0175,0.008,0.005,0.006]],col:function(v,sn,cs,o,C){return sn<-0.4?c3Mix(C.white,C.shade,0.4):C.white;}},
 ncol:function(v,sn,cs,o,C){return C.cal&&sn>0.2&&cs>0?c3Mix(C.org,C.white,1-c3Sm((sn-0.2)/0.3)):C.white;},
-hcol:function(v,sn,cs,o,C){if(!C.cal||v>0.6||sn<0.05)return C.white;var k=c3Sm((sn-0.05)/0.3)*(1-c3Sm((v-0.36-0.2*Math.abs(cs))/0.1));return c3Mix(C.white,c3Mix(C.blk,C.org,c3Sm((cs+0.05)/0.1)),k);},   // (orange over one ear and black over the other, meeting on its crown; white from between its eyes down over its muzzle)
-ear:{base:[-0.002,0.026,0.027],tip:[-0.01,0.08,0.041],w:0.027,th:0.012,belly:0.92,mid:0.56,round:0.002,lay:0.03,face:[0.8,0,0.6]},earBack:function(k,o,C){return C.cal?c3Mix(C.org,C.white,0.2):C.white;},
-eye:{a:0.041,ph:0.34,R:0.032,nx:0.75,slant:-0.16,r:0.0082,h:0.86,pw:0.26,pwN:0.7,ph2:0.9},
+hcol:function(v,sn,cs,o,C){if(!C.cal||sn<0)return C.white;var k=c3Sm(sn/0.4)*(1-c3Sm((v-0.6-0.22*Math.abs(cs))/0.22));return c3Mix(C.white,c3Mix(C.blk,C.org,c3Sm((cs+0.05)/0.1)),k);},   // (orange over one ear and black over the other, meeting on its crown; white from between its eyes down over its muzzle)
+ear:{base:[-0.004,0.028,0.029],tip:[-0.01,0.087,0.045],w:0.028,th:0.013,belly:0.92,mid:0.56,round:0.002,lay:0.03,face:[0.8,0,0.6]},earBack:function(k,o,C){return C.cal?c3Mix(C.org,C.white,0.2):C.white;},
+eye:{c:[0.014,0.004],dir:[0.8,0.03,0.52],r:0.0098,h:0.88,slant:-0.16,pw:0.24,pwN:0.72,ph2:0.92,corner:0.4,sock:0.05,rim:1.2},
 extra:function(M,HP,HD,o,C,E){
 if(C.cal&&!C.soft)CAT3.PAT.forEach(function(q){c3Blob(M,E,q[0],q[1],q[2],q[3],C[q[4]],q[5],-E.ZL*1.6);});
-var z=-E.ZL*2.2,pk=C.nose,dk=[150,96,96];
-M.poly([HP(0.0672,-0.0078,0.0055),HP(0.0672,-0.0078,-0.0055),HP(0.069,-0.014,0)],pk,{flat:1,z:z});   // its nose: a small pink triangle
-M.line([HP(0.069,-0.014,0),HP(0.068,-0.019,0)],0.0009,dk,{a:0.8,z:z,min:0.5});   // its mouth: down from the nose, and away to each side under the whisker pads
-[1,-1].forEach(function(sd){M.line([HP(0.068,-0.019,0),HP(0.0645,-0.022,0.006*sd),HP(0.0585,-0.0215,0.012*sd)],0.0009,dk,{a:0.7,z:z,min:0.5});
-if(E.dp>170)for(var w=0;w<4;w++)M.line([HP(0.058,-0.013-w*0.002,0.019*sd),HP(0.046-w*0.006,-0.011-w*0.009+0.006,0.074*sd)],0.0006,[252,252,248],{a:0.6,min:0.45,z:z});});   // (whiskers)
+var z=-E.ZL*2.4,pk=C.nose,dk=[150,96,96],F=E.mfront;
+if(M.faces(HP(0.07,-0.016,0),HD(1,0.15,0))<-0.1)return;   // (its face is turned from us)
+if(E.dp<150){M.dot(F(-0.0125,0),0.0042,pk,{z:z});return;}
+var nt=-0.0098,nb=-0.0158;   // its nose: a small pink shield between the whisker pads, the nostrils at its upper corners; from its point a line down to the mouth, which turns away under each pad
+M.poly([F(nt,0.0062),F(nt+0.0012,0),F(nt,-0.0062),F(nb+0.002,-0.0034),F(nb,0),F(nb+0.002,0.0034)],pk,{flat:1,z:z,edge:[[196,120,122],0.8,0.0007]});
+[1,-1].forEach(function(sd){M.line([F(nt-0.0022,0.0042*sd),F(nt-0.0038,0.0026*sd)],0.0011,[150,84,90],{a:0.8,z:z*1.02,min:0.4});});
+M.line([F(nb,0),F(nb-0.0052,0)],0.0009,dk,{a:0.85,z:z,min:0.5});
+[1,-1].forEach(function(sd){M.line([F(nb-0.0052,0),F(nb-0.0082,0.0045*sd),F(nb-0.0078,0.0105*sd),F(nb-0.0058,0.0145*sd)],0.0009,dk,{a:0.75,z:z,min:0.5});
+for(var j=0;j<3;j++)for(var i=0;i<3;i++)M.dot(F(-0.0135-j*0.0032,(0.0085+i*0.0042+j*0.0012)*sd),0.00055,[168,150,146],{a:0.7,z:z});   // (the spots its whiskers grow from)
+for(var w=0;w<4;w++)M.line([F(-0.0125-w*0.0026,0.017*sd),HP(0.05-w*0.006,-0.004-w*0.011+0.004,0.085*sd)],0.0005,[252,252,248],{a:0.62,min:0.45,z:z});
+var eb=CAT3.ear.base,et=CAT3.ear.tip;if(M.faces(HP(eb[0],eb[1]+0.02,eb[2]*sd),HD(0.8,0,0.6*sd))>0.15)for(var h=0;h<4;h++){var u=0.12+h*0.07,sx=(h-1.5)*0.004;M.line([HP(eb[0]+0.006,eb[1]+0.004+h*0.001,(eb[2]+sx+0.004)*sd),HP(eb[0]+(et[0]-eb[0])*u+0.008,eb[1]+(et[1]-eb[1])*(u+0.2),(eb[2]+(et[2]-eb[2])*u+sx*1.4+0.006)*sd)],0.0005,[255,252,248],{a:0.4,z:-E.ZL*2.6,min:0.4});}});
 },
 tail:{at:[-0.134,0.184],a0:0.2,sway:0.05,curl:0.1,seg:0.027,R:[0.0135,0.0135,0.013,0.0128,0.0124,0.012,0.0115,0.011,0.0098,0.006,0.002],wagF:5,wagA:0.05,sitWrap:1,wrapR:0.075},
 tailcol:function(u,sn,o,C){return C.cal?(u>0.72?C.blk:u>0.3?c3Mix(C.org,C.white,1-c3Sm((u-0.3)/0.08)):C.white):C.white;},
@@ -2327,7 +2364,7 @@ function cat3(ctx,proj,O,o,L){var p={},k;for(k in o)p[k]=o[k];p.bow=o.stretch||o
 // The dog: a red shiba, cream beneath, its tail curled over its back.
 var DOG3={
 G:q3G(0.75),strideMax:0.55,stride:0.46,furMin:100,zl:0.02,bob:0.005,belly:0.19,loafY:0.01,crouchK:0.08,sitDrop:0.17,sitPitch:1.0,sitBend:-2.2,bowPitch:0.5,bowDrop:0,farK:0.84,furA:0.8,
-C:function(o,L){return{fat:1,neck:1,red:[196,110,54],redD:[140,72,38],ura:[246,234,210],blk:[26,22,22],nose:[22,18,18],earIn:[236,214,190],earDeep:[190,140,120],earEdge:[246,234,210],eyeRim:[40,28,22],iris:[76,46,26],shine:[230,240,170]};},
+C:function(o,L){return{fat:1,neck:1,red:[196,110,54],redD:[140,72,38],ura:[246,234,210],blk:[26,22,22],nose:[22,18,18],earIn:[236,214,190],earDeep:[190,140,120],earEdge:[246,234,210],eyeRim:[40,28,22],iris:[92,56,30],iris2:[128,84,44],shine:[230,240,170]};},
 T:[[-0.202,0.31,0.252,0.022],[-0.182,0.342,0.21,0.062],[-0.12,0.348,0.2,0.076],[-0.04,0.346,0.194,0.079],[0.04,0.348,0.182,0.082],[0.1,0.352,0.172,0.083],[0.142,0.346,0.18,0.072],[0.17,0.326,0.208,0.05],[0.187,0.3,0.242,0.016]],
 tcol:function(f,sn,cs,o,C){var c=c3Mix(C.red,C.redD,sn>0.5?0.5*c3Sm((sn-0.5)/0.4):0);if(sn<-0.25)c=c3Mix(c,C.ura,c3Sm((-sn-0.25)/0.4));if(f>0.13&&sn<0.25)c=c3Mix(c,C.ura,c3Sm((f-0.13)/0.04)*c3Sm((0.25-sn)/0.4)*(1-0.7*c3Sm((Math.abs(cs)-0.5)/0.3)));if(f<-0.16&&sn<0.2)c=c3Mix(c,C.ura,0.6*c3Sm((-0.16-f)/0.03));return c;},
 hip:[-0.126,0.274,0.042],sho:[0.12,0.275,0.045],
@@ -2335,14 +2372,22 @@ hind:{l1:0.125,l2:0.13,pn:0.09,f0:-0.012,sitF:0.12,sitFat:0.45,tk:[-0.08,0.1],pd
 fore:{l1:0.11,l2:0.135,pn:0.05,f0:-0.006,sitF:0.02,bowF:0.16,tk:[0.03,0.1],toe:0.036,pw:0.023,rootUp:0.035,R:{root:[0.02,0.04],top:[0.032,0.052],mid:[0.029,0.044],kn:[0.024,0.031],sh:0.0215,ho:0.021,ca:0.02}},
 lcol:function(fore,dn,sn,o,C){return c3Mix(c3Mix(C.red,C.ura,0.6*c3Sm((dn-0.25)/0.5)),C.ura,sn<0?0.5*c3Sm(-sn/0.6)*c3Sm((dn-0.1)/0.2):0);},
 nb:[0.135,0.305],nk:{back:0.06,down:0.06,hb:0.03,R:[[0.058,0.06,0.066],[0.07,0.068,0.076],[0.067,0.063,0.07],[0.062,0.056,0.058]]},hd0:[0.088,0.092],hd1:[0.15,-0.2],hdUp:0.3,sitHead:0.015,loafHead:-0.05,tilt0:0.04,tiltK:1.0,
-HS:[[-0.02,0.004,0.064,0.058,0.052],[0.008,0.005,0.072,0.062,0.056],[0.036,0.001,0.067,0.054,0.054],[0.056,-0.006,0.051,0.04,0.047],[0.072,-0.012,0.039,0.03,0.038],[0.09,-0.016,0.034,0.027,0.032],[0.106,-0.018,0.029,0.023,0.026],[0.116,-0.019,0.018,0.015,0.016],[0.121,-0.019,0.003,0.003,0.003]],
+HS:[[-0.02,0.004,0.064,0.058,0.052],[0.008,0.006,0.073,0.064,0.056],[0.034,0.004,0.07,0.058,0.056],[0.054,-0.002,0.058,0.046,0.052],[0.068,-0.008,0.042,0.032,0.044],[0.076,-0.012,0.024,0.018,0.028],[0.079,-0.013,0.008,0.006,0.01]],
+// its muzzle: a blunt wedge set below the brow, red along its bridge and cream down its sides, the black nose at its tip
+muz:{S:[[0.04,-0.02,0.03,0.022,0.026],[0.068,-0.021,0.035,0.026,0.03],[0.092,-0.022,0.032,0.024,0.027],[0.11,-0.023,0.028,0.021,0.023],[0.12,-0.0235,0.019,0.015,0.016],[0.124,-0.024,0.006,0.005,0.005]],col:function(v,sn,cs,o,C){var c=C.ura;if(sn>0.35)c=c3Mix(c,C.red,c3Sm((sn-0.35)/0.3)*(1-0.6*c3Sm((v-0.55)/0.3)));if(v>0.93)c=c3Mix(c,C.blk,0.9);return c;}},
 ncol:function(v,sn,cs,o,C){return c3Mix(C.red,C.ura,sn<0.05?c3Sm((0.05-sn)/0.45)*(1-0.6*c3Sm((Math.abs(cs)-0.55)/0.3)):0);},
-hcol:function(v,sn,cs,o,C){var c=C.red;if(v>0.36)c=c3Mix(C.red,C.ura,c3Sm((0.35-sn)/0.5));else c=c3Mix(C.red,C.ura,c3Sm((-0.05-sn)/0.4)*c3Sm((Math.abs(cs)-0.1)/0.3));
-c=c3Mix(c,C.ura,0.75*c3Sm((v-0.14)/0.05)*(1-c3Sm((v-0.24)/0.05))*c3Sm((sn-0.45)/0.2)*(1-c3Sm((sn-0.85)/0.1))*c3Sm((Math.abs(cs)-0.2)/0.2));if(v>0.93)c=c3Mix(c,C.blk,0.85);return c;},
-nose:[0.1185,-0.014,0.0125],
+hcol:function(v,sn,cs,o,C){var c=C.red,ac=Math.abs(cs);c=c3Mix(c,C.ura,c3Sm((0.15-sn)/0.35)*c3Sm((v-0.25)/0.25)*(0.55+0.45*c3Sm(-sn/0.4)));   // (its cream cheeks)
+c=c3Mix(c,C.ura,0.7*c3Sm((v-0.52)/0.06)*(1-c3Sm((v-0.74)/0.06))*c3Sm((sn-0.5)/0.15)*(1-c3Sm((sn-0.86)/0.1))*c3Sm((ac-0.2)/0.15)*(1-c3Sm((ac-0.62)/0.12)));   // (the pale spot above each eye)
+if(sn<-0.5)c=c3Mix(c,C.ura,c3Sm((-sn-0.5)/0.3));return c;},
+nose:[0.1225,-0.0185,0.0125],
 ear:{base:[-0.012,0.046,0.042],tip:[-0.008,0.112,0.056],w:0.03,th:0.015,belly:0.95,mid:0.62,round:0.004,lay:0.05,face:[0.85,0,0.52]},earBack:function(k,o,C){return c3Mix(C.red,C.redD,0.3);},
-eye:{a:0.05,ph:0.46,R:0.05,slant:0.3,r:0.0074,h:0.75,pw:0.62,pwN:0.85,ph2:0.75,corner:0.5},
-extra:function(M,HP,HD,o,C,E){if(o.mouth||o.pant){var mo=Math.max(o.mouth||0,o.pant||0);M.cap(HP(0.078,-0.038-0.01*mo,0),HP(0.108,-0.04-0.02*mo,0),0.013,0.009,[214,120,120],{bare:1,z:-E.ZL*0.5});}},
+eye:{c:[0.03,0.0],dir:[0.66,0.3,0.68],r:0.0078,h:0.7,slant:0.28,pw:0.6,pwN:0.85,ph2:0.78,corner:0.5},
+extra:function(M,HP,HD,o,C,E){if(o.mouth||o.pant){var mo=Math.max(o.mouth||0,o.pant||0);M.cap(HP(0.08,-0.046-0.01*mo,0),HP(0.11,-0.048-0.02*mo,0),0.013,0.009,[214,120,120],{bare:1,z:-E.ZL*0.5});}
+if(E.dp<150)return;var z=-E.ZL*2.2;
+if(M.faces(HP(0.12,-0.02,0),HD(1,0.1,0))>-0.2){M.dot(HP(0.126,-0.0125,0.004),0.0028,[236,236,240],{a:0.5,z:z});   // (the light on its wet nose, its nostrils, and the line down from it)
+[1,-1].forEach(function(sd){M.dot(HP(0.1325,-0.0195,0.0052*sd),0.0026,[4,4,4],{z:z});});M.line([HP(0.1345,-0.0235,0),HP(0.127,-0.036,0)],0.0012,C.blk,{a:0.8,z:z,min:0.5});}
+[1,-1].forEach(function(sd){var q=[E.msurf(0.121,-1.25,sd),E.msurf(0.112,-0.7,sd),E.msurf(0.098,-0.52,sd),E.msurf(0.082,-0.5,sd),E.msurf(0.068,-0.62,sd)];   // the line of its mouth, back along the lip to its corner
+if(M.faces(q[2],HD(0.2,-0.3,sd))>0)M.line(q,0.0013,[60,30,26],{a:0.75,z:-E.ZL*1.9,min:0.5});});},
 tail:{sitK:0.15,at:[-0.166,0.312],a0:1.15,sway:0.03,curl:0.5,seg:0.036,R:[0.026,0.034,0.037,0.037,0.035,0.03,0.022,0.009,0.003],wagF:11,wagA:0.05,sitWrap:0,wrapR:0.1},
 tailcol:function(u,sn,o,C){return c3Mix(C.red,C.ura,sn<0.1?c3Sm((0.1-sn)/0.5):0);},
 fur:{body:1,legs:0.5,head:0.8,tail:1.8}
@@ -2360,12 +2405,16 @@ hind:{l1:0.21,l2:0.25,pn:0.21,f0:-0.03,sitF:0.2,tk:[-0.16,0.2],pdx:-0.2,toe:0.03
 fore:{l1:0.17,l2:0.21,pn:0.2,f0:-0.012,sitF:0.03,bowF:0.25,tk:[0.06,0.2],toe:0.03,pw:0.018,rootUp:0.06,R:{root:[0.026,0.055],top:[0.044,0.068],mid:[0.036,0.052],kn:[0.026,0.032],sh:0.0185,ho:0.018,ca:0.014}},
 lcol:function(fore,dn,sn,o,C){return dn>0.9?C.blk:c3Mix(c3Mix(C.coat,C.leg,c3Sm(dn/0.35)),C.belly,sn<0?0.4*c3Sm(-sn/0.7):0);},
 nb:[0.335,0.69],nk:{back:0.1,down:0.1,hb:0.06,R:[[0.1,0.12,0.13],[0.076,0.085,0.1],[0.058,0.06,0.07],[0.05,0.048,0.05]]},hd0:[0.2,0.3],hd1:[0.37,-0.53],hdUp:0.5,sitHead:0,loafHead:0,tilt0:0.12,tiltK:1.15,
-HS:[[-0.03,0.005,0.052,0.053,0.05],[0.005,0.006,0.06,0.058,0.053],[0.05,0,0.055,0.052,0.05],[0.095,-0.012,0.044,0.042,0.042],[0.138,-0.025,0.036,0.034,0.035],[0.18,-0.036,0.032,0.029,0.03],[0.212,-0.043,0.028,0.024,0.024],[0.228,-0.046,0.015,0.014,0.014],[0.234,-0.046,0.002,0.002,0.002]],
+HS:[[-0.03,0.005,0.052,0.053,0.05],[0.005,0.007,0.061,0.06,0.056],[0.048,0.002,0.058,0.055,0.058],[0.09,-0.01,0.047,0.044,0.05],[0.128,-0.022,0.038,0.035,0.04],[0.164,-0.032,0.034,0.03,0.033],[0.194,-0.039,0.031,0.026,0.028],[0.212,-0.042,0.022,0.019,0.02],[0.219,-0.043,0.004,0.004,0.004]],
 ncol:function(v,sn,cs,o,C){var c=C.coat;if(sn<-0.2)c=c3Mix(c,C.belly,c3Sm((-sn-0.2)/0.5)*0.8);if(sn>0.7)c=c3Mix(c,C.dor,0.5);return c;},
-hcol:function(v,sn,cs,o,C){var c=c3Mix(C.coat,C.dor,v>0.3&&sn>0.5?0.4:0);if(sn<-0.2)c=c3Mix(c,C.belly,c3Sm((-sn-0.2)/0.4));if(v>0.86)c=c3Mix(c,C.blk,0.85);else if(v>0.72)c=c3Mix(c,C.white,0.5*c3Sm((-sn+0.2)/0.4));return c;},
-nose:[0.231,-0.043,0.0135],
+hcol:function(v,sn,cs,o,C){var ac=Math.abs(cs),c=c3Mix(C.coat,C.dor,0.45*c3Sm((sn-0.45)/0.3)*c3Sm((v-0.18)/0.15)*(1-c3Sm((v-0.7)/0.12)));   // (darker down its brow and the bridge of its nose)
+if(sn<-0.15)c=c3Mix(c,C.belly,c3Sm((-sn-0.15)/0.4));   // (pale under the jaw)
+c=c3Mix(c,C.belly,0.55*c3Sm((v-0.2)/0.08)*(1-c3Sm((v-0.5)/0.1))*c3Sm((ac-0.45)/0.25)*c3Sm((sn+0.3)/0.3)*(1-c3Sm((sn-0.75)/0.2)));   // (a paler ring about its eye)
+if(v>0.9)c=c3Mix(c,C.blk,0.9);else if(v>0.7)c=c3Mix(c,C.white,0.75*c3Sm((v-0.7)/0.08)*c3Sm((0.45-sn)/0.5));   // (white round its muzzle and chin, behind the black nose)
+return c;},
+nose:[0.2115,-0.038,0.0165],
 ear:{base:[-0.03,0.036,0.042],tip:[-0.075,0.1,0.13],w:0.034,th:0.012,belly:1.05,mid:0.8,round:0.006,lay:0.05,face:[0.6,0.3,0.74]},earBack:function(k,o,C){return c3Mix(C.coat,C.dor,0.4);},
-eye:{a:0.055,ph:0.3,R:0.048,slant:0.2,r:0.0098,h:0.8,pw:0.85,pwN:0.9,ph2:0.75,corner:0.6},
+eye:{c:[0.062,0.004],dir:[0.22,0.33,0.92],r:0.0128,h:0.78,slant:0.18,pw:0.86,pwN:0.92,ph2:0.6,corner:0.7,sock:0.1},
 extra:function(M,HP,HD,o,C,E){
 if(C.w<0.5&&E.dp>55){   // its summer spots, in rows along its sides and back
 var al=(1-C.w*2)*0.9,row,k;
@@ -2378,7 +2427,7 @@ var B=[[-0.01,0.05,0.028],[-0.04,0.13,0.07],[-0.09,0.24,0.11],[-0.1,0.36,0.12],[
 for(i=1;i<B.length;i++)M.cap(HP(B[i-1][0],B[i-1][1],B[i-1][2]*sd),HP(B[i][0],B[i][1],B[i][2]*sd),r[i-1],r[i],C.bone,{bare:1,tube:r[i-1],hi:1.25,lo:0.62,z:-E.ZL});
 [[1,[0.06,0.2,0.08],0.008],[2,[0.0,0.34,0.15],0.007],[3,[-0.16,0.44,0.13],0.0065]].forEach(function(q){M.cap(HP(B[q[0]][0],B[q[0]][1],B[q[0]][2]*sd),HP(q[1][0],q[1][1],q[1][2]*sd),q[2],0.002,C.bone,{bare:1,tube:q[2],hi:1.25,lo:0.62,z:-E.ZL});});
 });
-if(o.mouth)M.cap(HP(0.18,-0.062-0.012*o.mouth,0),HP(0.222,-0.064-0.02*o.mouth,0),0.014,0.009,c3Mix(C.coat,C.blk,0.4),{bare:1});
+if(o.mouth)M.cap(HP(0.165,-0.06-0.012*o.mouth,0),HP(0.204,-0.062-0.02*o.mouth,0),0.014,0.009,c3Mix(C.coat,C.blk,0.4),{bare:1});
 },
 tail:{at:[-0.41,0.655],a0:-1.15,sway:0.03,curl:-0.05,seg:0.045,R:[0.02,0.027,0.022,0.008,0.002],wagF:8,wagA:0.02,sitWrap:0,wrapR:0.1},
 tailcol:function(u,sn,o,C){return sn>0.3?c3Mix(C.dor,C.blk,0.4):C.white;},
@@ -2453,6 +2502,10 @@ M.poly(EY(0.0102,0.009),o.brown?[52,38,30]:mix(C.coat,[90,70,60],0.6),{flat:1,z:
 });
 LATER.forEach(function(f){f();});
 M.loft(HT,0,function(k,sn,cs,u){var c=C.coat;if(sn>0.4)c=mix(c,C.back,sm((sn-0.4)/0.5)*0.8);if(sn<-0.35)c=mix(c,C.belly,sm((-sn-0.35)/0.4));return c;},J.trunk());
+if(dp>150&&M.faces(HP(0.07,-0.02,0),HD(1,0.1,0))>-0.15){   // its nose: a small cleft Y at the tip of its muzzle; its whiskers
+var zn=-ZL*2.4,nc=o.brown?[92,62,56]:[176,120,124];
+M.line([HP(0.0702,-0.0158,0.0042),HP(0.0718,-0.0202,0),HP(0.0702,-0.0158,-0.0042)],0.0011,nc,{a:0.9,z:zn,min:0.5});M.line([HP(0.0718,-0.0202,0),HP(0.0698,-0.0262,0)],0.0009,nc,{a:0.8,z:zn,min:0.5});
+[1,-1].forEach(function(sd){for(var w=0;w<3;w++)M.line([HP(0.06,-0.019-w*0.0022,0.0125*sd),HP(0.046-w*0.005,-0.016-w*0.009,0.072*sd)],0.0005,o.brown?[236,226,210]:[252,252,250],{a:0.6,min:0.45,z:zn});});}
 c3Paint(ctx,M,{ls:L.ls,tint:L.tint,night:L.night,fur:1,furA:o.brown?0.9:0.5});
 }
 // A small bird: a songbird, the kingfisher, the swallow. Built from its kind's table (o.spec: sizes as parts of its length, its colours), perched or on the wing.
