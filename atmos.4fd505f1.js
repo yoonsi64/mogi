@@ -2037,17 +2037,29 @@ M.loft([{p:HP(0.008,-0.014,0.034*sd),r:[0.016,0.021]},{p:HP(-0.016,-0.026,0.05*s
 // the ear: tall and cupped, black behind, pale and downy within
 M.loft([{p:HP(-0.024,0.028,0.03*sd),r:[0.027,0.012]},{p:HP(-0.027,0.064,0.036*sd),r:[0.0245,0.009]},{p:HP(-0.031,0.097,0.042*sd),r:[0.0135,0.005]},{p:HP(-0.034,0.123,0.046*sd),r:[0.0012,0.001]}],0,function(k,sn,cs){
 if(sn>0.1)return mix(mix([242,224,206],[186,128,110],0.5*(1-Math.abs(cs))),WH,0.5*Math.abs(cs));return mix(COAT,BK,0.2+0.72*sm((k-0.25)/0.9));},{ref:HD(0.72,0,0.7*sd),fur:FUR*0.5,fd:1,z:-0.038*m0,nmin:8,submin:2});
-// the eye: slanted, almond, dark-rimmed; amber with a slit pupil and a point of light; the rim drawn out toward the muzzle
-var ef=M.faces(HP(0.03,0.016,0.0375*sd),HD(0.35,0.25,sd));
+// the eye: slanted, almond, dark-rimmed; amber with a slit pupil and a point of light; the rim drawn out toward the muzzle.
+// It is found on the skin of the head by looking out from within along the way the eye faces (forward and out, from beside the root of the muzzle), and laid on the skin there: so both eyes show when it looks straight at us
+var YC=[0.026,0.0],YD=[0.68,0.3,0.67],fcast=function(d){var lo=0,hi=0.1,k,m,p;for(k=0;k<11;k++){m=(lo+hi)/2;p=HP(YC[0]+d[0]*m,YC[1]+d[1]*m,d[2]*m*sd);if(M.inside(HNf,p[0],p[1],p[2],1,true))lo=m;else hi=m;}return HP(YC[0]+d[0]*lo,YC[1]+d[1]*lo,d[2]*lo*sd);};
+var ec=fcast(YD),e1=fcast([YD[0]+0.07,YD[1],YD[2]]),e2=fcast([YD[0],YD[1]+0.07,YD[2]]);
+var tu=[e1[0]-ec[0],e1[1]-ec[1],e1[2]-ec[2]],tul=Math.hypot(tu[0],tu[1],tu[2])||1;tu=[tu[0]/tul,tu[1]/tul,tu[2]/tul];
+var tv=[e2[0]-ec[0],e2[1]-ec[1],e2[2]-ec[2]],tdv=tv[0]*tu[0]+tv[1]*tu[1]+tv[2]*tu[2];tv=[tv[0]-tu[0]*tdv,tv[1]-tu[1]*tdv,tv[2]-tu[2]*tdv];var tvl=Math.hypot(tv[0],tv[1],tv[2])||1;tv=[tv[0]/tvl,tv[1]/tvl,tv[2]/tvl];
+var en=[tu[1]*tv[2]-tu[2]*tv[1],tu[2]*tv[0]-tu[0]*tv[2],tu[0]*tv[1]-tu[1]*tv[0]],eo=HD(YD[0],YD[1],YD[2]*sd);if(en[0]*eo[0]+en[1]*eo[1]+en[2]*eo[2]<0)en=[-en[0],-en[1],-en[2]];
+// (its length lies across the face, level, from the corner by the muzzle out toward the ear; its height up the brow)
+var uh=HD(0,1,0),nd=HD(1,0,-0.6*sd);tu=[uh[1]*en[2]-uh[2]*en[1],uh[2]*en[0]-uh[0]*en[2],uh[0]*en[1]-uh[1]*en[0]];tul=Math.hypot(tu[0],tu[1],tu[2])||1;if(tu[0]*nd[0]+tu[1]*nd[1]+tu[2]*nd[2]<0)tul=-tul;tu=[tu[0]/tul,tu[1]/tul,tu[2]/tul];
+tv=[en[1]*tu[2]-en[2]*tu[1],en[2]*tu[0]-en[0]*tu[2],en[0]*tu[1]-en[1]*tu[0]];if(tv[0]*uh[0]+tv[1]*uh[1]+tv[2]*uh[2]<0)tv=[-tv[0],-tv[1],-tv[2]];
+var ef=M.faces(ec,en);
 if(ef>0.1){
-var zb=-0.056*m0,sl=0.36,cl=Math.cos(sl),sl2=Math.sin(sl);
-var EP=function(u,v){var a=0.03+u*cl+v*sl2,b=0.016-u*sl2+v*cl;return HP(a,b,(0.0392-0.5*(a-0.03)-0.25*(b-0.016))*sd);};
+var zb=-0.056*m0,sl=0.3,cl=Math.cos(sl),sl2=Math.sin(sl),fineE=dp>150,O0=HP(YC[0],YC[1],0);
+var EP=function(u,v){var a=u*cl+v*sl2,b=-u*sl2+v*cl,px=ec[0]+tu[0]*a+tv[0]*b,py=ec[1]+tu[1]*a+tv[1]*b,pz=ec[2]+tu[2]*a+tv[2]*b;   // (u: toward its nose; v: up)
+if(!fineE)return[px+en[0]*0.0004,py+en[1]*0.0004,pz+en[2]*0.0004];
+var dx=px-O0[0],dy=py-O0[1],dz=pz-O0[2],lo=0.3,hi=1.25,k,m;for(k=0;k<9;k++){m=(lo+hi)/2;if(M.inside(HNf,O0[0]+dx*m,O0[1]+dy*m,O0[2]+dz*m,1,true))lo=m;else hi=m;}
+lo+=0.0005/(Math.hypot(dx,dy,dz)||1);return[O0[0]+dx*lo,O0[1]+dy*lo,O0[2]+dz*lo];};
 var EL=function(A,Bq,pw){var q=[];for(var th=0;th<12;th++){var an=th/12*6.2832,sv=Math.sin(an);q.push(EP(A*Math.cos(an),Bq*(sv<0?-1:1)*Math.pow(Math.abs(sv),pw)));}return q;};
-M.poly(EL(0.0102,0.0064,1.35),[40,26,20],{flat:1,z:zb});
-if(open){M.poly(EL(0.0066,0.0052,1),o.shine?[236,244,150]:[214,146,30],{flat:1,z:zb*1.05});
+M.poly(EL(0.013,0.0078,1.35),[34,22,18],{flat:1,z:zb});
+if(open){M.poly(EL(0.0085,0.0064,1),o.shine?[236,244,150]:[214,146,30],{flat:1,z:zb*1.05});
 if(o.shine)M.dot(EP(0,0),0.012,[236,244,150],{glow:0.35*o.shine,z:zb*1.1});
-else{M.poly(EL(0.0017,0.0044,1),[14,10,8],{flat:1,z:zb*1.1});M.dot(EP(0.0016,0.0022),0.0017,[255,252,240],{z:zb*1.15,a:0.9});}}
-M.line([EP(0.0096,-0.0006),EP(0.019,-0.003)],0.0026,[48,30,24],{a:0.6,z:zb});
+else{M.poly(EL(0.0022,0.0055,1),[14,10,8],{flat:1,z:zb*1.1});M.dot(EP(0.002,0.0028),0.002,[255,252,240],{z:zb*1.15,a:0.9});}}
+M.line([EP(0.0122,-0.0006),EP(0.021,-0.0028)],0.0028,[48,30,24],{a:0.6,z:zb});
 }
 if(dp>200)for(var wk=0;wk<3;wk++)M.line([HP(0.1,-0.016-wk*0.003,0.015*sd),HP(0.076-wk*0.01,-0.02-wk*0.01,0.058*sd)],0.001,[244,240,230],{a:0.4,min:0.4,z:-0.04*m0});   // (whiskers)
 });
