@@ -11317,7 +11317,7 @@ for(var r=0;r<2;r++){var u=(rph+r*0.5)%1,rr=(0.06+u*0.3)*c.k;ctx.strokeStyle='rg
 }
 function townKingfisher(ctx,g,st,T,t){
 var mag=4.0/BIRDV,S2=SB3.kawasemi,L2=S2.L*BIRDV,A=st.A,B=st.B,pe=st.perch,dv=st.dive;
-var tIn=2.6,tW=9.5,tD=2.1,tF=6.2,p,dir,mode,uu;
+var tIn=2.6,tW=9.5+22*(VISIT_K-1),tD=2.1,tF=6.2,p,dir,mode,uu;
 function cut(p3,fn){var q=P(p3[0],p3[1],p3[2]),e=0.5*q.k;drawCut(ctx,g,[q.x-e,q.y-e,q.x+e,q.y+e*0.5],q.d-0.3,fn);st.now=p3;}
 var s0=P(pe[0],WL-0.2,pe[2]),s1=P(pe[0],pe[1]-0.02,pe[2]);
 drawCut(ctx,g,[s1.x-2,s1.y-2,s1.x+2,s0.y+2],s0.d-0.2,function(c){c.strokeStyle=rgb(mulc([84,66,50],g.tint));c.lineWidth=Math.max(0.6,0.07*s1.k);c.lineCap='round';c.beginPath();c.moveTo(s0.x,s0.y);c.lineTo(s1.x,s1.y);c.stroke();c.lineCap='butt';});
@@ -11327,7 +11327,7 @@ else if(T<tIn+tW+tD){uu=(T-tIn-tW)/tD;mode='dive';}
 else if(T<tIn+tW+tD+tF){p=pe;mode='fish';uu=T-tIn-tW-tD;}
 else{uu=clamp((T-tIn-tW-tD-tF)/1.8);p=[lerp(pe[0],B[0],easeIO(uu)),pe[1]+Math.sin(uu*Math.PI)*0.3,lerp(pe[2],B[2],easeIO(uu))];mode='fly';dir=P(B[0],0,B[2]).x>P(pe[0],0,pe[2]).x?1:-1;}
 var dvDir=P(dv[0],0,dv[2]).x>P(pe[0],0,pe[2]).x?1:-1;
-if(mode==='fly'){var fade=clamp(Math.min(T,22-T)/0.4);cut(p,function(c){if(fade<1)c.globalAlpha=fade;townBirdPlace(c,g,p[0],p[1],p[2],dir,mag,function(cc){birdFlyPaint2(cc,'kawasemi',{ph:t*30,pitch:0});});c.globalAlpha=1;});return;}
+if(mode==='fly'){var fade=clamp(Math.min(T,22*VISIT_K-T)/0.4);cut(p,function(c){if(fade<1)c.globalAlpha=fade;townBirdPlace(c,g,p[0],p[1],p[2],dir,mag,function(cc){birdFlyPaint2(cc,'kawasemi',{ph:t*30,pitch:0});});c.globalAlpha=1;});return;}
 if(mode==='dive'){
 if(uu<0.3){var w=uu/0.3,pd=[lerp(pe[0],dv[0],w),lerp(pe[1]+0.1,WL,w*w),lerp(pe[2],dv[2],w)];cut(pd,function(c){townBirdPlace(c,g,pd[0],pd[1],pd[2],dvDir,mag,function(cc){cc.rotate(0.9);birdFlyPaint2(cc,'kawasemi',{ph:Math.PI*0.5,fold:0.85,pitch:0});});});}
 if(uu>0.28&&uu<0.5){var c0=P(dv[0],WL,dv[2]),su=(uu-0.28)/0.22;drawCut(ctx,g,[c0.x-c0.k,c0.y-c0.k,c0.x+c0.k,c0.y+2],c0.d-0.3,function(c){c.fillStyle='rgba(240,248,252,'+(0.85*(1-su))+')';for(var d=0;d<10;d++){var an=d/10*Math.PI,hh=Math.sin(su*Math.PI)*(0.12+(d%3)*0.05);c.beginPath();c.arc(c0.x+Math.cos(an)*su*0.5*c0.k*(d%2?1:-1),c0.y-hh*c0.k,Math.max(0.5,0.014*c0.k),0,TAU);c.fill();}});}
@@ -11342,13 +11342,14 @@ else{bo.fish=uu<5?1:0;var be=1-sstep(3.1,3.6,uu);bo.head={pitch:(0.6*Math.max(0,
 townBirdPlace(c,g,pe[0],pe[1],pe[2],face,mag,function(cc){birdPaint2(cc,'kawasemi',bo);if(mode==='fish'&&uu<5){var ga=cc.globalAlpha;cc.globalAlpha=ga*(1-sstep(4.55,5,uu));kfFish(cc,L2*0.5+Math.sin(uu*5)*0.02*be,-S2.tars*L2-L2*0.32,lerp(0.3,Math.sin(uu*5)*0.5,be));cc.globalAlpha=ga;}});
 });
 }
+var VISIT_K=1.2;   // (visits run 1.2x as long; the extra goes to the stays, not to slower walking)
 var TZ={kitsune:1.9,tanuki:2.1,usagi:2.0,shika:1.45,cat:1.75,dog:1.6,sagi:1.3,tsuru:1.15};
 var RARE_DEFS=[
-{id:'shironeko',name:'白い猫',season:ALL_S,light:['morning','day','dusk'],minStage:SI.shoka,w:1,dur:36,desc:'商家の屋根の上を、白い猫がゆっくり歩いていきます',
+{id:'shironeko',name:'白い猫',season:ALL_S,light:['morning','day','dusk'],minStage:SI.shoka,w:1,dur:36*VISIT_K,desc:'商家の屋根の上を、白い猫がゆっくり歩いていきます',
 setup:function(){
 var b=null;townPlan(F).forEach(function(q){if(q.type==='shoka')b=q;});var B=BF(b.x,b.z,b.u,0),yR=5.15+0.5*(b.d/2+0.85)+0.22,f=planFoot(b),fr=B.L(0,-f.d/2,0);
 var bo=-(b.d/2+0.25),yS=5.6+0.5*(0.85+0.25)*0.5+0.12,A=B.L(-b.w/2+0.2,bo+0.9,yS+0.45),A1=B.L(-b.w/2+0.7,bo,yS),M=B.L(b.w*0.1,bo,yS),E=B.L(b.w/2-0.7,bo,yS),Dn=B.L(b.w/2-0.2,bo+0.9,yS+0.45);
-var pl=landPlan([A[0],A[2]],[{path:[[A1[0],A1[2]],[M[0],M[2]]],v:0.43,y:yS,y0:yS+0.45,yIn:1.0},{wait:9,act:'sit'},{path:[[E[0],E[2]]],v:0.5,y:yS},{path:[[Dn[0],Dn[2]]],v:0.4,y:yS+0.45}],36);
+var pl=landPlan([A[0],A[2]],[{path:[[A1[0],A1[2]],[M[0],M[2]]],v:0.43,y:yS,y0:yS+0.45,yIn:1.0},{wait:9,act:'sit'},{path:[[E[0],E[2]]],v:0.5,y:yS},{path:[[Dn[0],Dn[2]]],v:0.4,y:yS+0.45}],36*VISIT_K);
 pl.dkey=P(lerp(b.x,fr[0],0.6),0,lerp(b.z,fr[2],0.6)).d-0.05;pl.a=M;pl.b=M;pl.fadeEnd=true;return pl;
 },
 draw:function(){},
@@ -11360,11 +11361,11 @@ smallAt(c,g,S,face,t,o,'cat',1.1*TZ.cat);
 },0.5*TZ.cat);
 st.a=st.b=st.now;
 }},
-{id:'mikeneko',name:'三毛猫',season:ALL_S,light:['morning','day'],minStage:SI.teahouse,w:1,dur:48,desc:'縁台で三毛猫が気持ちよさそうに昼寝をしています',
+{id:'mikeneko',name:'三毛猫',season:ALL_S,light:['morning','day'],minStage:SI.teahouse,w:1,dur:48*VISIT_K,desc:'縁台で三毛猫が気持ちよさそうに昼寝をしています',
 setup:function(){
 var tb=teaFrame(),bb=tb.L(1.02,-2.1-2.0,0.55),fr=tb.L(1.05,-4.95,0),from=tb.L(6.2,-6.8,0),mid=tb.L(3.0,-5.6,0),away=tb.L(-6.2,-6.8,0);   // (at the free end of the bench: the guest sits in its middle)
 var dn=tb.L(0.7,-4.9,0);
-var pl=landPlan([from[0],from[2]],[{go:[mid[0],mid[2]],v:0.75},{go:[fr[0],fr[2]],v:0.7},{wait:0.7,act:'crouch',fill:false},{hop:[bb[0],bb[2]],h:0.55,t:0.5},{wait:14,act:'nap'},{wait:2.4,act:'stretch',fill:false},{wait:0.4,act:'crouch',fill:false},{hop:[dn[0],dn[2]],h:0,t:0.45},{wait:0.35,act:'land',fill:false},{go:[away[0],away[2]],v:0.85}],48);
+var pl=landPlan([from[0],from[2]],[{go:[mid[0],mid[2]],v:0.75},{go:[fr[0],fr[2]],v:0.7},{wait:0.7,act:'crouch',fill:false},{hop:[bb[0],bb[2]],h:0.55,t:0.5},{wait:14,act:'nap'},{wait:2.4,act:'stretch',fill:false},{wait:0.4,act:'crouch',fill:false},{hop:[dn[0],dn[2]],h:0,t:0.45},{wait:0.35,act:'land',fill:false},{go:[away[0],away[2]],v:0.85}],48*VISIT_K);
 pl.bench=bb;pl.fadeEnd=true;return pl;
 },
 draw:function(){},
@@ -11380,7 +11381,7 @@ smallAt(c,g,S,face,t,o,'cat',mg);
 },0.5*TZ.cat);
 if(st.now)st.bench=st.now;
 }},
-{id:'kitsune',name:'キツネ',season:ALL_S,light:['dusk','night'],minStage:SI.shrine,w:0.8,dur:38,desc:'祠のそばに、キツネがそっと姿を見せました',
+{id:'kitsune',name:'キツネ',season:ALL_S,light:['dusk','night'],minStage:SI.shrine,w:0.8,dur:38*VISIT_K,desc:'祠のそばに、キツネがそっと姿を見せました',
 setup:function(){
 var n=(RARE_N.kitsune=(RARE_N.kitsune||0)+1),r=mulberry32(700+n*13),fromR=n%2===1;
 var A=fromR?[34,18]:[20,9],B=fromR?[16,8]:[36,13.5];
@@ -11389,7 +11390,7 @@ var G=rwBuild(),s1=openSpot(G,17+r()*4,20+r()*1.5,trs),s2=openSpot(G,s1[0]-6-r()
 var dx=s2[0]-s1[0],dz=s2[1]-s1[1],dl=Math.hypot(dx,dz)||1,sk=rwNearest(G,s2[0]-dx/dl*1.3,s2[1]-dz/dl*1.3);
 var mid=[lerp(A[0],s1[0],0.75),lerp(A[1],s1[1],0.75)];
 var pl=landPlan(A,[{go:mid,v:1.7,gait:'trot'},{wait:0.45,act:'pause',fill:false},{go:s1,v:0.9},{wait:4.2,act:'look'},{go:sk,v:1.7,gait:'trot'},{wait:0.6,act:'freeze',fill:false},{go:s2,v:0.38,gait:'stalk'},
-{wait:3.6,act:'pounce',fill:false},{wait:1.2,act:'after'},{go:B,v:1.9,gait:'trot'}],38);
+{wait:3.6,act:'pounce',fill:false},{wait:1.2,act:'after'},{go:B,v:1.9,gait:'trot'}],38*VISIT_K);
 pl.fadeEnd=true;pl.seed=30+n;return pl;
 },
 draw:function(){},
@@ -11425,39 +11426,39 @@ c.globalAlpha=1;
 }
 },0.9*TZ.kitsune);
 }},
-{id:'shirasagi',name:'白鷺',season:['summer'],light:['morning','day','dusk'],minStage:SI.paddy,w:1,dur:35,desc:'青田に白鷺が舞い降りました',
+{id:'shirasagi',name:'白鷺',season:['summer'],light:['morning','day','dusk'],minStage:SI.paddy,w:1,dur:35*VISIT_K,desc:'青田に白鷺が舞い降りました',
 setup:function(){
 var n=(RARE_N.sagi=(RARE_N.sagi||0)+1),r=mulberry32(330+n*7),s1=[20.5+r()*4,15.2+r()*1.2],s2=[s1[0]+0.75,s1[1]-0.3],s3=[s2[0]+0.7,s2[1]+0.35],nx=frameNudge([s1,s3],W*0.08);
 s1[0]+=nx;s2[0]+=nx;s3[0]+=nx;
-var pl=landPlan(s1,[{wait:2.2,act:'settle',fill:false},{go:s2,v:0.25},{wait:5.5,act:'hunt'},{go:s3,v:0.25},{wait:4.5,act:'hunt'}],24);
+var pl=landPlan(s1,[{wait:2.2,act:'settle',fill:false},{go:s2,v:0.25},{wait:5.5,act:'hunt'},{go:s3,v:0.25},{wait:4.5,act:'hunt'}],24+35*(VISIT_K-1));
 pl.fin={a:[s1[0]-22,14,s1[1]+14],b:[s1[0],0,s1[1]],t0:0,t1:5};pl.off=5;
 pl.fout={out:true,a:[s3[0],0,s3[1]],b:[s3[0]+26,16,s3[1]+18],t0:5+pl.T+0.4,t1:5+pl.T+5.4};
 pl.fish=n%3!==0;pl.seed=50+n;pl.p0=[s1[0],0,s1[1]];pl.p1=[s3[0],0,s3[1]];return pl;
 },
 draw:function(){},
-water:function(ctx,g,st,u,t){townWaderRings(ctx,g,st,u*35,t);},
-loose:function(ctx,g,st,u,t){townWader(ctx,g,st,u*35,t,'sagi',1.25*TZ.sagi);}},
-{id:'tancho',name:'丹頂鶴',season:['winter'],light:['morning','day'],minStage:SI.paddy,w:0.2,dur:35,desc:'雪の田んぼに丹頂鶴が舞い降りました。めったに見られません',
+water:function(ctx,g,st,u,t){townWaderRings(ctx,g,st,u*35*VISIT_K,t);},
+loose:function(ctx,g,st,u,t){townWader(ctx,g,st,u*35*VISIT_K,t,'sagi',1.25*TZ.sagi);}},
+{id:'tancho',name:'丹頂鶴',season:['winter'],light:['morning','day'],minStage:SI.paddy,w:0.2,dur:35*VISIT_K,desc:'雪の田んぼに丹頂鶴が舞い降りました。めったに見られません',
 setup:function(){
 var n=(RARE_N.tsuru=(RARE_N.tsuru||0)+1),s1=[23+(n%2)*2,15.4],s2=[s1[0]+1.6,s1[1]-0.3],nx=frameNudge([s1,s2],W*0.1);
 s1[0]+=nx;s2[0]+=nx;
-var pl=landPlan(s1,[{wait:2.5,act:'settle',fill:false},{go:s2,v:0.45},{wait:4.0,act:'probe',fill:false},{wait:7.5,act:'dance',fill:false},{wait:3.5,act:'call',fill:false}],22);
+var pl=landPlan(s1,[{wait:2.5,act:'settle',fill:false},{go:s2,v:0.45},{wait:4.0+17.5*(VISIT_K-1),act:'probe',fill:false},{wait:7.5,act:'dance',fill:false},{wait:3.5+17.5*(VISIT_K-1),act:'call',fill:false}],22+35*(VISIT_K-1));
 pl.fin={a:[s1[0]-30,18,s1[1]+24],b:[s1[0],0,s1[1]],t0:0,t1:6};pl.off=6;
 pl.fout={out:true,a:[s2[0],0,s2[1]],b:[s2[0]+34,20,s2[1]+26],t0:6+pl.T+0.5,t1:6+pl.T+6};
 pl.seed=70+n;pl.p0=[s1[0],0,s1[1]];pl.p1=[s2[0],0,s2[1]];return pl;
 },
 draw:function(){},
-loose:function(ctx,g,st,u,t){townWader(ctx,g,st,u*35,t,'tsuru',1.15*TZ.tsuru);}},
-{id:'tsubame',name:'ツバメ',season:['spring'],light:['morning','day'],minStage:SI.shoka,w:1,dur:14,desc:'ツバメが軒先をすいすいとかすめていきます',
+loose:function(ctx,g,st,u,t){townWader(ctx,g,st,u*35*VISIT_K,t,'tsuru',1.15*TZ.tsuru);}},
+{id:'tsubame',name:'ツバメ',season:['spring'],light:['morning','day'],minStage:SI.shoka,w:1,dur:14*VISIT_K,desc:'ツバメが軒先をすいすいとかすめていきます',
 setup:function(){return swallowSetup((RARE_N.tsubame=(RARE_N.tsubame||0)+1));},
 draw:function(){},
 water:function(ctx,g,st,u,t){
-var T=u*14;
+var T=u*14*VISIT_K;
 [[st.c,0.4,13],[st.a,0.0,9.5]].forEach(function(L){var C=L[0],sp=C.len/(L[2]-L[1]);for(var s2=0;s2<C.len;s2+=3){var p=swallowAt(C,s2);if(p[1]>WL+0.32)continue;var age=T-(L[1]+s2/sp);if(age<0||age>2.2)continue;var c=P(p[0],WL,p[2]),r=(0.1+age*0.35)*c.k;ctx.strokeStyle='rgba(240,246,250,'+(0.45*(1-age/2.2))+')';ctx.lineWidth=0.45;ctx.beginPath();ctx.ellipse(c.x,c.y,r,r*CAM.s,0,0,TAU);ctx.stroke();break;}});
 },
 loose:function(ctx,g,st,u,t){
-var T=u*14,tA=6.0,tP=3.2;
-var sA=st.a.len*(1-Math.pow(1-Math.min(T,tA)/tA,1.4)),sB=st.b.len*Math.pow(clamp((T-tA-tP)/(14-tA-tP)),1.4);
+var T=u*14*VISIT_K,tA=6.0,tP=3.2+14*(VISIT_K-1);
+var sA=st.a.len*(1-Math.pow(1-Math.min(T,tA)/tA,1.4)),sB=st.b.len*Math.pow(clamp((T-tA-tP)/(14*VISIT_K-tA-tP)),1.4);
 if(T<tA)swallowDraw(ctx,g,st.a,sA,t,0.1,undefined,1+0.2*(1-clamp((st.a.len-sA)/3)));
 else if(T<tA+tP){
 var q=Pa(st.perch),k=q.k,b=null;townPlan(F).forEach(function(r){if(r.type==='shoka')b=r;});
@@ -11468,7 +11469,7 @@ drawPerched(c,q.x,q.y,k*1.2,'swallow',{face:st.a.__f||-1,look:sstep(0.25,0.55,Ma
 }else swallowDraw(ctx,g,st.b,sB,t,0.3,undefined,1+0.2*(1-clamp(sB/3)));
 if(T>0.4){swallowDraw(ctx,g,st.c,st.c.len*clamp((T-0.4)/12.6),t,0.7);st.now=swallowAt(st.c,st.c.len*clamp((T-0.4)/12.6));}
 }},
-{id:'shika',name:'鹿',season:ALL_S,light:['morning','day','dusk'],minStage:SI.temple,w:0.8,dur:52,desc:'寺の木立から、鹿が静かに現れました',
+{id:'shika',name:'鹿',season:ALL_S,light:['morning','day','dusk'],minStage:SI.temple,w:0.8,dur:52*VISIT_K,desc:'寺の木立から、鹿が静かに現れました',
 setup:function(){
 var n=(RARE_N.shika=(RARE_N.shika||0)+1),su=SEA.name||'autumn',r0=((n*0.618034)%1);
 var who=su==='autumn'?(r0<0.5?['stag']:r0<0.65?['hind']:['stag','hind']):(r0<0.6?['stag']:['hind']);
@@ -11477,7 +11478,7 @@ var seenAt=function(S){return Math.min(rareSeen(S[0],0,S[1],0.8,1.6),rareSeen(S[
 var use=F.pagoda||seenAt(setT.S)<0.7?setP:setT,S1=use.S,A=use.A,Ex=use.E;
 var deer=who.map(function(kind,ii){
 var hind=kind==='hind',s1=ii?[S1[0]-1.6,S1[1]+1.2]:S1,s2=[s1[0]+1.6,s1[1]-0.3];
-var pl=landPlan(A,(ii?[{wait:4.5,act:'hidden',fill:false}]:[]).concat([{go:s1,v:hind?0.95:1.0},{wait:8,act:'browse'},{go:s2,v:0.7},{wait:7,act:hind?'look':su==='autumn'?'call':'look'},{wait:0.6,act:'alarm',fill:false},{go:Ex,v:4.2,gait:'bound'}]),52);
+var pl=landPlan(A,(ii?[{wait:4.5,act:'hidden',fill:false}]:[]).concat([{go:s1,v:hind?0.95:1.0},{wait:8,act:'browse'},{go:s2,v:0.7},{wait:7,act:hind?'look':su==='autumn'?'call':'look'},{wait:0.6,act:'alarm',fill:false},{go:Ex,v:4.2,gait:'bound'}]),52*VISIT_K);
 pl.hind=hind;pl.seed=n*7+ii*17;pl.mag=(hind?0.98:1.06)*TZ.shika;return pl;
 });
 return{deer:deer,p0:[A[0],0,A[1]],p1:[S1[0],0,S1[1]]};
@@ -11507,11 +11508,11 @@ d.scr=RARE_LAST;RARE_LAST=null;
 });
 RARE_LAST=st.deer[0].scr||(st.deer[1]&&st.deer[1].scr)||null;
 }},
-{id:'usagi',name:'白いウサギ',season:['winter'],light:['morning','day','dusk'],minStage:0,w:1,dur:28,desc:'雪の野原を、白いウサギがぴょんと跳ねていきます',
+{id:'usagi',name:'白いウサギ',season:['winter'],light:['morning','day','dusk'],minStage:0,w:1,dur:28*VISIT_K,desc:'雪の野原を、白いウサギがぴょんと跳ねていきます',
 setup:function(){
 var n=(RARE_N.usagi=(RARE_N.usagi||0)+1),A=[24+(n%2)*3,7],s1=[17+(n%3)*2.5,19.5-(n%2)*1.5],s2=[s1[0]+2.6,s1[1]+1.4],Ex=[50,4+(n%2)*2],nx=frameNudge([s1,s2],W*0.08);
 A[0]+=nx;s1[0]+=nx;s2[0]+=nx;
-var pl=landPlan(A,[{go:s1,v:1.8,gait:'hop'},{wait:7,act:'feed'},{go:s2,v:1.4,gait:'hop'},{wait:5,act:'alert'},{go:Ex,v:2.8,gait:'hop'}],28);
+var pl=landPlan(A,[{go:s1,v:1.8,gait:'hop'},{wait:7,act:'feed'},{go:s2,v:1.4,gait:'hop'},{wait:5,act:'alert'},{go:Ex,v:2.8,gait:'hop'}],28*VISIT_K);
 pl.seed=40+n;return pl;
 },
 draw:function(){},
@@ -11540,7 +11541,7 @@ o.hd=[S.dx,S.dz];townGarden(harePaint2,c,0,0,k,o,g,S.x,S.z,fs,TZ.usagi);c.global
 });
 if(RARE_LAST){var qr=P(sx0,0,sz0);RARE_LAST={x:qr.x,y:qr.y,k:qr.k};}
 }},
-{id:'kawasemi',name:'カワセミ',season:['spring','summer','autumn'],light:['morning','day'],minStage:0,w:0.7,dur:22,desc:'川面をカワセミが青い光のように横切りました',
+{id:'kawasemi',name:'カワセミ',season:['spring','summer','autumn'],light:['morning','day'],minStage:0,w:0.7,dur:22*VISIT_K,desc:'川面をカワセミが青い光のように横切りました',
 setup:function(){
 var n=(RARE_N.kawasemi=(RARE_N.kawasemi||0)+1),best=null;
 [0.37,0.41,0.33,0.45,0.29,0.49,0.25,0.53,0.21,0.57,0.17,0.61].forEach(function(f0,i){var f1=f0+(n%2)*0.02;
@@ -11552,14 +11553,14 @@ return{perch:[nr[0],WL+0.62,nr[1]],dive:[dv[0],WL,dv[1]],A:[A0[0],WL+0.7,A0[1]],
 },
 draw:function(){},
 water:function(ctx,g,st,u,t){
-var T=u*22,d0=12.2,d1=14.2;if(T<d0+0.5||T>d1+2.5)return;var c=P(st.dive[0],WL,st.dive[2]),su=clamp((T-d0-0.5)/2.2);
+var T=u*22*VISIT_K,d0=12.2+22*(VISIT_K-1),d1=14.2+22*(VISIT_K-1);if(T<d0+0.5||T>d1+2.5)return;var c=P(st.dive[0],WL,st.dive[2]),su=clamp((T-d0-0.5)/2.2);
 for(var r=0;r<3;r++){var rr=(0.05+su*0.5-r*0.09)*c.k;if(rr<=0)continue;ctx.strokeStyle='rgba(236,244,250,'+(0.55*(1-su))+')';ctx.lineWidth=Math.max(0.5,0.012*c.k);ctx.beginPath();ctx.ellipse(c.x,c.y,rr,rr*CAM.s*0.9,0,0,TAU);ctx.stroke();}
 },
-loose:function(ctx,g,st,u,t){townKingfisher(ctx,g,st,u*22,t);}},
-{id:'tanuki',name:'狸',season:['spring','summer','autumn'],light:['night'],minStage:SI.teahouse,w:0.9,dur:50,desc:'夜道を、狸がとことこ歩いていきます',
+loose:function(ctx,g,st,u,t){townKingfisher(ctx,g,st,u*22*VISIT_K,t);}},
+{id:'tanuki',name:'狸',season:['spring','summer','autumn'],light:['night'],minStage:SI.teahouse,w:0.9,dur:50*VISIT_K,desc:'夜道を、狸がとことこ歩いていきます',
 setup:function(){
 var tb=teaFrame(),n=(RARE_N.tanuki=(RARE_N.tanuki||0)+1),A=tb.L(7.6,1.5,0),A2=tb.L(6.2,-4.0,0),s1=tb.L(1.2+(n%2),-5.4,0),s2=tb.L(3.6,-6.4,0);
-var pl=landPlan([A[0],A[2]],[{go:[A2[0],A2[2]],v:0.7},{go:[s1[0],s1[2]],v:0.7},{wait:6,act:'forage'},{go:[s2[0],s2[2]],v:0.7},{wait:5,act:'sit'},{go:[-12,6],v:0.85}],50);
+var pl=landPlan([A[0],A[2]],[{go:[A2[0],A2[2]],v:0.7},{go:[s1[0],s1[2]],v:0.7},{wait:6,act:'forage'},{go:[s2[0],s2[2]],v:0.7},{wait:5,act:'sit'},{go:[-12,6],v:0.85}],50*VISIT_K);
 pl.seed=60+n;pl.fadeEnd=true;return pl;
 },
 draw:function(){},
@@ -11576,23 +11577,23 @@ pbShadow(c,q.x,q.y,q.k,face,0.26*TZ.tanuki,null,pbLight(g),g.LIT&&g.LIT.ls?g.LIT
 o.hd=[S.dx,S.dz];townGarden(tanukiPaint2,c,0,0,q.k,o,g,wx,wz,fs,TZ.tanuki);
 },0.7*TZ.tanuki);
 }},
-{id:'nishikigoi',name:'大きな錦鯉',season:['spring','summer','autumn'],light:['morning','day','dusk'],minStage:SI.stoneBridge,w:0.5,dur:16,desc:'大きな錦鯉が、川面で高く跳ねました',
+{id:'nishikigoi',name:'大きな錦鯉',season:['spring','summer','autumn'],light:['morning','day','dusk'],minStage:SI.stoneBridge,w:0.5,dur:16*VISIT_K,desc:'大きな錦鯉が、川面で高く跳ねました',
 setup:function(){
 var n=(RARE_N.koi=(RARE_N.koi||0)+1),r=mulberry32(400+n*31),pa=koiCourse(n),c=polyAt(pa,pa.len*0.45),leap=n%2===1;
-var main={pa:pa,pat:koiPattern(KOI_VARS[(n*3)%KOI_VARS.length],r),len:(0.85+r()*0.15)*1.3,ph:r()*TAU,lu:leap?0.46:9,ld:0.08,lh:0.75+r()*0.25,lx:2.2,dur:16};
-var mates=[[1.3,1.6],[-1.1,2.8]].map(function(q,i){return{pa:koiOffset(pa,q[0],q[1]),pat:koiPattern(KOI_VARS[(n*3+2+i*3)%KOI_VARS.length],r),len:(0.62+r()*0.15)*1.3,ph:r()*TAU,lu:9,ld:0.08,lh:0,lx:0,dur:16};});
+var main={pa:pa,pat:koiPattern(KOI_VARS[(n*3)%KOI_VARS.length],r),len:(0.85+r()*0.15)*1.3,ph:r()*TAU,lu:leap?0.46:9,ld:0.08/VISIT_K,lh:0.75+r()*0.25,lx:2.2,dur:16*VISIT_K};   // (a slower swim, the leap itself as quick as before)
+var mates=[[1.3,1.6],[-1.1,2.8]].map(function(q,i){return{pa:koiOffset(pa,q[0],q[1]),pat:koiPattern(KOI_VARS[(n*3+2+i*3)%KOI_VARS.length],r),len:(0.62+r()*0.15)*1.3,ph:r()*TAU,lu:9,ld:0.08/VISIT_K,lh:0,lx:0,dur:16*VISIT_K};});
 return{fish:[main].concat(mates),main:main,p0:[c.x,0,c.z],p1:[c.x,0,c.z]};
 },
 draw:function(){},
 water:function(ctx,g,st,u,t){st.fish.forEach(function(f,i){drawKoiWater(ctx,g,f,clamp(u-i*0.015),t+i*1.7);});},
 loose:function(ctx,g,st,u,t){var m=st.main;if(m.lu>1)return;var a=polyAt(m.pa,m.pa.len*0.45),q=P(a.x,WL,a.z),k=q.k;drawCut(ctx,g,[q.x-6*k,q.y-3*k,q.x+6*k,q.y+1.5*k],q.d-0.5,function(cx){drawKoiAir(cx,g,m,u,t);});}},
-{id:'inu',name:'野良犬',season:ALL_S,light:['morning','day','dusk'],minStage:SI.shoka,w:1,dur:50,desc:'野良犬が、通りをとことこ駆けていきます',
+{id:'inu',name:'野良犬',season:ALL_S,light:['morning','day','dusk'],minStage:SI.shoka,w:1,dur:50*VISIT_K,desc:'野良犬が、通りをとことこ駆けていきます',
 setup:function(){
 var A=stPt(39.5,0.5),dl=doorList().filter(function(d){return d.kind==='shoka'||d.kind==='machiya'||d.kind==='inn';}).sort(function(p,q){var a1=p.W.at(p.s1,0,1),b1=q.W.at(q.s1,0,1);return Math.hypot(a1[0]-BR_FAR[0],a1[2]-BR_FAR[1])-Math.hypot(b1[0]-BR_FAR[0],b1[2]-BR_FAR[1]);});
 var dv=dl.slice(0,8).filter(function(d){var q=d.W.at(d.s1+0.7,0,1.25),q2=d.W.at(d.s1+2.2,0,1.7);return Math.min(rareSeen(q[0],0,q[2],0.55,1.0),rareSeen(q2[0],0,q2[2],0.55,1.0))>=0.85;}),dL=dv.length?dv:dl;
 var d0=dL[(RARE_N.inu=(RARE_N.inu||0)+1)%Math.min(2,Math.max(1,dL.length))]||null;
 var S1=d0?d0.W.at(d0.s1+0.7,0,1.25):[stPt(6,0)[0],0,stPt(6,0)[1]],S2=d0?d0.W.at(d0.s1+2.2,0,1.7):[stPt(9,1)[0],0,stPt(9,1)[1]];
-var pl=landPlan(A,[{go:[S1[0],S1[2]],v:2.2,gait:'trot'},{wait:4,act:'sniff'},{wait:2.5,act:'look'},{go:[S2[0],S2[2]],v:0.9},{wait:2.5,act:'sniff'},{go:BR_FAR,v:2.3,gait:'trot'},{go:[-12,6],v:2.4,gait:'trot'}],50);
+var pl=landPlan(A,[{go:[S1[0],S1[2]],v:2.2,gait:'trot'},{wait:4,act:'sniff'},{wait:2.5,act:'look'},{go:[S2[0],S2[2]],v:0.9},{wait:2.5,act:'sniff'},{go:BR_FAR,v:2.3,gait:'trot'},{go:[-12,6],v:2.4,gait:'trot'}],50*VISIT_K);
 pl.fadeEnd=true;pl.a=pl.p0;pl.b=pl.p1;return pl;
 },
 draw:function(){},

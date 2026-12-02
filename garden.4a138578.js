@@ -8465,6 +8465,7 @@ t+=D;ph+=L/lg.stride;s0=s1;
 if(stop){sched.push({k:'stop',t0:t,t1:t+lg.dur,s:s0,act:lg.act,gait:lg.gait,ph0:ph,ii:ii});t+=lg.dur;}
 prevStop=stop;
 });
+if(VEXTRA){var ds=0;sched.forEach(function(e){if(e.k==='stop')ds+=e.t1-e.t0;});if(ds>0){var sk=1+VEXTRA/ds;t=t0||0;sched.forEach(function(e){var L2=(e.t1-e.t0)*(e.k==='stop'?sk:1);e.t0=t;e.t1=t+L2;t+=L2;});}}
 return{pa:pa,sched:sched,T:t};
 }
 function zWalkAt(W0,t){
@@ -11279,8 +11280,9 @@ function(){
 dH=deer(who[1],1);dS=a.deer[0];
 dH.plan=function(lag,out,far){
 var t1=far?tFar:tNear,lg=function(dur){return[{to:t1,gait:'walk',v:(0.7)*VZV.shika,stride:(0.76)*VZ.shika,act:'browse',dur:dur,ra:1.2},{to:out||B,gait:'walk',v:(0.85)*VZV.shika,stride:(0.78)*VZ.shika,ra:1.0}];};
+var v0=VEXTRA;VEXTRA=0;try{   // (the hind's stay is timed from the stag's, which is already stretched)
 var W0=zWalkPlan(G,'land',0.34*VZR.shika,A,lg(8),avoid,lag,false),arr=W0.sched[0].t1;
-return zWalkPlan(G,'land',0.34*VZR.shika,A,lg(clamp(leaveS+2.5-arr,5,24)),avoid,lag,false);
+return zWalkPlan(G,'land',0.34*VZR.shika,A,lg(clamp(leaveS+2.5-arr,5,24*VISIT_K)),avoid,lag,false);}finally{VEXTRA=v0;}
 };
 dH.W=dH.plan(4.5);dH.T=dH.W.T;a.deer.push(dH);
 gapOf=function(WS,WH){var lo=Math.max(WS.sched[0].t0,WH.sched[0].t0),hi=Math.min(WS.T,WH.T),m=9;for(var tt=lo;tt<=hi;tt+=0.1){var q1=zWalkAt(WS,tt),q2=zWalkAt(WH,tt),p1=P(q1.x,0,q1.z),p2=P(q2.x,0,q2.z);if(p1.x>-20&&p1.x<W+20&&p1.y<H+20&&p2.x>-20&&p2.x<W+20&&p2.y<H+20){var kg=zIdx(G,q2.x,q2.z);if(kg>=0&&G.CO[kg]>0)return-1;m=Math.min(m,Math.hypot(q1.x-q2.x,q1.z-q2.z));}}return m;};
@@ -11345,6 +11347,18 @@ if(MODE!=='m')a.box=bx;
 return t<a.T;
 }
 };
+function sprayCover(t){   // (a spot on a sakura's branch shows if it is clear of all the blossom or leaves, or well inside them, the bird among the flowers; not at the crown's edge, where it would look stood on air)
+var S=t.sprays.map(function(s){var p=P(s.p[0],s.p[1],s.p[2]);return{x:p.x,y:p.y,rx:s.r*p.k,ry:s.r*p.k*0.6};});
+function inn(q,f){for(var i=0;i<S.length;i++){var c=S[i],dx=(q.x-c.x)/(c.rx*f),dy=(q.y-c.y)/(c.ry*f);if(dx*dx+dy*dy<1)return true;}return false;}
+return function(feet,top){var a=feet.every(function(q){return!inn(q,1.25);});if(a)return true;return feet.every(function(q){return inn(q,0.8);})&&inn(top,0.8);};}
+function strandCover(t){   // (a spot on the weeping cherry's limbs shows if no hanging strand nearer to us crosses it)
+var S=[];t.strands.forEach(function(st){for(var k=0;k<=9;k++){var p0=strandPt(st,k/9),p=P(p0[0],p0[1],p0[2]);S.push({x:p.x,y:p.y,r:0.08*p.k,d:p.d});}});
+function hid(q){for(var i=0;i<S.length;i++){var c=S[i];if(c.d<q.d&&Math.hypot(q.x-c.x,q.y-c.y)<c.r)return true;}return false;}
+return function(feet){return!feet.some(hid);};}
+function branchPerch(segs,ok,shows){   // (spots on top of a tree's own branches, thick enough to be drawn, level enough to stand on, and in view)
+var o=[];segs.forEach(function(s){if(!ok(s)||s.r1<0.008)return;var dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1],dz=s.b[2]-s.a[2];if(Math.abs(dy)>Math.hypot(dx,dz)*0.85)return;var l=Math.hypot(dx,dy,dz)||1,sg=dx<0?-1:1,bd=[dx/l*sg,dy/l*sg,dz/l*sg];[0.45,0.75].forEach(function(u){var r=lerp(s.r0,s.r1,u),q=[lerp(s.a[0],s.b[0],u),lerp(s.a[1],s.b[1],u)+r,lerp(s.a[2],s.b[2],u)];if(shows){var c=P(q[0],q[1]-r,q[2]),c1=P(q[0]+bd[0]*0.05,q[1]-r+bd[1]*0.05,q[2]+bd[2]*0.05),c2=P(q[0]-bd[0]*0.05,q[1]-r-bd[1]*0.05,q[2]-bd[2]*0.05);if(!shows([c,c1,c2],P(q[0],q[1]+0.1,q[2])))return;}q.bd=bd;o.push(q);});});return o;}
+function zFootSeen(R,p){   // (is what it stands on in view here, not hidden behind blossom or leaves nearer to us?)
+var Z=R.Z;if(!Z)return true;var q=P(p[0],p[1],p[2]),n=0,ok=0;[[-0.03,0.014],[0,0.014],[0.03,0.014]].forEach(function(o2){var ix=Math.floor((q.x+o2[0]*q.k)*Z.ms),iy=Math.floor((q.y+o2[1]*q.k)*Z.ms);if(ix<0||iy<0||ix>=Z.w||iy>=Z.h)return;n++;var i=iy*Z.w+ix,th=1+(q.d-0.12-Z.d0)/(Z.d1-Z.d0)*253;if(!(Z.A[i]>40&&Z.D[i]<th-0.5))ok++;});return n>0&&ok===n;}
 function birdPerches(g,R){
 var o={},i;
 if(F.pine>0){var pt=genPine(23,LAY.pine.x,LAY.pine.z,F.pine),best=null;pt.pads.forEach(function(pd){if(!best||pd.y>best.y)best=pd;});o.pine=[best.x,best.y+best.t*0.5+0.05,best.z];o.pineLow=pt.pads.filter(function(pd){return!pd.top;}).map(function(pd){return[pd.x+pd.r*0.3,pd.y+pd.t*0.45,pd.z-pd.r*0.2];});}
@@ -11356,9 +11370,9 @@ if(R.obs&&R.obs.rocks.length){
 o.rocks=R.obs.rocks.filter(function(r){return!r.big&&pondSDF(r.x,r.z)<0.15;}).map(function(r){return[r.x,r.ry*0.92+0.02,r.z,r];});
 var bg=R.obs.rocks.filter(function(r){return r.big;})[0];if(bg)o.bigRock=[bg.x,bg.ry*0.95,bg.z];
 }
-if(F.cherry){var ch=genCherry(77,LAY.cherry.x,LAY.cherry.z,Math.max(0,hillH(LAY.cherry.x,LAY.cherry.z)-0.1));o.cherry=ch.segs.filter(function(s){return s.r1<0.05;}).map(function(s){return[lerp(s.a[0],s.b[0],0.7),lerp(s.a[1],s.b[1],0.7)+s.r1,lerp(s.a[2],s.b[2],0.7)];});}
-if(F.ycherry>0.3){var yc=genSakura(91,LAY.ycherry.x,LAY.ycherry.z,F.ycherry*0.82,0,1.15,4);o.ycherry=yc.segs.filter(function(s){return s.lvl>=3&&s.b[1]>1.2;}).map(function(s){return[s.b[0],s.b[1]+s.r1,s.b[2]];});}
-if(F.namiki){o.namiki=[];LAY.namiki.forEach(function(a,ii){var nt=genSakura(760+ii,a[0],a[1],a[2]/4.6,0,1.2,4);nt.segs.forEach(function(s){if(s.lvl>=3&&s.b[1]>2.0)o.namiki.push([s.b[0],s.b[1]+s.r1,s.b[2]]);});});}
+if(F.cherry){var ch=genCherry(77,LAY.cherry.x,LAY.cherry.z,Math.max(0,hillH(LAY.cherry.x,LAY.cherry.z)-0.1));o.cherry=branchPerch(ch.segs,function(s){return s.r1<0.05;},strandCover(ch));}
+if(F.ycherry>0.3){var yc=genSakura(91,LAY.ycherry.x,LAY.ycherry.z,F.ycherry*0.82,0,1.15,4);o.ycherry=branchPerch(yc.segs,function(s){return s.lvl>=2&&s.a[1]>1.2;},sprayCover(yc));}
+if(F.namiki){o.namiki=[];LAY.namiki.forEach(function(a,ii){var nt=genSakura(760+ii,a[0],a[1],a[2]/4.6,0,1.2,4);o.namiki=o.namiki.concat(branchPerch(nt.segs,function(s){return s.lvl>=2&&s.a[1]>2.0;},sprayCover(nt)));});}
 if(F.bridge)o.bridge=[(BRIDGE.x0+BRIDGE.x1)/2+0.3,0.98,BRIDGE.zc-0.55];
 if(F.shishi){var s=LAY.shishi;o.shishi=[s.x-0.28*s.m,0.99,s.z+0.08];}
 if(F.yukimi)o.yukimi=[YUKIMI.x,1.25,YUKIMI.z];
@@ -11371,15 +11385,19 @@ var e=u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2,d=Math.hypot(b[0]-a[0],b[2]-a[2]),arc=h
 var dip=Math.sin(clamp(u*3)*Math.PI)*(hop?0:0.12);
 return[lerp(a[0],b[0],e),lerp(a[1],b[1],e)+Math.sin(u*Math.PI)*arc-dip*(1-u),lerp(a[2],b[2],e)];
 }
+var VISIT_K=1.2,VEXTRA=0;   // (visits run 1.2x as long: while one is planned, its stays share VEXTRA more seconds)
+function birdPlanX(a,legs,from,to,fly){birdPlan(a,legs,from,to,fly);var v0=VEXTRA;VEXTRA=(VISIT_K-1)*a.T;try{birdPlan(a,legs,from,to,fly);}finally{VEXTRA=v0;}}
 function birdPlan(a,legs,from,to,fly){
-var t=0,seg=[],i,prev=from;
+var t=0,seg=[],i,prev=from,FD=[],ds=0;
 fly=fly||1.6;
+for(i=0;i<legs.length;i++){var d0=Math.hypot(legs[i].p[0]-prev[0],legs[i].p[1]-prev[1],legs[i].p[2]-prev[2]);FD.push([legs[i].fd||clamp(0.5+d0*0.22,0.45,3.2)*fly/1.6,d0]);t+=FD[i][0]+legs[i].dur;ds+=legs[i].dur;prev=legs[i].p;}
+var d2=Math.hypot(to[0]-prev[0],to[1]-prev[1],to[2]-prev[2]),D2=clamp(0.6+d2*0.2,0.8,3.5)*fly/1.6,sk=VEXTRA&&ds>0?1+VEXTRA/ds:1;
+t=0;prev=from;
 for(i=0;i<legs.length;i++){
-var lg=legs[i],d=Math.hypot(lg.p[0]-prev[0],lg.p[1]-prev[1],lg.p[2]-prev[2]),D=lg.fd||clamp(0.5+d*0.22,0.45,3.2)*fly/1.6;
+var lg=legs[i],d=FD[i][1],D=FD[i][0],dw=lg.dur*sk;
 seg.push({k:'fly',a:prev,b:lg.p,t0:t,t1:t+D,hop:d<0.8});t+=D;
-seg.push({k:'perch',p:lg.p,t0:t,t1:t+lg.dur,act:lg.act,i:i,face:lg.face,tw:lg.tw});t+=lg.dur;prev=lg.p;
+seg.push({k:'perch',p:lg.p,t0:t,t1:t+dw,act:lg.act,i:i,face:lg.face,tw:lg.tw});t+=dw;prev=lg.p;
 }
-var d2=Math.hypot(to[0]-prev[0],to[1]-prev[1],to[2]-prev[2]),D2=clamp(0.6+d2*0.2,0.8,3.5)*fly/1.6;
 seg.push({k:'fly',a:prev,b:to,t0:t,t1:t+D2,hop:false});t+=D2;
 a.seg=seg;a.T=t;
 }
@@ -11428,7 +11446,6 @@ if(!o.noShadow&&!onTw&&MODE!=='m'){var gs=P(pp[0],pp[1]-0.005,pp[2]);ctx.fillSty
 zrl(g,dir);zPlace(ctx,pp[0],pp[1],pp[2],dir,1,BVK[kind]||1);
 var bo={t:t,blink:zblink(t,a.seed%61),fluff:g.season==='winter'||g.wet};
 if(o.pose)o.pose(bo,q);
-if(onTw)birdTwig(ctx,g,(a.seed||1)+(q.e.i||0)*7,onTw==='leaf'||g.season==='summer'?'leaf':g.season==='spring'?'bloom':'bare');
 if(bo.hang)ctx.rotate(bo.hang);
 birdPaint2(ctx,kind,bo);ctx.restore();
 }else{
@@ -11444,7 +11461,7 @@ RV.ooruri={
 start:function(a,g,R,rng){
 var B=birdPerches(g,R),top=B.pine||[LX(4.5),2.0,LZ(3)];
 if(CAM.yaw){
-var seenHi=function(p2){return onScreen(p2,0.1)&&zSeenPt(R,p2,null)&&zSeenPt(R,[p2[0],p2[1]+0.08,p2[2]],null);};
+var seenHi=function(p2){return onScreen(p2,0.1)&&zSeenPt(R,p2,null)&&zSeenPt(R,[p2[0],p2[1]+0.08,p2[2]],null)&&zFootSeen(R,p2);};
 if(!seenHi(top)){
 var alt=(B.pineLow||[]).filter(function(p2){return p2[1]>1.4&&seenHi(p2);});
 ['namiki','ycherry'].forEach(function(k2){if(B[k2])B[k2].forEach(function(p2){if(p2[1]>1.8&&seenHi(p2)){p2=p2.slice();p2.tw=true;alt.push(p2);}});});
@@ -11453,7 +11470,7 @@ if(alt.length)top=alt[(rng()*alt.length)|0];
 }
 }
 var side=CAM.yaw?(P(top[0],top[1],top[2]).x<g.W/2?-1:1):top[0]>LX(1)?1:-1,legs=[{p:top,dur:11,act:'sing',tw:top.tw}];
-var hi=[];['namiki','ycherry'].forEach(function(k){if(B[k])B[k].forEach(function(p2){if(p2[1]>2.2&&onScreen(p2,0.1)&&zSeenPt(R,p2,null)&&zSeenPt(R,[p2[0],p2[1]+0.08,p2[2]],null)){p2=p2.slice();p2.tw=true;hi.push(p2);}});});
+var hi=[];['namiki','ycherry'].forEach(function(k){if(B[k])B[k].forEach(function(p2){if(p2[1]>2.2&&onScreen(p2,0.1)&&zSeenPt(R,p2,null)&&zSeenPt(R,[p2[0],p2[1]+0.08,p2[2]],null)&&zFootSeen(R,p2)){p2=p2.slice();p2.tw=true;hi.push(p2);}});});
 if(B.fence)B.fence.forEach(function(p2){if(onScreen(p2,0.1)&&zSeenPt(R,p2,null))hi.push(p2);});
 if(hi.length&&rng()<0.7){var hp0=hi[(rng()*hi.length)|0];legs.push({p:hp0,dur:7,act:'sing',tw:hp0.tw},{p:top,dur:6,act:'sing',tw:top.tw});}
 birdPlan(a,legs,birdOff(R,top,side,1.8),birdOff(R,top,-side,2.2),1.7);a.ext=0.6*BIRDV/1.6;a.refl=true;
@@ -11613,10 +11630,11 @@ var mp=F.maple>0?P(LAY.maple.x,2.2*F.maple,LAY.maple.z):null;
 function behindMaple(p){if(!mp||p[2]<LAY.maple.z+0.3)return false;var q=P(p[0],p[1],p[2]);return Math.abs(q.x-mp.x)<mp.k*3.2*F.maple&&q.y>mp.y-mp.k*2.8*F.maple;}
 var OUT=[];
 ['ycherry','cherry','namiki'].forEach(function(k){if(!B[k]||!B[k].length)return;var cx=0,cy=0,rm=1e-6,S=B[k].map(function(p){var q=P(p[0],p[1],p[2]);cx+=q.x/B[k].length;cy+=q.y/B[k].length;return q;});S.forEach(function(q){rm=Math.max(rm,Math.hypot(q.x-cx,(q.y-cy)*1.2));});
-B[k].forEach(function(p,i){if(onScreen(p,0.1)&&!behindMaple(p)&&zSeenPt(R,p,bases[k]||[p[0],0,p[2]+0.5])){pool.push(p);OUT.push(Math.hypot(S[i].x-cx,(S[i].y-cy)*1.2)/rm);}});});
+B[k].forEach(function(p,i){if(onScreen(p,0.1)&&!behindMaple(p)&&zSeenPt(R,p,bases[k]||[p[0],0,p[2]+0.5])&&zFootSeen(R,p)){pool.push(p);OUT.push(Math.hypot(S[i].x-cx,(S[i].y-cy)*1.2)/rm);}});});
 a.tw=pool.length>0;
 if(!pool.length&&B.pineLow)pool=B.pineLow.slice();
 if(CAM.yaw){var pv=pool.filter(function(p){return onScreen(p,0.1)&&zSeenPt(R,p,null);});if(!pv.length)['lantern','yukimi','bridge'].forEach(function(k){if(B[k]&&onScreen(B[k],0.1)&&zSeenPt(R,B[k],null))pv.push(B[k]);});if(pv.length)pool=pv;}
+if(!pool.length)['fence','lantern','yukimi','bridge'].forEach(function(k){(k==='fence'?B.fence||[]:B[k]?[B[k]]:[]).forEach(function(p){if(onScreen(p,0.1))pool.push(p);});});
 if(!pool.length)pool=[[LX(4.4),2.6,LZ(10)]];
 var oi=pool.map(function(p,i){return{p:p,o:OUT[i]===undefined?0.5:OUT[i]};});
 oi.sort(function(p,q){return(p.p[2]-q.p[2])*(R.zb||1);});
@@ -11674,11 +11692,11 @@ P0.forEach(function(q,i){if(used[i])return;var d=Math.hypot(q.p[0]-last.p[0],q.p
 if(best<0)break;used[best]=1;seq.push(P0[best]);
 }
 var side=P(seq[0].p[0],seq[0].p[1],seq[0].p[2]).x<g.W/2?-1:1,out=rng()<0.5?side:-side,A={seed:(rng()*1e6)|0,lag:0},durs=seq.map(function(){return mj?1.5+rng()*1.9:4+rng()*3.5;});
-birdPlan(A,seq.map(function(q,i){return{p:q.p,dur:durs[i],act:mj?'sip':'peck',face:q.face};}),birdOff(R,seq[0].p,side,mj?1.0:1.6),birdOff(R,seq[seq.length-1].p,out,mj?1.2:1.8),mj?1.0:1.5);
+birdPlanX(A,seq.map(function(q,i){return{p:q.p,dur:durs[i],act:mj?'sip':'peck',face:q.face};}),birdOff(R,seq[0].p,side,mj?1.0:1.6),birdOff(R,seq[seq.length-1].p,out,mj?1.2:1.8),mj?1.0:1.5);
 var v={site:site.id,kind:site.kind,birds:[A],host:site.host,leaf:site.leaf,mag:site.mag||FLB_MAG[site.kind],T:A.T};
 if(mj){
 var B={seed:(rng()*1e6)|0},bf=birdOff(R,seq[0].p,side,1.25);bf[2]+=0.4;
-birdPlan(B,seq.map(function(q,i){return{p:q.p,dur:i+1<durs.length?durs[i+1]:1.2+rng(),act:'sip',face:q.face};}),bf,birdOff(R,seq[seq.length-1].p,out,1.4),1.0);
+birdPlanX(B,seq.map(function(q,i){return{p:q.p,dur:i+1<durs.length?durs[i+1]:1.2+rng(),act:'sip',face:q.face};}),bf,birdOff(R,seq[seq.length-1].p,out,1.4),1.0);
 B.lag=A.seg[1].t1+0.3-B.seg[0].t1;v.birds.push(B);v.T=Math.max(v.T,B.T+B.lag);
 }
 return v;
@@ -11734,7 +11752,8 @@ b.seg=[{k:'fly',a:p,b:to,t0:tt,t1:tt+D,hop:false}];b.T=tt+D;v.T=Math.max(v.T,b.T
 });
 }
 function flbNear(v,x,y,slop){return!!(v.scr&&v.scr.some(function(s){var h=0.18*s.k;return Math.hypot(x-s.x,y-(s.y-h*0.5))<Math.max(12,h)+slop;}));}
-function offsetQ(q,dx){var o={},k;for(k in q)o[k]=q[k];if(o.p)o.p=[q.p[0]+dx,q.p[1]-0.02,q.p[2]+0.05];if(o.p2)o.p2=[q.p2[0]+dx,q.p2[1]-0.02,q.p2[2]+0.05];return o;}
+function offsetQ(q,dx){var o={},k;for(k in q)o[k]=q[k];var bd=q.perch&&q.p&&q.p.bd;if(bd){o.p=[q.p[0]+bd[0]*dx,q.p[1]+bd[1]*dx,q.p[2]+bd[2]*dx];return o;}   // (on a branch, the second bird sits further along it)
+if(o.p)o.p=[q.p[0]+dx,q.p[1]-0.02,q.p[2]+0.05];if(o.p2)o.p2=[q.p2[0]+dx,q.p2[1]-0.02,q.p2[2]+0.05];return o;}
 function zAnchorHid(g,p){
 var q=P(p[0],p[1],p[2]),hid=false;
 (g.anchors||[]).forEach(function(a2){if(a2.id==='shishi'&&q.d>a2.key+0.3&&q.x>a2.bb[0]&&q.x<a2.bb[2]&&q.y>a2.bb[1]-q.k*0.15&&q.y<a2.bb[3])hid=true;});
@@ -11754,7 +11773,7 @@ start:function(a,g,R,rng){
 var near0=R.az.slice().filter(function(z){return onScreen([z[0],z[3],z[1]],0.1);}),near1=near0.filter(function(z){return zSeenPt(R,[z[0],z[3]*0.95,z[1]-(R.zb||1)*z[2]*0.75]);});
 var near=near1.sort(function(p,q){return(p[1]-q[1])*(R.zb||1);}).slice(0,3);
 var az=near.length?near[(rng()*near.length)|0]:[LX(1.5),LZ(1.5),0.5,0.4];
-a.az=az;a.T=14;a.ext=0.6*BIRDV/1.6;a.refl=false;a.side=rng()<0.5?-1:1;
+a.az=az;a.T=14*VISIT_K;a.ext=0.6*BIRDV/1.6;a.refl=false;a.side=rng()<0.5?-1:1;
 },
 startle:function(a){a.T=Math.min(a.T,a.t+0.8);a.hide=a.t;},
 draw:function(ctx,a,g){
@@ -11762,7 +11781,7 @@ var t=a.t,az=a.az,T=a.T,u=t/14,hid=a.hide!==undefined?clamp((t-a.hide)/0.6):0;
 var hpT=0.85,n0=Math.floor(t/hpT),hu=clamp((t-n0*hpT)/0.16),hr=mulberry32(a.seed+n0),hr0=mulberry32(a.seed+n0-1);
 function spot(r,n){return[Math.sin(n*0.5)*0.45+(r()-0.5)*0.4+a.side*0.2,r()*0.25];}
 var s0=spot(hr0,n0-1),s1=spot(hr,n0),e2=hu*hu*(3-2*hu),along=lerp(s0[0],s1[0],e2),hy=lerp(s0[1],s1[1],e2)*az[3]*0.4+Math.sin(hu*Math.PI)*0.06;
-var tq=(n0+e2)*hpT,up=sstep(3,5,tq)*(1-sstep(10,12,tq));
+var tq=(n0+e2)*hpT,ux=14*(VISIT_K-1),up=sstep(3,5,tq)*(1-sstep(10+ux,12+ux,tq));
 var bx=az[0]+along*az[2]*0.8,by=lerp(az[3]*0.5+hy,az[3]*1.0+0.06,up)-hid*0.3,bz=az[1]-(g.rp.zb||1)*az[2]*(0.75+up*0.1);
 a.hopDir=s1[0]>=s0[0]?1:-1;
 var vis=clamp(sstep(0.4,1.8,t)*(1-sstep(T-1.6,T-0.2,t))*(1-hid)*(a.vin!==undefined?sstep(a.vin,a.vin+1.2,t):1));
@@ -11914,7 +11933,7 @@ for(i=0;i<spots.length;i++){
 var s=spots[i],fem=i%5===0&&s[2]>-0.1;
 fl.push({x:s[0],z:s[1],y:fem?0.12+rng()*0.3:0.25+rng()*1.1*(s[2]<0?0.7:1),fem:fem,a1:0.08+rng()*0.12,a2:0.1+rng()*0.15,p1:rng()*TAU,p2:rng()*TAU,r:0.3+rng()*0.5,j:(rng()-0.5)*0.12,lag:0.25+rng()*0.25});
 }
-a.fl=fl;a.T=30;a.per=2.05;a.refl=true;a.ext=undefined;a.dOcc=undefined;
+a.fl=fl;a.T=30*VISIT_K;a.per=2.05;a.refl=true;a.ext=undefined;a.dOcc=undefined;
 var c=R.pond||[LX(2),LZ(4)];a.c=c;
 },
 startle:function(a){a.T=Math.min(a.T,a.t+3);a.scat=a.t;},
@@ -11953,7 +11972,10 @@ function arcPos(a,b,u,lift){return[lerp(a[0],b[0],u),lerp(a[1],b[1],u)+Math.sin(
 function zRunSteps(q){q=q.slice();while(q.length){var more=q.shift()();if(more&&more.length)q=more.concat(q);}}
 function startRare(id,g,rng){
 var R=g.rp,a={id:id,t:0,seed:(rng()*1e6)|0,dir:1};
-if(RV[id])RV[id].start(a,g,R,rng);else a.T=0;
+if(RV[id]){   // (planned once as it was to learn its length, then again with the same draws and its stays 0.2 of that longer)
+var rec=[],k=0,a0={id:id,t:0,seed:a.seed,dir:1};RV[id].start(a0,g,R,function(){var v=rng();rec.push(v);return v;});
+VEXTRA=(VISIT_K-1)*(a0.T||0);try{RV[id].start(a,g,R,function(){return k<rec.length?rec[k++]:rng();});}finally{VEXTRA=0;}
+}else a.T=0;
 return a;
 }
 function drawRare(ctx,a,g){return RV[a.id]?RV[a.id].draw(ctx,a,g):false;}
@@ -12091,12 +12113,12 @@ b.T=S[S.length-1].t1;
 }
 function hbAlt(id,g,R,near){
 var B=birdPerches(g,R),L=[];
-function put(p,tw){if(!p)return;var q=p.slice(0,3);if(tw)q.tw=true;L.push(q);}
+function put(p,tw){if(!p)return;var q=p.slice(0,3);if(tw)q.tw=true;if(p.bd)q.bd=p.bd;L.push(q);}
 if(id==='ooruri'){put(B.pine);(B.pineLow||[]).forEach(function(p){if(p[1]>1.4)put(p);});['namiki','ycherry'].forEach(function(k){(B[k]||[]).forEach(function(p){if(p[1]>1.8)put(p,true);});});(B.fence||[]).forEach(function(p){put(p);});}
 else if(id==='rurubitaki'){(B.small||[]).forEach(function(p){put(p);});(B.rocks||[]).slice(0,6).forEach(function(r){put(r);});put(B.shishi);put(B.lanternRoof);put(B.yukimi);}
 else if(id==='mejiro')['ycherry','cherry','namiki'].forEach(function(k){(B[k]||[]).forEach(function(p){put(p,true);});});
 var best=null,bd=1e9;
-L.forEach(function(p){if(!onScreen(p,0.1)||!zSeenPt(R,p,null)||zAnchorHid(g,p))return;var d=Math.hypot(p[0]-near[0],p[1]-near[1],p[2]-near[2]);if(d<bd){bd=d;best=p;}});
+L.forEach(function(p){if(!onScreen(p,0.1)||!zSeenPt(R,p,null)||!zFootSeen(R,p)||zAnchorHid(g,p))return;var d=Math.hypot(p[0]-near[0],p[1]-near[1],p[2]-near[2]);if(d<bd){bd=d;best=p;}});
 return best;
 }
 function rareRefit(a,g){
