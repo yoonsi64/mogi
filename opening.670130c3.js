@@ -2771,7 +2771,7 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
             }
             // the forest edge along the shore: a band of small dabs, nearly all blossom, getting hazier upward
             for (var fx3 = -4; fx3 < W + 4; fx3 += 1.4 * S) {
-                var hh = (4 + rn() * 5) * S;
+                var hh = (4 + rn() * 5) * S * 1.2;
                 for (var k3 = 0; k3 < 4; k3++) { var yy3 = shoreY - 2 * S - rn() * hh; sd(fx3 + (rn() - 0.5) * 2 * S, yy3, (0.9 + rn() * 1) * S, rn() < 0.88 ? (rn() < 0.5 ? '240,191,208' : '233,179,199') : rn() < 0.5 ? '106,122,142' : '90,106,126', 0.55 + 0.35 * (1 - (shoreY - yy3) / (10 * S))); }
             }
             ctx.globalAlpha = 1;
@@ -2779,7 +2779,7 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
             uh.addColorStop(0, 'rgba(214,196,212,0)'); uh.addColorStop(1, 'rgba(214,196,212,.55)');
             ctx.fillStyle = uh; ctx.fillRect(0, shoreY - 10 * S, W, 10 * S);
             // a row of smaller cherries just behind, a little hazier, so the shore is a full band of blossom
-            for (var bx3 = -6; bx3 < W + 6; bx3 += (3.5 + rn() * 4) * S) { var bh = (11 + rn() * 7) * S; sakuraTree(bx3, shoreY - 1.6 * S, bh, bh * (1.4 + rn() * 0.4)); }
+            for (var bx3 = -6; bx3 < W + 6; bx3 += (3.5 + rn() * 4) * S) { var bh = (11 + rn() * 7) * S; sakuraTree(bx3, shoreY - 1.6 * S, bh * 1.2, bh * (1.4 + rn() * 0.4)); }      // (heights 1.2x: the trees a little taller than they are wide)
             var veil = ctx.createLinearGradient(0, shoreY - 22 * S, 0, shoreY);          // a little haze over the farther trees, for depth
             veil.addColorStop(0, 'rgba(232,228,242,.16)'); veil.addColorStop(1, 'rgba(232,228,242,.06)');
             ctx.globalAlpha = 1; ctx.fillStyle = veil; ctx.fillRect(0, shoreY - 22 * S, W, 22 * S);
@@ -2789,9 +2789,9 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
             // the few green trees first, a little hazy and no taller than the cherries, so the blossom overlaps and blends them in
             var kinds3 = row.map(function() { var r3 = rn(); return { r: r3, h: (11 + rn() * 15) * S * (rn() < 0.15 ? 1.35 : 1), w: 1.5 + rn() * 0.5 }; }), base3 = shoreY + 0.8 * S;
             ctx.globalAlpha = 0.85;
-            row.forEach(function(x, i) { var k = kinds3[i]; if (k.r < 0.04) cedar(x, base3, k.h * 0.78, k.h * 0.42); else if (k.r < 0.065) greenTree(x, base3, k.h * 0.85, k.h * 0.9); });
+            row.forEach(function(x, i) { var k = kinds3[i]; if (k.r < 0.04) cedar(x, base3, k.h * 0.78 * 1.2, k.h * 0.42); else if (k.r < 0.065) greenTree(x, base3, k.h * 0.85 * 1.2, k.h * 0.9); });
             ctx.globalAlpha = 1;
-            row.forEach(function(x, i) { var k = kinds3[i]; if (k.r >= 0.065) sakuraTree(x, base3, k.h * 1.08, k.h * k.w); });
+            row.forEach(function(x, i) { var k = kinds3[i]; if (k.r >= 0.065) sakuraTree(x, base3, k.h * 1.08 * 1.2, k.h * k.w); });
             // low blossom all along the bank (young trees, sprays hanging down), so the trunks don't stand in a row like a fence
             for (var lx = -4; lx < W + 4; lx += 1.3 * S) {
                 sd(lx + (rn() - 0.5) * 2 * S, shoreY - rn() * 4.5 * S, (1 + rn() * 1.3) * S, rn() < 0.25 ? '214,160,184' : ['246,198,214', '239,176,198', '251,217,229', '243,189,208'][Math.floor(rn() * 4)], 0.6 + rn() * 0.3);
