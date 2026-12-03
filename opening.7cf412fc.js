@@ -2302,7 +2302,161 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
 }
         return function(c, o, view) { VIEW = view; CAM.z = -(view.D || 14); return hoouPaint3D(c, o); };
     })();
-    function wvSpring(cv, dawn) {
+    // can this device draw the solid 富士と桜? (asked once: a throwaway WebGL context)
+    var WV_GL = null;
+    function wvHasGL() {
+        if (WV_GL !== null) return WV_GL;
+        try { var c = document.createElement('canvas'), g = c.getContext('webgl'); WV_GL = !!g; var lx = g && g.getExtension('WEBGL_lose_context'); if (lx) lx.loseContext(); } catch (e) { WV_GL = false; }
+        return WV_GL;
+    }
+    // 富士と桜: the mountain and the lake are solid (WebGL), the rest is the painted scene's. The world is in kilometres, seen
+    // from the near shore of the lake as from Kawaguchiko: 富士山 a lathe-turned volcano with its real height over the lake (2.95 km),
+    // concave flanks, the flat top and its crater, gullies running down it; snow on its upper half, reaching lower in the gullies
+    // and breaking into streaks; forest on its foot and the foothills in front of it; a band of cloud across its waist; the air
+    // thickening toward the distance and bluing it. That is drawn once, with its reflection (each pixel of water looks along
+    // the mirrored ray), and the painted far shore (its cherry trees) and their reflection are laid in. Each frame only lays wind
+    // ripples over the lake, which shake the reflection and catch the sky more at a low angle, as water does. The painted blossom
+    // hangs in front and the petals drift as before. Returns false (and draws nothing) where there is no WebGL: the painted
+    // scene is drawn whole then.
+    function wvFuji3D(cv) {
+        var W = cv.clientWidth, H = cv.clientHeight;
+        if (!W || !H) { cv._tries3 = (cv._tries3 || 0) + 1; if (cv._tries3 < 60) requestAnimationFrame(function() { if (cv.isConnected && !wvFuji3D(cv)) wvSpring(cv, 0); }); return true; }
+        var dpr = Math.min(window.devicePixelRatio || 1, 2), gl;
+        var gc = document.createElement('canvas');
+        gc.className = cv.className; gc.style.cssText = cv.style.cssText;
+        gc.width = Math.round(W * dpr); gc.height = Math.round(H * dpr);
+        try { gl = gc.getContext('webgl', { alpha: false, antialias: true, premultipliedAlpha: false, preserveDrawingBuffer: false }); } catch (e) { gl = null; }
+        if (!gl) return false;
+        var PW = gc.width, PH = gc.height, F = 1.75 * PH, pitch = Math.atan(0.1 * PH / F);
+        var sh = function(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { if (window.console) console.warn(gl.getShaderInfoLog(s)); return null; } return s; };
+        var prog = function(vs, fs) {
+            var a = sh(gl.VERTEX_SHADER, vs), b = sh(gl.FRAGMENT_SHADER, fs); if (!a || !b) return null;
+            var p = gl.createProgram(); gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p);
+            return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
+        };
+        // ---- the still world: sky, 富士, foothills, the far shore, the lake's reflection
+        var COMMON = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform vec2 uRes;uniform float uF,uPitch;' +
+            'vec3 rayDir(vec2 px){vec3 d=normalize(vec3((px.x-uRes.x*.5)/uF,(px.y-uRes.y*.5)/uF,1.));float c=cos(uPitch),s=sin(uPitch);return vec3(d.x,d.y*c+d.z*s,-d.y*s+d.z*c);}' +
+            'const vec3 CAM=vec3(0.,.004,0.);const vec3 SUN=vec3(-.78,.52,-.3);';
+        var SCENE = COMMON +
+            'float h1(float n){return fract(sin(n)*43758.5453);}' +
+            'float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}' +
+            'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}' +
+            'float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}' +
+            'float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}' +
+            'const vec2 FC=vec2(.15,24.);' +
+            'float shoreZ(float x){return .5+.04*sin(x*2.1+1.)+.025*sin(x*5.3);}' +
+            // 富士: r from the summit; the concave flank; the flat top with its crater; gullies, deepest on the middle slopes
+            'float gul(vec2 d,float r){float a=atan(d.x,-d.y)*2.;float w=n1(a*2.3)*1.5+r*.06;float g1=pow(1.-abs(2.*n1(a*9.+w+r*.18)-1.),4.);float g2=pow(1.-abs(2.*n1(a*23.+3.+w*2.+r*.5)-1.),5.);return g1+.5*g2;}' +
+            'float fuji(vec2 q,out float g){vec2 d=q-FC;float r=length(d);g=0.;float u=r/13.;if(u>=1.)return 0.;' +
+            'float h=2.95*pow(1.-u,2.4);h=min(h,2.84+.05*smoothstep(.12,.45,r)+.015*n1(atan(d.x,d.y)*9.));h-=.09*(1.-smoothstep(.06,.24,r));' +
+            'g=gul(d,r);h-=g*.055*sqrt(u)*(1.-u)*smoothstep(.15,.9,r);h+=.06*(fbm(q*.9)-.5)*u*(1.-u)*2.;h+=.022*(fbm(q*5.5+vec2(atan(d.x,d.y)*3.,0.))-.5)*smoothstep(.2,1.,r)*(1.-u);return h;}' +
+            'float hills(vec2 q){float w=smoothstep(2.,4.,q.y)*(1.-smoothstep(11.,16.,q.y));if(w<=0.)return 0.;float n=fbm(q*vec2(.42,.6)+vec2(3.,0.));return w*(.06+.42*n*n*(1.+.5*sin(q.x*.35)));}' +
+            'float ground(vec2 q){return q.y>shoreZ(q.x)?.0015+.002*smoothstep(0.,.2,q.y-shoreZ(q.x)):-1.;}' +
+            'float H(vec2 q,out float mat,out float g){float f=fuji(q,g);float hl=hills(q);float gr=ground(q);float h=max(max(f,hl),gr);mat=f>=hl?1.:3.;if(gr>=max(f,hl))mat=4.;return h;}' +
+            'float Hs(vec2 q){float m,g;return H(q,m,g);}' +
+            'vec3 sky(vec3 d){float y=max(d.y,0.);vec3 z=vec3(.16,.40,.80),hz=vec3(.78,.87,.96);vec3 c=mix(hz,z,pow(y,.42));float s=max(dot(d,normalize(SUN)),0.);c+=vec3(1.,.95,.85)*pow(s,40.)*.25;' +
+            'if(d.y>.01){vec2 p=d.xz/d.y*7.;float ci=fbm(p*vec2(.07,.22)+vec2(4.,1.));c=mix(c,vec3(.97,.98,1.),smoothstep(.55,.85,ci)*.55*smoothstep(.01,.12,d.y));}return c;}' +
+            'vec3 haze(vec3 c,float t,vec3 d){float f=1.-exp(-t*.036);vec3 hc=mix(vec3(.70,.80,.92),vec3(.86,.90,.95),.3);return mix(c,hc,f*.9);}' +
+            'bool march(vec3 o,vec3 d,out float t){t=.02;if(d.z>0.&&o.z<.44)t=max(t,(.44-o.z)/d.z);for(int i=0;i<340;i++){vec3 p=o+d*t;float h=Hs(p.xz);float dh=p.y-h;if(dh<.0003+t*.00012){float a=t-max(.0004,t*.013),b=t;for(int k=0;k<10;k++){float m=(a+b)*.5;vec3 pm=o+d*m;if(pm.y<Hs(pm.xz))b=m;else a=m;}t=b;return true;}' +
+            't+=clamp(dh*.5,.0003+t*(t<.62?.002:.012),.9);if(t>70.||p.y>3.3&&d.y>0.)return false;}return false;}' +
+            'vec3 shade(vec3 p,vec3 d,float t){float mat,g;float h=H(p.xz,mat,g);float e=max(.0015,t*.002);if(mat>=10.)e=.0016;' +
+            'vec3 n=normalize(vec3(Hs(p.xz-vec2(e,0.))-Hs(p.xz+vec2(e,0.)),2.*e,Hs(p.xz-vec2(0.,e))-Hs(p.xz+vec2(0.,e))));vec3 L=normalize(SUN);float di=max(dot(n,L),0.);' +
+            'vec3 alb;float y=p.y;' +
+            'if(mat>=12.){alb=vec3(.08,.16,.10)*(.8+.4*vn(p.xz*900.));}else if(mat>=10.){float v=fbm(p.xz*vec2(500.,650.)+p.y*400.);alb=mix(vec3(.90,.66,.74),vec3(1.,.92,.94),clamp(v*1.3-.15+(mat-11.)*.7,0.,1.));float occ=smoothstep(.0015,.009,y);alb*=.55+.45*occ;di=(max(dot(n,normalize(SUN)),-.2)+.3)/1.3*(.85+.15*v);}' +
+            'else if(mat>3.5){alb=mix(vec3(.16,.22,.12),vec3(.30,.30,.22),vn(p.xz*60.));}' +
+            'else{vec2 dd=p.xz-FC;float a=atan(dd.x,dd.y);float sl=1.5+.25*(n1(a*5.)-.5)+.14*(fbm(p.xz*2.5)-.5)-g*.5;' +
+            'float snow=smoothstep(sl-.03,sl+.05,y);snow=max(snow,smoothstep(.62,.8,fbm(p.xz*6.)+g*.35)*smoothstep(sl-.4,sl-.1,y));snow*=smoothstep(.05,.35,n.y);' +
+            'float forest=1.-smoothstep(.85,1.15,y+.15*fbm(p.xz*3.));vec3 rock=mix(vec3(.24,.22,.25),vec3(.36,.31,.30),vn(p.xz*9.));vec3 scrub=vec3(.30,.31,.25);' +
+            'alb=mix(mix(scrub,rock,smoothstep(.95,1.35,y)),vec3(.07,.13,.10)+.03*vn(p.xz*40.),forest);if(mat>2.5)alb=mix(vec3(.08,.14,.10),vec3(.16,.21,.15),fbm(p.xz*24.));alb=mix(alb,vec3(.96,.97,1.),snow);}' +
+            'float ao=mat<3.5?1.-.35*clamp(g,0.,1.)*smoothstep(.3,1.2,y):1.;vec3 amb=vec3(.40,.50,.68)*(.55+.45*n.y);vec3 c=alb*(vec3(1.,.96,.9)*di*1.1+amb*.55*ao);return haze(c,t,d);}' +
+            // a band of cloud lying across 富士's waist, between 1.2 and 1.75 km up, thinning out to the sides
+            'vec4 cloud(vec3 o,vec3 d,float tmax){if(abs(d.y)<1e-4)return vec4(0.);float ta=(1.15-o.y)/d.y,tb=(1.8-o.y)/d.y;float t0=max(min(ta,tb),0.),t1=min(max(ta,tb),tmax);if(t1<=t0)return vec4(0.);' +
+            'vec4 acc=vec4(0.);for(int i=0;i<14;i++){float t=mix(t0,t1,(float(i)+.5)/14.);vec3 p=o+d*t;float band=1.-abs(p.y-1.45)/.32;float zone=smoothstep(10.,15.,p.z)*(1.-smoothstep(30.,36.,p.z))*(1.-smoothstep(5.,11.,abs(p.x-.4)));' +
+            'float den=smoothstep(.5,.78,fbm(p.xz*vec2(.55,.9)+vec2(0.,p.y*2.)))*band*zone;if(den>0.){float a=den*.22*(1.-acc.a);vec3 cc=mix(vec3(.74,.79,.88),vec3(1.,.99,.98),smoothstep(1.2,1.75,p.y));acc.rgb+=haze(cc,t,d)*a;acc.a+=a;}}return acc;}' +
+            'vec3 look(vec3 o,vec3 d){float t;vec3 c;bool hit=march(o,d,t);if(hit)c=shade(o+d*t,d,t);else{c=sky(d);t=80.;}vec4 cl=cloud(o,d,t);c=c*(1.-cl.a)+cl.rgb;return c;}' +
+            'void main(){vec2 px=gl_FragCoord.xy;vec3 d=rayDir(px);vec3 c;float a=1.;' +
+            'if(d.y<0.){float tw=-CAM.y/d.y;vec3 pw=CAM+d*tw;if(pw.z<shoreZ(pw.x)){vec3 r=vec3(d.x,-d.y,d.z);c=look(pw+vec3(0.,.0002,0.),r);a=.45*clamp(tw/1.,0.,1.);gl_FragColor=vec4(c,a);return;}}' +
+            'c=look(CAM,d);gl_FragColor=vec4(c,a);}';
+        // ---- each frame: the still picture, and the lake's wind ripples over its reflection
+        var VS = 'attribute vec2 aP;void main(){gl_Position=vec4(aP,0.,1.);}';
+        var COMP = COMMON + 'uniform sampler2D uT;uniform float uTime;' +
+            'float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}' +
+            'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}' +
+            'vec2 wav(vec2 p,float t){vec2 g=vec2(0.);' +
+            'g+=vec2(.7,.7)*cos(dot(p,vec2(.7,.7))*260.-t*2.1)*.6;g+=vec2(-.3,.95)*cos(dot(p,vec2(-.3,.95))*410.-t*2.9)*.45;g+=vec2(.95,-.3)*cos(dot(p,vec2(.95,-.3))*640.-t*3.7)*.3;g+=vec2(.2,1.)*cos(dot(p,vec2(.2,1.))*1100.-t*5.)*.2;return g;}' +
+            'void main(){vec2 px=gl_FragCoord.xy;vec2 uv=px/uRes;vec4 c=texture2D(uT,uv);if(c.a>.5){gl_FragColor=vec4(c.rgb,1.);return;}' +
+            'vec3 d=rayDir(px);float tw=-CAM.y/d.y;vec3 pw=CAM+d*tw;' +
+            // ripples: slopes from a few wind waves, stronger where a cat's paw of wind is passing, fading with distance (too fine to see)
+            'float paw=smoothstep(.35,.85,vn(pw.xz*vec2(9.,22.)+vec2(uTime*.05,uTime*.02)));float amp=(.0012+.0055*paw)*exp(-tw*1.6);vec2 s=wav(pw.xz,uTime)*amp;' +
+            'vec2 off=vec2(s.x,s.y*1.4)*2.*uF/uRes;vec4 r=texture2D(uT,uv+off);if(r.a>.5)r=c;' +
+            'float cs=clamp(-d.y+s.y*.6,0.,1.);float fr=.02+.98*pow(1.-cs,5.);fr=clamp(fr*1.15,0.,1.);' +
+            'vec3 body=mix(vec3(.10,.24,.33),vec3(.05,.13,.20),smoothstep(.05,.6,1./tw*.05));vec3 col=mix(body,r.rgb*.93,fr);' +
+            'gl_FragColor=vec4(col,1.);}';
+        var pScene = prog(VS, SCENE), pComp = prog(VS, COMP);
+        if (!pScene || !pComp) return false;
+        var quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+        var useQuad = function(p) { var l = gl.getAttribLocation(p, 'aP'); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); };
+        var setCommon = function(p) { gl.uniform2f(gl.getUniformLocation(p, 'uRes'), PW, PH); gl.uniform1f(gl.getUniformLocation(p, 'uF'), F); gl.uniform1f(gl.getUniformLocation(p, 'uPitch'), pitch); };
+        // the still picture, into a texture
+        var tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, PW, PH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        var fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) return false;
+        gl.viewport(0, 0, PW, PH); gl.useProgram(pScene); useQuad(pScene); setCommon(pScene);
+        // drawn in strips, so a slow phone isn't asked for the whole world in one go
+        gl.enable(gl.SCISSOR_TEST);
+        var STRIP = Math.ceil(PH / 6);
+        for (var sy = 0; sy < PH; sy += STRIP) { gl.scissor(0, sy, PW, Math.min(STRIP, PH - sy)); gl.drawArrays(gl.TRIANGLES, 0, 6); }
+        gl.disable(gl.SCISSOR_TEST);
+        // the painted scene's far shore (its cherry trees along the bank) and the blossom hanging in front: painted by wvSpring,
+        // with the shore set where the solid lake meets the land. The shore goes into the still picture, upright and mirrored in
+        // the water (so the wind ripples break up its reflection too); the blossom lies over everything, on its own canvas.
+        var cP = Math.cos(pitch), sP = Math.sin(pitch), CY = 0.004;
+        var scrY = function(y, z) { var ry = y - CY, yc = ry * cP - z * sP, zc = ry * sP + z * cP; return (PH * 0.5 - yc / zc * F) / dpr; };      // CSS px from the top
+        var shoreCss = scrY(0.0015, 0.5), waterCss = scrY(0, 0.5);
+        var paint = wvSpring(cv, 0, { shoreY: shoreCss });
+        if (!paint) return false;
+        var lt = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, lt); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paint.shore); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        var LAY_FS = 'precision mediump float;uniform sampler2D uL;uniform vec2 uRes;uniform float uM,uK;' +
+            'void main(){vec2 px=gl_FragCoord.xy;float y=uM>0.?2.*uM-px.y:px.y;vec4 c=texture2D(uL,vec2(px.x/uRes.x,1.-y/uRes.y));float k=uM>0.?.8:1.;gl_FragColor=vec4(c.rgb*uK*k,c.a*k);}';
+        var pLay = prog(VS, LAY_FS); if (!pLay) return false;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, PW, PH);
+        gl.useProgram(pLay); useQuad(pLay); gl.uniform2f(gl.getUniformLocation(pLay, 'uRes'), PW, PH);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, lt); gl.uniform1i(gl.getUniformLocation(pLay, 'uL'), 0);
+        gl.enable(gl.BLEND);
+        // its reflection: mirrored about the water line, on the water only (the water keeps its mark, so it ripples)
+        gl.colorMask(true, true, true, false); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.uniform1f(gl.getUniformLocation(pLay, 'uM'), PH - waterCss * dpr); gl.uniform1f(gl.getUniformLocation(pLay, 'uK'), 0.86); gl.drawArrays(gl.TRIANGLES, 0, 6);
+        // the shore itself: land from here on
+        gl.colorMask(true, true, true, true); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.uniform1f(gl.getUniformLocation(pLay, 'uM'), 0); gl.uniform1f(gl.getUniformLocation(pLay, 'uK'), 1); gl.drawArrays(gl.TRIANGLES, 0, 6);
+        gl.disable(gl.BLEND); gl.deleteTexture(lt);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        var fgc = paint.fg; fgc.className = 'wv-fuji-fg'; fgc.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+        var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = performance.now(), last = -1;
+        cv.parentNode.insertBefore(gc, cv); cv.parentNode.insertBefore(fgc, cv); cv.style.display = 'none';
+        function frame(now) {
+            if (!gc.isConnected || (typeof welcomeView !== 'undefined' && welcomeView.style.display === 'none')) return;
+            if (now - last < 33) { requestAnimationFrame(frame); return; }          // (the ripples need no more than 30 frames a second)
+            last = now;
+            var t = reduce ? 0 : (now - t0) / 1000;
+            gl.viewport(0, 0, PW, PH);
+            gl.useProgram(pComp); useQuad(pComp); setCommon(pComp);
+            gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(gl.getUniformLocation(pComp, 'uT'), 0); gl.uniform1f(gl.getUniformLocation(pComp, 'uTime'), t);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+            if (!reduce) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+        return true;
+    }
+    // (keep: { shoreY } paints only the far shore and the blossom in front, with the shore there, and returns them: for the solid 富士と桜)
+    function wvSpring(cv, dawn, keep) {
         var W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
         if (!W || !H) {          // the opening isn't on screen yet: draw as soon as it is
             cv._tries = (cv._tries || 0) + 1;
@@ -2318,7 +2472,7 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
         // spring moves too now (the lake and the clouds): sky, clouds (wider, so they can drift), mountain and shore, the
         // blossom in front
         var Ly = dawn ? { sky: mkLayer(), cl: mkLayer(), mtn: mkLayer(), top: mkLayer(), rip: mkLayer() } : { sky: mkLayer(), cl: mkWide(160 * S), mtn: mkLayer(), top: mkLayer(), fg: mkLayer() }, ctx = Ly.sky.x;
-        var shoreY = H * 0.6, baseY = H * 0.575, summitY = H * 0.385, cx = W * 0.52, mh = baseY - summitY;
+        var shoreY = keep ? keep.shoreY : H * 0.6, baseY = H * 0.575, summitY = H * 0.385, cx = W * 0.52, mh = baseY - summitY;
         // sky
         var g = ctx.createLinearGradient(0, 0, 0, shoreY);
         if (dawn) { g.addColorStop(0, '#121738'); g.addColorStop(0.22, '#262a5e'); g.addColorStop(0.45, '#5a4682'); g.addColorStop(0.66, '#b0668a'); g.addColorStop(0.82, '#ec9277'); g.addColorStop(0.93, '#ffbf86'); g.addColorStop(1, '#ffdca6'); }
@@ -2536,6 +2690,7 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
         ctx.lineTo(W + 2, shoreY); ctx.closePath(); ctx.fill();
         ctx.fillStyle = dawn ? 'rgba(236,160,140,.2)' : 'rgba(205,218,238,.25)'; ctx.fillRect(0, baseY - 8 * S, W, 8 * S);
         // the far shore: a line of pink trees, some dark green ones among them
+        if (keep) { Ly.shore = mkLayer(); ctx = Ly.shore.x; }
         if (dawn) {
             var shorePuff = function(x, y, r, col) { blob(x, y, r, col, 1); };
             for (var tx = -8; tx < W + 8; tx += (2.5 + rn() * 3) * S) {
@@ -2897,6 +3052,7 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
         layer(3, function(x, y) { ctx.beginPath(); ctx.arc(x, y, (0.5 + rn() * 0.7) * S, 0, 7); ctx.fill(); });
         // the lake is still, like a reflecting pool: the sky, Fuji and the far shore mirrored in it cleanly, tinted blue and a
         // little deeper toward you; only the clouds move (drifting slowly, and their reflection with them)
+        if (keep) return { shore: Ly.shore.c, fg: Ly.fg.c };
         if (!dawn) {
             var Tt = Ly.top.x, lakeH2 = H - lakeTop, s0 = 0, still2 = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
             var lakeBase = main.createLinearGradient(0, lakeTop, 0, H);
@@ -3250,7 +3406,7 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
         var cv = box.querySelector('.wv-fwcanvas');
         if (cv) wvFireworks(cv, k === 'ootama');
         var spc = box.querySelector('.wv-springcanvas');
-        if (spc) wvSpring(spc, k === 'hoo' ? 2 : k === 'shogatsu' ? 1 : 0);
+        if (spc) { if (k !== 'fuji' || !wvHasGL() || !wvFuji3D(spc)) wvSpring(spc, k === 'hoo' ? 2 : k === 'shogatsu' ? 1 : 0); }
         var owc = box.querySelector('.wv-obon-water');
         if (owc) wvObon(owc);
         var mcv = box.querySelector('.wv-mooncv');
