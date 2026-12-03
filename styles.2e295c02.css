@@ -1013,6 +1013,8 @@
         .ar-v .ar-aside-line { box-sizing: border-box; padding-inline-start: 0.9em; background: linear-gradient(to bottom, var(--border-light) 0 3px, transparent 3px) no-repeat; }
         .ar-v .ar-aside-end { margin-block-end: 1.6em; }
         .ar-h p.ar-vgap { margin: 0; height: 1em; }
+        .ar-h p.ar-vst { margin-top: 1.2em; }      /* a poem in the prose: the blank line before each stanza and after the poem */
+        .ar-v .ar-line.ar-vst { margin-block-start: 1em; }
         /* 横書き: page numbers sit in the right margin, level with the line where the page begins */
         .ar-book.ar-h { position: relative; padding-right: 2.1em; }
         .ar-pganchor::before { content: '\200b'; }

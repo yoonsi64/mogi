@@ -33486,17 +33486,17 @@
                     "々な社会問題と結び付けて解釈されていますが、その解釈も、解釈",
                     "する人の人生も、まさに「みんなちがって、みんないい」のではない",
                     "でしょうか。",
-                    "{^}　　わたしが両手をひろげても、",
-                    "{^}　　お空はちっともとべないが、",
-                    "{^}　　とべる小鳥はわたしのように、",
-                    "{^}　　地面をはやくは走れない。",
-                    "{^}　　わたしがからだをゆすっても、",
-                    "{^}　　きれいな音はでないけど、",
-                    "{^}　　あの鳴るすずはわたしのように",
-                    "{^}　　たくさんなうたは知らないよ。",
-                    "{^}　　すずと、小鳥と、それからわたし、",
-                    "{^}　　みんなちがって、みんないい。",
-                    "{^}　　（「わたしと小鳥とすずと」）",
+                    "{v+}　　　わたしが両手をひろげても、",
+                    "{v}　　　お空はちっともとべないが、",
+                    "{v}　　　とべる小鳥はわたしのように、",
+                    "{v}　　　地面をはやくは走れない。",
+                    "{v+}　　　わたしがからだをゆすっても、",
+                    "{v}　　　きれいな音はでないけど、",
+                    "{v}　　　あの鳴るすずはわたしのように",
+                    "{v}　　　たくさんなうたは知らないよ。",
+                    "{v+}　　　すずと、小鳥と、それからわたし、",
+                    "{v}　　　みんなちがって、みんないい。",
+                    "{v}　　　（「わたしと小鳥とすずと」）",
                     "{>|名言の出典：金子みすゞ『わたしと小鳥とすずと』JULA{r|出版局|しゅっ/ぱん/きょく}}"
                 ]
             },
@@ -40529,7 +40529,7 @@
                 return '<ruby>' + base + '<rt>' + rd.replace(/\//g, '') + '</rt></ruby>';
             })
             .replace(/\{>\|((?:[^{}]|\{[^{}]*\})+)\}/g, '<span class="ar-right">$1</span>')
-            .replace(/\{\^\}|\{<\}/g, '')
+            .replace(/\{\^\}|\{<\}|\{v\+?\}/g, '')
             .replace(/\{□\|([^{}]+)\}/g, '<span class="ar-boxch" data-c="$1">$1</span>').replace(/\{□_\}/g, '<span class="ar-boxsp"></span>')
             .replace(/\{n(\d+)\|([^{}]+)\}/g, '<span class="ar-fn" data-n="$1" role="button" tabindex="0">$2</span>')
             .replace(/\{\*\|([^{}]+)\}/g, '<span class="ar-goku" data-w="$1" role="button" tabindex="0">$1</span>')
@@ -40759,7 +40759,7 @@
         return '<div class="ar-book ar-v" style="--ar-len:' + (maxLen + 0.6) + 'em; --ar-fs:' + zoomed(fit) + '; --ar-fs:' + zoomed(fit.replace('100vh', '100dvh')) + '; font-size: var(--ar-fs)">' + pages.map(function(pg, pi) {
             return '<section class="ar-page" data-p="' + pg.p + '">' +
                 (pi === 0 ? '<div class="ar-title">' + arTitleHtml(r, arTateLatin(escapeHtml(r.title))) + '</div><div class="ar-author">' + r.authorHtml + '</div>' : '') +
-                pg.lines.map(function(line, i) { var n = i + 1, aside = /^\{<\}/.test(line), next = pg.lines[i + 1]; if (AR_SEP.test(line)) return '<div class="ar-line ar-sep"' + (n % 5 === 0 ? ' data-n="' + n + '"' : '') + '>＊</div>'; return '<div class="ar-line' + (aside ? ' ar-aside-line' + (next != null && !/^\{<\}/.test(next) ? ' ar-aside-end' : '') : '') + '"' + (n % 5 === 0 ? ' data-n="' + n + '"' : '') + '>' + arTateLatin(arMarkup(line)) + '</div>'; }).join('') +
+                pg.lines.map(function(line, i) { var n = i + 1, aside = /^\{<\}/.test(line), next = pg.lines[i + 1], vst = /^\{v\+\}/.test(line) || (i > 0 && /^\{v\+?\}/.test(pg.lines[i - 1]) && !/^\{v/.test(line)); if (AR_SEP.test(line)) return '<div class="ar-line ar-sep"' + (n % 5 === 0 ? ' data-n="' + n + '"' : '') + '>＊</div>'; return '<div class="ar-line' + (vst ? ' ar-vst' : '') + (aside ? ' ar-aside-line' + (next != null && !/^\{<\}/.test(next) ? ' ar-aside-end' : '') : '') + '"' + (n % 5 === 0 ? ' data-n="' + n + '"' : '') + '>' + arTateLatin(arMarkup(line)) + '</div>'; }).join('') +
                 '</section>';
         }).join('') + '</div>';
     }
@@ -40793,11 +40793,13 @@
             pg.lines.forEach(function(line, i) {
                 if (AR_SEP.test(line)) { var sp = [(i === 0 ? '<span class="ar-pganchor" data-p="' + pg.p + '"></span>' : '') + arLnAnchor(i) + '＊']; sp.sep = true; paras.push(sp); cur = null; return; }
                 var aside = /^\{<\}/.test(line); line = line.replace(/^\{<\}/, '');
+                // a poem set inside the prose: each {v} line stands alone, as printed; {v+} begins a stanza
+                if (/^\{v\+?\}/.test(line)) { var vl = [(i === 0 ? '<span class="ar-pganchor" data-p="' + pg.p + '"></span>' : '') + arLnAnchor(i) + arMarkup(line)]; vl.verse = true; vl.stanza = /^\{v\+\}/.test(line); paras.push(vl); cur = null; return; }
                 if (!cur || line.charAt(0) === '　' || /^(\{>\||<b>|\{\^\})/.test(line) || aside !== !!cur.aside) { cur = []; cur.aside = aside; if (/^\{\^\}/.test(line)) cur.noIndent = true; paras.push(cur); line = line.replace(/^　/, ''); }
                 cur.push((i === 0 ? '<span class="ar-pganchor" data-p="' + pg.p + '"></span>' : '') + arLnAnchor(i) + arMarkup(line.replace(/\{i\}/g, '')));
             });
         });
-        return paras.map(function(p) { var c = (p.noIndent ? ' ar-noind' : '') + (p.aside ? ' ar-aside' : '') + (p.sep ? ' ar-sep' : ''); return '<p' + (c ? ' class="' + c.slice(1) + '"' : '') + '>' + p.join('') + '</p>'; }).join('');
+        return paras.map(function(p, k) { var c = (p.noIndent ? ' ar-noind' : '') + (p.aside ? ' ar-aside' : '') + (p.sep ? ' ar-sep' : '') + (p.verse ? ' ar-vl' : '') + (p.stanza || (!p.verse && k && paras[k - 1].verse) ? ' ar-vst' : ''); return '<p' + (c ? ' class="' + c.slice(1) + '"' : '') + '>' + p.join('') + '</p>'; }).join('');
     }
     var AR_ICONS = {
         play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg>',
@@ -41707,7 +41709,7 @@
     // a 注 printed on the title itself (r.titleNote = its number)
     function arTitleHtml(r, t) { return r.titleNote ? '<span class="ar-fn" data-n="' + r.titleNote + '" role="button" tabindex="0">' + t + '</span>' : t; }
     function arIntroHtml(r) { return '<div class="ar-pre"><span class="ar-pre-k">読む前に</span><p lang="ko">' + escapeHtml(r.intro) + '</p></div>'; }
-    function arPlainLine(t) { return String(t).replace(/\{s\|[^{}]+\}|\{i\}|\{□_\}|\{\^\}|\{<\}/g, '').replace(/\{>\|((?:[^{}]|\{[^{}]*\})+)\}/g, '$1').replace(/\{□\|([^{}]+)\}/g, '$1').replace(/\{r\|([^|{}]+)\|[^{}]+\}/g, '$1').replace(/<[^>]+>/g, '').replace(/\[(\d+)\]/g, '（　）'); }
+    function arPlainLine(t) { return String(t).replace(/\{s\|[^{}]+\}|\{i\}|\{□_\}|\{\^\}|\{<\}|\{v\+?\}/g, '').replace(/\{>\|((?:[^{}]|\{[^{}]*\})+)\}/g, '$1').replace(/\{□\|([^{}]+)\}/g, '$1').replace(/\{r\|([^|{}]+)\|[^{}]+\}/g, '$1').replace(/<[^>]+>/g, '').replace(/\[(\d+)\]/g, '（　）'); }
     // 単語: the book's word list with its Korean meanings. Tap a word to hear it; ＋ puts it in the 単語帳.
     // furigana under the kanji, centered on them and free to run past their edges (ruby would spread the kanji apart)
     // Each kanji gets its own reading where the book splits it that way somewhere (国技 → 国(こく)技(ぎ));
