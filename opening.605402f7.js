@@ -2388,7 +2388,7 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
             'void main(){vec2 px=gl_FragCoord.xy;vec2 uv=px/uRes;vec4 c=texture2D(uT,uv);if(c.a>.5){gl_FragColor=vec4(c.rgb,1.);return;}' +
             'vec3 d=rayDir(px);float tw=-CAM.y/d.y;vec3 pw=CAM+d*tw;' +
             // ripples: slopes from a few wind waves, stronger where a cat's paw of wind is passing, fading with distance (too fine to see)
-            'float paw=smoothstep(.35,.85,vn(pw.xz*vec2(9.,22.)+vec2(uTime*.05,uTime*.02)));float amp=(.0012+.0055*paw)*exp(-tw*1.6);vec2 s=wav(pw.xz,uTime)*amp;' +
+            'float paw=smoothstep(.55,.9,vn(pw.xz*vec2(9.,22.)+vec2(uTime*.03,uTime*.012)));float amp=(.00025+.0011*paw)*exp(-tw*1.6);vec2 s=wav(pw.xz,uTime*.55)*amp;' +      // (still, like a mirror: the faintest breath of wind)
             'vec2 off=vec2(s.x,s.y*1.4)*2.*uF/uRes;vec4 r=texture2D(uT,uv+off);if(r.a>.5)r=c;' +
             'float cs=clamp(-d.y+s.y*.6,0.,1.);float fr=.02+.98*pow(1.-cs,5.);fr=clamp(fr*1.15,0.,1.);' +
             'vec3 body=mix(vec3(.10,.24,.33),vec3(.05,.13,.20),smoothstep(.05,.6,1./tw*.05));vec3 col=mix(body,r.rgb*.93,fr);' +
