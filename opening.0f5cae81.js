@@ -1236,18 +1236,21 @@
         nb.addColorStop(0, 'rgba(230,200,230,.5)'); nb.addColorStop(1, 'rgba(200,170,220,0)'); ctx.globalAlpha = fade(sky.neb[1]); ctx.fillStyle = nb; ctx.fillRect(sky.neb[0] - 10, sky.neb[1] - 10, 20, 20);
         ctx.globalAlpha = 1;
     }
-    // The daruma, solid: his round body is a shape turned on a lathe (its outline is the picture's own), lit from the upper left
-    // like the lacquered papier-mâché it is, with a bright gloss; his painted face and gold are the picture's, wrapped round
-    // the body, and he turns a little to and fro as he rocks. The geometry and light are worked out once; each frame only
-    // looks his paint up again for the turn, so it is cheap. (The picture stays underneath until the solid one is drawn.)
+    // The daruma, solid: his round body is a shape turned on a lathe (the picture's outline, a little fuller and flatter at the
+    // weighted base, as the papier-mâché ones are), finished like lacquer: the light from the upper left, a sharp gloss and the
+    // soft reflection of a bright window in it, the room's light caught at his edges (stronger where the surface turns away), the
+    // floor's shade at his foot. The paint is the picture's, wrapped round him: red with the faint grain and mottle of brushed paper,
+    // a cream face, ink, and gold that shines like metal leaf rather than paint. A body of revolution turning on its own axis
+    // keeps its shape and so its light; each frame only looks his paint up again for the turn, so it is cheap.
+    // (The picture stays underneath until the solid one is drawn.)
     function wvDaruma3D(box) {
         var svg = box.querySelector('svg');
         var W = box.clientWidth, H = box.clientHeight;
         if (!svg || !W || !H) { box._tries = (box._tries || 0) + 1; if (box._tries < 60) requestAnimationFrame(function() { if (box.isConnected) wvDaruma3D(box); }); return; }
         var dpr = Math.min(2, window.devicePixelRatio || 1), cw = Math.round(W * dpr), ch = Math.round(H * dpr);
-        // the outline: the right half of the body's path, M50 3 C78 3 95 26 95 58 C95 90 76 109 50 109, as half-width by height
+        // the outline, as half-width by height: M50 3 C78 3 95 26 95 58, then a fuller, flatter base than the picture's C95 90 76 109 50 109
         var prof = [], bz = function(a, b, c, d, t) { var u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; };
-        [[[50, 3], [78, 3], [95, 26], [95, 58]], [[95, 58], [95, 90], [76, 109], [50, 109]]].forEach(function(c) {
+        [[[50, 3], [78, 3], [95, 26], [95, 58]], [[95, 58], [95, 93], [82, 109], [50, 109]]].forEach(function(c) {
             for (var i = 0; i <= 200; i++) { var t = i / 200; prof.push([bz(c[0][0], c[1][0], c[2][0], c[3][0], t) - 50, bz(c[0][1], c[1][1], c[2][1], c[3][1], t)]); }
         });
         var Y0 = 3, Y1 = 109, NS = 424, RT = new Float32Array(NS + 1), k = 0;
@@ -1258,21 +1261,32 @@
             RT[si] = Math.max(0, p0[0] + (p1[0] - p0[0]) * Math.max(0, Math.min(1, f)));
         }
         var Rof = function(y) { var s = (y - Y0) / (Y1 - Y0) * NS; if (s <= 0 || s >= NS) return 0; var i = Math.floor(s); return RT[i] + (RT[i + 1] - RT[i]) * (s - i); };
-        // his paint, without the picture's shading: flat red, flat cream face, no gloss spots; the 合格 drawn by the page's own mincho
-        var flat = svg.outerHTML.replace(/url\(#wvDarumaBody\)/, '#d22f29').replace(/url\(#wvDarumaFace\)/, '#fbf2df')
+        // his paint, without the picture's shading: flat red, flat cream face, no gloss spots; the 合格 drawn in the page's own mincho
+        var flat = svg.outerHTML.replace(/url\(#wvDarumaBody\)/, '#c92a25').replace(/url\(#wvDarumaFace\)/, '#f7eedb')
             .replace(/<ellipse[^>]*opacity="\.22"\/><ellipse[^>]*opacity="\.5"\/>/, '').replace(/<text[\s\S]*<\/text>/, '')
             .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="448" ');
-        var TS = 4, TW = 400, TH = 448, tex = null;
+        var TS = 4, TW = 400, TH = 448, TA = null, TM = null;
         var img = new Image();
         img.onload = function() {
             var tc = document.createElement('canvas'); tc.width = TW; tc.height = TH;
-            var tx = tc.getContext('2d'); tx.drawImage(img, 0, 0, TW, TH);
+            var tx = tc.getContext('2d'); tx.fillStyle = '#c92a25'; tx.fillRect(0, 0, TW, TH); tx.drawImage(img, 0, 0, TW, TH);
             var fam = (getComputedStyle(document.documentElement).getPropertyValue('--mincho') || 'serif').trim() || 'serif';
             var paintText = function() {
                 tx.font = '800 ' + (19 * TS) + 'px ' + fam; tx.textAlign = 'center'; tx.textBaseline = 'alphabetic';
                 tx.lineJoin = 'round'; tx.lineWidth = 0.7 * 2 * TS; tx.strokeStyle = '#7d1512'; tx.strokeText('合格', 50 * TS, 98 * TS);
-                tx.fillStyle = '#f8d66d'; tx.fillText('合格', 50 * TS, 98 * TS);
-                try { tex = tx.getImageData(0, 0, TW, TH).data; } catch (e) { return; }
+                tx.fillStyle = '#e9c45a'; tx.fillText('合格', 50 * TS, 98 * TS);
+                var px; try { px = tx.getImageData(0, 0, TW, TH).data; } catch (e) { return; }
+                // the paint as numbers, with the brushed paper's grain (fine) and mottle (broad) in it, and which of it is gold leaf
+                TA = new Float32Array(TW * TH * 3); TM = new Uint8Array(TW * TH);
+                var hs = function(a, b) { var h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return h - Math.floor(h); };
+                for (var j = 0; j < TH; j++) for (var i = 0; i < TW; i++) {
+                    var o = (j * TW + i), r = px[o * 4], g = px[o * 4 + 1], b = px[o * 4 + 2];
+                    var gold = r > 170 && g > 120 && b < 140 && r - b > 70 && g - b > 40 ? 1 : 0;
+                    var mot = 0.045 * Math.sin(i * 0.031 + Math.sin(j * 0.023) * 2.1) * Math.sin(j * 0.027 + i * 0.011) + 0.025 * Math.sin(i * 0.11 + j * 0.07);
+                    var gr = (hs(i, j) - 0.5) * (gold ? 0.16 : 0.07) + (hs(i >> 2, j >> 3) - 0.5) * 0.05;     // brush streaks run down him
+                    var m = 1 + mot + gr;
+                    TA[o * 3] = r * m; TA[o * 3 + 1] = g * m; TA[o * 3 + 2] = b * m; TM[o] = gold;
+                }
                 start();
             };
             if (document.fonts && document.fonts.load) document.fonts.load('800 ' + (19 * TS) + 'px ' + fam, '合格').then(paintText, paintText); else paintText();
@@ -1283,36 +1297,45 @@
             var cv = document.createElement('canvas'); cv.className = 'wv-daruma3d'; cv.width = cw; cv.height = ch;
             cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
             var ctx = cv.getContext('2d'), out = ctx.createImageData(cw, ch), D = out.data;
-            // fit the 100 x 112 picture box into the canvas as the picture does (centred, whole)
             var sc = Math.min(cw / 100, ch / 112), ox = (cw - 100 * sc) / 2, oy = (ch - 112 * sc) / 2;
-            // per pixel, once: where on the body it is, how it is lit, how much of it is covered (for a smooth edge)
-            var N = cw * ch, PX = new Float32Array(N), PZ = new Float32Array(N), PY = new Float32Array(N), DF = new Float32Array(N), SP = new Float32Array(N), CV = new Float32Array(N), on = [];
-            var L = [-0.48, -0.62, 0.62], ll = Math.hypot(L[0], L[1], L[2]); L = [L[0] / ll, L[1] / ll, L[2] / ll];
-            var Hh = [L[0], L[1], L[2] + 1], hl = Math.hypot(Hh[0], Hh[1], Hh[2]); Hh = [Hh[0] / hl, Hh[1] / hl, Hh[2] / hl];
+            // per pixel, once: where on him it is, the light on it (diffuse; gloss; reflection), how much of it is covered (a smooth edge)
+            var N = cw * ch, PX = new Float32Array(N), PZ = new Float32Array(N), PY = new Float32Array(N), DF = new Float32Array(N), SP = new Float32Array(N), GS = new Float32Array(N),
+                ER = new Float32Array(N), EG = new Float32Array(N), EB = new Float32Array(N), CV = new Float32Array(N), on = [];
+            var nrm = function(v) { var l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
+            var L = nrm([-0.48, -0.62, 0.62]), L2 = nrm([0.7, -0.15, 0.5]), Hh = nrm([L[0], L[1], L[2] + 1]);
             for (var j = 0; j < ch; j++) {
                 var y = (j + 0.5 - oy) / sc, R = Rof(y);
                 if (R <= 0) continue;
                 var dR = (Rof(y + 0.25) - Rof(y - 0.25)) / 0.5;
+                var covY = Math.max(0, Math.min(1, (Y1 - y) * sc + 0.5));
                 for (var i = 0; i < cw; i++) {
                     var x = (i + 0.5 - ox) / sc - 50, ax = Math.abs(x);
-                    var cov = Math.max(0, Math.min(1, (R - ax) * sc + 0.5));
+                    var cov = Math.max(0, Math.min(1, (R - ax) * sc + 0.5)) * covY;
                     if (cov <= 0) continue;
                     var xx = Math.min(ax, R * 0.9999) * (x < 0 ? -1 : 1), z = Math.sqrt(Math.max(0, R * R - xx * xx));
-                    var nx = xx, ny = -R * dR, nz = z, nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
-                    var dif = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
+                    var nv = nrm([xx, -R * dR, z || 1e-4]), nx = nv[0], ny = nv[1], nz = nv[2];
+                    var dif = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]), dif2 = Math.max(0, nx * L2[0] + ny * L2[1] + nz * L2[2]);
                     var hd = Math.max(0, nx * Hh[0] + ny * Hh[1] + nz * Hh[2]);
-                    var low = Math.max(0, Math.min(1, (y - 88) / 21));          // the floor's shade creeping up his base
+                    // the reflected view (the eye looks along -z): a bright window up to the left, soft-edged; the room above, the floor below
+                    var rx = 2 * nz * nx, ry = 2 * nz * ny, rz = 2 * nz * nz - 1;
+                    var sm = function(a, b, v) { var t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+                    var win = sm(-0.86, -0.78, rx) * (1 - sm(-0.56, -0.5, rx)) * sm(-0.86, -0.78, ry) * (1 - sm(-0.58, -0.52, ry)) * (rz > -0.2 ? 1 : 0);
+                    var fr = 0.04 + 0.96 * Math.pow(1 - Math.max(0, nz), 5);           // lacquer reflects more where it turns away (Schlick)
+                    var up = Math.max(0, Math.min(1, 0.5 - ry * 0.5));
+                    var foot = Math.max(0, Math.min(1, (y - 86) / 23)), ao = 1 - 0.5 * foot * foot - 0.12 * Math.max(0, ny) * foot;
                     var n = j * cw + i;
                     PX[n] = xx; PZ[n] = z; PY[n] = y;
-                    DF[n] = (0.34 + 0.78 * dif) * (1 - 0.35 * low) + 0.1 * Math.max(0, -ny) ;
-                    SP[n] = Math.pow(hd, 60) * 0.85 + Math.pow(hd, 9) * 0.1;    // the lacquer's sharp gloss over a soft sheen
+                    DF[n] = (0.2 + 0.86 * dif + 0.16 * dif2) * ao;
+                    SP[n] = (Math.pow(hd, 90) * 1.1 + win * 0.34) * ao;      // white gloss on lacquer
+                    GS[n] = (Math.pow(hd, 24) * 0.9 + win * 0.6 + 0.4 * dif + 0.22) * ao;       // gold leaf: a broader, brighter metal shine
+                    var env = fr * 0.55 * ao;
+                    ER[n] = env * (up * 205 + (1 - up) * 96); EG[n] = env * (up * 214 + (1 - up) * 72); EB[n] = env * (up * 228 + (1 - up) * 60);
                     CV[n] = cov; on.push(n);
                 }
             }
             var ON = Int32Array.from(on);
-            var svgWas = svg.style.visibility;
             box.appendChild(cv);
-            var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = performance.now(), last = -1;
+            var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = performance.now(), last = -9;
             function frame(now) {
                 if (!cv.isConnected) return;
                 var t = (now - t0) / 1000, ph = reduce ? 0 : 0.24 * Math.sin(t * 2 * Math.PI / 6.5);      // turning up to about 14° each way
@@ -1321,15 +1344,20 @@
                     var cs = Math.cos(ph), sn = Math.sin(ph);
                     for (var q = 0; q < ON.length; q++) {
                         var n = ON[q], x = PX[n], z = PZ[n], y = PY[n];
-                        var u = x * cs + z * sn, front = z * cs - x * sn > 0;   // where on the paint this point now is, and whether that is his front
-                        var r, g, b;
-                        if (front) {
-                            var ti = Math.max(0, Math.min(TW - 1, Math.round((u + 50) * TS))), tj = Math.max(0, Math.min(TH - 1, Math.round(y * TS))), o = (tj * TW + ti) * 4;
-                            r = tex[o]; g = tex[o + 1]; b = tex[o + 2];
-                            if (tex[o + 3] < 200) { r = 210; g = 47; b = 41; }
-                        } else { r = 210; g = 47; b = 41; }
-                        var d = DF[n], s = SP[n] * 255, a = n * 4;
-                        D[a] = Math.min(255, r * d + s); D[a + 1] = Math.min(255, g * d + s); D[a + 2] = Math.min(255, b * d + s * 0.96); D[a + 3] = CV[n] * 255;
+                        var u = x * cs + z * sn, front = z * cs - x * sn > 0;    // where on the paint this point now is, and whether it is his front
+                        if (!front) u = (u < 0 ? -1 : 1) * 49;                    // his back: the red at the face's edge, never the face
+                        var fx = Math.max(0, Math.min(TW - 1.001, (u + 50) * TS - 0.5)), fy = Math.max(0, Math.min(TH - 1.001, y * TS - 0.5));
+                        var i0 = fx | 0, j0 = fy | 0, ax = fx - i0, ay = fy - j0, o00 = (j0 * TW + i0), o10 = o00 + 1, o01 = o00 + TW, o11 = o01 + 1;
+                        var w00 = (1 - ax) * (1 - ay), w10 = ax * (1 - ay), w01 = (1 - ax) * ay, w11 = ax * ay;
+                        var r = TA[o00 * 3] * w00 + TA[o10 * 3] * w10 + TA[o01 * 3] * w01 + TA[o11 * 3] * w11;
+                        var g = TA[o00 * 3 + 1] * w00 + TA[o10 * 3 + 1] * w10 + TA[o01 * 3 + 1] * w01 + TA[o11 * 3 + 1] * w11;
+                        var b = TA[o00 * 3 + 2] * w00 + TA[o10 * 3 + 2] * w10 + TA[o01 * 3 + 2] * w01 + TA[o11 * 3 + 2] * w11;
+                        var gm = (TM[o00] * w00 + TM[o10] * w10 + TM[o01] * w01 + TM[o11] * w11), d = DF[n], a = n * 4;
+                        var s = SP[n] * 255 * (1 - gm), gs = GS[n] * gm;
+                        var cr = r * d * (1 - 0.35 * gm) + s + gs * r * 1.25 + ER[n] * (1 - gm * 0.4);
+                        var cg = g * d * (1 - 0.35 * gm) + s + gs * g * 1.2 + EG[n] * (1 - gm * 0.4);
+                        var cb = b * d * (1 - 0.35 * gm) + s * 0.97 + gs * b * 0.9 + EB[n] * (1 - gm * 0.4);
+                        D[a] = cr > 255 ? 255 : cr; D[a + 1] = cg > 255 ? 255 : cg; D[a + 2] = cb > 255 ? 255 : cb; D[a + 3] = CV[n] * 255;
                     }
                     ctx.putImageData(out, 0, 0);
                     if (svg.style.visibility !== 'hidden') svg.style.visibility = 'hidden';
