@@ -2351,7 +2351,7 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
             'float fuji(vec2 q,out float g){vec2 d=q-FC;float r=length(d);g=0.;float u=r/13.;if(u>=1.)return 0.;' +
             'float h=2.95*pow(1.-u,2.4);h=min(h,2.84+.05*smoothstep(.12,.45,r)+.015*n1(atan(d.x,d.y)*9.));h-=.09*(1.-smoothstep(.06,.24,r));' +
             'g=gul(d,r);h-=g*.055*sqrt(u)*(1.-u)*smoothstep(.15,.9,r);h+=.06*(fbm(q*.9)-.5)*u*(1.-u)*2.;h+=.022*(fbm(q*5.5+vec2(atan(d.x,d.y)*3.,0.))-.5)*smoothstep(.2,1.,r)*(1.-u);return h;}' +
-            'float hills(vec2 q){float w=smoothstep(2.,4.,q.y)*(1.-smoothstep(11.,16.,q.y));if(w<=0.)return 0.;float n=fbm(q*vec2(.42,.6)+vec2(3.,0.));return w*(.06+.42*n*n*(1.+.5*sin(q.x*.35)));}' +
+            'float hills(vec2 q){return 0.;}' +      // (no foothills between the shore and 富士: the mountain rises straight from behind the trees)
             'float ground(vec2 q){return q.y>shoreZ(q.x)?.0015+.002*smoothstep(0.,.2,q.y-shoreZ(q.x)):-1.;}' +
             'float H(vec2 q,out float mat,out float g){float f=fuji(q,g);float hl=hills(q);float gr=ground(q);float h=max(max(f,hl),gr);mat=f>=hl?1.:3.;if(gr>=max(f,hl))mat=4.;return h;}' +
             'float Hs(vec2 q){float m,g;return H(q,m,g);}' +
@@ -2367,8 +2367,8 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
             'else if(mat>3.5){alb=mix(vec3(.16,.22,.12),vec3(.30,.30,.22),vn(p.xz*60.));}' +
             'else{vec2 dd=p.xz-FC;float a=atan(dd.x,dd.y);float sl=1.5+.25*(n1(a*5.)-.5)+.14*(fbm(p.xz*2.5)-.5)-g*.5;' +
             'float snow=smoothstep(sl-.03,sl+.05,y);snow=max(snow,smoothstep(.62,.8,fbm(p.xz*6.)+g*.35)*smoothstep(sl-.4,sl-.1,y));snow*=smoothstep(.05,.35,n.y);' +
-            'float forest=1.-smoothstep(.85,1.15,y+.15*fbm(p.xz*3.));vec3 rock=mix(vec3(.24,.22,.25),vec3(.36,.31,.30),vn(p.xz*9.));vec3 scrub=vec3(.30,.31,.25);' +
-            'alb=mix(mix(scrub,rock,smoothstep(.95,1.35,y)),vec3(.07,.13,.10)+.03*vn(p.xz*40.),forest);if(mat>2.5)alb=mix(vec3(.08,.14,.10),vec3(.16,.21,.15),fbm(p.xz*24.));alb=mix(alb,vec3(.96,.97,1.),snow);}' +
+            'float forest=1.-smoothstep(.85,1.15,y+.15*fbm(p.xz*3.));vec3 rock=mix(vec3(.24,.22,.25),vec3(.36,.31,.30),vn(p.xz*9.));vec3 scrub=vec3(.29,.29,.31);' +
+            'alb=mix(mix(scrub,rock,smoothstep(.95,1.35,y)),vec3(.16,.19,.25)+.03*vn(p.xz*40.),forest);if(mat>2.5)alb=mix(vec3(.08,.14,.10),vec3(.16,.21,.15),fbm(p.xz*24.));alb=mix(alb,vec3(.96,.97,1.),snow);}' +
             'float ao=mat<3.5?1.-.35*clamp(g,0.,1.)*smoothstep(.3,1.2,y):1.;vec3 amb=vec3(.40,.50,.68)*(.55+.45*n.y);vec3 c=alb*(vec3(1.,.96,.9)*di*1.1+amb*.55*ao);return haze(c,t,d);}' +
             // a band of cloud lying across 富士's waist, between 1.2 and 1.75 km up, thinning out to the sides
             'vec4 cloud(vec3 o,vec3 d,float tmax){if(abs(d.y)<1e-4)return vec4(0.);float ta=(1.15-o.y)/d.y,tb=(1.8-o.y)/d.y;float t0=max(min(ta,tb),0.),t1=min(max(ta,tb),tmax);if(t1<=t0)return vec4(0.);' +
