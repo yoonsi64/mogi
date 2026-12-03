@@ -1023,7 +1023,7 @@
                 '<g transform="matrix(-1 0 0 1 100 0)"><path d="M47.4 62.33L45.8 63.46 M44.8 62.34L43.2 63.4 M42.2 62.34L40.6 63.33 M39.6 62.3L38 63.22 M37 62.23L35.4 63.08 M34.4 62.14L32.8 62.92 M31.8 62.02L30.2 62.73" stroke="#f4ead6" stroke-width=".35" fill="none" stroke-linecap="round"/></g>' +
                 '<path d="M45 67.5q5 2.6 10 0" stroke="#c0302a" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
                 '<path d="M45.2 69.6L43.7 73.2 M46.8 69.6L45.8 73.2 M48.4 69.6L47.9 73.2 M50 69.6L50 73.2 M51.6 69.6L52.1 73.2 M53.2 69.6L54.2 73.2 M54.8 69.6L56.3 73.2" stroke="#161212" stroke-width=".6" fill="none" stroke-linecap="round"/>' +
-                '<text x="50" y="98" text-anchor="middle" font-size="19" fill="#f8d66d" stroke="#7d1512" stroke-width=".7" paint-order="stroke" style="font-family: var(--mincho); font-weight: 800">合格</text></svg></div></div>';
+                '<text x="50" y="102" text-anchor="middle" font-size="27" fill="#f8d66d" stroke="#7d1512" stroke-width=".8" paint-order="stroke" style="font-family: var(--mincho); font-weight: 800">勝</text></svg></div></div>';
             // wide screens only: a 絵馬掛所: a wooden rack under a little copper-green roof, crowded with 絵馬 (wishes for passing),
             // each hung on a red cord through a hole and swaying a little; some have a painted sun or a sakura flower
             var ema = '', words = ['合格', '必勝', '合格|祈願', '夢', '努力', '合格', '感謝', '第一|志望', '合格', '健康', '必勝', '合格', '祈', 'N1|合格', '合格', '努力', '一発|合格', '夢', '合格', '必勝', '願', '合格', '感謝', '合格', '祈願', '合格', '満点'], re = wvRand(11), wi = 0;
@@ -1280,7 +1280,7 @@
             RT[si] = Math.max(0, p0[0] + (p1[0] - p0[0]) * Math.max(0, Math.min(1, f)));
         }
         var Rof = function(y) { var s = (y - Y0) / (Y1 - Y0) * NS; if (s <= 0 || s >= NS) return 0; var i = Math.floor(s); return RT[i] + (RT[i + 1] - RT[i]) * (s - i); };
-        // his paint, without the picture's shading: flat red, flat cream face, no gloss spots; the 合格 drawn in the page's own mincho
+        // his paint, without the picture's shading: flat red, flat cream face, no gloss spots; the 勝 drawn in the page's own mincho
         var flat = svg.outerHTML.replace(/url\(#wvDarumaBody\)/, '#c92a25').replace(/url\(#wvDarumaFace\)/, '#f7eedb')
             .replace(/<ellipse[^>]*opacity="\.22"\/><ellipse[^>]*opacity="\.5"\/>/, '').replace(/<text[\s\S]*<\/text>/, '')
             .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="448" ');
@@ -1291,9 +1291,9 @@
             var tx = tc.getContext('2d'); tx.fillStyle = '#c92a25'; tx.fillRect(0, 0, TW, TH); tx.drawImage(img, 0, 0, TW, TH);
             var fam = (getComputedStyle(document.documentElement).getPropertyValue('--mincho') || 'serif').trim() || 'serif';
             var paintText = function() {
-                tx.font = '800 ' + (19 * TS) + 'px ' + fam; tx.textAlign = 'center'; tx.textBaseline = 'alphabetic';
-                tx.lineJoin = 'round'; tx.lineWidth = 0.7 * 2 * TS; tx.strokeStyle = '#7d1512'; tx.strokeText('合格', 50 * TS, 98 * TS);
-                tx.fillStyle = '#e9c45a'; tx.fillText('合格', 50 * TS, 98 * TS);
+                tx.font = '800 ' + (27 * TS) + 'px ' + fam; tx.textAlign = 'center'; tx.textBaseline = 'alphabetic';
+                tx.lineJoin = 'round'; tx.lineWidth = 0.8 * 2 * TS; tx.strokeStyle = '#7d1512'; tx.strokeText('勝', 50 * TS, 102 * TS);
+                tx.fillStyle = '#e9c45a'; tx.fillText('勝', 50 * TS, 102 * TS);
                 var px; try { px = tx.getImageData(0, 0, TW, TH).data; } catch (e) { return; }
                 // the paint as numbers, with the brushed paper's grain (fine) and mottle (broad) in it, and which of it is gold leaf
                 TA = new Float32Array(TW * TH * 3); TM = new Uint8Array(TW * TH);
@@ -1308,7 +1308,7 @@
                 }
                 start();
             };
-            if (document.fonts && document.fonts.load) document.fonts.load('800 ' + (19 * TS) + 'px ' + fam, '合格').then(paintText, paintText); else paintText();
+            if (document.fonts && document.fonts.load) document.fonts.load('800 ' + (27 * TS) + 'px ' + fam, '勝').then(paintText, paintText); else paintText();
         };
         img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(flat);
         function start() {
