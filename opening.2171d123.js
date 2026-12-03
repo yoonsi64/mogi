@@ -986,7 +986,9 @@
             // 流れ星 (very rare): a bright shooting star streaks down across the Milky Way, then a fainter one
             if (kind === 'nagare') out = out.replace('<div class="wv-sasa">', '<canvas class="wv-meteorcv"></canvas><div class="wv-sasa">');      // drawn by wvMeteors()
         } else if (kind === 'jlpt') {
-            // daruma: glossy body, 鶴 eyebrows and 亀 beard, gold trim and flourishes, his right eye painted
+            // daruma: glossy body, gold trim and flourishes; an ornate face after the 勝尾寺 daruma: a broad white face in gold, gold fans
+            // at its sides, 鶴 eyebrows and 亀 moustache and cheek beards in black brush striped with fine white hairs, eyes ringed in
+            // orange under a black brush rim (his right eye painted, the other left for the wish), an orange nose and flame strokes
             out += '<div class="wv-darumawrap"><div class="wv-daruma"><svg viewBox="0 0 100 112" aria-hidden="true"><defs>' +
                 '<radialGradient id="wvDarumaBody" cx="34%" cy="26%" r="82%"><stop offset="0" stop-color="#f4675a"/><stop offset=".42" stop-color="#d5322b"/><stop offset="1" stop-color="#9e1b18"/></radialGradient>' +
                 '<radialGradient id="wvDarumaFace" cx="45%" cy="38%" r="70%"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#f1e3c8"/></radialGradient></defs>' +
@@ -994,16 +996,33 @@
                 '<ellipse cx="29" cy="24" rx="7" ry="13" transform="rotate(28 29 24)" fill="#fff" opacity=".22"/><ellipse cx="24" cy="31" rx="2" ry="4" transform="rotate(28 24 31)" fill="#fff" opacity=".5"/>' +
                 '<path d="M15 74c6 11 15 17 26 19M85 74c-6 11-15 17-26 19" stroke="#e6b422" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
                 '<path d="M14 86c1-5 7-5 8-1 1 3-3 5-5 3M86 86c-1-5-7-5-8-1-1 3 3 5 5 3" stroke="#e6b422" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
-                '<path d="M50 14C70 14 81 27 81 43C81 60 68 72 50 72C32 72 19 60 19 43C19 27 30 14 50 14z" fill="url(#wvDarumaFace)" stroke="#d9a521" stroke-width="2.8"/>' +
-                '<path d="M50 17.5C67.5 17.5 77.5 29 77.5 43C77.5 58 66 68.5 50 68.5C34 68.5 22.5 58 22.5 43C22.5 29 32.5 17.5 50 17.5z" fill="none" stroke="#e8c76a" stroke-width=".7"/>' +
-                '<path d="M25 35C28 25 39 22 46 29C39 27.5 32 30 27 37zM75 35C72 25 61 22 54 29C61 27.5 68 30 73 37z" fill="#1a1a1a"/>' +
-                '<circle cx="38" cy="43" r="8" fill="#fff" stroke="#1a1a1a" stroke-width="1.4"/><circle cx="62" cy="43" r="8" fill="#fff" stroke="#1a1a1a" stroke-width="1.4"/>' +
-                '<circle cx="38" cy="43" r="5.8" fill="#111"/><circle cx="36" cy="41" r="1.4" fill="#fff" opacity=".9"/>' +
-                '<path d="M47 51.5q3 3 6 0" stroke="#b8322c" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
-                '<path d="M30 58C36 52.5 44 53.5 50 58.5C56 53.5 64 52.5 70 58C64 57 56 59 50 63C44 59 36 57 30 58z" fill="#1a1a1a"/>' +
-                '<path d="M23 46c-3 6-1 12 4 16M77 46c3 6 1 12-4 16" stroke="#1a1a1a" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
-                '<path d="M27 62c-3.5 1-3.5 5.5 0 5.5 2 0 2.5-2 1-3M73 62c3.5 1 3.5 5.5 0 5.5-2 0-2.5-2-1-3" stroke="#1a1a1a" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
-                '<path d="M46 66.5q4 2 8 0" stroke="#b8322c" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+                '<path d="M13.93 53.06L9.88 57.89 M13.51 52.66L8.81 56.85 M13.16 52.2L7.9 55.67 M12.88 51.7L7.17 54.37 M12.67 51.16L6.64 52.98 M12.54 50.59L6.31 51.52 M12.5 50.01L6.2 50.04 M12.54 49.44L6.3 48.55 M12.66 48.87L6.62 47.09 M12.87 48.33L7.14 45.7 M13.15 47.82L7.86 44.39 M13.49 47.36L8.76 43.2 M13.91 46.95L9.82 42.16" stroke="#e6b422" stroke-width=".9" fill="none" stroke-linecap="round"/>' +
+                '<g transform="matrix(-1 0 0 1 100 0)"><path d="M13.93 53.06L9.88 57.89 M13.51 52.66L8.81 56.85 M13.16 52.2L7.9 55.67 M12.88 51.7L7.17 54.37 M12.67 51.16L6.64 52.98 M12.54 50.59L6.31 51.52 M12.5 50.01L6.2 50.04 M12.54 49.44L6.3 48.55 M12.66 48.87L6.62 47.09 M12.87 48.33L7.14 45.7 M13.15 47.82L7.86 44.39 M13.49 47.36L8.76 43.2 M13.91 46.95L9.82 42.16" stroke="#e6b422" stroke-width=".9" fill="none" stroke-linecap="round"/></g>' +
+                '<path d="M17 25C33 16 67 16 83 25C90 40 90 56 83 69C67 78 33 78 17 69C10 56 10 40 17 25z" fill="url(#wvDarumaFace)" stroke="#d9a521" stroke-width="2.6"/>' +
+                '<path d="M19 27C34 19.5 66 19.5 81 27C87 40 87 55 81 67C66 75 34 75 19 67C13 55 13 40 19 27z" fill="none" stroke="#e8c76a" stroke-width=".6"/><path d="M17.5 44C17 58 24 69 39 71.5C30 67 24 59 23.5 47z" fill="#161212"/>' +
+                '<g transform="matrix(-1 0 0 1 100 0)"><path d="M17.5 44C17 58 24 69 39 71.5C30 67 24 59 23.5 47z" fill="#161212"/></g>' +
+                '<path d="M18.2 46Q19.7 51 23 52 M18.45 48Q19.95 53.83 24.5 54.83 M18.7 50Q20.2 56.67 26 57.67 M18.95 52Q20.45 59.5 27.5 60.5 M19.2 54Q20.7 62.33 29 63.33 M19.45 56Q20.95 65.17 30.5 66.17 M19.7 58Q21.2 68 32 69" stroke="#f4ead6" stroke-width=".45" fill="none" stroke-linecap="round"/>' +
+                '<g transform="matrix(-1 0 0 1 100 0)"><path d="M18.2 46Q19.7 51 23 52 M18.45 48Q19.95 53.83 24.5 54.83 M18.7 50Q20.2 56.67 26 57.67 M18.95 52Q20.45 59.5 27.5 60.5 M19.2 54Q20.7 62.33 29 63.33 M19.45 56Q20.95 65.17 30.5 66.17 M19.7 58Q21.2 68 32 69" stroke="#f4ead6" stroke-width=".45" fill="none" stroke-linecap="round"/></g>' +
+                '<path d="M46.5 35.5C42 27 31 22.5 20.5 25C22.5 27 23.2 29.5 22 32C24.5 30.5 26.5 30 28.5 30.4C35 29.5 41 31.5 46.5 35.5z" fill="#161212"/>' +
+                '<g transform="matrix(-1 0 0 1 100 0)"><path d="M46.5 35.5C42 27 31 22.5 20.5 25C22.5 27 23.2 29.5 22 32C24.5 30.5 26.5 30 28.5 30.4C35 29.5 41 31.5 46.5 35.5z" fill="#161212"/></g>' +
+                '<path d="M24.75 31.4Q24.15 28.67 21.44 25.95 M27.25 31.8Q26.65 29.23 24.11 26.65 M29.75 32.2Q29.15 29.78 26.79 27.35 M32.25 32.6Q31.65 30.33 29.46 28.05 M34.75 33Q34.15 30.88 32.14 28.75 M37.25 33.4Q36.65 31.42 34.81 29.45 M39.75 33.8Q39.15 31.97 37.49 30.15 M42.25 34.2Q41.65 32.53 40.16 30.85" stroke="#f4ead6" stroke-width=".4" fill="none" stroke-linecap="round"/>' +
+                '<g transform="matrix(-1 0 0 1 100 0)"><path d="M24.75 31.4Q24.15 28.67 21.44 25.95 M27.25 31.8Q26.65 29.23 24.11 26.65 M29.75 32.2Q29.15 29.78 26.79 27.35 M32.25 32.6Q31.65 30.33 29.46 28.05 M34.75 33Q34.15 30.88 32.14 28.75 M37.25 33.4Q36.65 31.42 34.81 29.45 M39.75 33.8Q39.15 31.97 37.49 30.15 M42.25 34.2Q41.65 32.53 40.16 30.85" stroke="#f4ead6" stroke-width=".4" fill="none" stroke-linecap="round"/></g>' +
+                '<path d="M44.5 38C38 32.8 30 32 23.5 34.6" stroke="#e0612a" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+                '<g transform="matrix(-1 0 0 1 100 0)"><path d="M44.5 38C38 32.8 30 32 23.5 34.6" stroke="#e0612a" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>' +
+                '<path d="M47.6 27.8a1.35 1.35 0 1 0 .01 0zM52.4 27.8a1.35 1.35 0 1 0 .01 0z" fill="#161212"/><path d="M48 24.4q2 -2.2 4 0" stroke="#161212" stroke-width=".7" fill="none" stroke-linecap="round"/>' +
+                '<path d="M37 43m-11.3 0a11.3 11.3 0 1 0 22.6 0a11.3 11.3 0 1 0 -22.6 0" fill="#e0612a"/><path d="M37 43m-8.6 0a8.6 8.6 0 1 0 17.2 0a8.6 8.6 0 1 0 -17.2 0" fill="#fff" stroke="#161212" stroke-width="1.3"/>' +
+                '<path d="M25 41C29 30 45 30 49 41C45.5 33.5 28.5 33.5 25 41z" fill="#161212"/><path d="M25.5 47C30 55.5 44 55.5 48.5 47" stroke="#161212" stroke-width=".8" fill="none"/>' +
+                '<path d="M63 43m-11.3 0a11.3 11.3 0 1 0 22.6 0a11.3 11.3 0 1 0 -22.6 0" fill="#e0612a"/><path d="M63 43m-8.6 0a8.6 8.6 0 1 0 17.2 0a8.6 8.6 0 1 0 -17.2 0" fill="#fff" stroke="#161212" stroke-width="1.3"/>' +
+                '<path d="M51 41C55 30 71 30 75 41C71.5 33.5 54.5 33.5 51 41z" fill="#161212"/><path d="M51.5 47C56 55.5 70 55.5 74.5 47" stroke="#161212" stroke-width=".8" fill="none"/>' +
+                '<path d="M37 43m-5.6 0a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0" fill="#111"/><path d="M37 43m-2.3 0a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0" fill="#3a3a3e"/>' +
+                '<path d="M35 41m-1.3 0a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0" fill="#fff" opacity=".9"/><path d="M27.5 55.5C32 58 39 57.5 44 53.5" stroke="#e0612a" stroke-width="1.3" fill="none" stroke-linecap="round"/>' +
+                '<g transform="matrix(-1 0 0 1 100 0)"><path d="M27.5 55.5C32 58 39 57.5 44 53.5" stroke="#e0612a" stroke-width="1.3" fill="none" stroke-linecap="round"/></g>' +
+                '<path d="M44.5 58.5q2.75 -5 5.5 0q2.75 -5 5.5 0" stroke="#e0612a" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<path d="M29 62C37 57.5 44.5 58.5 50 61.5C55.5 58.5 63 57.5 71 62C64 61.2 57 62.6 50 66C43 62.6 36 61.2 29 62z" fill="#161212"/>' +
+                '<path d="M47.4 62.33L45.8 63.46 M44.8 62.34L43.2 63.4 M42.2 62.34L40.6 63.33 M39.6 62.3L38 63.22 M37 62.23L35.4 63.08 M34.4 62.14L32.8 62.92 M31.8 62.02L30.2 62.73" stroke="#f4ead6" stroke-width=".35" fill="none" stroke-linecap="round"/>' +
+                '<g transform="matrix(-1 0 0 1 100 0)"><path d="M47.4 62.33L45.8 63.46 M44.8 62.34L43.2 63.4 M42.2 62.34L40.6 63.33 M39.6 62.3L38 63.22 M37 62.23L35.4 63.08 M34.4 62.14L32.8 62.92 M31.8 62.02L30.2 62.73" stroke="#f4ead6" stroke-width=".35" fill="none" stroke-linecap="round"/></g>' +
+                '<path d="M45 67.5q5 2.6 10 0" stroke="#c0302a" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+                '<path d="M45.2 69.6L43.7 73.2 M46.8 69.6L45.8 73.2 M48.4 69.6L47.9 73.2 M50 69.6L50 73.2 M51.6 69.6L52.1 73.2 M53.2 69.6L54.2 73.2 M54.8 69.6L56.3 73.2" stroke="#161212" stroke-width=".6" fill="none" stroke-linecap="round"/>' +
                 '<text x="50" y="98" text-anchor="middle" font-size="19" fill="#f8d66d" stroke="#7d1512" stroke-width=".7" paint-order="stroke" style="font-family: var(--mincho); font-weight: 800">合格</text></svg></div></div>';
             // wide screens only: a 絵馬掛所: a wooden rack under a little copper-green roof, crowded with 絵馬 (wishes for passing),
             // each hung on a red cord through a hole and swaying a little; some have a painted sun or a sakura flower
