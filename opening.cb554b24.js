@@ -1236,6 +1236,109 @@
         nb.addColorStop(0, 'rgba(230,200,230,.5)'); nb.addColorStop(1, 'rgba(200,170,220,0)'); ctx.globalAlpha = fade(sky.neb[1]); ctx.fillStyle = nb; ctx.fillRect(sky.neb[0] - 10, sky.neb[1] - 10, 20, 20);
         ctx.globalAlpha = 1;
     }
+    // The daruma, solid: his round body is a shape turned on a lathe (its outline is the picture's own), lit from the upper left
+    // like the lacquered papier-mâché it is, with a bright gloss; his painted face and gold are the picture's, wrapped round
+    // the body, and he turns a little to and fro as he rocks. The geometry and light are worked out once; each frame only
+    // looks his paint up again for the turn, so it is cheap. (The picture stays underneath until the solid one is drawn.)
+    function wvDaruma3D(box) {
+        var svg = box.querySelector('svg');
+        var W = box.clientWidth, H = box.clientHeight;
+        if (!svg || !W || !H) { box._tries = (box._tries || 0) + 1; if (box._tries < 60) requestAnimationFrame(function() { if (box.isConnected) wvDaruma3D(box); }); return; }
+        var dpr = Math.min(2, window.devicePixelRatio || 1), cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+        // the outline: the right half of the body's path, M50 3 C78 3 95 26 95 58 C95 90 76 109 50 109, as half-width by height
+        var prof = [], bz = function(a, b, c, d, t) { var u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; };
+        [[[50, 3], [78, 3], [95, 26], [95, 58]], [[95, 58], [95, 90], [76, 109], [50, 109]]].forEach(function(c) {
+            for (var i = 0; i <= 200; i++) { var t = i / 200; prof.push([bz(c[0][0], c[1][0], c[2][0], c[3][0], t) - 50, bz(c[0][1], c[1][1], c[2][1], c[3][1], t)]); }
+        });
+        var Y0 = 3, Y1 = 109, NS = 424, RT = new Float32Array(NS + 1), k = 0;
+        for (var si = 0; si <= NS; si++) {
+            var yy = Y0 + (Y1 - Y0) * si / NS;
+            while (k < prof.length - 2 && prof[k + 1][1] < yy) k++;
+            var p0 = prof[k], p1 = prof[k + 1], f = p1[1] > p0[1] ? (yy - p0[1]) / (p1[1] - p0[1]) : 0;
+            RT[si] = Math.max(0, p0[0] + (p1[0] - p0[0]) * Math.max(0, Math.min(1, f)));
+        }
+        var Rof = function(y) { var s = (y - Y0) / (Y1 - Y0) * NS; if (s <= 0 || s >= NS) return 0; var i = Math.floor(s); return RT[i] + (RT[i + 1] - RT[i]) * (s - i); };
+        // his paint, without the picture's shading: flat red, flat cream face, no gloss spots; the 合格 drawn by the page's own mincho
+        var flat = svg.outerHTML.replace(/url\(#wvDarumaBody\)/, '#d22f29').replace(/url\(#wvDarumaFace\)/, '#fbf2df')
+            .replace(/<ellipse[^>]*opacity="\.22"\/><ellipse[^>]*opacity="\.5"\/>/, '').replace(/<text[\s\S]*<\/text>/, '')
+            .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="448" ');
+        var TS = 4, TW = 400, TH = 448, tex = null;
+        var img = new Image();
+        img.onload = function() {
+            var tc = document.createElement('canvas'); tc.width = TW; tc.height = TH;
+            var tx = tc.getContext('2d'); tx.drawImage(img, 0, 0, TW, TH);
+            var fam = (getComputedStyle(document.documentElement).getPropertyValue('--mincho') || 'serif').trim() || 'serif';
+            var paintText = function() {
+                tx.font = '800 ' + (19 * TS) + 'px ' + fam; tx.textAlign = 'center'; tx.textBaseline = 'alphabetic';
+                tx.lineJoin = 'round'; tx.lineWidth = 0.7 * 2 * TS; tx.strokeStyle = '#7d1512'; tx.strokeText('合格', 50 * TS, 98 * TS);
+                tx.fillStyle = '#f8d66d'; tx.fillText('合格', 50 * TS, 98 * TS);
+                try { tex = tx.getImageData(0, 0, TW, TH).data; } catch (e) { return; }
+                start();
+            };
+            if (document.fonts && document.fonts.load) document.fonts.load('800 ' + (19 * TS) + 'px ' + fam, '合格').then(paintText, paintText); else paintText();
+        };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(flat);
+        function start() {
+            if (!box.isConnected) return;
+            var cv = document.createElement('canvas'); cv.className = 'wv-daruma3d'; cv.width = cw; cv.height = ch;
+            cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
+            var ctx = cv.getContext('2d'), out = ctx.createImageData(cw, ch), D = out.data;
+            // fit the 100 x 112 picture box into the canvas as the picture does (centred, whole)
+            var sc = Math.min(cw / 100, ch / 112), ox = (cw - 100 * sc) / 2, oy = (ch - 112 * sc) / 2;
+            // per pixel, once: where on the body it is, how it is lit, how much of it is covered (for a smooth edge)
+            var N = cw * ch, PX = new Float32Array(N), PZ = new Float32Array(N), PY = new Float32Array(N), DF = new Float32Array(N), SP = new Float32Array(N), CV = new Float32Array(N), on = [];
+            var L = [-0.48, -0.62, 0.62], ll = Math.hypot(L[0], L[1], L[2]); L = [L[0] / ll, L[1] / ll, L[2] / ll];
+            var Hh = [L[0], L[1], L[2] + 1], hl = Math.hypot(Hh[0], Hh[1], Hh[2]); Hh = [Hh[0] / hl, Hh[1] / hl, Hh[2] / hl];
+            for (var j = 0; j < ch; j++) {
+                var y = (j + 0.5 - oy) / sc, R = Rof(y);
+                if (R <= 0) continue;
+                var dR = (Rof(y + 0.25) - Rof(y - 0.25)) / 0.5;
+                for (var i = 0; i < cw; i++) {
+                    var x = (i + 0.5 - ox) / sc - 50, ax = Math.abs(x);
+                    var cov = Math.max(0, Math.min(1, (R - ax) * sc + 0.5));
+                    if (cov <= 0) continue;
+                    var xx = Math.min(ax, R * 0.9999) * (x < 0 ? -1 : 1), z = Math.sqrt(Math.max(0, R * R - xx * xx));
+                    var nx = xx, ny = -R * dR, nz = z, nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+                    var dif = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
+                    var hd = Math.max(0, nx * Hh[0] + ny * Hh[1] + nz * Hh[2]);
+                    var low = Math.max(0, Math.min(1, (y - 88) / 21));          // the floor's shade creeping up his base
+                    var n = j * cw + i;
+                    PX[n] = xx; PZ[n] = z; PY[n] = y;
+                    DF[n] = (0.34 + 0.78 * dif) * (1 - 0.35 * low) + 0.1 * Math.max(0, -ny) ;
+                    SP[n] = Math.pow(hd, 60) * 0.85 + Math.pow(hd, 9) * 0.1;    // the lacquer's sharp gloss over a soft sheen
+                    CV[n] = cov; on.push(n);
+                }
+            }
+            var ON = Int32Array.from(on);
+            var svgWas = svg.style.visibility;
+            box.appendChild(cv);
+            var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = performance.now(), last = -1;
+            function frame(now) {
+                if (!cv.isConnected) return;
+                var t = (now - t0) / 1000, ph = reduce ? 0 : 0.24 * Math.sin(t * 2 * Math.PI / 6.5);      // turning up to about 14° each way
+                if (Math.abs(ph - last) > 0.002) {
+                    last = ph;
+                    var cs = Math.cos(ph), sn = Math.sin(ph);
+                    for (var q = 0; q < ON.length; q++) {
+                        var n = ON[q], x = PX[n], z = PZ[n], y = PY[n];
+                        var u = x * cs + z * sn, front = z * cs - x * sn > 0;   // where on the paint this point now is, and whether that is his front
+                        var r, g, b;
+                        if (front) {
+                            var ti = Math.max(0, Math.min(TW - 1, Math.round((u + 50) * TS))), tj = Math.max(0, Math.min(TH - 1, Math.round(y * TS))), o = (tj * TW + ti) * 4;
+                            r = tex[o]; g = tex[o + 1]; b = tex[o + 2];
+                            if (tex[o + 3] < 200) { r = 210; g = 47; b = 41; }
+                        } else { r = 210; g = 47; b = 41; }
+                        var d = DF[n], s = SP[n] * 255, a = n * 4;
+                        D[a] = Math.min(255, r * d + s); D[a + 1] = Math.min(255, g * d + s); D[a + 2] = Math.min(255, b * d + s * 0.96); D[a + 3] = CV[n] * 255;
+                    }
+                    ctx.putImageData(out, 0, 0);
+                    if (svg.style.visibility !== 'hidden') svg.style.visibility = 'hidden';
+                }
+                if (!reduce) requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+        }
+    }
     // 七夕・流れ星: a fireball (火球) glides down across the Milky Way: a blazing head, white at its core in a soft pale-aqua
     // glow, a long golden tail that tapers away, sparks breaking off behind it. It leaves a trail of glitter where it has
     // passed (gold, white, rose and pale aqua), which twinkles, drifts a little and fades out, oldest first; it keeps
@@ -3111,6 +3214,8 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
         if (scv) wvStars(scv);
         var mtc = box.querySelector('.wv-meteorcv');
         if (mtc) wvMeteors(mtc);
+        var drm = box.querySelector('.wv-daruma');
+        if (drm) wvDaruma3D(drm);
         var kcv = box.querySelector('.wv-kids');
         if (kcv) wvKids(kcv);
         return !!html;
