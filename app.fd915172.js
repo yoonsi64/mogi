@@ -28477,6 +28477,7 @@
             }
         ],
         "qTitle": "ウォームアップ・読む前に",
+        "exNote": "本の解答（付録）です。",
         "tebiki": [
             {
                 "t": "ウォームアップ：あなたは子供の頃、コンプレックスを抱いていたことはありますか。理由を含めて当時のコンプレックスを話し、他の人の目にはどのように映ったのかを聞いてみましょう。その後、自分がコンプレックスだと思っていたことは、本当にそうであるか、もう一度考え直してみましょう。"
@@ -28982,6 +28983,7 @@
             }
         ],
         "qTitle": "ウォームアップ・読む前に",
+        "exNote": "本の解答（付録）です。",
         "tebiki": [
             {
                 "t": "ウォームアップ：名言を読んでみましょう。この言葉は、山田風太郎が娘にプレゼントした『育児日記』に書かれたものです。あなたにとって親からもらったプレゼントや言葉の中で一番の思い出のものは何ですか。その理由は何でしょう。隣の人と話し合いましょう。"
@@ -29480,6 +29482,7 @@
             }
         ],
         "qTitle": "ウォームアップ・読む前に",
+        "exNote": "本の解答（付録）です。",
         "tebiki": [
             {
                 "t": "ウォームアップ：名言を読んでみましょう。羽生は才能をどんなものだと思っていますか。それに対してあなたはどう思いますか。そして、人間の才能に関して知っている名言(ことば)があれば、発表してみましょう。"
@@ -30095,6 +30098,7 @@
             }
         ],
         "qTitle": "ウォームアップ・読む前に",
+        "exNote": "本の解答（付録）です。",
         "tebiki": [
             {
                 "t": "ウォームアップ：あなたは目標を立てたとき、それを達成するために、どのように物事を進めていきますか。また、失敗してしまった場合は、どのように考え、その後どのような行動をとりますか。自分の考えをまとめてみましょう。"
@@ -30660,6 +30664,7 @@
             }
         ],
         "qTitle": "ウォームアップ・読む前に",
+        "exNote": "本の解答（付録）です。",
         "tebiki": [
             {
                 "t": "ウォームアップ：明るく住みよい社会を築くために、あなたは自分の能力や技術、行動力を活かして、何ができると思いますか。また、それはどんな力や技術ですか。ボランティア活動や様々な人との交流、仕事や学問などいろいろなものをもとにして、考えてみましょう。"
@@ -31213,6 +31218,7 @@
             }
         ],
         "qTitle": "ウォームアップ・読む前に",
+        "exNote": "本の解答（付録）です。",
         "tebiki": [
             {
                 "t": "ウォームアップ：最近、本を読んでいますか。自分の読書生活について隣の人と話してみましょう。\n・今読んでいる本のタイトル、内容、作家などについて\n・自分の読書生活について：好きなジャンル、好きな作家、一ヶ月何冊くらい読むか、どうして本を読むかなどについて"
@@ -31716,6 +31722,7 @@
             }
         ],
         "qTitle": "ウォームアップ・読む前に",
+        "exNote": "本の解答（付録）です。",
         "tebiki": [
             {
                 "t": "ウォームアップ：「諸行無常」とは、「世の中は常に変化する」という仏教の言葉です。あなたはこの言葉からどのようなことを感じますか。それぞれが感じたことを話し合ってみましょう。"
@@ -32324,6 +32331,7 @@
             }
         ],
         "qTitle": "ウォームアップ・読む前に",
+        "exNote": "本の解答（付録）です。",
         "tebiki": [
             {
                 "t": "ウォームアップ：これまでに見たことのあるアニメや漫画の中には、どのような人物が登場していましたか。印象に残っているキャラクターについて、思い出してみましょう。その人物の持つ魅力、性格、際立って見える個性はありましたか。グループで紹介し合いましょう。"
@@ -32957,6 +32965,7 @@
             }
         ],
         "qTitle": "ウォームアップ・読む前に",
+        "exNote": "本の解答（付録）です。",
         "tebiki": [
             {
                 "t": "ウォームアップ：違う考えを持った人同士が関わり合う時、お互いを理解するためには、どうしたら良いでしょうか。例えば、考えが衝突したら、解決するまで言い争うのか、自分から譲歩するかなどが考えられますが、あなた自身はどうしますか。実体験があれば、それも思い出して考えてみましょう。"
@@ -33525,6 +33534,7 @@
             }
         ],
         "qTitle": "ウォームアップ・読む前に",
+        "exNote": "本の解答（付録）です。",
         "tebiki": [
             {
                 "t": "ウォームアップ：名言を読んでみましょう。クラスの人たちもみな異なり、それぞれいいところを持っているでしょう。自分は持っていないけれど、相手は持っている良いところをお互いに伝え合いましょう。"
@@ -34044,6 +34054,7 @@
             }
         ],
         "qTitle": "ウォームアップ・読む前に",
+        "exNote": "本の解答（付録）です。",
         "tebiki": [
             {
                 "t": "ウォームアップ：名言を読んでみましょう。何かに失敗し落ち込んでいる人に松井選手が語りかけたことばです。思い通りにうまくいかなくて落ち込んでいる友達にあなたならどんなことばをかけますか。グループで話し合いましょう。"
@@ -34539,6 +34550,7 @@
             }
         ],
         "qTitle": "ウォームアップ・読む前に",
+        "exNote": "本の解答（付録）です。",
         "tebiki": [
             {
                 "t": "ウォームアップ：つまらない時間があるとしたら、どんなことをして過ごしますか。具体的にしたことを話しましょう。もし思い出せなければ、どうしたらその時間が面白く、満足できるものになるか考えてみましょう。"
@@ -35254,6 +35266,7 @@
             }
         ],
         "qTitle": "ウォームアップ・読む前に",
+        "exNote": "本の解答（付録）です。",
         "tebiki": [
             {
                 "t": "ウォームアップ：今までの経験の中で、自分にとって最も失敗したと思う出来事は何ですか。その原因は何であったと思いましたか。また、反対に、最も成功したと思える出来事についてはどうでしょうか。書き出してみましょう。"
@@ -35986,6 +35999,7 @@
             }
         ],
         "qTitle": "ウォームアップ・読む前に",
+        "exNote": "本の解答（付録）です。",
         "tebiki": [
             {
                 "t": "ウォームアップ：名言を読んでみましょう。どのような意味だと思いますか。自由に考えてみましょう。そして、グループで話し合いましょう。"
@@ -36479,6 +36493,8 @@
             }
         ],
         "qTitle": "ウォームアップ・読む前に",
+        "exNote": "本の解答（付録）です。",
+        "maeIntro": "この文章には、好奇心が低くなっている日本社会への筆者の考え方、主人公の平賀と漫画を通して伝えられるメッセージが書かれています。それらに注目して読んで見ましょう。",
         "tebiki": [
             {
                 "t": "ウォームアップ：名言を読んでみましょう。「好奇心」「知る喜び」を感じたことがありますか。また、あなたは今何を学んでいますか。何のために学び続けていると思いますか。隣の人と話し合いましょう。"
@@ -36490,7 +36506,7 @@
                 "page": 152
             },
             {
-                "t": "② 「大学全入時代」は子供にどんな問題を起こすと考えていますか。",
+                "t": "② 「大学全入時代」は子供にどんな問題を起こすと懸念していますか。",
                 "ex": "子供たちの好奇心を奪ってしまうという問題。",
                 "quote": "当たり前になって",
                 "page": 152
@@ -37033,12 +37049,14 @@
             }
         ],
         "qTitle": "ウォームアップ・読む前に",
+        "exNote": "本の解答（付録）です。",
         "tebiki": [
             {
                 "t": "ウォームアップ：名言とその簡単な説明を読んでみましょう。この言葉は歌の歌詞です。どんな意味なのか自由に考えてみましょう。この歌詞の作者が感じたこの気持ちが分かりますか。あなたもこんな気持ちになったことがありますか。隣の人と話し合ってみましょう。"
             },
             {
                 "t": "読む前に この本文の内容は、Mr.Childrenの活動の歴史と、「口笛」という歌に関する話に大きく分けられます。そこに注目して読んでみましょう。",
+                "intro": true,
                 "ex": "",
                 "page": 162
             },
@@ -37532,6 +37550,7 @@
             }
         ],
         "qTitle": "ウォームアップ・読む前に",
+        "exNote": "本の解答（付録）です。",
         "tebiki": [
             {
                 "t": "ウォームアップ：夢中になって取り組んでいることに対して、第三者から批判されたことはありますか。あなたはそれをどのように感じ、どう対処しましたか。"
@@ -37995,6 +38014,7 @@
             }
         ],
         "qTitle": "ウォームアップ・読む前に",
+        "exNote": "本の解答（付録）です。",
         "tebiki": [
             {
                 "t": "ウォームアップ：今までに学んだことのある言語はいくつありますか。思い出してみましょう。その言語と自分の言語で似ていたところ、似ていなかったところを、覚えているだけ書き出してみましょう。"
@@ -43792,7 +43812,7 @@
     // Everything a reading asks for: ? marks, 手引き 2–, 論理の力, 言語活動 (手引き1 is 「通読しよう」: a checkbox)
     function arOpenQuestions(r) {
         var keys = Object.keys(r.marks || {}).map(function(n) { return 'm' + n; });
-        (r.tebiki || []).forEach(function(t, i) { if (!t.read) keys.push('t' + (i + 1)); });
+        (r.tebiki || []).forEach(function(t, i) { if (!t.read && !t.intro) keys.push('t' + (i + 1)); });
         (r.ronri || []).forEach(function(t, i) { keys.push('r' + (i + 1)); });
         (r.gengo || []).forEach(function(t, i) { keys.push('g' + (i + 1)); });
         return keys;
@@ -44817,13 +44837,42 @@
             (opts.ex ? '<details class="ar-ex"><summary>' + (ar.r.exNote ? '解答を見る' : '解答例を見る') + '</summary><div>' + escapeHtml(opts.ex) + '</div><div class="ar-ex-note">' + escapeHtml(ar.r.exNote || 'Claude が作った解答例です（本の解答ではありません）。') + '</div></details>' : '') +
             '</div>';
     }
+    // ウォームアップ・読む前に, set as the book sets it: each under its own label, 読む前に's introduction as a paragraph
+    // above its questions (from r.maeIntro, from 「読む前に（…）」 in the first question, or an item marked intro), and
+    // the questions numbered ①② → 1 2. The cards keep their keys (t1, t2 …), so answers already written stay put.
+    function arTebikiHtml(r) {
+        var CIRC = '①②③④⑤⑥⑦⑧⑨⑩', warm = [], qs = [], intro = r.maeIntro || '', mae = !!r.maeIntro;
+        (r.tebiki || []).forEach(function(t, i) {
+            var s = String(t.t), m;
+            if (/^ウォームアップ[：:]/.test(s)) { warm.push({ i: i, t: t, s: s.replace(/^ウォームアップ[：:]\s*/, '') }); return; }
+            if (/^読む前に/.test(s)) {
+                mae = true; s = s.replace(/^読む前に\s*/, '');
+                if (s.charAt(0) === '（' && (m = s.indexOf('）')) > 0) { intro = intro || s.slice(1, m); s = s.slice(m + 1).replace(/^\s+/, ''); }
+            }
+            if (t.intro) { intro = intro || s; return; }
+            if (s) qs.push({ i: i, t: t, s: s });
+        });
+        if (!warm.length && !mae) return '';
+        var circled = qs.some(function(q) { return CIRC.indexOf(q.s.charAt(0)) > -1; });
+        var card = function(q, num) { return arCardHtml('t' + (q.i + 1), num, q.s, { check: q.t.read, ex: q.t.ex, show: q.t.quote ? q.t.page + ':' + q.t.quote : '' }); };
+        return '<section class="ar-sec">' +
+            (warm.length ? '<h3 class="ar-sec-title">ウォームアップ</h3>' + warm.map(function(q) { return card(q, ''); }).join('') : '') +
+            (qs.length || intro ? '<h3 class="ar-sec-title ar-sec-sub">読む前に</h3>' + (intro ? '<p class="ar-mae-intro">' + escapeHtml(/[。！？]$/.test(intro) ? intro : intro + '。') + '</p>' : '') : '') +
+            qs.map(function(q, k) {
+                var c = CIRC.indexOf(q.s.charAt(0)), m = q.s.match(/^読解チェック(Q\d+)[：:]\s*/);
+                if (c > -1) { q.s = q.s.slice(1).replace(/^\s+/, ''); return card(q, c + 1); }
+                if (m) { q.s = q.s.slice(m[0].length); return card(q, m[1]); }
+                if (q.s.charAt(0) === '・') { q.s = q.s.slice(1); return card(q, '・'); }
+                return card(q, circled ? '・' : k + 1);
+            }).join('') + '</section>';
+    }
     function renderArQuestions(body, r, st) {
         var html = (r.intro ? arIntroHtml(r) : '') + '<div class="ar-intro">答えは書くと自動で保存されます。' + (r.exNote ? '解答は' : '解答例は') + '、自分で考えてから開きましょう。</div>';
         var mk = Object.keys(r.marks || {});
         if (mk.length) html += '<section class="ar-sec"><h3 class="ar-sec-title">本文中の問い</h3>' + mk.map(function(n) {
             return arCardHtml('m' + n, '?', r.marks[n].q, { ex: r.marks[n].ex, show: 'mark:' + n });
         }).join('') + '</section>';
-        html += '<section class="ar-sec"><h3 class="ar-sec-title">' + escapeHtml(r.qTitle || '学習の手引き') + '</h3>' + r.tebiki.map(function(t, i) {
+        html += arTebikiHtml(r) || '<section class="ar-sec"><h3 class="ar-sec-title">' + escapeHtml(r.qTitle || '学習の手引き') + '</h3>' + r.tebiki.map(function(t, i) {
             return arCardHtml('t' + (i + 1), i + 1, t.t, { check: t.read, ex: t.ex, show: t.quote ? t.page + ':' + t.quote : '' });
         }).join('') + '</section>';
         if (r.ronri && r.ronri.length) html += '<section class="ar-sec"><h3 class="ar-sec-title">' + escapeHtml(r.ronriTitle || '論理の力') + '</h3>' + r.ronri.map(function(t, i) {

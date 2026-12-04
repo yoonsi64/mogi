@@ -1032,6 +1032,9 @@
         .ar-qno { flex-shrink: 0; box-sizing: border-box; min-width: var(--ar-badge); height: var(--ar-badge); padding: 0 3px; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; line-height: 1;
             background: var(--ar-q-color); color: #fff; font-family: var(--gothic, sans-serif); font-size: 8.5px; font-weight: bold; margin-top: calc((0.95rem * 1.75 - var(--ar-badge)) / 2); }   /* level with the first line of the question */
         .ar-sec-title .ar-qno { margin-top: 0; }
+        .ar-qno:empty { display: none; }
+        .ar-sec-title.ar-sec-sub { margin-top: 16px; }
+        .ar-mae-intro { font-family: var(--reading-font); font-size: 0.92rem; line-height: 1.8; margin: 0 2px 10px; }
         .ar-qno.ar-qno-q { position: static; display: inline-block; }
         .ar-card-note { font-size: 0.78rem; color: var(--text-sub); margin: 2px 0 0 2.2em; }
         .ar-link { background: none; border: none; padding: 4px 0; margin-left: 2.2em; color: var(--active-blue); font-weight: bold; font-size: 0.8rem; cursor: pointer; }
