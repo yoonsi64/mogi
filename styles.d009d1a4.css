@@ -1108,6 +1108,12 @@
         .ar-bio-years { font-size: 0.8rem; color: var(--text-sub); margin-bottom: 8px; }
         .ar-bio p { font-size: 0.92rem; line-height: 1.85; margin: 0 0 6px; font-family: var(--reading-font); }
         .ar-bio p.ar-bio-src { color: var(--text-sub); font-size: 0.82rem; }
+        .ar-bio-mg { margin: 12px 0 0; padding: 10px 0 8px; border-top: 1px dashed var(--border-light); border-bottom: 1px solid var(--text-sub); }
+        .ar-bio p.ar-bio-q { font-size: 1.02rem; font-weight: bold; line-height: 1.9; margin: 0; text-wrap: balance; word-break: auto-phrase; }     /* a long line of the 名言 wraps at a phrase, evenly */
+        .ar-bio-mgtag { display: inline-flex; align-items: center; justify-content: center; width: 2.5em; height: 2.5em; border-radius: 50%; background: var(--text-main); color: var(--surface); font: bold 0.6rem/1 var(--gothic, sans-serif); margin-right: 8px; vertical-align: 0.1em; }
+        .ar-bio p.ar-bio-by { font-size: 0.82rem; color: var(--text-sub); margin: 4px 0 0; font-style: italic; }
+        .ar-bio p.ar-bio-ex { margin: 10px 0 8px; }
+        .ar-bio-tag { display: inline-block; writing-mode: vertical-rl; text-orientation: upright; background: var(--text-main); color: var(--surface); font: bold 0.66rem/1.15 var(--gothic, sans-serif); padding: 3px 2px; margin-right: 6px; border-radius: 2px; vertical-align: text-bottom; }
         .ar-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px; margin: 4px 0 8px; border: 1px solid var(--border-light); border-radius: 8px; background: var(--surface); color: var(--text-main); text-align: left; cursor: pointer; }
         .ar-ch { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; font-size: 0.9rem; font-weight: bold; color: var(--text-main); }
         .lib-body .toc-l0 + .ar-ch { margin-top: 4px; }
