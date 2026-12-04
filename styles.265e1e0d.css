@@ -1107,6 +1107,8 @@
         .kj-note { display: block; color: var(--text-sub); font-size: 0.72rem; }
         .ar-bio-head { display: flex; gap: 14px; align-items: flex-end; margin-bottom: 10px; }
         .ar-bio-photo { width: 104px; height: 130px; object-fit: cover; object-position: 50% 18%; border-radius: 6px; border: 1px solid var(--border-light); flex-shrink: 0; }   /* every portrait the same size (4:5), cut to fit, faces kept near the top */
+        .ar-bio-head:has(.ar-bio-photo-wide) { flex-direction: column; align-items: stretch; }      /* a group photo (a band) runs the card's width, the name under it */
+        .ar-bio-photo.ar-bio-photo-wide { width: 100%; height: auto; object-fit: contain; }
         .ar-bio-name { font-size: 1.3rem; font-weight: bold; font-family: var(--reading-font); }
         .ar-bio-years { font-size: 0.8rem; color: var(--text-sub); margin-bottom: 8px; }
         .ar-bio p { font-size: 0.92rem; line-height: 1.85; margin: 0 0 6px; font-family: var(--reading-font); }
