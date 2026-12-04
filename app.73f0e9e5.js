@@ -45181,7 +45181,7 @@
         if (!b.meigen) return '';
         return '<div class="ar-bio-mg"><p class="ar-bio-q"><span class="ar-bio-mgtag">名言</span>' + escapeHtml(b.meigen).replace(/\n/g, '<br>') + '</p>' +
             (b.meigenBy ? '<p class="ar-bio-by">―' + escapeHtml(b.meigenBy) + '―</p>' : '') + '</div>' +
-            (b.setsumei ? '<p class="ar-bio-ex"><span class="ar-bio-tag">説明</span>' + escapeHtml(b.setsumei) + '</p>' : '');
+            (b.setsumei ? '<p class="ar-bio-ex"><span class="ar-bio-tag" aria-label="説明"><span>説</span><span>明</span></span>' + escapeHtml(b.setsumei) + '</p>' : '');
     }
 
     // ---------- 読む速さ: a practice area of its own. Pick a passage (or おまかせ), read it with no questions,
