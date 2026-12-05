@@ -1356,15 +1356,17 @@
         var avail = window.innerHeight - below - 16 - wrapEl.getBoundingClientRect().top - (card2 ? card2.offsetHeight + 10 : 0), h = slip.offsetHeight;
         if (h > avail) slip.style.zoom = Math.max(0.4, avail / h).toFixed(3);
     }
+    var OMK_TIER_MIN_EM = [23, 16.5];     // the least height of the top and bottom tiers, in em
+    var OMK_TATE_EM = 21.6;   // the slip's columns, in em, on every screen (with a little slack for ふりがな that can't shrink below 6px)
     function omkFitTate() {
         var ts = [document.getElementById('omk-tate'), document.getElementById('omk-tate2')].filter(Boolean);
         if (!ts.length) return;
-        // The slip is as wide as the screen allows, and then zoomed down to fit the screen's height. For each font size, each
-        // tier gets the shortest height its text fits in (no column left half empty, the 和歌's lines and the title whole), and
-        // the font size kept is the one whose text ends up largest on screen once the slip is zoomed to fit.
+        // Every slip is laid out the same way on every screen, then scaled: the font is set so the columns are always
+        // OMK_TATE_EM wide (as on a 412px phone at 0.8rem), each tier gets the shortest height its text fits in at that width,
+        // and omkFitHeight zooms the whole slip to the screen's height. A wider or shorter screen never squeezes the layout.
         var slip = document.getElementById('omk-slip');
+        if (slip) slip.style.zoom = '';
         var overT = function(t) { return t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1; };
-        var over = function() { return ts.some(overT); };
         var setFs = function(fs) { ts.forEach(function(t) { t.style.fontSize = fs + 'rem'; }); };
         var shortest = function(t) {           // in em: the least height at which this tier's text fits
             var lo = 7, hi = 40;
@@ -1372,23 +1374,21 @@
             if (overT(t)) return null;
             while (hi - lo > 0.25) { var mid = (lo + hi) / 2; t.style.height = mid + 'em'; if (overT(t)) lo = mid; else hi = mid; }
             hi = Math.ceil(hi * 4) / 4 + 0.25;          // a little air at the foot of the longest column
+            // never shorter than the slip as designed, so a short fortune doesn't pull the date up under the 試 or wrap the
+            // fortune into two short columns: every slip has the same open spacing
+            hi = Math.max(hi, t.classList.contains('omk-tier-bottom') ? OMK_TIER_MIN_EM[1] : OMK_TIER_MIN_EM[0]);
             t.style.height = hi + 'em';
             return hi;
         };
-        var zoomNow = function() { if (slip && typeof omkFitHeight === 'function') { omkFitHeight(); return parseFloat(slip.style.zoom) || 1; } return 1; };
-        var best = null;
-        for (var fs = 1; fs >= 0.6; fs = Math.round((fs - 0.04) * 100) / 100) {
-            if (slip) slip.style.zoom = '';             // measured at full size: the zoom from the last try rounds widths
-            setFs(fs);
-            var hs = ts.map(shortest);
-            if (hs.some(function(h) { return h == null; })) continue;
-            var z = zoomNow(), size = fs * z - (z < 0.46 ? 1 : 0);
-            if (!best || size > best.size + 0.005) best = { fs: fs, hs: hs, size: size };
-            if (z >= 1) break;                        // nothing larger fitted, and smaller only gets smaller
-        }
-        if (slip) slip.style.zoom = '';
-        if (best) { setFs(best.fs); ts.forEach(function(t, i) { t.style.height = best.hs[i] + 'em'; }); }
-        else { setFs(0.62); ts.forEach(function(t) { t.style.height = ''; }); }
+        // the room across the slip (the tiers themselves shrink to their text, so measure what holds them)
+        var box = ts[0].parentElement, cs = getComputedStyle(box);
+        var avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+        var fs = Math.max(0.5, Math.min(1.1, Math.floor(avail / (OMK_TATE_EM * rem) * 1000) / 1000));
+        setFs(fs);
+        ts.forEach(function(t) { t.style.maxWidth = 'min(100%, ' + OMK_TATE_EM + 'em)'; });
+        var hs = ts.map(shortest);
+        while (hs.some(function(h) { return h == null; }) && fs > 0.5) { fs = Math.round((fs - 0.02) * 1000) / 1000; setFs(fs); hs = ts.map(shortest); }
         // Even out each passage's columns (時間はかかるが｜叶う。毎日続けよ, not 時間は｜かかるが叶う。毎日続けよ): the most room
         // at its foot that still leaves it the same number of columns. Padding, so the rules between the rows still run full length.
         ts.forEach(function(t) {
