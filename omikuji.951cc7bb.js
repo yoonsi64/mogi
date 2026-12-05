@@ -682,6 +682,24 @@
             '<g class="soak" opacity=".22" filter="url(#' + fid + 'b)">' + body + '</g>' +       // the ink soaking a little into the paper
             '<g filter="url(#' + fid + ')">' + body + '</g></svg>';
     }
+    // a square 白文 seal of four characters (学業成就): solid red, the characters left white, read down the right column first
+    function omkSeal4Svg(chars, color, uid, seed) {
+        var fid = 'omkInk' + uid, mid = 'omkCut' + uid, font = 'font-family:var(--omk-font);font-weight:800';
+        var at = [[71, 29], [71, 71], [29, 29], [29, 71]];
+        var t = chars.map(function(ch, i) { return '<text x="' + at[i][0] + '" y="' + at[i][1] + '" text-anchor="middle" dominant-baseline="central" font-size="37" style="' + font + '">' + ch + '</text>'; }).join('');
+        var body = '<rect x="3" y="3" width="94" height="94" rx="5" fill="' + color + '" mask="url(#' + mid + ')"/>';
+        return '<svg class="omk-stamp" viewBox="0 0 100 100" aria-hidden="true"><defs>' + omkInkFilter(fid, seed, false) +
+            '<mask id="' + mid + '"><rect width="100" height="100" fill="#fff"/><rect x="9" y="9" width="82" height="82" rx="2" fill="none" stroke="#000" stroke-width="2.2"/><g fill="#000">' + t + '</g></mask>' +
+            '<filter id="' + fid + 'b"><feGaussianBlur stdDeviation="1.3"/></filter></defs>' +
+            '<g class="soak" opacity=".22" filter="url(#' + fid + 'b)">' + body + '</g><g filter="url(#' + fid + ')">' + body + '</g></svg>';
+    }
+    // the day the slip was drawn, as printed on one: 令和八年十二月四日
+    function omkWarekiDate(key) {
+        var p = String(key || '').split('-').map(Number);
+        if (p.length < 3 || !p[0]) return '';
+        var y = p[0] - 2018;
+        return '令和' + (y === 1 ? '元' : omkKanjiNum(y)) + '年' + omkKanjiNum(p[1]) + '月' + omkKanjiNum(p[2]) + '日';
+    }
     function omkSlipMarkHtml(entry, key) {
         // printed on the slip's corner, inside the frame: the お守り you took, or a 結 seal pressed in the same ink as the 試 seal
         if (entry.kept) return '<span class="omk-slipmark oma" id="omk-slipmark" title="お守りとして持ち帰りました">' + omkOmamoriSvg(16, entry.s === 'jlpt' ? '合格守' : '学業守', entry.oma || omkOmaKind(key), entry.omaR) + '</span>';
@@ -708,7 +726,11 @@
         var ink = bad ? '#3a3533' : '#d0342c';
         var seal = '<span class="omk-seal"><span class="omk-stampwrap plain" id="omk-seal" style="--tilt:-6deg;--dur:1.15s;--ink-c:#c8372d"><span class="omk-hshadow"></span><span class="omk-hanko"><i></i></span>' +
             omkStampSvg(['試'], true, '#b8312f', 's' + sealSeed, sealSeed, 'seal') + '</span></span>';
-        var head = tate ? '<div class="omk-slip-head"><span class="omk-title">' + title + '</span><span class="omk-no">第' + omkKanjiNum(entry.n) + '番' + seal + '</span></div>'
+        // under the title, a 学業成就 seal; under the number and the 試 seal, the date
+        var seal4 = '<span class="omk-seal4" role="img" aria-label="学業成就">' + omkSeal4Svg(['学', '業', '成', '就'], '#b8312f', 'g' + sealSeed, sealSeed + 31) + '</span>';
+        var date = omkWarekiDate(key);
+        var head = tate ? '<div class="omk-slip-head"><span class="omk-hcol"><span class="omk-title">' + title + '</span>' + seal4 + '</span>' +
+                          '<span class="omk-hcol"><span class="omk-no">第' + omkKanjiNum(entry.n) + '番' + seal + '</span>' + (date ? '<span class="omk-date">' + date + '</span>' : '') + '</span></div>'
                         : '<div class="omk-slip-head"><span class="omk-no">第' + omkKanjiNum(entry.n) + '番</span><span class="omk-title">' + title + seal + '</span></div>';
         var bodyHtml = head +
                     '<div class="omk-rank" role="img" aria-label="運勢 ' + entry.r + '"><span class="omk-stampwrap" id="omk-rankstamp" style="--tilt:' + tilt(2.5) + ';--ink-c:' + ink + '"><span class="omk-hshadow"></span><span class="omk-hanko"><i></i></span>' +
@@ -1334,30 +1356,47 @@
     function omkFitTate() {
         var ts = [document.getElementById('omk-tate'), document.getElementById('omk-tate2')].filter(Boolean);
         if (!ts.length) return;
-        // The slip is as wide as the screen allows, and then zoomed down to fit the screen's height. Taller columns mean fewer of
-        // them, so the text can be larger before it runs out of width, but a taller slip is zoomed down more. Try a few column
-        // heights, take the largest font that fits the width for each, and keep the one whose text ends up largest on screen.
+        // The slip is as wide as the screen allows, and then zoomed down to fit the screen's height. For each font size, each
+        // tier gets the shortest height its text fits in (no column left half empty, the 和歌's lines and the title whole), and
+        // the font size kept is the one whose text ends up largest on screen once the slip is zoomed to fit.
         var slip = document.getElementById('omk-slip');
-        var over = function() { return ts.some(function(t) { return t.scrollWidth > t.clientWidth + 1; }); };
-        var base = ts.map(function(t) { return t.classList.contains('omk-tier-bottom') ? 14.5 : 17; });
-        var apply = function(k, fs) { ts.forEach(function(t, i) { t.style.height = (base[i] * k).toFixed(2) + 'em'; t.style.fontSize = fs + 'rem'; }); };
-        var fit = function(k) {
-            var fs = 1.0;
-            apply(k, fs);
-            while (over() && fs > 0.62) { fs = Math.round((fs - 0.02) * 100) / 100; apply(k, fs); }
-            return fs;
+        var overT = function(t) { return t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1; };
+        var over = function() { return ts.some(overT); };
+        var setFs = function(fs) { ts.forEach(function(t) { t.style.fontSize = fs + 'rem'; }); };
+        var shortest = function(t) {           // in em: the least height at which this tier's text fits
+            var lo = 7, hi = 40;
+            t.style.height = hi + 'em';
+            if (overT(t)) return null;
+            while (hi - lo > 0.25) { var mid = (lo + hi) / 2; t.style.height = mid + 'em'; if (overT(t)) lo = mid; else hi = mid; }
+            hi = Math.ceil(hi * 4) / 4 + 0.25;          // a little air at the foot of the longest column
+            t.style.height = hi + 'em';
+            return hi;
         };
+        var zoomNow = function() { if (slip && typeof omkFitHeight === 'function') { omkFitHeight(); return parseFloat(slip.style.zoom) || 1; } return 1; };
         var best = null;
-        [1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.65, 1.8].forEach(function(k) {
-            var fs = fit(k), z = 1;
-            var zoom = function() { if (slip && typeof omkFitHeight === 'function') { omkFitHeight(); z = parseFloat(slip.style.zoom) || 1; } };
-            zoom();
-            // a zoom at omkFitHeight's floor means the slip doesn't fit the screen even then: a smaller font, until it does
-            while (z < 0.46 && fs > 0.62) { fs = Math.max(0.62, Math.round((fs - 0.04) * 100) / 100); apply(k, fs); zoom(); }
-            var size = fs * z - (over() ? 1 : 0) - (z < 0.46 ? 1 : 0);
-            if (!best || size > best.size + 0.005) best = { k: k, fs: fs, size: size };
+        for (var fs = 1; fs >= 0.6; fs = Math.round((fs - 0.04) * 100) / 100) {
+            if (slip) slip.style.zoom = '';             // measured at full size: the zoom from the last try rounds widths
+            setFs(fs);
+            var hs = ts.map(shortest);
+            if (hs.some(function(h) { return h == null; })) continue;
+            var z = zoomNow(), size = fs * z - (z < 0.46 ? 1 : 0);
+            if (!best || size > best.size + 0.005) best = { fs: fs, hs: hs, size: size };
+            if (z >= 1) break;                        // nothing larger fitted, and smaller only gets smaller
+        }
+        if (slip) slip.style.zoom = '';
+        if (best) { setFs(best.fs); ts.forEach(function(t, i) { t.style.height = best.hs[i] + 'em'; }); }
+        else { setFs(0.62); ts.forEach(function(t) { t.style.height = ''; }); }
+        // Even out each passage's columns (時間はかかるが｜叶う。毎日続けよ, not 時間は｜かかるが叶う。毎日続けよ): the most room
+        // at its foot that still leaves it the same number of columns. Padding, so the rules between the rows still run full length.
+        ts.forEach(function(t) {
+            t.querySelectorAll('.omk-row, .omk-summary, .omk-season').forEach(function(el) {
+                el.style.paddingBottom = '';
+                var w = el.offsetWidth, lo = 0, hi = el.clientHeight * 0.75;
+                for (var i = 0; i < 9; i++) { var mid = (lo + hi) / 2; el.style.paddingBottom = mid + 'px'; if (el.offsetWidth > w + 0.5) hi = mid; else lo = mid; }
+                el.style.paddingBottom = Math.floor(lo) + 'px';
+                if (el.offsetWidth > w + 0.5) el.style.paddingBottom = '';
+            });
         });
-        apply(best.k, best.fs);
         if (slip) slip.style.zoom = '';
         ts.forEach(function(t) { t.classList.toggle('fits', t.scrollWidth <= t.clientWidth + 1); });     // then the 判子 can rise above the text without being cut off
     }

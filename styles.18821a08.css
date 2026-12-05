@@ -3085,7 +3085,7 @@ html.dark { --omk-paper: #ece4d2; --omk-line: #cdbd9b; }
 .omk-tate.fits { overflow: visible; }
 /* columns end between phrases, not inside a word (学び｜の道 never 学｜び), and no column is left with a character or two */
 .omk-tate { word-break: auto-phrase; line-break: strict; text-wrap: pretty; }
-.omk-tate .omk-season, .omk-tate .omk-row, .omk-tate .omk-summary { text-wrap: balance; }
+.omk-tate .omk-season, .omk-tate .omk-row, .omk-tate .omk-summary { text-wrap: wrap; }      /* evened out by omkFitTate */
 .omk-tate .nb { white-space: nowrap; }
 .omk-tate rt { font-size: .48em; font-weight: normal; color: #6e5741; letter-spacing: 0; }
 .omk-tate .omk-key rt { color: #fff; opacity: .9; }
@@ -3098,6 +3098,11 @@ html.dark { --omk-paper: #ece4d2; --omk-line: #cdbd9b; }
 .omk-tate .upright { text-orientation: upright; }
 .omk-tate .omk-slip-head { display: flex; flex-direction: column; align-items: flex-start; color: var(--omk-red); font-weight: bold;      /* the title in one column, the number (and the 試 seal) in the next */
     border-left: 1px solid var(--omk-line); padding-left: 6px; margin-left: 6px; }
+.omk-tate .omk-slip-head { align-items: stretch; }
+.omk-tate .omk-hcol { display: flex; justify-content: space-between; align-items: center; }      /* each column runs the slip's full height: the title or number at the top, the seal or date at the foot */
+.omk-tate .omk-seal4 { display: block; line-height: 0; margin-bottom: .3em; transform: rotate(-2deg); }
+.omk-tate .omk-seal4 .omk-stamp { width: 2.9em; height: 2.9em; opacity: .92; }
+.omk-tate .omk-date { font-size: .72em; font-weight: normal; letter-spacing: .12em; white-space: nowrap; margin-bottom: .4em; color: #a8463a; }
 .omk-tate .omk-title { font-size: 1.15em; letter-spacing: .3em; white-space: nowrap; }
 .omk-tate .omk-no { font-size: .95em; letter-spacing: .1em; white-space: nowrap; display: inline-flex; align-items: center; }
 .omk-tate .omk-rank { display: flex; justify-content: center; align-items: center; height: 100%; margin: 0 .35em; }
@@ -3325,6 +3330,7 @@ html.dark { --omk-paper: #ece4d2; --omk-line: #cdbd9b; }
 .omk-waka { color: #3f3228; }
 .omk-waka-by { display: block; color: #6e5741; font-size: .8em; }
 .omk-waka-k, .omk-waka-s { display: block; }
+.omk-tate .omk-waka-k, .omk-tate .omk-waka-s { white-space: nowrap; }      /* each half of the poem is one column, as printed */
 .omk-tate .omk-waka-s { padding-top: 1.6em; }      /* 下の句 starts a little lower, as printed */
 .omk-tate .omk-waka { font-size: .92em; margin: 0 .1em; padding-left: .3em; letter-spacing: .04em; }
 .omk-tate .omk-waka-by { text-align: end; padding-right: .2em; }
