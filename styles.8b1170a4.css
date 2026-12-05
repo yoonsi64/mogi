@@ -1115,9 +1115,10 @@
         .ar-bio p.ar-bio-src { color: var(--text-sub); font-size: 0.82rem; }
         .ar-bio-mg { margin: 12px 0 0; padding: 10px 0 8px; border-top: 1px dashed var(--border-light); border-bottom: 1px solid var(--text-sub); }
         .ar-bio-qwrap { display: flex; flex-direction: row-reverse; justify-content: center; align-items: flex-start; gap: 4px; margin-bottom: 6px; }
-        .ar-bio p.ar-bio-q { font-size: 1.02rem; font-weight: bold; line-height: 1.9; writing-mode: vertical-rl; text-orientation: upright; line-break: strict; max-width: calc(100% - 2.2rem); overflow-x: auto; margin: 0; }     /* 縦書き; its height is set per 名言 */     /* a long line of the 名言 wraps at a phrase, evenly */
-        .ar-bio-mgtag { display: inline-flex; align-items: center; justify-content: center; width: 2.5em; height: 2.5em; border-radius: 50%; background: var(--text-main); color: var(--surface); font: bold 0.6rem/1 var(--gothic, sans-serif); margin: 0; flex-shrink: 0; }
-        .ar-bio p.ar-bio-by { font-size: 0.72rem; color: var(--text-sub); margin: 4px 0 0; }
+        .ar-bio p.ar-bio-q { font-size: 1.02rem; font-weight: bold; line-height: 1.9; writing-mode: vertical-rl; text-orientation: upright; line-break: strict; max-width: calc(100% - 4.6rem); overflow-x: auto; margin: 0; }     /* 縦書き; its height and column breaks are set per 名言 */
+        .ar-bio-mgtag { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; box-sizing: border-box; border-radius: 3px; background: var(--text-main); color: var(--surface); box-shadow: inset 0 0 0 2px var(--text-main), inset 0 0 0 3px var(--surface); font: bold 0.8rem/1 var(--mincho, serif); flex-shrink: 0; margin: 2px 0 0; }     /* a seal (白文印): 名 over 言 inside a thin white frame */
+        .ar-bio-mgtag > span { display: block; writing-mode: vertical-rl; text-orientation: upright; font: bold 0.8rem/1 var(--mincho); }     /* set vertically, so each character sits on the column's centre line */
+        .ar-bio p.ar-bio-by { font-size: 0.72rem; color: var(--text-sub); writing-mode: vertical-rl; text-orientation: mixed; white-space: nowrap; align-self: flex-end; margin: 0 8px 0 0; }     /* the last column, set to the foot */
         .ar-bio p.ar-bio-ex { margin: 10px 0 8px; }
         .ar-bio-tag { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 1.6em; padding: 4px 0 2px; background: var(--text-main); color: var(--surface); font: bold 0.66rem/1.15 var(--gothic, sans-serif); margin-right: 6px; border-radius: 2px; vertical-align: text-bottom; }     /* 説 over 明, each centred */
         .ar-bio-tag > span { display: block; width: 1em; text-align: center; }

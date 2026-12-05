@@ -45426,13 +45426,14 @@
         }
         return out;
     }
-    // the 名言 as the book's title page sets it: the words set vertically (縦書き), ―who said them―, a rule, then 説明
-    // under its tag. The 名言 tag sits to the right of the first column, at its top.
+    // the 名言 as the book's title page sets it, all vertically (縦書き): the 名言 stamp at the top right, the words,
+    // then ―who said them― as a last column set to the foot (地付き); a rule, then 説明 under its tag.
     function arMeigenHtml(b) {
         if (!b.meigen) return '';
         var cols = arMeigenCols(b.meigen), h = Math.max.apply(null, cols.map(function(l) { return Array.from(l).length; }));
-        return '<div class="ar-bio-mg"><div class="ar-bio-qwrap"><span class="ar-bio-mgtag">名言</span><p class="ar-bio-q" style="height:' + (h + 0.3) + 'em">' + cols.map(escapeHtml).join('<br>') + '</p></div>' +
-            (b.meigenBy ? '<p class="ar-bio-by">―' + escapeHtml(b.meigenBy) + '\u2060―</p>' : '') + '</div>' +
+        return '<div class="ar-bio-mg"><div class="ar-bio-qwrap"><span class="ar-bio-mgtag"><span>名言</span></span>' +
+            '<p class="ar-bio-q" style="height:' + (h + 0.3) + 'em">' + cols.map(escapeHtml).join('<br>') + '</p>' +
+            (b.meigenBy ? '<p class="ar-bio-by">―' + escapeHtml(b.meigenBy) + '\u2060―</p>' : '') + '</div></div>' +
             (b.setsumei ? '<p class="ar-bio-ex"><span class="ar-bio-tag" aria-label="説明"><span>説</span><span>明</span></span>' + escapeHtml(b.setsumei) + '</p>' : '');
     }
 
