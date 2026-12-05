@@ -3090,10 +3090,10 @@ html.dark { --omk-paper: #ece4d2; --omk-line: #cdbd9b; }
 .omk-tier-bottom .omk-rows { margin-right: 0; border-right: none; }
 .omk-tate .tcy { text-combine-upright: all; -webkit-text-combine: horizontal; }
 .omk-tate .upright { text-orientation: upright; }
-.omk-tate .omk-slip-head { display: flex; justify-content: space-between; align-items: center; color: var(--omk-red); font-weight: bold;
+.omk-tate .omk-slip-head { display: flex; flex-direction: column; align-items: flex-start; color: var(--omk-red); font-weight: bold;      /* the title in one column, the number (and the 試 seal) in the next */
     border-left: 1px solid var(--omk-line); padding-left: 6px; margin-left: 6px; }
-.omk-tate .omk-title { font-size: 1.15em; letter-spacing: .3em; }
-.omk-tate .omk-no { font-size: .95em; letter-spacing: .1em; }
+.omk-tate .omk-title { font-size: 1.15em; letter-spacing: .3em; white-space: nowrap; }
+.omk-tate .omk-no { font-size: .95em; letter-spacing: .1em; white-space: nowrap; display: inline-flex; align-items: center; }
 .omk-tate .omk-rank { display: flex; justify-content: center; align-items: center; height: 100%; margin: 0 .35em; }
 .omk-tate .omk-summary { font-size: 1.1em; margin: 0 .15em; padding-left: .2em; }
 .omk-tate .omk-season { font-size: 1em; color: var(--omk-red); margin: 0 .2em; padding-top: 1.5em; }
@@ -3259,7 +3259,7 @@ html.dark { --omk-paper: #ece4d2; --omk-line: #cdbd9b; }
 @media (max-width: 360px) { .omk-word-text { font-size: 1.2rem; } .omk-swipehint { letter-spacing: 0; } }
 /* kept / tied: a mark on the slip itself */
 .omk-slipmark { position: absolute; z-index: 3; pointer-events: none; }
-.omk-slipmark.oma { left: 24px; top: 22px; transform: rotate(-8deg); filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+.omk-slipmark.oma { right: 9px; top: -9px; transform: rotate(8deg);      /* tucked on the slip's top-right corner, clear of the text */ filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
 .omk-slipmark.oma .omk-omamori { display: block; }
 .omk-slipmark.yui { left: 25px; top: 25px; width: 28px; height: 28px; transform: rotate(-8deg); opacity: .92; mix-blend-mode: multiply; }
 .omk-slipmark.yui .omk-stamp { width: 100%; height: 100%; display: block; opacity: 1; }
