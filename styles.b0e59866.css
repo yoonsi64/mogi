@@ -1960,6 +1960,8 @@
         .notice-grid.kd-tbl.wr-shop.wr-kara td:nth-child(2) { white-space: normal; min-width: 12.5em; }
         /* 保証書・説明書 boxes (例題26) */
         .wr-box { border: 1px solid var(--text-sub); padding: 6px 12px; margin: 8px 0; }
+        .tg-sep { text-align: center; color: var(--text-sub); margin: 0.7em 0; }     /* 文章の文法: between two texts of one question (no frames around them) */
+        .tg-r { display: block; text-align: right; }     /* 文章の文法: a letter's closing lines (さようなら, the sender) */
         .wr-box.round { border-radius: 10px; text-align: center; }
         .wr-tag { display: inline-block; border: 1px solid var(--text-sub); padding: 0 8px; line-height: 1.7; }
         .wr-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
