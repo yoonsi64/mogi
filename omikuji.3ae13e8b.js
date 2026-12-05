@@ -1356,39 +1356,31 @@
         var avail = window.innerHeight - below - 16 - wrapEl.getBoundingClientRect().top - (card2 ? card2.offsetHeight + 10 : 0), h = slip.offsetHeight;
         if (h > avail) slip.style.zoom = Math.max(0.4, avail / h).toFixed(3);
     }
-    var OMK_TIER_MIN_EM = [23, 16.5];     // the least height of the top and bottom tiers, in em
+    var OMK_TIER_EM = [24, 17];     // the heights of the top and bottom tiers, in em of the slip's scale: the same for every slip
     var OMK_TATE_EM = 21.6;   // the slip's columns, in em, on every screen (with a little slack for ふりがな that can't shrink below 6px)
     function omkFitTate() {
         var ts = [document.getElementById('omk-tate'), document.getElementById('omk-tate2')].filter(Boolean);
         if (!ts.length) return;
         // Every slip is laid out the same way on every screen, then scaled: the font is set so the columns are always
-        // OMK_TATE_EM wide (as on a 412px phone at 0.8rem), each tier gets the shortest height its text fits in at that width,
-        // and omkFitHeight zooms the whole slip to the screen's height. A wider or shorter screen never squeezes the layout.
+        // OMK_TATE_EM wide (as on a 412px phone at 0.8rem), the tiers are always OMK_TIER_EM tall, and omkFitHeight zooms the
+        // whole slip to the screen's height. A wider or shorter screen never squeezes the layout.
         var slip = document.getElementById('omk-slip');
         if (slip) slip.style.zoom = '';
         var overT = function(t) { return t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1; };
         var setFs = function(fs) { ts.forEach(function(t) { t.style.fontSize = fs + 'rem'; }); };
-        var shortest = function(t) {           // in em: the least height at which this tier's text fits
-            var lo = 7, hi = 40;
-            t.style.height = hi + 'em';
-            if (overT(t)) return null;
-            while (hi - lo > 0.25) { var mid = (lo + hi) / 2; t.style.height = mid + 'em'; if (overT(t)) lo = mid; else hi = mid; }
-            hi = Math.ceil(hi * 4) / 4 + 0.25;          // a little air at the foot of the longest column
-            // never shorter than the slip as designed, so a short fortune doesn't pull the date up under the 試 or wrap the
-            // fortune into two short columns: every slip has the same open spacing
-            hi = Math.max(hi, t.classList.contains('omk-tier-bottom') ? OMK_TIER_MIN_EM[1] : OMK_TIER_MIN_EM[0]);
-            t.style.height = hi + 'em';
-            return hi;
-        };
         // the room across the slip (the tiers themselves shrink to their text, so measure what holds them)
         var box = ts[0].parentElement, cs = getComputedStyle(box);
         var avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
         var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
         var fs = Math.max(0.5, Math.min(1.1, Math.floor(avail / (OMK_TATE_EM * rem) * 1000) / 1000));
+        // Every slip is the same size: the tiers' heights are fixed (in px, from this screen's scale). A fortune too long
+        // for them gets a slightly smaller font inside the same slip, never a bigger slip.
+        ts.forEach(function(t) {
+            t.style.maxWidth = (OMK_TATE_EM * fs * rem) + 'px';
+            t.style.height = ((t.classList.contains('omk-tier-bottom') ? OMK_TIER_EM[1] : OMK_TIER_EM[0]) * fs * rem) + 'px';
+        });
         setFs(fs);
-        ts.forEach(function(t) { t.style.maxWidth = 'min(100%, ' + OMK_TATE_EM + 'em)'; });
-        var hs = ts.map(shortest);
-        while (hs.some(function(h) { return h == null; }) && fs > 0.5) { fs = Math.round((fs - 0.02) * 1000) / 1000; setFs(fs); hs = ts.map(shortest); }
+        while (ts.some(overT) && fs > 0.45) { fs = Math.round((fs - 0.01) * 1000) / 1000; setFs(fs); }
         // Even out each passage's columns (時間はかかるが｜叶う。毎日続けよ, not 時間は｜かかるが叶う。毎日続けよ): the most room
         // at its foot that still leaves it the same number of columns. Padding, so the rules between the rows still run full length.
         ts.forEach(function(t) {
