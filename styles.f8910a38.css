@@ -3088,7 +3088,9 @@ html.dark { --omk-paper: #ece4d2; --omk-line: #cdbd9b; }
 .omk-tate .omk-season, .omk-tate .omk-row, .omk-tate .omk-summary { text-wrap: wrap; }      /* evened out by omkFitTate */
 .omk-tate .nb { white-space: nowrap; }
 .omk-tate rt { font-size: .48em; font-weight: normal; color: #6e5741; letter-spacing: 0; }
-.omk-tate .omk-key rt { color: #fff; opacity: .9; }
+.omk-tate .omk-keyr { margin-bottom: .5em; }
+.omk-tate .omk-keyr .omk-key { margin-bottom: 0; }
+.omk-tate .omk-keyr rt { font-size: .42em; }
 .omk-tate { writing-mode: vertical-rl; -webkit-writing-mode: vertical-rl; height: 38em; font-size: .85rem; line-height: 1.7; overflow-x: auto; overflow-y: hidden;
     font-family: var(--omk-font); margin: 0 auto; max-width: 100%; }
 .omk-tier-top { height: 17em; }

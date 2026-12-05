@@ -718,7 +718,10 @@
         var bad = tier === 'bad';
         var rows = OMK_SECTIONS.map(function(sec) {
             var line = omkPick(rnd, sec[tier]);           // always drawn, so the other lines stay the same
-            return '<div class="omk-row"><span class="omk-key">' + omkRuby(sec.k) + '</span><span class="omk-val">' + omkRuby(omkCtxLine(sec.k, tier, entry.ctx) || line) + '</span></div>';
+            // the reading sits on the paper beside the red label, not inside it
+            var rd = OMK_RUBY_MAP[sec.k];
+            var key = rd ? '<ruby class="omk-keyr"><span class="omk-key">' + escapeHtml(sec.k) + '</span><rt>' + escapeHtml(rd) + '</rt></ruby>' : '<span class="omk-key">' + escapeHtml(sec.k) + '</span>';
+            return '<div class="omk-row">' + key + '<span class="omk-val">' + omkRuby(omkCtxLine(sec.k, tier, entry.ctx) || line) + '</span></div>';
         }).join('');
         var tate = true;     // always 縦書き, like a printed slip
         var srnd = omkRand(omkHash(data.salt + key + '|stamp')), tilt = function(max) { return ((srnd() * 2 - 1) * max).toFixed(2) + 'deg'; };
