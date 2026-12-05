@@ -721,7 +721,7 @@
             // the reading sits on the paper beside the red label, not inside it
             var rd = OMK_RUBY_MAP[sec.k];
             var key = rd ? '<ruby class="omk-keyr"><span class="omk-key">' + escapeHtml(sec.k) + '</span><rt>' + escapeHtml(rd) + '</rt></ruby>' : '<span class="omk-key">' + escapeHtml(sec.k) + '</span>';
-            return '<div class="omk-row">' + key + '<span class="omk-val">' + omkRuby(omkCtxLine(sec.k, tier, entry.ctx) || line) + '</span></div>';
+            return '<div class="omk-row"><div class="omk-row-in">' + key + '<span class="omk-val">' + omkRuby(omkCtxLine(sec.k, tier, entry.ctx) || line) + '</span></div></div>';
         }).join('');
         var tate = true;     // always 縦書き, like a printed slip
         var srnd = omkRand(omkHash(data.salt + key + '|stamp')), tilt = function(max) { return ((srnd() * 2 - 1) * max).toFixed(2) + 'deg'; };
@@ -1350,41 +1350,92 @@
             var slipRoom = area - (wrapEl.getBoundingClientRect().top - swipe.getBoundingClientRect().top) - cardH - 4;
             if (slip.offsetHeight > slipRoom) slip.style.zoom = Math.max(0.45, slipRoom / slip.offsetHeight).toFixed(3);
             if (opts) { var oh = opts.offsetHeight + 30; if (oh > area) opts.style.zoom = Math.max(0.6, area / oh).toFixed(3); }
-            return;
+            return slipRoom;
         }
         var card2 = document.getElementById('omk-wordcard');
         var avail = window.innerHeight - below - 16 - wrapEl.getBoundingClientRect().top - (card2 ? card2.offsetHeight + 10 : 0), h = slip.offsetHeight;
         if (h > avail) slip.style.zoom = Math.max(0.4, avail / h).toFixed(3);
+        return avail;
     }
-    var OMK_TIER_EM = [24, 17];     // the heights of the top and bottom tiers, in em of the slip's scale: the same for every slip
-    var OMK_TATE_EM = 21.6;   // the slip's columns, in em, on every screen (with a little slack for ふりがな that can't shrink below 6px)
+    // Every slip has the same layout and size. The font is found once per screen, on a hidden copy of the slip filled with
+    // typical text (omkTypicalCase); every real slip then uses it. The tiers are
+    // OMK_TIER_EM tall, the font is the largest at which that copy fits the screen's width and the room above the buttons,
+    // and each slip's columns are spread across the full width.
+    var OMK_TIER_EM = [19.5, 15];     // the tiers' proportions; omkFitTate scales them to suit the screen
+    // a typical line rather than the very longest: the length three quarters of the way up (a slip with longer text keeps the
+    // same size and gets a slightly smaller font)
+    function omkLongest(list) { var l = list.slice().sort(function(a, b) { return String(a).length - String(b).length; }); return l.length ? l[Math.min(l.length - 1, Math.floor(l.length * 0.75))] : ''; }
+    function omkTypicalCase(copy) {
+        var all = function(o) { return Object.keys(o).reduce(function(r, k) { return r.concat(o[k]); }, []); };
+        var set = function(sel, text) { var e = copy.querySelector(sel); if (e) e.innerHTML = omkRuby(text); return e; };
+        set('.omk-title', '合格祈願みくじ');
+        set('.omk-summary', omkLongest(all(OMK_SUMMARY)));
+        var wakas = all(OMK_WAKA).map(function(w) { return w[0].split('　'); });
+        set('.omk-waka-k', omkLongest(wakas.map(function(k) { return k.slice(0, 3).join(''); })));
+        set('.omk-waka-s', omkLongest(wakas.map(function(k) { return k.slice(3).join(''); })));
+        set('.omk-waka-by', omkLongest(all(OMK_WAKA).map(function(w) { return w[1]; })));
+        var seasons = Object.keys(OMK_SEASON).map(function(k) { return OMK_SEASON[k]; });
+        if (!set('.omk-season', omkLongest(seasons))) {
+            var top = copy.querySelector('.omk-tier-top');
+            if (top) { var p = document.createElement('p'); p.className = 'omk-season'; p.innerHTML = omkRuby(omkLongest(seasons)); top.appendChild(p); }
+        }
+        var ctx = { '待人': ['試験の日まで、あと二十日。その日、努力が迎えに来る'], '失物': ['誤答ノートに九百二十問あり。探し物はそこにあり'],
+                    '学問': ['文法形式に縁あり。今日つまずいた所こそ伸びる所なり'] };
+        Array.prototype.forEach.call(copy.querySelectorAll('.omk-row'), function(row, i) {
+            var sec = OMK_SECTIONS[i]; if (!sec) return;
+            var v = row.querySelector('.omk-val');
+            if (v) v.innerHTML = omkRuby(ctx[sec.k] ? ctx[sec.k][0] : omkLongest([].concat(sec.good, sec.mid, sec.bad)));
+        });
+    }
     function omkFitTate() {
         var ts = [document.getElementById('omk-tate'), document.getElementById('omk-tate2')].filter(Boolean);
         if (!ts.length) return;
-        // Every slip is laid out the same way on every screen, then scaled: the font is set so the columns are always
-        // OMK_TATE_EM wide (as on a 412px phone at 0.8rem), the tiers are always OMK_TIER_EM tall, and omkFitHeight zooms the
-        // whole slip to the screen's height. A wider or shorter screen never squeezes the layout.
         var slip = document.getElementById('omk-slip');
-        if (slip) slip.style.zoom = '';
-        var overT = function(t) { return t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1; };
-        var setFs = function(fs) { ts.forEach(function(t) { t.style.fontSize = fs + 'rem'; }); };
-        // the room across the slip (the tiers themselves shrink to their text, so measure what holds them)
-        var box = ts[0].parentElement, cs = getComputedStyle(box);
-        var avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        if (!slip) return;
+        slip.style.zoom = '';
         var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-        var fs = Math.max(0.5, Math.min(1.1, Math.floor(avail / (OMK_TATE_EM * rem) * 1000) / 1000));
-        // Every slip is the same size: the tiers' heights are fixed (in px, from this screen's scale). A fortune too long
-        // for them gets a slightly smaller font inside the same slip, never a bigger slip.
-        ts.forEach(function(t) {
-            t.style.maxWidth = (OMK_TATE_EM * fs * rem) + 'px';
-            t.style.height = ((t.classList.contains('omk-tier-bottom') ? OMK_TIER_EM[1] : OMK_TIER_EM[0]) * fs * rem) + 'px';
-        });
-        setFs(fs);
-        while (ts.some(overT) && fs > 0.45) { fs = Math.round((fs - 0.01) * 1000) / 1000; setFs(fs); }
+        var overT = function(t) { return t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1; };
+        var tierEm = function(t) { return OMK_TIER_EM[t.classList.contains('omk-tier-bottom') ? 1 : 0]; };
+        var setFs = function(list, fs, k) { list.forEach(function(t) { t.style.fontSize = fs + 'rem'; t.style.height = (tierEm(t) * k).toFixed(2) + 'em'; }); };
+        var box = ts[0].parentElement, cs = getComputedStyle(box);
+        var availW = Math.floor(box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+        ts.forEach(function(t) { t.style.width = availW + 'px'; t.style.maxWidth = ''; });
+        var room = (typeof omkFitHeight === 'function' ? omkFitHeight() : 0) || 0;
+        slip.style.zoom = '';
+        var key = availW + 'x' + Math.round(room) + '|' + ts.length;
+        var fit = omkFitTate.cache && omkFitTate.cache[key];
+        if (!fit) {
+            // the hidden copy with typical text, the same width as the real slip
+            var copy = slip.cloneNode(true);
+            copy.removeAttribute('id');
+            Array.prototype.forEach.call(copy.querySelectorAll('[id]'), function(e) { e.removeAttribute('id'); });
+            copy.style.position = 'absolute'; copy.style.left = '0'; copy.style.top = '0'; copy.style.visibility = 'hidden'; copy.style.pointerEvents = 'none';
+            copy.style.width = slip.getBoundingClientRect().width + 'px'; copy.style.boxSizing = 'border-box'; copy.setAttribute('aria-hidden', 'true');
+            slip.parentElement.appendChild(copy);
+            omkTypicalCase(copy);
+            var cts = Array.prototype.slice.call(copy.querySelectorAll('.omk-tate'));
+            cts.forEach(function(t) { t.style.width = availW + 'px'; });
+            // Taller tiers mean fewer columns (a larger font fits the width) but a taller slip (a smaller font fits the
+            // height). For each height, the largest font that fits both; keep the height that gives the largest.
+            var search = function(ok) { var lo = 0.45, hi = 1.2; if (ok(hi)) return hi; for (var i = 0; i < 8; i++) { var m = (lo + hi) / 2; if (ok(m)) lo = m; else hi = m; } return Math.floor(lo * 100) / 100; };
+            fit = { fs: 0.45, k: 1 };
+            [0.85, 0.95, 1.05, 1.15, 1.25, 1.35, 1.5, 1.65].forEach(function(k) {
+                var fs = search(function(f) { setFs(cts, f, k); return !cts.some(overT) && (!(room > 0) || copy.offsetHeight <= room); });
+                if (fs > fit.fs + 0.005) fit = { fs: fs, k: k };
+            });
+            copy.remove();
+            omkFitTate.cache = omkFitTate.cache || {};
+            omkFitTate.cache[key] = fit;
+        }
+        // the tiers' heights in px, so a slip that needs a smaller font is still the same size
+        setFs(ts, fit.fs, fit.k);
+        ts.forEach(function(t) { t.style.height = t.offsetHeight + 'px'; });
+        var fs = fit.fs;
+        while (ts.some(overT) && fs > 0.45) { fs = Math.round((fs - 0.01) * 100) / 100; ts.forEach(function(t) { t.style.fontSize = fs + 'rem'; }); }
         // Even out each passage's columns (時間はかかるが｜叶う。毎日続けよ, not 時間は｜かかるが叶う。毎日続けよ): the most room
         // at its foot that still leaves it the same number of columns. Padding, so the rules between the rows still run full length.
         ts.forEach(function(t) {
-            t.querySelectorAll('.omk-row, .omk-summary, .omk-season').forEach(function(el) {
+            t.querySelectorAll('.omk-row-in, .omk-summary, .omk-season').forEach(function(el) {
                 el.style.paddingBottom = '';
                 var w = el.offsetWidth, lo = 0, hi = el.clientHeight * 0.75;
                 for (var i = 0; i < 9; i++) { var mid = (lo + hi) / 2; el.style.paddingBottom = mid + 'px'; if (el.offsetWidth > w + 0.5) hi = mid; else lo = mid; }

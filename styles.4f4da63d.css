@@ -3096,6 +3096,14 @@ html.dark { --omk-paper: #ece4d2; --omk-line: #cdbd9b; }
 .omk-tier-top { height: 17em; }
 .omk-tier-bottom { height: 14.5em; margin-top: .7em; padding-top: .7em; border-top: 1px solid var(--omk-line); }
 .omk-tier-bottom .omk-rows { margin-right: 0; border-right: none; }
+/* the columns spread across the slip's full width: the top tier's parts with even gaps between them, and each row of the
+   bottom tier taking an even share of what is left, its text centred in it */
+.omk-tate.omk-tier-top { display: flex; flex-direction: column; justify-content: space-between; }
+.omk-tier-top > * { flex: none; }
+.omk-tate.omk-tier-bottom { display: flex; flex-direction: column; }
+.omk-tier-bottom .omk-rows { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
+.omk-tier-bottom .omk-row { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
+.omk-tier-bottom .omk-row-in { flex: none; }
 .omk-tate .tcy { text-combine-upright: all; -webkit-text-combine: horizontal; }
 .omk-tate .upright { text-orientation: upright; }
 .omk-tate .omk-slip-head { display: flex; flex-direction: column; align-items: flex-start; color: var(--omk-red); font-weight: bold;      /* the title in one column, the number (and the 試 seal) in the next */
@@ -3120,7 +3128,7 @@ html.dark { --omk-paper: #ece4d2; --omk-line: #cdbd9b; }
 /* ---- 判子: a wooden stamp comes down, presses, lifts away and leaves the ink ---- */
 .omk-stampwrap { position: relative; display: inline-block; transform: rotate(var(--tilt, 0deg)); line-height: 0; }
 .omk-stamp { display: block; writing-mode: horizontal-tb; overflow: visible; opacity: 0; }
-.omk-tate .omk-rank .omk-stamp { width: 5.4em; height: auto; }
+.omk-tate .omk-rank .omk-stamp { width: 4.9em; height: auto; }
 .omk-seal .omk-stamp { width: 2.3em; height: 2.3em; }
 .omk-tate .omk-seal { margin-top: .6em; }
 .omk-seal { position: relative; display: inline-flex; }
@@ -3318,7 +3326,8 @@ html.dark { --omk-paper: #ece4d2; --omk-line: #cdbd9b; }
 @keyframes omkFirefly { from { transform: translate(0, 0); } to { transform: translate(var(--drift), -40px); } }
 @keyframes omkBlink { 0%, 100% { opacity: .15; } 50% { opacity: .9; } }
 /* the window itself is see-through: the slip and buttons stand on the scene */
-.omk-panel { position: relative; z-index: 1; background: transparent; box-shadow: none; }
+.omk-panel { position: relative; z-index: 1; background: transparent; box-shadow: none; max-width: 560px; }
+.omk-overlay { padding-left: 6px; padding-right: 6px; }      /* the slip as wide as the phone allows */
 .omk-x { color: #e9dcc6; }
 .omk-overlay.swipe-close .omk-x { display: none; }
 .omk-lead { color: #eadfca; }
@@ -3461,7 +3470,7 @@ html.dark { --omk-paper: #ece4d2; --omk-line: #cdbd9b; }
 @keyframes omkPeekR { 50% { transform: translateX(-3px); } }
 .omk-swipe.on-opts .omk-peek.omk-peek-r { transform: translate(100%, -50%); }
 .omk-peek:focus-visible { outline: 2px solid #f3c78f; }
-.omk-pg-main { padding-left: 30px; padding-right: 30px; }
+.omk-pg-main { padding-left: 27px; padding-right: 27px; }      /* just clear of the 26px day tabs */
 /* the 運勢 stamp can be tapped for what comes next */
 .omk-stampwrap.tap.stamped { cursor: pointer; }
 /* 閉じる: quiet, since × also closes */
