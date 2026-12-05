@@ -1120,7 +1120,8 @@
         html.dark .ar-bio-mgtag { mix-blend-mode: normal; }
         .ar-bio p.ar-bio-by { font-size: 0.72rem; color: var(--text-sub); writing-mode: vertical-rl; text-orientation: mixed; white-space: nowrap; align-self: flex-start; margin: 0 8px 0 0; }     /* the last column, from the top */
         .ar-bio p.ar-bio-ex { margin: 10px 0 8px; }
-        .ar-bio-tag { display: inline-block; padding: 4px 5px 2px; background: var(--text-main); color: var(--surface); font: bold 0.7rem/1 var(--gothic, sans-serif); margin-right: 6px; border-radius: 2px; vertical-align: 0.12em; }     /* 説明, set across */
+        .ar-bio-tag { display: inline-block; width: 1.893rem; height: 1.075rem; margin-right: 6px; vertical-align: calc(0.38em - 0.5375rem); }     /* 説明, an image (drawn in app.js); its middle level with the middle of the characters */
+        .ar-bio-tag rect { fill: var(--text-main); }  .ar-bio-tag path { fill: var(--surface); }
         .ar-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px; margin: 4px 0 8px; border: 1px solid var(--border-light); border-radius: 8px; background: var(--surface); color: var(--text-main); text-align: left; cursor: pointer; }
         .ar-ch { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; font-size: 0.9rem; font-weight: bold; color: var(--text-main); }
         .lib-body .toc-l0 + .ar-ch { margin-top: 4px; }

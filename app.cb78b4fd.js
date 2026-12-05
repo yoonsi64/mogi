@@ -45428,6 +45428,10 @@
     }
     // the 名言 as the book's title page sets it, all vertically (縦書き): the 名言 stamp at the top right, the words,
     // then ―who said them― as a last column set to the foot (地付き); a rule, then 説明 under its tag.
+    // the 説明 label as an image, so it looks the same on every device: 説 and 明 drawn as outlines (Noto Sans CJK JP Bold,
+    // SIL OFL) with their ink centred in the box, which is in the text colour; the characters are in the page colour
+    var AR_SETSUMEI_TAG = '<svg class="ar-bio-tag" viewBox="0 0 2552 1449" role="img" aria-label="説明"><rect width="2552" height="1449" rx="150"/>' +
+        '<path transform="translate(270 1102)" d="M553 -565H813V-418H553ZM78 -536V-445H367V-536ZM84 -818V-728H368V-818ZM78 -396V-305H367V-396ZM30 -680V-585H403V-680ZM75 -254V89H176V50H375V6C401 29 430 67 443 94C602 1 636 -147 650 -316H701V-57C701 46 721 82 809 82C826 82 858 82 875 82C948 82 976 39 985 -121C955 -130 906 -148 884 -167C882 -42 878 -24 862 -24C856 -24 835 -24 830 -24C816 -24 815 -28 815 -58V-316H936V-668H849C871 -709 897 -765 922 -820L798 -852C786 -800 760 -730 738 -684L793 -668H583L633 -686C620 -731 589 -796 556 -845L450 -811C475 -768 502 -711 515 -668H438V-316H529C520 -191 499 -77 375 -7V-254ZM176 -159H273V-45H176ZM1349 -438V-290H1220V-438ZM1349 -545H1220V-686H1349ZM1109 -795V-94H1220V-181H1460V-795ZM1863 -698V-571H1647V-698ZM1529 -809V-447C1529 -294 1514 -107 1344 17C1370 32 1417 74 1435 97C1548 14 1602 -106 1627 -226H1863V-49C1863 -32 1856 -26 1838 -26C1821 -25 1760 -24 1706 -27C1724 3 1743 56 1748 89C1832 89 1890 86 1929 67C1968 47 1982 15 1982 -48V-809ZM1863 -463V-334H1642C1646 -373 1647 -411 1647 -446V-463Z"/></svg>';
     // the 名言 seal: a 白文印 impression in the app's red, 名 over 言 cut out of a solid square with a frame line inside
     // its edge. The ink filter (as the app's other stamps) roughens the edges, leaves specks where the ink did not take
     // and makes the pressure a little uneven; the seal is pressed a few degrees off square, as a real one is.
@@ -45452,7 +45456,7 @@
         return '<div class="ar-bio-mg"><div class="ar-bio-qwrap">' + AR_MEIGEN_SEAL +
             '<p class="ar-bio-q" style="height:' + (h + 0.3) + 'em">' + cols.map(escapeHtml).join('<br>') + '</p>' +
             (b.meigenBy ? '<p class="ar-bio-by">―' + escapeHtml(b.meigenBy) + '\u2060―</p>' : '') + '</div></div>' +
-            (b.setsumei ? '<p class="ar-bio-ex"><span class="ar-bio-tag">説明</span>' + escapeHtml(b.setsumei) + '</p>' : '');
+            (b.setsumei ? '<p class="ar-bio-ex">' + AR_SETSUMEI_TAG + '' + escapeHtml(b.setsumei) + '</p>' : '');
     }
 
     // ---------- 読む速さ: a practice area of its own. Pick a passage (or おまかせ), read it with no questions,
