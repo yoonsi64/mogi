@@ -45428,10 +45428,28 @@
     }
     // the 名言 as the book's title page sets it, all vertically (縦書き): the 名言 stamp at the top right, the words,
     // then ―who said them― as a last column set to the foot (地付き); a rule, then 説明 under its tag.
+    // the 名言 seal: a 白文印 impression in the app's red, 名 over 言 cut out of a solid square with a frame line inside
+    // its edge. The ink filter (as the app's other stamps) roughens the edges, leaves specks where the ink did not take
+    // and makes the pressure a little uneven; the seal is pressed a few degrees off square, as a real one is.
+    var AR_MEIGEN_SEAL = '<svg class="ar-bio-mgtag" viewBox="0 0 100 100" role="img" aria-label="名言"><defs>' +
+        '<filter id="arSealInk" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">' +
+            '<feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="6" result="w"/>' +
+            '<feDisplacementMap in="SourceGraphic" in2="w" scale="1.5" xChannelSelector="R" yChannelSelector="G" result="r"/>' +
+            '<feTurbulence type="fractalNoise" baseFrequency="0.62" numOctaves="2" seed="13" result="g"/>' +
+            '<feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.6 3.15" result="sp"/>' +
+            '<feComposite in="r" in2="sp" operator="in" result="s"/>' +
+            '<feTurbulence type="fractalNoise" baseFrequency="0.016 0.024" numOctaves="2" seed="19" result="p"/>' +
+            '<feColorMatrix in="p" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.5 0.25" result="pr"/>' +
+            '<feComposite in="s" in2="pr" operator="in"/></filter>' +
+        '<mask id="arSealCut"><rect width="100" height="100" fill="#fff"/>' +
+            '<rect x="11.5" y="11.5" width="77" height="77" rx="2.5" fill="none" stroke="#000" stroke-width="2.6"/>' +
+            '<text x="50" y="31.5" text-anchor="middle" dominant-baseline="central" font-size="32" fill="#000" style="font-family:var(--mincho);font-weight:900">名</text>' +
+            '<text x="50" y="65.5" text-anchor="middle" dominant-baseline="central" font-size="32" fill="#000" style="font-family:var(--mincho);font-weight:900">言</text></mask></defs>' +
+        '<g filter="url(#arSealInk)"><rect x="3" y="3" width="94" height="94" rx="6" fill="currentColor" mask="url(#arSealCut)"/></g></svg>';
     function arMeigenHtml(b) {
         if (!b.meigen) return '';
         var cols = arMeigenCols(b.meigen), h = Math.max.apply(null, cols.map(function(l) { return Array.from(l).length; }));
-        return '<div class="ar-bio-mg"><div class="ar-bio-qwrap"><span class="ar-bio-mgtag"><span>名言</span></span>' +
+        return '<div class="ar-bio-mg"><div class="ar-bio-qwrap">' + AR_MEIGEN_SEAL +
             '<p class="ar-bio-q" style="height:' + (h + 0.3) + 'em">' + cols.map(escapeHtml).join('<br>') + '</p>' +
             (b.meigenBy ? '<p class="ar-bio-by">―' + escapeHtml(b.meigenBy) + '\u2060―</p>' : '') + '</div></div>' +
             (b.setsumei ? '<p class="ar-bio-ex"><span class="ar-bio-tag" aria-label="説明"><span>説</span><span>明</span></span>' + escapeHtml(b.setsumei) + '</p>' : '');
