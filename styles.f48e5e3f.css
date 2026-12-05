@@ -1116,7 +1116,7 @@
         .ar-bio-mg { margin: 12px 0 0; padding: 10px 0 8px; border-top: 1px dashed var(--border-light); border-bottom: 1px solid var(--text-sub); }
         .ar-bio p.ar-bio-q { font-size: 1.02rem; font-weight: bold; line-height: 1.9; margin: 0; text-wrap: balance; word-break: auto-phrase; }     /* a long line of the 名言 wraps at a phrase, evenly */
         .ar-bio-mgtag { display: inline-flex; align-items: center; justify-content: center; width: 2.5em; height: 2.5em; border-radius: 50%; background: var(--text-main); color: var(--surface); font: bold 0.6rem/1 var(--gothic, sans-serif); margin-right: 8px; vertical-align: 0.1em; }
-        .ar-bio p.ar-bio-by { font-size: 0.72rem; color: var(--text-sub); margin: 4px 0 0; font-style: italic; }
+        .ar-bio p.ar-bio-by { font-size: 0.72rem; color: var(--text-sub); margin: 4px 0 0; }
         .ar-bio p.ar-bio-ex { margin: 10px 0 8px; }
         .ar-bio-tag { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 1.6em; padding: 4px 0 2px; background: var(--text-main); color: var(--surface); font: bold 0.66rem/1.15 var(--gothic, sans-serif); margin-right: 6px; border-radius: 2px; vertical-align: text-bottom; }     /* 説 over 明, each centred */
         .ar-bio-tag > span { display: block; width: 1em; text-align: center; }
