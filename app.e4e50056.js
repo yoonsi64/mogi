@@ -48061,7 +48061,7 @@
     // ===== 苦手な文型 (統計) =====
     // GRAM_SRC (window.MogiGram) says which grammar pattern each 文法 question tests (made from the 解説 and the books' notes);
     // the card counts your answers by pattern, most missed first. Loaded when 統計 is first opened.
-    var GRAM_SRC = 'grampat.6868e2c7.js', gramLoading = false, gramWaiters = [], gramExtra = {}, GRAM_TOP = 10;
+    var GRAM_SRC = 'grampat.93c682dc.js', gramLoading = false, gramWaiters = [], gramExtra = {}, GRAM_TOP = 10;
     function gramLoad(cb) {
         if (window.MogiGram) { if (cb) cb(); return; }
         if (cb) gramWaiters.push(cb);
@@ -48218,14 +48218,14 @@
     //   c: { name: [[difficulty, before, piece ×4 in order, after, ★ place, Korean, readings]] } }
     // (two blanks: the choices are pairs, "a／b"; readings: see gidxFuri). Difficulty is on the app's scale (3 N1標準,
     // 4 むずかしい). 穴うめ and 組み立て are asked only from here: a pattern with none is asked only for its meaning.
-    var GBANK_SRC = 'grambank.2b447383.js';
+    var GBANK_SRC = 'grambank.d8a2ee2d.js';
     // 文章の文法 (grampass): passages of about 750 characters with five blanks each, as in JLPT 問題7, written for the quiz:
     // { p: [[difficulty, title, text (¶ between paragraphs, 【1】…【5】 at the blanks), [[right, wrong, wrong, wrong, note] ×5],
     //        Korean translation, [readings of each paragraph]]] }
     var GPASS_SRC = 'grampass.a1ca0697.js', gidxPass = null;
     // why each wrong choice is wrong (gramwhy): loaded after the index, in the background; until it is there the 解説 lists
     // the other choices without reasons. { f: { 問題集 key: [reason ×3] }, p: [passage][blank] = [reason ×3] }
-    var GWHY_SRC = 'gramwhy.9f06fa9c.js', gidxWhy = null, gidxWhyAsked = false;
+    var GWHY_SRC = 'gramwhy.15453cbe.js', gidxWhy = null, gidxWhyAsked = false;
     function gidxWhyLoad() {
         if (gidxWhy || gidxWhyAsked) return;
         gidxWhyAsked = true;
@@ -48235,7 +48235,7 @@
         sc.onerror = function() { gidxWhyAsked = false; if (sc.parentNode) sc.parentNode.removeChild(sc); };
         document.head.appendChild(sc);
     }
-    var GIDX_SRC = 'gramidx.24bd4b60.js', gidxLoading = false, gidxWaiters = [], gidxByPat = null, gidxE = null, gidxSim = {};
+    var GIDX_SRC = 'gramidx.2518d755.js', gidxLoading = false, gidxWaiters = [], gidxByPat = null, gidxE = null, gidxSim = {};
     var grammarView = document.getElementById('grammar-view'), grammarContent = document.getElementById('grammar-content');
     var gidxState = { q: '', missed: false, lv: 0, open: -1 };          // kept while the app is open: the search, the filters, the open entry
     var gidxQuiz = null;          // 文型クイズ in progress: { items: [{ i, t }], pos, log, cur }
