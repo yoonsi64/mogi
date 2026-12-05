@@ -3083,6 +3083,12 @@ html.dark { --omk-paper: #ece4d2; --omk-line: #cdbd9b; }
 
 /* the slip body, 縦書き (default): columns run from the right; scrolls sideways only if it is ever too wide */
 .omk-tate.fits { overflow: visible; }
+/* columns end between phrases, not inside a word (学び｜の道 never 学｜び), and no column is left with a character or two */
+.omk-tate { word-break: auto-phrase; line-break: strict; text-wrap: pretty; }
+.omk-tate .omk-season, .omk-tate .omk-row, .omk-tate .omk-summary { text-wrap: balance; }
+.omk-tate .nb { white-space: nowrap; }
+.omk-tate rt { font-size: .48em; font-weight: normal; color: #6e5741; letter-spacing: 0; }
+.omk-tate .omk-key rt { color: #fff; opacity: .9; }
 .omk-tate { writing-mode: vertical-rl; -webkit-writing-mode: vertical-rl; height: 38em; font-size: .85rem; line-height: 1.7; overflow-x: auto; overflow-y: hidden;
     font-family: var(--omk-font); margin: 0 auto; max-width: 100%; }
 .omk-tier-top { height: 17em; }
@@ -3316,8 +3322,8 @@ html.dark { --omk-paper: #ece4d2; --omk-line: #cdbd9b; }
 .omk-overlay .omk-btn.ghost { border-color: rgba(255,240,220,.2); color: rgba(243,233,216,.8); }
 
 /* ===== 和歌 ===== */
-.omk-waka { color: #5b4a3c; }
-.omk-waka-by { display: block; color: #8a7058; font-size: .78em; }
+.omk-waka { color: #3f3228; }
+.omk-waka-by { display: block; color: #6e5741; font-size: .8em; }
 .omk-waka-k, .omk-waka-s { display: block; }
 .omk-tate .omk-waka-s { padding-top: 1.6em; }      /* 下の句 starts a little lower, as printed */
 .omk-tate .omk-waka { font-size: .92em; margin: 0 .1em; padding-left: .3em; letter-spacing: .04em; }

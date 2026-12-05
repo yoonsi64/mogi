@@ -74,6 +74,44 @@
         obon: '先人の言葉に耳を傾けよ。古い文章に縁あり。', tsukimi: '月を眺めて一休み。休むのも学びのうち。',
         xmas: '自分への贈り物は、今日の一問。', omisoka: '今年の誤答は今年のうちに。', jlpt: 'ここまでの努力が、あなたのお守りです。'
     };
+    // ふりがな on the slip's harder words (shown or hidden with 設定's ふりがな, like everywhere else): [as written, its reading]
+    // — whole phrases where a kanji reads differently in different places (天の時 てん, 天の原 あま, 天の香具山 あめ)
+    var OMK_RUBY = [
+        ['願望', 'がんもう'], ['待人', 'まちびと'], ['失物', 'うせもの'],
+        ['満開', 'まんかい'], ['天の時', 'てんのとき'], ['地の利', 'ちのり'], ['挑む', 'いどむ'], ['好機', 'こうき'], ['穏やか', 'おだやか'], ['平らか', 'たいらか'],
+        ['踏みしめて', 'ふみしめて'], ['芽吹き', 'めぶき'], ['実る', 'みのる'], ['遅咲き', 'おそざき'], ['焦らず', 'あせらず'], ['宝', 'たから'],
+        ['雨降って', 'あめふって'], ['地固まる', 'じかたまる'], ['昇る', 'のぼる'], ['七転び八起き', 'ななころびやおき'],
+        ['叶う', 'かなう'], ['叶わず', 'かなわず'], ['応じて', 'おうじて'], ['急がば回れ', 'いそがばまわれ'], ['便り', 'たより'], ['迎え', 'むかえ'], ['誤答', 'ごとう'],
+        ['覚え直せ', 'おぼえなおせ'], ['覚えよ', 'おぼえよ'], ['冴えわたる', 'さえわたる'], ['単元', 'たんげん'], ['兆し', 'きざし'], ['徹せよ', 'てっせよ'],
+        ['励む', 'はげむ'], ['区切って', 'くぎって'], ['臨め', 'のぞめ'], ['裏切らない', 'うらぎらない'], ['配分', 'はいぶん'], ['油断', 'ゆだん'],
+        ['留まる', 'とどまる'], ['諦める', 'あきらめる'], ['用心', 'ようじん'], ['設問', 'せつもん'], ['禁物', 'きんもつ'], ['深呼吸', 'しんこきゅう'],
+        ['縁', 'えん'], ['越えれば', 'こえれば'], ['語彙', 'ごい'], ['積み重ね', 'つみかさね'],
+        ['元旦', 'がんたん'], ['鬼退治', 'おにたいじ'], ['節句', 'せっく'], ['健やか', 'すこやか'], ['鯉', 'こい'], ['滝登り', 'たきのぼり'], ['短冊', 'たんざく'],
+        ['一瞬', 'いっしゅん'], ['先人', 'せんじん'], ['眺めて', 'ながめて'], ['贈り物', 'おくりもの'],
+        ['わが君', 'わがきみ'], ['八千代', 'やちよ'], ['千代', 'ちよ'], ['巌', 'いわお'], ['苔', 'こけ'], ['天の原', 'あまのはら'], ['春日', 'かすが'], ['三笠', 'みかさ'],
+        ['出でし', 'いでし'], ['出でて', 'いでて'], ['田子の浦', 'たごのうら'], ['白妙', 'しろたえ'], ['富士', 'ふじ'], ['高嶺', 'たかね'], ['降りつつ', 'ふりつつ'],
+        ['秋来ぬ', 'あききぬ'], ['目には', 'めには'], ['見えねども', 'みえねども'], ['風の音', 'かぜのおと'], ['夏来にけらし', 'なつきにけらし'],
+        ['衣', 'ころも'], ['天の香具山', 'あめのかぐやま'], ['冬ながら', 'ふゆながら'], ['空より', 'そらより'], ['花の', 'はなの'], ['散りくる', 'ちりくる'],
+        ['雲', 'くも'], ['春に', 'はるに'], ['雪の内', 'ゆきのうち'], ['来にけり', 'きにけり'], ['涙', 'なみだ'],
+        ['読人', 'よみびと'], ['新古今和歌集', 'しんこきんわかしゅう'], ['古今和歌集', 'こきんわかしゅう'], ['阿倍仲麻呂', 'あべのなかまろ'], ['藤原敏行', 'ふじわらのとしゆき'],
+        ['持統天皇', 'じとうてんのう'], ['清原深養父', 'きよはらのふかやぶ'], ['二条后', 'にじょうのきさき'], ['山部赤人', 'やまべのあかひと']
+    ];
+    var OMK_RUBY_MAP = {};
+    OMK_RUBY.forEach(function(r) { OMK_RUBY_MAP[r[0]] = r[1]; });
+    var OMK_RUBY_RE = new RegExp(OMK_RUBY.map(function(r) { return r[0]; }).sort(function(a, b) { return b.length - a.length; }).join('|'), 'g');
+    // Escapes the text and puts ふりがな on the words above (longest match first, so 古今和歌集 isn't cut out of 新古今和歌集)
+    function omkRuby(text) {
+        text = String(text || '');
+        var out = '', at = 0;
+        text.replace(OMK_RUBY_RE, function(m, i) {
+            out += escapeHtml(text.slice(at, i)) + (typeof furiganaHtml === 'function' ? furiganaHtml(m, OMK_RUBY_MAP[m]) : escapeHtml(m));
+            at = i + m.length;
+            return m;
+        });
+        out += escapeHtml(text.slice(at));
+        // a count stays in one column: あと二日, 九百二十三問
+        return out.replace(/(あと)?[一二三四五六七八九十百千万〇0-9]+(日|問|週間|週|か月|ヶ月|年|回|点)/g, '<span class="nb">$&</span>');
+    }
     function omkData() {
         var d = loadJSON('jlptOmikuji', null);
         if (!d || typeof d !== 'object') d = {};
@@ -662,7 +700,7 @@
         var bad = tier === 'bad';
         var rows = OMK_SECTIONS.map(function(sec) {
             var line = omkPick(rnd, sec[tier]);           // always drawn, so the other lines stay the same
-            return '<div class="omk-row"><span class="omk-key">' + sec.k + '</span><span class="omk-val">' + escapeHtml(omkCtxLine(sec.k, tier, entry.ctx) || line) + '</span></div>';
+            return '<div class="omk-row"><span class="omk-key">' + omkRuby(sec.k) + '</span><span class="omk-val">' + omkRuby(omkCtxLine(sec.k, tier, entry.ctx) || line) + '</span></div>';
         }).join('');
         var tate = true;     // always 縦書き, like a printed slip
         var srnd = omkRand(omkHash(data.salt + key + '|stamp')), tilt = function(max) { return ((srnd() * 2 - 1) * max).toFixed(2) + 'deg'; };
@@ -675,12 +713,12 @@
         var bodyHtml = head +
                     '<div class="omk-rank" role="img" aria-label="運勢 ' + entry.r + '"><span class="omk-stampwrap" id="omk-rankstamp" style="--tilt:' + tilt(2.5) + ';--ink-c:' + ink + '"><span class="omk-hshadow"></span><span class="omk-hanko"><i></i></span>' +
                         omkStampSvg(entry.r.split(''), tate, ink, 'r' + rankSeed, rankSeed, 'rank') + '</span></div>' +
-                    '<p class="omk-summary">' + escapeHtml(omkPick(rnd, OMK_SUMMARY[entry.r] || OMK_SUMMARY['吉'])) + '</p>' +
+                    '<p class="omk-summary">' + omkRuby(omkPick(rnd, OMK_SUMMARY[entry.r] || OMK_SUMMARY['吉'])) + '</p>' +
                     (function() { var wk = omkPick(omkRand(omkHash(data.salt + key + '|waka')), OMK_WAKA[tier]);
                         var ku = wk[0].split('　');     // 五・七・五 / 七・七: printed as two lines, without spaces
-                        return '<p class="omk-waka" aria-label="' + ku.join('') + '"><span class="omk-waka-k">' + ku.slice(0, 3).join('') + '</span><span class="omk-waka-s">' + ku.slice(3).join('') + '</span>' +
-                            '<span class="omk-waka-by">' + wk[1] + '</span></p>'; })() +
-                    (entry.s && OMK_SEASON[entry.s] ? '<p class="omk-season">' + escapeHtml(OMK_SEASON[entry.s]) + '</p>' : '');
+                        return '<p class="omk-waka" aria-label="' + ku.join('') + '"><span class="omk-waka-k">' + omkRuby(ku.slice(0, 3).join('')) + '</span><span class="omk-waka-s">' + omkRuby(ku.slice(3).join('')) + '</span>' +
+                            '<span class="omk-waka-by">' + omkRuby(wk[1]) + '</span></p>'; })() +
+                    (entry.s && OMK_SEASON[entry.s] ? '<p class="omk-season">' + omkRuby(OMK_SEASON[entry.s]) + '</p>' : '');
         var rowsHtml = '<div class="omk-rows">' + rows + '</div>';
         var kept = !!entry.kept;
         var omaLabel = entry.s === 'jlpt' ? '合格守' : '学業守';
@@ -1296,11 +1334,31 @@
     function omkFitTate() {
         var ts = [document.getElementById('omk-tate'), document.getElementById('omk-tate2')].filter(Boolean);
         if (!ts.length) return;
+        // The slip is as wide as the screen allows, and then zoomed down to fit the screen's height. Taller columns mean fewer of
+        // them, so the text can be larger before it runs out of width, but a taller slip is zoomed down more. Try a few column
+        // heights, take the largest font that fits the width for each, and keep the one whose text ends up largest on screen.
+        var slip = document.getElementById('omk-slip');
         var over = function() { return ts.some(function(t) { return t.scrollWidth > t.clientWidth + 1; }); };
-        var fs = 0.88;
-        var set = function() { ts.forEach(function(t) { t.style.fontSize = fs + 'rem'; }); };
-        set();
-        while (over() && fs > 0.62) { fs = Math.round((fs - 0.02) * 100) / 100; set(); }
+        var base = ts.map(function(t) { return t.classList.contains('omk-tier-bottom') ? 14.5 : 17; });
+        var apply = function(k, fs) { ts.forEach(function(t, i) { t.style.height = (base[i] * k).toFixed(2) + 'em'; t.style.fontSize = fs + 'rem'; }); };
+        var fit = function(k) {
+            var fs = 1.0;
+            apply(k, fs);
+            while (over() && fs > 0.62) { fs = Math.round((fs - 0.02) * 100) / 100; apply(k, fs); }
+            return fs;
+        };
+        var best = null;
+        [1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.65, 1.8].forEach(function(k) {
+            var fs = fit(k), z = 1;
+            var zoom = function() { if (slip && typeof omkFitHeight === 'function') { omkFitHeight(); z = parseFloat(slip.style.zoom) || 1; } };
+            zoom();
+            // a zoom at omkFitHeight's floor means the slip doesn't fit the screen even then: a smaller font, until it does
+            while (z < 0.46 && fs > 0.62) { fs = Math.max(0.62, Math.round((fs - 0.04) * 100) / 100); apply(k, fs); zoom(); }
+            var size = fs * z - (over() ? 1 : 0) - (z < 0.46 ? 1 : 0);
+            if (!best || size > best.size + 0.005) best = { k: k, fs: fs, size: size };
+        });
+        apply(best.k, best.fs);
+        if (slip) slip.style.zoom = '';
         ts.forEach(function(t) { t.classList.toggle('fits', t.scrollWidth <= t.clientWidth + 1); });     // then the 判子 can rise above the text without being cut off
     }
     // The card on the home screen
