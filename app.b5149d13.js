@@ -46819,38 +46819,77 @@
         document.getElementById('score-overlay').classList.remove('active');
         document.removeEventListener('keydown', scoreKey);
     }
+    function scoreSecRows(level, vals) {
+        // one row per section: a bar with a tick at the section's minimum (基準点)
+        return JLPT_SCORE_SPEC[level].secs.map(function(sec, i) {
+            var v = +vals[i] || 0, low = v < sec[3];
+            return '<div class="sc-sec' + (low ? ' low' : '') + '"><span class="sc-sec-name">' + sec[0] + '</span>' +
+                '<span class="sc-bar"><i style="width:' + (v / sec[2] * 100).toFixed(1) + '%"></i><em style="left:' + (sec[3] / sec[2] * 100).toFixed(1) + '%"></em></span>' +
+                '<span class="sc-sec-v">' + v + '<small>/' + sec[2] + '</small></span></div>';
+        }).join('');
+    }
+    // totals of one level over time, with the pass mark dashed across
+    function scoreTrendSvg(list, level) {
+        if (list.length < 2) return '';
+        var max = scoreMax(level), pass = JLPT_SCORE_SPEC[level].pass, W = 300, H = 74, px = 14, py = 10;
+        // the scale spans the scores and the pass mark with a little room, so a 10-point change can be seen
+        var tots = list.map(scoreTotal).concat([pass]);
+        var lo = Math.max(0, Math.min.apply(null, tots) - 12), hi = Math.min(max, Math.max.apply(null, tots) + 12);
+        if (hi - lo < 30) { var mid = (hi + lo) / 2; lo = Math.max(0, mid - 15); hi = Math.min(max, mid + 15); }
+        var x = function(i) { return px + (W - 2 * px) * i / (list.length - 1); }, y = function(v) { return py + (H - 2 * py) * (1 - (v - lo) / (hi - lo)); };
+        var pts = list.map(function(r, i) { return [x(i), y(scoreTotal(r)), scorePassed(r)]; });
+        return '<svg class="sc-trend" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+            '<line class="sc-trend-pass" x1="0" x2="' + W + '" y1="' + y(pass) + '" y2="' + y(pass) + '"/>' +
+            '<polyline class="sc-trend-line" points="' + pts.map(function(p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '"/>' +
+            pts.map(function(p) { return '<circle class="' + (p[2] ? 'ok' : '') + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.6"/>'; }).join('') + '</svg>';
+    }
     function renderScoreList() {
         var box = document.getElementById('score-box');
-        var recs = loadScoreRecords().slice().sort(function(a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.at || 0) - (a.at || 0); });
-        var prevOf = function(rec) {           // the one before it at the same level
-            var older = recs.filter(function(r) { return r.level === rec.level && r.date < rec.date; });
-            return older.length ? older[0] : null;
-        };
+        var recs = loadScoreRecords().filter(function(r) { return JLPT_SCORE_SPEC[r.level]; })
+            .sort(function(a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.at || 0) - (a.at || 0); });
+        var prevOf = function(rec) { return recs.filter(function(r) { return r.level === rec.level && r.date < rec.date; })[0] || null; };
+        var head = '<div class="sc-top"><div class="sc-top-title"><span class="sc-kicker">JLPT</span><span class="sc-title" id="score-title">成績の記録</span></div>' +
+            '<button class="sc-x" id="score-close" aria-label="閉じる">×</button></div>';
+        var summary = '';
+        if (recs.length) {
+            var latest = recs[0], lv = latest.level;
+            var same = recs.filter(function(r) { return r.level === lv; });
+            var best = same.reduce(function(m, r) { return scoreTotal(r) > scoreTotal(m) ? r : m; }, same[0]);
+            var passes = recs.filter(scorePassed).length;
+            summary = '<div class="sc-summary">' +
+                '<div class="sc-stats"><div><span>最新（' + lv + '）</span><b>' + scoreTotal(latest) + '</b></div>' +
+                '<div><span>自己ベスト（' + lv + '）</span><b>' + scoreTotal(best) + '</b></div>' +
+                '<div><span>受験 / 合格</span><b>' + recs.length + '<small>回</small> / ' + passes + '<small>回</small></b></div></div>' +
+                (same.length > 1 ? '<div class="sc-trend-wrap"><div class="sc-trend-label">' + lv + ' の推移<span>― 合格点 ' + JLPT_SCORE_SPEC[lv].pass + '</span></div>' + scoreTrendSvg(same.slice().reverse(), lv) + '</div>' : '') +
+                '</div>';
+        }
         var items = recs.map(function(rec) {
-            var spec = JLPT_SCORE_SPEC[rec.level]; if (!spec) return '';
+            var spec = JLPT_SCORE_SPEC[rec.level], d = parseYmd(rec.date);
             var tot = scoreTotal(rec), max = scoreMax(rec.level), ok = scorePassed(rec), prev = prevOf(rec);
             var diff = prev ? tot - scoreTotal(prev) : null;
-            var secs = spec.secs.map(function(s, i) {
-                var v = +rec.s[i] || 0, low = v < s[3];
-                return '<div class="score-sec' + (low ? ' low' : '') + '"><span class="score-sec-name">' + s[0] + '</span>' +
-                    '<span class="score-bar"><i style="width:' + Math.round(v / s[2] * 100) + '%"></i></span><span class="score-sec-v">' + v + '<small>/' + s[2] + '</small></span></div>';
-            }).join('');
-            return '<button class="score-item" data-id="' + escapeHtml(rec.id) + '">' +
-                '<div class="score-item-head"><span class="score-when">' + scoreSessionLabel(rec.date) + '</span><span class="score-level">' + rec.level + '</span>' +
-                '<span class="score-verdict ' + (ok ? 'pass' : 'fail') + '">' + (ok ? '合格' : '不合格') + '</span></div>' +
-                '<div class="score-total"><b>' + tot + '</b><small> / ' + max + '</small>' +
-                (diff !== null ? '<span class="score-diff ' + (diff >= 0 ? 'up' : 'down') + '">' + (diff >= 0 ? '+' : '') + diff + '</span>' : '') +
-                '<span class="score-passmark">合格点 ' + spec.pass + '</span></div>' + secs +
-                (rec.note ? '<div class="score-note">' + escapeHtml(rec.note) + '</div>' : '') + '</button>';
+            return '<button class="sc-card' + (ok ? ' pass' : '') + '" data-id="' + escapeHtml(rec.id) + '">' +
+                '<span class="sc-date"><small>' + (d ? d.getFullYear() : '') + '</small><b>' + (d ? d.getMonth() + 1 : '') + '<i>月</i></b></span>' +
+                '<span class="sc-body">' +
+                    '<span class="sc-row1"><span class="sc-level">' + rec.level + '</span>' +
+                    '<span class="sc-total"><b>' + tot + '</b><small>/' + max + '</small></span>' +
+                    (diff !== null ? '<span class="sc-diff ' + (diff > 0 ? 'up' : diff < 0 ? 'down' : '') + '">' + (diff > 0 ? '▲' + diff : diff < 0 ? '▼' + (-diff) : '±0') + '</span>' : '') +
+                    (ok ? '<span class="sc-seal" aria-label="合格"><b>合</b><b>格</b></span>' : '<span class="sc-fail">不合格</span>') +
+                    '</span>' +
+                    scoreSecRows(rec.level, rec.s) +
+                    (rec.note ? '<span class="sc-note">' + escapeHtml(rec.note) + '</span>' : '') +
+                '</span>' +
+                '</button>';
         }).join('');
-        box.innerHTML = '<div class="score-top"><span class="score-title" id="score-title">JLPTの成績</span><button class="score-x" id="score-close" aria-label="閉じる">×</button></div>' +
-            '<button class="score-add" id="score-add">＋ 成績を記録する</button>' +
-            (items ? '<div class="score-list">' + items + '</div>' : '<p class="score-empty">まだ記録がありません。受けた試験の結果（認定結果通知書の得点）を記録しておくと、次の目標が立てやすくなります。</p>');
+        box.innerHTML = head + summary +
+            (items ? '<div class="sc-list">' + items + '</div>' :
+             '<div class="sc-empty"><span class="sc-empty-mark">試</span><p>まだ記録がありません。</p><p class="sc-empty-sub">認定結果通知書の得点を記録しておくと、<br>科目ごとの伸びと次の目標が見えてきます。</p></div>') +
+            '<button class="sc-add" id="score-add"><span>＋</span>成績を記録する</button>';
         document.getElementById('score-close').onclick = closeScores;
         document.getElementById('score-add').onclick = function() { renderScoreForm(null); };
-        Array.prototype.forEach.call(box.querySelectorAll('.score-item'), function(b) {
+        Array.prototype.forEach.call(box.querySelectorAll('.sc-card'), function(b) {
             b.onclick = function() { var r = loadScoreRecords().filter(function(x) { return x.id === b.dataset.id; })[0]; if (r) renderScoreForm(r); };
         });
+        box.scrollTop = 0;
     }
     function renderScoreForm(rec) {
         var box = document.getElementById('score-box');
@@ -46861,27 +46900,33 @@
         var date = rec ? rec.date : (days.length ? ymd(days[0]) : '');
         var dateOpts = days.map(function(d) { return '<option value="' + ymd(d) + '">' + formatExamDate(d) + '</option>'; }).join('');
         if (date && !days.some(function(d) { return ymd(d) === date; })) dateOpts = '<option value="' + date + '">' + date + '</option>' + dateOpts;
-        box.innerHTML = '<div class="score-top"><span class="score-title" id="score-title">' + (rec ? '成績を編集' : '成績を記録') + '</span><button class="score-x" id="score-close" aria-label="閉じる">×</button></div>' +
-            '<label class="score-field"><span>試験日</span><select id="score-date" class="exam-date-input">' + dateOpts + '</select></label>' +
-            '<div class="score-field"><span>レベル</span><span class="seg" id="score-level">' + ['N1', 'N2', 'N3', 'N4', 'N5'].map(function(l) { return '<button type="button" data-v="' + l + '">' + l + '</button>'; }).join('') + '</span></div>' +
-            '<div id="score-inputs"></div>' +
-            '<div class="score-sum" id="score-sum"></div>' +
-            '<label class="score-field"><span>メモ</span><input type="text" id="score-note" class="exam-date-input" maxlength="80" placeholder="（任意）会場・感想など"></label>' +
-            '<div class="score-actions">' + (rec ? '<button class="score-del" id="score-del">削除</button>' : '') +
-            '<button id="score-cancel">キャンセル</button><button class="score-save" id="score-save">保存</button></div>';
+        box.innerHTML = '<div class="sc-top"><div class="sc-top-title"><button class="sc-back" id="score-cancel" aria-label="戻る">‹</button><span class="sc-title" id="score-title">' + (rec ? '成績を編集' : '成績を記録') + '</span></div>' +
+            '<button class="sc-x" id="score-close" aria-label="閉じる">×</button></div>' +
+            '<div class="sc-form">' +
+            '<label class="sc-field"><span class="sc-label">試験日</span><select id="score-date" class="sc-select">' + dateOpts + '</select></label>' +
+            '<div class="sc-field"><span class="sc-label">レベル</span><span class="sc-levels" id="score-level">' + ['N1', 'N2', 'N3', 'N4', 'N5'].map(function(l) { return '<button type="button" data-v="' + l + '">' + l + '</button>'; }).join('') + '</span></div>' +
+            '<div class="sc-label sc-label-block">得点<small>認定結果通知書の「得点区分別得点」</small></div>' +
+            '<div id="score-inputs" class="sc-inputs"></div>' +
+            '<div class="sc-sum" id="score-sum"></div>' +
+            '<label class="sc-field sc-field-note"><span class="sc-label">メモ</span><input type="text" id="score-note" class="sc-select" maxlength="80" placeholder="会場・感想など（任意）"></label>' +
+            '</div>' +
+            '<div class="sc-actions">' + (rec ? '<button class="sc-del" id="score-del">削除</button>' : '') +
+            '<button class="sc-save" id="score-save">保存する</button></div>';
         document.getElementById('score-date').value = date;
         document.getElementById('score-note').value = rec && rec.note || '';
         var vals = rec ? rec.s.slice() : [];
         var drawInputs = function() {
             var spec = JLPT_SCORE_SPEC[level];
             document.getElementById('score-inputs').innerHTML = spec.secs.map(function(s, i) {
-                return '<label class="score-field score-num"><span>' + s[0] + (s[1] ? '<small>' + s[1] + '</small>' : '') + '</span>' +
-                    '<span><input type="number" inputmode="numeric" min="0" max="' + s[2] + '" step="1" data-i="' + i + '" class="exam-date-input" value="' + (vals[i] != null && vals[i] !== '' ? vals[i] : '') + '"><small>/ ' + s[2] + '</small></span></label>';
+                var v = vals[i] != null && vals[i] !== '' ? vals[i] : '';
+                return '<label class="sc-in" data-i="' + i + '"><span class="sc-in-name">' + s[0] + (s[1] ? '<small>' + s[1] + '</small>' : '') + '</span>' +
+                    '<span class="sc-in-box"><input type="number" inputmode="numeric" min="0" max="' + s[2] + '" step="1" data-i="' + i + '" value="' + v + '" placeholder="—"><small>/ ' + s[2] + '</small></span>' +
+                    '<span class="sc-bar"><i></i><em style="left:' + (s[3] / s[2] * 100).toFixed(1) + '%"></em></span></label>';
             }).join('');
             Array.prototype.forEach.call(document.querySelectorAll('#score-inputs input'), function(inp) {
                 inp.addEventListener('input', function() { vals[+inp.dataset.i] = inp.value; drawSum(); });
             });
-            Array.prototype.forEach.call(document.querySelectorAll('#score-level button'), function(b) { b.classList.toggle('active', b.dataset.v === level); });
+            Array.prototype.forEach.call(document.querySelectorAll('#score-level button'), function(b) { b.classList.toggle('active', b.dataset.v === level); b.setAttribute('aria-pressed', String(b.dataset.v === level)); });
             drawSum();
         };
         var read = function() {
@@ -46894,14 +46939,23 @@
         };
         var drawSum = function() {
             var spec = JLPT_SCORE_SPEC[level], s = read(), el = document.getElementById('score-sum');
+            Array.prototype.forEach.call(document.querySelectorAll('#score-inputs .sc-in'), function(row) {
+                var i = +row.dataset.i, v = s[i], sec = spec.secs[i], okv = v !== null && Number.isInteger(v) && v >= 0 && v <= sec[2];
+                row.querySelector('.sc-bar i').style.width = okv ? (v / sec[2] * 100) + '%' : '0';
+                row.classList.toggle('low', okv && v < sec[3]);
+                row.classList.toggle('bad', v !== null && !okv);
+            });
             if (!valid()) {
                 var bad = s.some(function(v, i) { return v !== null && (!Number.isInteger(v) || v < 0 || v > spec.secs[i][2]); });
-                el.innerHTML = bad ? '<span class="score-warn">各科目の得点は 0〜満点 の整数で入力してください</span>' : '<span class="score-hint">合格点 ' + spec.pass + ' / ' + scoreMax(level) + '（各科目 基準点 ' + spec.secs.map(function(x) { return x[3]; }).join('・') + ' 以上）</span>';
+                el.className = 'sc-sum';
+                el.innerHTML = bad ? '<span class="sc-warn">各科目の得点は 0〜満点 の整数で入力してください</span>' : '<span class="sc-hint">合格点 <b>' + spec.pass + '</b> / ' + scoreMax(level) + '　各科目の基準点 ' + spec.secs.map(function(x) { return x[3]; }).join('・') + '</span>';
                 document.getElementById('score-save').disabled = true;
                 return;
             }
             var r = { level: level, s: s }, ok = scorePassed(r);
-            el.innerHTML = '総合得点 <b>' + scoreTotal(r) + '</b> / ' + scoreMax(level) + '　<span class="score-verdict ' + (ok ? 'pass' : 'fail') + '">' + (ok ? '合格' : '不合格') + '</span>';
+            el.className = 'sc-sum ' + (ok ? 'pass' : 'fail');
+            el.innerHTML = '<span class="sc-sum-l">総合得点</span><span class="sc-sum-v"><b>' + scoreTotal(r) + '</b> / ' + scoreMax(level) + '</span>' +
+                (ok ? '<span class="sc-seal sm" aria-label="合格"><b>合</b><b>格</b></span>' : '<span class="sc-fail">不合格</span>');
             document.getElementById('score-save').disabled = false;
         };
         Array.prototype.forEach.call(document.querySelectorAll('#score-level button'), function(b) {
