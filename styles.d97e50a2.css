@@ -4128,3 +4128,54 @@ html.no-furigana .gx-full:not(.gx-furi-off) rt { display: revert; }
 .gx-qz-item > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .gx-qz-item b { font-size: 0.92rem; }
 .gx-qz-item span span { font-size: 0.78rem; color: var(--text-sub); line-height: 1.5; }
+
+/* JLPTの成績 */
+.score-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: flex-start; justify-content: center; z-index: 3900; padding: max(16px, env(safe-area-inset-top)) 12px 16px; overflow-y: auto; }
+.score-overlay.active { display: flex; }
+.score-box { background: var(--surface, #fff); color: var(--text-main); border: 2px solid var(--border-dark); width: 100%; max-width: 440px; padding: 16px; border-radius: 12px; margin: auto 0; }
+.score-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.score-title { font-weight: bold; font-size: 1.1rem; }
+.score-x { border: none; background: none; font-size: 1.4rem; line-height: 1; padding: 4px 8px; color: var(--text-main); cursor: pointer; }
+.score-add { width: 100%; padding: 11px; border: 1px dashed var(--border-dark); background: none; color: var(--active-blue); font-weight: bold; border-radius: 10px; margin-bottom: 12px; font-size: .95rem; }
+.score-empty { font-size: .88rem; line-height: 1.7; color: var(--text-sub, #777); margin: 4px 2px; }
+.score-list { display: flex; flex-direction: column; gap: 10px; }
+.score-item { display: block; width: 100%; text-align: left; border: 1px solid var(--border-light); background: none; color: inherit; border-radius: 10px; padding: 10px 12px; font: inherit; cursor: pointer; }
+.score-item-head { display: flex; align-items: center; gap: 8px; font-size: .9rem; }
+.score-when { font-weight: bold; }
+.score-level { font-size: .78rem; font-weight: bold; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--border-dark); }
+.score-verdict { font-size: .78rem; font-weight: bold; padding: 2px 8px; border-radius: 999px; }
+.score-item-head .score-verdict { margin-left: auto; }
+.score-verdict.pass { background: #c8372d; color: #fff; }
+.score-verdict.fail { background: transparent; color: var(--text-sub, #777); border: 1px solid var(--border-light); }
+.score-total { display: flex; align-items: baseline; gap: 6px; margin: 4px 0 6px; }
+.score-total b { font-size: 1.6rem; }
+.score-total small { color: var(--text-sub, #777); }
+.score-diff { font-size: .8rem; font-weight: bold; }
+.score-diff.up { color: #2e7d4f; }
+.score-diff.down { color: #c8372d; }
+.score-passmark { margin-left: auto; font-size: .75rem; color: var(--text-sub, #777); }
+.score-sec { display: grid; grid-template-columns: 6.5em 1fr 4.2em; align-items: center; gap: 8px; font-size: .8rem; margin-top: 3px; }
+.score-sec-name { white-space: nowrap; }
+.score-bar { height: 6px; border-radius: 3px; background: var(--border-light); overflow: hidden; }
+.score-bar i { display: block; height: 100%; background: var(--active-blue); border-radius: 3px; }
+.score-sec.low .score-bar i { background: #c8372d; }
+.score-sec-v { text-align: right; font-weight: bold; }
+.score-sec-v small { font-weight: normal; color: var(--text-sub, #777); }
+.score-note { margin-top: 6px; font-size: .8rem; color: var(--text-sub, #777); }
+.score-field { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; font-size: .92rem; }
+.score-field > span:first-child { display: flex; flex-direction: column; }
+.score-field > span:first-child small { font-size: .72rem; color: var(--text-sub, #777); }
+.score-num input { width: 5em; text-align: right; }
+.score-num > span:last-child { display: flex; align-items: center; gap: 6px; }
+.score-num > span:last-child small { color: var(--text-sub, #777); min-width: 3em; }
+#score-note { flex: 1; min-width: 0; }
+.score-sum { margin: 12px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--border-light); font-size: .9rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.score-sum b { font-size: 1.2rem; }
+.score-warn { color: #c8372d; font-size: .85rem; }
+.score-hint { color: var(--text-sub, #777); font-size: .82rem; }
+.score-actions { display: flex; gap: 8px; margin-top: 14px; }
+.score-actions button { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border-light); background: none; color: var(--text-main); font-weight: bold; font-size: .92rem; }
+.score-actions .score-save { background: var(--active-blue); color: #fff; border-color: var(--active-blue); }
+.score-actions .score-save:disabled { opacity: .45; }
+.score-actions .score-del { flex: 0 0 auto; color: #c8372d; }
+.exam-next + .exam-next { margin-left: 6px; }

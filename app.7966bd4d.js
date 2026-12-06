@@ -46709,7 +46709,7 @@
         else head = '<div class="exam-head past"><span class="exam-label">試験お疲れさまでした</span></div>';
         var msg = n > 0 ? examPaceMessage(n) : n === 0 ? '落ち着いて、いつもどおりに。ここまで続けてきた自分を信じてください。' : '次の目標日を設定しましょう。';
         return '<div class="home-exam" id="home-exam">' + head +
-            '<div class="exam-date">' + formatExamDate(d) + (n < 0 ? '　<button class="exam-next" id="exam-set-next">次のJLPTに設定</button>' : '') + '</div>' +
+            '<div class="exam-date">' + formatExamDate(d) + (n < 0 ? '　<button class="exam-next" id="exam-set-next">次のJLPTに設定</button><button class="exam-next" id="exam-record">成績を記録</button>' : '') + '</div>' +
             (msg ? '<div class="exam-msg">' + msg + '</div>' : '') +
             examQuoteHtml() + '</div>';
     }
@@ -46721,6 +46721,8 @@
             input.scrollIntoView({ block: 'center' });
             input.closest('.setting-row').classList.add('flash');
         });
+        var rec = document.getElementById('exam-record');
+        if (rec) rec.addEventListener('click', function(e) { e.stopPropagation(); openScores(); });
         var next = document.getElementById('exam-set-next');
         if (next) next.addEventListener('click', function(e) {
             e.stopPropagation();
@@ -46739,27 +46741,196 @@
         }
     }
 
-    // Settings: 試験日
+    // The JLPT days of a year: the first Sunday of July and of December
+    function jlptDaysOf(y) {
+        return [6, 11].map(function(m) { var d = new Date(y, m, 1); while (d.getDay() !== 0) d.setDate(d.getDate() + 1); return d; });
+    }
+    // Settings: 試験日 — chosen from the coming JLPT days (this year's and the next two years'), or any other date
     function refreshExamSetting() {
-        var input = document.getElementById('set-exam-date');
-        input.value = getSetting('examDate', '');
-        var next = nextJlptDate();
-        var nb = document.getElementById('set-exam-next');
-        nb.textContent = next ? '次のJLPT（' + (next.getMonth() + 1) + '/' + next.getDate() + '）' : '次のJLPT';
-        document.getElementById('set-exam-clear').style.display = input.value ? '' : 'none';
+        var sel = document.getElementById('set-exam-date'), custom = document.getElementById('set-exam-custom');
+        var cur = getSetting('examDate', '');
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        var days = [];
+        for (var y = today.getFullYear(); y <= today.getFullYear() + 2; y++) days = days.concat(jlptDaysOf(y));
+        days = days.filter(function(d) { return d >= today; });
+        var opts = '<option value="">未設定</option>' + days.map(function(d) {
+            return '<option value="' + ymd(d) + '">' + formatExamDate(d) + ' JLPT（' + (d.getMonth() === 6 ? '7月' : '12月') + '）</option>';
+        }).join('');
+        if (cur && !days.some(function(d) { return ymd(d) === cur; }) && parseYmd(cur)) opts += '<option value="' + cur + '">' + formatExamDate(parseYmd(cur)) + '</option>';
+        opts += '<option value="custom">その他の日付…</option>';
+        sel.innerHTML = opts;
+        sel.value = cur || '';
+        custom.hidden = true;
     }
     document.getElementById('set-exam-date').addEventListener('change', function(e) {
-        setSetting('examDate', parseYmd(e.target.value) ? e.target.value : '');
+        var v = e.target.value, custom = document.getElementById('set-exam-custom');
+        if (v === 'custom') {
+            custom.value = getSetting('examDate', '');
+            custom.hidden = false;
+            custom.focus();
+            try { if (custom.showPicker) custom.showPicker(); } catch (err) {}
+            return;
+        }
+        setSetting('examDate', parseYmd(v) ? v : '');
         refreshExamSetting();
+        if (parseYmd(v)) showToast('試験日を ' + formatExamDate(parseYmd(v)) + ' に設定しました');
     });
-    document.getElementById('set-exam-next').addEventListener('click', function() {
-        var d = nextJlptDate();
-        if (d) { setSetting('examDate', ymd(d)); refreshExamSetting(); showToast('試験日を ' + formatExamDate(d) + ' に設定しました'); }
-    });
-    document.getElementById('set-exam-clear').addEventListener('click', function() {
-        setSetting('examDate', '');
+    document.getElementById('set-exam-custom').addEventListener('change', function(e) {
+        if (!parseYmd(e.target.value)) return;
+        setSetting('examDate', e.target.value);
         refreshExamSetting();
+        showToast('試験日を ' + formatExamDate(parseYmd(e.target.value)) + ' に設定しました');
     });
+
+    // ---------- JLPTの成績: past results, kept in jlptScoreRecords (and so in backups) ----------
+    // Scaled scores as on the 認定結果通知書: N1–N3 have three sections of 0–60; N4 and N5 have 言語知識・読解 (0–120) and 聴解 (0–60).
+    // A pass needs the total at or above the pass mark and every section at or above its minimum.
+    var JLPT_SCORE_SPEC = {
+        N1: { pass: 100, secs: [['言語知識', '文字・語彙・文法', 60, 19], ['読解', '', 60, 19], ['聴解', '', 60, 19]] },
+        N2: { pass: 90, secs: [['言語知識', '文字・語彙・文法', 60, 19], ['読解', '', 60, 19], ['聴解', '', 60, 19]] },
+        N3: { pass: 95, secs: [['言語知識', '文字・語彙・文法', 60, 19], ['読解', '', 60, 19], ['聴解', '', 60, 19]] },
+        N4: { pass: 90, secs: [['言語知識・読解', '文字・語彙・文法・読解', 120, 38], ['聴解', '', 60, 19]] },
+        N5: { pass: 80, secs: [['言語知識・読解', '文字・語彙・文法・読解', 120, 38], ['聴解', '', 60, 19]] }
+    };
+    function loadScoreRecords() { var r = loadJSON('jlptScoreRecords', []); return Array.isArray(r) ? r : []; }
+    function saveScoreRecords(r) { localStorage.setItem('jlptScoreRecords', JSON.stringify(r)); }
+    function scoreTotal(rec) { return (rec.s || []).reduce(function(a, b) { return a + (+b || 0); }, 0); }
+    function scoreMax(level) { return JLPT_SCORE_SPEC[level].secs.reduce(function(a, s) { return a + s[2]; }, 0); }
+    function scorePassed(rec) {
+        var spec = JLPT_SCORE_SPEC[rec.level];
+        return !!spec && scoreTotal(rec) >= spec.pass && spec.secs.every(function(s, i) { return (+rec.s[i] || 0) >= s[3]; });
+    }
+    function scoreSessionLabel(dateStr) { var d = parseYmd(dateStr); return d ? d.getFullYear() + '年' + (d.getMonth() + 1) + '月' : dateStr; }
+    // every JLPT day from 2010 (when the present levels began) up to today, newest first
+    function pastJlptDays() {
+        var today = new Date(), out = [];
+        today.setHours(23, 59, 0, 0);
+        for (var y = today.getFullYear(); y >= 2010; y--) jlptDaysOf(y).reverse().forEach(function(d) { if (d <= today) out.push(d); });
+        return out;
+    }
+    function scoreKey(e) { if (e.key === 'Escape') closeScores(); }
+    function openScores() {
+        var ov = document.getElementById('score-overlay');
+        ov.classList.add('active');
+        document.addEventListener('keydown', scoreKey);
+        renderScoreList();
+    }
+    function closeScores() {
+        document.getElementById('score-overlay').classList.remove('active');
+        document.removeEventListener('keydown', scoreKey);
+    }
+    function renderScoreList() {
+        var box = document.getElementById('score-box');
+        var recs = loadScoreRecords().slice().sort(function(a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.at || 0) - (a.at || 0); });
+        var prevOf = function(rec) {           // the one before it at the same level
+            var older = recs.filter(function(r) { return r.level === rec.level && r.date < rec.date; });
+            return older.length ? older[0] : null;
+        };
+        var items = recs.map(function(rec) {
+            var spec = JLPT_SCORE_SPEC[rec.level]; if (!spec) return '';
+            var tot = scoreTotal(rec), max = scoreMax(rec.level), ok = scorePassed(rec), prev = prevOf(rec);
+            var diff = prev ? tot - scoreTotal(prev) : null;
+            var secs = spec.secs.map(function(s, i) {
+                var v = +rec.s[i] || 0, low = v < s[3];
+                return '<div class="score-sec' + (low ? ' low' : '') + '"><span class="score-sec-name">' + s[0] + '</span>' +
+                    '<span class="score-bar"><i style="width:' + Math.round(v / s[2] * 100) + '%"></i></span><span class="score-sec-v">' + v + '<small>/' + s[2] + '</small></span></div>';
+            }).join('');
+            return '<button class="score-item" data-id="' + escapeHtml(rec.id) + '">' +
+                '<div class="score-item-head"><span class="score-when">' + scoreSessionLabel(rec.date) + '</span><span class="score-level">' + rec.level + '</span>' +
+                '<span class="score-verdict ' + (ok ? 'pass' : 'fail') + '">' + (ok ? '合格' : '不合格') + '</span></div>' +
+                '<div class="score-total"><b>' + tot + '</b><small> / ' + max + '</small>' +
+                (diff !== null ? '<span class="score-diff ' + (diff >= 0 ? 'up' : 'down') + '">' + (diff >= 0 ? '+' : '') + diff + '</span>' : '') +
+                '<span class="score-passmark">合格点 ' + spec.pass + '</span></div>' + secs +
+                (rec.note ? '<div class="score-note">' + escapeHtml(rec.note) + '</div>' : '') + '</button>';
+        }).join('');
+        box.innerHTML = '<div class="score-top"><span class="score-title" id="score-title">JLPTの成績</span><button class="score-x" id="score-close" aria-label="閉じる">×</button></div>' +
+            '<button class="score-add" id="score-add">＋ 成績を記録する</button>' +
+            (items ? '<div class="score-list">' + items + '</div>' : '<p class="score-empty">まだ記録がありません。受けた試験の結果（認定結果通知書の得点）を記録しておくと、次の目標が立てやすくなります。</p>');
+        document.getElementById('score-close').onclick = closeScores;
+        document.getElementById('score-add').onclick = function() { renderScoreForm(null); };
+        Array.prototype.forEach.call(box.querySelectorAll('.score-item'), function(b) {
+            b.onclick = function() { var r = loadScoreRecords().filter(function(x) { return x.id === b.dataset.id; })[0]; if (r) renderScoreForm(r); };
+        });
+    }
+    function renderScoreForm(rec) {
+        var box = document.getElementById('score-box');
+        var recs = loadScoreRecords();
+        var last = recs.slice().sort(function(a, b) { return a.date < b.date ? 1 : -1; })[0];
+        var level = rec ? rec.level : (last ? last.level : 'N1');
+        var days = pastJlptDays();
+        var date = rec ? rec.date : (days.length ? ymd(days[0]) : '');
+        var dateOpts = days.map(function(d) { return '<option value="' + ymd(d) + '">' + formatExamDate(d) + '</option>'; }).join('');
+        if (date && !days.some(function(d) { return ymd(d) === date; })) dateOpts = '<option value="' + date + '">' + date + '</option>' + dateOpts;
+        box.innerHTML = '<div class="score-top"><span class="score-title" id="score-title">' + (rec ? '成績を編集' : '成績を記録') + '</span><button class="score-x" id="score-close" aria-label="閉じる">×</button></div>' +
+            '<label class="score-field"><span>試験日</span><select id="score-date" class="exam-date-input">' + dateOpts + '</select></label>' +
+            '<div class="score-field"><span>レベル</span><span class="seg" id="score-level">' + ['N1', 'N2', 'N3', 'N4', 'N5'].map(function(l) { return '<button type="button" data-v="' + l + '">' + l + '</button>'; }).join('') + '</span></div>' +
+            '<div id="score-inputs"></div>' +
+            '<div class="score-sum" id="score-sum"></div>' +
+            '<label class="score-field"><span>メモ</span><input type="text" id="score-note" class="exam-date-input" maxlength="80" placeholder="（任意）会場・感想など"></label>' +
+            '<div class="score-actions">' + (rec ? '<button class="score-del" id="score-del">削除</button>' : '') +
+            '<button id="score-cancel">キャンセル</button><button class="score-save" id="score-save">保存</button></div>';
+        document.getElementById('score-date').value = date;
+        document.getElementById('score-note').value = rec && rec.note || '';
+        var vals = rec ? rec.s.slice() : [];
+        var drawInputs = function() {
+            var spec = JLPT_SCORE_SPEC[level];
+            document.getElementById('score-inputs').innerHTML = spec.secs.map(function(s, i) {
+                return '<label class="score-field score-num"><span>' + s[0] + (s[1] ? '<small>' + s[1] + '</small>' : '') + '</span>' +
+                    '<span><input type="number" inputmode="numeric" min="0" max="' + s[2] + '" step="1" data-i="' + i + '" class="exam-date-input" value="' + (vals[i] != null && vals[i] !== '' ? vals[i] : '') + '"><small>/ ' + s[2] + '</small></span></label>';
+            }).join('');
+            Array.prototype.forEach.call(document.querySelectorAll('#score-inputs input'), function(inp) {
+                inp.addEventListener('input', function() { vals[+inp.dataset.i] = inp.value; drawSum(); });
+            });
+            Array.prototype.forEach.call(document.querySelectorAll('#score-level button'), function(b) { b.classList.toggle('active', b.dataset.v === level); });
+            drawSum();
+        };
+        var read = function() {
+            var spec = JLPT_SCORE_SPEC[level];
+            return spec.secs.map(function(s, i) { var v = String(vals[i] == null ? '' : vals[i]).trim(); return v === '' ? null : Number(v); });
+        };
+        var valid = function() {
+            var spec = JLPT_SCORE_SPEC[level], s = read();
+            return s.every(function(v, i) { return v !== null && Number.isInteger(v) && v >= 0 && v <= spec.secs[i][2]; });
+        };
+        var drawSum = function() {
+            var spec = JLPT_SCORE_SPEC[level], s = read(), el = document.getElementById('score-sum');
+            if (!valid()) {
+                var bad = s.some(function(v, i) { return v !== null && (!Number.isInteger(v) || v < 0 || v > spec.secs[i][2]); });
+                el.innerHTML = bad ? '<span class="score-warn">各科目の得点は 0〜満点 の整数で入力してください</span>' : '<span class="score-hint">合格点 ' + spec.pass + ' / ' + scoreMax(level) + '（各科目 基準点 ' + spec.secs.map(function(x) { return x[3]; }).join('・') + ' 以上）</span>';
+                document.getElementById('score-save').disabled = true;
+                return;
+            }
+            var r = { level: level, s: s }, ok = scorePassed(r);
+            el.innerHTML = '総合得点 <b>' + scoreTotal(r) + '</b> / ' + scoreMax(level) + '　<span class="score-verdict ' + (ok ? 'pass' : 'fail') + '">' + (ok ? '合格' : '不合格') + '</span>';
+            document.getElementById('score-save').disabled = false;
+        };
+        Array.prototype.forEach.call(document.querySelectorAll('#score-level button'), function(b) {
+            b.onclick = function() { if (level !== b.dataset.v) { level = b.dataset.v; vals = []; drawInputs(); } };
+        });
+        drawInputs();
+        document.getElementById('score-close').onclick = closeScores;
+        document.getElementById('score-cancel').onclick = renderScoreList;
+        document.getElementById('score-save').onclick = function() {
+            if (!valid()) return;
+            var all = loadScoreRecords();
+            var item = { id: rec ? rec.id : 'jr' + Date.now().toString(36), date: document.getElementById('score-date').value, level: level, s: read(),
+                         note: document.getElementById('score-note').value.trim(), at: rec ? rec.at : Date.now() };
+            if (!item.note) delete item.note;
+            all = all.filter(function(x) { return x.id !== item.id; }).concat([item]);
+            saveScoreRecords(all);
+            showToast(scoreSessionLabel(item.date) + ' ' + item.level + ' の成績を保存しました');
+            renderScoreList();
+        };
+        var del = document.getElementById('score-del');
+        if (del) del.onclick = function() {
+            showConfirm('成績を削除', scoreSessionLabel(rec.date) + ' ' + rec.level + ' の記録を削除します。', '削除する', true, function() {
+                saveScoreRecords(loadScoreRecords().filter(function(x) { return x.id !== rec.id; }));
+                renderScoreList();
+            });
+        };
+    }
+    document.getElementById('set-scores-open').addEventListener('click', openScores);
+    document.getElementById('score-overlay').addEventListener('click', function(e) { if (e.target === this) closeScores(); });
 
     // ---------- Home touches ----------
     function todaysWord() {
