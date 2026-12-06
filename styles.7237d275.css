@@ -4190,12 +4190,11 @@ html.no-furigana .gx-full:not(.gx-furi-off) rt { display: revert; }
 .sc-sec.low .sc-sec-v { color: #c8372d; }
 .sc-note { font-size: .74rem; color: var(--text-sub); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* the 合格 seal: two characters in a red square, a little crooked, as if stamped */
-.sc-seal { flex: none; margin-left: auto; width: 34px; height: 34px; display: grid; grid-template-rows: 1fr 1fr; place-items: center; padding: 3px 0;
-    border: 2.5px solid #c8372d; border-radius: 5px; color: #c8372d; transform: rotate(-8deg); opacity: .92;
-    font-family: var(--mincho, serif); font-weight: 800; font-size: .78rem; line-height: 1; box-shadow: inset 0 0 0 1.5px var(--surface), inset 0 0 0 2.5px rgba(200,55,45,.5); }
-.sc-seal.sm { width: 34px; height: 34px; }
+.sc-seal { flex: none; margin-left: auto; display: block; width: 40px; height: 40px; transform: rotate(-6deg); mix-blend-mode: multiply; user-select: none; -webkit-user-select: none; }
+html.dark .sc-seal { mix-blend-mode: normal; }
+.sc-seal.sm { width: 38px; height: 38px; }
 .sc-fail { flex: none; margin-left: auto; font-size: .7rem; color: var(--text-sub); border: 1px solid var(--border-light); border-radius: 999px; padding: 2px 8px; }
-.sc-card .sc-row1 { min-height: 34px; }
+.sc-card .sc-row1 { min-height: 40px; }
 /* empty */
 .sc-empty { text-align: center; padding: 26px 10px 18px; }
 .sc-empty-mark { display: inline-grid; place-items: center; width: 54px; height: 54px; border: 2.5px solid #c8372d; border-radius: 8px; color: #c8372d; font-family: var(--mincho, serif); font-weight: 800; font-size: 1.6rem; transform: rotate(-6deg); margin-bottom: 12px; }

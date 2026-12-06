@@ -46819,6 +46819,10 @@
         document.getElementById('score-overlay').classList.remove('active');
         document.removeEventListener('keydown', scoreKey);
     }
+    // The 合格 seal: drawn like the 名言 seal (solid red, a thin inner frame, the characters cut out white, worn by the same ink
+    // filter), with 合 and 格 from Noto Serif CJK JP Bold as outlines, each centred in its half. A fixed image, so it looks the same everywhere.
+    var SC_PASS_SEAL_SRC = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><filter id="i" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="6" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="1.5" xChannelSelector="R" yChannelSelector="G" result="r"/><feTurbulence type="fractalNoise" baseFrequency="0.62" numOctaves="2" seed="13" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.6 3.15" result="sp"/><feComposite in="r" in2="sp" operator="in" result="s"/><feTurbulence type="fractalNoise" baseFrequency="0.016 0.024" numOctaves="2" seed="19" result="p"/><feColorMatrix in="p" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.5 0.25" result="pr"/><feComposite in="s" in2="pr" operator="in"/></filter><mask id="c"><rect width="100" height="100" fill="#fff"/><rect x="11.5" y="11.5" width="77" height="77" rx="2.5" fill="none" stroke="#000" stroke-width="2.6"/><path fill="#000" stroke="#000" stroke-width="0.5" stroke-linejoin="round" d="M42.31 31.25 42.57 32.2H56.93C57.4 32.2 57.76 32.04 57.86 31.68C56.37 30.33 53.9 28.41 53.9 28.41L51.73 31.25ZM51.14 20.97C53.11 26.14 57.49 29.96 62.54 32.4C62.83 30.98 63.89 29.34 65.57 28.84V28.35C60.49 26.93 54.63 24.59 51.66 20.57C52.72 20.48 53.11 20.28 53.28 19.82L47.48 18.4C46.1 23.11 40.1 29.86 34.43 33.29L34.63 33.69C41.25 31.15 48.04 26.01 51.14 20.97ZM56.05 38V45.71H44.05V38ZM40 37.05V49.4H40.59C42.27 49.4 44.05 48.51 44.05 48.15V46.67H56.05V49.07H56.74C58.05 49.07 60.13 48.38 60.16 48.15V38.73C60.85 38.56 61.32 38.27 61.55 38L57.59 34.97L55.72 37.05H44.28L40 35.37ZM45.03 56.23 43.32 58.73H42.69V52.02C43.58 51.88 43.81 51.55 43.88 51.06L39.11 50.6V58.73H34.5L34.76 59.65H38.68C37.92 64.62 36.51 69.75 34.14 73.57L34.57 73.93C36.38 72.22 37.89 70.35 39.11 68.24V81.6H39.83C41.15 81.6 42.66 80.78 42.69 80.42V62.97C43.39 64.26 44.01 65.94 44.08 67.35C46.68 69.75 49.87 64.62 42.69 62.09V59.65H47.17C47.63 59.65 47.96 59.49 48.03 59.12C46.94 57.97 45.03 56.23 45.03 56.23ZM55.99 52.44 51.12 50.8C50.1 55.44 48.03 59.91 45.85 62.71L46.25 63.01C48.09 61.85 49.8 60.37 51.32 58.53C52.07 60.14 52.96 61.62 54.05 62.97C51.48 65.67 48.22 67.98 44.44 69.59L44.67 70.05C46.05 69.69 47.37 69.26 48.62 68.8V81.53H49.24C51.12 81.53 52.2 80.88 52.2 80.65V79.23H58.46V81.21H59.12C60.99 81.21 62.24 80.55 62.24 80.38V70.54C62.97 70.41 63.26 70.21 63.49 69.92L61.91 68.73L63.26 69.23C63.49 67.45 64.25 66.36 65.8 65.77L65.86 65.41C62.83 64.85 60.2 64.03 58 62.91C59.91 61.03 61.45 58.89 62.6 56.56C63.43 56.49 63.79 56.39 64.02 56.06L60.7 53.07L58.59 55.01H53.69C54.05 54.38 54.38 53.73 54.67 53.07C55.43 53.13 55.82 52.87 55.99 52.44ZM51.84 57.84C52.3 57.25 52.73 56.62 53.13 55.96H58.62C57.83 57.87 56.75 59.68 55.43 61.36C53.98 60.34 52.8 59.16 51.84 57.84ZM59.74 67.71 58.29 69.36H52.6L49.84 68.27C52.07 67.32 54.01 66.17 55.76 64.85C56.88 65.94 58.19 66.89 59.74 67.71ZM52.2 78.31V70.28H58.46V78.31Z"/></mask></defs><g filter="url(#i)"><rect x="3" y="3" width="94" height="94" rx="6" fill="#c8372d" mask="url(#c)"/></g></svg>');
+    function scPassSeal(cls) { return '<img class="sc-seal' + (cls ? ' ' + cls : '') + '" src="' + SC_PASS_SEAL_SRC + '" alt="合格" width="40" height="40" draggable="false">'; }
     function scoreSecRows(level, vals) {
         // one row per section: a bar with a tick at the section's minimum (基準点)
         return JLPT_SCORE_SPEC[level].secs.map(function(sec, i) {
@@ -46873,7 +46877,7 @@
                     '<span class="sc-row1"><span class="sc-level">' + rec.level + '</span>' +
                     '<span class="sc-total"><b>' + tot + '</b><small>/' + max + '</small></span>' +
                     (diff !== null ? '<span class="sc-diff ' + (diff > 0 ? 'up' : diff < 0 ? 'down' : '') + '">' + (diff > 0 ? '▲' + diff : diff < 0 ? '▼' + (-diff) : '±0') + '</span>' : '') +
-                    (ok ? '<span class="sc-seal" aria-label="合格"><b>合</b><b>格</b></span>' : '<span class="sc-fail">不合格</span>') +
+                    (ok ? scPassSeal() : '<span class="sc-fail">不合格</span>') +
                     '</span>' +
                     scoreSecRows(rec.level, rec.s) +
                     (rec.note ? '<span class="sc-note">' + escapeHtml(rec.note) + '</span>' : '') +
@@ -46955,7 +46959,7 @@
             var r = { level: level, s: s }, ok = scorePassed(r);
             el.className = 'sc-sum ' + (ok ? 'pass' : 'fail');
             el.innerHTML = '<span class="sc-sum-l">総合得点</span><span class="sc-sum-v"><b>' + scoreTotal(r) + '</b> / ' + scoreMax(level) + '</span>' +
-                (ok ? '<span class="sc-seal sm" aria-label="合格"><b>合</b><b>格</b></span>' : '<span class="sc-fail">不合格</span>');
+                (ok ? scPassSeal('sm') : '<span class="sc-fail">不合格</span>');
             document.getElementById('score-save').disabled = false;
         };
         Array.prototype.forEach.call(document.querySelectorAll('#score-level button'), function(b) {
