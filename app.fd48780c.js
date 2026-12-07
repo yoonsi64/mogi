@@ -45089,7 +45089,7 @@
     }
     function arKanjiItemHtml(key, it, st) {
         var res = st.kanji[key] || {}, done = res.ok !== undefined;
-        return '<div class="kj-item' + (res.ok === true ? ' ok' : res.ok === false ? ' ng' : '') + '" data-k="' + key + '">' +
+        return '<div class="kj-item' + (arIsOX(it) ? ' kj-ox' : '') + (res.ok === true ? ' ok' : res.ok === false ? ' ng' : '') + '" data-k="' + key + '">' +
             '<div class="kj-q">' + (it.q ? escapeHtml(it.q) : escapeHtml(it.pre || '') + arKjBlank(it.k, done && (it.pre || it.post) ? it.a : '') + escapeHtml(it.post || '')) + '</div>' +
             // a question with numbered choices (it.q) keeps the book's order, unless the choices are our own
             // (the book's question is write-in: its note says so, or it.shuffle), which were written answer-first
@@ -45130,8 +45130,11 @@
         return '<u>' + escapeHtml(k) + '</u>';
     }
     function arKjSentence(it) { return (it.pre || '') + it.a + (it.post || ''); }
+    // ○× questions: the buttons themselves turn green (right) or red (wrong), with nothing to read out and no answer repeated below
+    function arIsOX(it) { return (it.opts || []).length === 2 && it.opts.indexOf('○') >= 0 && it.opts.indexOf('×') >= 0; }
     function arKanjiResult(it, res) {
         if (res.ok === undefined) return '';
+        if (arIsOX(it)) return it.note ? '<span class="kj-note">' + escapeHtml(it.note) + '</span>' : '';
         var full = it.q ? '<b>' + escapeHtml(it.a) + '</b>' : escapeHtml(it.pre || '') + '<b>' + escapeHtml(it.a) + '</b>' + escapeHtml(it.post || '');
         return '<div class="kj-res-row"><span class="kj-res-text">' + (res.ok ? '<span class="kj-mark">○</span>' : '<span class="kj-mark">✕</span>正解は ') + '<span class="kj-res-sent">' + full + '</span></span>' +
             '<button class="kj-say" aria-label="読み上げ"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13 7a4 4 0 0 1 0 6M15.2 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>' +

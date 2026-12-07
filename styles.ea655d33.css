@@ -1085,6 +1085,8 @@
         .kj-opt:disabled { cursor: default; opacity: 0.55; }
         .kj-opt.right { opacity: 1; border-color: var(--correct-color); background: rgba(0, 128, 0, 0.1); color: var(--correct-color); font-weight: bold; }
         .kj-opt.wrong { opacity: 1; border-color: #c94a4a; background: rgba(201, 74, 74, 0.1); color: #c94a4a; text-decoration: line-through; }
+        .kj-ox .kj-opt.wrong { text-decoration: none; }
+        .kj-ox .kj-res { margin-top: 8px; }
         .kj-res { font-size: 0.82rem; margin-top: 4px; line-height: 1.5; }
         .kj-res-row { display: flex; align-items: flex-start; gap: 6px; }
         .kj-res-text { flex: 1; min-width: 0; font-family: var(--reading-font); }
