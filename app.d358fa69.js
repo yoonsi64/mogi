@@ -21933,7 +21933,11 @@
             return ttsRubySay(base, rd);
         });
     }
-    function ttsKanaAll(t) { Object.keys(TTS_KANA_ALL).forEach(function(k) { if (t.indexOf(k) > -1) t = t.split(k).join(TTS_KANA_ALL[k]); }); return t; }
+    function ttsKanaAll(t) {
+        Object.keys(TTS_KANA_ALL).forEach(function(k) { if (t.indexOf(k) > -1) t = t.split(k).join(TTS_KANA_ALL[k]); });
+        // 年 after a number is always ねん (10年がたった): some voices read it とし
+        return t.replace(/([0-9０-９]+)年/g, '$1ねん');
+    }
     // a word spoken from its reading (cards, matches, quizzes): when a word written with kanji reads with は or へ first, the voice
     // takes that kana for the particle (拝聴 → はいちょう → わいちょう), so that one kana is given in katakana; words without kanji
     // (grammar such as はおろか, へと) are spoken just as written
