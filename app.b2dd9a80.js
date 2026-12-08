@@ -29025,6 +29025,8 @@
             }
         ],
         "kaiwa": {
+            "audio": "audio/mg1-1-kaiwa.mp3",
+            "segs": [[6.2, 8.4], [10.65, 20.75], [21.2, 35.65], [36.0, 52.65], [53.3, 61.4], [61.55, 64.95]],
             "scene": "＜図書館にて＞",
             "names": {"A": "ヨンハ", "B": "彩"},
             "answers": [],
@@ -52710,11 +52712,12 @@
             var bank = arShuffled(ans, ar.id + 'kaiwa').map(function(a) { return '<button class="kw-chip"' + (used[a] ? ' disabled' : '') + ' data-v="' + escapeHtml(a) + '">' + escapeHtml(a) + '</button>'; }).join('');
             // a dialogue with no blanks (kw.answers empty): just the lines to read and hear; kw.names = who A and B are
             if (!ans.length) {
-                body.innerHTML = '<div class="ar-intro">' + (kw.scene ? escapeHtml(kw.scene) + '　' : '') + '本文に関連した会話です。🔊で一行ずつ読み上げを聞けます（本ではCDの音声を聞きます）。' +
+                body.innerHTML = '<div class="ar-intro">' + (kw.scene ? escapeHtml(kw.scene) + '　' : '') + '本文に関連した会話です。' + (player && kw.segs ? '本のCDの音声で聞けます。🔊でその行だけをもう一度聞けます。' : '🔊で一行ずつ読み上げを聞けます（本ではCDの音声を聞きます）。') +
                     (kw.names ? '<br>' + Object.keys(kw.names).map(function(k) { return '<b>' + escapeHtml(k) + '</b>＝' + escapeHtml(kw.names[k]); }).join('　') : '') + '</div>' +
                     '<div class="kw-dialog">' + lines + '</div>' + (kw.note ? '<div class="ar-intro">' + escapeHtml(kw.note) + '</div>' : '');
+                if (player) body.insertBefore(player, body.firstChild);          // the book's recording, as in the 会話 with blanks
                 body.querySelectorAll('.kw-say').forEach(function(b) {
-                    b.addEventListener('click', function() { speakText(escapeHtml(arTtsKana(arPlainLine(kw.lines[b.dataset.l][1])))); });
+                    b.addEventListener('click', function() { if (player && kw.segs) { player.playLine(+b.dataset.l); return; } speakText(escapeHtml(arTtsKana(arPlainLine(kw.lines[b.dataset.l][1])))); });
                 });
                 return;
             }
