@@ -11919,6 +11919,69 @@
     // a 注 printed on the title itself (r.titleNote = its number)
     function arTitleHtml(r, t) { return r.titleNote ? '<span class="ar-fn" data-n="' + r.titleNote + '" role="button" tabindex="0">' + t + '</span>' : t; }
     function arIntroHtml(r) { return '<div class="ar-pre"><span class="ar-pre-k">読む前に</span><p lang="ko">' + escapeHtml(r.intro) + '</p></div>'; }
+    // 会話 notes (kw.note = '＊語：説明　＊語：説明'): each ＊ word in the lines becomes a dashed-underline footnote you tap,
+    // as in the 本文; a note with no ＊ in the lines is attached to the word's first appearance (or to the speaker's name).
+    // Returns {lines: marked line markup (k …  around a word), notes, names: {A: k}, rest: notes not placed}
+    function arKwNotes(kw) {
+        if (kw._fn) return kw._fn;
+        var notes = [], rest = [];
+        String(kw.note || '').split(/　(?=[＊※])/).forEach(function(part) {
+            var m = part.match(/^[＊※](.+?)：([\s\S]*)$/);
+            if (!m) { if (part) rest.push(part); return; }
+            notes.push({ word: m[1], text: m[2], stem: arPlainLine(m[1]).replace(/[（(][^）)]*[）)]/g, '').replace(/^[～〜]/, ''), hit: false });
+        });
+        var toks = function(s) { return s.match(/\{r\|[^|{}]+\|[^{}]+\}|\[\d+\]|[\s\S]/g) || []; };
+        var plain = function(t) { return t.charAt(0) === '{' ? t.replace(/^\{r\|([^|{}]+)\|[\s\S]*\}$/, '$1') : t.charAt(0) === '[' && t.length > 1 ? '\u0000' : t; };
+        // how many tokens from i spell out stem (the last token may run past it); 0 if they don't
+        var span = function(T, i, stem) {
+            var acc = '';
+            for (var j = i; j < T.length && acc.length < stem.length; j++) acc += plain(T[j]);
+            return acc.length >= stem.length && acc.slice(0, stem.length) === stem ? j - i : 0;
+        };
+        var stems = function(nt) { return nt.stem.length > 2 && /[ぁ-ん]$/.test(nt.stem) ? [nt.stem, nt.stem.slice(0, -1)] : [nt.stem]; };
+        var lines = kw.lines.map(function(l) {
+            var T = toks(l[1]), out = [];
+            for (var i = 0; i < T.length; i++) {
+                if (T[i] !== '＊' && T[i] !== '※') { out.push(T[i]); continue; }
+                var found = null;
+                for (var off = 0; off < 5 && !found; off++) notes.forEach(function(nt, k) {
+                    if (found) return;
+                    stems(nt).forEach(function(st) { var n = !found && span(T, i + 1 + off, st); if (n) found = { k: k, n: off + n }; });
+                });
+                if (!found) { out.push(T[i]); continue; }
+                notes[found.k].hit = true;
+                out.push('' + found.k + '' + T.slice(i + 1, i + 1 + found.n).join('') + '');
+                i += found.n;
+            }
+            return out;
+        });
+        var names = {};
+        notes.forEach(function(nt, k) {
+            if (nt.hit) return;
+            Object.keys(kw.names || {}).forEach(function(w) { if (!nt.hit && kw.names[w] === nt.stem) { names[w] = k; nt.hit = true; } });
+            for (var li = 0; li < lines.length && !nt.hit; li++) {
+                var T = lines[li];
+                for (var i = 0; i < T.length && !nt.hit; i++) {
+                    if (T[i].charAt(0) === '') continue;
+                    var n = 0;
+                    stems(nt).forEach(function(st) { n = n || span(T, i, st); });
+                    if (n && !T.slice(i, i + n).some(function(t) { return t.charAt(0) === ''; })) {
+                        T.splice(i, n, '' + k + '' + T.slice(i, i + n).join('') + ''); nt.hit = true;
+                    }
+                }
+            }
+        });
+        notes.forEach(function(nt) { if (!nt.hit) rest.push('＊' + nt.word + '：' + nt.text); });
+        return (kw._fn = { lines: lines.map(function(T) { return T.join(''); }), notes: notes, names: names, rest: rest });
+    }
+    function arKwFn(html) { return html.replace(/(\d+)/g, '<span class="ar-fn" data-kn="$1" role="button" tabindex="0">').replace(//g, '</span>'); }
+    function arKwBindNotes(body, kw) {
+        var fn = arKwNotes(kw);
+        body.querySelectorAll('.ar-fn[data-kn]').forEach(function(el) { arBindTap(el, function() {
+            var nt = fn.notes[el.dataset.kn];
+            arPopup(el, '<span class="footnote-pop-word">' + arMarkup(escapeHtml(nt.word)) + '</span>' + arMarkup(escapeHtml(nt.text)));
+        }); });
+    }
     function arPlainLine(t) { return String(t).replace(/\{s\|[^{}]+\}|\{i\}|\{□_\}|\{\^\}|\{<\}|\{v\+?\}/g, '').replace(/\{>\|((?:[^{}]|\{[^{}]*\})+)\}/g, '$1').replace(/\{□\|([^{}]+)\}/g, '$1').replace(/\{r\|([^|{}]+)\|[^{}]+\}/g, '$1').replace(/<[^>]+>/g, '').replace(/\[(\d+)\]/g, '（　）'); }
     // 単語: the book's word list with its Korean meanings. Tap a word to hear it; ＋ puts it in the 単語帳.
     // furigana under the kanji, centered on them and free to run past their edges (ruby would spread the kanji apart)
@@ -12081,8 +12144,9 @@
         }
         var draw = function() {
             var right = ans.filter(function(a, i) { return ok(i + 1); }).length;
+            var kfn = arKwNotes(kw);
             var lines = kw.lines.map(function(l, li) {
-                var html = arMarkup(l[1]).replace(/\[(\d+)\]/g, function(m, n) {
+                var html = arKwFn(arMarkup(kfn.lines[li])).replace(/\[(\d+)\]/g, function(m, n) {
                     n = +n; var v = st.kaiwa[n], cls = v ? (ok(n) ? ' ok' : ' ng') : '';
                     return '<button class="kw-blank' + cls + (act === n ? ' act' : '') + '" data-n="' + n + '"><i>' + '①②③④⑤⑥⑦⑧⑨⑩'.charAt(n - 1) + '</i>' + (v ? escapeHtml(v) : '') + '</button>';
                 });
@@ -12095,8 +12159,9 @@
             // a dialogue with no blanks (kw.answers empty): just the lines to read and hear; kw.names = who A and B are
             if (!ans.length) {
                 body.innerHTML = (kw.scene ? '<h3 class="kw-title">' + escapeHtml(kw.scene.replace(/^＜|＞$/g, '')) + '</h3>' : '') + '<div class="ar-intro">' + '本文に関連した会話です。' + (player && kw.segs ? '本のCDの音声で聞けます。🔊でその行だけをもう一度聞けます。' : '🔊で一行ずつ読み上げを聞けます（本ではCDの音声を聞きます）。') +
-                    (kw.names ? '<br>' + Object.keys(kw.names).map(function(k) { return '<b class="kw-nm-' + escapeHtml(k) + '">' + escapeHtml(k) + '＝' + escapeHtml(kw.names[k]) + '</b>'; }).join('　') : '') + '</div>' +
-                    '<div class="kw-dialog">' + lines + '</div>' + (kw.note ? '<div class="ar-intro">' + escapeHtml(kw.note) + '</div>' : '');
+                    (kw.names ? '<br>' + Object.keys(kw.names).map(function(k) { return '<b class="kw-nm-' + escapeHtml(k) + '">' + escapeHtml(k) + '＝' + (k in kfn.names ? arKwFn('\uE000' + kfn.names[k] + '\uE001' + escapeHtml(kw.names[k]) + '\uE002') : escapeHtml(kw.names[k])) + '</b>'; }).join('　') : '') + '</div>' +
+                    '<div class="kw-dialog">' + lines + '</div>' + (kfn.rest.length ? '<div class="ar-intro">' + arMarkup(escapeHtml(kfn.rest.join('　'))) + '</div>' : '');
+                arKwBindNotes(body, kw);
                 if (player) body.insertBefore(player, body.querySelector('.kw-dialog'));          // the book's recording, under the title and directions (still sticks to the top while you scroll)
                 body.querySelectorAll('.kw-say').forEach(function(b) {
                     b.addEventListener('click', function() { if (player && kw.segs) { player.playLine(+b.dataset.l); return; } speakText(escapeHtml(arTtsKana(arPlainLine(kw.lines[b.dataset.l][1])))); });
@@ -12108,6 +12173,7 @@
                     : '本文に関連した会話です。（　）をタップして、下の語群から入る言葉を選びましょう（本ではCDを聞きながら書き取ります。🔊で読み上げを聞けます）。答えは本の正答です。') + '</div>' +
                 '<div class="kw-dialog">' + lines + '</div>' +
                 '<div class="kw-bank">' + (act ? '<div class="kw-bank-k">' + '①②③④⑤⑥⑦⑧⑨⑩'.charAt(act - 1) + ' に入る言葉</div>' : '<div class="kw-bank-k done">全部できました</div>') + '<div class="kw-chips">' + bank + '</div></div>';
+            arKwBindNotes(body, kw);
             if (player) body.insertBefore(player, body.firstChild);          // a direct child of the scroller, so it stays at the top while you scroll
             body.querySelectorAll('.kw-blank').forEach(function(b) {
                 b.addEventListener('click', function() { var n = +b.dataset.n; if (st.kaiwa[n] && !ok(n)) { delete st.kaiwa[n]; saveAdv(); } act = n; draw(); });
