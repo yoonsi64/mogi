@@ -40444,7 +40444,7 @@
                             "3 日本社会に未解決の問題がたくさん存在していること。",
                             "4 希望に満ち溢れた、輝かしい成長の時代の幕開け。"
                         ],
-                        "note": "本文「この『経済白書』は本文の全体を通して、むしろ新たな努力が必要であることを国民に訴えているのである」から。2と4は、フレーズを字面通りに読んだ場合の意味で、本文はそれを否定しています。3は同年の『厚生白書』が強調したことです。"
+                        "note": "本文「この『経済白書』は本文の全体を通して、むしろ新たな努力が必要であることを国民に訴えているのである」から。「苦しい時期の終了」や「輝かしい時代の幕開け」は、フレーズを字面通りに読んだ場合の意味で、本文はそれを否定しています。「未解決の問題」は同年の『厚生白書』が強調したことです。"
                     }
                 ]
             },
@@ -41165,7 +41165,7 @@
                             "3 「元気付ける」という言葉からも分かるように、元気は外側から与えられるものである。",
                             "4 元気玉は、あくまで漫画の上でのものであって、現実の出来事とは関係がない。"
                         ],
-                        "note": "本文「元気玉は、人や自然を無条件で信頼することで最強の力を得るのである」から。善人か悪人かの区別がないのは元気を与える側で、元気玉を扱えるのは邪な心を持たない「人」だけなので1は誤り。3は「人々の「間」にある」、4は最終段落と合いません。"
+                        "note": "本文「元気玉は、人や自然を無条件で信頼することで最強の力を得るのである」から。善人か悪人かの区別がないのは元気を与える側で、元気玉を扱えるのは邪な心を持たない「人」だけです。また、元気は「人々の「間」にある」もので、元気玉は「現実を生きている我々」にも必要だと述べています。"
                     }
                 ]
             }
@@ -42418,7 +42418,7 @@
                             "3 『銀河鉄道の夜』や『風の又三郎』は、子供には大変人気のある作品である。",
                             "4 宮沢賢治は、自分が得た知識を農民に伝えながら、人々の幸福を願い続けていた。"
                         ],
-                        "note": "本文「その知識を農民たちの生活に生かすために講義をしてまわった」「人々の幸福を願う彼の思いの結晶」から。現代人の心に響くのは賢治の「理想」で（1）、賢治は童話作家・詩人で（2）、作品は子供ばかりでなく大人にも愛されている（3）。"
+                        "note": "本文「その知識を農民たちの生活に生かすために講義をしてまわった」「人々の幸福を願う彼の思いの結晶」から。現代人の心に響くのは理想郷そのものではなく賢治の「理想」で、賢治は小説家ではなく童話作家・詩人、作品は子供ばかりでなく大人にも愛されています。"
                     }
                 ]
             }
@@ -44840,7 +44840,7 @@
                             "3 盛田が考えたことを実行しても、いつも成功するとは限らなかった。",
                             "4 ソニーは日本の大企業であるが、他の国の人々にはあまり知られていない。"
                         ],
-                        "note": "本文「もちろん、果断な実行力が成功ばかりをもたらすとは限らなかった」から。二人は「戦時科学技術研究委員会」で出会い（1）、盛田は他人と同じやり方では勝てないと考え（2）、ソニーは世界的ブランドに成長した（4）。"
+                        "note": "本文「もちろん、果断な実行力が成功ばかりをもたらすとは限らなかった」から。二人は学生時代ではなく「戦時科学技術研究委員会」で出会い、盛田は他人と同じやり方では勝てないと考え、ソニーは世界的ブランドに成長しました。"
                     }
                 ]
             },
@@ -45464,7 +45464,7 @@
                             "3 個性を生かすような考えは持っていなかった。",
                             "4 枠にはまったような従順な社員は欲しがらなかった。"
                         ],
-                        "note": "本文「小成に甘んじる経営者たちは、枠にはまった従順な社員を求めるようになる」とあり、4は逆。"
+                        "note": "本文「小成に甘んじる経営者たちは、枠にはまった従順な社員を求めるようになる」とあり、「従順な社員は欲しがらなかった」は逆。"
                     }
                 ]
             },
@@ -51444,7 +51444,7 @@
         var st = advState(id);
         // when it was last opened: 学ぶ › 教材's 最近使った順 for the 読解 books
         st.at = Date.now(); saveAdv();
-        ar = { id: id, baseId: id, full: arColSplit(READINGS[id]), tab: tab || st.tab || 'text' };
+        ar = { id: id, baseId: id, full: arColSplit(READINGS[id]), tab: tab || st.tab || 'text', mix: String(Math.random()).slice(2, 10) };   // mix: the choices of unanswered questions are shuffled afresh each time the screen is opened
         ar.r = ar.full;
         var tabs = ar.r.tabs || AR_TABS;
         if (ar.r.colPages) tabs = tabs.slice(0, 1).concat([['column', 'コラム']], tabs.slice(1));     // the コラム: its own tab, next to 本文
@@ -52428,15 +52428,19 @@
         for (var j = out.length - 1; j > 0; j--) { h = (Math.imul(h ^ (h >>> 15), 2246822507) + 0x9e3779b9) >>> 0; var k = (h >>> 8) % (j + 1), t = out[j]; out[j] = out[k]; out[k] = t; }
         return out;
     }
+    // a numbered blank （❶　） / （②） : the number set in the middle of the brackets
+    function arBlankNo(h) { return h.replace(/[（(][\s　]*([❶-❿①-⑳])[\s　]*[）)]/g, '（<span class="kj-bn">$1</span>）'); }
     function arKanjiItemHtml(key, it, st) {
         var res = st.kanji[key] || {}, done = res.ok !== undefined;
         return '<div class="kj-item' + (arIsOX(it) ? ' kj-ox' : '') + (res.ok === true ? ' ok' : res.ok === false ? ' ng' : '') + '" data-k="' + key + '">' +
-            '<div class="kj-q">' + (it.q ? escapeHtml(it.q) : escapeHtml(it.pre || '') + arKjBlank(it.k, done && (it.pre || it.post) ? it.a : '') + escapeHtml(it.post || '')) + '</div>' +
-            // a question with numbered choices (it.q) keeps the book's order, unless the choices are our own
-            // (the book's question is write-in: its note says so, or it.shuffle), which were written answer-first
-            '<div class="kj-opts">' + (it.q && !it.shuffle && !/選択肢はClaude/.test(it.note || '') ? it.opts : arShuffled(it.opts, ar.id + key)).map(function(o) {
+            '<div class="kj-q">' + (it.q ? arBlankNo(escapeHtml(it.q)) : escapeHtml(it.pre || '') + arKjBlank(it.k, done && (it.pre || it.post) ? it.a : '') + escapeHtml(it.post || '')) + '</div>' +
+            // the choices of a question not yet answered are shuffled afresh each time the screen is opened (ar.mix), in every
+            // book; an answered one keeps a fixed order. ○× keep ○ first. The book's numbers (1 …, 2 …) are dropped from the
+            // labels, as they no longer match the order (the value keeps them, so answers and saved results still match)
+            '<div class="kj-opts">' + (arIsOX(it) ? it.opts : arShuffled(it.opts, ar.id + key + (done ? '' : ar.mix || ''))).map(function(o) {
                 var cls = done ? (o === it.a ? ' right' : o === res.v ? ' wrong' : '') : '';
-                return '<button class="kj-opt' + cls + '" data-v="' + escapeHtml(o) + '"' + (done ? ' disabled' : '') + '>' + escapeHtml(o) + '</button>';
+                var label = it.opts.every(function(x) { return /^[1-9１-９][\s　]/.test(x); }) ? o.replace(/^[1-9１-９][\s　]+/, '') : o;
+                return '<button class="kj-opt' + cls + '" data-v="' + escapeHtml(o) + '"' + (done ? ' disabled' : '') + '>' + escapeHtml(label) + '</button>';
             }).join('') + '</div>' +
             '<div class="kj-res">' + arKanjiResult(it, res) + '</div></div>';
     }
@@ -52476,7 +52480,8 @@
     function arKanjiResult(it, res) {
         if (res.ok === undefined) return '';
         if (arIsOX(it)) return it.note ? '<span class="kj-note">' + escapeHtml(it.note) + '</span>' : '';
-        var full = it.q ? '<b>' + escapeHtml(it.a) + '</b>' : escapeHtml(it.pre || '') + '<b>' + escapeHtml(it.a) + '</b>' + escapeHtml(it.post || '');
+        var aa = (it.opts || []).every(function(x) { return /^[1-9１-９][\s　]/.test(x); }) ? String(it.a).replace(/^[1-9１-９][\s　]+/, '') : it.a;   // without the book's number, as on the buttons
+        var full = it.q ? '<b>' + escapeHtml(aa) + '</b>' : escapeHtml(it.pre || '') + '<b>' + escapeHtml(it.a) + '</b>' + escapeHtml(it.post || '');
         return '<div class="kj-res-row"><span class="kj-res-text">' + (res.ok ? '<span class="kj-mark">○</span>' : '<span class="kj-mark">✕</span>正解は ') + '<span class="kj-res-sent">' + full + '</span></span>' +
             '<button class="kj-say" aria-label="読み上げ"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13 7a4 4 0 0 1 0 6M15.2 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>' +
             (it.note ? '<span class="kj-note">' + escapeHtml(it.note) + '</span>' : '');
@@ -52488,7 +52493,7 @@
             // 情報検索: the notice (r.infoHtml, the book's own layout) above its questions
             (r.infoHtml ? '<div class="reading-box ar-info">' + r.infoHtml + '</div>' : '');
         r.kanji.forEach(function(sec, si) {
-            html += '<section class="ar-sec"><h3 class="ar-sec-title"><span class="ar-qno">' + (si + 1) + '</span>' + escapeHtml(sec.title) + '</h3>';
+            html += '<section class="ar-sec"><h3 class="ar-sec-title"><span class="ar-qno">' + (si + 1) + '</span><span>' + arBlankNo(escapeHtml(sec.title)) + '</span></h3>';
             if (sec.items) html += '<div class="' + (sec.yomi ? 'kj-yomi' : sec.wide ? 'kj-list' : 'kj-grid') + '">' + sec.items.map(function(it, i) { return arKanjiItemHtml(si + '-' + i, it, st); }).join('') + '</div>';
             if (sec.pairs) html += '<div class="kj-pairs">' + sec.pairs.map(function(p, pi) {
                 return '<div class="kj-pair">' + p.map(function(it, j) { return arKanjiItemHtml(si + '-' + pi + '-' + j, it, st); }).join('') + '</div>';
