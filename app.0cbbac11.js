@@ -21898,7 +21898,7 @@
     var speechSession = 0;
 
     // words the speech voices misread everywhere (拝聴 comes out as わいちょう): spoken in kana in every mode
-    var TTS_KANA_ALL = { '拝聴': 'ハイチョウ' };   // (in katakana: a は on its own is read as the particle わ)
+    var TTS_KANA_ALL = { '拝聴': 'ハイチョウ', '異者': 'いしゃ' };   // 異者: without furigana some voices say ことなもの   // (in katakana: a は on its own is read as the particle わ)
     // 読み上げ follows the furigana. SAY_SRC (window.MogiSay) lists the furigana words whose kanji a voice can be trusted to read
     // the way the furigana says; those are spoken from the kanji (the accent is more natural), every other furigana word from its
     // furigana. Until the list is in, all of them are spoken from the furigana.
