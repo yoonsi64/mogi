@@ -39650,7 +39650,7 @@
         "bio": {
             "photo": "data:image/jpeg;base64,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",
             "years": "（1935～2024）",
-            "text": "指揮者。各地の交響楽団の音楽監督を務め、現在、ウィーン国立歌劇場の音楽監督を務めている。",
+            "text": "指揮者。各地の交響楽団の音楽監督を務め、ウィーン国立歌劇場の音楽監督も務めた。",
             "meigen": "技術の上手下手ではない。その心が人をうつのだ。",
             "source": "名言の出典：小澤征爾『ボクの音楽武者修行』新潮文庫"
         }
@@ -42187,6 +42187,612 @@
             "meigenBy": "葛城ミサト『新世紀エヴァンゲリオン』より",
             "setsumei": "奇跡というものは、自然に「起きる」ことによってではなく、自ら「起こす」ことによってこそ価値が出るものなのである。",
             "source": "名言の出典：『新世紀エヴァンゲリオン』テレビシリーズ第12話「奇跡の価値は」"
+        }
+    };
+    READINGS['mg2-7'] = {
+        "id": "mg2-7",
+        "book": "meigen-dokkai-2",
+        "no": 7,
+        "chapter": "理想郷からの愛のメッセージ",
+        "title": "理想郷からの愛のメッセージ",
+        "author": "宮沢賢治",
+        "authorHtml": "<ruby>宮<rt>みや</rt>沢<rt>ざわ</rt></ruby>　<ruby>賢<rt>けん</rt>治<rt>じ</rt></ruby>",
+        "tabs": [
+            [
+                "text",
+                "本文"
+            ],
+            [
+                "q",
+                "考えよう"
+            ],
+            [
+                "kanji",
+                "読解チェック"
+            ],
+            [
+                "words",
+                "語彙"
+            ],
+            [
+                "bunkei",
+                "表現・文法"
+            ],
+            [
+                "kaiwa",
+                "会話"
+            ],
+            [
+                "bio",
+                "人物"
+            ]
+        ],
+        "notes": {
+            "1": {
+                "word": "日蓮宗",
+                "text": "日蓮を祖とする、日本の仏教のうちの1つ。"
+            },
+            "2": {
+                "word": "ほんたうのさいはい(本当の幸い)",
+                "text": "真の幸せのこと。「たう」「はい」は旧仮名遣いで、それぞれ「トウ」「ワイ」と発音する。"
+            },
+            "3": {
+                "word": "エスペラント語",
+                "text": "ポーランドのザメンホフが考えた人工の国際語。"
+            }
+        },
+        "pages": [
+            {
+                "p": 72,
+                "lines": [
+                    "　{r|宮沢賢治|みや/ざわ/けん/じ}は、日本で最も愛されている童話作家であり、詩人であ",
+                    "る。彼の故郷である、{r|岩手県花巻|いわ/て/けん/はな/まき}には、彼の名にちなんだ多くの店",
+                    "があり、賢治の名を{r|冠|かん}したバスが{r|街路|がい/ろ}を走っている。単に作家とし",
+                    "て著名な人物ならば、{r|夏目漱石|なつ/め/そう/せき}、{r|森鷗外|もり/おう/がい}、{r|川端康成|かわ/ばた/やす/なり}、{r|村上春樹|むら/かみ/はる/き}など",
+                    "{r|枚挙|まい/きょ}に{r|暇|いとま}がない。しかし、多くの人からこれほど親し<b>げ</b>にその名を",
+                    "呼ばれる作家は、賢治<b>をおいて</b>そうはいないだろう。",
+                    "　賢治はその生涯のほとんどを故郷の岩手県で過ごした。彼の{r|生家|せい/か}",
+                    "は裕福な{r|質屋|しち/や}であったが、その土地の農民たちは貧しい暮らしをし",
+                    "ていた。そのため彼は、「自分の豊かな生活は、貧しい人々から{r|搾取|さく/しゅ}",
+                    "した富に支えられているのではないか」と思い悩んだ。そうした",
+                    "苦悩に加え、仏教徒としての使命感――彼は熱心な{n1|{r|日蓮宗|にち/れん/しゅう}}{r|徒|と}だっ",
+                    "た――に{r|駆|か}られて、❶<u>彼は生涯にわたって農民の生活を改善するた</u>",
+                    "<u>めの活動に身を捧げた</u>。農学を学んだだけでなく、あらゆる科学、",
+                    "哲学、芸術を{r|貪欲|どん/よく}に吸収し、その知識を農民たちの生活に生かすた",
+                    "めに講義をしてまわった。「世界全体が幸福にならない<b>限りは</b>、個",
+                    "人の幸福はありえない」という言葉は、そうした活動の中で{r|育|はぐく}まれ",
+                    "た、人々の幸福を願う彼の思いの結晶である。",
+                    "　賢治の作品は{r|没後|ぼつ/ご}70{r|余年|よ/ねん}を経た今日に至っても、その魅力を失っ",
+                    "ていない。それ<b>どころか</b>ますます人気を増している。『{r|銀河鉄道|ぎん/が/てつ/どう}の",
+                    "{r|夜|よる}』や『{r|風|かぜ}の{r|又三郎|また/さぶ/ろう}』、『グスコーブドリの{r|伝記|でん/き}』など、❷<u>彼の書き残</u>",
+                    "<u>した作品</u>はいまや日本の童話のスタンダードとして、子供ばかりで",
+                    "なく大人にも愛されている。リズミカルな文体の上に歌や楽器と",
+                    "いった音楽的要素がちりばめられ、科学用語が多用されるのが魅力",
+                    "だが、賢治の作品の{r|真髄|しん/ずい}は、物語を貫く自己犠牲の精神や{r|倫理的|りん/り/てき}",
+                    "な問いかけ、そして「{r|異者|い/しゃ}」との交わりにある。『グスコーブドリの"
+                ]
+            },
+            {
+                "p": 73,
+                "lines": [
+                    "伝記』では、主人公は自然災害から人々を守るために、自らを犠牲",
+                    "にする。『銀河鉄道の夜』では、「{n2|ほん{r|た|と}うのさいはい(本当の幸い)}",
+                    "は一体何だろう」という問いが主題となっている。また彼の多くの",
+                    "作品に、{r|山男|やま/おとこ}や{r|狼|おおかみ}、風の{r|精|せい}、{r|山猫|やま/ねこ}といった自然からの異者が登場",
+                    "し、人間たちと交流している。",
+                    "　賢治の想像力が描き出そうとしたのは、「イーハトーブ」(「岩手」を",
+                    "{n3|エスペラント語}風にしたもの)という名のひとつの理想郷である。",
+                    "そこでは、農民たちと自然からの異者たちが共存している。物語の",
+                    "中で彼らを結び付けているのは、科学や音楽の力であり、人々の",
+                    "「ほんたうのさいはい」を求め続けた賢治自身の思いである。賢治の",
+                    "{r|眼差|まな/ざ}しは常に、農民が芸術や科学を{r|介|かい}して自然と結びつく、この理",
+                    "想郷に注がれていた。そして、科学と自然が調和を失って対立し、",
+                    "他者との交わりもぎこちなくなった現代を生きる人々の心には、こ",
+                    "の賢治の理想が深く響くのである。「すべての生き物のほんたう(本",
+                    "当)の幸福をさがさなければいけない」(『手紙四』)という、万物に注",
+                    "がれた彼の愛は、今も人々の心に訴え続けている。",
+                    "{>|名言の出典：宮沢賢治『宮沢賢治全集』{r|筑摩書房|ちく/ま/しょ/ぼう}}"
+                ]
+            }
+        ],
+        "qTitle": "ウォームアップ・読む前に",
+        "exNote": "本文に基づく解答例です（解答付録は未提供）。",
+        "tebiki": [
+            {
+                "t": "ウォームアップ：「あなたにとっての幸福」とはどんなものでしょうか。どんなものに対して、どんな時に「幸福」と思うのでしょうか。それぞれ考えたことを話してみましょう。"
+            },
+            {
+                "t": "読む前に ① 宮沢賢治はどんな学問を学びましたか。",
+                "ex": "農学（さらに、あらゆる科学、哲学、芸術を貪欲に吸収した）",
+                "quote": "農学を学んだ",
+                "page": 72
+            },
+            {
+                "t": "② 宮沢賢治の作品の真髄はどこにありますか。",
+                "ex": "物語を貫く自己犠牲の精神や倫理的な問いかけ、そして「異者」との交わり。",
+                "quote": "真髄",
+                "page": 72
+            },
+            {
+                "t": "③ 「イーハトーブ」は、どんな場所ですか。その内容を表す一文を抜き出しましょう。",
+                "ex": "「そこでは、農民たちと自然からの異者たちが共存している。」",
+                "quote": "そこでは、農民たち",
+                "page": 73
+            }
+        ],
+        "ronriTitle": "タスク",
+        "ronri": [
+            {
+                "t": "あなたがこれまでに読んだ文学作品(韓国のものでも、日本のものでも良い)の中で、特に好きなものはありますか。その中で、印象に残った場面や言葉、表現を探し、それを紹介する文章を書きましょう。どうして印象に残ったのかも合わせて書きましょう。"
+            },
+            {
+                "t": "作品名(韓国のものなら日本語訳を付ける)"
+            },
+            {
+                "t": "印象に残った場面・言葉"
+            },
+            {
+                "t": "印象に残った理由"
+            }
+        ],
+        "kanjiIntro": "本の「読解チェック」です。答えは本文に基づいて作成しました（解答付録は未提供）。書き込み式の設問には選択肢を追加しています。",
+        "kanji": [
+            {
+                "title": "Q1 ❶「彼は生涯にわたって農民の生活を改善するための活動に身を捧げた」とあるが、そうするきっかけとなったことは何か。二つ挙げなさい。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "1",
+                        "a": "自分の豊かな生活は、貧しい人々から搾取した富に支えられているのではないかという苦悩",
+                        "opts": [
+                            "自分の豊かな生活は、貧しい人々から搾取した富に支えられているのではないかという苦悩",
+                            "農学を学んで、農民に講義をしてまわりたいという夢",
+                            "童話作家として、多くの人から親しげに名を呼ばれたいという願い",
+                            "科学と自然が対立した現代社会への不安"
+                        ],
+                        "note": "※原本は書き込み式の問題（選択肢はClaudeが作成）。本文「「自分の豊かな生活は、貧しい人々から搾取した富に支えられているのではないか」と思い悩んだ。そうした苦悩に加え」から。"
+                    },
+                    {
+                        "q": "2",
+                        "a": "仏教徒（熱心な日蓮宗徒）としての使命感",
+                        "opts": [
+                            "仏教徒（熱心な日蓮宗徒）としての使命感",
+                            "裕福な質屋の家業を継ぐ責任感",
+                            "エスペラント語を広めたいという使命感",
+                            "作家としての名誉を求める気持ち"
+                        ],
+                        "note": "※原本は書き込み式の問題（選択肢はClaudeが作成）。本文「仏教徒としての使命感――彼は熱心な日蓮宗徒だった――に駆られて」から。"
+                    }
+                ]
+            },
+            {
+                "title": "Q2 ❷「彼の書き残した作品」とあるが、その特徴として正しいものには○を、誤っているものには×をつけなさい。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "1　魅力的な部分は、科学用語だけを扱ってリズムを表現しているところである。",
+                        "a": "×",
+                        "opts": [
+                            "○",
+                            "×"
+                        ],
+                        "note": "魅力は「リズミカルな文体の上に歌や楽器といった音楽的要素がちりばめられ、科学用語が多用される」ところで、科学用語「だけ」ではない。"
+                    },
+                    {
+                        "q": "2　その内容の核となっているものは、自己犠牲や倫理的な問いかけなどである。",
+                        "a": "○",
+                        "opts": [
+                            "○",
+                            "×"
+                        ],
+                        "note": "「賢治の作品の真髄は、物語を貫く自己犠牲の精神や倫理的な問いかけ、そして「異者」との交わりにある」とある。"
+                    },
+                    {
+                        "q": "3　人間と、自然災害や動物といった異者との交わりを描いている。",
+                        "a": "×",
+                        "opts": [
+                            "○",
+                            "×"
+                        ],
+                        "note": "異者は「山男や狼、風の精、山猫といった自然からの異者」で、自然災害は異者ではない（『グスコーブドリの伝記』で主人公が人々を守る相手）。"
+                    }
+                ]
+            },
+            {
+                "title": "Q3 本文の内容に最も合っているものを一つ選びなさい。",
+                "wide": true,
+                "items": [
+                    {
+                        "q": "最も合っているものはどれか。",
+                        "a": "4 宮沢賢治は、自分が得た知識を農民に伝えながら、人々の幸福を願い続けていた。",
+                        "opts": [
+                            "1 自然との関係が壊れ、他者との交わりもぎこちなくなった現代人にとって、理想郷がよりどころである。",
+                            "2 宮沢賢治は夏目漱石や川端康成とならんで、小説家として有名である。",
+                            "3 『銀河鉄道の夜』や『風の又三郎』は、子供には大変人気のある作品である。",
+                            "4 宮沢賢治は、自分が得た知識を農民に伝えながら、人々の幸福を願い続けていた。"
+                        ],
+                        "note": "本文「その知識を農民たちの生活に生かすために講義をしてまわった」「人々の幸福を願う彼の思いの結晶」から。現代人の心に響くのは賢治の「理想」で（1）、賢治は童話作家・詩人で（2）、作品は子供ばかりでなく大人にも愛されている（3）。"
+                    }
+                ]
+            }
+        ],
+        "wordsIntro": "本の「語彙・表現ボックス」です。言葉をタップすると読み上げます。＋で単語帳に追加（意味は韓国語のまま入ります）。",
+        "words": [
+            {
+                "sec": "語彙・表現ボックス",
+                "list": [
+                    [
+                        "ちなむ",
+                        "ちなむ",
+                        "연유하다, 관련되다"
+                    ],
+                    [
+                        "冠する",
+                        "かんする",
+                        "(칭호 등을)붙이다, 씌우다"
+                    ],
+                    [
+                        "街路",
+                        "がいろ",
+                        "가로, 거리"
+                    ],
+                    [
+                        "枚挙",
+                        "まいきょ",
+                        "하나하나 셈"
+                    ],
+                    [
+                        "生家",
+                        "せいか",
+                        "생가"
+                    ],
+                    [
+                        "質屋",
+                        "しちや",
+                        "전당포"
+                    ],
+                    [
+                        "搾取する",
+                        "さくしゅする",
+                        "착취하다"
+                    ],
+                    [
+                        "富",
+                        "とみ",
+                        "부, 재산"
+                    ],
+                    [
+                        "苦悩",
+                        "くのう",
+                        "고뇌"
+                    ],
+                    [
+                        "使命感",
+                        "しめいかん",
+                        "사명감"
+                    ],
+                    [
+                        "駆る",
+                        "かる",
+                        "마음을 사로잡다, 달리다, 몰다"
+                    ],
+                    [
+                        "生涯",
+                        "しょうがい",
+                        "생애"
+                    ],
+                    [
+                        "身を捧げる",
+                        "みをささげる",
+                        "몸을 바치다"
+                    ],
+                    [
+                        "農学",
+                        "のうがく",
+                        "농학"
+                    ],
+                    [
+                        "貪欲に",
+                        "どんよくに",
+                        "탐욕스럽게"
+                    ],
+                    [
+                        "吸収する",
+                        "きゅうしゅうする",
+                        "흡수하다"
+                    ],
+                    [
+                        "生かす",
+                        "いかす",
+                        "살리다"
+                    ],
+                    [
+                        "育む",
+                        "はぐくむ",
+                        "기르다, 키우다"
+                    ],
+                    [
+                        "没後",
+                        "ぼつご",
+                        "사후, 사망 후"
+                    ],
+                    [
+                        "～余年",
+                        "よねん",
+                        "~여년"
+                    ],
+                    [
+                        "ちりばめる",
+                        "ちりばめる",
+                        "여기저기 박다, 새기다"
+                    ],
+                    [
+                        "多用する",
+                        "たようする",
+                        "다용하다, 많이 쓰다"
+                    ],
+                    [
+                        "真髄",
+                        "しんずい",
+                        "진수"
+                    ],
+                    [
+                        "貫く",
+                        "つらぬく",
+                        "관철하다"
+                    ],
+                    [
+                        "自己犠牲",
+                        "じこぎせい",
+                        "자기희생"
+                    ],
+                    [
+                        "倫理的",
+                        "りんりてき",
+                        "윤리적"
+                    ],
+                    [
+                        "問いかけ",
+                        "といかけ",
+                        "질문"
+                    ],
+                    [
+                        "異者",
+                        "いしゃ",
+                        "다른 사람"
+                    ],
+                    [
+                        "交わり",
+                        "まじわり",
+                        "사귐, 교제"
+                    ],
+                    [
+                        "主人公",
+                        "しゅじんこう",
+                        "주인공"
+                    ],
+                    [
+                        "災害",
+                        "さいがい",
+                        "재해"
+                    ],
+                    [
+                        "犠牲にする",
+                        "ぎせいにする",
+                        "희생하다"
+                    ],
+                    [
+                        "理想郷",
+                        "りそうきょう",
+                        "이상향"
+                    ],
+                    [
+                        "共存する",
+                        "きょうぞんする",
+                        "공존하다"
+                    ],
+                    [
+                        "結び付ける",
+                        "むすびつける",
+                        "묶다, 연결시키다"
+                    ],
+                    [
+                        "眼差し",
+                        "まなざし",
+                        "눈빛, 시선"
+                    ],
+                    [
+                        "他者",
+                        "たしゃ",
+                        "타자, 다른 사람"
+                    ],
+                    [
+                        "ぎこちない",
+                        "ぎこちない",
+                        "어색하다"
+                    ],
+                    [
+                        "万物",
+                        "ばんぶつ",
+                        "만물"
+                    ]
+                ]
+            }
+        ],
+        "bunkeiIntro": "本の「語彙・表現を深める」（1〜10）と「重要文法」（11〜14）です。例文をタップすると読み上げます。",
+        "bunkei": [
+            {
+                "p": "冠する",
+                "ex": "ある名前や称号を持つ／冠をかぶる",
+                "exJa": true,
+                "s": [
+                    "サッカーの大会の中には、企業の名を<b>{r|冠|かん}した</b>試合がよくある。"
+                ]
+            },
+            {
+                "p": "枚挙に暇がない",
+                "ex": "あまりに多くて、いちいち数え上げることができない",
+                "exJa": true,
+                "s": [
+                    "ビートルズの名曲といえば、<b>{r|枚挙|まい/きょ}に{r|暇|いとま}がない</b>。"
+                ]
+            },
+            {
+                "p": "質屋",
+                "ex": "品物などを預かって、それを{r|担保|たん/ぽ}にお金を貸す店",
+                "exJa": true,
+                "s": [
+                    "かつては生活費が足りなくなると、宝石などを<b>{r|質屋|しち/や}</b>に入れ、{r|一時|いち/じ}しのぎの金を得たものである。"
+                ]
+            },
+            {
+                "p": "身を捧げる",
+                "ex": "自分を犠牲にして、何かに尽くす",
+                "exJa": true,
+                "s": [
+                    "私の祖母は身体の弱い人たちを看病することに生涯<b>{r|身|み}を{r|捧|ささ}げた</b>。"
+                ]
+            },
+            {
+                "p": "没後",
+                "ex": "亡くなった後／死んだ後",
+                "exJa": true,
+                "s": [
+                    "先生の<b>{r|没後|ぼつ/ご}</b>10年がたったが、まだ先生のことを時々思い出す。"
+                ]
+            },
+            {
+                "p": "ちりばめる",
+                "ex": "ところどころに配置する・散らす",
+                "exJa": true,
+                "s": [
+                    "姉はビーズが<b>ちりばめられた</b>ドレスを結婚式で着たいと思っている。"
+                ]
+            },
+            {
+                "p": "問いかけ",
+                "ex": "質問すること／問題をなげかけること",
+                "exJa": true,
+                "s": [
+                    "あなたのその難しい<b>{r|問|と}いかけ</b>に答えるのはなかなか大変だ。"
+                ]
+            },
+            {
+                "p": "異者",
+                "ex": "自分とは違うもの。ここでは、日常的には出会うことのない存在のこと",
+                "exJa": true,
+                "s": [
+                    "その物語は、怪獣という<b>{r|異者|い/しゃ}</b>が人間の世界に現われるというものだった。"
+                ]
+            },
+            {
+                "p": "眼差し",
+                "ex": "視線／ものを見る目の表情のこと",
+                "exJa": true,
+                "s": [
+                    "自分と同い年で、非常に活躍している人には、尊敬の<b>{r|眼差|まな/ざ}し</b>を向けたくなるものだ。"
+                ]
+            },
+            {
+                "p": "ぎこちない",
+                "ex": "動作や状態がなめらかではない",
+                "exJa": true,
+                "s": [
+                    "{r|初対面|しょ/たい/めん}の相手と話すときは、どうも<b>ぎこちない</b>しゃべり方になってしまう。"
+                ]
+            },
+            {
+                "p": "～げ",
+                "ko": "~하는 듯이",
+                "exJa": true,
+                "ex": "主にイ形容詞に接続し、「完全ではないが、～という状態に近い」という意味を表す。また、感情を表す形容詞とともに用いると、外観から状態を推察する「～そうだ」の意味に近くなる。",
+                "src": "しかし、多くの人からこれほど親し<b>げ</b>にその名を呼ばれる作家は、賢治をおいてそうはいないだろう。",
+                "s": [
+                    "アパートの付近に、最近怪し<b>げ</b>な男がうろうろしているのを見た。",
+                    "彼女は悲し<b>げ</b>にうつむいて、涙を浮かべていた。どうしたのだろうか。"
+                ]
+            },
+            {
+                "p": "～をおいて",
+                "ko": "~을 제외하고",
+                "exJa": true,
+                "ex": "「～を除いて(除くと)」という意味。「～をおいて…ない」という否定を伴った形で「～以外には無い」という意味で使うことが多い。",
+                "src": "しかし、多くの人からこれほど親しげにその名を呼ばれる作家は、賢治<b>をおいて</b>そうはいないだろう。",
+                "s": [
+                    "宮沢賢治の研究をするなら、A大学の文学部<b>をおいて</b>他にないと思います。",
+                    "結婚するなら彼<b>をおいて</b>誰もいないと思ったことは、間違っていなかった。"
+                ]
+            },
+            {
+                "p": "～限り(は)",
+                "ko": "~하는 동안(에는), ~하는 이상, ~하는 한",
+                "exJa": true,
+                "ex": "「～の範囲／限界のうち」ということを表す。",
+                "src": "「世界全体が幸福にならない<b>限りは</b>、個人の幸福はありえない」という言葉は、そうした活動の中で育まれた、人々の幸福を願う彼の思いの結晶である。",
+                "s": [
+                    "二人が仲直りしない<b>{r|限|かぎ}りは</b>、結婚の話は後にも先にも進まなくなってしまう。",
+                    "台風が来ない<b>限り</b>、市民プールは大体毎日営業している。"
+                ]
+            },
+            {
+                "p": "～どころか",
+                "ko": "~는 커녕",
+                "exJa": true,
+                "ex": "「～はもちろん」「～ばかりではなく」の意味。",
+                "src": "賢治の作品は没後70余年を経た今日に至っても、その魅力を失っていない。それ<b>どころか</b>ますます人気を増している。",
+                "s": [
+                    "兄は、野球<b>どころか</b>キャッチボールも満足にできないくらいの運動{r|音痴|おん/ち}だ。",
+                    "彼はその車を、「高かったのでローンで買った」と言っていたが、私の給料からすれば、高い<b>どころか</b>一生かかっても買えない値段だ。"
+                ]
+            }
+        ],
+        "kaiwa": {
+            "scene": "＜カフェで本を読みながら＞",
+            "names": {
+                "A": "ジウ",
+                "B": "彩"
+            },
+            "answers": [],
+            "lines": [
+                [
+                    "A",
+                    "期末テストが終わったから、今日はゆっくり本を読みたいな。"
+                ],
+                [
+                    "B",
+                    "最近、どんな本読んでるんですか。"
+                ],
+                [
+                    "A",
+                    "近代の小説。結構好きでね。韓国でも有名な{r|川端康成|かわ/ばた/やす/なり}を読むつもり。"
+                ],
+                [
+                    "B",
+                    "私は近代の作家だったら、{r|宮沢賢治|みや/ざわ/けん/じ}が好きですね。彼の「世界全体が幸福にならない限りは、個人の幸福はありえない」って名言に込められている考え方がいいと思うんです。川端康成以外に韓国で有名な日本人の作家っていますか。"
+                ],
+                [
+                    "A",
+                    "近代でいうと、{r|夏目漱石|なつ/め/そう/せき}とか{r|芥川龍之介|あくた/がわ/りゅう/の/すけ}、現代なら{r|村上春樹|むら/かみ/はる/き}とか{r|吉本|よし/もと}ばなな……　{r|江国香織|え/くに/か/おり}なんかが有名だね。"
+                ],
+                [
+                    "B",
+                    "そうなんですか。日本の作品が結構知られているんですね。私はあんまり韓国の小説ってよく知らないなー。日本語に翻訳されている韓国の面白い本があれば何か紹介してくれませんか。"
+                ],
+                [
+                    "A",
+                    "私が好きな作家はコン・ジヨンという{r|女流|じょ/りゅう}作家。『遠い空、近き海』という小説がオススメ。ほら、{r|辻仁成|つじ/ひと/なり}は知ってるでしょ？　二人の作家が一緒になって、韓国の女性と日本の男性の{r|純愛|じゅん/あい}を描いたものだよ。"
+                ],
+                [
+                    "B",
+                    "へー、そんなのがあったんですか。じゃあ、それ読んでみます！"
+                ]
+            ]
+        },
+        "bio": {
+            "years": "（1896～1933）",
+            "text": "詩人・童話作家。代表作は、詩『春と修羅』『アメニモマケズ』、童話『銀河鉄道の夜』『注文の多い料理店』など。",
+            "meigen": "世界全体が幸福にならない限りは、個人の幸福は\nありえない。",
+            "source": "名言の出典：宮沢賢治『宮沢賢治全集』筑摩書房"
         }
     };
     READINGS['dk-1'] = {
