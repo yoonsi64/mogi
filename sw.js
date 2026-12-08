@@ -7,7 +7,23 @@ var CACHE = 'mogi-' + ASSETS.join('|').length + '-' + ASSETS.map(function(a) { r
 var FINGERPRINTED = /\.[0-9a-f]{8}\.(js|css)$/;
 var ART = 'mogi-art-1';           // the prints: kept across app updates
 self.addEventListener('install', function(e) {
-    e.waitUntil(caches.open(CACHE).then(function(c) { return c.addAll(ASSETS.map(function(a) { return './' + a; })).catch(function() {}); }).then(function() { return self.skipWaiting(); }));
+    // a new version: only the files whose name changed are downloaded. A file that is already saved from the version
+    // before (same fingerprinted name, so the same content) is copied over from there, so an update that changes one
+    // file no longer downloads all of them again (some 8 MB) while the page is loading.
+    e.waitUntil(caches.open(CACHE).then(function(c) {
+        return caches.keys().then(function(keys) {
+            var old = keys.filter(function(k) { return k !== CACHE && k !== ART && /^mogi-/.test(k); });
+            return Promise.all(ASSETS.map(function(a) {
+                var url = new URL('./' + a, self.location).href;
+                return old.reduce(function(p, k) {
+                    return p.then(function(hit) { return hit || caches.open(k).then(function(oc) { return oc.match(url); }); });
+                }, Promise.resolve(null)).then(function(hit) {
+                    if (hit) return c.put(url, hit);
+                    return fetch(url).then(function(res) { if (res && res.ok) return c.put(url, res); }).catch(function() {});
+                });
+            }));
+        });
+    }).catch(function() {}).then(function() { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function(e) {
     e.waitUntil(caches.keys().then(function(keys) {
