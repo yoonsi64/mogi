@@ -1895,6 +1895,16 @@
         .footnote-pop-word::after { content: '：'; }
         .notice { font-size: 0.95rem; line-height: 1.8; }
         .notice-date { text-align: right; }
+        /* 模擬テスト〈3〉 問題13: the flowchart of who may use the sports center */
+        .notice .kf { margin: 6px 0 12px; }
+        .notice .kf-q { border: 1px solid currentColor; padding: 4px 8px; }
+        .notice .kf-side { display: flex; align-items: center; gap: 6px; margin: 5px 0 0 1.2em; }
+        .notice .kf-lab { white-space: nowrap; font-size: 0.9em; }
+        .notice .kf-r { border: 1px dashed currentColor; padding: 3px 8px; }
+        .notice .kf-r.solid { border-style: solid; }
+        .notice .kf-down { margin: 4px 0 4px 1.2em; font-size: 0.9em; }
+        .notice .kf-time td { vertical-align: top; padding: 2px 8px 2px 0; }
+        .notice .kf-time td:first-child { white-space: nowrap; }
         .notice-title { text-align: center; font-weight: bold; font-size: 1.1rem; margin: 6px 0 10px; text-wrap: balance; }
         .notice-table { margin: 10px auto; border-collapse: collapse; }
         .notice-table td { padding: 2px 10px; vertical-align: top; }
