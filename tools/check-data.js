@@ -1,0 +1,49 @@
+#!/usr/bin/env node
+// Checks that every question has everything the app shows for it. Run before committing new material:
+//   node tools/check-data.js          → prints OK, or lists what is missing and exits with code 1
+// What every question needs:
+//   - a difficulty rating: Q_DIFF[id] (meta.*.js); a 文章の文法 passage is rated once, on its own id
+//   - every reading passage: P_DIFF['p' + id] for a one-question passage, P_DIFF[group] for a group
+//   - a 解説 shown after answering: MOCK_EX[id] (模擬試験 問1〜25) or EXPLAIN[id] (explain.*.js);
+//     a 文章の文法 passage needs EXPLAIN[id + '_' + i] for every blank i
+//   - every 読解 question: READ_EX[id] (readex.*.js) with why, one opts note per choice ("" for the answer)
+//     and hl spans quoted exactly from the passage
+//   - a 模擬試験 (LIBRARIES practiceTest) also needs MOCK_EX for 問1〜25
+// 漢検 questions (types starting with "Kanken") carry their explanation in q.note and are left out.
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const R = path.join(__dirname, '..');
+const file = p => { const f = fs.readdirSync(R).find(x => x.startsWith(p + '.') && x.endsWith('.js')); if (!f) throw new Error('no ' + p + '.*.js'); return path.join(R, f); };
+const g = { console, window: {}, navigator: {}, document: { addEventListener() {} } }; g.self = g; vm.createContext(g);
+for (const p of ['quiz', 'meta', 'explain', 'readex']) vm.runInContext(fs.readFileSync(file(p), 'utf8'), g, { filename: p });
+const get = n => vm.runInContext('typeof ' + n + ' !== "undefined" ? ' + n + ' : undefined', g);
+const Q = get('quizData'), LIBS = get('LIBRARIES'), QD = get('Q_DIFF') || {}, PD = get('P_DIFF') || {}, MX = get('MOCK_EX') || {}, EX = get('EXPLAIN') || {}, RX = get('READ_EX') || {};
+const plain = h => String(h || '').replace(/<rt>.*?<\/rt>/g, '').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/[\s|]/g, '');
+const mock = new Set(LIBS.filter(l => l.practiceTest).map(l => l.id));
+const name = {}; LIBS.forEach(l => name[l.id] = l.short || l.title);
+const out = [];
+const bad = (q, msg) => out.push((name[q.lib] || q.lib) + ' ' + (q.label || q.id) + ' [' + q.id + ']: ' + msg);
+for (const q of Q) {
+  if (/^Kanken/.test(q.type)) continue;
+  if (!QD[q.id]) bad(q, 'no difficulty rating (Q_DIFF in meta.*.js)');
+  if (q.type === 'Comprehension') {
+    const pk = q.group || 'p' + q.id;
+    if (!PD[pk]) bad(q, 'no passage rating (P_DIFF["' + pk + '"] in meta.*.js)');
+    const r = RX[q.id];
+    if (!r) { bad(q, 'no 読解 help (READ_EX in readex.*.js)'); continue; }
+    if (!r.why) bad(q, 'READ_EX has no why');
+    if (!r.opts || r.opts.length !== q.options.length) bad(q, 'READ_EX opts must have one note per choice');
+    else if (r.opts[q.correct] !== '' || r.opts.filter(o => o === '').length !== 1) bad(q, 'READ_EX opts: "" must be the answer\'s note, and only it');
+    const text = plain(q.passage);
+    (r.hl || []).forEach(h => { if (text.indexOf(plain(h)) < 0) bad(q, 'READ_EX hl not found in the passage: ' + h); });
+    if (!(r.hl || []).length) bad(q, 'READ_EX has no hl');
+  } else if (q.type === 'Text Grammar') {
+    q.blanks.forEach((b, i) => { if (!EX[q.id + '_' + i]) bad(q, '空欄' + ((q.blankBase || 0) + i + 1) + ' has no 解説 (EXPLAIN["' + q.id + '_' + i + '"] in explain.*.js)'); });
+  } else {
+    const e = MX[q.id] || EX[q.id];
+    if (!e) bad(q, 'no 解説 (EXPLAIN in explain.*.js' + (mock.has(q.lib) ? ', or MOCK_EX for 問1〜25' : '') + ')');
+    else if (e.opts && q.options && (e.opts.length !== q.options.length || e.opts[q.correct] !== '')) bad(q, '解説 opts must have one note per choice, "" for the answer');
+    if (mock.has(q.lib) && /^問(\d+)$/.test(q.label || '') && +q.label.slice(1) <= 25 && !MX[q.id]) bad(q, '模擬試験 問1〜25 need MOCK_EX (meta.*.js)');
+  }
+}
+if (out.length) { console.log(out.length + ' problem(s):\n' + out.join('\n')); process.exit(1); }
+console.log('OK — ' + Q.length + ' questions checked');

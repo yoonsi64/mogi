@@ -13,3 +13,20 @@ The page loads these scripts in order (index.html); every `name.<hash>.js` is fi
 | `app.*.js` | all the code; runs last and uses the globals above |
 
 The data files are plain globals and run before app.js, so they must not call functions defined in app.js while loading. After editing, re-fingerprint and update the names in index.html and sw.js.
+
+## Adding material
+
+Every question needs more than the question itself. Before committing new material, run
+
+    node tools/check-data.js
+
+It prints `OK` or lists what is missing, and exits with code 1 if anything is. For each question (漢検 questions, which carry their explanation in `note`, are left out) it checks for:
+
+| What | Where |
+|---|---|
+| a difficulty rating | `Q_DIFF[id]` in `meta.*.js` |
+| a rating for every reading passage | `P_DIFF['p' + id]` (one-question passage) or `P_DIFF[group]` in `meta.*.js` |
+| a 解説 shown after answering (文字・語彙・文法, and each blank of 文章の文法 as `id_i`) | `EXPLAIN` in `explain.*.js`; 模擬試験 問1〜25 use `MOCK_EX` in `meta.*.js` |
+| 読解 help: the passage spans the answer rests on (`hl`, quoted exactly), `why`, and a note per choice | `READ_EX` in `readex.*.js` |
+
+`.githooks/pre-commit` runs the same check on every commit; turn it on in a clone with `git config core.hooksPath .githooks`.

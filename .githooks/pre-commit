@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuses a commit while any question is missing its rating, 解説 or 読解 help (see README › Adding material).
+node tools/check-data.js >/tmp/mogi-check.txt 2>&1 || { cat /tmp/mogi-check.txt; echo; echo "Commit stopped: add what is listed above, or commit with --no-verify if you must."; exit 1; }
