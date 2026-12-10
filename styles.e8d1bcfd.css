@@ -1932,6 +1932,16 @@
         .notice .fc-end { grid-column: 1; min-height: 3.8em; }
         .notice .fc-end::before { content: ''; position: absolute; left: var(--fx); right: 0; top: 0; height: 50%; border-left: 1px dashed currentColor; border-bottom: 1px dashed currentColor; }
         .notice .fc-ar.dash::before, .notice .fc-dn.dash::before, .notice .fc-end2::before { border-top-style: dashed; border-left-style: dashed; }
+        /* 模擬テスト〈4〉 問題13: the essay-contest notice — ■ headings flush, text under them indented, ○ items hanging */
+        .reading-box .notice.kr p { margin: 0; }
+        .reading-box .notice.kr p.kr-h { margin-top: 3px; }
+        .reading-box .notice.kr p.kr-b { padding-left: 1em; }
+        .reading-box .notice.kr p.kr-i { padding-left: 2em; text-indent: -1em; }
+        .reading-box .notice.kr p.kr-n { padding-left: 2em; }
+        .notice.kr .kr-tbl { border-collapse: collapse; margin: 0 0 0 1em; }
+        .notice.kr .kr-tbl td { padding: 0 1.2em 0 0; white-space: nowrap; }
+        .notice.kr .kr-tbl td:nth-child(2) { text-align: right; }
+        .notice.kr .kr-sp { display: inline-block; width: 2em; }
         .notice-title { text-align: center; font-weight: bold; font-size: 1.1rem; margin: 6px 0 10px; text-wrap: balance; }
         .notice-table { margin: 10px auto; border-collapse: collapse; }
         .notice-table td { padding: 2px 10px; vertical-align: top; }
