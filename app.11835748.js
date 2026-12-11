@@ -7784,7 +7784,7 @@
     function renderHeader(q, typeLabel) {
         var isBookmarked = bookmarkedQuestions.indexOf(q.id) > -1;
         var progressPct = Math.round((currentIndex + 1) / currentQuestions.length * 100);
-        return '<div class="question-header">' +
+        return '<div class="question-header' + (getLib(q.lib).rubyUnder ? ' ruby-under' : '') + '">' +          // ruby-under: the book prints furigana under the text
             '<div class="q-progress-row">' +
             '<div class="q-progress" role="progressbar" aria-valuemin="1" aria-valuemax="' + currentQuestions.length + '" aria-valuenow="' + (currentIndex + 1) + '"><div class="q-progress-fill" style="width:' + progressPct + '%"></div></div>' +
             '<span class="q-progress-label">' + (currentIndex + 1) + ' / ' + currentQuestions.length + '</span>' +

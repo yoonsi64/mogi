@@ -4293,3 +4293,6 @@ html.dark .sc-seal { mix-blend-mode: normal; }
 .sc-del { flex: none; border: 1px solid var(--border-light); background: none; color: #c8372d; padding-left: 18px !important; padding-right: 18px !important; }
 .exam-next + .exam-next { margin-left: 6px; }
         .kj-bn { display: inline-block; margin: 0 0.9em; }     /* （ ❶ ）: the number in the middle of its blank */
+
+/* Books that print furigana under the text (LIBRARIES rubyUnder): the question card does the same */
+.question-card:has(> .question-header.ruby-under) ruby { ruby-position: under; -webkit-ruby-position: after; }

@@ -12883,6 +12883,7 @@
             // 直前対策 ドリル&模試 (Jリサーチ出版): week 1 = Part 1 実戦ドリル 文字・語彙 (day = 第N回). Furigana as the book prints them.
             // Answers worked out by Claude; check them against the 別冊解答 when it is available.
             id: 'jr-drill-mogi-n1',
+            rubyUnder: true,          // furigana under the text, as the book prints them
             title: '日本語能力試験 N1 直前対策 ドリル&模試 文字・語彙・文法',
             short: 'ドリル&模試',
             fullTitle: '短期集中！15日で総仕上げ 日本語能力試験 N1 直前対策 ドリル&模試 文字・語彙・文法',
