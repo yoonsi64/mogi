@@ -13936,10 +13936,10 @@
             }
             if (q.type === 'Usage' && underlined[0]) {
                 var stem = (/[一-龯]/.test(underlined[0]) && underlined[0].replace(/[ぁ-ん]+$/, '')) || underlined[0].replace(/[だなにするとたぐ]+$/, ''); stem = stem.slice(0, 2);
-                q.options.forEach(function(o, i) { if (stem && String(o).indexOf(stem) === -1) add(q, '用法の選択肢' + (i + 1) + 'に「' + underlined[0] + '」が含まれていません'); });
+                q.options.forEach(function(o, i) { if (stem && plainWord(o).indexOf(stem) === -1) add(q, '用法の選択肢' + (i + 1) + 'に「' + underlined[0] + '」が含まれていません'); });
             }
             if (q.type === 'Paraphrases' && q.options) {
-                var ans = q.options[q.correct];
+                var ans = plainWord(q.options[q.correct]);   // furigana in a choice is not part of the word (tap looks it up the same way)
                 if (!wordDefinitions[ans]) add(q, '正解「' + ans + '」の定義がありません');
             }
             if (q.type === 'Context' || q.type === 'Grammar') {
