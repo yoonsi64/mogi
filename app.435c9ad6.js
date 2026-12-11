@@ -2067,9 +2067,27 @@
         [reportAnswers, allModeAnswers].forEach(function(store) {
             var isReport = store === reportAnswers;
             for (var key in store) {
+                rematchAnswer(store, key);
                 sanitizeOne(store, key, isReport);
             }
         });
+        // Answers are kept as the chosen option's text. When a book's furigana are changed (a reading added, dropped or
+        // split), that text no longer matches and a right answer would show as wrong: match it again on the plain text.
+        function rematchAnswer(store, key) {
+            var q = findQuestion(key), v = store[key];
+            if (!q || typeof v !== 'string') return;
+            var pick = function(opts, x) {
+                if (!Array.isArray(opts) || !x || opts.indexOf(x) > -1) return x;
+                var px = plainWord(x), hit = opts.filter(function(o) { return typeof o === 'string' && plainWord(o) === px; });
+                return hit.length === 1 ? hit[0] : x;
+            };
+            var nv = v;
+            if (q.type === 'Text Grammar' && Array.isArray(q.blanks)) {
+                var parts = v.split('|');
+                if (parts.length === q.blanks.length) nv = parts.map(function(x, i) { return pick(q.blanks[i] && q.blanks[i].options, x); }).join('|');
+            } else if (q.type !== 'Composition') nv = pick(q.options, v);
+            if (nv !== v) store[key] = nv;
+        }
         function sanitizeOne(store, key, isReport) {
             var q = findQuestion(key);
             var v = store[key];
