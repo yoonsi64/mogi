@@ -4340,7 +4340,7 @@ html.dark .sc-seal { mix-blend-mode: normal; }
         .soon-name { font-size: 0.78rem; font-weight: bold; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .soon-name small { font-size: 0.66rem; margin-left: 6px; }
         .soon-left { font-size: 0.72rem; font-weight: bold; color: var(--text-sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
-        .badge-sort { display: flex; justify-content: flex-end; margin: 14px 0 -4px; }
+        .badge-sort { display: flex; justify-content: flex-end; margin: 16px 0 14px; }
         .badge-sort .seg button { padding: 5px 12px; min-height: 30px; font-size: 0.74rem; }
         .blog-row { display: flex; align-items: center; gap: 8px; padding: 6px 2px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem; }
         .blog-row[data-bid] { cursor: pointer; }
