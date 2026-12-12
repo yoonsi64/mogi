@@ -2541,7 +2541,7 @@
                 cells += '<button class="day-cell ' + st.state + (isResume ? ' resume' : '') + '" data-lib="' + lib.id + '" data-week="' + w + '" data-day="' + d + '" ' + (st.state === 'empty' ? 'disabled' : '') +
                     ' aria-label="' + escapeHtml(placeLabel(lib, w, d, '')) + ' ' + (st.held ? '前回 ' : '') + label + '"' + (st.held ? ' title="前回の得点（解き直し中）"' : '') + '>' +
                     (dueMap[dk] ? '<span class="day-due" title="復習' + dueMap[dk] + '問">' + dueMap[dk] + '</span>' : '') +
-                    (function(n) { return '<span class="day-label' + (n.length > 11 ? ' longer' : n.length > 5 ? ' long' : '') + '">' + escapeHtml(n) + '</span>'; })(partName(partShort(lib, w, d))) + '<span class="day-score">' + label + '</span>' +
+                    (function(n) { return '<span class="day-label' + (n.length > 11 ? ' longer' : n.length > 8 ? ' long' : '') + '">' + escapeHtml(n) + '</span>'; })(partName(partShort(lib, w, d))) + '<span class="day-score">' + label + '</span>' +
                     '<span class="day-bar"><i style="width:' + pct + '%"></i></span></button>';
             }
             // 目次 headings (実力養成編 › 第1部 › 1.) whenever they change from the section before
