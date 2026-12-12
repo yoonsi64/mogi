@@ -14823,6 +14823,24 @@
         { id: 'early3', icon: '🌅', text: '朝5時〜8時に学習する日を3日つくる', n: 3, unit: '日' },
         { id: 'para40', icon: '🔁', text: '言い換え類義を40問正解する', n: 40, unit: '問' }
     ];
+    // Weeks are counted from the week the challenge began (not earlier weeks found in the saved answers)
+    var WEEKLY_FROM = '2026-12-07';
+    // one-time: earlier weeks that were counted from the saved answers are taken off again, with the 週間チャレンジ levels they gave
+    (function() {
+        if (localStorage.getItem('jlptWeeklyFromSet') === '1') return;
+        try {
+            var keep = JSON.parse(localStorage.getItem('jlptBadgeExtra') || '{}'), log = JSON.parse(localStorage.getItem('jlptBadgeLog') || '{}');
+            var wk = keep.wk || {}, n = 0;
+            Object.keys(wk).forEach(function(w) { if (w < WEEKLY_FROM) delete wk[w]; else n++; });
+            keep.wk = wk;
+            Object.keys(log).forEach(function(k) { if (k.indexOf('wk:') === 0 && k.slice(3) < WEEKLY_FROM) delete log[k]; });
+            var lv = [1, 4, 12, 26, 52].filter(function(t) { return n >= t; }).length;
+            for (var i = lv + 1; i <= 5; i++) delete log['weekly#' + i];
+            localStorage.setItem('jlptBadgeExtra', JSON.stringify(keep));
+            localStorage.setItem('jlptBadgeLog', JSON.stringify(log));
+        } catch (e) {}
+        localStorage.setItem('jlptWeeklyFromSet', '1');
+    })();
     function weekKeyOf(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dateKey(d); }
     function weeklyChallenge(wk) {
         var list = WEEKLY_CHALLENGES.filter(function(c) { return !c.mock || mockLibs().length; });
@@ -14879,7 +14897,7 @@
         Object.keys(mockHist).forEach(function(id) {
             (Array.isArray(mockHist[id]) ? mockHist[id] : []).forEach(function(h) { if (!h.t) return; var wk = weekKeyOf(h.t), B = bucket(wk); B.mocks++; check(wk, B, h.t); });
         });
-        Object.keys(W).forEach(function(wk) { if (W[wk].doneT && !keep.wk[wk]) keep.wk[wk] = W[wk].doneT; });
+        Object.keys(W).forEach(function(wk) { if (wk >= WEEKLY_FROM && W[wk].doneT && !keep.wk[wk]) keep.wk[wk] = W[wk].doneT; });
         try { localStorage.setItem('jlptBadgeExtra', JSON.stringify(keep)); } catch (e) {}
         // 本番さながら: started on a Sunday within 30 minutes of the 本番 start time, and finished in one go (no long pause)
         var target = examStartMin(), honban = [];
