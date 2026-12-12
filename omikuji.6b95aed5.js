@@ -867,7 +867,10 @@
             var sy = window.scrollY, bx = book.scrollLeft, by = book.scrollTop;
             var t2 = document.createElement('div'); t2.innerHTML = omikujiStatsHtml();
             if (t2.firstChild) {
-                statCard.parentNode.replaceChild(t2.firstChild, statCard);
+                // swap only what is under the title: the title keeps its fold-on-tap handler and the card its folded state
+                var oldT = statCard.querySelector('.stat-card-title');
+                Array.prototype.slice.call(statCard.childNodes).forEach(function(n) { if (n !== oldT) statCard.removeChild(n); });
+                Array.prototype.slice.call(t2.firstChild.childNodes).forEach(function(n) { if (!(n.classList && n.classList.contains('stat-card-title'))) statCard.appendChild(n); });
                 var nb = document.querySelector('.omk-book'); if (nb) { nb.scrollLeft = bx; nb.scrollTop = by; }
                 if (window.scrollY !== sy) window.scrollTo(0, sy);
             }
