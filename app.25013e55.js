@@ -4538,11 +4538,11 @@
     }
     // Furigana as in Japanese typesetting (JIS X 4051): each reading is centred over its kanji. A compound gets a reading per
     // kanji when each fits over its own kanji; when they don't (入社: にゅう is wider than 入), the whole reading is centred over
-    // the whole word (熟語ルビ). A reading wider than its base may reach over neighbouring kana or punctuation, up to half a
-    // character, or over the spare space of the next kanji's narrower reading, never over a kanji or another reading. Centred
-    // where both sides have room, else moved towards the side that has it; what is left is space around the base, unless the
-    // word next to it has furigana too, and then one reading goes over both words. Widths are counted in characters (kanji
-    // and kana are square). Logical margins, for vertical text too.
+    // the whole word (熟語ルビ). A reading wider than its base may reach up to a whole character over neighbouring kana,
+    // punctuation or a kanji with no reading of its own (the learner's choice: no gaps), or over the spare space of the next
+    // kanji's narrower reading, never over another reading. Centred where both sides have room, else moved towards the side
+    // that has it; if that is not enough, one reading goes over this word and the next when that has furigana too.
+    // Widths are counted in characters (kanji and kana are square). Logical margins, for vertical text too.
     function rubyCharsW(t) { var w = 0; Array.from(t).forEach(function(c) { w += /[\u0000-ɏ｡-ﾟ]/.test(c) ? 0.55 : 1; }); return w; }
     function rubyRatio(rb, rt) {
         var bs = parseFloat(getComputedStyle(rb).fontSize), rs = parseFloat(getComputedStyle(rt).fontSize);
@@ -4569,7 +4569,7 @@
     function rubyFit(rb) {
         var pairs = rubyPairs(rb);
         if (!pairs) return;
-        pairs.forEach(function(p) { p.rt.style.marginInlineStart = p.rt.style.marginInlineEnd = p.rt.style.letterSpacing = ''; delete p.rt.dataset.fit; });
+        pairs.forEach(function(p) { p.rt.style.marginInlineStart = p.rt.style.marginInlineEnd = ''; delete p.rt.dataset.fit; });
         delete rb.dataset.rf; rb.style.marginInlineStart = rb.style.marginInlineEnd = '';
         if (getComputedStyle(pairs[0].rt).display === 'none') return;
         var r = rubyRatio(rb, pairs[0].rt);
@@ -4609,7 +4609,9 @@
                 break;
             }
             if (!ch || /\s/.test(ch)) return 0;
-            return /[\u3040-\u30ff\u3000-\u303f\uff01-\uff0f\uff1a-\uff20]/.test(ch) ? 0.5 : 0;          // kana, ー and punctuation; not a kanji
+            // kana, ー, punctuation, or a kanji without a reading (病気療養中 with none on 病気): the space over it is free, and
+            // the learner prefers a reading hanging over its neighbours, up to a whole character, to a gap or a squeezed reading
+            return /[\u3040-\u30ff\u3000-\u303f\uff01-\uff0f\uff1a-\uff20\u3400-\u4dbf\u4e00-\u9fff\u3005]/.test(ch) ? 1 : 0;
         };
         var L = room(-1), R = room(1), gap = 0;
         pairs.forEach(function(p, i) {
@@ -4645,13 +4647,6 @@
                 rb.innerHTML = escapeHtml(pairs.map(function(p) { return p.b; }).join('')) + '<rt>' + escapeHtml(pairs.map(function(p) { return p.rt.textContent.trim(); }).join('')) + '</rt>';
                 return rubyFit(rb);
             }
-            // Kanji on both sides and nothing to share (病気療養中 with no reading on 病気): the reading is set a little
-            // tighter, at most a fifth of a character less per kana, rather than open a gap between the words
-            pairs.forEach(function(p) {
-                if (!(p.rest > 0.05)) return;
-                var n = rubyCharsW(p.rt.textContent.trim());
-                if (n > 1) p.rt.style.letterSpacing = (-Math.min(p.rest / n / r, 0.2)).toFixed(3) + 'em';
-            });
         }
         if (rb.dataset.rf) rubyEdgeCheck(rb);
     }
