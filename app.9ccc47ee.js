@@ -4569,7 +4569,7 @@
     function rubyFit(rb) {
         var pairs = rubyPairs(rb);
         if (!pairs) return;
-        pairs.forEach(function(p) { p.rt.style.marginInlineStart = p.rt.style.marginInlineEnd = ''; delete p.rt.dataset.fit; });
+        pairs.forEach(function(p) { p.rt.style.marginInlineStart = p.rt.style.marginInlineEnd = p.rt.style.letterSpacing = ''; delete p.rt.dataset.fit; });
         delete rb.dataset.rf; rb.style.marginInlineStart = rb.style.marginInlineEnd = '';
         if (getComputedStyle(pairs[0].rt).display === 'none') return;
         var r = rubyRatio(rb, pairs[0].rt);
@@ -4620,6 +4620,7 @@
             var ms = Math.min(p.o, left), me = Math.min(p.o, right), rest = 2 * p.o - ms - me;
             var add = Math.min(rest, left - ms); ms += add; rest -= add;
             add = Math.min(rest, right - me); me += add; rest -= add;
+            p.rest = rest;
             if (rest > 0.05) gap = 1;
             p.rt.dataset.fit = [ms, me, left, right, r].map(function(x) { return +x.toFixed(3); }).join(',');          // for the line-edge check
             if (ms > 0) p.rt.style.marginInlineStart = (-ms / r).toFixed(3) + 'em';
@@ -4644,6 +4645,13 @@
                 rb.innerHTML = escapeHtml(pairs.map(function(p) { return p.b; }).join('')) + '<rt>' + escapeHtml(pairs.map(function(p) { return p.rt.textContent.trim(); }).join('')) + '</rt>';
                 return rubyFit(rb);
             }
+            // Kanji on both sides and nothing to share (病気療養中 with no reading on 病気): the reading is set a little
+            // tighter, at most a fifth of a character less per kana, rather than open a gap between the words
+            pairs.forEach(function(p) {
+                if (!(p.rest > 0.05)) return;
+                var n = rubyCharsW(p.rt.textContent.trim());
+                if (n > 1) p.rt.style.letterSpacing = (-Math.min(p.rest / n / r, 0.2)).toFixed(3) + 'em';
+            });
         }
         if (rb.dataset.rf) rubyEdgeCheck(rb);
     }
