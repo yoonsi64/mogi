@@ -32,3 +32,5 @@ It prints `OK` or lists what is missing, and exits with code 1 if anything is. F
 `.githooks/pre-commit` runs the same check on every commit; turn it on in a clone with `git config core.hooksPath .githooks`.
 
 A book's lesson can carry its word table: `sheet: { t: title, g: [{ h: group heading, r: [[word HTML, meaning], ...], n: note }] }` on the part in `LIBRARIES` (`units[].parts[]`). It is shown above that lesson's questions, open on the first one (see `partSheetHtml` in `app.*.js`; ドリル&模試 テーマ別ミニ特訓講座 uses it).
+
+Where a book's questions came from a different printing than the user's own copy, the ids are listed in `tools/sources/` (for 20日で合格 N1: `20nichi-n1-watermark.json`), so those questions can be checked or replaced when the user's pages arrive. A day tag may hold `|` to break a long saying onto two lines in its day box (`'三つ子の|魂百まで'`); the `|` is removed everywhere else.

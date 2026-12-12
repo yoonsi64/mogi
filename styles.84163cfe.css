@@ -4367,3 +4367,8 @@ html.dark .sc-seal { mix-blend-mode: normal; }
         html.dark .seg button { background: transparent; color: var(--text-sub); }
         html.dark .seg button.active { background: color-mix(in srgb, var(--text-main) 22%, var(--bg-paper)); color: var(--text-main); }
         html .lib-sort .sort-seg { gap: 0; } html .lib-sort .sort-seg button { padding: 5px 8px; }
+        /* a long saying on two lines (tag 'A|B') */
+        .day-cell .day-label .dl-tag.two { font-size: 0.8em; line-height: 1.2; white-space: normal; }
+        .day-cell .day-label .dl-tag.two > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+        .day-cell .day-label.tagged.two-line { -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+        .day-grid:has(.two-line) .day-cell { height: 5.5rem; }

@@ -23,7 +23,8 @@
     function daysIn(lib, w) { return lib.units ? (lib.units[w - 1] ? lib.units[w - 1].parts.length : 0) : lib.days; }
     function unitTitle(lib, w) { return lib.units ? lib.units[w - 1].title : '第' + w + '週'; }
     // a part may carry a tagline (20日で合格: { short: '第1日', tag: '一期一会' }); titles show both, the day cell puts the tag on its own line
-    function partFull(p) { return p.short + (p.tag ? ' ' + p.tag : ''); }
+    // (a tag may hold '|': where a long saying breaks onto a second line in the day box)
+    function partFull(p) { return p.short + (p.tag ? ' ' + p.tag.replace(/\|/g, '') : ''); }
     function partShort(lib, w, d) { return lib.units ? partFull(lib.units[w - 1].parts[d - 1]) : d + '日目'; }
     function placeLabel(lib, w, d, gap) {
         if (gap === undefined) gap = ' ';
@@ -2543,7 +2544,7 @@
                 cells += '<button class="day-cell ' + st.state + (isResume ? ' resume' : '') + '" data-lib="' + lib.id + '" data-week="' + w + '" data-day="' + d + '" ' + (st.state === 'empty' ? 'disabled' : '') +
                     ' aria-label="' + escapeHtml(placeLabel(lib, w, d, '')) + ' ' + (st.held ? '前回 ' : '') + label + '"' + (st.held ? ' title="前回の得点（解き直し中）"' : '') + '>' +
                     (dueMap[dk] ? '<span class="day-due" title="復習' + dueMap[dk] + '問">' + dueMap[dk] + '</span>' : '') +
-                    (function(p) { if (p && p.tag) return '<span class="day-label tagged">' + escapeHtml(partName(p.short)) + '<span class="dl-tag' + (p.tag.length > 7 ? ' longer' : p.tag.length > 5 ? ' long' : '') + '">' + escapeHtml(p.tag) + '</span></span>';
+                    (function(p) { if (p && p.tag) return '<span class="day-label tagged' + (p.tag.indexOf('|') >= 0 ? ' two-line' : '') + '">' + escapeHtml(partName(p.short)) + (p.tag.indexOf('|') >= 0 ? '<span class="dl-tag two" style="font-size:' + Math.min(0.92, 5.6 / Math.max.apply(null, p.tag.split('|').map(function(t) { return t.length; }))).toFixed(2) + 'em">' + p.tag.split('|').map(function(t) { return '<span>' + escapeHtml(t) + '</span>'; }).join('') + '</span>' : '<span class="dl-tag' + (p.tag.length > 6 ? ' longer" style="font-size:' + (5 / p.tag.length).toFixed(2) + 'em' : p.tag.length > 5 ? ' long' : '') + '">' + escapeHtml(p.tag) + '</span>') + '</span>';
                         var n = partName(partShort(lib, w, d)); return '<span class="day-label' + (n.length > 11 ? ' longer' : n.length > 8 ? ' long' : '') + '">' + escapeHtml(n) + '</span>'; })(lib.units && lib.units[w - 1].parts[d - 1]) + '<span class="day-score">' + label + '</span>' +
                     '<span class="day-bar"><i style="width:' + pct + '%"></i></span></button>';
             }
