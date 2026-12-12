@@ -2746,8 +2746,8 @@
         try { localStorage.setItem('jlptLibSort', v); } catch (e) {}
     }
     function libSortHtml(cur) {
-        return '<div class="sort-controls lib-sort" role="group" aria-label="並び替え"><span class="lib-sort-label" aria-hidden="true">並び替え</span>' +
-            LIB_SORTS.map(function(s) { return '<button data-sort="' + s[0] + '" class="' + (s[0] === cur && !libEditing ? 'active' : '') + '" aria-pressed="' + (s[0] === cur && !libEditing) + '">' + s[1] + '</button>'; }).join('') +
+        return '<div class="sort-controls lib-sort" role="group" aria-label="並び替え"><span class="lib-sort-label" aria-hidden="true">並び替え</span><span class="seg sort-seg">' +
+            LIB_SORTS.map(function(s) { return '<button data-sort="' + s[0] + '" class="' + (s[0] === cur && !libEditing ? 'active' : '') + '" aria-pressed="' + (s[0] === cur && !libEditing) + '">' + s[1] + '</button>'; }).join('') + '</span>' +
             '<button class="lib-edit-btn' + (libEditing ? ' active' : '') + '" aria-pressed="' + libEditing + '">' + (libEditing ? '完了' : '編集') + '</button></div>' +
             (libEditing ? '<div class="lib-edit-note">≡ をドラッグして本の並びを変えると、それが「標準」の順になります。表紙のない本は「表紙」で柄を選べます。</div>' : '');
     }
@@ -3105,7 +3105,7 @@
         closePopup();
         setNav('settings');
         document.getElementById('set-goal-value').textContent = dailyGoal + '問';
-        refreshExamSetting();
+        refreshExamSetting(); document.getElementById('set-exam-start').value = getSetting('examStart', '14:20') || '14:20';
         markSeg('set-tts', getSetting('ttsRate', 0.95));
         markSeg('set-korean', getSetting('showKorean', true) ? 'on' : 'off');
         markSeg('set-stroke-style', getSetting('strokeStyle', 'kai') === 'line' ? 'line' : 'kai');
@@ -13341,7 +13341,7 @@
         mk.s.done = true; mk.s.end = Date.now(); mk.s.timeUp = !!timeUp;
         mk.s.result = { ok: ok, n: mk.items.length, ms: ms, secs: secOrder.map(function(k) { return { name: k, ok: secs[k].ok, n: secs[k].n }; }) };
         (mockHist[mk.lib.id] = mockHist[mk.lib.id] || []).push({ t: mk.s.end, ok: ok, n: mk.items.length, ms: ms, timeUp: !!timeUp,
-            ans: mockAnswered(), lim: mockLimitMs(mk.lib), secs: mk.s.result.secs });      // ans/lim/secs: for the 模擬試験 badges
+            ans: mockAnswered(), lim: mockLimitMs(mk.lib), secs: mk.s.result.secs, st: mk.s.start || 0 });      // ans/lim/secs: for the 模擬試験 badges
         saveMock();
         renderMockResult();
         if (timeUp) showToast('試験時間が終了しました');
@@ -13717,6 +13717,16 @@
         refreshExamSetting();
         if (parseYmd(v)) showToast('試験日を ' + formatExamDate(parseYmd(v)) + ' に設定しました');
     });
+    // Settings: 本番の開始時刻 (for 本番さながら)
+    (function() {
+        var el = document.getElementById('set-exam-start');
+        el.value = getSetting('examStart', '14:20') || '14:20';
+        el.addEventListener('change', function() {
+            if (!/^\d{1,2}:\d{2}$/.test(el.value)) { el.value = getSetting('examStart', '14:20') || '14:20'; return; }
+            setSetting('examStart', el.value);
+            showToast('本番の開始時刻を ' + el.value + ' にしました');
+        });
+    })();
     document.getElementById('set-exam-custom').addEventListener('change', function(e) {
         if (!parseYmd(e.target.value)) return;
         setSetting('examDate', e.target.value);
@@ -14781,6 +14791,98 @@
         return { tries: tries, ok: okNow, fixed: fixed, days: Object.keys(days).length, perfect: wl.p.length, lvDone: lvDone, decks: decks };
     }
     var BOOK_TIERS = [{ n: 25, label: '25%' }, { n: 50, label: '50%' }, { n: 75, label: '75%' }, { n: 100, label: '100%' }];
+    // ===== 全種目・本番さながら・週間チャレンジ (2026-12) =====
+    // The seven question types of 言語知識 (文字・語彙・文法); a day with all seven answered counts for 全種目
+    var ALL7_TYPES = ['Kanji Reading', 'Context', 'Paraphrases', 'Usage', 'Grammar', 'Composition', 'Text Grammar'];
+    // 週間チャレンジ: one goal a week (Monday to Sunday), in turn; 'mock' ones only when a 模擬試験 is in the library
+    var WEEKLY_CHALLENGES = [
+        { id: 'usage', icon: '🧭', text: '用法を50問解く', n: 50, unit: '問' },
+        { id: 'tg3', icon: '🖋️', text: '文章の文法を3編、ミスなしで解く', n: 3, unit: '編' },
+        { id: 'days5', icon: '🗓️', text: '5日学習する', n: 5, unit: '日' },
+        { id: 'hard20', icon: '⛰️', text: '難易度4・5の問題を20問正解する', n: 20, unit: '問' },
+        { id: 'n200', icon: '📚', text: '200問解く', n: 200, unit: '問' },
+        { id: 'comp30', icon: '🧱', text: '文の組み立てを30問正解する', n: 30, unit: '問' },
+        { id: 'retry10', icon: '🛠️', text: '前に間違えた問題を10問、解き直して正解する', n: 10, unit: '問' },
+        { id: 'all2', icon: '🧩', text: '7種類すべてを解く日を2日つくる', n: 2, unit: '日' },
+        { id: 'kanji50', icon: '🈁', text: '漢字読みを50問正解する', n: 50, unit: '問' },
+        { id: 'mock1', icon: '📝', text: '模擬試験を1回受ける', n: 1, unit: '回', mock: true },
+        { id: 'early3', icon: '🌅', text: '朝5時〜8時に学習する日を3日つくる', n: 3, unit: '日' },
+        { id: 'para40', icon: '🔁', text: '言い換え類義を40問正解する', n: 40, unit: '問' }
+    ];
+    function weekKeyOf(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dateKey(d); }
+    function weeklyChallenge(wk) {
+        var list = WEEKLY_CHALLENGES.filter(function(c) { return !c.mock || mockLibs().length; });
+        var p = wk.split('-'), n = Math.round((new Date(+p[0], +p[1] - 1, +p[2]) - new Date(2024, 0, 1)) / (7 * 86400000));
+        return list[((n % list.length) + list.length) % list.length];
+    }
+    function weeklyValue(ch, B) {
+        if (!B) return 0;
+        switch (ch.id) {
+            case 'usage': return B.n['Usage'] || 0;
+            case 'tg3': return Object.keys(B.tg).filter(function(id) { var g = B.tg[id]; return !g.bad && Object.keys(g.bl).length >= g.nb; }).length;
+            case 'days5': return Object.keys(B.days).length;
+            case 'hard20': return B.hard;
+            case 'n200': return B.all;
+            case 'comp30': return B.ok['Composition'] || 0;
+            case 'retry10': return B.rec;
+            case 'all2': return B.all7;
+            case 'kanji50': return B.ok['Kanji Reading'] || 0;
+            case 'mock1': return B.mocks;
+            case 'early3': return Object.keys(B.early).length;
+            case 'para40': return B.ok['Paraphrases'] || 0;
+        }
+        return 0;
+    }
+    // the 本番 start time (設定: 本番の開始時刻), in minutes after midnight
+    function examStartMin() { var m = /^(\d{1,2}):(\d{2})$/.exec(getSetting('examStart', '14:20') || ''); return m ? +m[1] * 60 + +m[2] : 14 * 60 + 20; }
+    // { all7: [time the 7th type was reached, per day], honban: [end of each sitting that counts], weeks: { wk: time done },
+    //   now: { wk, ch, val } } — days and weeks once reached are kept (jlptBadgeExtra), as attemptLog only keeps the latest answers
+    function extraBadgeStats() {
+        var keep = loadJSON('jlptBadgeExtra', {}); keep.all7 = keep.all7 || {}; keep.wk = keep.wk || {};
+        var att = attemptLog.filter(function(a) { return a && a.t; }).slice().sort(function(x, y) { return x.t - y.t; });
+        var byDay = {}, W = {}, wrongs = {}, nowWk = weekKeyOf(Date.now());
+        var bucket = function(wk) { return W[wk] || (W[wk] = { n: {}, ok: {}, all: 0, hard: 0, rec: 0, all7: 0, mocks: 0, days: {}, early: {}, tg: {}, ch: weeklyChallenge(wk), doneT: 0 }); };
+        var check = function(wk, B, t) { if (!B.doneT && weeklyValue(B.ch, B) >= B.ch.n) B.doneT = t; };
+        att.forEach(function(a) {
+            var q = findQuestion(a.id); if (!q) return;
+            var d = new Date(a.t), dk = dateKey(d), wk = weekKeyOf(a.t), B = bucket(wk), k = unitKey(a.id, a.b == null ? -1 : a.b);
+            B.all++; B.days[dk] = 1;
+            var h = d.getHours(); if (h >= 5 && h < 8) B.early[dk] = 1;
+            B.n[q.type] = (B.n[q.type] || 0) + 1;
+            if (a.ok) { B.ok[q.type] = (B.ok[q.type] || 0) + 1; var df = diffOf(q); if (df && df[0] >= 4) B.hard++; }
+            if (a.ok && wrongs[k]) B.rec++;
+            wrongs[k] = a.ok ? 0 : (wrongs[k] || 0) + 1;
+            if (q.type === 'Text Grammar' && a.b != null) {
+                var g = B.tg[q.id] || (B.tg[q.id] = { nb: q.blanks.length, bl: {}, bad: false });
+                if (a.ok) g.bl[a.b] = 1; else g.bad = true;
+            }
+            if (ALL7_TYPES.indexOf(q.type) >= 0) {
+                var s = byDay[dk] || (byDay[dk] = {});
+                if (!s[q.type]) { s[q.type] = 1; if (Object.keys(s).length === ALL7_TYPES.length) { B.all7++; if (!keep.all7[dk]) keep.all7[dk] = a.t; } }
+            }
+            check(wk, B, a.t);
+        });
+        Object.keys(mockHist).forEach(function(id) {
+            (Array.isArray(mockHist[id]) ? mockHist[id] : []).forEach(function(h) { if (!h.t) return; var wk = weekKeyOf(h.t), B = bucket(wk); B.mocks++; check(wk, B, h.t); });
+        });
+        Object.keys(W).forEach(function(wk) { if (W[wk].doneT && !keep.wk[wk]) keep.wk[wk] = W[wk].doneT; });
+        try { localStorage.setItem('jlptBadgeExtra', JSON.stringify(keep)); } catch (e) {}
+        // 本番さながら: started on a Sunday within 30 minutes of the 本番 start time, and finished in one go (no long pause)
+        var target = examStartMin(), honban = [];
+        Object.keys(mockHist).forEach(function(id) {
+            (Array.isArray(mockHist[id]) ? mockHist[id] : []).forEach(function(h) {
+                if (!h.t) return;
+                var st = h.st || (h.t - (h.ms || 0)), d = new Date(st), mins = d.getHours() * 60 + d.getMinutes();
+                if (d.getDay() !== 0 || Math.abs(mins - target) > 30) return;
+                if (h.lim && h.t - st > h.lim + 15 * 60000) return;
+                honban.push(h.t);
+            });
+        });
+        var B = W[nowWk], ch = B ? B.ch : weeklyChallenge(nowWk);
+        return { all7: Object.keys(keep.all7).map(function(k) { return keep.all7[k]; }).sort(function(x, y) { return x - y; }),
+            honban: honban.sort(function(x, y) { return x - y; }), weeks: keep.wk,
+            now: { wk: nowWk, ch: ch, val: weeklyValue(ch, B), doneT: keep.wk[nowWk] || 0 } };
+    }
     function computeBadges(streaks, bestDay, masteredCount) {
         streaks = streaks || computeStreaks();
         if (bestDay === undefined) { bestDay = 0; Object.keys(dailyStats).forEach(function(k) { bestDay = Math.max(bestDay, (dailyStats[k] && dailyStats[k].answered) || 0); }); }
@@ -14820,7 +14922,7 @@
         var learnedCards = wordAll.mine.concat(wordAll.deck).filter(wordLearnedAny).length;
         var hourDays = function(h0, h1) { var d = {}; attemptLog.forEach(function(a) { var h = new Date(a.t).getHours(); if (h >= h0 && h < h1) d[dateKey(new Date(a.t))] = 1; }); return Object.keys(d).length; };
         var earlyDays = hourDays(5, 8);
-        var nb = newBadgeStats(), wb = writeBadgeStats(), qb = qBadgeStats(), gq = gidxBadgeStats();
+        var nb = newBadgeStats(), wb = writeBadgeStats(), qb = qBadgeStats(), gq = gidxBadgeStats(), xb = extraBadgeStats();
         // 読む速さ badges count only readings since they were last reset (the reading history itself is kept)
         var speedFrom = +(localStorage.getItem('jlptSpeedBadgeFrom') || 0), sinceReset = function(r) { return (r.t || 0) >= speedFrom; };
         var fastReads = readingLog.filter(function(r) { return sinceReset(r) && r.target && r.ms <= r.target; }).length;
@@ -14861,6 +14963,7 @@
             { id: 'weekend', cat: 'habit', icon: '⚔️', name: '週末戦士', value: nb.weekends.length, unit: '回', tiers: tiers([4, 12, 30, 52, 100], '回'), hint: '土曜と日曜の両方に学習した週末の数' },
             { id: 'readdaily', cat: 'habit', icon: '📖', name: '一日一文', value: nb.readBest, unit: '日', tiers: tiers([7, 14, 30, 60, 100], '日'), hint: '毎日1つ以上の文章（読解〈内容理解・統合理解・情報検索〉・文章の文法）を解き続けた日数（最長）' },
             { id: 'rush', cat: 'habit', icon: '🏁', name: '追い込み', value: nb.rush.length, unit: '日', tiers: tiers([10, 20, 25, 28, 30], '日'), hint: getSetting('examDate', '') ? '試験日までの30日間に学習した日の数（30日すべてで最高位）' : '試験日を設定すると、試験前の30日間に学習した日を数えます' },
+            { id: 'weekly', cat: 'habit', icon: '📆', name: '週間チャレンジ', value: Object.keys(xb.weeks).length, unit: '週', tiers: tiers([1, 4, 12, 26, 52], '週'), hint: '「今週のチャレンジ」（毎週月曜に替わる目標）を達成した週の数' },
             // 学びの庭 (only once the garden is in the app)
             { id: 'gdhours', cat: gardenLive() ? 'garden' : 'off', icon: '🌱', name: '庭づくり', value: Math.floor(gdT.total / 3600), unit: '時間', tiers: tiers([1, 10, 50, 150, gdEndHours()], '時間'), hint: '問題・読解・模試・単語帳のゲーム・文型クイズ・書き取り練習で、手を動かして学習した時間の合計（' + gdEndHours() + '時間で庭が完成）' },
             { id: 'gdfocus', cat: gardenLive() ? 'garden' : 'off', icon: '🍵', name: '集中', value: gdBestDay, unit: '分', tiers: [{ n: 30, label: '30分' }, { n: 60, label: '1時間' }, { n: 120, label: '2時間' }, { n: 180, label: '3時間' }, { n: 300, label: '5時間' }], hint: '1日に手を動かして学習した時間（いちばん長かった日）' },
@@ -14877,6 +14980,7 @@
             { id: 'retry', cat: 'review', icon: '🛠️', name: '解き直し名人', value: nb.recover.length, unit: '問', tiers: tiers([10, 30, 100, 200, 400], '問'), hint: '一度間違えた問題を、後で正解した数' },
             { id: 'nanakoro', cat: 'review', icon: '🎎', name: '七転び八起き', value: nb.rise.length, unit: '問', tiers: tiers([1, 5, 20, 50, 100], '問'), hint: '2回以上間違えた問題を、ついに正解した数' },
             // 実力
+            { id: 'alltypes', cat: 'skill', icon: '🧩', name: '全種目', value: xb.all7.length, unit: '日', tiers: tiers([1, 5, 20, 50, 100], '日'), hint: '1日のうちに、漢字読み・文脈規定・言い換え類義・用法・文法形式・文の組み立て・文章の文法の7種類をすべて解いた日の数' },
             { id: 'perfectday', cat: 'skill', icon: '💯', name: '完璧な一日', value: perfectDays, unit: '日', tiers: tiers([1, 5, 20, 50, 100], '日'), hint: '1日に10問以上解いて全問正解した日の数（その日が終わった0時に数えます）' },
             { id: 'perfectset', cat: 'skill', icon: '🎯', name: '満点', value: perfectSets, unit: '回', tiers: tiers([1, 5, 20, 50, 100], '回'), hint: '1日分（4問以上）を満点で終えた回数' },
             { id: 'weekacc', cat: 'skill', icon: '📊', name: '週間正答率', value: bestWeekAcc, unit: '%', noRemain: true, tiers: tiers([70, 80, 90, 95, 98], '%'), hint: '7日間で50問以上解いたときの正答率（いちばん高かった7日間）' },
@@ -14960,6 +15064,7 @@
                 { id: 'mock3', cat: 'mock', icon: '🥁', name: '三拍子', ok: mkAll.some(function(h) { return Array.isArray(h.secs) && h.secs.length >= 3 && h.secs.every(function(x) { return x.n && x.ok / x.n >= 0.7; }); }), hint: '1回の模擬試験で、文字・語彙／文法／読解の3つとも7割以上正解する' },
                 { id: 'mockagain', cat: 'mock', icon: '🔁', name: '雪辱', value: mkComebacks, unit: '回', tiers: tiers([1, 5, 20, 50, 100], '回'), hint: '同じ模擬試験を受け直して、前回より点数を上げた回数' },
                 { id: 'mockall', cat: 'mock', icon: '📚', name: '全回受験', ok: mockLibs().every(function(lib) { return (mockHist[lib.id] || []).length > 0; }), hint: 'すべての模擬試験（' + mockLibs().map(mockTitle).join('・') + '）を受け終える' },
+                { id: 'honban', cat: 'mock', icon: '🕐', name: '本番さながら', ok: xb.honban.length > 0, hint: '日曜日、本番の開始時刻（' + Math.floor(examStartMin() / 60) + ':' + ('0' + examStartMin() % 60).slice(-2) + '・設定で変えられます）の前後30分以内に模擬試験を始めて、途中で長く止めずに最後まで受ける' },
                 { id: 'mockperfect', cat: 'mock', icon: '👑', name: '完全無欠', ok: mkAll.some(function(h) { return h.n && h.ok === h.n; }), secret: true, hint: '模擬試験で全問正解する' }
             ]);
         }
@@ -15014,6 +15119,61 @@
         return '<div class="badge' + (lv ? ' earned' : '') + (b.tiers ? ' tiered' : '') + '" role="button" tabindex="0" data-bid="' + escapeHtml(b.id) + '"' +
             (lv && b.tiers ? ' style="--tier:' + badgeColor(b, lv) + '"' : '') + '><span class="badge-icon">' + b.icon + (b.tiers && lv === b.tiers.length ? '<i class="badge-star" aria-label="最高位">★</i>' : '') + '</span><span class="badge-name">' + escapeHtml(b.name) + '</span>' + sub + '</div>';
     }
+    // 今週のチャレンジ: this week's goal, how far along it is and how many days are left
+    function weeklyCardHtml() {
+        var x = extraBadgeStats(), ch = x.now.ch, val = Math.min(x.now.val, ch.n), done = x.now.doneT || x.now.val >= ch.n;
+        var p = x.now.wk.split('-'), mon = new Date(+p[0], +p[1] - 1, +p[2]), sun = addDays(mon, 6), today = new Date(); today.setHours(0, 0, 0, 0);
+        var left = Math.round((sun - today) / 86400000), nWeeks = Object.keys(x.weeks).length;
+        var md = function(d) { return (d.getMonth() + 1) + '/' + d.getDate(); };
+        return '<div class="wk-chal' + (done ? ' done' : '') + '">' +
+            '<div class="wk-head"><span>今週のチャレンジ</span><span>' + md(mon) + '〜' + md(sun) + '・' + (done ? '達成！' : left <= 0 ? '今日まで' : 'あと' + (left + 1) + '日') + '</span></div>' +
+            '<div class="wk-main"><span class="wk-icon">' + ch.icon + '</span><span class="wk-text">' + escapeHtml(ch.text) + '</span><span class="wk-num">' + val + ' / ' + ch.n + '</span></div>' +
+            '<div class="soon-bar"><i style="width:' + Math.round(val / ch.n * 100) + '%"></i></div>' +
+            '<div class="wk-foot">月曜日に次の目標に替わります。' + (nWeeks ? 'これまでに' + nWeeks + '週達成。' : '') + '</div></div>';
+    }
+    // もうすぐ: the three badges closest to their next level (by the share of the way from the last level)
+    function badgeSoonHtml(badges) {
+        var list = [];
+        badges.forEach(function(b) {
+            if (!b.tiers || b.secret || typeof b.value !== 'number') return;
+            var lv = badgeLevel(b); if (lv >= b.tiers.length) return;
+            var prev = lv ? b.tiers[lv - 1].n : 0, next = b.tiers[lv], f = (b.value - prev) / (next.n - prev);
+            if (!(f > 0) || f >= 1) return;
+            list.push({ b: b, lv: lv, f: f, left: next.n - b.value });
+        });
+        list.sort(function(x, y) { return y.f - x.f || x.left - y.left; });
+        if (!list.length) return '';
+        return '<div class="badge-cat"><span>もうすぐ</span><span>次の段階まで</span></div><div class="soon-list">' + list.slice(0, 3).map(function(it) {
+            var b = it.b, next = b.tiers[it.lv], col = TIER_COLORS[tierIdx(it.lv, b.tiers.length)];
+            return '<div class="soon-item" role="button" tabindex="0" data-bid="' + escapeHtml(b.id) + '"><span class="soon-icon">' + b.icon + '</span>' +
+                '<span class="soon-body"><span class="soon-name">' + escapeHtml(b.name) + '<small style="color:' + col + '">' + TIER_NAMES[tierIdx(it.lv, b.tiers.length)] + '・' + escapeHtml(next.label.replace(/（.*?）/g, '')) + '</small></span>' +
+                '<span class="soon-bar"><i style="width:' + Math.max(3, Math.round(it.f * 100)) + '%;background:' + col + '"></i></span></span>' +
+                '<span class="soon-left">' + (b.unit && !b.noRemain ? 'あと' + it.left + escapeHtml(b.unit) : Math.round(it.f * 100) + '%') + '</span></div>';
+        }).join('') + '</div>';
+    }
+    // 獲得順: every badge and level earned, newest first, by month (週間チャレンジ too); those earned before dates were kept last
+    function badgeLogHtml(badges) {
+        var log = loadJSON('jlptBadgeLog', {}), byId = {}, rows = [];
+        badges.forEach(function(b) { byId[b.id] = b; });
+        Object.keys(log).forEach(function(k) {
+            var t = log[k] || 0;
+            if (k.indexOf('wk:') === 0) { var ch = weeklyChallenge(k.slice(3)); rows.push({ t: t, k: k, icon: ch.icon, name: '週間チャレンジ', sub: ch.text, col: '#b8312f' }); return; }
+            var m = /^(.*)#(\d+)$/.exec(k), id = m ? m[1] : k, lv = m ? +m[2] : 1, b = byId[id];
+            if (!b || (m && !b.tiers) || (!m && b.tiers)) return;
+            rows.push({ t: t, k: k, bid: id, icon: b.icon, name: b.name, sub: b.tiers ? TIER_NAMES[tierIdx(lv - 1, b.tiers.length)] + '・' + b.tiers[lv - 1].label.replace(/（.*?）/g, '') : '', col: badgeColor(b, lv) });
+        });
+        if (!rows.length) return '<div class="stat-sub" style="padding:6px 0;">まだバッジはありません。</div>';
+        rows.sort(function(x, y) { return (y.t || 0) - (x.t || 0) || (x.k < y.k ? -1 : 1); });
+        var out = '', cur = null;
+        rows.forEach(function(r) {
+            var d = r.t ? new Date(r.t) : null, g = d ? d.getFullYear() + '年' + (d.getMonth() + 1) + '月' : '日付の記録より前';
+            if (g !== cur) { var n = rows.filter(function(x) { var e = x.t ? new Date(x.t) : null; return (e ? e.getFullYear() + '年' + (e.getMonth() + 1) + '月' : '日付の記録より前') === g; }).length; out += '<div class="badge-cat"><span>' + g + '</span><span>' + n + '</span></div>'; cur = g; }
+            out += '<div class="blog-row"' + (r.bid ? ' role="button" tabindex="0" data-bid="' + escapeHtml(r.bid) + '"' : '') + '><span class="blog-date">' + (d ? (d.getMonth() + 1) + '/' + d.getDate() : '') + '</span>' +
+                '<span class="blog-icon">' + r.icon + '</span><span class="blog-name">' + escapeHtml(r.name) + '</span>' +
+                (r.sub ? '<span class="blog-sub" style="color:' + r.col + '">' + escapeHtml(r.sub) + '</span>' : '') + '</div>';
+        });
+        return out;
+    }
     function badgeDetailText(b) {
         var log = loadJSON('jlptBadgeLog', {}), lv = badgeLevel(b);
         if (b.secret && !lv) return 'ひみつのバッジ。出会えたときに明らかになります。';
@@ -15049,7 +15209,7 @@
         mocks.sort(byT);
         var seenOp = loadJSON('jlptOpeningsSeen', {});
         var seenAt = function(k) { return typeof seenOp[k] === 'string' ? dayTs(seenOp[k]) : 0; };
-        var nbs = newBadgeStats(), qbs = qBadgeStats();
+        var nbs = newBadgeStats(), qbs = qBadgeStats(), xbs = extraBadgeStats();
         badges.forEach(function(b) {
             var lv = badgeLevel(b), tiers = b.tiers || [{ n: 1 }];
             for (var i = 1; i <= lv; i++) {
@@ -15076,6 +15236,9 @@
                     case 'weekend': t = nth(nbs.weekends, n); break;
                     case 'readdaily': t = nbs.readRun[n - 1] || 0; break;
                     case 'rush': t = nth(nbs.rush, n); break;
+                    case 'weekly': t = nth(Object.keys(xbs.weeks).map(function(w) { return xbs.weeks[w]; }), n); break;
+                    case 'alltypes': t = nth(xbs.all7, n); break;
+                    case 'honban': t = xbs.honban[0] || 0; break;
                     case 'notezero': t = nth(nbs.zero, n); break;
                     case 'retry': t = nth(nbs.recover, n); break;
                     case 'nanakoro': t = nth(nbs.rise, n); break;
@@ -15160,13 +15323,17 @@
             // 問題の種類・難易度・書き取り (2026-11): what was already reached is recorded quietly once, with its date where known
             var migrate3 = !first && localStorage.getItem('jlptBadgeNew3') !== '1';
             var isNew3 = function(b) { return b.cat === 'qtype' || b.cat === 'qdiff' || b.cat === 'write'; };
+            // 全種目・本番さながら・週間チャレンジ (2026-12): the same, once
+            var migrate4 = !first && localStorage.getItem('jlptBadgeNew4') !== '1';
+            var isNew4 = function(b) { return ['alltypes', 'honban', 'weekly'].indexOf(b.id) >= 0; };
             var quiet = function(b) { return b.cat === 'book' || ['perfectday', 'nanakoro', 'comeback', 'mockagain', 'early', 'advkanji', 'advlisten', 'mastery', 'cards', 'wordlist', 'pace'].indexOf(b.id) >= 0; };
-            var fill = first || migrate || migrate3 || localStorage.getItem('jlptBadgeDatesFilled') !== '1', orig = fill ? badgeBackfill(badges) : {};
+            var fill = first || migrate || migrate3 || migrate4 || localStorage.getItem('jlptBadgeDatesFilled') !== '1', orig = fill ? badgeBackfill(badges) : {};
             badges.forEach(function(b) {
                 var lv = badgeLevel(b), top = 0;
                 for (var i = 1; i <= lv; i++) {
                     var k = b.tiers ? b.id + '#' + i : b.id;
                     if (log[k] === undefined && migrate3 && isNew3(b)) { log[k] = orig[k] || Date.now(); continue; }
+                    if (log[k] === undefined && migrate4 && isNew4(b)) { log[k] = orig[k] || Date.now(); continue; }
                     if (log[k] === undefined && migrate && b.tiers && quiet(b)) {
                         var old = log[b.id] && (b.cat === 'book' ? i === b.tiers.length : i === 1) ? log[b.id] : 0;
                         log[k] = old || orig[k] || Date.now();
@@ -15177,10 +15344,17 @@
                 }
                 if (top) fresh.push({ b: b, lv: top });
             });
+            var xw = extraBadgeStats(), nowWk = xw.now.wk;
+            Object.keys(xw.weeks).forEach(function(wk) {
+                if (log['wk:' + wk] !== undefined) return;
+                log['wk:' + wk] = xw.weeks[wk];
+                if (wk === nowWk && !first && !migrate4) { var ch = weeklyChallenge(wk); fresh.push({ b: { id: 'wk:' + wk, icon: ch.icon, name: '今週のチャレンジ達成' }, lv: 1, sub: ch.text }); }
+            });
             localStorage.setItem('jlptBadgeLog', JSON.stringify(log));
             if (fill) localStorage.setItem('jlptBadgeDatesFilled', '1');
             if (migrate) localStorage.setItem('jlptBadgeTiers2', '1');
             if (migrate3) localStorage.setItem('jlptBadgeNew3', '1');
+            if (migrate4 || first) localStorage.setItem('jlptBadgeNew4', '1');
             if (fresh.length) { badgeQueue = badgeQueue.concat(fresh); if (!badgeStamping) nextBadgeStamp(); }
         } catch (e) { /* badges are a bonus: never break the app */ }
     }
@@ -15205,14 +15379,14 @@
                     return '<div class="bs-mi" style="--seal:' + badgeColor(it.b, it.lv) + '; --d:' + (0.12 + k * 0.22).toFixed(2) + 's">' +
                         '<div class="bs-seal sm"><span>' + it.b.icon + '</span></div>' +
                         '<div class="bs-mname">' + escapeHtml(it.b.name) + '</div>' +
-                        (it.b.tiers ? '<div class="bs-mtier">' + escapeHtml(tierText(it).replace(/（.*?）/g, '')) + '</div>' : '') + '</div>';
+                        (it.b.tiers || it.sub ? '<div class="bs-mtier">' + escapeHtml(it.sub || tierText(it).replace(/（.*?）/g, '')) + '</div>' : '') + '</div>';
                 }).join('') + '</div>' +
                 (rest ? '<div class="bs-more">ほかに ' + rest + ' 個（記録 › 達成バッジ）</div>' : '') + '</div>';
         } else {
             var item = badgeQueue.shift(), b = item.b;
             wrap.innerHTML = '<div class="badge-stamp" role="status" style="--seal:' + badgeColor(b, item.lv) + '"><div class="bs-kicker">バッジ獲得</div>' +
                 '<div class="bs-seal"><span>' + b.icon + '</span></div><div class="bs-name">' + escapeHtml(b.name) + '</div>' +
-                (b.tiers ? '<div class="bs-tier">' + escapeHtml(tierText(item)) + '</div>' : '') + '</div>';
+                (b.tiers || item.sub ? '<div class="bs-tier">' + escapeHtml(item.sub || tierText(item)) + '</div>' : '') + '</div>';
         }
         document.body.appendChild(wrap);
         try { vibrateFor(true); } catch (e) {}
@@ -16819,16 +16993,18 @@
         // ---------- 10. Milestones ----------
         var badges = computeBadges(streaks, bestDay, counts.mastered);
         checkNewBadges(badges);
-        var earned = badges.filter(function(bg) { return badgeLevel(bg) > 0; }).length;
-        html += '<div class="stat-card">' +
-            '<div class="stat-card-title">達成バッジ（' + earned + ' / ' + badges.length + '）</div>' +
-            BADGE_CATS.map(function(c) {
+        var earned = badges.filter(function(bg) { return badgeLevel(bg) > 0; }).length, bSort = getSetting('badgeSort', 'cat');
+        html += '<div class="stat-card" id="badge-card">' +
+            '<div class="stat-card-title">達成バッジ（' + earned + ' / ' + badges.length + '）</div>' + weeklyCardHtml() + badgeSoonHtml(badges) +
+            '<div class="badge-sort"><span class="seg" id="badge-sort"><button data-v="cat"' + (bSort !== 'date' ? ' class="active"' : '') + '>種類別</button><button data-v="date"' + (bSort === 'date' ? ' class="active"' : '') + '>獲得順</button></span></div>' +
+            '<div class="badge-by-date"' + (bSort === 'date' ? '' : ' hidden') + '>' + badgeLogHtml(badges) + '</div>' +
+            '<div class="badge-by-cat"' + (bSort === 'date' ? ' hidden' : '') + '>' + BADGE_CATS.map(function(c) {
                 var list = badges.filter(function(bg) { return bg.cat === c[0]; });
                 if (!list.length) return '';
                 var got = list.filter(function(bg) { return badgeLevel(bg) > 0; }).length;
                 return '<div class="badge-cat"><span>' + c[1] + '</span><span>' + got + ' / ' + list.length + '</span></div>' +
                     '<div class="badge-grid">' + list.map(badgeTileHtml).join('') + '</div>';
-            }).join('') +
+            }).join('') + '</div>' +
             '<div class="stat-sub" style="margin-top:10px;">バッジをタップすると、条件と獲得した日が見られます。段階のあるバッジは 銅・銀・金・プラチナ・ダイヤ と上がります。</div></div>';
 
         // ---------- 11. What's counted ----------
@@ -16858,7 +17034,16 @@
             t.addEventListener('click', toggle);
             t.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
         });
-        statsContent.querySelectorAll('.badge').forEach(function(bEl) {
+        var bsEl = document.getElementById('badge-sort');
+        if (bsEl) bsEl.addEventListener('click', function(e) {
+            var bt = e.target.closest('button'); if (!bt) return;
+            var v = bt.dataset.v; setSetting('badgeSort', v);
+            bsEl.querySelectorAll('button').forEach(function(x) { x.classList.toggle('active', x === bt); });
+            var card = document.getElementById('badge-card');
+            card.querySelector('.badge-by-date').hidden = v !== 'date';
+            card.querySelector('.badge-by-cat').hidden = v === 'date';
+        });
+        statsContent.querySelectorAll('.badge, .soon-item, .blog-row').forEach(function(bEl) {
             var tell = function() {
                 // tapping the same badge again hides it; tapping anywhere else hides it too (see below)
                 if (badgeTipFor === bEl && document.getElementById('app-toast').classList.contains('show')) { hideBadgeTip(); return; }

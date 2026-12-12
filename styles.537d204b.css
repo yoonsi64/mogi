@@ -4320,3 +4320,50 @@ html.dark .sc-seal { mix-blend-mode: normal; }
 .ps-tbl tr.ps-x td { border-top: none; padding-top: 0; padding-bottom: 8px; font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif; font-size: 0.88rem; color: var(--text-sub, #555); }
 .ps-tbl tr.ps-x b { font-weight: 800; color: var(--text-main, #222); }
 .ps-tbl tr.ps-n td { font-size: 0.8rem; color: var(--text-sub, #666); border-top: none; padding-top: 0; }
+        /* 達成バッジ: 今週のチャレンジ, もうすぐ, 種類別／獲得順 */
+        .wk-chal { border: 1px solid var(--border-light); border-radius: 10px; padding: 10px 12px; margin: 4px 0 6px; background: var(--surface); }
+        .wk-chal.done { border-color: #b8312f; box-shadow: inset 0 0 0 1px #b8312f; }
+        .wk-head { display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: bold; color: var(--text-sub); letter-spacing: 1px; }
+        .wk-chal.done .wk-head span:last-child { color: #b8312f; }
+        .wk-main { display: flex; align-items: center; gap: 8px; margin: 6px 0 7px; }
+        .wk-icon { font-size: 1.35rem; line-height: 1; }
+        .wk-text { flex: 1; min-width: 0; font-size: 0.9rem; font-weight: bold; color: var(--text-main); }
+        .wk-num { font-size: 0.8rem; font-weight: bold; color: var(--text-sub); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .wk-foot { font-size: 0.66rem; color: var(--text-sub); margin-top: 6px; }
+        .soon-bar { display: block; height: 6px; border-radius: 3px; background: var(--border-light); overflow: hidden; }
+        .soon-bar i { display: block; height: 100%; border-radius: 3px; background: var(--active-blue); }
+        .wk-chal.done .soon-bar i { background: #b8312f; }
+        .soon-list { display: flex; flex-direction: column; gap: 6px; }
+        .soon-item { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border-light); border-radius: 8px; padding: 7px 10px; background: var(--surface); cursor: pointer; }
+        .soon-icon { font-size: 1.2rem; line-height: 1; }
+        .soon-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+        .soon-name { font-size: 0.78rem; font-weight: bold; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .soon-name small { font-size: 0.66rem; margin-left: 6px; }
+        .soon-left { font-size: 0.72rem; font-weight: bold; color: var(--text-sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .badge-sort { display: flex; justify-content: flex-end; margin: 14px 0 -4px; }
+        .badge-sort .seg button { padding: 5px 12px; min-height: 30px; font-size: 0.74rem; }
+        .blog-row { display: flex; align-items: center; gap: 8px; padding: 6px 2px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem; }
+        .blog-row[data-bid] { cursor: pointer; }
+        .blog-date { width: 3.2em; flex: none; color: var(--text-sub); font-variant-numeric: tabular-nums; font-size: 0.72rem; }
+        .blog-icon { font-size: 1.05rem; line-height: 1; flex: none; }
+        .blog-name { font-weight: bold; color: var(--text-main); white-space: nowrap; }
+        .blog-sub { margin-left: auto; font-size: 0.7rem; font-weight: bold; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+        /* Segmented switches (設定, 達成バッジ, 模擬試験, 難易度, 読解の練習…): a soft rounded track, the chosen option a raised pill */
+        html .seg, html .rp-seg, html .mset-seg, html .df-tabs {
+            display: inline-flex; gap: 2px; padding: 3px; border: none; border-radius: 10px; overflow: visible;
+            background: color-mix(in srgb, var(--text-main) 7%, var(--bg-paper)); }
+        html .rp-seg, html .mset-seg, html .df-tabs, html .setting-row.stack .seg { display: flex; }
+        html .seg.font-seg { display: grid; gap: 3px; }
+        html .seg button, html .rp-seg button, html .mset-seg button, html .df-tabs button {
+            border: none !important; border-radius: 8px; background: transparent; color: var(--text-sub); font-weight: bold;
+            transition: background-color 0.15s, color 0.15s, box-shadow 0.15s; }
+        html .seg button.active, html .rp-seg button.active, html .mset-seg button.on, html .df-tabs button.on {
+            background: var(--bg-paper); color: var(--text-main); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.06); }
+        html.dark .seg, html.dark .rp-seg, html.dark .mset-seg, html.dark .df-tabs { background: color-mix(in srgb, var(--text-main) 9%, var(--bg-paper)); }
+        html.dark .seg button.active, html.dark .rp-seg button.active, html.dark .mset-seg button.on, html.dark .df-tabs button.on {
+            background: color-mix(in srgb, var(--text-main) 22%, var(--bg-paper)); color: var(--text-main); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+        /* 並び替え (単語帳・誤答ノート・教材): the same switch */
+        html .sort-seg button { padding: 5px 11px; min-height: 30px; font-size: 0.78rem; white-space: nowrap; }
+        html.dark .seg button { background: transparent; color: var(--text-sub); }
+        html.dark .seg button.active { background: color-mix(in srgb, var(--text-main) 22%, var(--bg-paper)); color: var(--text-main); }
+        html .lib-sort .sort-seg { gap: 0; } html .lib-sort .sort-seg button { padding: 5px 8px; }
