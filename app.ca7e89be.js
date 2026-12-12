@@ -4536,13 +4536,12 @@
         if (!rb.dataset.rs) splitRubyPerKanji(rb);
         try { rubyFit(rb); } catch (err) { /* leave it to the browser */ }
     }
-    // Furigana as in Japanese typesetting (JIS X 4051): each reading is centred over its kanji. A compound gets a reading per
-    // kanji when each fits over its own kanji; when they don't (入社: にゅう is wider than 入), the whole reading is centred over
-    // the whole word (熟語ルビ). A reading wider than its base may reach up to a whole character over neighbouring kana,
-    // punctuation or a kanji with no reading of its own (the learner's choice: no gaps), or over the spare space of the next
-    // kanji's narrower reading, never over another reading. Centred where both sides have room, else moved towards the side
-    // that has it; if that is not enough, one reading goes over this word and the next when that has furigana too.
-    // Widths are counted in characters (kanji and kana are square). Logical margins, for vertical text too.
+    // Furigana as in Japanese typesetting (JIS X 4051 / W3C JLREQ): each reading is centred over its kanji. A compound gets a
+    // reading per kanji when each fits over its own kanji; when they don't (入社: にゅう is wider than 入), the whole reading is
+    // centred over the whole word (熟語ルビ handled as グループルビ). A reading wider than its base may reach over neighbouring
+    // kana or punctuation, up to one ruby character (half a character) on each side, never over a kanji or another reading;
+    // what is left is space around the base. A whole-word reading shorter than its word is spread over it, 1:2:1. Widths are
+    // counted in characters (kanji and kana are square). Logical margins, for vertical text too.
     function rubyCharsW(t) { var w = 0; Array.from(t).forEach(function(c) { w += /[\u0000-ɏ｡-ﾟ]/.test(c) ? 0.55 : 1; }); return w; }
     function rubyRatio(rb, rt) {
         var bs = parseFloat(getComputedStyle(rb).fontSize), rs = parseFloat(getComputedStyle(rt).fontSize);
@@ -4559,37 +4558,32 @@
         });
         return !ok || !pairs.length || base.trim() || pairs.some(function(p) { return !p.b; }) ? null : pairs;
     }
-    // A plain <ruby> right next to this one, with nothing between them (their readings may share the space over both)
-    function rubyNeighbour(rb, dir) {
-        var n = dir < 0 ? rb.previousSibling : rb.nextSibling;
-        while (n && n.nodeType === 3 && !n.data.length) n = dir < 0 ? n.previousSibling : n.nextSibling;
-        var plain = function(x) { return Array.prototype.every.call(x.attributes, function(at) { return /^data-r[sf]$/.test(at.name) || (at.name === 'style' && !x.style.length); }); };
-        return n && n.nodeName === 'RUBY' && plain(n) && plain(rb) ? n : null;
+    function rubyWhole(rb, pairs) {          // one reading over the whole word (熟語ルビ handled as グループルビ)
+        rb.innerHTML = escapeHtml(pairs.map(function(p) { return p.b; }).join('')) + '<rt>' + escapeHtml(pairs.map(function(p) { return p.rt.textContent.trim(); }).join('')) + '</rt>';
     }
     function rubyFit(rb) {
         var pairs = rubyPairs(rb);
         if (!pairs) return;
-        pairs.forEach(function(p) { p.rt.style.marginInlineStart = p.rt.style.marginInlineEnd = ''; delete p.rt.dataset.fit; });
-        delete rb.dataset.rf; rb.style.marginInlineStart = rb.style.marginInlineEnd = '';
+        pairs.forEach(function(p) { var st = p.rt.style; st.marginInlineStart = st.marginInlineEnd = st.letterSpacing = st.paddingInlineStart = ''; delete p.rt.dataset.fit; });
+        delete rb.dataset.rf; delete rb.dataset.re; rb.style.marginInlineStart = rb.style.marginInlineEnd = '';
         if (getComputedStyle(pairs[0].rt).display === 'none') return;
         var r = rubyRatio(rb, pairs[0].rt);
         if (!r) return;
         var over = false;
-        pairs.forEach(function(p) { p.o = (rubyCharsW(p.rt.textContent.trim()) * r - rubyCharsW(p.b)) / 2; if (p.o > 0.01) over = true; });
+        pairs.forEach(function(p) { p.n = rubyCharsW(p.rt.textContent.trim()); p.o = (p.n * r - rubyCharsW(p.b)) / 2; if (p.o > 0.01) over = true; });
+        // A reading over several kanji that is shorter than them is spread out over the word, 1:2:1 (half a share at each
+        // end, a whole one between kana: 今日[きょう]). letter-spacing also follows the last kana, so the end gives half back.
+        if (pairs.length === 1 && rubyCharsW(pairs[0].b) > 1 && pairs[0].o < -0.01 && pairs[0].n > 0) {
+            var sp = -2 * pairs[0].o / pairs[0].n / r, st = pairs[0].rt.style;
+            st.letterSpacing = sp.toFixed(3) + 'em'; st.paddingInlineStart = (sp / 2).toFixed(3) + 'em'; st.marginInlineEnd = (-sp / 2).toFixed(3) + 'em';
+            return;
+        }
         if (!over) return;
         for (var k = 1; k < pairs.length; k++) if (pairs[k - 1].o + pairs[k].o > RUBY_TOUCH) {          // readings that would run into each other: one reading over the word
-            rb.innerHTML = escapeHtml(pairs.map(function(p) { return p.b; }).join('')) + '<rt>' + escapeHtml(pairs.map(function(p) { return p.rt.textContent.trim(); }).join('')) + '</rt>';
+            rubyWhole(rb, pairs);
             return rubyFit(rb);
         }
-        var room = function(dir) {
-            var nb = rubyNeighbour(rb, dir);
-            if (nb) {          // the next word's reading is narrower than its kanji (十分[じゅうぶん]耐[た]える): the spare space is ours
-                if (!nb.dataset.rs) splitRubyPerKanji(nb);
-                var np = rubyPairs(nb);
-                if (!np) return 0;
-                var q = np[dir < 0 ? np.length - 1 : 0];
-                return Math.max(0, -(rubyCharsW(q.rt.textContent.trim()) * r - rubyCharsW(q.b)) / 2);
-            }
+        var room = function(dir) {          // how far the reading may reach over the next character
             var n = rb, ch = '';
             while (n) {
                 var sib = dir < 0 ? n.previousSibling : n.nextSibling;
@@ -4609,49 +4603,33 @@
                 break;
             }
             if (!ch || /\s/.test(ch)) return 0;
-            // kana, ー, punctuation, or a kanji without a reading (病気療養中 with none on 病気): the space over it is free, and
-            // the learner prefers a reading hanging over its neighbours, up to a whole character, to a gap or a squeezed reading
-            return /[\u3040-\u30ff\u3000-\u303f\uff01-\uff0f\uff1a-\uff20\u3400-\u4dbf\u4e00-\u9fff\u3005]/.test(ch) ? 1 : 0;
+            return /[぀-ヿ　-〿！-／：-＠]/.test(ch) ? 0.5 : 0;          // kana, ー and punctuation; never a kanji
         };
         var L = room(-1), R = room(1), gap = 0;
         pairs.forEach(function(p, i) {
             if (p.o <= 0.01) return;
             var left = i ? Math.max(0, -pairs[i - 1].o) + RUBY_TOUCH / 2 : L;
             var right = i < pairs.length - 1 ? Math.max(0, -pairs[i + 1].o) + RUBY_TOUCH / 2 : R;
-            // Centred where there is room on both sides; otherwise moved towards the side that has it, as far as it goes
+            // Centred where there is room on both sides; where only one side has kana, it reaches over them as far as allowed
             var ms = Math.min(p.o, left), me = Math.min(p.o, right), rest = 2 * p.o - ms - me;
             var add = Math.min(rest, left - ms); ms += add; rest -= add;
             add = Math.min(rest, right - me); me += add; rest -= add;
-            p.rest = rest;
             if (rest > 0.05) gap = 1;
             p.rt.dataset.fit = [ms, me, left, right, r].map(function(x) { return +x.toFixed(3); }).join(',');          // for the line-edge check
             if (ms > 0) p.rt.style.marginInlineStart = (-ms / r).toFixed(3) + 'em';
             if (me > 0) p.rt.style.marginInlineEnd = (-me / r).toFixed(3) + 'em';
             if (ms > 0 || me > 0) rb.dataset.rf = '1';
         });
-        // Still a gap next to a word whose reading fills its kanji (病気|療養中): one reading over the two words, as books do
-        if (gap) {
-            var side = L <= R ? -1 : 1, nb = rubyNeighbour(rb, side) || rubyNeighbour(rb, -side);
-            if (nb) {
-                var first = !!(nb.compareDocumentPosition(rb) & 4), a = first ? nb : rb, b = first ? rb : nb;
-                var html = function(x) { return rubyPairs(x).map(function(p) { return escapeHtml(p.b) + '<rt>' + escapeHtml(p.rt.textContent.trim()) + '</rt>'; }).join(''); };
-                if (rubyPairs(nb)) {
-                    a.innerHTML = html(a) + html(b);
-                    b.parentNode.removeChild(b);
-                    return rubyFit(a);
-                }
-            }
-            // No word next to it to share with (中途半端 at the start of a line): one reading over the whole word, which
-            // spreads over all its kanji, instead of a gap after the kanji whose reading is long
-            if (pairs.length > 1) {
-                rb.innerHTML = escapeHtml(pairs.map(function(p) { return p.b; }).join('')) + '<rt>' + escapeHtml(pairs.map(function(p) { return p.rt.textContent.trim(); }).join('')) + '</rt>';
-                return rubyFit(rb);
-            }
+        // A reading per kanji that would leave space inside the word: the word is handled as one (熟語ルビ as グループルビ)
+        if (gap && pairs.length > 1) {
+            rubyWhole(rb, pairs);
+            return rubyFit(rb);
         }
         if (rb.dataset.rf) rubyEdgeCheck(rb);
     }
-    // A reading may not reach past the start or end of a line (it would hang outside the text): there it stays over its own
-    // kanji and the space goes inside the line. Line breaks are known only once laid out, so this runs a frame later.
+    // A reading may not reach past the start or end of a line. At the start of a line the word and its reading both start
+    // at the edge, and the reading reaches over the next kana instead (as far as allowed; any space left goes after the
+    // word); at the end, the reverse. Line breaks are known only once laid out, so this runs a frame later.
     var rubyEdgeQ = [], rubyEdgeT = 0;
     function rubyEdgeCheck(rb) {
         rubyEdgeQ.push(rb);
@@ -4670,35 +4648,39 @@
             var cs = getComputedStyle(blk), br = blk.getBoundingClientRect();
             var lo = br.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft), hi = br.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
             var rts = Array.prototype.slice.call(rb.getElementsByTagName('rt')), ltr = cs.direction !== 'rtl', whole = false;
-            Array.prototype.forEach.call(rts, function(rt, i) {
+            // Second look at a word that got space before it at the end of a line: if that space moved it to the next line,
+            // it is now at a line start, so the space goes after it and the reading leans the other way (same width: it stays)
+            if (rb.dataset.re) {
+                delete rb.dataset.re;
+                var lead = parseFloat(getComputedStyle(rb).marginInlineStart) || 0, bx = rb.getBoundingClientRect();
+                if (rts.length === 1 && (ltr ? bx.left - lead <= lo + 1 : bx.right + lead >= hi - 1)) {
+                    rb.style.marginInlineEnd = rb.style.marginInlineStart; rb.style.marginInlineStart = '';
+                    rts[0].style.marginInlineEnd = rts[0].style.marginInlineStart; rts[0].style.marginInlineStart = '';
+                }
+                return;
+            }
+            rts.forEach(function(rt, i) {
                 var m = parseFloat(rt.style.marginInlineStart) || 0, e = parseFloat(rt.style.marginInlineEnd) || 0;
                 if (!m && !e) return;
                 var box = rt.getBoundingClientRect();
-                // At the start of a line the reading may not reach past the edge: its overhang moves to the other side, as far
-                // as there is room there. A word with a reading per kanji that would still get a gap inside (中|途 in 中途半端)
-                // gets one reading over all its kanji instead; a single kanji's reading leaves the space after the word.
-                // At the end of a line the same, except that what is left may stick out a little.
                 var f = (rt.dataset.fit || '').split(',').map(Number), ms = f[0] || 0, me = f[1] || 0, fl = f[2] || 0, fr = f[3] || 0, r = f[4] || 0;
                 var em = function(x) { return x > 0.001 && r ? (-x / r).toFixed(3) + 'em' : ''; };
-                var tot = ms + me;          // the word keeps its width (a change could move the line break)
+                var tot = ms + me;
                 if (m && (ltr ? box.left < lo - 0.5 : box.right > hi + 0.5)) {
-                    var to = Math.min(fr, tot), rest = tot - to;
-                    if (rest > 0.05 && rts.length > 1) { whole = true; return; }
+                    var rest = tot - Math.min(fr, tot);
+                    if (rest > 0.05 && rts.length > 1) { whole = true; return; }          // no space inside a word: one reading over it
                     rt.style.marginInlineStart = ''; rt.style.marginInlineEnd = em(tot);
-                    if (rest > 0.05) rb.style.marginInlineEnd = rest.toFixed(3) + 'em';          // the space goes after the word
+                    if (rest > 0.05) rb.style.marginInlineEnd = rest.toFixed(3) + 'em';
                     return;
                 }
                 if (e && (ltr ? box.right > hi + 0.5 : box.left < lo - 0.5)) {
-                    var to2 = Math.min(fl, tot), rest2 = tot - to2;
+                    var rest2 = tot - Math.min(fl, tot);
                     if (rest2 > 0.05 && rts.length > 1) { whole = true; return; }
-                    rt.style.marginInlineStart = em(to2); rt.style.marginInlineEnd = em(rest2);          // what is left may stick out a little past the end
+                    rt.style.marginInlineEnd = ''; rt.style.marginInlineStart = em(tot);
+                    if (rest2 > 0.05) { rb.style.marginInlineStart = rest2.toFixed(3) + 'em'; rb.dataset.re = '1'; rubyEdgeCheck(rb); }
                 }
             });
-            // Still a gap inside the word: one reading over the whole word instead, which fits over its kanji
-            if (whole) {
-                var pr = rubyPairs(rb);
-                if (pr) { rb.innerHTML = escapeHtml(pr.map(function(p) { return p.b; }).join('')) + '<rt>' + escapeHtml(pr.map(function(p) { return p.rt.textContent.trim(); }).join('')) + '</rt>'; rubyFit(rb); }
-            }
+            if (whole) { var pr = rubyPairs(rb); if (pr) { rubyWhole(rb, pr); rubyFit(rb); } }
         });
     }
     if (typeof window !== 'undefined' && window.addEventListener) {
