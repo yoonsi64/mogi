@@ -27682,3 +27682,377 @@
             { p: "～することになっている", ko: "~하게 되어 있다 (규칙·예정)", exJa: true, ex: "「～する決まり／ルールだ」という意味で、会話でよく使われる。", s: [] }
         ]
     };
+    // ===== 고급 일본어 독해「高級日本語読解」(김원기, 성신여자대학교출판부) =====
+    // Each 編: 本文 (the book's lines; the pictures are left out), 漢字の読み as a reading quiz, 文型 (when the book has one), 作者 (the book's note).
+    // The book has no questions: 問い (with answers), 語彙 (Korean meanings) and the 文型 practice are Claude's.
+    READING_BOOKS.push({
+        id: 'sungshin-kokyu-dokkai',
+        title: '高級日本語読解',
+        rubyFirst: true,        // the book prints almost no furigana in the 本文: ours are given on a word's first appearance only
+        short: '高級日本語読解',
+        publisher: '성신여자대학교출판부',
+        edition: '고급 일본어 독해　김원기 지음（2013）',
+        isbn: '978-89-6020-073-9',
+        badge: '高',
+        color: '#4f7a78',
+        cover: 'data:image/jpeg;base64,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',
+        layout: 'h',
+        labels: { q: '問い', kanji: '練習' },
+        toc: [{ part: '目次', chapters: [{ items: [
+            { id: 'kd-1', no: 1, title: "書くことの意味", author: 'p.9' },
+            { id: 'kd-2', no: 2, title: "自己を対象化する「他人の眼」", author: 'p.13' },
+            { id: 'kd-3', no: 3, title: "からだ・いのちは誰のものか", author: 'p.19' },
+            { no: 4, title: "知の旅への誘い", author: 'p.25' },
+            { no: 5, title: "風立ちぬ", author: 'p.31' },
+            { no: 6, title: "二十世紀日本人の可能性－熟練者", author: 'p.37' },
+            { no: 7, title: "詩歌の鑑賞(1)", author: 'p.41' },
+            { no: 8, title: "自己実現", author: 'p.53' },
+            { no: 9, title: "犬の話", author: 'p.57' },
+            { no: 10, title: "鴎外における小説の問題", author: 'p.65' },
+            { no: 11, title: "ふたたびカタルシスについて", author: 'p.73' },
+            { no: 12, title: "美のあるところ、美しい空間", author: 'p.77' },
+            { no: 13, title: "言葉への態度", author: 'p.85' },
+            { no: 14, title: "理法", author: 'p.93' },
+            { no: 15, title: "草の花", author: 'p.97' },
+            { no: 16, title: "読書力", author: 'p.103' },
+            { no: 17, title: "如何に読書すべきか", author: 'p.111' },
+            { no: 18, title: "詩歌の鑑賞(2)", author: 'p.115' },
+            { no: 19, title: "柔らかい個人主義の誕生", author: 'p.127' },
+            { no: 20, title: "斜めの世界「苦労を積む」", author: 'p.131' },
+            { no: 21, title: "蛍", author: 'p.137' },
+            { no: 22, title: "現代思想のキイ・ワド", author: 'p.141' },
+            { no: 23, title: "夏目先生の思い出 ―修善寺にて", author: 'p.145' },
+            { no: 24, title: "成果主義と働きがい ―「抜擢」が抜擢でなくなる日―", author: 'p.155' }
+        ] }] }]
+    });
+    // ----- 1 書くことの意味（佐藤愛子） -----
+    READINGS['kd-1'] = {
+        id: 'kd-1', book: 'sungshin-kokyu-dokkai', no: 1, chapter: "書くことの意味",
+        ttsKana: {"先ごろ": "さきごろ", "筆にして": "ふでにして", "自ずから": "おのずから", "背ノビ": "せのび"},
+        title: "書くことの意味",
+        author: "佐藤愛子",
+        authorHtml: "<ruby>佐<rt>さ</rt>藤<rt>とう</rt></ruby>　<ruby>愛<rt>あい</rt>子<rt>こ</rt></ruby>",
+        tabs: [["text", "本文"], ["q", "問い"], ["words", "語彙"], ["kanji", "練習"], ["bio", "作者"]],
+        pages: [
+            { p: 9, lines: [
+                "　小説を書き始めた頃、私は「うまい文章」を書かなければならないと{r|気負|き/お}",
+                "っていた。その頃私が「うまい文章」と思っていた文章とは、気の{r|利|き}いた{r|比喩|ひ/ゆ}",
+                "や{r|言|い}い{r|回|まわ}しの{r|巧|たく}みさや{r|意表|い/ひょう}を{r|突|つ}く言葉をちりばめるということだった。",
+                "　その頃、文学{r|仲間|なか/ま}から、「{r|厚化粧|あつ/げ/しょう}の文章」だとか、「水に{r|浮|う}いている{r|油|あぶら}のよう",
+                "にギラギラしている」などと言われ、{r|一時|いち/じ}はすっかり自信を{r|失|うしな}ってしまった。",
+                "　そこから何とか立ち上がって来られたのは、「うまい（と人に思わせるよう",
+                "な）文章」よりも「正確な{r|平易|へい/い}な文章」でいいのだ、と思えるようになったため",
+                "である。本当にうまい文章とはそういう文章を言うのだということが、やっとわ",
+                "かったのだ。私のように{r|学才|がく/さい}のない人間は{r|背|せ}ノビをせずに自分を出せばよい"
+            ] },
+            { p: 10, lines: [
+                "のだった。",
+                "　「文は人なり」という。まったくその通りだと私は思う。文章を読んでいるうち",
+                "に、書き手の姿、心が{r|影法師|かげ/ぼう/し}のように文章の{r|行間|ぎょう/かん}から浮き出てくる。それが",
+                "見えてくると、たとえその{r|文体|ぶん/たい}が{r|素朴|そ/ぼく}で{r|幼稚|よう/ち}なものであっても私は{r|惹|ひ}きつけ",
+                "られるのだ。",
+                "　{r|先|さき}ごろ私は、{r|親不孝|おや/ふ/こう}の{r|限|かぎ}りを{r|尽|つく}し、兄弟にも{r|散々|さん/ざん}{r|迷惑|めい/わく}をかけた一人の兄",
+                "のことを（{r|長編|ちょう/へん}の一部として）書く必要に{r|迫|せま}られた。",
+                "　子供の頃から私が{r|憎|にく}んでいた兄である。私も両親も{r|世間|せ/けん}もみな兄を{r|許|ゆる}さ",
+                "なかった。だがその兄を{r|筆|ふで}にしていくうちに、いつの間にか兄への憎しみは",
+                "{r|消|き}えて、死ぬまで{r|非行|ひ/こう}の人であった兄の、その存在の{r|襞|ひだ}が見えてきた。",
+                "　といっても決して兄のすべてがわかったというわけではない。{r|批判|ひ/はん}は批判"
+            ] },
+            { p: 11, lines: [
+                "として{r|相変|あい/か}わらずある。だが彼を書こうとすることによって、見えなかった部分",
+                "を見よう、理解しようという気持が生まれた。兄の、兄なりの{r|悲哀|ひ/あい}、その苦しさ",
+                "が私にはわかる。しかし、それは兄への個人的な理解というよりは、すべての",
+                "人間存在の{r|救|すく}いのなさへの理解といった方がいいかもしれない。",
+                "　書くことにはそういう力がある。らっきょうの{r|皮|かわ}を{r|剥|は}ぐように自分、あるいは対",
+                "象の{r|芯|しん}に向かっていくと、{r|自|おの}ずから見えてくるものがあるのだ。人間を（自己",
+                "をも{r|含|ふく}めて）正確に{r|描|えが}くのは{r|至難|し/なん}だ。だが書こうとすることによって、現実生活",
+                "の中では見えなかったものが見えてくる。",
+                "　この頃私が気がついたことは、小説を書くということはすべてがわかって",
+                "いるから、（わかっていることに向かって）書くのではなく、書くことによってわ",
+                "かろうとしているのだということだ。それが今の私の書くことの意味である。"
+            ] }
+        ],
+        exNote: '答えの例は Claude が書きました（本には問いがありません）。',
+        qTitle: '問い',
+        tebiki: [
+            { t: "筆者が小説を書き始めた頃に考えていた「うまい文章」とは、どんな文章でしたか。", ex: "気の利いた比喩や巧みな言い回し、意表を突く言葉をちりばめた文章。", quote: "意表を突く言葉をちりばめる", page: 9 },
+            { t: "筆者が自信を取り戻せたのは、どう思えるようになったからですか。", ex: "「うまい（と人に思わせるような）文章」よりも、「正確な平易な文章」でいいのだと思えるようになったから。", quote: "「正確な平易な文章」でいいのだ", page: 9 },
+            { t: "兄のことを書いていくうちに、筆者の気持ちはどう変わりましたか。", ex: "兄への憎しみが消えて、兄の存在の襞が見えてきた。見えなかった部分を見よう、理解しようという気持ちが生まれた。", quote: "いつの間にか兄への憎しみは", page: 10 },
+            { t: "筆者にとって「書くことの意味」とは何ですか。", ex: "すべてがわかっているから書くのではなく、書くことによってわかろうとすること。", quote: "書くのではなく、書くことによってわ", page: 11 }
+        ],
+        wordsIntro: '本の「漢字の読み」と本文の言葉です。言葉をタップすると読み上げます。＋で単語帳に追加（意味は韓国語のまま入ります）。読みは本のとおり、意味は Claude が書きました。',
+        words: [
+            { sec: "漢字の読み", list: [["比喩", "ひゆ", "비유"], ["巧み", "たくみ", "교묘함, 솜씨가 좋음"], ["厚化粧", "あつげしょう", "짙은 화장"], ["影法師", "かげぼうし", "(빛에 비친 사람의) 그림자"], ["平易", "へいい", "평이함, 쉬움"], ["行間", "ぎょうかん", "행간"], ["素朴", "そぼく", "소박함"], ["親不孝", "おやふこう", "불효"], ["尽くす", "つくす", "다하다 (限りを尽くす: 극에 달하다)"], ["散々", "さんざん", "몹시, 지독하게"], ["長編", "ちょうへん", "장편"], ["憎む", "にくむ", "미워하다"], ["襞", "ひだ", "주름; (마음·존재의) 미묘한 결"], ["批判", "ひはん", "비판"], ["救う", "すくう", "구하다 (救いのなさ: 구원이 없음)"], ["剥ぐ", "はぐ", "벗기다"], ["芯", "しん", "심, 핵심"]] },
+            { sec: "本文の言葉", list: [["気負う", "きおう", "잘하려고 기를 쓰다, 의욕이 앞서다"], ["気の利いた", "きのきいた", "재치 있는, 센스 있는"], ["意表を突く", "いひょうをつく", "의표를 찌르다, 허를 찌르다"], ["ちりばめる", "", "곳곳에 박아 넣다, 아로새기다"], ["学才", "がくさい", "학문적 재능"], ["背伸びをする", "せのびをする", "발돋움하다; 자기 실력 이상으로 보이려 하다"], ["惹きつける", "ひきつける", "마음을 끌다, 매료하다"], ["先ごろ", "さきごろ", "요전, 얼마 전"], ["筆にする", "ふでにする", "글로 쓰다"], ["非行", "ひこう", "비행, 나쁜 짓"], ["悲哀", "ひあい", "비애, 슬픔"], ["自ずから", "おのずから", "저절로, 자연히"], ["至難", "しなん", "지극히 어려움"]] }
+        ],
+        kanjiIntro: "本の「漢字の読み」です。読みを選びましょう。読みは本のとおりです。ほかの選択肢は Claude が作りました。",
+        kanji: [
+            { title: '次の言葉の読み方を選ぼう。', yomi: true, items: [
+                { k: "比喩", a: "ひゆ", opts: ["ひゆ", "ひゆう", "ひよ", "ぴゆ"] },
+                { k: "巧み", a: "たくみ", opts: ["こうみ", "たくみ", "たくみい", "うまみ"] },
+                { k: "厚化粧", a: "あつげしょう", opts: ["あつけしょう", "こうけしょう", "あつげしょう", "あつかしょう"] },
+                { k: "影法師", a: "かげぼうし", opts: ["かげほうし", "えいほうし", "かげぼうし", "かげぼし"] },
+                { k: "平易", a: "へいい", opts: ["へいえき", "へいい", "ひらい", "びょうい"] },
+                { k: "行間", a: "ぎょうかん", opts: ["こうかん", "ぎょうかん", "ぎょうま", "ゆきかん"] },
+                { k: "素朴", a: "そぼく", opts: ["すぼく", "そぼく", "そはく", "そもく"] },
+                { k: "親不孝", a: "おやふこう", opts: ["しんふこう", "おやぶこう", "おやふこう", "おやふこ"] },
+                { k: "尽くす", a: "つくす", opts: ["じんくす", "つくす", "つきす", "すくす"] },
+                { k: "散々", a: "さんざん", opts: ["さんさん", "ちりぢり", "さんざん", "さんざ"] },
+                { k: "長編", a: "ちょうへん", opts: ["ちょうべん", "ながへん", "ちょうへん", "ちょうはん"] },
+                { k: "憎む", a: "にくむ", opts: ["ぞうむ", "にくむ", "うらむ", "いたむ"] },
+                { k: "襞", a: "ひだ", opts: ["ひだ", "しわ", "へき", "ひだり"] },
+                { k: "批判", a: "ひはん", opts: ["ひばん", "ひはん", "ひぱん", "へいはん"] },
+                { k: "救う", a: "すくう", opts: ["きゅうう", "すくう", "たすう", "すくむ"] },
+                { k: "剥ぐ", a: "はぐ", opts: ["むぐ", "はぐ", "そぐ", "はくぐ"] },
+                { k: "芯", a: "しん", opts: ["しん", "じん", "しべ", "ね"] }
+            ] }
+        ],
+        bio: { years: "1923〜", text: "小説家。1923年大阪市出身。小説家の佐藤紅緑、女優の三笠万里子の次女として生まれる。異母兄に詩人のサトウハチロー、脚本家で劇作家の大垣肇。甲南高等女学校卒業。59年処女作『愛子』。63年『ソクラテスの妻』が芥川賞候補となる。69年『戦いすんで日が暮れて』で直木賞、79年『幸福の絵』で女流文学賞、2000年『血脈』で菊池寛賞を受賞。", source: "本の注より。本文は『不敵雑記―たしなみなし』（集英社）による。" }
+    };
+    // ----- 2 自己を対象化する「他人の眼」（大庭みな子） -----
+    READINGS['kd-2'] = {
+        id: 'kd-2', book: 'sungshin-kokyu-dokkai', no: 2, chapter: "自己を対象化する「他人の眼」",
+        ttsKana: {"眼": "め", "一個": "いっこ", "殊更": "ことさら", "強いられた": "しいられた", "見出さ": "みいださ"},
+        title: "自己を対象化する「他人の眼」",
+        author: "大庭みな子",
+        authorHtml: "<ruby>大<rt>おお</rt>庭<rt>ば</rt></ruby>　みな<ruby>子<rt>こ</rt></ruby>",
+        tabs: [["text", "本文"], ["q", "問い"], ["words", "語彙"], ["kanji", "練習"], ["bio", "作者"]],
+        pages: [
+            { p: 13, lines: [
+                "　だがほんとうのエチケットとは人間と人間が付き合っている間に自然に生",
+                "まれた、必要なルールであり、人間の心と心の{r|触|ふ}れ合いをスムーズにするた",
+                "めの思いやりであり、{r|礼儀|れい/ぎ}である。そういう{r|本来|ほん/らい}の精神を忘れて、ボーイのサ",
+                "ーヴィスの{r|良否|りょう/ひ}にかかわらず、参考書に記入されている通りの{r|額|がく}を、{r|機械的|き/かい/てき}",
+                "にチップとして置くというやり方しかできない人は、他人の決めた{r|法則|ほう/そく}に{r|従|したが}う",
+                "しか{r|能|のう}のないロボットであり、自分の判断のない、{r|常|つね}に右や左の人と同じやり",
+                "方を{r|真似|ま/ね}るしかない人だから、右や左に真似すべき人がいなければ、パニ",
+                "ックに{r|陥|おちい}ってしまう。",
+                "　こう考えてくると、いわゆる「他人の{r|眼|め}」によって自分を{r|律|りっ}するやり方がいか"
+            ] },
+            { p: 14, lines: [
+                "に無意味であり、{r|滑稽|こっ/けい}であるかがわかるだろう。ほんとうに必要な「他人の",
+                "眼」とは習慣に{r|従順|じゅう/じゅん}であることを要求する世間の眼ではなくて、自己の{r|主張|しゅ/ちょう}",
+                "を{r|対象化|たい/しょう/か}して考える、ということである。多くの人々が無意味に思い{r|煩|わずら}い、気",
+                "にしている「他人の眼」とは、その実、{r|周囲|しゅう/い}の人々の{r|極|きわ}めて{r|主観的|しゅ/かん/てき}な、{r|怪|あや}しげ",
+                "な{r|権威|けん/い}なるものにそう思い込まされた、{r|実体|じっ/たい}のない{r|価値|か/ち}{r|基準|き/じゅん}によるものが",
+                "多いから、そんな「他人の眼」の{r|支配|し/はい}を受ける必要はさらさらない。",
+                "　「国際的」とか「国際人」とかいう言葉を{r|殊更|こと/さら}に新しいもののように思",
+                "っている人もいるようだが、「国際的」といった言葉の感覚そのものが国を",
+                "単位として考えたものであるならば、あまり現代的と言えないように思う。",
+                "人間とはすべて「{r|個|こ}」という人間が単位であり、すべての人間は同じ{r|地球|ち/きゅう}"
+            ] },
+            { p: 15, lines: [
+                "上に住んでおり、その人間がある国やある地域に{r|属|ぞく}するのは単に{r|偶然|ぐう/ぜん}",
+                "に過ぎない。人々は何国人かである前にまず{r|一個|いっ/こ}の人間であり、地球人",
+                "であり、{r|所属|しょ/ぞく}する{r|集団|しゅう/だん}によるアイデンティティ以前にそれぞれの個性があ",
+                "る。すべての個人は人間として{r|対等|たい/とう}であり、個人は生活している地域社",
+                "会で、周囲の人々と協力して{r|生存|せい/ぞん}を続けていかなければならない。それ",
+                "ぞれの地域社会はいまや世界的に地球の上で、{r|連鎖|れん/さ}しているし、その",
+                "地域{r|特有|とく/ゆう}のやり方を{r|他国人|た/こく/じん}に{r|強要|きょう/よう}することはできないし、またその地域",
+                "の人々の生み出した、その土地に生き続けるもっとも{r|賢|かしこ}い方法を、他国人",
+                "がもしその土地にやって来て住みたいと思うなら、{r|無視|む/し}するわけにはい",
+                "かないだろう。そういう意味ではそれぞれの人間の個性が{r|尊重|そん/ちょう}されなけ",
+                "ればならないのと同じように、世界の地域社会としての国も尊重されなけ",
+                "ればならないが、そういう場合、{r|相互|そう/ご}の理解の基準となるものは人間性で",
+                "ある。",
+                "　「人間として」生き続けるなら、「他人の眼」とは当然「人間の眼」である。それ",
+                "は、昔、思い込まされた、{r|歪|ゆが}められた、{r|奇妙|き/みょう}な基準による、{r|催眠術|さい/みん/じゅつ}にかけられ",
+                "た眼ではなく、人間が自由に、しかも社会で協力的に生き続けるための、{r|厳|げん}",
+                "{r|正|せい}な眼である。人間としての自分を尊重してもらいたいと、他人に向かって要",
+                "求することは、同時に他人をも人間として尊重しなければならない{r|義務|ぎ/む}があ",
+                "る、ということでもある。「他人の眼」＝「人間の眼」で自分を{r|眺|なが}められる人なら、"
+            ] },
+            { p: 16, lines: [
+                "共同社会を{r|成立|せい/りつ}させるための自己主張の{r|限界|げん/かい}も見えるはずである。これは",
+                "決して他人のつくったルールに従うことでもなければ、周囲に色を合わせる",
+                "{r|保護色|ほ/ご/しょく}を選ぶことでもない。自己を主張するためには、同時に他人の自己",
+                "主張をも認めるということであり、すべての人々の{r|欲望|よく/ぼう}を認めるならば、個人",
+                "の欲望に限界を{r|見出|み/いだ}さなければならない、ということである。",
+                "　個人の{r|確立|かく/りつ}されていないところに、{r|自立的|じ/りつ/てき}な「他人の眼」はあり得ない。自",
+                "立的な「他人の眼」とは習慣的に{r|強|し}いられた{r|思考|し/こう}方法による批判ではなく",
+                "て、人間が、一個の人間が、人間性を基準にして{r|抱|いだ}く素朴な感覚である。同",
+                "じように生きている他人の心を{r|不愉快|ふ/ゆ/かい}にするような{r|行為|こう/い}は、{r|慎|つつし}みたいもので",
+                "ある、というごく{r|原始的|げん/し/てき}な願いなのである。"
+            ] }
+        ],
+        exNote: '答えの例は Claude が書きました（本には問いがありません）。',
+        qTitle: '問い',
+        tebiki: [
+            { t: "筆者の考える「ほんとうのエチケット」とは何ですか。", ex: "人間と人間が付き合う中で自然に生まれた必要なルールで、心と心の触れ合いをスムーズにするための思いやりであり、礼儀であるもの。", quote: "だがほんとうのエチケットとは", page: 13 },
+            { t: "チップを参考書の通りに機械的に置く人を、筆者はどう見ていますか。", ex: "他人の決めた法則に従うしか能のないロボットで、自分の判断がなく、まねる人がいないとパニックに陥ってしまう人。", quote: "しか能のないロボットであり", page: 13 },
+            { t: "筆者が「国際的」という言葉をあまり現代的と言えないと考えるのはなぜですか。", ex: "その言葉の感覚が、国を単位として考えたものだから。人間はすべて「個」が単位で、ある国に属するのは偶然に過ぎない。", quote: "単位として考えたものであるならば", page: 14 },
+            { t: "自立的な「他人の眼」とは、どのようなものですか。", ex: "習慣的に強いられた思考方法による批判ではなく、一個の人間が人間性を基準にして抱く素朴な感覚。他人の心を不愉快にするような行為は慎みたいという原始的な願い。", quote: "人間性を基準にして", page: 16 }
+        ],
+        wordsIntro: '本の「漢字の読み」と本文の言葉です。言葉をタップすると読み上げます。＋で単語帳に追加（意味は韓国語のまま入ります）。読みは本のとおり、意味は Claude が書きました。',
+        words: [
+            { sec: "漢字の読み", list: [["良否", "りょうひ", "좋고 나쁨, 양부"], ["真似る", "まねる", "흉내 내다, 따라 하다"], ["律する", "りっする", "다스리다, 규율하다"], ["滑稽", "こっけい", "우스꽝스러움"], ["従順", "じゅうじゅん", "순종적임"], ["思い煩う", "おもいわずらう", "이것저것 걱정하다, 고민하다"], ["権威", "けんい", "권위"], ["属する", "ぞくする", "속하다"], ["地球", "ちきゅう", "지구"], ["連鎖", "れんさ", "연쇄"], ["賢い", "かしこい", "현명하다, 영리하다"], ["歪める", "ゆがめる", "비뚤어지게 하다, 왜곡하다"], ["催眠術", "さいみんじゅつ", "최면술"], ["厳正", "げんせい", "엄정함"], ["義務", "ぎむ", "의무"], ["保護色", "ほごしょく", "보호색"], ["欲望", "よくぼう", "욕망"], ["強いる", "しいる", "강요하다, 억지로 시키다"], ["不愉快", "ふゆかい", "불쾌함"], ["慎む・謹む", "つつしむ", "삼가다, 조심하다"]] },
+            { sec: "本文の言葉", list: [["能", "のう", "능력, 재능 (～しか能がない: ~밖에 할 줄 모르다)"], ["陥る", "おちいる", "(나쁜 상태에) 빠지다"], ["その実", "そのじつ", "실은, 사실은"], ["怪しげ", "あやしげ", "수상쩍음, 미심쩍음"], ["さらさら（～ない）", "", "조금도 (~않다)"], ["殊更", "ことさら", "일부러, 특별히"], ["対等", "たいとう", "대등함"], ["強要", "きょうよう", "강요"], ["尊重", "そんちょう", "존중"], ["奇妙", "きみょう", "기묘함"], ["眺める", "ながめる", "바라보다"], ["見出す", "みいだす", "찾아내다, 발견하다"], ["原始的", "げんしてき", "원시적, 근원적"]] }
+        ],
+        kanjiIntro: "本の「漢字の読み」です。読みを選びましょう。読みは本のとおりです。ほかの選択肢は Claude が作りました。",
+        kanji: [
+            { title: '次の言葉の読み方を選ぼう。', yomi: true, items: [
+                { k: "良否", a: "りょうひ", opts: ["りょうふ", "りょうひ", "りょうぴ", "りょうび"] },
+                { k: "真似る", a: "まねる", opts: ["しんにる", "まねる", "まにる", "まなぶる"] },
+                { k: "律する", a: "りっする", opts: ["りつする", "りっする", "りちする", "りょする"] },
+                { k: "滑稽", a: "こっけい", opts: ["かっけい", "こっけい", "こつけい", "こっき"] },
+                { k: "従順", a: "じゅうじゅん", opts: ["じゅうじゅん", "しょうじゅん", "じゅじゅん", "じゅうしゅん"] },
+                { k: "思い煩う", a: "おもいわずらう", opts: ["おもいわずらう", "おもいはんらう", "おもいうれう", "おもいなやむ"] },
+                { k: "権威", a: "けんい", opts: ["けんい", "けんえい", "ごんい", "けんいき"] },
+                { k: "属する", a: "ぞくする", opts: ["しょくする", "ぞくする", "そくする", "ぞっする"] },
+                { k: "地球", a: "ちきゅう", opts: ["ちきゅう", "じきゅう", "ちきゅ", "ちだま"] },
+                { k: "連鎖", a: "れんさ", opts: ["れんしょう", "れんさ", "れんざ", "れんさい"] },
+                { k: "賢い", a: "かしこい", opts: ["けんい", "かしこい", "かしごい", "かしこまい"] },
+                { k: "歪める", a: "ゆがめる", opts: ["ゆがめる", "いがめる", "わいめる", "ゆがむる"] },
+                { k: "催眠術", a: "さいみんじゅつ", opts: ["さいめんじゅつ", "さいみんじゅつ", "そくみんじゅつ", "さいみんじゅう"] },
+                { k: "厳正", a: "げんせい", opts: ["げんしょう", "ごんせい", "げんせい", "けんせい"] },
+                { k: "義務", a: "ぎむ", opts: ["ぎむ", "ぎぶ", "いむ", "ぎも"] },
+                { k: "保護色", a: "ほごしょく", opts: ["ほごいろ", "ほごしき", "ほごしょく", "ほうごしょく"] },
+                { k: "欲望", a: "よくぼう", opts: ["よくもう", "よくぼう", "よっぼう", "ほくぼう"] },
+                { k: "強いる", a: "しいる", opts: ["しいる", "つよいる", "きょういる", "こわいる"] },
+                { k: "不愉快", a: "ふゆかい", opts: ["ふゆかい", "ぶゆかい", "ふゆうかい", "ふゆけ"] },
+                { k: "慎む・謹む", a: "つつしむ", opts: ["つつしむ", "いましむ", "しんむ", "つつむ"] }
+            ] }
+        ],
+        bio: { years: "1930〜2007", text: "小説家。1930〜2007年。東京都生まれ。津田塾大学卒業。本名美奈子。夫の赴任先・アラスカで本格的に執筆を始め1968年、アメリカの市民生活を描いたデビュー作『三匹の蟹』で群像新人文学賞、芥川賞を受賞した。小説からエッセイ、評論、詩集など作品多数ある。", source: "本の注より。本文は『女の男性論』（中央公論社）による。" }
+    };
+    // ----- 3 からだ・いのちは誰のものか（鷲田清一） -----
+    READINGS['kd-3'] = {
+        id: 'kd-3', book: 'sungshin-kokyu-dokkai', no: 3, chapter: "からだ・いのちは誰のものか",
+        ttsKana: {"身体": "しんたい", "他方": "たほう", "身をひさごう": "みをひさごう", "誰しも": "だれしも", "行く末": "ゆくすえ", "与る": "あずかる", "亡き者": "なきもの"},
+        title: "からだ・いのちは誰のものか",
+        author: "鷲田清一",
+        authorHtml: "<ruby>鷲<rt>わし</rt>田<rt>だ</rt></ruby>　<ruby>清<rt>きよ</rt>一<rt>かず</rt></ruby>",
+        tabs: [["text", "本文"], ["q", "問い"], ["words", "語彙"], ["kanji", "練習"], ["bunkei", "文型"], ["bio", "作者"]],
+        pages: [
+            { p: 19, lines: [
+                "　からだは誰のものか。いのちは誰のものか。",
+                "　{r|安楽死|あん/らく/し}の問題をめぐって、{r|臓器移植|ぞう/き/い/しょく}をめぐって、{r|人工中絶|じん/こう/ちゅう/ぜつ}や{r|出産前診断|しゅっ/さん/ぜん/しん/だん}",
+                "の{r|是非|ぜ/ひ}をめぐって、このことがいつも問題になる。そのとき、その問いはいつ",
+                "も個人の自由の問題とからめて{r|論|ろん}じられる。個人が自由であるとは、個人が",
+                "その存在、その行動のあり方をみずからの{r|意志|い/し}で決定できる状態にあると",
+                "いうことである。私の{r|身体|しん/たい}も私の{r|生命|せい/めい}もほかならぬこの私のものであって、こ",
+                "の身体を本人の{r|同意|どう/い}なしに他から{r|傷|きず}つけられたり、その活動を{r|強制|きょう/せい}された",
+                "りすることがあってはならないというのは、「{r|基本的人権|き/ほん/てき/じん/けん}」という{r|理念|り/ねん}の{r|核|かく}にあ",
+                "る考え方であると言ってよい。{r|自殺|じ/さつ}の{r|正当化|せい/とう/か}にあたっても、{r|献体|けん/たい}の{r|登録|とう/ろく}や臓",
+                "器の{r|提供|てい/きょう}にあたっても、その{r|背景|はい/けい}にあるのは同じ{r|論理|ろん/り}である。生きて死ぬ"
+            ] },
+            { p: 20, lines: [
+                "のはほかならぬこの自分であるから死に方は{r|当人|とう/にん}が決めることができる。自",
+                "分の身体は自分のものだからそれをどう{r|処分|しょ/ぶん}しようと（{r|美容整形|び/よう/せい/けい}しようと、{r|身|み}",
+                "をひさごうと、{r|体内|たい/ない}の{r|臓器|ぞう/き}を他人に{r|譲渡|じょう/と}しようと）他人にとやかく言われる{r|筋|すじ}",
+                "{r|合|あ}いはない……というわけである。",
+                "　が、{r|他方|た/ほう}で、その同じ身体、同じ生命が決して自分だけのものでないこと",
+                "を私たちは{r|日々|ひ/び}痛いほど感じている。人は自分の生命を自分で{r|創|つく}り出した",
+                "わけではないし、自分の生命を自分で{r|閉|と}じることもできない。誰も自分でへ",
+                "その{r|緒|お}を切ることはできないし、自分で{r|棺桶|かん/おけ}の中に入ることもできないとは、",
+                "しばしば言われることだ。誰しも他人の{r|庇護|ひ/ご}のもとで育つ。他人にあれやこ",
+                "れやと世話されながら{r|老|お}いる。身体や生命を、さらに広く「身」とか「{r|身柄|み/がら}」とい",
+                "うふうにとれば、家族生活を{r|営|いとな}む人、いろいろな{r|団体|だん/たい}の{r|運営|うん/えい}{r|責任|せき/にん}を{r|負|お}う{r|公|こう}",
+                "的な立場にいる人にとっては、自分の身体を自分だけのものだと感じること",
+                "の方がむしろ{r|稀|まれ}だろう。"
+            ] },
+            { p: 21, lines: [
+                "　このずれはいったい何を意味しているのか。ここで問題になるのは、{r|冒頭|ぼう/とう}",
+                "に{r|掲|かか}げたような、身体は誰のものか、生命は誰のものかという問いである。当",
+                "人のものか、あるいは当人だけのものではないのか。〈{r|中略|ちゅう/りゃく}〉",
+                "　人の身体と生命は、食や性、{r|育児|いく/じ}や{r|介護|かい/ご}の{r|場面|ば/めん}一つとってもわかるよう",
+                "に、いつも他の身体との{r|交|まじ}わりややり取りの中にあるのであって、{r|特定|とく/てい}の身",
+                "体の{r|座|ざ}を持つ生命の{r|行|ゆ}く{r|末|すえ}は、その生命を生きる者、その生命に{r|与|あずか}る人々",
+                "のものでもあるのだ。個人のその身体が{r|死体|し/たい}となったとき、その生命をともに",
+                "生きた者がその生命を{r|亡|な}き者として認める、そういう{r|行為|こう/い}をもってやっと一つ",
+                "の生命は終わるのだ。"
+            ] }
+        ],
+        exNote: '答えの例は Claude が書きました（本には問いがありません）。',
+        qTitle: '問い',
+        tebiki: [
+            { t: "「からだは誰のものか。いのちは誰のものか」という問いは、どんな問題をめぐって問われますか。", ex: "安楽死、臓器移植、人工中絶や出産前診断の是非などの問題。", quote: "の問題をめぐって", page: 19 },
+            { t: "「基本的人権」という理念の核にあるのは、どんな考え方ですか。", ex: "私の身体も生命も私のものであり、本人の同意なしに他から傷つけられたり、活動を強制されたりしてはならないという考え方。", quote: "という理念の核", page: 19 },
+            { t: "一方で、身体や生命が自分だけのものでないと感じるのはなぜですか。", ex: "人は自分の生命を自分で創り出したわけでも自分で閉じられるわけでもなく、他人の庇護のもとで育ち、世話されながら老いるから。", quote: "決して自分だけのものでないこと", page: 20 },
+            { t: "筆者によると、一つの生命はどのようにして終わりますか。", ex: "その生命をともに生きた者が、その生命を亡き者として認める。そういう行為によって、やっと終わる。", quote: "亡き者として認める", page: 21 }
+        ],
+        wordsIntro: '本の「漢字の読み」と本文の言葉です。言葉をタップすると読み上げます。＋で単語帳に追加（意味は韓国語のまま入ります）。読みは本のとおり、意味は Claude が書きました。',
+        words: [
+            { sec: "漢字の読み", list: [["安楽死", "あんらくし", "안락사"], ["臓器移植", "ぞうきいしょく", "장기 이식"], ["人工中絶", "じんこうちゅうぜつ", "인공 임신 중절"], ["出産", "しゅっさん", "출산"], ["是非", "ぜひ", "옳고 그름, 시비"], ["人権", "じんけん", "인권"], ["核", "かく", "핵, 핵심"], ["自殺", "じさつ", "자살"], ["献体", "けんたい", "시신 기증"], ["登録", "とうろく", "등록"], ["背景", "はいけい", "배경"], ["当人", "とうにん", "당사자, 본인"], ["処分", "しょぶん", "처분"], ["美容整形", "びようせいけい", "미용 성형"], ["筋合い", "すじあい", "이유, 까닭 (言われる筋合いはない: 그런 말을 들을 이유는 없다)"], ["譲渡", "じょうと", "양도"], ["緒", "お", "끈 (へその緒: 탯줄)"], ["棺桶", "かんおけ", "관"], ["庇護", "ひご", "비호, 감싸서 보호함"], ["老いる", "おいる", "늙다"], ["冒頭", "ぼうとう", "첫머리, 서두"], ["身体", "しんたい・からだ", "신체, 몸"], ["身柄", "みがら", "몸, 신병"], ["掲げる", "かかげる", "내걸다, (문장 등에) 싣다"], ["介護", "かいご", "간병, 돌봄"], ["行く末", "ゆくすえ", "장래, 앞날"], ["与る", "あずかる", "관여하다, 관계하다"]] },
+            { sec: "本文の言葉", list: [["からめる", "", "결부시키다, 관련짓다"], ["ほかならぬ", "", "다름 아닌"], ["身をひさぐ", "みをひさぐ", "몸을 팔다"], ["とやかく", "", "이러쿵저러쿵"], ["他方", "たほう", "다른 한편"], ["誰しも", "だれしも", "누구나"], ["営む", "いとなむ", "영위하다, 경영하다"], ["稀", "まれ", "드묾"], ["交わり", "まじわり", "교제, 어울림"], ["座", "ざ", "자리"]] }
+        ],
+        kanjiIntro: "本の「漢字の読み」です。読みを選びましょう。読みは本のとおりです。ほかの選択肢は Claude が作りました。文型の問題は Claude が作りました。",
+        kanji: [
+            { title: '次の言葉の読み方を選ぼう。', yomi: true, items: [
+                { k: "安楽死", a: "あんらくし", opts: ["あんらくし", "あんがくし", "やすらくし", "あんらし"] },
+                { k: "臓器移植", a: "ぞうきいしょく", opts: ["ぞうきいしょく", "ぞうきいちょく", "ぞうけいしょく", "しょうきいしょく"] },
+                { k: "人工中絶", a: "じんこうちゅうぜつ", opts: ["じんこうちゅうせつ", "にんくちゅうぜつ", "じんこうちゅうぜつ", "じんこうなかぜつ"] },
+                { k: "出産", a: "しゅっさん", opts: ["しゅつさん", "しゅっさん", "でさん", "しゅうさん"] },
+                { k: "是非", a: "ぜひ", opts: ["ぜひ", "しひ", "ぜび", "これひ"] },
+                { k: "人権", a: "じんけん", opts: ["にんけん", "じんけん", "じんごん", "ひとけん"] },
+                { k: "核", a: "かく", opts: ["がく", "かく", "かい", "こく"] },
+                { k: "自殺", a: "じさつ", opts: ["じさい", "しさつ", "じさつ", "じせつ"] },
+                { k: "献体", a: "けんたい", opts: ["こんたい", "けんてい", "けんたい", "けんだい"] },
+                { k: "登録", a: "とうろく", opts: ["とろく", "とうろく", "とうりょく", "どうろく"] },
+                { k: "背景", a: "はいけい", opts: ["せけい", "はいけい", "はいきょう", "はいけ"] },
+                { k: "当人", a: "とうにん", opts: ["とうじん", "とうにん", "あたりにん", "とにん"] },
+                { k: "処分", a: "しょぶん", opts: ["しょぶん", "しょうぶん", "ところぶん", "しょふん"] },
+                { k: "美容整形", a: "びようせいけい", opts: ["びようせいけい", "みようせいけい", "びようせいぎょう", "びようせいかた"] },
+                { k: "筋合（い）", a: "すじあい", opts: ["きんあい", "すじあい", "すじごう", "すじかい"] },
+                { k: "譲渡", a: "じょうと", opts: ["じょうど", "しょうと", "じょうと", "ゆずと"] },
+                { k: "緒", a: "お", opts: ["しょ", "お", "ちょ", "いと"] },
+                { k: "棺桶", a: "かんおけ", opts: ["かんおけ", "かんよう", "ひつおけ", "かんどう"] },
+                { k: "庇護", a: "ひご", opts: ["ひご", "ひいご", "へいご", "しご"] },
+                { k: "老いる", a: "おいる", opts: ["ろういる", "おいる", "ふけいる", "としいる"] },
+                { k: "冒頭", a: "ぼうとう", opts: ["ぼうず", "もうとう", "ぼうとう", "ぼとう"] },
+                { k: "身体", a: "しんたい・からだ", opts: ["しんたい・からだ", "みたい・からだ", "しんてい・からだ", "しんたい・み"] },
+                { k: "身柄", a: "みがら", opts: ["しんがら", "みがら", "みへい", "みから"] },
+                { k: "掲げる", a: "かかげる", opts: ["かかげる", "けいげる", "かがげる", "あげる"] },
+                { k: "介護", a: "かいご", opts: ["かいご", "かいほ", "かいごう", "けご"] },
+                { k: "行く末", a: "ゆくすえ", opts: ["こうまつ", "ゆくすえ", "ゆくまつ", "ぎょうまつ"] },
+                { k: "与る", a: "あずかる", opts: ["あたえる", "あずかる", "あずける", "よる"] }
+            ] },
+            { title: "文型：（　）に入る言葉を選んで、文を完成させなさい。", wide: true, items: [
+                { pre: "{r|遺産|い/さん}", k: "（　　　）", post: "、兄弟の間で争いが続いている。", a: "をめぐって", opts: ["をめぐって", "なしに", "をもって", "であろうと"] },
+                { pre: "{r|許可|きょ/か}", k: "（　　　）", post: "、この部屋に入ってはいけません。", a: "なしに", opts: ["をめぐって", "なしに", "をもって", "であろうと"] },
+                { pre: "本日", k: "（　　　）", post: "、{r|受付|うけ/つけ}を終了いたします。", a: "をもって", opts: ["をめぐって", "なしに", "をもって", "であろうと"] },
+                { pre: "子供", k: "（　　　）", post: "、{r|公共|こう/きょう}のルールは守らなければならない。", a: "であろうと", opts: ["をめぐって", "なしに", "をもって", "であろうと"] }
+            ] },
+            { title: "文型：（　）の言葉を正しい形にして、文を完成させなさい。", wide: true, items: [
+                { pre: "誰が何と", k: "（言う→　　）", post: "、私の気持ちは変わらない。", a: "言おうと", opts: ["言おうと", "言うまいと", "言えようと", "言わようと"] },
+                { pre: "どんなに", k: "（寒い→　　）", post: "、毎朝のジョギングは続けるつもりだ。", a: "寒かろうと", opts: ["寒かろうと", "寒いようと", "寒くようと", "寒かろうか"] },
+                { pre: "彼が", k: "（行く→　　）", post: "、私は参加するつもりだ。", a: "行こうが行くまいが", opts: ["行こうが行くまいが", "行くが行かまいが", "行こうが行かないが", "行かろうが行くまいが"] },
+                { pre: "{r|退職|たい/しょく}のことは、上司への", k: "（相談→　　）", post: "話を進めてはいけない。", a: "相談なしに", opts: ["相談なしに", "相談をもって", "相談をめぐって", "相談しようと"] }
+            ] }
+        ],
+        bunkeiIntro: '本の「文型」です。本文の文と例文をタップすると読み上げます。意味と説明は Claude が書きました。',
+        bunkei: [
+            { p: "～をめぐって", ko: "~을/를 둘러싸고", exJa: true, ex: "「～を中心にして、～について」という意味。議論や争い、うわさなど、いろいろな意見が出る事柄について使う。",
+                src: "{r|安楽死|あん/らく/し}の問題<b>をめぐって</b>、{r|臓器移植|ぞう/き/い/しょく}<b>をめぐって</b>、…このことがいつも問題になる。", s: [
+                "{r|人事|じん/じ}<b>をめぐって</b>会社が静かに{r|揺|ゆ}れている。",
+                "{r|改革|かい/かく}の{r|是非|ぜ/ひ}<b>をめぐって</b>{r|激|はげ}しく{r|争|あらそ}われた。",
+                "{r|亡|な}くなられた方の{r|財産|ざい/さん}<b>をめぐって</b>、争いが起きることがある。"
+            ] },
+            { p: "～なしに（は）", ko: "~ 없이(는)", exJa: true, ex: "「～をしないで、～がない状態で」という意味。「～なしには…ない」は「～がなければ…できない」。",
+                src: "この{r|身体|しん/たい}を本人の{r|同意|どう/い}<b>なしに</b>他から{r|傷|きず}つけられたり、…", s: [
+                "ここは{r|面倒|めん/どう}な{r|手続|て/つづ}き<b>なしに</b>、すぐに{r|入会|にゅう/かい}できます。",
+                "{r|断|ことわ}り<b>なしに</b>他人の部屋に入るなんて、本当に{r|失礼|しつ/れい}な人ですね。",
+                "パスポート<b>なしには</b>海外旅行はできません。",
+                "どんな{r|天才|てん/さい}も、{r|日々|ひ/び}の{r|努力|ど/りょく}<b>なしには</b>成功はない。",
+                "彼は何の{r|連絡|れん/らく}も<b>なしに</b>、会社を3日も休んでいる。"
+            ] },
+            { p: "～しようと・～しようが（～かろうと・～かろうが）", ko: "~하든, ~하더라도", exJa: true, ex: "「どんなに～しても」「～しても関係なく」という意味。「～ようと～まいと」「～ようが～まいが」で「～してもしなくても」。い形容詞は「～かろうと」。",
+                src: "自分の身体は自分のものだからそれをどう{r|処分|しょ/ぶん}し<b>ようと</b>…他人にとやかく言われる{r|筋合|すじ/あ}いはない", s: [
+                "人に何と言われ<b>ようと</b>、自分の{r|信|しん}じた道は進むべきだ。",
+                "どんなに暑<b>かろうと</b>、ぼくは夏が好きだ。",
+                "どんなに暑<b>かろうが</b>、{r|疲|つか}れ<b>ようが</b>、愛があれば{r|頑張|がん/ば}れる。",
+                "{r|煮|に}て{r|食|く}お<b>うが</b>、焼いて食お<b>うが</b>、どうにでもしてくれ。",
+                "{r|彼女|かの/じょ}が行こ<b>うと</b>行く<b>まいと</b>、私は行く。",
+                "あいつが大学に入ろ<b>うが</b>入る<b>まいが</b>、{r|俺|おれ}とは関係ないよ。"
+            ] },
+            { p: "～をもって", ko: "~(으)로써; ~을/를 끝으로", exJa: true, ex: "「～で、～によって」と手段・方法を表す。「これをもって」「今回をもって」のように、区切りや終わりの時点も表す。かたい言い方。",
+                src: "{r|亡|な}き者として認める、そういう{r|行為|こう/い}<b>をもって</b>やっと一つの生命は終わるのだ。", s: [
+                "彼は{r|人一倍|ひと/いち/ばい}の{r|努力|ど/りょく}<b>をもって</b>{r|優勝|ゆう/しょう}カップを手にすることができた。",
+                "{r|審査|しん/さ}の結果は{r|書面|しょ/めん}<b>をもって</b>お知らせします。",
+                "そのニュースは世界中に{r|衝撃|しょう/げき}<b>をもって</b>伝えられた。",
+                "これ<b>をもって</b>本会議を{r|終了|しゅう/りょう}させていただきます。",
+                "あの金メダリストは{r|今回|こん/かい}のオリンピック<b>をもって</b>{r|引退|いん/たい}するということだ。"
+            ] }
+        ],
+        bio: { years: "1949〜", text: "哲学者。1949年〜。専攻は臨床哲学・倫理学。国立大学法人大阪大学総長。京都府京都市出身。大佛次郎賞、サントリー学芸賞（思想・歴史部門）選考委員。", source: "本の注より。本文は『死なないでいる理由』（小学館）による。" }
+    };
