@@ -30,3 +30,5 @@ It prints `OK` or lists what is missing, and exits with code 1 if anything is. F
 | 読解 help: the passage spans the answer rests on (`hl`, quoted exactly), `why`, and a note per choice | `READ_EX` in `readex.*.js` |
 
 `.githooks/pre-commit` runs the same check on every commit; turn it on in a clone with `git config core.hooksPath .githooks`.
+
+A book's lesson can carry its word table: `sheet: { t: title, g: [{ h: group heading, r: [[word HTML, meaning], ...], n: note }] }` on the part in `LIBRARIES` (`units[].parts[]`). It is shown above that lesson's questions, open on the first one (see `partSheetHtml` in `app.*.js`; ドリル&模試 テーマ別ミニ特訓講座 uses it).

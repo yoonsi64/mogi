@@ -4294,5 +4294,17 @@ html.dark .sc-seal { mix-blend-mode: normal; }
 .exam-next + .exam-next { margin-left: 6px; }
         .kj-bn { display: inline-block; margin: 0 0.9em; }     /* （ ❶ ）: the number in the middle of its blank */
 
-/* Books that print furigana under the text (LIBRARIES rubyUnder): the question card does the same */
-.question-card:has(> .question-header.ruby-under) ruby { ruby-position: under; -webkit-ruby-position: after; }
+/* A lesson's word table above its questions (part.sheet: ドリル&模試 テーマ別ミニ特訓講座) */
+.part-sheet { margin: 10px 0 12px; border: 1px solid var(--border-light, #ddd); border-radius: 10px; background: var(--surface, #fff); }
+.part-sheet > summary { cursor: pointer; padding: 10px 14px; font-weight: 700; font-size: 0.95rem; list-style: none; }
+.part-sheet > summary::-webkit-details-marker { display: none; }
+.part-sheet > summary::after { content: '▸'; float: right; transition: transform .15s; }
+.part-sheet[open] > summary::after { transform: rotate(90deg); }
+.ps-tbl { width: 100%; border-collapse: collapse; font-size: 0.95rem; line-height: 1.9; }
+.ps-tbl td { padding: 4px 14px; vertical-align: top; border-top: 1px dashed var(--border-light, #ddd); }
+.ps-tbl tr.ps-g td { border-top: 1px solid var(--border-dark, #ccc); }
+.ps-tbl .ps-w { font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif; }
+.ps-tbl .ps-w b { font-weight: 800; }
+.ps-tbl .ps-k { color: var(--text-sub, #666); font-size: 0.85rem; width: 42%; }
+.ps-tbl tr.ps-h th { text-align: left; font-weight: 600; font-size: 0.8rem; color: var(--text-sub, #666); background: var(--surface-2, #f6f7f8); padding: 3px 14px; border-top: 1px solid var(--border-dark, #ccc); }
+.ps-tbl tr.ps-n td { font-size: 0.8rem; color: var(--text-sub, #666); border-top: none; padding-top: 0; }

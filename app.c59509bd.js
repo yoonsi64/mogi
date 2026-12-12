@@ -7815,7 +7815,7 @@
     function renderHeader(q, typeLabel) {
         var isBookmarked = bookmarkedQuestions.indexOf(q.id) > -1;
         var progressPct = Math.round((currentIndex + 1) / currentQuestions.length * 100);
-        return '<div class="question-header' + (getLib(q.lib).rubyUnder ? ' ruby-under' : '') + '">' +          // ruby-under: the book prints furigana under the text
+        return '<div class="question-header">' +
             '<div class="q-progress-row">' +
             '<div class="q-progress" role="progressbar" aria-valuemin="1" aria-valuemax="' + currentQuestions.length + '" aria-valuenow="' + (currentIndex + 1) + '"><div class="q-progress-fill" style="width:' + progressPct + '%"></div></div>' +
             '<span class="q-progress-label">' + (currentIndex + 1) + ' / ' + currentQuestions.length + '</span>' +
@@ -7824,9 +7824,32 @@
             '<div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">' +
             '<span class="question-type">' + ((!isBookmarkMode && !isMistakeMode && selectedWeek !== 'all') ? (selectedDay === 'unit' && q.label ? escapeHtml(q.label) + ' - ' : '') + typeLabel : qWhere(q) + ' - ' + typeLabel) + '</span>' +
             '</div>' +
+            partSheetHtml(q) +
             '<div class="direction-box">' + (q.direction || getLib(q.lib).direction || directions[q.type] || '') + '</div>' +
             '</div>';
     }
+
+    // A lesson's word table (part.sheet, e.g. ドリル&模試 テーマ別ミニ特訓講座): above its questions, open on the first one
+    // and folded after that, unless the learner opened or closed it (remembered for the set until the app is closed)
+    var partSheetState = {};
+    function partSheetHtml(q) {
+        var lib = getLib(q.lib), u = lib.units && lib.units[q.week - 1], part = u && u.parts[q.day - 1], sh = part && part.sheet;
+        if (!sh || !sh.g) return '';
+        var key = qDayKey(q), st = partSheetState[key];
+        var open = st === undefined ? currentIndex === 0 && !isBookmarkMode && !isMistakeMode && selectedWeek !== 'all' : st;
+        var rows = '';
+        sh.g.forEach(function(g) {
+            if (g.h) rows += '<tr class="ps-h"><th colspan="2">' + escapeHtml(g.h) + '</th></tr>';
+            g.r.forEach(function(r, i) { rows += '<tr' + (i || g.h ? '' : ' class="ps-g"') + '><td class="ps-w">' + r[0] + '</td><td class="ps-k" lang="ko">' + escapeHtml(r[1]) + '</td></tr>'; });
+            if (g.n) rows += '<tr class="ps-n"><td colspan="2" lang="ko">' + escapeHtml(g.n) + '</td></tr>';
+        });
+        return '<details class="part-sheet" data-key="' + escapeHtml(key) + '"' + (open ? ' open' : '') + '><summary>単語表　' + escapeHtml(part.short || sh.t || '') + '</summary>' +
+            '<table class="ps-tbl"><tbody>' + rows + '</tbody></table></details>';
+    }
+    document.addEventListener('click', function(e) {          // the learner's own open/close (a details also fires toggle when drawn open)
+        var sm = e.target && e.target.closest && e.target.closest('.part-sheet > summary');
+        if (sm) partSheetState[sm.parentNode.dataset.key] = !sm.parentNode.open;
+    }, true);
 
     function updateNextButton(isAnswered) {
         if (isFinished) {
@@ -8092,9 +8115,9 @@
                     var tappable = false;
                     if (q.type === 'Paraphrases') tappable = true;
                     else if (q.type === 'Grammar') tappable = (opt === q.options[q.correct]);
-                    else if (q.type === 'Context') tappable = !!wordDefinitions[opt];
-                    else tappable = (opt === q.options[q.correct] && !!wordDefinitions[opt]);
-                    if (tappable) optionText = '<span class="tappable-word" data-word="' + opt + '">' + opt + '</span>';
+                    else if (q.type === 'Context') tappable = !!wordDefinitions[plainWord(opt)];          // a choice with furigana is looked up by its plain text
+                    else tappable = (opt === q.options[q.correct] && !!wordDefinitions[plainWord(opt)]);
+                    if (tappable) optionText = '<span class="tappable-word" data-word="' + escapeHtml(plainWord(opt)) + '">' + opt + '</span>';
                 }
                 // ○/× marks (green ring, red cross) are only used on the 文章の文法 blanks and the 書き取り pad; answer choices just change color
                 var pen = '';
