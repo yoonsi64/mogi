@@ -266,7 +266,7 @@
                 { i: present('#2e8b57', '#e04848'), g: 1, s: 0.44 }, { i: candy, g: 1, s: 0.46 }, { i: diamond, glint: 1, s: 0.26 }, { i: ornament('#e6b422'), g: 1, s: 0.4 }, { i: flake('#b6e0ff'), glint: 1, s: 0.36 }, { i: present('#3b6fd8', '#f4d35e'), g: 1, s: 0.44 },
                 { i: glintDot, glint: 1, s: 0.24 }, { i: candy, g: 1, s: 0.5 }, { i: ornament('#2e8b57'), g: 1, s: 0.4 }, { i: diamond, glint: 1, s: 0.28 }, { i: present('#8e5bc8', '#f4d35e'), g: 1, s: 0.44 }, { i: flake('#9fd4ff'), glint: 1, s: 0.32 }, { i: ornament('#3b6fd8'), g: 1, s: 0.4 }]
             : kind === 'shogatsu' ? [snow('#ffffff'), snow('#f6e8f0'), snow('#ffe8dc'), snow('#ece6f6')]      // 風花: snow drifting from a clear sky
-            : kind === 'hoo' ? [snow('#ffffff'), snow('#f6e8f0'), sparkle('#e6b422'), snow('#ffe8dc'), snow('#ece6f6'), sparkle('#f0c94c')]
+            : kind === 'hoo' ? [snow('#ffffff'), snow('#f6e8f0'), snow('#ffe8dc'), snow('#ece6f6')]      // (only the 風花: what the 鳳凰 sheds is its own)
             // the new events: { i: image, s: size, g: sways gently instead of tumbling }
             : kind === 'setsubun' ? [{ i: bean('#dcb76e'), s: 1.05 }, { i: bean('#d4ac5e'), s: .95 }, { i: holly('#2f6b3a'), g: 1, s: 1.2 }, { i: bean('#e2c07c'), s: 1.1 }, { i: bean('#d4ac5e'), s: .95 }]
             : kind === 'hinamatsuri' ? [{ i: momo('#f28aa6'), g: 1, s: 0.85 }, { i: arare('#f7b6c6'), s: .55 }, { i: momo('#fbd0dc', '#f2a0b8'), g: 1, s: 0.85 }, { i: hishi, g: 1, s: 1 }, { i: arare('#fffaf2', '#ead9c0'), s: .55 }, { i: momo('#f5a0b8'), g: 1, s: 0.85 }, { i: arare('#b9dca0'), s: .55 }, { i: arare('#f6dd7c'), s: .55 }]
@@ -2318,9 +2318,9 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
     // ripples over the lake, which shake the reflection and catch the sky more at a low angle, as water does. The painted blossom
     // hangs in front and the petals drift as before. Returns false (and draws nothing) where there is no WebGL: the painted
     // scene is drawn whole then.
-    function wvFuji3D(cv) {
+    function wvFuji3D(cv, dawn) {
         var W = cv.clientWidth, H = cv.clientHeight;
-        if (!W || !H) { cv._tries3 = (cv._tries3 || 0) + 1; if (cv._tries3 < 60) requestAnimationFrame(function() { if (cv.isConnected && !wvFuji3D(cv)) wvSpring(cv, 0); }); return true; }
+        if (!W || !H) { cv._tries3 = (cv._tries3 || 0) + 1; if (cv._tries3 < 60) requestAnimationFrame(function() { if (cv.isConnected && !wvFuji3D(cv, dawn)) wvSpring(cv, dawn || 0); }); return true; }
         var dpr = Math.min(window.devicePixelRatio || 1, 2), gl;
         var gc = document.createElement('canvas');
         gc.className = cv.className; gc.style.cssText = cv.style.cssText;
@@ -2337,8 +2337,9 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
         // ---- the still world: sky, 富士, foothills, the far shore, the lake's reflection
         var COMMON = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform vec2 uRes;uniform float uF,uPitch;' +
             'vec3 rayDir(vec2 px){vec3 d=normalize(vec3((px.x-uRes.x*.5)/uF,(px.y-uRes.y*.5)/uF,1.));float c=cos(uPitch),s=sin(uPitch);return vec3(d.x,d.y*c+d.z*s,-d.y*s+d.z*c);}' +
-            'const vec3 CAM=vec3(0.,.004,0.);const vec3 SUN=vec3(-.78,.52,-.3);';
-        var SCENE = COMMON +
+            'const vec3 CAM=vec3(0.,.004,0.);const float SUNAZ=.00625;\n#ifdef DAWN\nconst vec3 SUN=vec3(.00625,.15,1.);\n#else\nconst vec3 SUN=vec3(-.78,.52,-.3);\n#endif\n';
+        var DEF = dawn ? '#define DAWN\n' : '';
+        var SCENE = DEF + COMMON +
             'float h1(float n){return fract(sin(n)*43758.5453);}' +
             'float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}' +
             'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}' +
@@ -2355,43 +2356,78 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
             'float ground(vec2 q){return q.y>shoreZ(q.x)?.0015+.002*smoothstep(0.,.2,q.y-shoreZ(q.x)):-1.;}' +
             'float H(vec2 q,out float mat,out float g){float f=fuji(q,g);float hl=hills(q);float gr=ground(q);float h=max(max(f,hl),gr);mat=f>=hl?1.:3.;if(gr>=max(f,hl))mat=4.;return h;}' +
             'float Hs(vec2 q){float m,g;return H(q,m,g);}' +
+            '\n#ifdef DAWN\n' +
+            'vec3 dgrad(float u){vec3 c0=vec3(.98,.78,.62),c1=vec3(1.,.749,.525),c2=vec3(.925,.573,.467),c3=vec3(.69,.4,.541),c4=vec3(.353,.275,.51),c5=vec3(.149,.165,.369),c6=vec3(.071,.09,.22);' +
+            'if(u<.07)return mix(c0,c1,smoothstep(0.,.07,u));if(u<.18)return mix(c1,c2,smoothstep(.07,.18,u));if(u<.34)return mix(c2,c3,smoothstep(.18,.34,u));if(u<.55)return mix(c3,c4,smoothstep(.34,.55,u));if(u<.78)return mix(c4,c5,smoothstep(.55,.78,u));return mix(c5,c6,smoothstep(.78,1.,u));}' +
+            'vec3 sky(vec3 d){float y=max(d.y,0.);float u=clamp(y/.3,0.,1.);vec3 c=dgrad(u);float az=d.x/max(d.z,.01)-SUNAZ;c+=vec3(.22,.11,.04)*exp(-az*az*7.)*(1.-u)*(1.-u);' +
+            'if(d.y>.004){vec2 p=d.xz/d.y;float ci=fbm(vec2(p.x*.9+3.,p.y*2.2+7.));float band=smoothstep(.1,.2,u)*(1.-smoothstep(.6,.85,u));float den=smoothstep(.6,.82,ci)*band;' +
+            'vec3 lit=mix(vec3(1.,.72,.55),vec3(.91,.53,.63),smoothstep(.15,.6,u));vec3 top=mix(vec3(.64,.42,.58),vec3(.43,.38,.63),u);c=mix(c,mix(lit,top,smoothstep(.6,.85,ci)*.7),den*.8);}' +
+            'c=mix(vec3(.30,.22,.34),c,smoothstep(.004,.028,d.y));return c;}' +
+            'vec3 haze(vec3 c,float t,vec3 d){float f=1.-exp(-t*.04);float az=d.x/max(d.z,.01)-SUNAZ;vec3 hc=vec3(.80,.52,.60)+vec3(.2,.12,.05)*exp(-az*az*6.);return mix(c,hc,f*.5);}' +
+            '\n#else\n' +
             'vec3 sky(vec3 d){float y=max(d.y,0.);vec3 z=vec3(.16,.40,.80),hz=vec3(.78,.87,.96);vec3 c=mix(hz,z,pow(y,.42));float s=max(dot(d,normalize(SUN)),0.);c+=vec3(1.,.95,.85)*pow(s,40.)*.25;' +
             'if(d.y>.01){vec2 p=d.xz/d.y*7.;float ci=fbm(p*vec2(.07,.22)+vec2(4.,1.));c=mix(c,vec3(.97,.98,1.),smoothstep(.55,.85,ci)*.55*smoothstep(.01,.12,d.y));}return c;}' +
             'vec3 haze(vec3 c,float t,vec3 d){float f=1.-exp(-t*.036);vec3 hc=mix(vec3(.70,.80,.92),vec3(.86,.90,.95),.3);return mix(c,hc,f*.9);}' +
+            '\n#endif\n' +
             'bool march(vec3 o,vec3 d,out float t){t=.02;if(d.z>0.&&o.z<.44)t=max(t,(.44-o.z)/d.z);for(int i=0;i<340;i++){vec3 p=o+d*t;float h=Hs(p.xz);float dh=p.y-h;if(dh<.0003+t*.00012){float a=t-max(.0004,t*.013),b=t;for(int k=0;k<10;k++){float m=(a+b)*.5;vec3 pm=o+d*m;if(pm.y<Hs(pm.xz))b=m;else a=m;}t=b;return true;}' +
             't+=clamp(dh*.5,.0003+t*(t<.62?.002:.012),.9);if(t>70.||p.y>3.3&&d.y>0.)return false;}return false;}' +
+            '\n#ifdef DAWN\nconst float SNOWL=1.05;\n#else\nconst float SNOWL=1.5;\n#endif\n' +
             'vec3 shade(vec3 p,vec3 d,float t){float mat,g;float h=H(p.xz,mat,g);float e=max(.0015,t*.002);if(mat>=10.)e=.0016;' +
             'vec3 n=normalize(vec3(Hs(p.xz-vec2(e,0.))-Hs(p.xz+vec2(e,0.)),2.*e,Hs(p.xz-vec2(0.,e))-Hs(p.xz+vec2(0.,e))));vec3 L=normalize(SUN);float di=max(dot(n,L),0.);' +
             'vec3 alb;float y=p.y;' +
             'if(mat>=12.){alb=vec3(.08,.16,.10)*(.8+.4*vn(p.xz*900.));}else if(mat>=10.){float v=fbm(p.xz*vec2(500.,650.)+p.y*400.);alb=mix(vec3(.90,.66,.74),vec3(1.,.92,.94),clamp(v*1.3-.15+(mat-11.)*.7,0.,1.));float occ=smoothstep(.0015,.009,y);alb*=.55+.45*occ;di=(max(dot(n,normalize(SUN)),-.2)+.3)/1.3*(.85+.15*v);}' +
             'else if(mat>3.5){alb=mix(vec3(.16,.22,.12),vec3(.30,.30,.22),vn(p.xz*60.));}' +
-            'else{vec2 dd=p.xz-FC;float a=atan(dd.x,dd.y);float sl=1.5+.25*(n1(a*5.)-.5)+.14*(fbm(p.xz*2.5)-.5)-g*.5;' +
+            'else{vec2 dd=p.xz-FC;float a=atan(dd.x,dd.y);float sl=SNOWL+.25*(n1(a*5.)-.5)+.14*(fbm(p.xz*2.5)-.5)-g*.5;' +
             'float snow=smoothstep(sl-.03,sl+.05,y);snow=max(snow,smoothstep(.62,.8,fbm(p.xz*6.)+g*.35)*smoothstep(sl-.4,sl-.1,y));snow*=smoothstep(.05,.35,n.y);' +
             'float forest=1.-smoothstep(.85,1.15,y+.15*fbm(p.xz*3.));vec3 rock=mix(vec3(.24,.22,.25),vec3(.36,.31,.30),vn(p.xz*9.));vec3 scrub=vec3(.29,.29,.31);' +
             'alb=mix(mix(scrub,rock,smoothstep(.95,1.35,y)),vec3(.16,.19,.25)+.03*vn(p.xz*40.),forest);if(mat>2.5)alb=mix(vec3(.08,.14,.10),vec3(.16,.21,.15),fbm(p.xz*24.));alb=mix(alb,vec3(.96,.97,1.),snow);}' +
-            'float ao=mat<3.5?1.-.35*clamp(g,0.,1.)*smoothstep(.3,1.2,y):1.;vec3 amb=vec3(.40,.50,.68)*(.55+.45*n.y);vec3 c=alb*(vec3(1.,.96,.9)*di*1.1+amb*.55*ao);return haze(c,t,d);}' +
+            'float ao=mat<3.5?1.-.35*clamp(g,0.,1.)*smoothstep(.3,1.2,y):1.;' +
+            '\n#ifdef DAWN\n' +
+            'vec3 amb=vec3(.74,.70,1.02)*(.5+.5*n.y);vec3 c=alb*(vec3(1.,.74,.52)*di*1.3+amb*.72*ao);if(mat<3.5)c*=mix(vec3(.84,.82,1.),vec3(1.),smoothstep(.9,1.6,y));return haze(c,t,d);}' +
+            '\n#else\n' +
+            'vec3 amb=vec3(.40,.50,.68)*(.55+.45*n.y);vec3 c=alb*(vec3(1.,.96,.9)*di*1.1+amb*.55*ao);return haze(c,t,d);}' +
+            '\n#endif\n' +
             // a band of cloud lying across 富士's waist, between 1.2 and 1.75 km up, thinning out to the sides
-            'vec4 cloud(vec3 o,vec3 d,float tmax){if(abs(d.y)<1e-4)return vec4(0.);float ta=(1.15-o.y)/d.y,tb=(1.8-o.y)/d.y;float t0=max(min(ta,tb),0.),t1=min(max(ta,tb),tmax);if(t1<=t0)return vec4(0.);' +
+            'vec4 cloud(vec3 o,vec3 d,float tmax){\n#ifdef DAWN\nreturn vec4(0.);\n#endif\nif(abs(d.y)<1e-4)return vec4(0.);float ta=(1.15-o.y)/d.y,tb=(1.8-o.y)/d.y;float t0=max(min(ta,tb),0.),t1=min(max(ta,tb),tmax);if(t1<=t0)return vec4(0.);' +
             'vec4 acc=vec4(0.);for(int i=0;i<14;i++){float t=mix(t0,t1,(float(i)+.5)/14.);vec3 p=o+d*t;float band=1.-abs(p.y-1.45)/.32;float zone=smoothstep(10.,15.,p.z)*(1.-smoothstep(30.,36.,p.z))*(1.-smoothstep(5.,11.,abs(p.x-.4)));' +
             'float den=smoothstep(.5,.78,fbm(p.xz*vec2(.55,.9)+vec2(0.,p.y*2.)))*band*zone;if(den>0.){float a=den*.22*(1.-acc.a);vec3 cc=mix(vec3(.74,.79,.88),vec3(1.,.99,.98),smoothstep(1.2,1.75,p.y));acc.rgb+=haze(cc,t,d)*a;acc.a+=a;}}return acc;}' +
-            'vec3 look(vec3 o,vec3 d){float t;vec3 c;bool hit=march(o,d,t);if(hit)c=shade(o+d*t,d,t);else{c=sky(d);t=80.;}vec4 cl=cloud(o,d,t);c=c*(1.-cl.a)+cl.rgb;return c;}' +
-            'void main(){vec2 px=gl_FragCoord.xy;vec3 d=rayDir(px);vec3 c;float a=1.;' +
-            'if(d.y<0.){float tw=-CAM.y/d.y;vec3 pw=CAM+d*tw;if(pw.z<shoreZ(pw.x)){vec3 r=vec3(d.x,-d.y,d.z);c=look(pw+vec3(0.,.0002,0.),r);a=.45*clamp(tw/1.,0.,1.);gl_FragColor=vec4(c,a);return;}}' +
-            'c=look(CAM,d);gl_FragColor=vec4(c,a);}';
+            'vec3 look(vec3 o,vec3 d,out float hf){float t;vec3 c;bool hit=march(o,d,t);hf=hit?1.:0.;if(hit)c=shade(o+d*t,d,t);else{c=sky(d);t=80.;}vec4 cl=cloud(o,d,t);c=c*(1.-cl.a)+cl.rgb;return c;}' +
+            'void main(){vec2 px=gl_FragCoord.xy;vec3 d=rayDir(px);vec3 c;float hf;' +
+            'if(d.y<0.){float tw=-CAM.y/d.y;vec3 pw=CAM+d*tw;if(pw.z<shoreZ(pw.x)){vec3 r=vec3(d.x,-d.y,d.z);c=look(pw+vec3(0.,.0002,0.),r,hf);gl_FragColor=vec4(c,hf>.5?.1:.3);return;}}' +
+            'c=look(CAM,d,hf);gl_FragColor=vec4(c,hf>.5?.75:1.);}';
         // ---- each frame: the still picture, and the lake's wind ripples over its reflection
         var VS = 'attribute vec2 aP;void main(){gl_Position=vec4(aP,0.,1.);}';
-        var COMP = COMMON + 'uniform sampler2D uT;uniform float uTime;' +
+        var COMP = DEF + COMMON + 'uniform sampler2D uT;uniform float uTime;' +
+            '\n#ifdef DAWN\n' +
+            'uniform vec4 uSun;uniform vec2 uSunF;' +          // the sun: x, y (px, from the bottom), radius (px), how far up (0..1); the flare, the ridge light
+            'vec3 scr(vec3 a,vec3 b){return 1.-(1.-a)*(1.-clamp(b,0.,1.));}' +
+            'vec2 proj(vec3 w){float c=cos(uPitch),s=sin(uPitch);float cy=w.y*c-w.z*s,cz=w.y*s+w.z*c;return uRes*.5+vec2(w.x,cy)/cz*uF;}' +
+            'vec3 glow(vec2 p){float dd=length(p-uSun.xy);return vec3(1.,.82,.58)*(.3+.55*uSun.w)*(.55*exp(-dd/(uRes.x*.16))+.2*exp(-dd/(uRes.x*.5)));}' +
+            'vec3 halo(vec2 p){float r=length(p-uSun.xy)/uSun.z;return vec3(1.,.87,.65)*(.85*exp(-r/.9)+.12*exp(-r/3.5));}' +
+            'vec4 disk(vec2 p){float dd=length(p-uSun.xy);float a=clamp((uSun.z-dd)/1.6+.5,0.,1.);return vec4(mix(vec3(1.),vec3(1.,.92,.70),smoothstep(.4,1.,dd/uSun.z)),a);}' +
+            '\n#endif\n' +
             'float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}' +
             'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}' +
             'vec2 wav(vec2 p,float t){vec2 g=vec2(0.);' +
             'g+=vec2(.7,.7)*cos(dot(p,vec2(.7,.7))*260.-t*2.1)*.6;g+=vec2(-.3,.95)*cos(dot(p,vec2(-.3,.95))*410.-t*2.9)*.45;g+=vec2(.95,-.3)*cos(dot(p,vec2(.95,-.3))*640.-t*3.7)*.3;g+=vec2(.2,1.)*cos(dot(p,vec2(.2,1.))*1100.-t*5.)*.2;return g;}' +
-            'void main(){vec2 px=gl_FragCoord.xy;vec2 uv=px/uRes;vec4 c=texture2D(uT,uv);if(c.a>.5){gl_FragColor=vec4(c.rgb,1.);return;}' +
+            'void main(){vec2 px=gl_FragCoord.xy;vec2 uv=px/uRes;vec4 c=texture2D(uT,uv);' +
+            '\n#ifdef DAWN\n' +
+            'if(c.a>.9){vec3 o=scr(c.rgb,glow(px)+halo(px));vec4 k=disk(px);gl_FragColor=vec4(mix(o,k.rgb,k.a),1.);return;}' +
+            'if(c.a>.5){vec3 o=scr(c.rgb,glow(px)*.35);vec4 up=texture2D(uT,uv+vec2(0.,2.5/uRes.y));if(up.a>.9){float h=exp(-pow((px.x-uSun.x)/(uRes.x*.13),2.));o=scr(o,vec3(1.,.86,.66)*uSunF.y*h);}gl_FragColor=vec4(o,1.);return;}' +
+            '\n#else\n' +
+            'if(c.a>.5){gl_FragColor=vec4(c.rgb,1.);return;}' +
+            '\n#endif\n' +
             'vec3 d=rayDir(px);float tw=-CAM.y/d.y;vec3 pw=CAM+d*tw;' +
             // ripples: slopes from a few wind waves, stronger where a cat's paw of wind is passing, fading with distance (too fine to see)
             'float paw=smoothstep(.55,.9,vn(pw.xz*vec2(9.,22.)+vec2(uTime*.03,uTime*.012)));float amp=(.00025+.0011*paw)*exp(-tw*1.6);vec2 s=wav(pw.xz,uTime*.55)*amp;' +      // (still, like a mirror: the faintest breath of wind)
             'vec2 off=vec2(s.x,s.y*1.4)*2.*uF/uRes;vec4 r=texture2D(uT,uv+off);if(r.a>.5)r=c;' +
             'float cs=clamp(-d.y+s.y*.6,0.,1.);float fr=.02+.98*pow(1.-cs,5.);fr=clamp(fr*1.15,0.,1.);' +
+            '\n#ifdef DAWN\n' +
+            'vec3 rr=r.rgb;if(r.a>.2&&r.a<.5){vec3 d2=rayDir(px+off*uRes);vec2 pr=proj(vec3(d2.x,-d2.y,d2.z));rr=scr(rr,glow(pr)*.6+halo(pr)*.8);vec4 k=disk(pr);rr=mix(rr,k.rgb,k.a*.85);}' +
+            'vec3 body=mix(vec3(.30,.20,.34),vec3(.10,.09,.24),smoothstep(.05,.6,1./tw*.05));vec3 col=mix(body,rr*.93,fr);' +
+            '\n#else\n' +
             'vec3 body=mix(vec3(.10,.24,.33),vec3(.05,.13,.20),smoothstep(.05,.6,1./tw*.05));vec3 col=mix(body,r.rgb*.93,fr);' +
+            '\n#endif\n' +
             'gl_FragColor=vec4(col,1.);}';
         var pScene = prog(VS, SCENE), pComp = prog(VS, COMP);
         if (!pScene || !pComp) return false;
@@ -2417,7 +2453,15 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
         var cP = Math.cos(pitch), sP = Math.sin(pitch), CY = 0.004;
         var scrY = function(y, z) { var ry = y - CY, yc = ry * cP - z * sP, zc = ry * sP + z * cP; return (PH * 0.5 - yc / zc * F) / dpr; };      // CSS px from the top
         var shoreCss = scrY(0.0015, 0.5), waterCss = scrY(0, 0.5);
-        var paint = wvSpring(cv, 0, { shoreY: shoreCss });
+        // at dawn the sun comes up right on the summit: find it in the picture (the highest land in its column)
+        var keep = { shoreY: shoreCss };
+        if (dawn) {
+            var zc0 = (2.83 - CY) * sP + 23.8 * cP, sxDev = Math.round(PW * 0.5 + 0.15 / zc0 * F), col = new Uint8Array(PH * 4), top = -1;
+            gl.readPixels(sxDev, 0, 1, PH, gl.RGBA, gl.UNSIGNED_BYTE, col);
+            for (var yy = PH - 1; yy >= 0; yy--) if (col[yy * 4 + 3] < 230) { top = yy; break; }
+            keep.sx = sxDev / dpr; keep.sy = top >= 0 ? (PH - 1 - top) / dpr + 0.5 : scrY(2.83, 23.8);
+        }
+        var paint = wvSpring(cv, dawn || 0, keep);
         if (!paint) return false;
         var lt = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, lt); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paint.shore); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -2434,10 +2478,33 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
         gl.colorMask(true, true, true, false); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         gl.uniform1f(gl.getUniformLocation(pLay, 'uM'), PH - waterCss * dpr); gl.uniform1f(gl.getUniformLocation(pLay, 'uK'), 0.86); gl.drawArrays(gl.TRIANGLES, 0, 6);
         // the shore itself: land from here on
-        gl.colorMask(true, true, true, true); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.colorMask(true, true, true, true); gl.blendColor(0, 0, 0, 0.75); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.CONSTANT_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.uniform1f(gl.getUniformLocation(pLay, 'uM'), 0); gl.uniform1f(gl.getUniformLocation(pLay, 'uK'), 1); gl.drawArrays(gl.TRIANGLES, 0, 6);
         gl.disable(gl.BLEND); gl.deleteTexture(lt);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        if (dawn) {
+            // the dawn: the sun climbs over the summit (drawn here, behind the land) while the painted scene's overlay (this
+            // canvas, cv, now clear) draws the stars, the diamond's flare, the light on the water and the bird each frame
+            var t0d = 0, lastG = -1, uSun = gl.getUniformLocation(pComp, 'uSun'), uSunF = gl.getUniformLocation(pComp, 'uSunF');
+            cv.parentNode.insertBefore(gc, cv);
+            var dframe = function(now) {
+                if (!gc.isConnected || (typeof welcomeView !== 'undefined' && welcomeView.style.display === 'none')) return;
+                if (!t0d) t0d = now;
+                var t = paint.reduce ? paint.T_END + 1 : (now - t0d) / 1000, sun = paint.overlay(t, now);
+                if (lastG < 0 || now - lastG >= 33) {          // (the water needs no more than 30 frames a second)
+                    lastG = now;
+                    gl.viewport(0, 0, PW, PH);
+                    gl.useProgram(pComp); useQuad(pComp); setCommon(pComp);
+                    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(gl.getUniformLocation(pComp, 'uT'), 0); gl.uniform1f(gl.getUniformLocation(pComp, 'uTime'), paint.reduce ? 0 : t);
+                    gl.uniform4f(uSun, sun.x * dpr, PH - sun.y * dpr, paint.sr * dpr, sun.vis);
+                    gl.uniform2f(uSunF, sun.flare, Math.min(1, 0.25 + 0.5 * sun.vis + 0.6 * sun.flare));
+                    gl.drawArrays(gl.TRIANGLES, 0, 6);
+                }
+                if (!paint.reduce) requestAnimationFrame(dframe);
+            };
+            requestAnimationFrame(dframe);
+            return true;
+        }
         var fgc = paint.fg; fgc.className = 'wv-fuji-fg'; fgc.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
         var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = performance.now(), last = -1;
         cv.parentNode.insertBefore(gc, cv); cv.parentNode.insertBefore(fgc, cv); cv.style.display = 'none';
@@ -2472,7 +2539,7 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
         // spring moves too now (the lake and the clouds): sky, clouds (wider, so they can drift), mountain and shore, the
         // blossom in front
         var Ly = dawn ? { sky: mkLayer(), cl: mkLayer(), mtn: mkLayer(), top: mkLayer(), rip: mkLayer() } : { sky: mkLayer(), cl: mkWide(160 * S), mtn: mkLayer(), top: mkLayer(), fg: mkLayer() }, ctx = Ly.sky.x;
-        var shoreY = keep ? keep.shoreY : H * 0.6, baseY = H * 0.575, summitY = H * 0.385, cx = W * 0.52, mh = baseY - summitY;
+        var shoreY = keep ? keep.shoreY : H * 0.6, baseY = H * 0.575, summitY = keep && keep.sy ? keep.sy : H * 0.385, cx = keep && keep.sx ? keep.sx : W * 0.52, mh = baseY - summitY;
         // sky
         var g = ctx.createLinearGradient(0, 0, 0, shoreY);
         if (dawn) { g.addColorStop(0, '#121738'); g.addColorStop(0.22, '#262a5e'); g.addColorStop(0.45, '#5a4682'); g.addColorStop(0.66, '#b0668a'); g.addColorStop(0.82, '#ec9277'); g.addColorStop(0.93, '#ffbf86'); g.addColorStop(1, '#ffdca6'); }
@@ -2824,14 +2891,34 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
                 var u = Math.max(0, t - 1.1), dist = t < 1.1 ? 1.6 - 0.6 * t / 1.1 : 1 - 1.23 * u * u / (u + 0.6), up = Math.max(0, 1 - dist);
                 return { x: cx + up * sr * 0.5, y: summitY + dist * sr, s: Math.min(1, up / 4.3), vis: Math.max(0, Math.min(1, (1 - dist) / 2)), flare: dist > -0.6 && dist < 1.2 ? Math.exp(-Math.pow((dist - 0.5) / 0.42, 2)) : 0 };
             };
-            var drawTop = function(sun, now) {
-                T.clearRect(0, 0, W, H);
-                T.drawImage(Ly.sky.c, 0, 0, W, H);
+            var starsOn = function(T, sun, now) {
                 stars.forEach(function(st) {
                     var a = (1 - st[1] / (H * 0.3)) * (0.8 - sun.s * 0.62) * (0.65 + 0.35 * Math.sin(now * 0.002 + st[3] * 9));
                     if (a <= 0) return;
                     T.fillStyle = 'rgba(255,250,235,' + a.toFixed(3) + ')'; T.beginPath(); T.arc(st[0], st[1], st[2] * 0.7 * S, 0, 7); T.fill();
                 });
+            };
+            var flareOn = function(T, sun) {
+                if (sun.flare > 0.01) {          // the diamond: a starburst where the first sliver of sun shows over the summit
+                    var fl = sun.flare, fx = sun.x, fy = summitY - 0.5, core = T.createRadialGradient(fx, fy, 0, fx, fy, 34 * S);
+                    T.globalCompositeOperation = 'lighter';
+                    core.addColorStop(0, 'rgba(255,255,245,' + fl.toFixed(3) + ')'); core.addColorStop(0.2, 'rgba(255,240,200,' + (fl * 0.6).toFixed(3) + ')'); core.addColorStop(1, 'rgba(255,200,140,0)');
+                    T.fillStyle = core; T.fillRect(fx - 34 * S, fy - 34 * S, 68 * S, 68 * S);
+                    for (var k = 0; k < 8; k++) {
+                        var len = (k % 2 ? 48 : 92) * S * (0.5 + fl * 0.5), ray = T.createLinearGradient(0, 0, len, 0);
+                        ray.addColorStop(0, 'rgba(255,248,225,' + (0.85 * fl).toFixed(3) + ')'); ray.addColorStop(1, 'rgba(255,220,170,0)');
+                        T.save(); T.translate(fx, fy); T.rotate(k * Math.PI / 4 + 0.2); T.fillStyle = ray; T.beginPath(); T.moveTo(0, -1.3 * S); T.lineTo(len, 0); T.lineTo(0, 1.3 * S); T.closePath(); T.fill(); T.restore();
+                    }
+                    var hs = T.createLinearGradient(fx - W * 0.5, 0, fx + W * 0.5, 0);
+                    hs.addColorStop(0, 'rgba(255,210,160,0)'); hs.addColorStop(0.5, 'rgba(255,236,200,' + (0.5 * fl).toFixed(3) + ')'); hs.addColorStop(1, 'rgba(255,210,160,0)');
+                    T.fillStyle = hs; T.fillRect(fx - W * 0.5, fy - S, W, 2 * S);
+                }
+                T.globalCompositeOperation = 'source-over';
+            };
+            var drawTop = function(sun, now) {
+                T.clearRect(0, 0, W, H);
+                T.drawImage(Ly.sky.c, 0, 0, W, H);
+                starsOn(T, sun, now);
                 T.drawImage(Ly.cl.c, 0, 0, W, H);
                 T.globalCompositeOperation = 'screen';          // the glow it throws across the sky and the clouds, then the sun itself
                 var gA = 0.3 + sun.vis * 0.55, gr = T.createRadialGradient(sun.x, sun.y, 0, sun.x, sun.y, W * 0.6);
@@ -2851,20 +2938,7 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
                 T.globalCompositeOperation = 'screen'; T.strokeStyle = rg; T.lineWidth = 1.5 * S; T.beginPath();
                 for (var x = sun.x - hb * 0.4; x <= sun.x + hb * 0.4; x += 2) { if (x === sun.x - hb * 0.4) T.moveTo(x, prof(x)); else T.lineTo(x, prof(x)); }
                 T.stroke();
-                if (sun.flare > 0.01) {          // the diamond: a starburst where the first sliver of sun shows over the summit
-                    var fl = sun.flare, fx = sun.x, fy = summitY - 0.5, core = T.createRadialGradient(fx, fy, 0, fx, fy, 34 * S);
-                    T.globalCompositeOperation = 'lighter';
-                    core.addColorStop(0, 'rgba(255,255,245,' + fl.toFixed(3) + ')'); core.addColorStop(0.2, 'rgba(255,240,200,' + (fl * 0.6).toFixed(3) + ')'); core.addColorStop(1, 'rgba(255,200,140,0)');
-                    T.fillStyle = core; T.fillRect(fx - 34 * S, fy - 34 * S, 68 * S, 68 * S);
-                    for (var k = 0; k < 8; k++) {
-                        var len = (k % 2 ? 48 : 92) * S * (0.5 + fl * 0.5), ray = T.createLinearGradient(0, 0, len, 0);
-                        ray.addColorStop(0, 'rgba(255,248,225,' + (0.85 * fl).toFixed(3) + ')'); ray.addColorStop(1, 'rgba(255,220,170,0)');
-                        T.save(); T.translate(fx, fy); T.rotate(k * Math.PI / 4 + 0.2); T.fillStyle = ray; T.beginPath(); T.moveTo(0, -1.3 * S); T.lineTo(len, 0); T.lineTo(0, 1.3 * S); T.closePath(); T.fill(); T.restore();
-                    }
-                    var hs = T.createLinearGradient(fx - W * 0.5, 0, fx + W * 0.5, 0);
-                    hs.addColorStop(0, 'rgba(255,210,160,0)'); hs.addColorStop(0.5, 'rgba(255,236,200,' + (0.5 * fl).toFixed(3) + ')'); hs.addColorStop(1, 'rgba(255,210,160,0)');
-                    T.fillStyle = hs; T.fillRect(fx - W * 0.5, fy - S, W, 2 * S);
-                }
+                flareOn(T, sun);
                 T.globalCompositeOperation = 'source-over';
             };
             var drawScene = function(c) {          // the sky and mountain above, the lake mirroring them below
@@ -2885,24 +2959,48 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
             // 鳳凰: a golden phoenix in the old Japanese manner (like the one on the roof of 平等院), drawn feather by
             // feather like a real bird: it crosses the dawn sky with slow, heavy wingbeats, its long tail plumes rippling
             // behind it and shedding gold sparks as it goes. Lit warm from below by the sunrise.
-            var spark = document.createElement('canvas'); spark.width = spark.height = 16;
-            (function() { var x = spark.getContext('2d'), g2 = x.createRadialGradient(8, 8, 0, 8, 8, 8); g2.addColorStop(0, 'rgba(255,248,215,1)'); g2.addColorStop(0.3, 'rgba(255,214,120,.7)'); g2.addColorStop(1, 'rgba(255,180,60,0)'); x.fillStyle = g2; x.fillRect(0, 0, 16, 16); })();
+            // what it sheds, as in the town (hoouLeaf, hoouSparksStep, hoouSparksEmit in town.js — keep the two in step): flakes
+            // of gold leaf, thin and crumpled, that tumble as they fall, darkening and flashing as they turn to the light and
+            // fluttering slowly down; and here and there an ember that flickers and rises before it dies. In screen space, so
+            // they stay behind as it flies on.
+            var LEAF = (function() { var r = wvRand(77), out = []; for (var s7 = 0; s7 < 7; s7++) { var n = 5 + Math.floor(r() * 3), el = 0.65 + r() * 0.5, pts = []; for (var i = 0; i < n; i++) { var a = i / n * Math.PI * 2 + (r() - 0.5) * 0.7, d = 0.55 + r() * 0.45; pts.push([Math.cos(a) * d, Math.sin(a) * d * el]); } out.push(pts); } return out; })();
+            var ember = document.createElement('canvas'); ember.width = ember.height = 16;
+            (function() { var x = ember.getContext('2d'), g2 = x.createRadialGradient(8, 8, 0, 8, 8, 8); g2.addColorStop(0, 'rgba(255,238,196,1)'); g2.addColorStop(0.25, 'rgba(255,176,84,.75)'); g2.addColorStop(0.6, 'rgba(232,96,40,.22)'); g2.addColorStop(1, 'rgba(200,60,20,0)'); x.fillStyle = g2; x.fillRect(0, 0, 16, 16); })();
+            var leafAdd = function(x, y, vx, vy, k, emb) {
+                var life = emb ? 1 + Math.random() * 1.4 : 2.6 + Math.random() * 2.2;
+                motes.push(emb ? { ember: true, x: x, y: y, vx: vx, vy: vy, life: life, max: life, r: (0.12 + Math.random() * 0.2) * k, k: k, ph: Math.random() * 6.3 } :
+                    { x: x, y: y, vx: vx, vy: vy, life: life, max: life, r: (0.16 + Math.random() * 0.4) * k, k: k, ph: Math.random() * 6.3, sh: Math.floor(Math.random() * LEAF.length), rot: Math.random() * 6.283, vr: (Math.random() - 0.5) * 5, sp: Math.random() * 6.283, vs: (2 + Math.random() * 5) * (Math.random() < 0.5 ? -1 : 1), ff: 1.5 + Math.random() * 1.5, fa: 0.4 + Math.random() * 0.6 });
+            };
+            var leafStep = function(c, dt, t) {
+                if (!motes.length) return;
+                c.save();
+                for (var i = motes.length - 1; i >= 0; i--) {
+                    var m = motes[i]; m.life -= dt;
+                    if (m.life <= 0) { motes.splice(i, 1); continue; }
+                    var a = Math.min(1, (m.max - m.life) / 0.18) * Math.min(1, m.life / (0.4 * m.max));
+                    if (m.ember) {
+                        m.vx *= 1 - 0.9 * dt; m.vy += (-0.45 * m.k - m.vy) * 1.3 * dt; m.x += (m.vx + Math.sin(t * 2.7 + m.ph) * 0.35 * m.k) * dt; m.y += m.vy * dt;
+                        var fl = a * (0.55 + 0.3 * Math.sin(t * 17 + m.ph) + 0.15 * Math.sin(t * 41 + m.ph * 2)), z = m.r * 5;
+                        if (fl <= 0.02) continue;
+                        c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, fl); c.drawImage(ember, m.x - z / 2, m.y - z / 2, z, z); continue;
+                    }
+                    m.vx *= 1 - 1.3 * dt; m.vy += (0.5 * m.k - m.vy) * 1.5 * dt; m.x += (m.vx + Math.sin(t * m.ff + m.ph) * m.fa * m.k) * dt; m.y += m.vy * dt; m.rot += m.vr * dt; m.sp += m.vs * dt;
+                    if (a <= 0.02) continue;
+                    var cs = Math.cos(m.sp), fc = Math.abs(cs), z2 = m.r * 2.2, sh = LEAF[m.sh], lit = Math.pow(fc, 1.6);
+                    c.globalCompositeOperation = 'source-over'; c.globalAlpha = Math.min(1, a);
+                    c.save(); c.translate(m.x, m.y); c.rotate(m.rot); c.scale(Math.max(0.1, fc), 1);          // turning edge-on and back as it tumbles
+                    c.fillStyle = 'rgb(' + Math.round(132 + 123 * lit) + ',' + Math.round(92 + 130 * lit) + ',' + Math.round(30 + 98 * lit) + ')';
+                    c.beginPath(); sh.forEach(function(q, j) { if (j) c.lineTo(q[0] * z2, q[1] * z2); else c.moveTo(q[0] * z2, q[1] * z2); }); c.closePath(); c.fill();
+                    c.restore();
+                    if (fc > 0.93 && m.r > 0.18 * m.k) { var gl = (fc - 0.93) / 0.07 * a, gz = z2 * 2.2; c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, 0.5 * gl); c.drawImage(ember, m.x - gz / 2, m.y - gz / 2, gz, gz); }          // and a flash as it faces the light
+                }
+                c.restore();
+            };
             var motes = [], pSpeed = (W * 0.6 + 80 * S) / 4.8;
             // 鳳凰: the town's golden phoenix (wvHoou3D, the same 3D painter), seen from the side and a little below as it crosses
             // the dawn sky with slow, deep wingbeats, its long tail plumes streaming behind it and shedding gold sparks as it goes
             var phoenix = function(t, dt) {
-                // first the sparks it has already shed: they drift, sink a little, twinkle and fade
-                main.globalCompositeOperation = 'lighter';
-                for (var i = motes.length - 1; i >= 0; i--) {
-                    var m = motes[i]; m.life -= dt;
-                    if (m.life <= 0) { motes.splice(i, 1); continue; }
-                    m.x += m.vx * dt; m.y += m.vy * dt; m.vy += 5 * S * dt; m.vx *= 1 - 0.6 * dt;
-                    var a = (m.life / m.max) * (0.55 + 0.45 * Math.sin(t * 9 + m.tw)), z = m.r * 6;
-                    if (a <= 0.01) continue;
-                    main.globalAlpha = Math.min(1, a); main.drawImage(spark, m.x - z / 2, m.y - z / 2, z, z);
-                    if (m.r > 1.4 * S && a > 0.45) { main.fillStyle = '#fff6dc'; main.fillRect(m.x - z * 0.6, m.y - 0.3, z * 1.2, 0.6); main.fillRect(m.x - 0.3, m.y - z * 0.6, 0.6, z * 1.2); }
-                }
-                main.globalAlpha = 1; main.globalCompositeOperation = 'source-over';
+                leafStep(main, dt, t);          // first what it has already shed
                 var c = (t - 0.2) % 18;
                 if (t < 0.2 || c > 11) return;
                 var Ls = 30 * S, ph = t * 0.6 * Math.PI * 2, cs = Math.cos(ph), sn = Math.sin(ph), amp = 0.84;
@@ -2910,13 +3008,13 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
                 var E = wvHoou3D(main, { B: [(hx - W / 2) / Ls, (H / 2 - hy) / Ls, 0], L: 1, yaw: 0, pitch: 0.05 + 0.03 * sn, roll: 0,
                     wings: { a1: 0.22 + amp * cs, a2: 0.22 + amp * cs + 0.32 * amp * sn, sw: 0.22, fold: Math.max(0, -sn) * 0.55 * amp },
                     droop: 0, legs: 0, head: 0, look: 0, glow: 0.3, alpha: 1, t: t }, { cx: W / 2, cy: H / 2, F: Ls * 14, D: 14 });
-                // shed new sparks from the plumes and the wingtips (in screen space, so they stay behind as it flies on)
-                var pts = E.plume, tp = E.tips, want = 140 * dt;
-                while (want > 0 && pts.length) {
+                // shed gold leaf and embers from the plumes and the wingtips, as in the town (k: its scale there, L·k·0.05)
+                var pts = E.plume, tp = E.tips, want = 150 * dt * 0.45, kk = Ls * 0.05;
+                while (want > 0 && pts.length && motes.length < 600) {
                     if (want < 1 && Math.random() > want) break;
                     want -= 1;
-                    var src = Math.random() < 0.72 || !tp.length ? pts[Math.floor(Math.random() * pts.length)] : tp[Math.floor(Math.random() * tp.length)], life = 1.2 + Math.random() * 1.6;
-                    motes.push({ x: src[0], y: src[1], vx: (Math.random() - 0.6) * 14 * S, vy: (Math.random() * 10 - 2) * S, life: life, max: life, r: (0.6 + Math.random() * 1.4) * S, tw: Math.random() * 6.3 });
+                    var src = Math.random() < 0.7 || !tp.length ? pts[Math.floor(Math.random() * pts.length)] : tp[Math.floor(Math.random() * tp.length)];
+                    leafAdd(src[0], src[1], (Math.random() - 0.6) * 2.4 * kk, (Math.random() * 1.4 - 1.0) * kk, kk, Math.random() < 0.28);
                 }
             };
             var hawk = function(t) {          // seen from the side and a little below: a few strong wingbeats, then a glide
@@ -2941,12 +3039,7 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
                 wing(1, 'rgba(28,24,44,.96)');
                 main.restore();
             };
-            var frame = function(now) {
-                if (!cv.isConnected || welcomeView.style.display === 'none') return;
-                if (!t0) t0 = now;
-                var t = reduce ? T_END + 1 : (now - t0) / 1000, sun = sunAt(Math.min(t, T_END));
-                if (t > T_END && !still) { drawTop(sun, now); still = mkLayer(); drawScene(still.x); }      // the sun is up: keep that picture
-                if (still) { main.clearRect(0, 0, W, H); main.drawImage(still.c, 0, 0, W, H); } else { drawTop(sun, now); drawScene(main); }
+            var glintsOn = function(sun, now) {
                 main.globalCompositeOperation = 'lighter';          // 光の道: the sun's path of light across the water
                 glints.forEach(function(q) {
                     var dep = q[0], y = lakeTop + dep * lakeH, x = sun.x + q[1] * (8 + dep * 70) * S, tw = Math.sin(now * 0.001 * q[4] + q[3]);
@@ -2956,6 +3049,26 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
                     main.fillStyle = 'rgba(255,214,160,' + Math.min(1, a).toFixed(3) + ')'; main.fillRect(x - len / 2, y, len, (0.6 + dep * 1.2) * S);
                 });
                 main.globalCompositeOperation = 'source-over';
+            };
+            // the solid 富士 (wvFuji3D) draws the sky, the sun, the mountain and the lake itself: here only what moves over them,
+            // on this canvas (clear between frames): the stars, the diamond's flare, the light on the water and the bird
+            if (keep) {
+                return { shore: Ly.shore.c, sunAt: sunAt, sr: sr, T_END: T_END, reduce: reduce, overlay: function(t, now) {
+                    var sun = sunAt(Math.min(t, T_END));
+                    main.setTransform(dpr, 0, 0, dpr, 0, 0); main.clearRect(0, 0, W, H);
+                    starsOn(main, sun, now); flareOn(main, sun); glintsOn(sun, now);
+                    var dt = Math.min(0.05, Math.max(0, t - lastT)); lastT = t;
+                    if (dawn === 2) phoenix(reduce ? 3.2 : t, reduce ? 0 : dt); else hawk(t);
+                    return sun;
+                } };
+            }
+            var frame = function(now) {
+                if (!cv.isConnected || welcomeView.style.display === 'none') return;
+                if (!t0) t0 = now;
+                var t = reduce ? T_END + 1 : (now - t0) / 1000, sun = sunAt(Math.min(t, T_END));
+                if (t > T_END && !still) { drawTop(sun, now); still = mkLayer(); drawScene(still.x); }      // the sun is up: keep that picture
+                if (still) { main.clearRect(0, 0, W, H); main.drawImage(still.c, 0, 0, W, H); } else { drawTop(sun, now); drawScene(main); }
+                glintsOn(sun, now);
                 var dt = Math.min(0.05, Math.max(0, t - lastT)); lastT = t;
                 if (dawn === 2) phoenix(reduce ? 3.2 : t, reduce ? 0 : dt); else hawk(t);
                 if (!reduce) requestAnimationFrame(frame);
@@ -3406,7 +3519,7 @@ return{plume:plumePts,tips:tips,eyes:HOOU_EYES.slice(),head:HOOU_HEAD};
         var cv = box.querySelector('.wv-fwcanvas');
         if (cv) wvFireworks(cv, k === 'ootama');
         var spc = box.querySelector('.wv-springcanvas');
-        if (spc) { if (k !== 'fuji' || !wvHasGL() || !wvFuji3D(spc)) wvSpring(spc, k === 'hoo' ? 2 : k === 'shogatsu' ? 1 : 0); }
+        if (spc) { var dk = k === 'hoo' ? 2 : k === 'shogatsu' ? 1 : 0; if (!wvHasGL() || !wvFuji3D(spc, dk)) wvSpring(spc, dk); }
         var owc = box.querySelector('.wv-obon-water');
         if (owc) wvObon(owc);
         var mcv = box.querySelector('.wv-mooncv');
