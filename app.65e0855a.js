@@ -22,10 +22,12 @@
     // How a book names its parts: 「第1週」「1日目」, or the book's own chapters 「1. 文章のしくみを理解する」「対比」
     function daysIn(lib, w) { return lib.units ? (lib.units[w - 1] ? lib.units[w - 1].parts.length : 0) : lib.days; }
     function unitTitle(lib, w) { return lib.units ? lib.units[w - 1].title : '第' + w + '週'; }
-    function partShort(lib, w, d) { return lib.units ? lib.units[w - 1].parts[d - 1].short : d + '日目'; }
+    // a part may carry a tagline (20日で合格: { short: '第1日', tag: '一期一会' }); titles show both, the day cell puts the tag on its own line
+    function partFull(p) { return p.short + (p.tag ? ' ' + p.tag : ''); }
+    function partShort(lib, w, d) { return lib.units ? partFull(lib.units[w - 1].parts[d - 1]) : d + '日目'; }
     function placeLabel(lib, w, d, gap) {
         if (gap === undefined) gap = ' ';
-        if (lib.units) return (lib.units[w - 1].short || w) + '・' + lib.units[w - 1].parts[d - 1].short;
+        if (lib.units) return (lib.units[w - 1].short || w) + '・' + partFull(lib.units[w - 1].parts[d - 1]);
         return w + '週' + gap + d + '日目';
     }
     // Reading passages come in three lengths: 短文・中文・長文. Set by q.size (or q.mid); otherwise by length
@@ -2541,7 +2543,8 @@
                 cells += '<button class="day-cell ' + st.state + (isResume ? ' resume' : '') + '" data-lib="' + lib.id + '" data-week="' + w + '" data-day="' + d + '" ' + (st.state === 'empty' ? 'disabled' : '') +
                     ' aria-label="' + escapeHtml(placeLabel(lib, w, d, '')) + ' ' + (st.held ? '前回 ' : '') + label + '"' + (st.held ? ' title="前回の得点（解き直し中）"' : '') + '>' +
                     (dueMap[dk] ? '<span class="day-due" title="復習' + dueMap[dk] + '問">' + dueMap[dk] + '</span>' : '') +
-                    (function(n) { return '<span class="day-label' + (n.length > 11 ? ' longer' : n.length > 8 ? ' long' : '') + '">' + escapeHtml(n) + '</span>'; })(partName(partShort(lib, w, d))) + '<span class="day-score">' + label + '</span>' +
+                    (function(p) { if (p && p.tag) return '<span class="day-label tagged">' + escapeHtml(partName(p.short)) + '<span class="dl-tag' + (p.tag.length > 7 ? ' longer' : p.tag.length > 5 ? ' long' : '') + '">' + escapeHtml(p.tag) + '</span></span>';
+                        var n = partName(partShort(lib, w, d)); return '<span class="day-label' + (n.length > 11 ? ' longer' : n.length > 8 ? ' long' : '') + '">' + escapeHtml(n) + '</span>'; })(lib.units && lib.units[w - 1].parts[d - 1]) + '<span class="day-score">' + label + '</span>' +
                     '<span class="day-bar"><i style="width:' + pct + '%"></i></span></button>';
             }
             // 目次 headings (実力養成編 › 第1部 › 1.) whenever they change from the section before
@@ -12431,7 +12434,7 @@
             return { q: q, lib: lib, size: qReadKind(q), chars: rpChars(q),
                 label: placeLabel(lib, q.week, q.day) + more,
                 wk: u ? String(u.short || q.week) : q.week + '週',          // the list's heading (第1回, 3週) and the line under it (読解・問題8　文章1, 2日目)
-                part: (u ? u.parts[q.day - 1].short : q.day + '日目') + more };
+                part: (u ? partFull(u.parts[q.day - 1]) : q.day + '日目') + more };
         });
         return rpPassageCache;
     }

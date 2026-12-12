@@ -162,6 +162,10 @@
         .day-cell .day-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; line-height: 1.25; text-align: center; padding: 0 1px; }
         .day-cell .day-label.long { font-size: 0.6rem; }
         .day-cell .day-label.longer { font-size: 0.54rem; }
+        .day-cell .day-label.tagged { display: block; }
+        .day-cell .day-label .dl-tag { display: block; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+        .day-cell .day-label .dl-tag.long { font-size: 0.9em; }
+        .day-cell .day-label .dl-tag.longer { font-size: 0.78em; }
         .day-cell .day-score { font-size: 0.85rem; font-weight: bold; }
         .day-cell .day-bar { width: 80%; height: 4px; background: var(--track); border-radius: 2px; overflow: hidden; }
         .day-cell .day-bar i { display: block; height: 100%; background: var(--active-blue); }
