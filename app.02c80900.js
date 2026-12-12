@@ -13669,7 +13669,7 @@
         if (next) next.addEventListener('click', function(e) {
             e.stopPropagation();
             var d = nextJlptDate();
-            if (d) { setSetting('examDate', ymd(d)); returnHome(); }
+            if (d) { setExamDate(ymd(d)); returnHome(); }
         });
         var q = document.getElementById('exam-quote');
         if (q) {
@@ -13686,6 +13686,15 @@
     // The JLPT days of a year: the first Sunday of July and of December
     function jlptDaysOf(y) {
         return [6, 11].map(function(m) { var d = new Date(y, m, 1); while (d.getDay() !== 0) d.setDate(d.getDate() + 1); return d; });
+    }
+    // Set the exam date; an exam date already past is kept in examDatesPast (for 追い込み)
+    function setExamDate(v) {
+        var old = getSetting('examDate', '');
+        if (old && old !== v && /^\d{4}-\d{2}-\d{2}$/.test(old) && old < dateKey(new Date())) {
+            var past = getSetting('examDatesPast', []);
+            if (past.indexOf(old) < 0) { past = past.concat([old]); setSetting('examDatesPast', past); }
+        }
+        setSetting('examDate', v);
     }
     // Settings: 試験日 — chosen from the coming JLPT days (this year's and the next two years'), or any other date
     function refreshExamSetting() {
@@ -13713,7 +13722,7 @@
             try { if (custom.showPicker) custom.showPicker(); } catch (err) {}
             return;
         }
-        setSetting('examDate', parseYmd(v) ? v : '');
+        setExamDate(parseYmd(v) ? v : '');
         refreshExamSetting();
         if (parseYmd(v)) showToast('試験日を ' + formatExamDate(parseYmd(v)) + ' に設定しました');
     });
@@ -13729,7 +13738,7 @@
     })();
     document.getElementById('set-exam-custom').addEventListener('change', function(e) {
         if (!parseYmd(e.target.value)) return;
-        setSetting('examDate', e.target.value);
+        setExamDate(e.target.value);
         refreshExamSetting();
         showToast('試験日を ' + formatExamDate(parseYmd(e.target.value)) + ' に設定しました');
     });
@@ -14639,9 +14648,11 @@
     var TIER_COLORS = ['#b0703a', '#8a95a1', '#c4960f', '#4f8f8c', '#2f7fd6'];
     // every tiered badge has five levels: 銅・銀・金・プラチナ・ダイヤ
     function tierIdx(i, max) { return i; }
+    // (at least the highest level recorded in jlptBadgeLog — b.kept, set by computeBadges — so a badge once earned is never lost,
+    // e.g. 追い込み after a new exam date, or a count from answers no longer kept)
     function badgeLevel(b) {
-        if (!b.tiers) return b.ok ? 1 : 0;
-        return b.tiers.filter(function(t) { return b.value >= t.n; }).length;
+        var lv = !b.tiers ? (b.ok ? 1 : 0) : b.tiers.filter(function(t) { return b.value >= t.n; }).length;
+        return Math.max(lv, b.kept || 0);
     }
     function countMastered() {
         var state = computeMastery(), n = 0;
@@ -14691,14 +14702,17 @@
             if (run > best) { best = run; runTimes[run - 1] = d.getTime() + 12 * 3600000; }
         });
         // 追い込み: days studied among the 30 days before the exam date
-        var exam = getSetting('examDate', ''), rushTimes = [];
-        if (exam && /^\d{4}-\d{2}-\d{2}$/.test(exam)) {
-            var ex = parseDateKey(exam), today = dateKey(new Date());
+        // (the best of this exam and every exam already taken: a new exam date doesn't take the badge away)
+        var rushTimes = [];
+        [getSetting('examDate', '')].concat(getSetting('examDatesPast', [])).forEach(function(exam) {
+            if (!exam || !/^\d{4}-\d{2}-\d{2}$/.test(exam)) return;
+            var ex = parseDateKey(exam), today = dateKey(new Date()), times = [];
             for (var i = 30; i >= 1; i--) {
                 var k = dateKey(addDays(ex, -i));
-                if (k <= today && studied(k)) rushTimes.push(parseDateKey(k).getTime() + 12 * 3600000);
+                if (k <= today && studied(k)) times.push(parseDateKey(k).getTime() + 12 * 3600000);
             }
-        }
+            if (times.length > rushTimes.length) rushTimes = times;
+        });
         // おみくじ
         var od = omkData().days, okeys = Object.keys(od).sort(), luckyTimes = [], tiedTimes = [], rareFirst = {};
         okeys.forEach(function(k) {
@@ -15104,6 +15118,11 @@
             { id: 'musubi', cat: 'collect', icon: '🎀', name: '結び', value: nb.tied.length, unit: '枚', tiers: tiers([1, 10, 30, 50, 100], '枚'), hint: '凶のおみくじを結んだ数' },
             { id: 'omacollect', cat: 'collect', icon: '🧧', name: 'お守りコレクター', ok: nb.rare.length >= nb.rareTotal, progress: nb.rare.length + ' / ' + nb.rareTotal, hint: 'めずらしいお守りをすべて持ち帰る' }
         ]);
+        var kept = loadJSON('jlptBadgeLog', {});
+        badges.forEach(function(bg) {
+            if (!bg.tiers) { if (kept[bg.id] !== undefined) bg.kept = 1; return; }
+            for (var i = bg.tiers.length; i >= 1; i--) if (kept[bg.id + '#' + i] !== undefined) { bg.kept = i; break; }
+        });
         return badges.filter(function(bg) { return bg.cat !== 'off'; });
     }
     function badgeColor(b, lv) { return b.tiers ? TIER_COLORS[tierIdx(lv - 1, b.tiers.length)] : '#b8312f'; }
