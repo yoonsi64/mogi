@@ -4312,4 +4312,7 @@ html.dark .sc-seal { mix-blend-mode: normal; }
 .ps-tbl .ps-w b { font-weight: 800; }
 .ps-tbl .ps-k { color: var(--text-sub, #666); font-size: 0.85rem; width: 42%; }
 .ps-tbl tr.ps-h th { text-align: left; font-weight: 600; font-size: 0.8rem; color: var(--text-sub, #666); background: var(--surface-2, #f6f7f8); padding: 3px 14px; border-top: 1px solid var(--border-dark, #ccc); }
+.ps-tbl .ps-m { display: block; font-size: 0.8rem; color: var(--text-main, #222); line-height: 1.5; margin: 3px 0 2px; }
+.ps-tbl tr.ps-x td { border-top: none; padding-top: 0; padding-bottom: 8px; font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif; font-size: 0.88rem; color: var(--text-sub, #555); }
+.ps-tbl tr.ps-x b { font-weight: 800; color: var(--text-main, #222); }
 .ps-tbl tr.ps-n td { font-size: 0.8rem; color: var(--text-sub, #666); border-top: none; padding-top: 0; }

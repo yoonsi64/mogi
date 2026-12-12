@@ -7840,10 +7840,13 @@
         var rows = '';
         sh.g.forEach(function(g) {
             if (g.h) rows += '<tr class="ps-h"><th colspan="2">' + escapeHtml(g.h) + '</th></tr>';
-            g.r.forEach(function(r, i) { rows += '<tr' + (i || g.h ? '' : ' class="ps-g"') + '><td class="ps-w">' + r[0] + '</td><td class="ps-k" lang="ko">' + escapeHtml(r[1]) + '</td></tr>'; });
+            g.r.forEach(function(r, i) {          // a 文型 row may add [2] the book's Japanese meaning and [3] its example sentence
+                rows += '<tr' + (i || g.h ? '' : ' class="ps-g"') + '><td class="ps-w">' + r[0] + '</td><td class="ps-k" lang="ko">' + (r[2] ? '<span class="ps-m" lang="ja">' + r[2] + '</span>' : '') + escapeHtml(r[1]) + '</td></tr>' +
+                    (r[3] ? '<tr class="ps-x"><td colspan="2">' + r[3] + '</td></tr>' : '');
+            });
             if (g.n) rows += '<tr class="ps-n"><td colspan="2" lang="ko">' + escapeHtml(g.n) + '</td></tr>';
         });
-        return '<details class="part-sheet" data-key="' + escapeHtml(key) + '"' + (open ? ' open' : '') + '><summary>単語表　' + escapeHtml(part.short || sh.t || '') + '</summary>' +
+        return '<details class="part-sheet" data-key="' + escapeHtml(key) + '"' + (open ? ' open' : '') + '><summary>' + (sh.lbl || '単語表') + '　' + escapeHtml(part.short || sh.t || '') + '</summary>' +
             '<table class="ps-tbl"><tbody>' + rows + '</tbody></table></details>';
     }
     document.addEventListener('click', function(e) {          // the learner's own open/close (a details also fires toggle when drawn open)
