@@ -4638,6 +4638,12 @@
                     return rubyFit(a);
                 }
             }
+            // No word next to it to share with (中途半端 at the start of a line): one reading over the whole word, which
+            // spreads over all its kanji, instead of a gap after the kanji whose reading is long
+            if (pairs.length > 1) {
+                rb.innerHTML = escapeHtml(pairs.map(function(p) { return p.b; }).join('')) + '<rt>' + escapeHtml(pairs.map(function(p) { return p.rt.textContent.trim(); }).join('')) + '</rt>';
+                return rubyFit(rb);
+            }
         }
         if (rb.dataset.rf) rubyEdgeCheck(rb);
     }
