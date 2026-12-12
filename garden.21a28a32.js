@@ -14699,10 +14699,12 @@ var wx=wl.getContext('2d'),ws=wl.width/g.W;
 var wb=wlBox;
 if(!keep){
 wx.setTransform(1,0,0,1,0,0);wx.globalCompositeOperation='source-over';wx.clearRect(wb[0],wb[1],wb[2],wb[3]);
+wx.save();wx.beginPath();wx.rect(wb[0],wb[1],wb[2],wb[3]);wx.clip();          // (only inside the water's box: anything drawn outside it was never cleared, and built up into a line of light at its edge)
 wx.setTransform(ws,0,0,ws,0,0);drawWaterLayer(wx,g,t);if(petals)drawFloatPetals(wx,petals,g,ws);
 if(rare&&rare.refl&&rareNearWater(g)){var md0=MODE;MODE='m';wx.globalAlpha=g.light==='night'?0.35:0.5;try{drawRare(wx,rare,g);}catch(e){}MODE=md0;wx.globalAlpha=1;wx.globalCompositeOperation='source-over';RARE_LAST=null;}
 if(leafs)drawLeafFloats(wx,leafs,g,ws);if(wfx){drawRainRipples(wx,wfx,g);drawWhitecaps(wx,wfx,g);}if(fws){wx.save();wx.setTransform(1,0,0,1,0,0);wx.beginPath();wx.rect(wb[0]+2,wb[1]+2,wb[2]-4,wb[3]-4);wx.clip();wx.setTransform(ws,0,0,ws,0,0);drawFireworkPond(wx,fws,g);wx.restore();}if(taps&&taps.length)drawTapsWater(wx,taps,g,clock);
 if(g.mistW)drawMistDrift(wx,g,t);
+wx.restore();
 wx.setTransform(1,0,0,1,0,0);wx.save();wx.beginPath();wx.rect(wb[0],wb[1],wb[2],wb[3]);wx.clip();wx.globalCompositeOperation='destination-in';wx.drawImage(fitted(cur.mask,wl.width,wl.height),wb[0],wb[1],wb[2],wb[3],wb[0],wb[1],wb[2],wb[3]);wx.restore();wx.globalCompositeOperation='source-over';
 }
 ctx.drawImage(wl,wb[0],wb[1],wb[2],wb[3],wb[0]*fv.width/wl.width,wb[1]*fv.height/wl.height,wb[2]*fv.width/wl.width,wb[3]*fv.height/wl.height);
