@@ -4372,3 +4372,27 @@ html.dark .sc-seal { mix-blend-mode: normal; }
         .day-cell .day-label .dl-tag.two > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: clip; }
         .day-cell .day-label.tagged.two-line { -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
         .day-grid:has(.two-line) .day-cell { height: 5.5rem; }
+/* チューター (after a test): the words and grammar you missed, taught and practised */
+#quiz-view:has(.tutor) #quiz-footer, #quiz-view:has(.tutor) #history-container { display: none !important; }   /* (the footer carries an inline display) */
+.tutor { padding-bottom: 28px; }
+.tt-wait { padding: 48px 0; text-align: center; color: var(--text-sub); }
+.tt-top { display: flex; align-items: center; gap: 10px; margin: 4px 0 8px; }
+.tt-x { width: 34px; height: 34px; flex: none; border: 1px solid var(--border-light); background: var(--bg-paper); border-radius: 50%; font-size: 1.1rem; line-height: 1; color: var(--text-main); }
+.tt-title { font-weight: bold; }
+.tt-count { margin-left: auto; font-size: 0.85rem; color: var(--text-sub); }
+.tutor > .q-progress { margin-bottom: 14px; }
+.tt-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 2px 0 8px; }
+.tt-head .speak-btn { margin-left: auto; }
+.tt-word { font-size: 1.5rem; line-height: 1.3; }
+.tt-read { color: var(--text-sub); }
+.tt-mean { font-size: 1.05rem; line-height: 1.7; }
+.tt-blank { white-space: nowrap; letter-spacing: 0.1em; }
+.tt-card .mx-mean { margin-top: 6px; }
+.tt-mine { margin-top: 12px; padding: 8px 10px; border-left: 3px solid var(--incorrect-color); background: rgba(153, 0, 0, 0.05); font-size: 0.92rem; line-height: 1.7; }
+.tt-mine .explain-sub { margin-top: 0; }
+.tt-say { border: none; background: none; padding: 0 4px; font-size: 0.95rem; cursor: pointer; }
+.tt-ex li > span { flex: 1; }
+.practice-btn.tt-open { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.practice-btn.tt-open span { font-weight: normal; font-size: 0.8rem; opacity: 0.85; }
+.tt-legend { font-size: 0.8rem; color: var(--text-sub); margin: 2px 0 8px; }
+.tutor .tt-go { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); }

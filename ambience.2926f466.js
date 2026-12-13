@@ -2474,6 +2474,9 @@ function teahouseCorner(S, o) {
     var nr = Math.round(ln * 6); for (i = 0; i <= nr; i++) { var t = i / nr; S.limb(v3(lerp3(B0, B1, t), [0, 0, 1], 0.02), v3(lerp3(A0, A1, (oo + t * ln) / (ln + 2 * oo)), [0, 0, 1], -0.03), 0.014, 0.013, RAFTER_B); }
   });
   [[0, 0, outF || outE], [U, 0, outF || outW], [0, V, outE || outB], [U, V, outW || outB]].forEach(function (q) { if (q[2]) S.limb(thP(T, q[0], q[1], zW), thP(T, q[0] < U / 2 ? -oo : U + oo, q[1] < V / 2 ? -oo : V + oo, zE - 0.02), 0.06, 0.05, BARK.wood); });   // 隅木: the hip rafters
+  // the ground under the house and the veranda: in its shadow, dry and dark (the lit lawn or the snow showed through under the floor)
+  (function () { var eF0 = -(TH.ZW - TH.ZE), gq = [thP(T, -0.08, eF0 + 0.02, GZ + 0.002), thP(T, U + 0.08, eF0 + 0.02, GZ + 0.002), thP(T, U + 0.08, V + 0.06, GZ + 0.002), thP(T, -0.08, V + 0.06, GZ + 0.002)];
+    S.fillPoly(gq, rgbs(shade(L, [44, 38, 32], thP(T, U / 2, 0, GZ), [0, 0, 1], 0.1, 0.45))); })();
   // under the floor: dark between the foundation stones (束石) under each post, the sill (足固め) over it
   var UF = [[outE, [0, 0], [0, V]], [outW, [U, V], [U, 0]], [outB, [U, V], [0, V]]];
   UF.forEach(function (f) { if (!f[0]) return; var a = f[1], b = f[2], ins = 0.06, ia = [a[0] + (a[0] < U / 2 ? ins : -ins), a[1] + (a[1] < V / 2 ? ins : -ins)], ib = [b[0] + (b[0] < U / 2 ? ins : -ins), b[1] + (b[1] < V / 2 ? ins : -ins)];
@@ -2541,6 +2544,7 @@ function teahouseCorner(S, o) {
   // 縁側: the veranda boards in front of the shoji, at knee height
   var eF = -(TH.ZW - TH.ZE), ez = GZ + TH.FH; S.facet([thP(T, -0.05, eF, ez), thP(T, U + 0.05, eF, ez), thP(T, U + 0.05, 0, ez), thP(T, -0.05, 0, ez)], L.snow ? [200, 196, 190] : [150, 126, 98], [0, 0, 1], { wrap: 0.3 });
   S.facet([thP(T, -0.05, eF, ez - 0.09), thP(T, U + 0.05, eF, ez - 0.09), thP(T, U + 0.05, eF, ez), thP(T, -0.05, eF, ez)], [110, 86, 64], [0, -1, 0], { wrap: 0.3 });
+  [0, U].forEach(function (uu) { S.facet([thP(T, uu, eF + 0.05, GZ), thP(T, uu, -0.02, GZ), thP(T, uu, -0.02, ez - 0.09), thP(T, uu, eF + 0.05, ez - 0.09)], [30, 27, 25], vsc(T.ax, uu ? 1 : -1), { wrap: 0.1, both: true }); });   // the space under each end of the veranda, in shadow (open, it showed the lit ground through it, the stone at the corner standing in the air)
   S.facet([thP(T, 0, eF + 0.05, GZ), thP(T, U, eF + 0.05, GZ), thP(T, U, eF + 0.05, ez - 0.09), thP(T, 0, eF + 0.05, ez - 0.09)], [34, 30, 28], [0, -1, 0], { wrap: 0.1 });
   g.setTransform(S.dpr, 0, 0, S.dpr, 0, 0); g.strokeStyle = 'rgba(60,44,32,0.45)'; g.lineWidth = 0.6; g.beginPath(); for (i = 1; i < 5; i++) S.bl(thP(T, -0.05, eF * i / 5, ez + 0.002), thP(T, U + 0.05, eF * i / 5, ez + 0.002), g); g.stroke();
   var postW = { alb: [104, 80, 58], fis: [44, 32, 24], fl: [156, 126, 92], kind: 'grain' }, postD = { alb: [70, 56, 44], fis: [34, 26, 20], fl: [110, 92, 72], kind: 'grain' };
@@ -3772,26 +3776,28 @@ function waterfall3D(S, o) {
   g.lineCap = 'butt';
 }
 /* 建仁寺垣 along a straight run, from A to B (ground points) */
-function fenceLine(S, A, Bp, h) {
+function fenceLine(S, A, Bp, h, ta, tb) {   // (ta..tb: the stretch of the run to draw, so a long run can be painted piece by piece, each in its own place among the trees)
   var g = S.g, L = S.L, bam = L.season === 'winter' ? [160, 146, 112] : [176, 156, 106], len = vlen(vsub(Bp, A)), ax = nrm3(vsub(Bp, A)), n = [-ax[1], ax[0], 0], k, m = lerp3(A, Bp, 0.5);
   if (dot3(n, m) > 0) n = vsc(n, -1);
   var pm = S.cam.p(v3(m, [0, 0, 1], h / 2)); var pa = S.cam.p(A), pb = S.cam.p(Bp);
+  if (ta === undefined) { ta = 0; tb = 1; }
   var segs = Math.max(1, Math.ceil(len / 0.6)); function P(t, z) { return v3(v3(A, ax, t * len), [0, 0, 1], z); }
-  for (k = 0; k < segs; k++) { var t0 = k / segs, t1 = (k + 1) / segs; S.face([P(t0, 0), P(t1 + 0.002, 0), P(t1 + 0.002, h), P(t0, h)], bam, { grad: true }); }
+  for (k = 0; k < segs; k++) { var t0 = k / segs, t1 = (k + 1) / segs; if (t1 <= ta + 1e-6 || t0 >= tb - 1e-6) continue; t0 = Math.max(t0, ta); t1 = Math.min(t1, tb); S.face([P(t0, 0), P(t1 + 0.002, 0), P(t1 + 0.002, h), P(t0, h)], bam, { grad: true }); }
   g.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
   var mid = P(0.5, h * 0.6), n0 = rgbas(shade(L, mix(bam, [0, 0, 0], 0.35), mid, n, 0.3), 0.45), n1 = rgbas(shade(L, mix(bam, [255, 250, 230], 0.25), mid, n, 0.3), 0.3), dt = 0.045 / len;
-  [n0, n1].forEach(function (col, kk) { g.strokeStyle = col; g.lineWidth = 0.6; g.beginPath(); for (var t = kk * dt * 0.3; t < 1; t += dt) S.bl(v3(P(t, 0.04), n, 0.01), v3(P(t, h - 0.06), n, 0.01), g); g.stroke(); });
+  [n0, n1].forEach(function (col, kk) { g.strokeStyle = col; g.lineWidth = 0.6; g.beginPath(); for (var t = kk * dt * 0.3; t < 1; t += dt) if (t >= ta && t < tb) S.bl(v3(P(t, 0.04), n, 0.01), v3(P(t, h - 0.06), n, 0.01), g); g.stroke(); });
   [0.38, 0.98, 1.56].forEach(function (z) {
     var Pz = P(0.5, z), top = rgbs(shade(L, mix(bam, [255, 250, 230], 0.15), Pz, [0, 0, 1], 0.5)), bot = rgbs(shade(L, mix(bam, [0, 0, 0], 0.3), Pz, [0, 0, -1], 0.5));
-    S.line(v3(P(0, z - 0.015), n, 0.03), v3(P(1, z - 0.015), n, 0.03), 0.03, bot); S.line(v3(P(0, z + 0.012), n, 0.03), v3(P(1, z + 0.012), n, 0.03), 0.018, top);
+    S.line(v3(P(ta, z - 0.015), n, 0.03), v3(P(tb, z - 0.015), n, 0.03), 0.03, bot); S.line(v3(P(ta, z + 0.012), n, 0.03), v3(P(tb, z + 0.012), n, 0.03), 0.018, top);
   });
   var cap = rgbs(shade(L, mix(bam, [255, 250, 230], 0.2), P(0.5, h), [0, 0, 1], 0.6));
-  S.line(v3(P(0, h), n, 0.04), v3(P(1, h), n, 0.04), 0.07, cap);
-  if (L.snow) S.line(v3(P(0, h + 0.07), n, 0.04), v3(P(1, h + 0.07), n, 0.04), 0.06, rgbs(shade(L, [236, 240, 246], P(0.5, h), [0, 0, 1], 0.6, 0.9)));
-  for (var t2 = 0; t2 <= 1.0001; t2 += 1.8 / len) S.limb(v3(P(t2, 0), n, 0.06), v3(P(t2, h + 0.12), n, 0.06), 0.045, 0.045, BARK.wood);
+  S.line(v3(P(ta, h), n, 0.04), v3(P(tb, h), n, 0.04), 0.07, cap);
+  if (L.snow) S.line(v3(P(ta, h + 0.07), n, 0.04), v3(P(tb, h + 0.07), n, 0.04), 0.06, rgbs(shade(L, [236, 240, 246], P(0.5, h), [0, 0, 1], 0.6, 0.9)));
+  for (var t2 = 0; t2 <= 1.0001; t2 += 1.8 / len) if (t2 >= ta - 1e-6 && (t2 < tb - 1e-6 || tb >= 1)) S.limb(v3(P(t2, 0), n, 0.06), v3(P(t2, h + 0.12), n, 0.06), 0.045, 0.045, BARK.wood);
 }
 /* a clipped hedge (生垣) along a straight run */
-function hedgeLine(S, A, Bp, h, se, real) {   // real (the garden's): finer leaves, clumped light and hollows
+function hedgeLine(S, A, Bp, h, se, real, ta, tb, seed) {   // real (the garden's): finer leaves, clumped light and hollows (ta..tb: the stretch to draw, as fenceLine)
+  if (ta === undefined) { ta = 0; tb = 1; }
   var L = S.L, len = vlen(vsub(Bp, A)), ax = nrm3(vsub(Bp, A)), n = [-ax[1], ax[0], 0], m = lerp3(A, Bp, 0.5), k, j; if (dot3(n, m) > 0) n = vsc(n, -1);
   var alb = se === 'autumn' ? [80, 92, 48] : se === 'winter' ? [48, 66, 44] : se === 'spring' ? [72, 112, 52] : [56, 96, 44];
   function hh(t) { return h * (0.92 + 0.1 * vnoise(t * len * 0.9, 3.3) + 0.04 * vnoise(t * len * 3.1, 7.1)); }
@@ -3800,17 +3806,19 @@ function hedgeLine(S, A, Bp, h, se, real) {   // real (the garden's): finer leav
   function P(t, pr, wob) { var hgt = hh(t); return v3(v3(v3(A, ax, t * len), [0, 0, 1], pr[1] * hgt), n, pr[0] * (1 + (wob || 0))); }
   var segs = Math.max(4, Math.ceil(len / 0.5));
   for (j = 0; j < PR.length - 1; j++) for (k = 0; k < segs; k++) {
-    var t0 = k / segs, t1 = (k + 1) / segs, w0 = (vnoise(t0 * len * 1.7, j) - 0.5) * 0.15, w1 = (vnoise(t1 * len * 1.7, j) - 0.5) * 0.15;
+    if ((k + 1) / segs <= ta + 1e-6 || k / segs >= tb - 1e-6) continue;
+    var t0 = Math.max(ta, k / segs), t1 = Math.min(tb, (k + 1) / segs), w0 = (vnoise(t0 * len * 1.7, j) - 0.5) * 0.15, w1 = (vnoise(t1 * len * 1.7, j) - 0.5) * 0.15;
     var q = [P(t0, PR[j], w0), P(t1, PR[j], w1), P(t1, PR[j + 1], w1), P(t0, PR[j + 1], w0)];
     var dz = PR[j + 1][1] - PR[j][1], dr = PR[j + 1][0] - PR[j][0], nn = nrm3(v3(vsc(n, dz * h), [0, 0, 1], -dr));
     var tone = mix(alb, [10, 22, 8], clamp(0.45 - PR[j][1] * 0.5, 0, 0.45));   // darker toward the base
     if (S.facet(q, tone, nn, { wrap: 0.45, both: true })) { var gs = S.g; gs.strokeStyle = gs.fillStyle; gs.lineWidth = 0.9; gs.stroke(); }   // (stroked in its own colour: the panels' anti-aliased edges showed as a grid of seams)
   }
   // leaves: small marks over the surface, light on the crown, cool in the shade below
-  var rnd = mulberry(91), g = S.g, B = {}, cnt = Math.round((real ? 9000 : 5200) * S.lod * len / 20);
-  var tN = clamp(-dot3(A, ax) / len, 0, 1), dN = vlen(v3(A, ax, tN * len)), nearN = real && dN < 5 ? Math.round(16000 * S.lod * clamp((5 - dN) / 3, 0, 1)) : 0, wN = 4.5 / len;   // (garden: where it passes close to you, many more small leaves, so it reads as foliage and not as dabs on a board)
+  var rnd = mulberry(91 + (seed || 0)), g = S.g, B = {}, cnt = Math.round((real ? 9000 : 5200) * S.lod * len / 20 * (tb - ta));
+  var tN = clamp(-dot3(A, ax) / len, 0, 1), dN = vlen(v3(A, ax, tN * len)), nearN = real && dN < 5 ? Math.round(16000 * S.lod * clamp((5 - dN) / 3, 0, 1)) : 0, wN = 4.5 / len;
+  var o0 = Math.max(ta, tN - wN), o1 = Math.min(tb, tN + wN); if (nearN) nearN = o1 > o0 ? Math.round(nearN * (o1 - o0) / (2 * wN)) : 0;   // (its share of the close leaves, spread over its own stretch)   // (garden: where it passes close to you, many more small leaves, so it reads as foliage and not as dabs on a board)
   for (k = 0; k < cnt + nearN; k++) {
-    var t = k < cnt ? rnd() : clamp(tN + (rnd() - 0.5) * 2 * wN, 0, 1), sj = Math.pow(rnd(), 0.7) * (PR.length - 1.01), j0 = Math.floor(sj), f = sj - j0, pr = [PR[j0][0] + (PR[j0 + 1][0] - PR[j0][0]) * f + 0.02, PR[j0][1] + (PR[j0 + 1][1] - PR[j0][1]) * f];
+    var t = k < cnt ? ta + rnd() * (tb - ta) : o0 + rnd() * (o1 - o0), sj = Math.pow(rnd(), 0.7) * (PR.length - 1.01), j0 = Math.floor(sj), f = sj - j0, pr = [PR[j0][0] + (PR[j0 + 1][0] - PR[j0][0]) * f + 0.02, PR[j0][1] + (PR[j0 + 1][1] - PR[j0][1]) * f];
     var Q0 = P(t, pr, (rnd() - 0.5) * 0.08), p = S.cam.p(Q0); if (!p || !S.onScreen(p[0], p[1], 3)) continue;
     var nup = clamp(pr[1] * 1.2 - 0.1, 0, 1), nl = nrm3(v3(vsc(n, 1 - nup), [0, 0, 1], nup * 1.4));
     var c = shade(L, mix(alb, rnd() < 0.5 ? [255, 255, 220] : [20, 40, 10], 0.1 + 0.15 * rnd()), Q0, nl, 0.45);
@@ -3820,7 +3828,7 @@ function hedgeLine(S, A, Bp, h, se, real) {   // real (the garden's): finer leav
   }
   g.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
   Object.keys(B).forEach(function (kk) { var Bk = B[kk], a = Bk.a; g.fillStyle = rgbas(Bk.c, 0.85); g.beginPath(); for (var q = 0; q < a.length; q += 4) { g.moveTo(a[q] + a[q + 2], a[q + 1]); g.ellipse(a[q], a[q + 1], a[q + 2], a[q + 2] * 0.62, a[q + 3], 0, TAU); } g.fill(); });
-  if (L.snow) { g.strokeStyle = rgbs(shade(L, [236, 240, 246], m, [0, 0, 1], 0.6, 0.95)); g.lineWidth = 2; g.beginPath(); for (k = 0; k < segs; k++) S.bl(P(k / segs, [0.05, 1.02]), P((k + 1) / segs, [0.05, 1.02]), g); g.stroke(); }
+  if (L.snow) { g.strokeStyle = rgbs(shade(L, [236, 240, 246], m, [0, 0, 1], 0.6, 0.95)); g.lineWidth = 2; g.beginPath(); for (k = 0; k < segs; k++) { if ((k + 1) / segs <= ta + 1e-6 || k / segs >= tb - 1e-6) continue; S.bl(P(Math.max(ta, k / segs), [0.05, 1.02]), P(Math.min(tb, (k + 1) / segs), [0.05, 1.02]), g); } g.stroke(); }
 }
 /* 山門 in the fence: posts, beams and a tiled gable roof facing the garden */
 function gate3D(S) {
@@ -3896,8 +3904,9 @@ function teahouseWindow() { var T = teahouseGeom(); return thP(T, T.U * 0.4, -0.
 function gardenItems(o, S0) {
   var st = o.stage, se = o.season, items = [], lights = [], L = S0.L, lit = L.lit, F = o.F || GD.feat(o.stageRaw), LAY = GD.LAY, TH = GD.TH, i;
   var FW = gardenFlw(se, o.baseMs, o.light), sho = FW ? FW.sho : -1;   // (1.4.5) the flowers by the date
-  function put(d, fn, o2) { var it = { d: d, draw: fn }; if (o2) for (var k in o2) it[k] = o2[k]; items.push(it); }
-  function dist(x, z) { return Math.hypot(x - GD.VX, z - GD.VZ); }
+  var lastXZ = null;   // (where the last distance was taken: what put() is placing, for the teahouse's ordering below)
+  function put(d, fn, o2) { var it = { d: d, draw: fn, at: lastXZ }; lastXZ = null; if (o2) for (var k in o2) it[k] = o2[k]; items.push(it); }
+  function dist(x, z) { lastXZ = [x, z]; return Math.hypot(x - GD.VX, z - GD.VZ); }
   if (F.lantern && lit) lamp(L, lights, gP(LAY.lantern.x, 1.37, LAY.lantern.z), [255, 178, 96], 0.9, 0.55, 7, 0.85, 0.12);
   if (F.teahouse && lit) lamp(L, lights, teahouseWindow(), [255, 196, 128], 1.6, 0.9, 6, 0.55, 0.04);
   var sl = [[GD.LX(-2.55), GD.LZ(7.25)], [GD.LX(4.7), GD.LZ(5.55)]];
@@ -3928,9 +3937,12 @@ function gardenItems(o, S0) {
   if (F.fence) {
     var runs = [[X0, fz, gate ? gate.xa - 0.05 : X1, fz]]; if (gate) runs.push([gate.xb + 0.05, fz, X1, fz]);
     runs.push([X0, ZS, X0, fz], [X1, ZS, X1, fz]);
-    runs.forEach(function (r) { put(Math.max(dist(r[0], r[1]), dist(r[2], r[3])) * 0.6 + dist((r[0] + r[2]) / 2, (r[1] + r[3]) / 2) * 0.4 + 0.5, function (S) { fenceLine(S, gP(r[0], 0, r[1]), gP(r[2], 0, r[3]), 1.72); }); });
+    // each run in pieces about a metre long, each at its own distance: as one item, at one distance, a run painted over the trees just beyond it
+    // wherever they were nearer than that one figure, and under the things in the garden off toward its far end
+    runs.forEach(function (r) { var len = Math.hypot(r[2] - r[0], r[3] - r[1]), np = Math.max(1, Math.round(len / 1.0));
+      for (var pi = 0; pi < np; pi++) (function (ta, tb) { var mx = r[0] + (r[2] - r[0]) * (ta + tb) / 2, mz = r[1] + (r[3] - r[1]) * (ta + tb) / 2; put(dist(mx, mz), function (S) { fenceLine(S, gP(r[0], 0, r[1]), gP(r[2], 0, r[3]), 1.72, ta, tb); }); })(pi / np, (pi + 1) / np); });
   }
-  if (F.azaleas || F.fence) put(dist(1, ZS) + 1, function (S) { hedgeLine(S, gP(X0, 0, ZS), gP(X1, 0, ZS), 1.15, se, true); });
+  if (F.azaleas || F.fence) { var hl = X1 - X0, hn = Math.max(1, Math.round(hl / 1.0)); for (i = 0; i < hn; i++) (function (ta, tb, k) { var mx = X0 + hl * (ta + tb) / 2; put(dist(mx, ZS) + 0.1, function (S) { hedgeLine(S, gP(X0, 0, ZS), gP(X1, 0, ZS), 1.15, se, true, ta, tb, k); }); })(i / hn, (i + 1) / hn, i); }   // (in pieces, as the fence)
   if (F.gate) put(dist(LAY.gate.xa + 0.7, fz) - 0.2, function (S) { gate3D(S); });
   // the hill and the waterfall
   if (F.hill) put(dist(LAY.hill.x, LAY.hill.z), function (S) { hill3D(S, o); });
@@ -4005,10 +4017,27 @@ function gardenItems(o, S0) {
   if (F.smallLanterns) sl.forEach(function (q) { put(dist(q[0], q[1]), function (S) { smallLantern3D(S, gP(q[0], 0, q[1]), lit); }); });
   if (F.shishi) put(dist(LAY.shishi.x, LAY.shishi.z), function (S) { shishi3D(S, F); });
   if (F.tsukubai) put(dist(LAY.tsukubai.x, LAY.tsukubai.z), function (S) { tsukubai3D(S, F); });
-  if (F.teahouse) { var thd = !VOFF[0] && !VOFF[1] ? 1.0 : Math.hypot(Math.max(TH.X0 - 0.7 - GD.VX, 0, GD.VX - TH.X1 - 0.7), Math.max(TH.ZE - 0.7 - GD.VZ, 0, GD.VZ - TH.ZB - 0.7)) + 1.2; put(thd, function (S) { teahouseCorner(S, o); }); }   // (from the veranda it is all round you: last)
+  if (F.teahouse) { var thd = !VOFF[0] && !VOFF[1] ? 1.0 : Math.hypot(Math.max(TH.X0 - 0.7 - GD.VX, 0, GD.VX - TH.X1 - 0.7), Math.max(TH.ZE - 0.7 - GD.VZ, 0, GD.VZ - TH.ZB - 0.7)) + 1.2; put(thd, function (S) { teahouseCorner(S, o); }, { at: null, house: true }); }   // (from the veranda it is all round you: last)
   if (F.weeds) put(1.6, function (S) { weeds(S, 1.7, 33, se); });
   if (!F.weeds && !F.mossOn) put(9, function (S) { weeds(S, 8.5, 34, se); });   // the weedy margin where the levelled lot meets the rough grass
+  if (F.teahouse) houseOrder(items);
   return { items: items, lights: lights, F: F };
+}
+/* The teahouse is painted as one item, at one distance, so whatever stands between you and it (the 蹲踞, the lantern by the veranda,
+   the stepping stones, a shrub at its corner) must come after it, however far it is: by its distance alone the house, veranda and
+   all, was painted over the things in front of it. Anything on your side of one of the walls (or of the veranda's front) that you
+   see, and within its width, goes just after the house, in its own order */
+function houseOrder(items) {
+  var T = GD.TH, eF = T.ZE, ex = GD.VX, ez = GD.VZ, hs = null, i;
+  items.forEach(function (it) { if (it.house) hs = it; }); if (!hs) return;
+  var sides = [];
+  if (ez < eF) sides.push(function (x, z) { return z < eF - 0.03 && z > ez - 0.5 && x > T.X0 - 1.2 && x < T.X1 + 1.2; });   // the veranda's front, toward the garden
+  if (ez > T.ZB) sides.push(function (x, z) { return z > T.ZB + 0.03 && z < ez + 0.5 && x > T.X0 - 1.2 && x < T.X1 + 1.2; });
+  if (ex < T.X0) sides.push(function (x, z) { return x < T.X0 - 0.03 && x > ex - 0.5 && z > eF - 1.2 && z < T.ZB + 1.2; });
+  if (ex > T.X1) sides.push(function (x, z) { return x > T.X1 + 0.03 && x < ex + 0.5 && z > eF - 1.2 && z < T.ZB + 1.2; });
+  if (!sides.length) return;
+  for (i = 0; i < items.length; i++) { var it = items[i]; if (it === hs || !it.at || it.d < hs.d) continue;
+    if (sides.some(function (f) { return f(it.at[0], it.at[1]); })) it.d = hs.d - 0.002 + 0.0019 * (it.d - hs.d) / (it.d - hs.d + 1); }
 }
 /* the top-down map of the ground for the shader: water, raked sand, the marsh, the pebbled shore. The water's channel is its edge
    (0.5 at the bank, rising to 0.9 within 5 cm of it) and, past 0.9, how far out from the bank, to 1 at 1.2 m: the pond's depth */
@@ -9303,6 +9332,8 @@ function mountSky(el, opts) {
         if (GS.domeU) { t = tnow(); for (i = 0; i < n; i++) { GLR.domeRows(GS.domeNext, 400, 432, GS.domeU); sync(); } T.dome32 = (tnow() - t) / n; }
         t = tnow(); for (i = 0; i < n; i++) { st.now += 0.016; renderGL(0.016); sync(); } T.frame = (tnow() - t) / n;
         return T; },
+      items: function () { return (GS.items || []).map(function (it, i) { return { i: i, d: +it.d.toFixed(2), f: String(it.draw).replace(/\s+/g, ' ').slice(0, 110) }; }); },
+      hide: function (re) { var R = re ? new RegExp(re) : null; (GS.items || []).forEach(function (it) { if (!it.draw0) it.draw0 = it.draw; it.draw = R && R.test(String(it.draw0)) ? function () {} : it.draw0; }); GS.newFaces = [0, 0, 0, 0, 0, 0]; GS.painting = null; },
       finish: function () { if (!glOn()) return; st.now = nowS(); render(0); var n = 0; while (GS.painting || GS.newFaces.indexOf(0) >= 0) { glPaintStep(1e5); if (++n > 50) break; } GS.domeKey = ''; glDomeWork(st.now, GLR.DS); GS.domeFade = 1; GS.domeFadeT = -1e9; glDomeWork(st.now + 100, 0); render(0); } }
   };
 }
