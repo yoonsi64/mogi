@@ -1977,7 +1977,8 @@
         /* 練習60 reviews, 練習63 contract and checklist */
         .reading-box .notice p.wr-who { font-weight: bold; margin-bottom: 2px; }
         .reading-box .notice + .notice { margin-top: 12px; }
-        .reading-box .notice.wr-frame { border: 1px solid var(--text-sub); padding: 6px 12px; }
+        .reading-box .notice.wr-frame { border: none; padding: 0; }   /* (one box: the passage's own; the printed test's frame round the page only took width) */
+        .reading-box .notice.wr-frame + .notice.wr-frame { border-top: 1px solid var(--text-sub); margin-top: 14px; padding-top: 10px; }   /* a second page straight after the first (A and B have their own labels between) */
         .wr-check { font-size: 0.9em; }
         .wr-check span { padding-left: 1.2em; text-indent: -1.2em; }
         .wr-art b, .wr-qa, .wr-check-title { font-family: var(--gothic, sans-serif); }
@@ -4427,3 +4428,9 @@ html.no-furigana .tutor.tt-furi-on rt { display: revert; }       /* the チュ�
 .mx-gairai-in { display: block; margin-top: 2px; font-size: 0.9em; color: var(--text-secondary, #666); }
 .mx-mean .mx-gairai-in, .explain-opts .mx-gairai-in { font-family: inherit; }
 .tt-joins .tt-pos { margin-left: 6px; font-size: 0.9em; color: var(--text-secondary,#555); }
+/* 尚岸 2026年7月 問題13: a table that fits the page (labels on one line, the cells wrap) */
+.notice-grid.kd-tbl.kd-mkt { table-layout: auto; }
+.notice-grid.kd-tbl.kd-mkt th, .notice-grid.kd-tbl.kd-mkt td { white-space: normal; vertical-align: middle; padding: 5px 6px; }
+.notice-grid.kd-tbl.kd-mkt tr > th:first-child { white-space: nowrap; text-align: left; }
+.notice-grid.kd-tbl.kd-mkt td { text-align: center; }
+.notice-grid.kd-tbl.kd-mkt td[colspan] { text-align: left; }

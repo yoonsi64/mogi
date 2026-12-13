@@ -7322,11 +7322,27 @@ var GLSL_MAIN = GLSL_P + GLSL_COMMON + '\n' + GLSL_DOME + '\n' + [
   '  if (a.x >= a.y && a.x >= a.z) return c.x > 0.0 ? uFA.x : uFA.y;',
   '  if (a.y >= a.z) return c.y > 0.0 ? uFA.z : uFB.x;',
   '  return c.z > 0.0 ? uFB.y : uFB.z; }',
+  'uniform sampler2D uPic; uniform vec4 uPicR, uPicK, uPicA, uPicH;',
+  'float gWM = 0.0;',
+  'vec3 picPx(vec3 d) {',   // where a direction falls in a place's picture, in its pixels (the painter's own camera: x east, y up, z north); z 0 behind it
+  '  float X = d.x, Y = d.z, rz = -d.y, qx = X * uPicR.x - rz * uPicR.y, qz = X * uPicR.y + rz * uPicR.x, dd = -Y * uPicR.z + qz * uPicR.w;',
+  '  if (dd <= 1e-4) return vec3(-1.0, -1.0, 0.0);',
+  '  return vec3(uPicK.y + uPicK.x * qx / dd, uPicK.z - uPicK.x * (Y * uPicR.w + qz * uPicR.z) / dd, 1.0); }',
   'vec4 fgC(vec3 d, vec3 sky, float wrap) {',
   '  vec3 c = vec3(d.x, d.z, d.y);',
   '  vec3 dw = normalize(d - uSway * clamp((d.z + 0.45) / 1.25, 0.0, 1.0)); vec3 cw = vec3(dw.x, dw.z, dw.y);',
   '  vec4 s = textureCube(uCS, c) * faceA(c), w = textureCube(uCW, cw) * faceA(cw);',
-  '  vec4 o = w + s * (1.0 - w.a); vec4 fr = textureCube(uCF, c) * faceA(c); o = fr + o * (1.0 - fr.a);',
+  '  vec4 o = w + s * (1.0 - w.a);',
+  '#ifdef F_PICT',   // a place's picture, straight from its own texture (no seams where the cube's faces meet); the cube holds the far hills under it
+  '  { vec3 pp = picPx(d), pq = picPx(dw); vec4 p0 = vec4(0.0), p1 = vec4(0.0); float wm = 0.0;',
+  '    if (pp.z > 0.0 && pp.x >= 0.0 && pp.y >= 0.0 && pp.x <= uPicA.z && pp.y <= uPicA.w) { p0 = texture2D(uPic, pp.xy / uPicA.xy); vec2 h = clamp(pp.xy * 0.5, vec2(1.0), uPicH.xy - 1.0); wm = texture2D(uPic, (h + vec2(uPicH.w, uPicH.z)) / uPicA.xy).a; }',
+  '    if (pq.z > 0.0 && pq.x >= 0.0 && pq.y >= 0.0 && pq.x <= uPicA.z && pq.y <= uPicA.w) { vec2 h = clamp(pq.xy * 0.5, vec2(1.0), uPicH.xy - 1.0); p1 = texture2D(uPic, (h + vec2(0.0, uPicH.z)) / uPicA.xy); }',
+  '    vec4 pc = p1 + p0 * (1.0 - p1.a); o = pc + o * (1.0 - pc.a); gWM = wm; }',
+  '#elif defined(F_PIC)',
+  '  gWM = textureCube(uCF, c).a * faceA(c);',   // (a place's picture: the near layer is where its pond shows)
+  '#else',
+  '  vec4 fr = textureCube(uCF, c) * faceA(c); o = fr + o * (1.0 - fr.a);',
+  '#endif',
   '  o.rgb += uFgFlash * o.a;',
   '  return o; }',
   'uniform vec4 uFall, uFall2, uFall3;',
@@ -7414,7 +7430,7 @@ var GLSL_MAIN = GLSL_P + GLSL_COMMON + '\n' + GLSL_DOME + '\n' + [
   '  bool deepW = false;',
   '#ifdef F_GPOND',
   '  deepW = gm.r > 0.63;',   // (sky5) well out in the pond the water below covers the land entirely (its edge noise is under 0.16), so the lawn, moss and litter under it are not worked out
-  '#ifdef F_PAINTED',
+  '#if defined(F_PAINTED) && !defined(F_PIC)',
   '  if (!deepW && gm.r > 0.02) { vec3 cq = vec3(d.x, d.z, d.y); float fa = faceA(cq); if (fa > 0.5 && textureCube(uCS, cq).a < 0.5) { deepW = true; gm.r = max(gm.r, 0.93); } }',   // the painted garden: where its picture leaves the pond open, it is water right up to the picture's own bank (the two outlines differ a little)
   '#endif',
   '#endif',
@@ -7689,6 +7705,22 @@ var GLSL_MAIN = GLSL_P + GLSL_COMMON + '\n' + GLSL_DOME + '\n' + [
   '#ifdef F_FALL',
   '  f.rgb = fallAnim(d, f.rgb);',
   '#endif',
+  '#if defined(F_PIC) && defined(F_KOIA) && defined(F_GM) && defined(F_GPOND)',   // a place's picture: the koi swim under its painted water, where the pond shows
+  '  if (gWM > 0.02 && d.z < -0.005 && uGS.z > 0.5) {',
+  '    float tk = uEyeH / -d.z; vec2 Pk = d.xy * tk, uvk = Pk / (2.0 * uGMR.x) + 0.5;',
+  '    float gr = uvk.x > 0.0 && uvk.y > 0.0 && uvk.x < 1.0 && uvk.y < 1.0 ? texture2D(uGM, vec2(clamp(uvk.x, 0.004, 0.996) * 0.5, uvk.y)).r : 0.0, dmk = clamp((gr - 0.9) * 10.0, 0.0, 1.0) * 1.2;',
+  '    if (dmk > 0.04) {',
+  '      vec2 r1 = Pk * 2.6 + vec2(uTime * 0.12, uTime * 0.08), r2 = Pk * 8.5 + vec2(-uTime * 0.33, uTime * 0.27);',
+  '      vec2 wn = (vec2(vn2(r1), vn2(r1 + 17.0)) - 0.5) * 0.012 + (vec2(vn2(r2), vn2(r2 + 31.0)) - 0.5) * 0.02;',
+  '      vec3 rfr = refract(d, normalize(vec3(wn, 1.0)), 0.752); vec2 rv = rfr.xy / max(-rfr.z, 0.3); float ksh;',   // (seen through the water, bent at its surface)
+  '      vec4 kc = koiAt2(Pk, rv, 0.12 + dmk * 0.45, 0.0, ksh);',
+  '      if (kc.a > 0.0) { vec3 lk = uAmb;',
+  '#ifdef F_LM',
+  '        { vec2 uv = Pk / (2.0 * uLMR.x) + 0.5; if (uv.x > 0.0 && uv.y > 0.0 && uv.x < 1.0 && uv.y < 1.0) lk += dec(texture2D(uLM, uv).rgb); }',
+  '#endif',
+  '        float lum = dot(f.rgb, vec3(0.3, 0.55, 0.15)), see = (1.0 - 0.75 * smoothstep(0.4, 0.85, lum)) * (1.0 - 0.7 * pow(1.0 - clamp(-d.z, 0.0, 1.0), 5.0));',   // (the painted water's bright reflections and the glare at a low angle hide them)
+  '        f.rgb = mix(f.rgb, kc.rgb * lk * 0.92 * f.a, min(1.0, kc.a * 1.15) * gWM * see * smoothstep(0.05, 0.25, dmk)); } } }',
+  '#endif',
   '#else',
   '  vec4 f = vec4(0.0);',
   '#endif',
@@ -7948,6 +7980,14 @@ function makeSkyGL(canvas) {
   };
   R.koiAtlas = function (c) { if (!koiUnits) return false; gl.bindTexture(gl.TEXTURE_2D, koiT); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); koiOK = true; return true; };
   R.koiOK = function () { return koiOK; };
+  var picT = null, picUnits = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) >= 13, picMax = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  R.picTex = function (c) {   // a painted place's picture, its swaying parts and where its pond shows, in one texture (see picAtlas)
+    if (!picUnits || !c || c.width > picMax || c.height > picMax) return false;
+    if (!picT) picT = tex2D(2, 2, gl.LINEAR);
+    gl.bindTexture(gl.TEXTURE_2D, picT); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    return true;
+  };
   R.groundMap = function (data, w, h) { gl.bindTexture(gl.TEXTURE_2D, gmT); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data); };
   R.lightMap = function (data, n) { gl.bindTexture(gl.TEXTURE_2D, lmT); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); if (data) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, data); };
   function full(Pr) { gl.useProgram(Pr.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); for (var i = 1; i < 4; i++) gl.disableVertexAttribArray(i); }
@@ -8045,7 +8085,7 @@ function makeSkyGL(canvas) {
     if (!Pm) Pm = P.mains[fk] = compile(GLSL_VS_FULL, (U.__F || []).map(function (f) { return '#define ' + f + '\n'; }).join('') + GLSL_MAIN);
     full(Pm); common(Pm);
     bindTex(Pm, 'uMisc', 4, miscOK ? miscT : black); bindTex(Pm, 'uLM', 5, lmT); bindTex(Pm, 'uBack', 6, U.uBackOn ? backT : black);
-    bindTex(Pm, 'uCS', 7, cubeS, true); bindTex(Pm, 'uCW', 8, cubeW, true); bindTex(Pm, 'uCF', 9, cubeF, true); bindTex(Pm, 'uGM', 10, gmT); if (koiUnits) bindTex(Pm, 'uKoiA', 11, koiOK ? koiT : black);
+    bindTex(Pm, 'uCS', 7, cubeS, true); bindTex(Pm, 'uCW', 8, cubeW, true); bindTex(Pm, 'uCF', 9, cubeF, true); bindTex(Pm, 'uGM', 10, gmT); if (koiUnits) bindTex(Pm, 'uKoiA', 11, koiOK ? koiT : black); if (picUnits && picT) bindTex(Pm, 'uPic', 12, picT);
     set(Pm, 'uPix', V.pix);
     for (var k in U) set(Pm, k, U[k]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -8142,25 +8182,47 @@ function spotList(world, stage, Fx) {   // Fx: the garden's features, or the tow
   var F = Fx || (world === 'town' ? townFlags(stage) : GD.feat(stage));
   return SPOTS[world === 'town' ? 'town' : 'garden'].filter(function (p) { return !p.hold && p.ok(F); }).map(function (p) { return { id: p.id, ja: typeof p.ja === 'function' ? p.ja(F) : p.ja, at: p.at(F), to: typeof p.to === 'function' ? p.to(F) : p.to, props: p.props !== false, moon: p.moon, pitch: p.pitch }; });
 }
-/* ---- the painted garden (見上げる in the garden, when the garden's painter is at hand): four places, each painted by the garden's
-   own painter like the 縁側から picture. You can turn about 45° either way from a place's view and look up or down a little;
-   only what can be seen is painted: the cube face ahead, and the near halves of the faces beside, above and below it. ---- */
+/* ---- the painted garden (見上げる in the garden, when the garden's painter is at hand): four places, each one picture painted by
+   the garden's own painter as the 縁側から picture is (at the 縁側, that very view), larger than the view: you can turn and look up
+   or down a little inside it, never past it. The sky is the sky's own. ---- */
 var PAINTED_IDS = ['engawa', 'ike', 'kare', 'mon'], PFACE = [[90, 0], [270, 0], [180, -90], [180, 90], [180, 0], [0, 0]],   // (psi, th) of each GL face for the painter
   FRONT = { 0: 4, 90: 0, 180: 5, 270: 1 }, BACKF = { 4: 5, 5: 4, 0: 1, 1: 0 };
 function paintedSpots(list, F) {
   var pl = list.filter(function (p) { return PAINTED_IDS.indexOf(p.id) >= 0; }); if (!pl.length) return list;
-  pl.forEach(function (p) { if (p.id === 'mon') { var q = GD.PATH_GATE[1], B = GD.BRIDGE; p.at = [q[0], q[1], 0]; if (F && F.bridge) p.to = [(B.x0 + B.x1) / 2, B.zc]; } });   // (a few steps in from the gate, looking over to the bridge: right by the gate, looking down the path, the gate and the tree beside it fill the picture)
+  pl.forEach(function (p) {
+    if (p.id === 'engawa' && F && F.teahouse) { var T = GD.TH, ex = T.X0 + 0.1, ez = T.ZE + 0.15; p.at = [ex, ez, T.FH + 0.8 - EYE]; p.to = [ex + Math.sin(120 * D2R) * 6, ez + Math.cos(120 * D2R) * 6]; p.eng = true; return; }   // (the 縁側から picture's own eye and view)
+    if (p.id === 'mon') { var q = GD.PATH_GATE[1], B = GD.BRIDGE; p.at = [q[0], q[1], 0]; if (F && F.bridge) p.to = [(B.x0 + B.x1) / 2, B.zc]; } });   // (a few steps in from the gate, looking over to the bridge: right by the gate, looking down the path, the gate and the tree beside it fill the picture)
   return pl;
 }
-function pvFor(at, to) { var h = to ? spotYaw('garden', at, to) : 180, ax = Math.round(h / 90) % 4 * 90; return { yaw: h, ax: ax, yr: 45, p0: -30, p1: 30, front: FRONT[ax], back: BACKF[FRONT[ax]] }; }
+function pvFor(at, to) { var h = to ? spotYaw('garden', at, to) : 180, ax = Math.round(h / 90) % 4 * 90; return { yaw: h, ax: ax, yr: 45, p0: -40, p1: 35, pc: -9, front: FRONT[ax], back: BACKF[FRONT[ax]], pic: picFor(at, h) }; }
+/* each place is one picture, painted by the garden's painter as the 縁側から picture is (at the 縁側 it is that very view), wider and
+   taller than the view so that you can turn and look up or down a little inside it: 58° either side of its middle, 50° above and
+   below it, 300 points to the radian (1.6 times that in pixels). The faces are cut from it; the view never leaves it. */
+var PIC_A = 58, PIC_UP = 50, PIC_DN = 50, PIC_F = 300, PIC_TH = 4, PIC_KS = 1.6;
+function picFor(at, h) {
+  var T = GD.TH, eng = Math.abs(at[0] - (T.X0 + 0.1)) < 0.01 && Math.abs(at[1] - (T.ZE + 0.15)) < 0.01, F = PIC_F, top = F * Math.tan(PIC_UP * D2R), w = Math.round(2 * F * Math.tan(PIC_A * D2R)), hh = Math.round(top + F * Math.tan(PIC_DN * D2R));
+  return { x: at[0], y: EYE + (at[2] || 0), z: at[1], psi: norm360(180 - h), th: PIC_TH, eng: eng, rmin: eng ? 0 : 0.9, F: F, W: w, H: hh, cx: w / 2, cy: Math.round(top), ks: PIC_KS };
+}
+function picHit(pc, r) { // where a direction (east, north, up) falls in a place's picture (the painter's own camera: x east, y up, z north)
+  var ps = pc.psi * D2R, th = pc.th * D2R, X = r[0], Y = r[2], rz = -r[1], qx = X * Math.cos(ps) - rz * Math.sin(ps), qz = X * Math.sin(ps) + rz * Math.cos(ps), d = -Y * Math.sin(th) + qz * Math.cos(th);
+  if (d <= 1e-4) return false;
+  var px = pc.cx + pc.F * qx / d, py = pc.cy - pc.F * (Y * Math.cos(th) + qz * Math.sin(th)) / d;
+  return px >= 1 && px <= pc.W - 1 && py >= 1 && py <= pc.H - 1;
+}
+function picIn(pc, cm, w, h) { // the whole view inside the picture
+  var P9 = [[0, 1], [0.5, 1], [1, 1], [0, 0.5], [1, 0.5], [0, 0], [0.5, 0], [1, 0], [0.25, 1], [0.75, 1], [0, 0.25], [1, 0.25], [0, 0.75], [1, 0.75]];
+  for (var i = 0; i < P9.length; i++) if (!picHit(pc, cm.ray(P9[i][0] * w, P9[i][1] * h))) return false;
+  return true;
+}
+function picZoom(w, h) { return Math.max(w * 0.465, h * 0.42) / ((Math.max(w, h) / 2) / Math.tan(40 * D2R)); }   // (as wide as the 縁側から picture)
 function facePart(f, front) { // the part of face f that a view ahead along the front face can see, in the face's own (true) frame: [x0, x1, y0, y1]
   if (f === front) return [0, 1, 0, 1];
   var Fv = CUBE_FACES[front].f, c = CUBE_FACES[f], dr = c.r[0] * Fv[0] + c.r[1] * Fv[1] + c.r[2] * Fv[2], du = c.u[0] * Fv[0] + c.u[1] * Fv[1] + c.u[2] * Fv[2];
   return [dr > 0.5 ? 0.5 : 0, dr < -0.5 ? 0.5 : 1, du < -0.5 ? 0.5 : 0, du > 0.5 ? 0.5 : 1];
 }
 function paintJob(stage, at, to, f, N, light, season) { // what the painter is asked for: (part of) face f round a place's eye (part: in the painter's mirrored frame)
-  var pv = pvFor(at, to), tp = facePart(f, pv.front), TH = GD.TH, F = GD.feat(stage);
-  return { x: at[0], y: EYE + (at[2] || 0), z: at[1], psi: PFACE[f][0], th: PFACE[f][1], N: N, rmin: 3.5, part: [1 - tp[1], 1 - tp[0], tp[2], tp[3]], tpart: tp,
+  var pv = pvFor(at, to), tp = pv.pic ? [0, 1, 0, 1] : facePart(f, pv.front), TH = GD.TH, F = GD.feat(stage);   // (a place's picture: each face is cut from it whole)
+  return { x: at[0], y: EYE + (at[2] || 0), z: at[1], psi: PFACE[f][0], th: PFACE[f][1], N: N, rmin: 3.5, part: [1 - tp[1], 1 - tp[0], tp[2], tp[3]], tpart: tp, pic: pv.pic,
     skipHouse: !!F.teahouse && Math.hypot(at[0] - (TH.X0 + TH.X1) / 2, at[1] - (TH.ZE + TH.ZB) / 2) < 5, light: light, season: season };
 }
 function paintAhead(o) { // the garden page, while you look at it: paint the place 見上げる will open on, so that it opens painted
@@ -8345,7 +8407,7 @@ function mountSky(el, opts) {
   function defaultView() {
     var away = st.spots && st.spots[0] && st.spot !== st.spots[0].id, yaw = away ? spotYaw(st.world, st.spotAt, st.spotTo) : 180, pitch = away && st.spotPitch !== undefined ? st.spotPitch : st.world === 'garden' && st.light !== 'night' || away ? 16 : 35, f = st.frame;   // (at a chosen spot, the place itself in view)
     var ev = eventLook(); if (ev) { cam.set(ev[0], ev[1], 1, W || 390, H || 640); return; }
-    if (typeof GS !== "undefined" && GS && GS.pv) { cam.set(GS.pv.yaw, st.dark > 0.5 ? 14 : 6, 1, W || 390, H || 640); return; }   // (the painted garden: the place's view, the garden in it)
+    if (typeof GS !== "undefined" && GS && GS.pv) { if (GS.pv.pic) cam.set(GS.pv.yaw, GS.pv.pc, 0, W || 390, H || 640); else cam.set(GS.pv.yaw, st.dark > 0.5 ? 14 : 6, 1, W || 390, H || 640); return; }   // (the painted garden: the place's view, the garden in it)
     if (st.event === 'tanabata' && st.dark > 0 && st.starFade > 0) {
       var vg = mul3(f.M, cat.stars[SKY_NAMED.Vega].v), al = mul3(f.M, cat.stars[SKY_NAMED.Altair].v);
       if (vg[2] > 0.1 && al[2] > 0.05) { var mid = nrm3([vg[0] + al[0], vg[1] + al[1], vg[2] + al[2]]), aa = altAzOf(mid); yaw = aa[1]; pitch = clamp(aa[0] - 4, 25, 70); cam.set(yaw, pitch, 1, W || 390, H || 640); return; }
@@ -8731,6 +8793,15 @@ function mountSky(el, opts) {
   var camSet0 = cam.set;
   cam.set = function (y, p, z, w, h) {   // (in the painted garden: about 45° either way from the view, and the picture's edges never past what is painted, 90° either side of the face ahead)
     var L = GS.pv;
+    if (L && L.pic && w && h) {   // (inside the place's picture: as far round, up and down as it goes, never past it)
+      var pz = picZoom(w, h); z = z ? Math.max(z, pz * 0.999) : pz; p = clamp(p, L.p0, L.p1);
+      var fit = function (yy, pp) { camSet0.call(cam, yy, pp, z, w, h); return picIn(L.pic, cam, w, h); }, dy0 = ((y - L.yaw) % 360 + 540) % 360 - 180, k, m, lo, hi;
+      if (!fit(L.yaw + dy0, p)) {
+        if (!fit(L.yaw, p)) { var dp = p - L.pc; lo = 0; hi = 1; for (k = 0; k < 12; k++) { m = (lo + hi) / 2; if (fit(L.yaw, L.pc + dp * m)) lo = m; else hi = m; } p = L.pc + dp * lo; }
+        lo = 0; hi = 1; for (k = 0; k < 12; k++) { m = (lo + hi) / 2; if (fit(L.yaw + dy0 * m, p)) lo = m; else hi = m; } y = L.yaw + dy0 * lo;
+      }
+      return camSet0.call(this, y, p, z, w, h);
+    }
     if (L && w && h) { var hh = Math.atan((w / 2) / ((Math.max(w, h) / 2) / Math.tan(40 * D2R) * (z || 1))) * R2D, a = ((L.ax - L.yaw) % 360 + 540) % 360 - 180;
       var lo = Math.max(-L.yr, a - 88 + hh), hi = Math.min(L.yr, a + 88 - hh), dy = ((y - L.yaw) % 360 + 540) % 360 - 180;
       y = L.yaw + (lo > hi ? (lo + hi) / 2 : clamp(dy, lo, hi)); p = clamp(p, L.p0, L.p1); }
@@ -8738,6 +8809,7 @@ function mountSky(el, opts) {
   };
   function pvUpdate() {
     var was = GS.pv; GS.pv = paintedMode() && st.spotAt ? pvFor(st.spotAt, st.spotTo) : null;
+    if (GS.pv && GS.pv.pic && (!was || was.yaw !== GS.pv.yaw || !was.pic)) { cam.set(GS.pv.yaw, GS.pv.pc, 0, W || 390, H || 640); camDirty = true; return; }   // (a place opens on its own picture's view)
     if (GS.pv && (!was || was.yaw !== GS.pv.yaw)) { var dy = ((cam.yaw - GS.pv.yaw) % 360 + 540) % 360 - 180; camSet0.call(cam, Math.abs(dy) > GS.pv.yr ? GS.pv.yaw : cam.yaw, clamp(cam.pitch, GS.pv.p0, Math.min(GS.pv.p1, 12)), cam.zoom, W || 390, H || 640); camDirty = true; }
   }
   function painterJob(at, to, f, N) { return paintJob(st.stageRaw, at, to, f, N, st.light, st.season); }
@@ -8745,16 +8817,26 @@ function mountSky(el, opts) {
     GS.pnt = null;
     if (!paintedMode() || !GS.pv) return;
     var RMIN = 3.5, ex = GD.VX, ez = GD.VZ, TH = GD.TH, skipHouse = !!GD.feat(st.stageRaw).teahouse && Math.hypot(ex - (TH.X0 + TH.X1) / 2, ez - (TH.ZE + TH.ZB) / 2) < 5;
-    var keep = items.filter(function (it) { if (it.house) return skipHouse; if (it.encl) return true; if (it.at) return Math.hypot(it.at[0] - ex, it.at[1] - ez) < RMIN; return it.d >= 100; });
+    var keep = GS.pv.pic ? items.filter(function (it) { return !it.house && !it.at && (it.d >= 100 || it.encl && it.d > RMIN + 0.1); })   // (a place's picture has all the garden in it: only the far land and hills, and the enclosure where the picture runs past it, are the sky's own, under it)
+      : items.filter(function (it) { if (it.house) return skipHouse; if (it.encl) return true; if (it.at) return Math.hypot(it.at[0] - ex, it.at[1] - ez) < RMIN; return it.d >= 100; });
     keep.push({ d: RMIN + 0.001, pmark: true, draw: function () { } });
     keep.sort(function (a, b) { return b.d - a.d; });
     var c = PCACHE.filter(function (q) { return q.key === GS.cubeKey; })[0], pv = GS.pv, N = GLR.CN;
     var faces = [0, 1, 2, 3, 4, 5].filter(function (f) { return f !== pv.back; });
     var pre = [];   // the other places, painted ahead (the painter keeps them on the phone)
     (st.spots || []).forEach(function (sp) { if (sp.id !== st.spot) { var b = pvFor(sp.at, sp.to).back; [0, 1, 2, 3, 4, 5].forEach(function (f) { if (f !== b) pre.push(painterJob(sp.at, sp.to, f, N)); }); } });
-    GS.pnt = { t0: nowS(), key: GS.cubeKey, img: c ? c.img : [], sw: c ? c.sw : [], part: c ? c.part : [], fail: [], faces: faces, pre: pre, items: keep, rmin: RMIN, busy: false, at: st.spotAt, to: st.spotTo, N: N };
-    if (!c) { PCACHE.push({ key: GS.cubeKey, img: GS.pnt.img, sw: GS.pnt.sw, part: GS.pnt.part }); if (PCACHE.length > 2) PCACHE.shift(); }
+    GS.pnt = { t0: nowS(), key: GS.cubeKey, atlas: c ? c.atlas || null : null, img: c ? c.img : [], sw: c ? c.sw : [], wm: c ? c.wm || [] : [], part: c ? c.part : [], fail: [], faces: faces, pre: pre, items: keep, rmin: RMIN, busy: false, at: st.spotAt, to: st.spotTo, N: N };
+    if (!c) { PCACHE.push({ key: GS.cubeKey, img: GS.pnt.img, sw: GS.pnt.sw, wm: GS.pnt.wm, part: GS.pnt.part }); if (PCACHE.length > 2) PCACHE.shift(); }
     painterNext();
+  }
+  function picAtlas(pic, pc) {   // the picture; under it, at half size, its swaying parts (left) and where its pond shows (right)
+    var cv0 = pic.canvas, Wp = cv0.width, Hp = cv0.height, hw = Math.ceil(Wp / 2), hh = Math.ceil(Hp / 2), a = mk();
+    a.width = Math.max(Wp, hw * 2 + 4); a.height = Hp + 2 + hh;
+    var x = a.getContext('2d'); x.drawImage(cv0, 0, 0);
+    if (pic.sway) { var t = mk(); t.width = hw; t.height = hh; var tx = t.getContext('2d'); tx.drawImage(cv0, 0, 0, hw, hh); tx.globalCompositeOperation = 'destination-in'; tx.drawImage(pic.sway, 0, 0, hw, hh); x.drawImage(t, 0, Hp + 2); t.width = t.height = 0; }
+    if (pic.water) x.drawImage(pic.water, hw + 4, Hp + 2, hw, hh);
+    var k = Wp / pc.W, tp = pc.th * D2R, ps = pc.psi * D2R;
+    return { c: a, R: [Math.cos(ps), Math.sin(ps), Math.sin(tp), Math.cos(tp)], K: [pc.F * k, pc.cx * k, pc.cy * k, 0], A: [a.width, a.height, Wp, Hp], H: [hw, hh, Hp + 2, hw + 4] };
   }
   function painterNext() {
     var P = GS.pnt; if (!P || P.busy || dead) return;
@@ -8770,7 +8852,8 @@ function mountSky(el, opts) {
     var job = painterJob(P.at, P.to, f, P.N);
     var done = function (r) {
       P.busy = false; if (dead || GS.pnt !== P) return;
-      if (r && r.canvas) { P.img[f] = r.canvas; P.sw[f] = r.sway || null; P.part[f] = job.tpart; P.t1 = nowS(); P.src = (P.src || '') + (r.src === 'cache' ? 'c' : 'p'); if (GS.painting && GS.painting.f === f) GS.painting = null; GS.newFaces[f] = 0; camDirty = true; }
+      if (r && r.pic && !P.atlas && GS.pv && GS.pv.pic) { P.atlas = picAtlas(r.pic, GS.pv.pic); if (typeof window !== 'undefined' && window.__mogiDebug) window.__picAtlas = P.atlas.c; var pce = PCACHE.filter(function (q) { return q.key === P.key; })[0]; if (pce) pce.atlas = P.atlas; GS.picKey = null; }
+      if (r && r.canvas) { P.img[f] = r.canvas; P.sw[f] = r.sway || null; P.wm[f] = r.water || null; P.part[f] = job.tpart; P.t1 = nowS(); P.src = (P.src || '') + (r.src === 'cache' ? 'c' : 'p'); if (GS.painting && GS.painting.f === f) GS.painting = null; GS.newFaces[f] = 0; camDirty = true; }
       else P.fail[f] = 1;
       painterNext();
     };
@@ -8821,6 +8904,10 @@ function mountSky(el, opts) {
       animEnd(P.f, c);
       c.slice(0, 3).forEach(function (cc) { grainFace(cc, st.light === 'night' ? 0.3 : 0.42); });
       if (typeof window !== 'undefined' && window.__faceDump) window.__faceDump(P.f, c);
+      if (GS.pv && GS.pv.pic && GS.pnt && GS.pnt.img[P.f]) {   // (a place's picture: the near layer holds where its pond shows instead, for the koi under the painted water)
+        var wmk = GS.pnt.wm[P.f], tq = GS.pnt.part[P.f] || [0, 1, 0, 1], Nq = GLR.CN, xq = clearC(c[2]);
+        if (wmk) { xq.setTransform(-1, 0, 0, 1, Nq, 0); xq.drawImage(wmk, (1 - tq[1]) * Nq, tq[2] * Nq, (tq[1] - tq[0]) * Nq, (tq[3] - tq[2]) * Nq); xq.setTransform(1, 0, 0, 1, 0, 0); }
+      }
       if (st.fireworks || st.event === 'tsukimi') occFace(P.f, c);   // (for the moon-viewing too: the moon is set where the sky is open)
       GLR.uploadFace(P.f, c[0], c[1], c[2]);
       if (P.S.drips && GS.drips) { var dd = P.S.drips; for (var k = 0; k < dd.length; k += 1) if (cubeFaceOf(dd[k]) === P.f) GS.drips.push(dd[k]); st.dripPts = GS.drips; }
@@ -8937,10 +9024,12 @@ function mountSky(el, opts) {
     if (glc.width !== w || glc.height !== h) { glc.width = w; glc.height = h; }
   }
   function glAdapt(dt) { // keep the frame rate: fewer pixels and fewer cloud steps when frames run long
+    var qMin = GS.pv && GS.pv.pic ? 1 : 0.5;   // (a place's picture is mostly still, and cheap to show: keep it sharp)
+    if (GS.q < qMin) GS.q = qMin;
     if (!(dt > 0) || dt > 0.25 || typeof window !== 'undefined' && window.__noAdapt) return;
     GS.dtAvg += (dt - GS.dtAvg) * 0.08;
     var t = st.now; if (t - GS.lastQ < 0.8) return;
-    if (GS.dtAvg > 0.026 && GS.q > 0.5) { GS.q = Math.max(0.5, GS.q * 0.86); GS.steps = Math.max(16, (GS.steps || 28) - 3); GS.lastQ = t; }
+    if (GS.dtAvg > 0.026 && GS.q > qMin) { GS.q = Math.max(qMin, GS.q * 0.86); GS.steps = Math.max(16, (GS.steps || 28) - 3); GS.lastQ = t; }
     else if (GS.dtAvg < 0.0175 && GS.q < 1) { GS.q = Math.min(1, GS.q * 1.08); GS.steps = Math.min(40, (GS.steps || 28) + 2); GS.lastQ = t; }
   }
   function moonUniforms(U) {
@@ -9090,7 +9179,11 @@ function mountSky(el, opts) {
     if (U.uFgOn > 0.5 && GS.faceReady.indexOf(1) >= 0) F.push('F_FG');
     if (U.uBackOn) F.push('F_BACK');
     if (GS.gm && GS.koi && GLR.koiOK && GLR.koiOK()) F.push('F_KOIA');
-    if (GS.pnt) F.push('F_PAINTED');
+    if (GS.pnt) F.push('F_PAINTED'); if (GS.pnt && GS.pv && GS.pv.pic) F.push('F_PIC');
+    if (GS.pnt && GS.pnt.atlas && GS.pv && GS.pv.pic && GLR.picTex) {   // (its picture straight from its own texture, once it is there)
+      var At = GS.pnt.atlas; if (GS.picKey !== At) { GS.picOK = GLR.picTex(At.c); GS.picKey = At; }
+      if (GS.picOK) { F.push('F_PICT'); U.uPicR = At.R; U.uPicK = At.K; U.uPicA = At.A; U.uPicH = At.H; }
+    }   // (a place's picture paints its own water)
     U.__F = F;
     GLR.draw(V, U, Ss, dm); GS.lastDraw = [V, U, Ss, dm];
     // ---- the 2D overlay: lantern glows, labels, weather particles, drips ----
