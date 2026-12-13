@@ -3940,9 +3940,9 @@ function gardenItems(o, S0) {
     // each run in pieces about a metre long, each at its own distance: as one item, at one distance, a run painted over the trees just beyond it
     // wherever they were nearer than that one figure, and under the things in the garden off toward its far end
     runs.forEach(function (r) { var len = Math.hypot(r[2] - r[0], r[3] - r[1]), np = Math.max(1, Math.round(len / 1.0));
-      for (var pi = 0; pi < np; pi++) (function (ta, tb) { var mx = r[0] + (r[2] - r[0]) * (ta + tb) / 2, mz = r[1] + (r[3] - r[1]) * (ta + tb) / 2; put(dist(mx, mz), function (S) { fenceLine(S, gP(r[0], 0, r[1]), gP(r[2], 0, r[3]), 1.72, ta, tb); }); })(pi / np, (pi + 1) / np); });
+      for (var pi = 0; pi < np; pi++) (function (ta, tb) { var mx = r[0] + (r[2] - r[0]) * (ta + tb) / 2, mz = r[1] + (r[3] - r[1]) * (ta + tb) / 2; put(dist(mx, mz), function (S) { fenceLine(S, gP(r[0], 0, r[1]), gP(r[2], 0, r[3]), 1.72, ta, tb); }, { encl: 1 }); })(pi / np, (pi + 1) / np); });
   }
-  if (F.azaleas || F.fence) { var hl = X1 - X0, hn = Math.max(1, Math.round(hl / 1.0)); for (i = 0; i < hn; i++) (function (ta, tb, k) { var mx = X0 + hl * (ta + tb) / 2; put(dist(mx, ZS) + 0.1, function (S) { hedgeLine(S, gP(X0, 0, ZS), gP(X1, 0, ZS), 1.15, se, true, ta, tb, k); }); })(i / hn, (i + 1) / hn, i); }   // (in pieces, as the fence)
+  if (F.azaleas || F.fence) { var hl = X1 - X0, hn = Math.max(1, Math.round(hl / 1.0)); for (i = 0; i < hn; i++) (function (ta, tb, k) { var mx = X0 + hl * (ta + tb) / 2; put(dist(mx, ZS) + 0.1, function (S) { hedgeLine(S, gP(X0, 0, ZS), gP(X1, 0, ZS), 1.15, se, true, ta, tb, k); }, { encl: 1 }); })(i / hn, (i + 1) / hn, i); }   // (in pieces, as the fence)
   if (F.gate) put(dist(LAY.gate.xa + 0.7, fz) - 0.2, function (S) { gate3D(S); });
   // the hill and the waterfall
   if (F.hill) put(dist(LAY.hill.x, LAY.hill.z), function (S) { hill3D(S, o); });
@@ -8591,6 +8591,7 @@ function mountSky(el, opts) {
     built.items.sort(function (a, b) { return b.d - a.d; });
     var swayD = 0; built.items.forEach(function (it) { if (it.sway && !st.reduced) swayD = Math.max(swayD, it.d); });
     GS.L = L; GS.items = built.items; GS.swayD = swayD; st.lights = built.lights; st.L = L; st.Lbg = L;
+    painterStart(built.items);
     GS.drips = L.wet ? [] : null; GS.dripsAll = GS.drips;
     GS.newFaces = [0, 0, 0, 0, 0, 0]; GS.painting = null; GS.anim = [];
     // the light of the lanterns on the ground
@@ -8607,6 +8608,48 @@ function mountSky(el, opts) {
       if (gmm.F.koi) { var kr = mulberry(5150); GS.koi = [0, 1, 2, 3, 4, 5].map(function (i) { var c = [[2.2, 4.9], [3.8, 7.9], [2.6, 5.2], [1.4, 4.6], [3.2, 7.6], [4.4, 8.0]][i]; return { x: c[0], z: c[1], a: kr() * TAU, v: 0.12 + kr() * 0.1, s: 0.32 + kr() * 0.16, w: kr() * 9 }; }); }
     }
   }
+  /* ---- the garden as its own painter paints it (garden.*.js cubeFace, through opts.painter): each face of the cube map painted
+     round the eye by the painting's painter, the lot's ground and everything standing in it; the water left open for the sky's own
+     (it moves, the koi swim in it), and what bends in the wind on the swaying layer as well. Here only the far land and hills, the
+     enclosure and what stands within arm's reach (the teahouse when you are at it) are painted as before. Until a face is painted
+     it shows as before. ---- */
+  var PFACE = [[90, 0], [270, 0], [180, -90], [180, 90], [180, 0], [0, 0]], PCACHE = [];   // (psi, th) of each GL face for the painter
+  function painterStart(items) {
+    GS.pnt = null;
+    if (st.world !== 'garden' || typeof o.painter !== 'function' || (typeof window !== 'undefined' && window.__noPainter)) return;
+    var RMIN = 3.5, ex = GD.VX, ez = GD.VZ, TH = GD.TH, skipHouse = !!GD.feat(st.stageRaw).teahouse && Math.hypot(ex - (TH.X0 + TH.X1) / 2, ez - (TH.ZE + TH.ZB) / 2) < 5;
+    var keep = items.filter(function (it) { if (it.house) return skipHouse; if (it.encl) return true; if (it.at) return Math.hypot(it.at[0] - ex, it.at[1] - ez) < RMIN; return it.d >= 100; });
+    keep.push({ d: RMIN + 0.001, pmark: true, draw: function () { } });
+    keep.sort(function (a, b) { return b.d - a.d; });
+    var c = PCACHE.filter(function (q) { return q.key === GS.cubeKey; })[0];
+    GS.pnt = { key: GS.cubeKey, img: c ? c.img : [], sw: c ? c.sw : [], fail: [], items: keep, rmin: RMIN, skipHouse: skipHouse, busy: false, eye: [ex, -GZ, ez] };
+    if (!c) { PCACHE.push({ key: GS.cubeKey, img: GS.pnt.img, sw: GS.pnt.sw }); if (PCACHE.length > 2) PCACHE.shift(); }
+    painterNext();
+  }
+  function painterNext() {
+    var P = GS.pnt; if (!P || P.busy || dead) return;
+    var order = viewFaces(), f = -1, i; for (i = 0; i < order.length; i++) if (!P.img[order[i]] && !P.fail[order[i]]) { f = order[i]; break; }
+    if (f < 0) return;
+    P.busy = true;
+    var done = function (r) {
+      P.busy = false; if (dead || GS.pnt !== P) return;
+      if (r && r.canvas) { P.img[f] = r.canvas; P.sw[f] = r.sway || null; if (GS.painting && GS.painting.f === f) GS.painting = null; GS.newFaces[f] = 0; camDirty = true; }
+      else P.fail[f] = 1;
+      painterNext();
+    };
+    try { Promise.resolve(o.painter({ x: P.eye[0], y: P.eye[1], z: P.eye[2], psi: PFACE[f][0], th: PFACE[f][1], N: GLR.CN, rmin: P.rmin, skipHouse: P.skipHouse, light: st.light, season: st.season })).then(done, function (e) { if (typeof window !== 'undefined' && window.__mogiDebug) console.error('painter', e); done(null); }); }
+    catch (e) { done(null); }
+  }
+  function painterDraw(P, g3) {   // the painted face (the painter's yaw cameras see the world mirrored: flip it), and its swaying part on the wind's layer
+    var Pn = GS.pnt, img = Pn.img[P.f], sw = Pn.sw[P.f], N = GLR.CN;
+    g3[0].setTransform(-1, 0, 0, 1, N, 0); g3[0].drawImage(img, 0, 0, N, N); g3[0].setTransform(1, 0, 0, 1, 0, 0);
+    if (sw && !st.reduced) {
+      var t = GS.pTmp || (GS.pTmp = mk()); if (t.width !== N) { t.width = t.height = N; }
+      var x = t.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, N, N); x.drawImage(img, 0, 0, N, N);
+      x.globalCompositeOperation = 'destination-in'; x.drawImage(sw, 0, 0, N, N); x.globalCompositeOperation = 'source-over';
+      g3[1].setTransform(-1, 0, 0, 1, N, 0); g3[1].drawImage(t, 0, 0, N, N); g3[1].setTransform(1, 0, 0, 1, 0, 0);
+    }
+  }
   function glPaintStep(budgetMs) { // paint items into the current face until the budget is spent; upload a finished face
     var t0 = tnow(), any = false;
     if (typeof window !== 'undefined' && window.__noFg) { GS.newFaces = [1, 1, 1, 1, 1, 1]; return false; }
@@ -8619,11 +8662,14 @@ function mountSky(el, opts) {
         cvs.forEach(function (c) { clearC(c); });
         var fc = faceCamera(f, N, N); fc.cube = true; var gS = cvs[0].getContext('2d'), gN = cvs[3].getContext('2d');
         var S = new SceneCtx(gS, gN, fc, GS.L, 1, 1); S.drips = GS.drips ? [] : null;
-        GS.painting = { f: f, i: 0, S: S, g: [cvs[0].getContext('2d'), cvs[1].getContext('2d'), cvs[2].getContext('2d'), gN] };
+        var usesP = !!(GS.pnt && GS.pnt.img[f]);
+        GS.painting = { f: f, i: 0, S: S, g: [cvs[0].getContext('2d'), cvs[1].getContext('2d'), cvs[2].getContext('2d'), gN], list: usesP ? GS.pnt.items : GS.items, swayD: usesP ? GS.pnt.rmin + 0.002 : GS.swayD };
+        if (!usesP) painterNext();
       }
-      var P = GS.painting, it = GS.items[P.i];
+      var P = GS.painting, it = P.list[P.i];
+      if (it && it.pmark) { painterDraw(P, P.g); P.i++; any = true; continue; }
       if (it) {
-        var g3 = P.g, tg = it.sway && !st.reduced ? g3[1] : it.d < GS.swayD ? g3[2] : g3[0], ng = g3[3];
+        var g3 = P.g, tg = it.sway && !st.reduced ? g3[1] : it.d < P.swayD ? g3[2] : g3[0], ng = g3[3];
         P.S.g = tg; tg.save(); ng.save();
         if (it.anim && it.box && !st.reduced) animBegin(P, it, g3.indexOf(tg));
         try { it.draw(P.S); } catch (e) { if (typeof window !== 'undefined' && window.__mogiDebug) console.error('scene item', e && e.stack); }
@@ -9321,6 +9367,7 @@ function mountSky(el, opts) {
         for (i = 0; i < DS * DS; i++) { var a = px[i * 4 + 3] / 255; im.data[i * 4] = px[i * 4] + 255 * (1 - a) * 0.3; im.data[i * 4 + 1] = px[i * 4 + 1]; im.data[i * 4 + 2] = px[i * 4 + 2] + 255 * (1 - a) * 0.3; im.data[i * 4 + 3] = 255; }
         x.putImageData(im, 0, 0); var o = mk(); o.width = o.height = n || 512; o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return o.toDataURL(); },
       readFaces: function () { var o = []; for (var w = 0; w < 3; w++) for (var i = 0; i < 6; i++) o.push(Math.round(GLR.readFace(w, i))); return o; },
+      painter: function () { var P = GS.pnt; return P ? { done: P.img.filter(Boolean).length, fail: P.fail.filter(Boolean).length, busy: P.busy, eye: P.eye, house: P.skipHouse } : null; },
       repaintFace: function (f) { GS.newFaces = [1, 1, 1, 1, 1, 1]; GS.newFaces[f] = 0; GS.painting = null; var n = 0; while (GS.newFaces[f] === 0 && ++n < 9) glPaintStep(1e5); return GS.cv; },
       faceItems: function (f) { var N = 256, c = mk(); c.width = c.height = N; var fc = faceCamera(f, N, N); fc.cube = true; var res = []; GS.items.forEach(function (it, i) { var x = clearC(c), S = new SceneCtx(x, x, fc, GS.L, 1, 1); try { it.draw(S); } catch (e) { } var d = x.getImageData(0, 0, N, N).data, sa = 0, cnt = 0; for (var k = 3; k < d.length; k += 4) { sa += d[k]; if (d[k] > 0) cnt++; } res.push([i, it.d, Math.round(sa / (N * N)), cnt]); }); return res; },
       setQ: function (q) { GS.q = q; glResize(); render(0); },

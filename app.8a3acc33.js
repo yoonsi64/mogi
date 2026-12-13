@@ -1282,6 +1282,7 @@
         if (GD.vctrl) GD.vctrl.pause();
         var box = GD.view.querySelector('.gd-sky-canvas'); box.innerHTML = '';
         GD.sky = MogiSky.mount(box, { date: o.date || new Date(), light: o.light, season: o.season, world: w, stage: skyStage(w, o.stage), event: o.event, weather: o.weather, fireworks: o.fireworks,
+            painter: function(q) { return gdViewWorld() === 'garden' && GD.vctrl && GD.vctrl.cubeFace ? GD.vctrl.cubeFace(q) : null; },   // the garden painted round each spot by its own painter
             onCue: function(name) {
                 if (GD.devMode) return;
                 if (name === 'shootingstar') { skyRecord('shootingstar'); var md = (new Date().getMonth() + 1) * 100 + new Date().getDate(); if ((md >= 810 && md <= 814) || (md >= 1212 && md <= 1215)) skyRecord('meteor'); }
@@ -10357,6 +10358,19 @@
         if (blank !== undefined && blank !== null) return (typeof EXPLAIN !== 'undefined' && EXPLAIN[q.id + '_' + blank]) || null;
         return MOCK_EX[q.id] || (typeof EXPLAIN !== 'undefined' && EXPLAIN[q.id]) || null;
     }
+    // 外来語の語源 (gairai.*.js, written for this app): 「英語 risk」「ドイツ語 Arbeit（…）」「和製英語（one＋pattern）」 for a word
+    // in katakana (or a word that starts with one: リスクを → リスク), or ''
+    function gairaiNote(w) {
+        var G = window.MogiGairai; if (!G) return '';
+        w = String(w || '').trim(); var e = G[w];
+        if (!e) { var m = /^[ァ-ヴー・]{2,}/.exec(w); e = m && G[m[0]]; }
+        if (!e) return '';
+        var lang = e[0], src = e[1], note = e[2] || '';
+        if (lang === '日本語') return '日本でできた語（' + src + '）';
+        if (/^和製/.test(lang)) return lang + '（' + src + '）' + (note ? '。' + note : '');
+        return lang + ' ' + src + (note === '略' ? ' の略' : note ? '（' + note + '）' : '');
+    }
+    function gairaiRow(w) { var g = gairaiNote(w); return g ? '<div class="mx-mean mx-gairai"><span class="mx-k">語源</span><span lang="ja">' + escapeHtml(g) + '</span></div>' : ''; }
     // 模擬試験 問題1–4: a written explanation for every question (reading or meaning, why the answer fits, what each
     // other choice is, and an example sentence), keyed by question id
     function buildMockExplanation(q, ex, selectedText, isCorrect, plain) {
@@ -10373,6 +10387,10 @@
         var meaning = ex.meaning || (q.type === 'Grammar' ? orig.meaning : '');
         if (meaning) rows.push('<div class="mx-mean"><span class="mx-k">意味</span>' + escapeHtml(meaning) +
             (ex.kr && getSetting('showKorean', true) ? '<span class="explain-kr">' + escapeHtml(ex.kr) + '</span>' : '') + '</div>');
+        if (q.type === 'Context' || q.type === 'Paraphrases' || q.type === 'Usage') {
+            var gw = q.type === 'Context' ? [correct] : q.type === 'Paraphrases' ? [target, correct] : [target];
+            gw.filter(function(w, i) { return w && gw.indexOf(w) === i; }).forEach(function(w) { var g = gairaiNote(w); if (g) rows.push(gairaiRow(w).replace('<span class="mx-k">語源</span>', '<span class="mx-k">語源</span>' + (gw.length > 1 ? escapeHtml(w) + '：' : ''))); });
+        }
         if (ex.point) rows.push('<div class="mx-point">' + escapeHtml(ex.point) + '</div>');
         if (ex.opts) {
             var list = q.options.map(function(o, i) {
@@ -10380,7 +10398,8 @@
                 var k = orig.options.indexOf(o), note = k > -1 ? ex.opts[k] : '', mine = !isCorrect && plain(o) === picked;
                 if (!note) return '';
                 var label = q.type === 'Usage' || note.indexOf(plain(o)) === 0 ? '' : '「' + plain(o) + '」';
-                return '<li' + (mine ? ' class="explain-mine"' : '') + '>' + optLabel(q, i) + label + ' ' + escapeHtml(note) + (mine ? '<span class="explain-tag">あなたの答え</span>' : '') + '</li>';
+                var og = q.type === 'Context' || q.type === 'Paraphrases' ? gairaiNote(plain(o)) : '';          // (a choice in katakana: where it comes from)
+                return '<li' + (mine ? ' class="explain-mine"' : '') + '>' + optLabel(q, i) + label + ' ' + escapeHtml(note) + (og ? '<span class="mx-gairai-in">語源：' + escapeHtml(og) + '</span>' : '') + (mine ? '<span class="explain-tag">あなたの答え</span>' : '') + '</li>';
             }).join('');
             if (list) rows.push('<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts">' + list + '</ul>');
         }
@@ -10514,8 +10533,10 @@
         var rows = ['<div class="mx-head">★に入るのは「<b>' + q.fragments[q.correctOrder[q.starIndex]] + '</b>」</div>',
             '<div class="mx-order">' + order + '</div>'];
         if (q.rationale) rows.push('<div class="mx-point">' + q.rationale + '</div>');
+        var mine = window.MogiCompWhy && window.MogiCompWhy[q.id] ? tutorCompMine(q, ex, true) : '';          // your order and, for each piece you put elsewhere, why it goes where it does
+        if (mine) rows.push(mine);
         if (ex.point) rows.push('<div class="explain-sub">ポイント</div><div class="mx-point">' + escapeHtml(ex.point) + '</div>');
-        if (ex.steps) rows.push('<div class="explain-sub">組み立て方</div><div class="mx-point">' + escapeHtml(ex.steps) + '</div>');
+        if (ex.steps && !mine) rows.push('<div class="explain-sub">組み立て方</div><div class="mx-point">' + escapeHtml(ex.steps) + '</div>');
         if (ex.ex) rows.push('<div class="explain-sub">例文</div><div class="mx-ex">' + String(ex.ex).replace(/<(?!\/?b>)[^>]*>/g, '') + '</div>');
         rows.push(gidxLinksHtml(q));
         return bare ? rows.join('') : '<div class="explain-card mx"><div class="explain-title">解説</div>' + rows.join('') + '</div>';
@@ -13446,6 +13467,55 @@
         if (!note && t.confE !== undefined) { var o = gidxE[t.confE]; note = '「' + o.n + '」は「' + o.j + '」という意味。'; }
         return '<div class="tt-mine"><div class="explain-sub">あなたの答え「' + escapeHtml(String(t.chose).replace(/^[a-dａ-ｄ]\s+/, '')) + '」</div>' + (note ? '<div>' + escapeHtml(plainWord(note)) + '</div>' : '') + '</div>';
     }
+    // 文の組み立て: the order you made (each piece marked right or wrong), and each place where two pieces do not join — what
+    // must come there instead, with the 解説's own words on that join when it has them (steps). o: { pre, mids[3], post, user
+    // [piece ×4], right [piece ×4], frag(piece) → text, steps, conn }
+    function tutorOrderHtml(o) {
+        var clean = function(x) { return String(x || '').replace(/[、。\s　]/g, ''); };
+        var key = function(x) { return clean(x).slice(0, 6); }, tail = function(x) { return clean(x).slice(-5); }, head = function(x) { return clean(x).slice(0, 5); };
+        var name = function(f) { return f === '^' ? '…' + tail(o.pre) : f === '$' ? head(o.post) + '…' : o.frag(f); };
+        var line = function(seq, mark) {
+            var h = escapeHtml(o.pre);
+            seq.forEach(function(f, i) { h += '<span class="tt-op' + (mark ? (f === o.right[i] ? ' ok' : ' ng') : '') + '">' + escapeHtml(o.frag(f)) + '</span>' + escapeHtml(o.mids[i] || ''); });
+            return h + escapeHtml(o.post);
+        };
+        var U = ['^'].concat(o.user, ['$']), R = ['^'].concat(o.right, ['$']), next = {}, i;
+        R.forEach(function(f, k) { if (k < R.length - 1) next[f] = R[k + 1]; });
+        var sents = String(o.steps || '').split('。').map(function(x) { return x.trim(); }).filter(Boolean).map(function(x) { return x + '。'; }), used = {};
+        var why = function(a, c) {
+            var ka = a === '^' ? tail(o.pre) : key(o.frag(a)), kc = c === '$' ? head(o.post) : key(o.frag(c));
+            var hit = sents.filter(function(x) { return kc && ka && x.indexOf(kc) >= 0 && x.indexOf(ka) >= 0; })[0] || sents.filter(function(x) { return kc && x.indexOf(kc) >= 0; })[0] || '';
+            if (!hit || used[hit]) return ''; used[hit] = 1; return hit;
+        };
+        var rows = [];
+        for (i = 0; i < U.length - 1; i++) {
+            var a = U[i], b = U[i + 1]; if (next[a] === b) continue;
+            var c = next[a], w = why(a, c);
+            rows.push('<li>「' + escapeHtml(name(a)) + '」のあとに「' + escapeHtml(name(b)) + '」は続かない。続くのは「' + escapeHtml(name(c)) + '」。' + (w ? '<span class="tt-why">' + escapeHtml(w) + '</span>' : '') + '</li>');
+        }
+        if (o.why && o.why.length === o.right.length) {          // a reason for each piece's place (compwhy.*.js): only for the pieces you put elsewhere
+            var wr = [];
+            o.user.forEach(function(f, k) { var j = o.right.indexOf(f); if (j === k || j < 0) return;
+                wr.push('<li><span class="tt-op ng">' + escapeHtml(o.frag(f)) + '</span><span class="tt-pos">' + (k + 1) + '番目 → 正しくは' + (j + 1) + '番目</span><span class="tt-why">' + escapeHtml(o.why[j]) + '</span></li>'); });
+            if (o.onlyWhy && !wr.length) return '';
+            return '<div class="explain-sub">あなたの並べ方</div><div class="mx-ex tt-order">' + line(o.user, true) + '</div>' +
+                (o.onlyWhy ? '' : '<div class="explain-sub">正しい並べ方</div><div class="mx-ex tt-order">' + line(o.right, false) + '</div>') +
+                (wr.length ? '<div class="explain-sub">なぜその位置か</div><ul class="explain-opts tt-joins">' + wr.join('') + '</ul>' : '') +
+                (o.conn ? '<div class="mx-mean"><span class="mx-k">接続</span>' + escapeHtml(o.conn) + '</div>' : '');
+        }
+        return '<div class="explain-sub">あなたの並べ方</div><div class="mx-ex tt-order">' + line(o.user, true) + '</div>' +
+            (rows.length ? '<div class="explain-sub">つながらないところ</div><ul class="explain-opts tt-joins">' + rows.join('') + '</ul>' : '') +
+            (rows.length && sents.some(function(x) { return !used[x]; }) ? '<div class="mx-point">' + escapeHtml(sents.filter(function(x) { return !used[x]; }).join('')) + '</div>' : '') +
+            '<div class="explain-sub">正しい並べ方</div><div class="mx-ex tt-order">' + line(o.right, false) + '</div>' +
+            (o.conn ? '<div class="mx-mean"><span class="mx-k">接続</span>' + escapeHtml(o.conn) + '</div>' : '');
+    }
+    function tutorCompMine(q, ex, onlyWhy) {          // a 文の組み立て question of the test: your order (answers are kept in the pieces' own order)
+        var a = userAnswers[q.id]; if (q.type !== 'Composition' || typeof a !== 'string' || !q.fragments || !q.correctOrder) return '';
+        var ua = a.split(',').map(Number), parts = String(q.sentence).split(/\[[^\]]*\]/).map(function(x) { return plainWord(x); });
+        if (ua.length !== q.correctOrder.length || parts.length !== ua.length + 1 || ua.some(isNaN)) return '';
+        return tutorOrderHtml({ pre: parts[0], mids: parts.slice(1, -1), post: parts[parts.length - 1], user: ua, right: q.correctOrder,
+            frag: function(f) { return plainWord(q.fragments[f]); }, steps: ex && ex.steps, why: window.MogiCompWhy && window.MogiCompWhy[q.id], onlyWhy: onlyWhy });
+    }
     function tutorCard(t) {
         var q = findQuestion(t.qid), ex = explainFor(q, t.b >= 0 ? t.b : undefined), html = '';
         if (t.kind === 'v') {
@@ -13454,6 +13524,7 @@
                 '<button class="speak-btn tt-say" data-say="' + escapeHtml(dc ? dc.w : t.word) + '">🔊</button></div>' +
                 (dc ? '<div class="mx-mean tt-dict"><span class="mx-k">辞書形</span><b>' + escapeHtml(dc.w) + '</b>' + (dc.r ? '<span class="tt-read">' + escapeHtml(dc.r) + '</span>' : '') + '</div>' : '') +
                 (t.def ? '<div class="mx-mean"><span class="mx-k">意味</span>' + escapeHtml(t.def.jp) + (t.def.kr && tutorKr() ? '<span class="explain-kr" lang="ko">' + escapeHtml(t.def.kr) + '</span>' : '') + '</div>' : '') +
+                gairaiRow(dc ? dc.w : t.word) +
                 (t.type === 'Paraphrases' ? '<div class="mx-mean"><span class="mx-k">言い換え</span>≒ ' + escapeHtml(t.ans) + '</div>' : '') +
                 (ex && ex.point ? '<div class="mx-point">' + escapeHtml(plainWord(ex.point)) + '</div>' : '');
             var exs = []; if (ex && ex.ex) exs.push(ex.ex);
@@ -13467,6 +13538,7 @@
                 (ex && ex.point ? '<div class="mx-point">' + escapeHtml(plainWord(ex.point)) + '</div>' : '') +
                 (e ? gidxDetailHtml(e) : '');
         }
+        if (t.kind === 'g') html += tutorCompMine(q, ex);
         var box = tutorBox('<div class="explain-card mx tt-card"><div class="explain-title">' + (t.kind === 'v' ? 'ことば' : '文型') + '</div>' + html + tutorWhyMine(t) + '</div>' +
             '<button class="practice-btn tt-go">' + (t.need ? '練習する' : '次へ') + '</button>');
         tutorSay(box);
@@ -13628,10 +13700,15 @@
             var right = X.pair || X.err ? null : X.opts.filter(function(o) { return o.ok; })[0];
             if (X.err) right = { html: X.err.right };
             var fb = box.querySelector('#tt-fb'); fb.className = 'feedback ' + (ok ? 'correct' : 'incorrect');
-            fb.innerHTML = ok ? (tutorLearnt(t) ? '正解！「' + escapeHtml(t.kind === 'v' ? t.word : t.e >= 0 ? gidxE[t.e].n : tutorInfo(t.p)[0]) + '」は覚えました。' : '正解！') : (right ? '不正解… 正解は「' + plainWord(right.html.replace(/<span class="gx-qz-okr"[\s\S]*$/, '')) + '」です。' : '不正解… 正しい文は下の解説にあります。') + 'もう少しあとで、別の形で出ます。';
+            fb.innerHTML = ok ? (tutorLearnt(t) ? '正解！「' + escapeHtml(t.kind === 'v' ? t.word : t.e >= 0 ? gidxE[t.e].n : tutorInfo(t.p)[0]) + '」は覚えました。' : '正解！') : (right ? '不正解… 正解は「' + plainWord(right.html.replace(/<span class="gx-qz-okr"[\s\S]*$/, '')) + '」です。' : (X.comp ? '不正解… 正しい並べ方は下の解説にあります。' : '不正解… 正しい文は下の解説にあります。') + '') + 'もう少しあとで、別の形で出ます。';
             // the 解説: the whole sentence, the meaning, and why each other choice is not it (yours marked)
             var exh = '';
-            if (X.comp) { exh = '<div class="explain-sub">正しい文</div><div class="mx-ex gx-ext">' + gidxFuri(gidxRuby(X.comp.full), X.comp.fu) + '</div>'; }
+            if (X.comp) {
+                var C = X.comp, tp = gidxPlain(C.tpl).split('\u0001');
+                exh = ok ? '<div class="explain-sub">正しい文</div><div class="mx-ex gx-ext">' + gidxFuri(gidxRuby(C.full), C.fu) + '</div>'
+                    : tutorOrderHtml({ pre: tp[0], mids: tp.slice(1, -1), post: tp[tp.length - 1], user: (X.userSlots || []).map(function(f) { return C.order[f]; }), right: [0, 1, 2, 3],
+                        frag: function(f) { return gidxPlain(C.frags[f]); }, conn: C.e && C.e.c ? C.e.n + '：' + C.e.c : '', why: window.MogiCompWhy && window.MogiCompWhy['c:' + gidxPlain(C.full)] });
+            }
             else if (X.pair) {
                 var P3 = X.pair;
                 exh = '<div class="explain-sub">正しい文</div>' + P3.rows.map(function(r, k) { return '<div class="mx-ex gx-ext">' + CIRCLED[k] + ' ' + r.s.html + '</div>'; }).join('') +
@@ -13650,7 +13727,7 @@
                 var others = X.opts.map(function(o, k) { if (o.ok || !o.note) return ''; return '<li' + (k === pickK ? ' class="explain-mine"' : '') + '>' + CIRCLED[k] + ' 「' + plainWord(o.html.replace(/<span class="gx-qz-okr"[\s\S]*$/, '')) + '」 ' + escapeHtml(o.note) + (k === pickK ? '<span class="explain-tag">あなたの答え</span>' : '') + '</li>'; }).join('');
                 if (others) exh += '<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts">' + others + '</ul>';
             }
-            var mean = t.kind === 'v' ? (t.def ? '<b>' + escapeHtml(t.word) + '</b>' + (t.dict ? '（辞書形 ' + escapeHtml(t.dict.w) + '）' : '') + '：' + escapeHtml(t.def.jp) : '') : t.e >= 0 ? '<b>' + escapeHtml(gidxE[t.e].n) + '</b>：' + escapeHtml(gidxE[t.e].j) : t.gl ? '<b>' + escapeHtml(tutorInfo(t.p)[0]) + '</b>：' + escapeHtml(t.gl) : '';
+            var mean = t.kind === 'v' ? (t.def ? '<b>' + escapeHtml(t.word) + '</b>' + (t.dict ? '（辞書形 ' + escapeHtml(t.dict.w) + '）' : '') + '：' + escapeHtml(t.def.jp) + (t.def.kr && tutorKr() ? '<span class="explain-kr" lang="ko">' + escapeHtml(t.def.kr) + '</span>' : '') + (gairaiNote(t.word) ? '<span class="mx-gairai-in">語源：' + escapeHtml(gairaiNote(t.word)) + '</span>' : '') : '') : t.e >= 0 ? '<b>' + escapeHtml(gidxE[t.e].n) + '</b>：' + escapeHtml(gidxE[t.e].j) + (tutorKr() && gidxE[t.e].k ? '<span class="explain-kr" lang="ko">' + escapeHtml(gidxE[t.e].k) + '</span>' : '') : t.gl ? '<b>' + escapeHtml(tutorInfo(t.p)[0]) + '</b>：' + escapeHtml(t.gl) : '';
             box.querySelector('#tt-ex').innerHTML = '<div class="explain-card mx' + (X.fmt === 'read' ? '' : '') + '"><div class="explain-title">解説</div>' + (mean ? '<div class="mx-mean">' + mean + '</div>' : '') + exh + '</div>';
             var card = box.querySelector('.tt-q'); if (card) card.classList.remove('tt-nofuri', 'tt-reading');          // answered: the readings may show now
             tutorFuriApply(box.querySelector('.tt-body'));
@@ -13723,6 +13800,7 @@
         reset.addEventListener('click', function() { slots = [-1, -1, -1, -1]; sel = -1; draw(); });
         check.addEventListener('click', function() {
             if (done || slots.indexOf(-1) >= 0) return;
+            X.userSlots = slots.slice();
             finish(g2.order[slots[g2.star]] === g2.star, -1); draw();
             [pool, check.parentNode].forEach(function(el) { if (el && el.parentNode) el.parentNode.removeChild(el); });
         });
