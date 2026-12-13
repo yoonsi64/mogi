@@ -1131,7 +1131,7 @@
         box.innerHTML = '';
         GD.zoomReset && GD.zoomReset();
         var E = gdEngineFor(gdViewWorld());
-        if (E) { var o = gdViewOpts(gdState(gdViewWorld())); if (xf) o.onReady = function() { gdXfOff(xf, 650); }; if (GD.hand) { o.visitor = GD.hand; GD.hand = null; } GD.vctrl = E.mount(box, o); if (fullOpen()) GD.vctrl.pause(); gdEngawaBtn(o); }
+        if (E) { var o = gdViewOpts(gdState(gdViewWorld())); if (xf) o.onReady = function() { gdXfOff(xf, 650); }; if (GD.hand) { o.visitor = GD.hand; GD.hand = null; } GD.vctrl = E.mount(box, o); if (fullOpen()) GD.vctrl.pause(); gdEngawaBtn(o); gdAheadSoon(); }
         else gdXfOff(xf, 0);
         gdSoundUpdate();
     }
@@ -1239,7 +1239,7 @@
     function gdShowStage(i) {
         var s = gdState();
         GD.preview = (i == null || i === s.stage) ? null : i;
-        if (GD.vctrl) GD.vctrl.update(gdViewOpts(s));
+        if (GD.vctrl) { GD.vctrl.update(gdViewOpts(s)); gdAheadSoon(); }
         gdRenderView();
         gdSoundUpdate();
     }
@@ -1273,6 +1273,16 @@
         return old;
     }
     // ---------- 見上げる: the night sky over the garden or town (ambience.js: window.MogiSky) ----------
+    // (the garden: while you look at its picture, the place 見上げる opens on is painted ahead, a few seconds after the picture settles;
+    // the painter keeps it on the phone, so 見上げる opens painted)
+    function gdAheadSoon() {
+        clearTimeout(GD.aheadT); if (GD.ahead) { GD.ahead.stop = true; GD.ahead = null; }
+        GD.aheadT = setTimeout(function() {
+            if (gdViewWorld() !== 'garden' || gdSkyOpen() || fullOpen() || !GD.vctrl || !GD.vctrl.cubeFace || !window.MogiSky || !MogiSky.paintAhead || !GD.view || !GD.view.getClientRects().length) return;
+            var o = gdViewOpts(gdState('garden'));
+            GD.ahead = MogiSky.paintAhead({ stage: skyStage('garden', o.stage), painter: function(q) { return gdViewWorld() === 'garden' && GD.vctrl && GD.vctrl.cubeFace && !gdSkyOpen() ? GD.vctrl.cubeFace(q) : Promise.resolve(null); } });
+        }, 6000);
+    }
     function gdSkyOpen() { return !!(GD.view && GD.view.classList.contains('sky')); }
     function gdOpenSky() {
         if (!window.MogiSky || gdSkyOpen()) return;
@@ -14297,8 +14307,8 @@
         });
         if (!c.v.n || !c.g.n || !c.r.n) return '';
         var total = c.v.n + c.g.n + c.r.n;
-        if (answered < total) return '<div class="mk-rep-wait">全問に解答すると、JLPTの成績表の形で得点（目安）が表示されます（未解答 ' + (total - answered) + '問）。</div>';
-        return jlptReportHtml(c, '', mk.s.end);
+        var rep = jlptReportHtml(c, '', mk.s.end);   // (always: what was left unanswered is scored as wrong, as on the real answer sheet)
+        return answered < total ? rep.replace('<div class="mk-rep-note">', '<div class="mk-rep-note">未解答の ' + (total - answered) + '問は不正解として採点しています。') : rep;
     }
     // 教材 (library) results: a book that is a practice test gets the same report once every question of that
     // test (文字・語彙・文法・読解, however it was solved: by 問題, by section, or 模擬試験 aside) has been answered.
@@ -14429,13 +14439,13 @@
             }).join('');
         }).join('');
         var hist = (mockHist[lib.id] || []).slice().reverse();
-        document.getElementById('mk-body').innerHTML = '<div class="mk-inner">' +
+        document.getElementById('mk-body').innerHTML = '<div class="mk-inner">' + mockReportHtml() +
             '<div class="mk-score"><div class="mk-score-num"><b>' + r.ok + '</b> / ' + r.n + '<span>（' + pct + '%）</span></div>' +
             '<div class="mk-score-time">' + (mk.s.timeUp ? '時間切れ（制限時間 ' + mins + '分）' : '解答時間 ' + mockClock(r.ms) + '（制限時間 ' + mins + '分）') + '</div></div>' +
             '<div class="mk-secs">' + r.secs.map(function(s) {
                 var p = s.n ? Math.round(s.ok / s.n * 100) : 0;
-                return '<div class="mk-sec-row"><span class="mk-sec-name">' + escapeHtml(s.name) + '</span><span class="mk-bar"><i style="width:' + p + '%"></i></span><span class="mk-sec-num">' + s.ok + '/' + s.n + '</span></div>';
-            }).join('') + '</div>' + mockReportHtml() +
+                return '<div class="mk-sec-row"><span class="mk-sec-name">' + escapeHtml(String(s.name).split(/\s+/).pop()) + '</span><span class="mk-bar"><i style="width:' + p + '%"></i></span><span class="mk-sec-num">' + s.ok + '/' + s.n + '</span></div>';
+            }).join('') + '</div>' +
             '<div class="mk-note">正答表です。番号は問題用紙（本）の選択肢の番号です。行をタップすると、その問題を見直せます（解説はありません。解説・単語の意味は、ホームの教材「' + escapeHtml(lib.title) + '」で確認できます）。</div>' +
             '<table class="mk-key"><thead><tr><th>問題</th><th>問</th><th>あなた</th><th>正答</th><th></th></tr></thead><tbody>' + key + '</tbody></table>' +
             (hist.length > 1 ? '<div class="mk-hist"><b>これまでの結果</b>' + hist.map(function(h) {

@@ -76,7 +76,7 @@ return cam;
 // at (x, y, z) facing psi (0: -z, 90: +x; the yaw cameras see the world mirrored, so the faces are flipped when used) and pitched th
 // (positive down). Only the garden's lot is painted on the ground (the sky's own land runs on beyond it); the sky is left clear.
 var CUBE_X0=LX(-10.9),CUBE_X1=LX(11.9),CUBE_Z0=-2.6;
-function cubeCam(w,h,q){var th=q.th*Math.PI/180,ps=q.psi*Math.PI/180,F=w/2,cx=w/2,cy=h/2,t=Math.tan(th);t=Math.max(-40,Math.min(40,t));
+function cubeCam(w,h,q){var th=q.th*Math.PI/180,ps=q.psi*Math.PI/180,NL=q.part?q.NL:w,F=NL/2,cx=q.part?NL/2-q.part[0]*NL:w/2,cy=q.part?NL/2-q.part[2]*NL:h/2,t=Math.tan(th);t=Math.max(-40,Math.min(40,t));
 return{rmin:q.rmin||0,noHouse:!!q.skipHouse,vert:q.th>45?1:q.th<-45?-1:0,isCam:true,yaw:1,cube:true,psi:ps||1e-9,cp:Math.cos(ps),sp:Math.sin(ps),near:0.25,s:Math.sin(th),c:Math.cos(th),x:q.x,y:q.y,z:q.z,F:F,cx:cx,cy:cy,hy:cy-F*t-0.36*F};}
 function cubeGuard(on){var C=CanvasRenderingContext2D.prototype,P2=typeof Path2D!=='undefined'?Path2D.prototype:null,G=cubeGuard;   // (things beside or behind the eye can come out with negative radii: they are skipped, not thrown)
 function ok(){for(var i=0;i<arguments.length;i++)if(!isFinite(arguments[i]))return false;return true;}
@@ -14225,7 +14225,7 @@ var cur=st.openCursor();
 cur.onsuccess=function(){
 var c=cur.result;
 if(c){var k=String(c.key);if(k.indexOf(VERSION+'|')!==0)c.delete();else list.push({k:c.key,t:(c.value&&c.value.t)||0});c.continue();}
-else{list.sort(function(a,b){return b.t-a.t;});list.slice(40).forEach(function(e){st.delete(e.k);});}
+else{list.sort(function(a,b){return b.t-a.t;});list.slice(80).forEach(function(e){st.delete(e.k);});}
 };
 }catch(e){}
 });
@@ -15857,11 +15857,23 @@ return{id:rare.id,name:nm,x:x/g.W,y:y/g.H,r:r/g.W};
 }
 var hl=rareHL(el,rareAt);
 var api={
-cubeFace:function(q){   // one face of the 3D view's cube map, painted round the eye at q (see cubeCam)
-if(!cur||!cur.spec)return Promise.resolve(null);var N=q.N||1024,ks=2;
-var sp=cur.spec;if((q.light&&q.light!==sp.light&&LIGHTS[q.light])||(q.season&&q.season!==sp.season&&['spring','summer','autumn','winter'].indexOf(q.season)>=0)){sp=Object.assign({},sp);if(LIGHTS[q.light])sp.light=q.light;if(['spring','summer','autumn','winter'].indexOf(q.season)>=0)sp.season=q.season;}   // (the sky's own hour and season, if it has moved on)
-return enqueue(function(){var sv=saveState();return renderStatic(jobFor(sp,{cube:{x:q.x,y:q.y,z:q.z,psi:q.psi,th:q.th,rmin:q.rmin,skipHouse:q.skipHouse},W:N/ks,H:N/ks,KS:ks,DQ:q.DQ||1,bw:N,bh:N,mask:false,view:null,cancelled:false,budget:q.budget||24})).then(function(r){restoreState(sv);return r;},function(e){restoreState(sv);throw e;});});
+cubeFace:function(q){   // (part of) one face of the 3D view's cube map, painted round the eye at q (see cubeCam); kept on the phone like the pictures
+if(!cur||!cur.spec)return Promise.resolve(null);var N=q.N||1024,ks=2,pt=q.part||[0,1,0,1],SS=['spring','summer','autumn','winter'];
+var sp=cur.spec;if((q.light&&q.light!==sp.light&&LIGHTS[q.light])||(q.season&&q.season!==sp.season&&SS.indexOf(q.season)>=0)){sp=Object.assign({},sp);if(LIGHTS[q.light])sp.light=q.light;if(SS.indexOf(q.season)>=0)sp.season=q.season;}   // (the sky's own hour and season, if it has moved on)
+var kp=String(cur.spec.key).split('|');kp[2]=sp.season;kp[3]=sp.light;
+var key=kp.join('|')+'|cube2|'+[q.x,q.y,q.z].map(function(v){return(+v).toFixed(2);}).join(',')+'|'+q.psi+','+q.th+'|'+pt.join(',')+'|'+N+'|'+(q.rmin||0)+(q.skipHouse?'|h':'');
+var bw=Math.round((pt[1]-pt[0])*N),bh=Math.round((pt[3]-pt[2])*N);
+return cacheGet(key).then(function(rec){
+if(!rec||!rec.img)return null;
+return Promise.all([blobToCanvas(rec.img),rec.sway?blobToCanvas(rec.sway):null]).then(function(a){return a[0]&&a[0].width===bw?{canvas:a[0],sway:a[1],src:'cache'}:null;}).catch(function(){return null;});
+}).then(function(got){
+if(got||q.cacheOnly)return got;
+return enqueue(function(){var sv=saveState();return renderStatic(jobFor(sp,{cube:{x:q.x,y:q.y,z:q.z,psi:q.psi,th:q.th,rmin:q.rmin,skipHouse:q.skipHouse,part:pt,NL:N/ks},W:bw/ks,H:bh/ks,KS:ks,DQ:q.DQ||1,bw:bw,bh:bh,mask:false,view:null,cancelled:false,budget:q.budget||24})).then(function(r){restoreState(sv);
+setTimeout(function(){Promise.all([toBlob(r.canvas,'image/png'),r.sway?toBlob(r.sway,'image/png'):null]).then(function(b){if(b[0])return cachePut(key,{img:b[0],sway:b[1],t:Date.now(),v:VERSION});}).catch(function(){});},60);
+return{canvas:r.canvas,sway:r.sway,src:'paint',phases:r.phases,ms:r.ms};},function(e){restoreState(sv);throw e;});});
+});
 },
+
 rareAt:rareAt,
 highlight:function(id,ms){
 if(!rare||dead||(id&&rare.id!==id))return false;

@@ -7225,7 +7225,11 @@ var GLSL_MAIN = GLSL_P + GLSL_COMMON + '\n' + GLSL_DOME + '\n' + [
   'uniform float uRb; uniform vec4 uFlash; uniform vec3 uFlashDir; uniform vec4 uOver;',
   'uniform vec4 uG; uniform vec3 uAmb, uHaze; uniform vec2 uHz; uniform sampler2D uLM; uniform vec2 uLMR;',
   'uniform vec4 uRv[10]; uniform vec2 uRvK;',   // the town's river as segments (eye metres), for the land beyond the ground map
-  'uniform sampler2D uGM; uniform vec2 uGMR; uniform vec4 uRk[4]; uniform vec4 uGS; uniform vec4 uKoi[6]; uniform vec3 uMoss0, uMoss1, uMoss2; uniform vec3 uKeyK;',
+  'uniform sampler2D uGM; uniform vec2 uGMR; uniform vec4 uRk[4]; uniform vec4 uGS; uniform vec4 uKoi[6]; uniform vec4 uKoi2[6];',
+  '#ifdef F_KOIA',
+  'uniform sampler2D uKoiA;',
+  '#endif',
+  ' uniform vec3 uMoss0, uMoss1, uMoss2; uniform vec3 uKeyK;',
   'uniform samplerCube uCS, uCW, uCF; uniform vec3 uFA, uFB; uniform vec3 uSway; uniform vec3 uFgFlash; uniform float uWrap; uniform float uFgOn;',
   'uniform sampler2D uBack; uniform float uBackOn; uniform vec4 uHG;',
   // tone: a soft shoulder on luminance (hue kept), then chroma eased so no channel clips: a bright horizon goes
@@ -7357,6 +7361,22 @@ var GLSL_MAIN = GLSL_P + GLSL_COMMON + '\n' + GLSL_DOME + '\n' + [
   '             mod(fi, 3.0) < 1.5 ? mix(mix(vec3(0.08, 0.07, 0.07), vec3(0.85, 0.22, 0.08), step(0.45, pat)), vec3(0.94, 0.92, 0.86), step(0.62, pat2)) : vec3(0.95, 0.68, 0.18);',
   '    o = vec4(c, a); }',
   '  return o; }',
+  '#ifdef F_KOIA',
+  'vec4 koiSpr(vec2 P, vec4 k, vec4 k2) {',   // one koi as the atlas has it, at the point P of the water (uKoi: where, which way, how long; uKoi2: its tail beat, its turn, its depth, its row)
+  '  vec2 q = P - k.xy; if (dot(q, q) > k.w * k.w * 0.9) return vec4(0.0);',
+  '  float cs = cos(k.z), sn = sin(k.z); q = vec2(cs * q.x + sn * q.y, -sn * q.x + cs * q.y) / k.w;',
+  '  float f = 0.5 - q.x, ac = q.y - k2.y * (f - 0.3) * (f - 0.3) * 0.5;',   // (from its head back, in its lengths; across it, bent round its turn)
+  '  vec2 uv = vec2(ac / 0.8 + 0.5, (f + 0.08) / 1.35); if (uv.x < 0.01 || uv.x > 0.99 || uv.y < 0.0 || uv.y > 1.0) return vec4(0.0);',
+  '  float ph = fract(k2.x) * 8.0, j0 = floor(ph), w = ph - j0, j1 = mod(j0 + 1.0, 8.0); vec2 cl = vec2(0.125, 1.0 / 6.0);',
+  '  return mix(texture2D(uKoiA, (vec2(j0, k2.w) + uv) * cl), texture2D(uKoiA, (vec2(j1, k2.w) + uv) * cl), w); }',
+  'vec4 koiAt2(vec2 P, vec2 rv, float bedD, float shK, out float shad) {',   // the koi seen down through the water (rv: how far the eye's ray runs on per metre down), and their shadows on the bed
+  '  vec4 o = vec4(0.0); shad = 0.0; vec2 sv = uSun.xy / max(uSun.z, 0.25);',
+  '  for (int i = 0; i < 6; i++) { vec4 k = uKoi[i]; if (k.w <= 0.0) continue; vec4 k2 = uKoi2[i]; float dk = k2.z;',
+  '    vec4 c = koiSpr(P + rv * dk, k, k2);',
+  '    if (c.a > 0.0) { c.rgb *= mix(vec3(1.0), vec3(0.7, 0.8, 0.72), clamp(dk * 1.6, 0.0, 1.0)); c.a *= exp(-dk * 1.1); o.rgb = mix(o.rgb, c.rgb, c.a); o.a = max(o.a, c.a); }',   // (deeper, greener and fainter)
+  '    if (shK > 0.0 && bedD > dk) shad = max(shad, koiSpr(P + rv * bedD + sv * (bedD - dk), k, k2).a * shK); }',
+  '  return o; }',
+  '#endif',
   'vec3 farFields(vec2 P, vec3 gc, float k, float foot) {',   // fields laid out in strips on a slightly turned grid, each its own crop and tone, hedgerows and banks at their edges
   '  float r = length(P), w = k * smoothstep(12.0, 30.0, r); if (w <= 0.0) return gc;',
   '  vec2 q = mat2(0.94, -0.34, 0.34, 0.94) * P + vec2(vn2(P * 0.02), vn2(P * 0.02 + 9.0)) * 18.0; vec2 cs = vec2(30.0, 14.0), c = floor(q / cs), f = fract(q / cs);',
@@ -7394,6 +7414,9 @@ var GLSL_MAIN = GLSL_P + GLSL_COMMON + '\n' + GLSL_DOME + '\n' + [
   '  bool deepW = false;',
   '#ifdef F_GPOND',
   '  deepW = gm.r > 0.63;',   // (sky5) well out in the pond the water below covers the land entirely (its edge noise is under 0.16), so the lawn, moss and litter under it are not worked out
+  '#ifdef F_PAINTED',
+  '  if (!deepW && gm.r > 0.02) { vec3 cq = vec3(d.x, d.z, d.y); float fa = faceA(cq); if (fa > 0.5 && textureCube(uCS, cq).a < 0.5) { deepW = true; gm.r = max(gm.r, 0.93); } }',   // the painted garden: where its picture leaves the pond open, it is water right up to the picture's own bank (the two outlines differ a little)
+  '#endif',
   '#endif',
   '  if (deepW) gc = vec3(0.0); else if (uG.x < 0.5) {',
   '    float mn = vn2(P * 1.3) * 0.55 + mix(vn2(P * 6.0), 0.5, smoothstep(0.05, 0.2, foot)) * 0.45;',
@@ -7583,17 +7606,30 @@ var GLSL_MAIN = GLSL_P + GLSL_COMMON + '\n' + GLSL_DOME + '\n' + [
   '    if (fd > 0.0 && dm < 0.6) { vec2 bq = P * 5.5 + vec2(vn2(P * 1.3), vn2(P * 1.3 + 4.0)) * 0.7, bcl = floor(bq); vec2 bf = fract(bq) - 0.5 - (vec2(hash12(bcl + 2.2), hash12(bcl + 6.1)) - 0.5) * 0.35; float br = length(bf * vec2(1.0, 1.25)), bh = hash12(bcl + 9.4);',   // the stones of the bed, seen through the shallows by the bank, fading as it deepens
   '      float bR = 0.22 + 0.2 * fract(bh * 7.3), stn = smoothstep(bR, bR - 0.1, br) * step(0.42, bh) * (1.0 - smoothstep(0.1, 0.6, dm)) * fd; shal = mix(shal, mix(vec3(70., 68., 56.), vec3(110., 104., 86.), bh) / 255.0 * (0.8 + 0.35 * smoothstep(bR, 0.0, br + dot(bf, vec2(0.3, -0.3)))), stn * 0.55); }',
   '    vec3 body = mix(shal, dpc, smoothstep(0.0, 0.6, dm)) * l * (0.85 + 0.3 * vn2(P * 0.9 + 7.0));',
-  '    body *= mix(0.5, 1.0, smoothstep(0.0, 0.2, dm + (vn2(P * 4.0) - 0.5) * 0.08));',   // the dark lip under the bank: the stones' and the turf's shade in the water
+  '#ifdef F_PAINTED',
+  '    body *= mix(0.88, 1.0, smoothstep(0.0, 0.2, dm + (vn2(P * 4.0) - 0.5) * 0.08));',   // (the painted garden's own bank shades its edge; the water's outline is not quite the picture's)
+  '#else',
+  '    body *= mix(0.5, 1.0, smoothstep(0.0, 0.2, dm + (vn2(P * 4.0) - 0.5) * 0.08));',
+  '#endif',   // the dark lip under the bank: the stones' and the turf's shade in the water
+  '#ifdef F_KOIA',
+  '    float ksh = 0.0; vec3 rfr = refract(d, wnN, 0.752); vec2 rv = rfr.xy / max(-rfr.z, 0.3);',   // (seen through the water, bent at its surface: the ripples sway them)
+  '    vec4 kc = uGS.z > 0.5 ? koiAt2(P, rv, 0.12 + dm * 0.45, uSunK.x * uSunK.y * (1.0 - smoothstep(0.1, 0.7, dm)), ksh) : vec4(0.0);',
+  '    body *= 1.0 - 0.42 * ksh; kc.a *= smoothstep(0.05, 0.25, dm); body = mix(body, kc.rgb * l * 0.92, kc.a * 0.96);',
+  '#else',
   '    vec4 kc = uGS.z > 0.5 ? koiAt(P) : vec4(0.0); kc.a *= smoothstep(0.05, 0.3, dm); body = mix(body, kc.rgb * l * 0.75, kc.a * 0.9);',
-  '    vec3 wc = mix(body, refl, clamp(fres * (1.0 - kc.a * 0.5), 0.0, 1.0));',
+  '#endif',
+  '    vec3 wc = mix(body, refl, clamp(fres * (1.0 - kc.a * 0.7), 0.0, 1.0));',
+  '    if (uSunK.x > 0.5) wc += vec3(1.0, 0.95, 0.84) * pow(max(dot(rd, uSun), 0.0), 700.0) * 2.6 * uSunK.y * (1.0 - fr.a) * (0.4 + 0.6 * brz);',   // the sun glinting off the ripples
   '#ifdef F_MOON',
   '    { float ca = dot(normalize(vec3(d.xy, -d.z)), uMoonDir); if (ca > 0.97) wc += uMoonC * exp(-(1.0 - ca) / (0.0007 + 0.0016 * brz + 0.004 * uG.z)) * (0.25 + 0.75 * smoothstep(0.45, 0.8, vn2(vec2(P.x * 30.0 + P.y * 6.0, P.y * 30.0 - P.x * 6.0) + vec2(uTime * 1.3, -uTime * 0.9)) * 0.6 + vn2(P * 11.0 - uTime * 0.7) * 0.4)) * 0.45 * uMoon.z * (1.0 - fr.a); }',   // the moon's road on the water: its reflection broken by the ripples into a glittering path (the disc itself is too small for a rippled mirror to hold)
   '#endif',
+  '#ifndef F_PAINTED',
   '    vec2 lq = P * 2.4, lc = floor(lq); if (hash12(lc + 17.0) >= 0.78 && dm > 0.35 && uGS.z > 0.5 && uG.y < 0.5) { float lh = hash12(lc + 31.0); vec2 lf = fract(lq) - 0.5 - (vec2(hash12(lc + 3.0), lh) - 0.5) * 0.4; float lr = 0.15 + 0.08 * lh, ld = length(lf), la = atan(lf.y, lf.x);',   // (sky5) only in the cells that have a pad
   '    float pad = smoothstep(lr, lr - 0.015, ld) * step(0.78, hash12(lc + 17.0)) * step(0.05, abs(fract((la + lh * 6.0) / 6.2832) - 0.5) * 2.0) * smoothstep(0.35, 0.6, dm) * uGS.z * (1.0 - uG.y);',   // 睡蓮: pads with their notch (none in winter)
   '    vec3 padC = (uGS.w > 0.5 && uGS.w < 1.5 ? mix(vec3(96., 92., 44.), vec3(138., 118., 58.), lh) : mix(vec3(46., 82., 34.), vec3(86., 120., 52.), smoothstep(lr, 0.0, ld) * 0.6 + lh * 0.3)) / 255.0 * l;',
   '    float pvn = abs(fract((la + lh * 6.0) / 6.2832 * 11.0) - 0.5); padC *= (1.0 - 0.32 * smoothstep(lr * 0.78, lr, ld)) * (1.0 + 0.16 * smoothstep(0.43, 0.49, pvn) * smoothstep(0.01, lr * 0.85, ld) * fd); padC = mix(padC, refl, 0.06 + 0.2 * fres);',   // a darker rim, the veins out from the stem, the sky's sheen on the waxy face
-  '    wc *= 1.0 - 0.3 * step(0.78, hash12(lc + 17.0)) * smoothstep(0.35, 0.6, dm) * uGS.z * (1.0 - uG.y) * smoothstep(lr + 0.05, lr, length(lf - vec2(0.03, -0.03))); wc = mix(wc, padC, pad * 0.95); }',   // (each pad's shadow on the water under it)
+  '    wc *= 1.0 - 0.3 * step(0.78, hash12(lc + 17.0)) * smoothstep(0.35, 0.6, dm) * uGS.z * (1.0 - uG.y) * smoothstep(lr + 0.05, lr, length(lf - vec2(0.03, -0.03))); wc = mix(wc, padC, pad * 0.95); }',
+  '#endif',   // (each pad's shadow on the water under it)
   '#ifdef F_FALL',
   '    if (fallR < 3.0 && uFall3.z > 0.0) {',   // the white water where it lands: churned foam and bubbles under the fall, foam lines drifting out over the pool
   '      float ch = 1.0 - smoothstep(0.12, 0.5 + 0.15 * uFall3.w, fallR + (vn2(fallQ * 6.0 + uTime * vec2(0.8, -1.2)) - 0.5) * 0.28);',
@@ -7866,6 +7902,7 @@ function makeSkyGL(canvas) {
   var DS = Math.min(1024, gl.getParameter(gl.MAX_TEXTURE_SIZE)), domes = [0, 1].map(function () { var t = tex2D(DS, DS, gl.LINEAR); return { t: t, f: fbo(t), ok: false, wind: [0, 0], t0: 0 }; });
   var rawT = tex2D(DS, DS, gl.LINEAR), rawF = fbo(rawT);   // the dome is marched here in strips, then filtered into its slot
   var noiseT = tex2D(528, 528, gl.LINEAR), noiseOK = false, miscT = tex2D(1024, 512, gl.LINEAR, null, gl.REPEAT), miscOK = false;
+  var koiT = tex2D(2, 2, gl.LINEAR), koiOK = false, koiUnits = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) >= 12;
   var gmT = tex2D(4, 4, gl.LINEAR), lmT = tex2D(8, 8, gl.LINEAR), black = tex2D(1, 1, gl.NEAREST, new Uint8Array([0, 0, 0, 0])), backT = tex2D(2, 2, gl.LINEAR);
   var CN = Math.min(maxCube, 1024), cubeS = cubeTex(CN), cubeW = cubeTex(CN), cubeF = cubeTex(CN);
   R.CN = CN; R.DS = DS;
@@ -7909,6 +7946,8 @@ function makeSkyGL(canvas) {
     var mp = moonDisc().mips, ox = 256;
     for (var i = 0; i < mp.length; i++) { gl.texSubImage2D(gl.TEXTURE_2D, 0, ox, 256, mp[i].N, mp[i].N, gl.RGBA, gl.UNSIGNED_BYTE, mp[i].d); ox += mp[i].N; }   // (the halves side by side: 128 at 256, 64 at 384, 32 at 448)
   };
+  R.koiAtlas = function (c) { if (!koiUnits) return false; gl.bindTexture(gl.TEXTURE_2D, koiT); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); koiOK = true; return true; };
+  R.koiOK = function () { return koiOK; };
   R.groundMap = function (data, w, h) { gl.bindTexture(gl.TEXTURE_2D, gmT); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data); };
   R.lightMap = function (data, n) { gl.bindTexture(gl.TEXTURE_2D, lmT); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); if (data) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, data); };
   function full(Pr) { gl.useProgram(Pr.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); for (var i = 1; i < 4; i++) gl.disableVertexAttribArray(i); }
@@ -8006,7 +8045,7 @@ function makeSkyGL(canvas) {
     if (!Pm) Pm = P.mains[fk] = compile(GLSL_VS_FULL, (U.__F || []).map(function (f) { return '#define ' + f + '\n'; }).join('') + GLSL_MAIN);
     full(Pm); common(Pm);
     bindTex(Pm, 'uMisc', 4, miscOK ? miscT : black); bindTex(Pm, 'uLM', 5, lmT); bindTex(Pm, 'uBack', 6, U.uBackOn ? backT : black);
-    bindTex(Pm, 'uCS', 7, cubeS, true); bindTex(Pm, 'uCW', 8, cubeW, true); bindTex(Pm, 'uCF', 9, cubeF, true); bindTex(Pm, 'uGM', 10, gmT);
+    bindTex(Pm, 'uCS', 7, cubeS, true); bindTex(Pm, 'uCW', 8, cubeW, true); bindTex(Pm, 'uCF', 9, cubeF, true); bindTex(Pm, 'uGM', 10, gmT); if (koiUnits) bindTex(Pm, 'uKoiA', 11, koiOK ? koiT : black);
     set(Pm, 'uPix', V.pix);
     for (var k in U) set(Pm, k, U[k]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -8102,6 +8141,75 @@ var SPOTS = {
 function spotList(world, stage, Fx) {   // Fx: the garden's features, or the town's flags (townFlags), at the stage being shown
   var F = Fx || (world === 'town' ? townFlags(stage) : GD.feat(stage));
   return SPOTS[world === 'town' ? 'town' : 'garden'].filter(function (p) { return !p.hold && p.ok(F); }).map(function (p) { return { id: p.id, ja: typeof p.ja === 'function' ? p.ja(F) : p.ja, at: p.at(F), to: typeof p.to === 'function' ? p.to(F) : p.to, props: p.props !== false, moon: p.moon, pitch: p.pitch }; });
+}
+/* ---- the painted garden (見上げる in the garden, when the garden's painter is at hand): four places, each painted by the garden's
+   own painter like the 縁側から picture. You can turn about 45° either way from a place's view and look up or down a little;
+   only what can be seen is painted: the cube face ahead, and the near halves of the faces beside, above and below it. ---- */
+var PAINTED_IDS = ['engawa', 'ike', 'kare', 'mon'], PFACE = [[90, 0], [270, 0], [180, -90], [180, 90], [180, 0], [0, 0]],   // (psi, th) of each GL face for the painter
+  FRONT = { 0: 4, 90: 0, 180: 5, 270: 1 }, BACKF = { 4: 5, 5: 4, 0: 1, 1: 0 };
+function paintedSpots(list, F) {
+  var pl = list.filter(function (p) { return PAINTED_IDS.indexOf(p.id) >= 0; }); if (!pl.length) return list;
+  pl.forEach(function (p) { if (p.id === 'mon') { var q = GD.PATH_GATE[1], B = GD.BRIDGE; p.at = [q[0], q[1], 0]; if (F && F.bridge) p.to = [(B.x0 + B.x1) / 2, B.zc]; } });   // (a few steps in from the gate, looking over to the bridge: right by the gate, looking down the path, the gate and the tree beside it fill the picture)
+  return pl;
+}
+function pvFor(at, to) { var h = to ? spotYaw('garden', at, to) : 180, ax = Math.round(h / 90) % 4 * 90; return { yaw: h, ax: ax, yr: 45, p0: -30, p1: 30, front: FRONT[ax], back: BACKF[FRONT[ax]] }; }
+function facePart(f, front) { // the part of face f that a view ahead along the front face can see, in the face's own (true) frame: [x0, x1, y0, y1]
+  if (f === front) return [0, 1, 0, 1];
+  var Fv = CUBE_FACES[front].f, c = CUBE_FACES[f], dr = c.r[0] * Fv[0] + c.r[1] * Fv[1] + c.r[2] * Fv[2], du = c.u[0] * Fv[0] + c.u[1] * Fv[1] + c.u[2] * Fv[2];
+  return [dr > 0.5 ? 0.5 : 0, dr < -0.5 ? 0.5 : 1, du < -0.5 ? 0.5 : 0, du > 0.5 ? 0.5 : 1];
+}
+function paintJob(stage, at, to, f, N, light, season) { // what the painter is asked for: (part of) face f round a place's eye (part: in the painter's mirrored frame)
+  var pv = pvFor(at, to), tp = facePart(f, pv.front), TH = GD.TH, F = GD.feat(stage);
+  return { x: at[0], y: EYE + (at[2] || 0), z: at[1], psi: PFACE[f][0], th: PFACE[f][1], N: N, rmin: 3.5, part: [1 - tp[1], 1 - tp[0], tp[2], tp[3]], tpart: tp,
+    skipHouse: !!F.teahouse && Math.hypot(at[0] - (TH.X0 + TH.X1) / 2, at[1] - (TH.ZE + TH.ZB) / 2) < 5, light: light, season: season };
+}
+function paintAhead(o) { // the garden page, while you look at it: paint the place 見上げる will open on, so that it opens painted
+  var stg = o.stage, list = paintedSpots(spotList('garden', stg), GD.feat(stg)), id = o.spot || (function () { try { return JSON.parse(localStorage.getItem('jlptSkySpot') || '{}').garden; } catch (e) { return null; } })(), sp = list.filter(function (p) { return p.id === id; })[0] || list[0], jobs = [], st = { stop: false };
+  if (!sp || typeof o.painter !== 'function') return st;
+  var b = pvFor(sp.at, sp.to).back;
+  [4, 0, 5, 1, 3, 2].forEach(function (f) { if (f !== b) jobs.push(paintJob(stg, sp.at, sp.to, f, o.N || 1024)); });
+  (function next() { var q = jobs.shift(); if (!q || st.stop) return; try { Promise.resolve(o.painter(q)).then(function () { setTimeout(next, 30); }, function () { }); } catch (e) { } })();
+  return st;
+}
+/* ---- the pond's koi, as the town's and the garden's pictures have them (MogiAtmos.koi3: a solid fish lofted along its swimming
+   spine, its pattern laid over its back): each of six fish drawn from straight above at eight moments of its tail beat, into one
+   atlas the water samples (KOIA_COLS phases across, one fish to a row; in a cell the fish's head is at the top, 0.08 of its length
+   down, its tail's tip 1.35 down; 0.4 of its length either side). ---- */
+var KOIA_COLS = 8, KOIA_ROWS = 6, KOIA_PX = 120, KOIA = null, KOIA_PATS = ['kohaku', 'sanke', 'showa', 'ogon', 'tancho', 'asagi'];
+var KOIA_W = [[0, 0.045], [0.04, 0.075], [0.1, 0.104], [0.2, 0.124], [0.32, 0.13], [0.46, 0.12], [0.6, 0.095], [0.74, 0.062], [0.86, 0.034], [0.92, 0.028]];
+function koiaHalfW(f) { for (var i = 1; i < KOIA_W.length; i++) if (f <= KOIA_W[i][0]) { var a = KOIA_W[i - 1], b = KOIA_W[i]; return a[1] + (b[1] - a[1]) * (f - a[0]) / (b[0] - a[0]); } return KOIA_W[KOIA_W.length - 1][1]; }
+function koiaPattern(name, rng) { // (the town's patterns: town.*.js koiPattern)
+  function blob(fc, vc, rf, rv) { var n = 9, pts = [], j; for (j = 0; j < n; j++) { var a = j / n * TAU, r = 0.7 + rng() * 0.45; pts.push([fc + Math.cos(a) * rf * r, vc + Math.sin(a) * rv * r]); } return pts; }
+  var W0 = [246, 242, 234], RED = [216, 56, 32], BLK = [26, 24, 28], o = { name: name, base: W0, fin: [240, 236, 228], patches: [], sheen: 0.18 };
+  function patch(col, fc, vc, rf, rv) { o.patches.push({ col: col, pts: blob(fc, vc, rf, rv) }); }
+  if (name === 'kohaku' || name === 'sanke') {
+    var n = 2 + (rng() * 2 | 0), f = 0.12 + rng() * 0.08;
+    for (var i = 0; i < n; i++) { var rf = 0.07 + rng() * 0.07; patch(RED, f + rf, (rng() - 0.5) * 0.7, rf, 0.75 + rng() * 0.5); f += rf * 2 + 0.03 + rng() * 0.06; if (f > 0.8) break; }
+    if (name === 'sanke') for (i = 0; i < 4; i++) patch(BLK, 0.3 + rng() * 0.45, (rng() - 0.5) * 1.3, 0.02 + rng() * 0.025, 0.18 + rng() * 0.22);
+  } else if (name === 'tancho') o.patches.push({ col: RED, pts: blob(0.075, 0, 0.04, 0.42) });
+  else if (name === 'showa') { o.base = BLK; o.fin = [70, 66, 66]; o.sheen = 0.1; patch(RED, 0.1, 0.1, 0.08, 0.9); patch(RED, 0.42 + rng() * 0.1, (rng() - 0.5) * 0.6, 0.12, 0.95); patch(W0, 0.27, -0.6, 0.07, 0.6); patch(W0, 0.66, 0.55, 0.08, 0.7); patch(RED, 0.74, -0.2, 0.06, 0.6); }
+  else if (name === 'ogon') { o.base = [236, 192, 76]; o.fin = [244, 212, 120]; o.sheen = 0.42; }
+  else if (name === 'asagi') { o.base = [118, 138, 158]; o.fin = [222, 168, 140]; o.sheen = 0.12; patch([214, 222, 224], 0.06, 0, 0.07, 0.95); [-1, 1].forEach(function (sd) { patch([214, 104, 54], 0.42, sd * 1.05, 0.3, 0.4); patch([214, 104, 54], 0.2, sd * 1.1, 0.06, 0.32); }); }
+  return o;
+}
+function koiAtlas() { // built once, a row at a time (null until it is done)
+  if (KOIA && KOIA.done) return KOIA.c;
+  var A = typeof window !== 'undefined' && window.MogiAtmos; if (!A || !A.koi3 || typeof document === 'undefined') return null;
+  if (!KOIA) { var c0 = document.createElement('canvas'); c0.width = KOIA_COLS * Math.round(KOIA_PX * 0.8); c0.height = KOIA_ROWS * Math.round(KOIA_PX * 1.35); KOIA = { c: c0, row: 0, done: false }; }
+  var cw = Math.round(KOIA_PX * 0.8), ch = Math.round(KOIA_PX * 1.35), g = KOIA.c.getContext('2d'), r = KOIA.row, rng = mulberry(4100 + r * 37), pat = koiaPattern(KOIA_PATS[r], rng), Lk = 1, s = KOIA_PX;
+  for (var j = 0; j < KOIA_COLS; j++) {
+    var beat = j / KOIA_COLS * TAU, amp = 0.8, N = 10, spine = [], i;
+    for (i = 0; i < N; i++) { var f = i / (N - 1) * 0.92; spine.push([Lk * (0.01 + 0.085 * f * f) * amp * Math.sin(beat - 5.2 * f), f * Lk]); }
+    var w3 = function (f) { var uu = Math.max(0, Math.min(1, f / 0.92)) * (N - 1), k = Math.min(N - 2, Math.floor(uu)), q = uu - k, x = spine[k][0] + (spine[k + 1][0] - spine[k][0]) * q, z = spine[k][1] + (spine[k + 1][1] - spine[k][1]) * q;
+      if (f > 0.92) z += (f - 0.92) * Lk; else if (f < 0) z += f * Lk; return { p: [x, 0, z], n: [1, 0, 0] }; };
+    var ox = j * cw + cw / 2, oy = r * ch + 0.08 * s;
+    var proj = function (X, Y, Z) { return { x: ox + X * s, y: oy + Z * s, d: 10 - Y, k: s }; };
+    g.save(); g.beginPath(); g.rect(j * cw, r * ch, cw, ch); g.clip();
+    try { A.koi3(g, proj, { w3: w3, L: Lk, S: { air: false } }, { pat: pat, t: j * 0.3, ph: r, beat: beat, amp: amp, air: false, halfW: koiaHalfW, col: function (c) { return c; } }, { ls: [0.5, -0.86] }); } catch (e) { }
+    g.restore();
+  }
+  KOIA.row++; if (KOIA.row >= KOIA_ROWS) KOIA.done = true;
+  return KOIA.done ? KOIA.c : null;
 }
 function spotYaw(world, from, to) { // the compass bearing, in the eye's frame, from one world point to another
   var dx = to[0] - from[0], dz = to[1] - from[1];
@@ -8237,6 +8345,7 @@ function mountSky(el, opts) {
   function defaultView() {
     var away = st.spots && st.spots[0] && st.spot !== st.spots[0].id, yaw = away ? spotYaw(st.world, st.spotAt, st.spotTo) : 180, pitch = away && st.spotPitch !== undefined ? st.spotPitch : st.world === 'garden' && st.light !== 'night' || away ? 16 : 35, f = st.frame;   // (at a chosen spot, the place itself in view)
     var ev = eventLook(); if (ev) { cam.set(ev[0], ev[1], 1, W || 390, H || 640); return; }
+    if (typeof GS !== "undefined" && GS && GS.pv) { cam.set(GS.pv.yaw, st.dark > 0.5 ? 14 : 6, 1, W || 390, H || 640); return; }   // (the painted garden: the place's view, the garden in it)
     if (st.event === 'tanabata' && st.dark > 0 && st.starFade > 0) {
       var vg = mul3(f.M, cat.stars[SKY_NAMED.Vega].v), al = mul3(f.M, cat.stars[SKY_NAMED.Altair].v);
       if (vg[2] > 0.1 && al[2] > 0.05) { var mid = nrm3([vg[0] + al[0], vg[1] + al[1], vg[2] + al[2]]), aa = altAzOf(mid); yaw = aa[1]; pitch = clamp(aa[0] - 4, 25, 70); cam.set(yaw, pitch, 1, W || 390, H || 640); return; }
@@ -8605,7 +8714,7 @@ function mountSky(el, opts) {
       for (var ai = 0; ai < 256 * 256; ai++) { var ro = (Math.floor(ai / 256) * 512 + (ai % 256)) * 4 + 256 * 4 + 2; gmm.data[ro] = Math.min(255, gmm.data[ro] + gmm.ao[ai] * 0.35 * 255) | 0; } // and the damp under the trees
       GLR.groundMap(gmm.data, 512, 256);
       GS.gm = { R: 22, F: gmm.F, rk: [0, 1, 2, 3].map(function (i) { var r = gmm.rocks[i]; return r ? [r.x - GD.VX, r.z - GD.VZ, r.r * 0.9, 1] : [0, 0, 0, 0]; }) };
-      if (gmm.F.koi) { var kr = mulberry(5150); GS.koi = [0, 1, 2, 3, 4, 5].map(function (i) { var c = [[2.2, 4.9], [3.8, 7.9], [2.6, 5.2], [1.4, 4.6], [3.2, 7.6], [4.4, 8.0]][i]; return { x: c[0], z: c[1], a: kr() * TAU, v: 0.12 + kr() * 0.1, s: 0.32 + kr() * 0.16, w: kr() * 9 }; }); }
+      if (gmm.F.koi) { var kr = mulberry(5150); GS.koi = [0, 1, 2, 3, 4, 5].map(function (i) { var c = [[2.2, 4.9], [3.8, 7.9], [2.6, 5.2], [1.4, 4.6], [3.2, 7.6], [4.4, 8.0]][i]; return { x: c[0], z: c[1], a: kr() * TAU, v: 0.12 + kr() * 0.1, s: 0.42 + kr() * 0.18, w: kr() * 9 }; }); }
     }
   }
   /* ---- the garden as its own painter paints it (garden.*.js cubeFace, through opts.painter): each face of the cube map painted
@@ -8613,40 +8722,69 @@ function mountSky(el, opts) {
      (it moves, the koi swim in it), and what bends in the wind on the swaying layer as well. Here only the far land and hills, the
      enclosure and what stands within arm's reach (the teahouse when you are at it) are painted as before. Until a face is painted
      it shows as before. ---- */
-  var PFACE = [[90, 0], [270, 0], [180, -90], [180, 90], [180, 0], [0, 0]], PCACHE = [];   // (psi, th) of each GL face for the painter
+  var PCACHE = [];
+  /* ---- the painted garden: four places, each a view like the 縁側から picture: you can turn about 45° either way from the
+     view and look up or down a little, no further. Only what can be seen is painted (the face ahead, the near halves of the
+     faces beside, above and below it), the paintings are kept on the phone, and the other places are painted ahead while
+     you look. ---- */
+  function paintedMode() { return st.world === 'garden' && glOn() && typeof o.painter === 'function' && !(typeof window !== 'undefined' && window.__noPainter); }
+  var camSet0 = cam.set;
+  cam.set = function (y, p, z, w, h) {   // (in the painted garden: about 45° either way from the view, and the picture's edges never past what is painted, 90° either side of the face ahead)
+    var L = GS.pv;
+    if (L && w && h) { var hh = Math.atan((w / 2) / ((Math.max(w, h) / 2) / Math.tan(40 * D2R) * (z || 1))) * R2D, a = ((L.ax - L.yaw) % 360 + 540) % 360 - 180;
+      var lo = Math.max(-L.yr, a - 88 + hh), hi = Math.min(L.yr, a + 88 - hh), dy = ((y - L.yaw) % 360 + 540) % 360 - 180;
+      y = L.yaw + (lo > hi ? (lo + hi) / 2 : clamp(dy, lo, hi)); p = clamp(p, L.p0, L.p1); }
+    return camSet0.call(this, y, p, z, w, h);
+  };
+  function pvUpdate() {
+    var was = GS.pv; GS.pv = paintedMode() && st.spotAt ? pvFor(st.spotAt, st.spotTo) : null;
+    if (GS.pv && (!was || was.yaw !== GS.pv.yaw)) { var dy = ((cam.yaw - GS.pv.yaw) % 360 + 540) % 360 - 180; camSet0.call(cam, Math.abs(dy) > GS.pv.yr ? GS.pv.yaw : cam.yaw, clamp(cam.pitch, GS.pv.p0, Math.min(GS.pv.p1, 12)), cam.zoom, W || 390, H || 640); camDirty = true; }
+  }
+  function painterJob(at, to, f, N) { return paintJob(st.stageRaw, at, to, f, N, st.light, st.season); }
   function painterStart(items) {
     GS.pnt = null;
-    if (st.world !== 'garden' || typeof o.painter !== 'function' || (typeof window !== 'undefined' && window.__noPainter)) return;
+    if (!paintedMode() || !GS.pv) return;
     var RMIN = 3.5, ex = GD.VX, ez = GD.VZ, TH = GD.TH, skipHouse = !!GD.feat(st.stageRaw).teahouse && Math.hypot(ex - (TH.X0 + TH.X1) / 2, ez - (TH.ZE + TH.ZB) / 2) < 5;
     var keep = items.filter(function (it) { if (it.house) return skipHouse; if (it.encl) return true; if (it.at) return Math.hypot(it.at[0] - ex, it.at[1] - ez) < RMIN; return it.d >= 100; });
     keep.push({ d: RMIN + 0.001, pmark: true, draw: function () { } });
     keep.sort(function (a, b) { return b.d - a.d; });
-    var c = PCACHE.filter(function (q) { return q.key === GS.cubeKey; })[0];
-    GS.pnt = { key: GS.cubeKey, img: c ? c.img : [], sw: c ? c.sw : [], fail: [], items: keep, rmin: RMIN, skipHouse: skipHouse, busy: false, eye: [ex, -GZ, ez] };
-    if (!c) { PCACHE.push({ key: GS.cubeKey, img: GS.pnt.img, sw: GS.pnt.sw }); if (PCACHE.length > 2) PCACHE.shift(); }
+    var c = PCACHE.filter(function (q) { return q.key === GS.cubeKey; })[0], pv = GS.pv, N = GLR.CN;
+    var faces = [0, 1, 2, 3, 4, 5].filter(function (f) { return f !== pv.back; });
+    var pre = [];   // the other places, painted ahead (the painter keeps them on the phone)
+    (st.spots || []).forEach(function (sp) { if (sp.id !== st.spot) { var b = pvFor(sp.at, sp.to).back; [0, 1, 2, 3, 4, 5].forEach(function (f) { if (f !== b) pre.push(painterJob(sp.at, sp.to, f, N)); }); } });
+    GS.pnt = { t0: nowS(), key: GS.cubeKey, img: c ? c.img : [], sw: c ? c.sw : [], part: c ? c.part : [], fail: [], faces: faces, pre: pre, items: keep, rmin: RMIN, busy: false, at: st.spotAt, to: st.spotTo, N: N };
+    if (!c) { PCACHE.push({ key: GS.cubeKey, img: GS.pnt.img, sw: GS.pnt.sw, part: GS.pnt.part }); if (PCACHE.length > 2) PCACHE.shift(); }
     painterNext();
   }
   function painterNext() {
     var P = GS.pnt; if (!P || P.busy || dead) return;
-    var order = viewFaces(), f = -1, i; for (i = 0; i < order.length; i++) if (!P.img[order[i]] && !P.fail[order[i]]) { f = order[i]; break; }
-    if (f < 0) return;
+    var order = viewFaces(), f = -1, i; for (i = 0; i < order.length; i++) if (P.faces.indexOf(order[i]) >= 0 && !P.img[order[i]] && !P.fail[order[i]]) { f = order[i]; break; }
+    if (f < 0) { // all here are painted: paint the next place ahead, quietly
+      var q = P.pre.shift(); if (!q || st.reduced) return;
+      P.busy = true;
+      var on = function () { P.busy = false; if (!dead && GS.pnt === P) setTimeout(painterNext, 30); };
+      try { Promise.resolve(o.painter(q)).then(on, on); } catch (e) { P.busy = false; }
+      return;
+    }
     P.busy = true;
+    var job = painterJob(P.at, P.to, f, P.N);
     var done = function (r) {
       P.busy = false; if (dead || GS.pnt !== P) return;
-      if (r && r.canvas) { P.img[f] = r.canvas; P.sw[f] = r.sway || null; if (GS.painting && GS.painting.f === f) GS.painting = null; GS.newFaces[f] = 0; camDirty = true; }
+      if (r && r.canvas) { P.img[f] = r.canvas; P.sw[f] = r.sway || null; P.part[f] = job.tpart; P.t1 = nowS(); P.src = (P.src || '') + (r.src === 'cache' ? 'c' : 'p'); if (GS.painting && GS.painting.f === f) GS.painting = null; GS.newFaces[f] = 0; camDirty = true; }
       else P.fail[f] = 1;
       painterNext();
     };
-    try { Promise.resolve(o.painter({ x: P.eye[0], y: P.eye[1], z: P.eye[2], psi: PFACE[f][0], th: PFACE[f][1], N: GLR.CN, rmin: P.rmin, skipHouse: P.skipHouse, light: st.light, season: st.season })).then(done, function (e) { if (typeof window !== 'undefined' && window.__mogiDebug) console.error('painter', e); done(null); }); }
+    try { Promise.resolve(o.painter(job)).then(done, function (e) { if (typeof window !== 'undefined' && window.__mogiDebug) console.error('painter', e); done(null); }); }
     catch (e) { done(null); }
   }
   function painterDraw(P, g3) {   // the painted face (the painter's yaw cameras see the world mirrored: flip it), and its swaying part on the wind's layer
-    var Pn = GS.pnt, img = Pn.img[P.f], sw = Pn.sw[P.f], N = GLR.CN;
-    g3[0].setTransform(-1, 0, 0, 1, N, 0); g3[0].drawImage(img, 0, 0, N, N); g3[0].setTransform(1, 0, 0, 1, 0, 0);
+    var Pn = GS.pnt, img = Pn.img[P.f], sw = Pn.sw[P.f], N = GLR.CN, tp = Pn.part[P.f] || [0, 1, 0, 1];
+    var dx = (1 - tp[1]) * N, dyy = tp[2] * N, dw = (tp[1] - tp[0]) * N, dh = (tp[3] - tp[2]) * N;   // (in the mirrored frame the painter drew in)
+    g3[0].setTransform(-1, 0, 0, 1, N, 0); g3[0].drawImage(img, dx, dyy, dw, dh); g3[0].setTransform(1, 0, 0, 1, 0, 0);
     if (sw && !st.reduced) {
       var t = GS.pTmp || (GS.pTmp = mk()); if (t.width !== N) { t.width = t.height = N; }
-      var x = t.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, N, N); x.drawImage(img, 0, 0, N, N);
-      x.globalCompositeOperation = 'destination-in'; x.drawImage(sw, 0, 0, N, N); x.globalCompositeOperation = 'source-over';
+      var x = t.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, N, N); x.drawImage(img, dx, dyy, dw, dh);
+      x.globalCompositeOperation = 'destination-in'; x.drawImage(sw, dx, dyy, dw, dh); x.globalCompositeOperation = 'source-over';
       g3[1].setTransform(-1, 0, 0, 1, N, 0); g3[1].drawImage(t, 0, 0, N, N); g3[1].setTransform(1, 0, 0, 1, 0, 0);
     }
   }
@@ -8658,6 +8796,7 @@ function mountSky(el, opts) {
         var order = viewFaces(), f = -1, i;
         for (i = 0; i < order.length; i++) if (!GS.newFaces[order[i]]) { f = order[i]; break; }
         if (f < 0) return any;
+        if (GS.pv && f === GS.pv.back) { GS.newFaces[f] = 1; continue; }   // (the painted garden: nothing behind you to see)
         var cvs = faceCanvases(), N = GLR.CN;
         cvs.forEach(function (c) { clearC(c); });
         var fc = faceCamera(f, N, N); fc.cube = true; var gS = cvs[0].getContext('2d'), gN = cvs[3].getContext('2d');
@@ -8882,17 +9021,23 @@ function mountSky(el, opts) {
     U.uMoss0 = vsc(MOSS[0], 1 / 255); U.uMoss1 = vsc(MOSS[1], 1 / 255); U.uMoss2 = vsc(MOSS[2], 1 / 255);
     GS.fallOn = !town && !!(gF && gF.hill && gF.pond);   // the 滝 set moving in the shader: its sheet, the foot of it in the pool
     if (GS.fallOn) { var fll = GD.LAY.fall, fT = gP(fll.x, fll.ytop, fll.ztop - 0.04), fB = gP(fll.x, -0.03, fll.zbot - 0.07), fF = gP(fll.x, 0, fll.zbot + 0.1); U.uFall = [fT[0], fT[1], fT[2], fll.wd * 0.5]; U.uFall2 = [fB[0], fB[1], fB[2], fll.wd * 0.62]; U.uFall3 = [fF[0], fF[1], st.reduced ? 0 : st.season === 'winter' ? 0.35 : 1, Lg.wet ? 1 : 0]; }
-    var kf = []; if (GS.koi) GS.koi.forEach(function (k) { // koi wander and turn back from the shore
+    if (GS.koi && GLR.koiOK && !GLR.koiOK()) { var ka = koiAtlas(); if (ka) GLR.koiAtlas(ka); }   // (the fish drawn a row a frame, then handed to the water)
+    var kf = [], kf2 = []; if (GS.koi) GS.koi.forEach(function (k, ki) { // koi wander and turn back from the shore
+      var turn = 0;
       if (!st.reduced && dt > 0) {
-        k.w += dt * 0.7; var turn = (vnoise(k.w, 3.7) - 0.5) * 1.6, ax = k.x + Math.cos(k.a) * 0.55, az = k.z + Math.sin(k.a) * 0.55;
+        k.w += dt * 0.7; turn = (vnoise(k.w, 3.7) - 0.5) * 1.6; var ax = k.x + Math.cos(k.a) * 0.55, az = k.z + Math.sin(k.a) * 0.55;
         if (GD.pondBase(ax, az) > -0.3) { var l1 = GD.pondBase(k.x + Math.cos(k.a + 0.6) * 0.55, k.z + Math.sin(k.a + 0.6) * 0.55), l2 = GD.pondBase(k.x + Math.cos(k.a - 0.6) * 0.55, k.z + Math.sin(k.a - 0.6) * 0.55); turn = l1 < l2 ? 2.2 : -2.2; }
         k.a += turn * dt; k.x += Math.cos(k.a) * k.v * dt; k.z += Math.sin(k.a) * k.v * dt;
         if (GD.pondBase(k.x, k.z) > -0.1) { k.x -= Math.cos(k.a) * k.v * dt * 2; k.z -= Math.sin(k.a) * k.v * dt * 2; k.a += Math.PI * 0.5; }
       }
-      kf.push(k.x - GD.VX, k.z - GD.VZ, k.a, k.s);
+      k.ph = (k.ph || ki * 0.37) + (st.reduced ? 0 : dt * (0.7 + k.v * 3.5 + Math.abs(turn) * 0.4));   // (the tail beats faster as it swims and turns)
+      k.cv = (k.cv || 0) + ((st.reduced ? 0 : clamp(turn / Math.max(k.v, 0.05) * k.s * 0.6, -1.2, 1.2)) - (k.cv || 0)) * Math.min(1, dt * 3);   // (its body bent round the turn)
+      k.dp = 0.1 + 0.32 * vnoise(k.w * 0.35 + ki * 5.1, 8.3);   // (rising toward the light and sinking again)
+      kf.push(k.x - GD.VX, k.z - GD.VZ, k.a, k.s); kf2.push(k.ph, k.cv, k.dp, ki % 6);
     });
     while (kf.length < 24) kf.push(0, 0, 0, 0);
-    U.uKoi = kf;
+    while (kf2.length < 24) kf2.push(0, 0, 0, 0);
+    U.uKoi = kf; U.uKoi2 = kf2;
     var fr = GS.faceReady; U.uFA = [fr[0], fr[1], fr[2]]; U.uFB = [fr[3], fr[4], fr[5]]; U.uFgOn = 1; U.uWrap = 0;
     // sway: the trees lean and rock with the shared wind (the top moves most)
     var sw = st.reduced ? 0 : Math.min(3.2, wind.strength), wvec = windVec(wind), gale = !st.reduced && (st.weather === 'typhoon' || st.weather === 'blizzard');
@@ -8944,6 +9089,8 @@ function mountSky(el, opts) {
     if (U.uG[2] > 0 || U.uG[0] > 0) F.push('F_WET');
     if (U.uFgOn > 0.5 && GS.faceReady.indexOf(1) >= 0) F.push('F_FG');
     if (U.uBackOn) F.push('F_BACK');
+    if (GS.gm && GS.koi && GLR.koiOK && GLR.koiOK()) F.push('F_KOIA');
+    if (GS.pnt) F.push('F_PAINTED');
     U.__F = F;
     GLR.draw(V, U, Ss, dm); GS.lastDraw = [V, U, Ss, dm];
     // ---- the 2D overlay: lantern glows, labels, weather particles, drips ----
@@ -9227,7 +9374,9 @@ function mountSky(el, opts) {
   function spotPrefs() { try { var v = JSON.parse(localStorage.getItem(SPOT_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
   function spotFind(id) { var r = null; (st.spots || []).forEach(function (p) { if (p.id === id) r = p; }); return r; }
   function pickSpot(want) {
-    var list = spotList(st.world, st.stageRaw, st.world === 'town' ? st.TF : st.F); st.spots = list;
+    var list = spotList(st.world, st.stageRaw, st.world === 'town' ? st.TF : st.F);
+    if (paintedMode()) list = paintedSpots(list, st.F);
+    st.spots = list;
     var mem = st.spotMem && st.spotMem[st.world], id = want || (st.spotW === st.world ? st.spot : null) || mem || spotPrefs()[st.world], sp = spotFind(id) || list[0];
     var moved = st.spot !== sp.id || st.spotW !== st.world || !st.spotAt || st.spotAt.join() !== sp.at.join();
     st.spot = sp.id; st.spotW = st.world; st.spotAt = sp.at; st.spotTo = sp.to; st.spotProps = sp.props; st.spotMoon = sp.moon; st.spotPitch = sp.pitch;
@@ -9235,7 +9384,7 @@ function mountSky(el, opts) {
     useEye(); renderSpots(); return moved;
   }
   function saveSpot() { st.spotMem = st.spotMem || {}; st.spotMem[st.world] = st.spot; try { var pr = spotPrefs(); pr[st.world] = st.spot; localStorage.setItem(SPOT_KEY, JSON.stringify(pr)); } catch (e) { } }
-  function useEye() { setEye(st.world, st.spotAt); var k = st.world + '|' + st.spot + '|' + (st.spotAt || []).join(); if (GS.eyeKey !== k) { GS.eyeKey = k; GS.rv = null; } }
+  function useEye() { setEye(st.world, st.spotAt); var k = st.world + '|' + st.spot + '|' + (st.spotAt || []).join(); if (GS.eyeKey !== k) { GS.eyeKey = k; GS.rv = null; } pvUpdate(); }
   function renderSpots() {
     var list = st.spots || [], cur = spotFind(st.spot), key = st.spot + '|' + list.map(function (p) { return p.id + ':' + p.ja; }).join();
     if (key === spotsEl.dataset.key) return;   // (nothing new: leave the bar, its scroll and its fading alone)
@@ -9263,6 +9412,7 @@ function mountSky(el, opts) {
   function spotGo(id) {
     if (dead || xf && xf.wait || st.turn) return;
     var sp = spotFind(id); if (!sp || sp.id === st.spot) return;
+    if (GS.pv) { if (lab.classList.contains('on')) hideLabel(); GS.inert = null; spotArrive(sp); return; }   // (the painted garden: no walk round, nothing is painted behind you; the new place fades in, facing its view)
     var v = spotEyeVec(sp.at), yaw = norm360(Math.atan2(v[0], v[1]) * R2D), dy = ((yaw - cam.yaw) % 360 + 540) % 360 - 180;
     if (lab.classList.contains('on')) hideLabel();
     GS.inert = null;
@@ -9367,7 +9517,9 @@ function mountSky(el, opts) {
         for (i = 0; i < DS * DS; i++) { var a = px[i * 4 + 3] / 255; im.data[i * 4] = px[i * 4] + 255 * (1 - a) * 0.3; im.data[i * 4 + 1] = px[i * 4 + 1]; im.data[i * 4 + 2] = px[i * 4 + 2] + 255 * (1 - a) * 0.3; im.data[i * 4 + 3] = 255; }
         x.putImageData(im, 0, 0); var o = mk(); o.width = o.height = n || 512; o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return o.toDataURL(); },
       readFaces: function () { var o = []; for (var w = 0; w < 3; w++) for (var i = 0; i < 6; i++) o.push(Math.round(GLR.readFace(w, i))); return o; },
-      painter: function () { var P = GS.pnt; return P ? { done: P.img.filter(Boolean).length, fail: P.fail.filter(Boolean).length, busy: P.busy, eye: P.eye, house: P.skipHouse } : null; },
+      koiF: function () { return [st.stageRaw, st.F && st.F.koi, st.F && st.F.pond, !!GS.gm]; },
+      koi: function () { return GS.koi ? GS.koi.map(function (k) { return [k.x - GD.VX, k.z - GD.VZ, k.dp, k.ph, k.cv]; }) : null; }, feats: function () { return GS.lastDraw && GS.lastDraw[1].__F; },
+      painter: function () { var P = GS.pnt; return P ? { done: P.img.filter(Boolean).length, fail: P.fail.filter(Boolean).length, busy: P.busy, at: P.at, pre: P.pre.length, secs: P.t1 ? +(P.t1 - P.t0).toFixed(1) : null, src: P.src } : null; },
       repaintFace: function (f) { GS.newFaces = [1, 1, 1, 1, 1, 1]; GS.newFaces[f] = 0; GS.painting = null; var n = 0; while (GS.newFaces[f] === 0 && ++n < 9) glPaintStep(1e5); return GS.cv; },
       faceItems: function (f) { var N = 256, c = mk(); c.width = c.height = N; var fc = faceCamera(f, N, N); fc.cube = true; var res = []; GS.items.forEach(function (it, i) { var x = clearC(c), S = new SceneCtx(x, x, fc, GS.L, 1, 1); try { it.draw(S); } catch (e) { } var d = x.getImageData(0, 0, N, N).data, sa = 0, cnt = 0; for (var k = 3; k < d.length; k += 4) { sa += d[k]; if (d[k] > 0) cnt++; } res.push([i, it.d, Math.round(sa / (N * N)), cnt]); }); return res; },
       setQ: function (q) { GS.q = q; glResize(); render(0); },
@@ -9384,7 +9536,7 @@ function mountSky(el, opts) {
       finish: function () { if (!glOn()) return; st.now = nowS(); render(0); var n = 0; while (GS.painting || GS.newFaces.indexOf(0) >= 0) { glPaintStep(1e5); if (++n > 50) break; } GS.domeKey = ''; glDomeWork(st.now, GLR.DS); GS.domeFade = 1; GS.domeFadeT = -1e9; glDomeWork(st.now + 100, 0); render(0); } }
   };
 }
-var MogiSky = { STAGES30: true, STAGES32: true, mount: mountSky, moonPhase: moonPhase,windAt: envWind, weatherAt: envWeather, fireworksAt: envFireworks, _model: { windAt: windAt, weatherAt: weatherAt, fireworksAt: fireworksAt, afterRainAt: afterRainAt }, _astro: { skyFrame: skyFrame, planetPos: planetPos, altAzOf: altAzOf, vecRD: vecRD, mul3: mul3, refract: refract } };
+var MogiSky = { STAGES30: true, STAGES32: true, mount: mountSky, paintAhead: paintAhead, moonPhase: moonPhase,windAt: envWind, weatherAt: envWeather, fireworksAt: envFireworks, _model: { windAt: windAt, weatherAt: weatherAt, fireworksAt: fireworksAt, afterRainAt: afterRainAt }, _astro: { skyFrame: skyFrame, planetPos: planetPos, altAzOf: altAzOf, vecRD: vecRD, mul3: mul3, refract: refract } };
 if (typeof window !== "undefined") { window.MogiSky = MogiSky; if (window.__mogiDebug) window.__mogiInt = { paintSkyBG: paintSkyBG, projectStars: projectStars, drawStars: drawStars, drawFaint: drawFaint, growTree: growTree, sceneLight: sceneLight, SceneCtx: SceneCtx, gardenItems: gardenItems, townItems: townItems }; }
 
 /* ---- 15_fx.js ---- */
