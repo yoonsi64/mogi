@@ -4396,3 +4396,25 @@ html.dark .sc-seal { mix-blend-mode: normal; }
 .practice-btn.tt-open span { font-weight: normal; font-size: 0.8rem; opacity: 0.85; }
 .tt-legend { font-size: 0.8rem; color: var(--text-sub); margin: 2px 0 8px; }
 .tutor .tt-go { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); }
+.tt-furi { margin-left: auto; display: inline-flex; align-items: baseline; gap: 3px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--border-light); border-radius: 16px; background: var(--surface); color: var(--text-main); font: inherit; font-size: 0.8rem; font-weight: bold; width: auto; cursor: pointer; }   /* (as the ふりがな button of 文型クイズ) */
+.tt-furi small { font-size: 0.68rem; font-weight: normal; }
+.tt-furi.on { border-color: var(--active-blue); color: var(--active-blue); background: var(--accent-soft); }
+.tt-top .tt-furi + .tt-count { margin-left: 6px; }
+html.no-furigana .tutor.tt-furi-on rt { display: revert; }       /* the チューター's own switch: its readings show whatever 設定 says */
+.tutor ruby.tt-rb rt { font-size: 0.55em; }
+/* チューター: 使い分け (a choice per sentence) and 誤用 (underlined parts, numbered) */
+.tt-pair { margin-top: 6px; }
+.tt-prow { padding: 10px 0 12px; border-bottom: 1px dashed var(--border-light); }
+.tt-prow .sentence-text { font-size: 1.05rem; line-height: 1.9; }
+.tt-pn { margin-right: 4px; font-weight: bold; color: var(--text-sub); }
+.tt-pick { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.tt-chip { flex: 1; min-width: 40%; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: 10px; background: var(--bg-paper); color: var(--text-main); font: inherit; font-size: 1rem; cursor: pointer; }
+.tt-chip.on { border-color: var(--active-blue); color: var(--active-blue); background: var(--accent-soft); font-weight: bold; }
+.tt-chip.right { border-color: var(--correct-color); color: var(--correct-color); background: rgba(0, 128, 0, 0.07); font-weight: bold; }
+.tt-chip.wrong { border-color: var(--incorrect-color); color: var(--incorrect-color); background: rgba(153, 0, 0, 0.06); }
+.tt-pair .btn-group { margin-top: 12px; }
+.tt-seg { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.tt-sn { font-size: 0.72em; vertical-align: super; margin-right: 1px; text-decoration: none; display: inline-block; color: var(--text-sub); }
+.tt-seg.tt-bad { text-decoration-color: var(--incorrect-color); color: var(--incorrect-color); }
+.tt-err2 { margin-top: 14px; }
+.tt-cont { color: var(--text-sub); margin-left: 2px; }
