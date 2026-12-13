@@ -7689,8 +7689,9 @@ var GLSL_STAR_VS = [
 ].join('\n');
 var GLSL_STAR_FS = GLSL_P + GLSL_COMMON + '\n' + GLSL_DOME + '\n' + [
   'varying vec3 vCol; varying vec3 vD; varying float vSig; varying float vB; varying float vHalo; varying float vHR; varying float vSize;',
-  'void main() { vec2 q = (gl_PointCoord - 0.5) * vSize; float r2 = dot(q, q);',
-  '  float I = vB * exp(-r2 / (2.0 * vSig * vSig)) + vHalo * exp(-sqrt(r2) / vHR);',
+  'void main() { vec2 q = (gl_PointCoord - 0.5) * vSize; float r2 = dot(q, q), r = sqrt(r2), R = vSize * 0.5 - 1.0;',
+  // the sprite is a square, capped at 64 px: let the glow die away to nothing inside its circle, so a bright planet's halo never shows the square's edge
+  '  float I = (vB * exp(-r2 / (2.0 * vSig * vSig)) + vHalo * max(exp(-r / vHR) - exp(-R / vHR), 0.0)) * (1.0 - smoothstep(0.55 * R, R, r));',
   '  float T = 1.0 - domeC(vD).a;',
   '  gl_FragColor = vec4(vCol * min(I, 2.5) * T, 0.0); }'
 ].join('\n');
