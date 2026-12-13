@@ -3807,6 +3807,10 @@ html.dark .home-pill.go small { color: rgba(13,17,23,.75); }
 .home-pill { white-space: nowrap; overflow: hidden; flex: none; }
 .home-pill small { flex: 1 1 auto; min-width: 0; text-align: left; }
 .home-pill.go { flex: 1 1 0; }
+.home-pills { min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; overflow: hidden; }
+.home-pill.go { width: 0; min-width: 0; }
+.home-today > * { min-width: 0; }
+.home-pill-n { flex: none; font-weight: normal; font-size: 0.72rem; opacity: 0.85; }   /* (how far through: always shown, the place name gives way) */   /* (the row no wider than the card, whatever the browser makes of a button: a long place name ends in …) */
 
 /* today card, balanced: ring and text centred on one another; the week as seven even columns across the text; stats left, exam chip right */
 .home .home-today { align-items: center; gap: 14px; padding: 12px 14px; }

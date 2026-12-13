@@ -2633,7 +2633,7 @@
         var first = LIBRARIES[0];
         // the next things to do, as small pills in the today card: carry on (or start) and, when any are due, 復習
         var startBtn = last
-            ? '<button id="home-resume" class="home-pill go">▶ 続きから<small>' + (isMultiLib() ? escapeHtml(getLib(last.lib).short || getLib(last.lib).title) + '・' : '') + escapeHtml(placeLabel(getLib(last.lib), last.week, last.day)) + ' ' + last.status.answered + '/' + last.status.max + '</small></button>'
+            ? '<button id="home-resume" class="home-pill go">▶ 続きから<small>' + (isMultiLib() ? escapeHtml(getLib(last.lib).short || getLib(last.lib).title) + '・' : '') + escapeHtml(placeLabel(getLib(last.lib), last.week, last.day)) + '</small><span class="home-pill-n">' + last.status.answered + '/' + last.status.max + '</span></button>'
             : first ? '<button id="home-start" class="home-pill go">▶ 教材を選ぶ</button>' : '';
         var pills = startBtn;
         // 今日の復習 as a bar under the week's graph: how much of today's set is done; tap it to review (or, once done, for one more set)

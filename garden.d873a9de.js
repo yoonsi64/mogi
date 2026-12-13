@@ -75,7 +75,7 @@ return cam;
 // 見上げる (the 3D view) paints the garden round each spot with this painter: one face of a cube map, 90 degrees square, from an eye
 // at (x, y, z) facing psi (0: -z, 90: +x; the yaw cameras see the world mirrored, so the faces are flipped when used) and pitched th
 // (positive down). Only the garden's lot is painted on the ground (the sky's own land runs on beyond it); the sky is left clear.
-var CUBE_X0=LX(-10.9),CUBE_X1=LX(11.9),CUBE_Z0=-2.6;
+var CUBE_X0=LX(-10.9),CUBE_X1=LX(11.9),CUBE_Z0=-2.6,DOOROPEN=false;
 function cubeCam(w,h,q){var th=q.th*Math.PI/180,ps=q.psi*Math.PI/180,NL=q.part?q.NL:w,F=NL/2,cx=q.part?NL/2-q.part[0]*NL:w/2,cy=q.part?NL/2-q.part[2]*NL:h/2,t=Math.tan(th);t=Math.max(-40,Math.min(40,t));
 return{rmin:q.rmin||0,noHouse:!!q.skipHouse,vert:q.th>45?1:q.th<-45?-1:0,isCam:true,yaw:1,cube:true,psi:ps||1e-9,cp:Math.cos(ps),sp:Math.sin(ps),near:0.25,s:Math.sin(th),c:Math.cos(th),x:q.x,y:q.y,z:q.z,F:F,cx:cx,cy:cy,hy:cy-F*t-0.36*F};}
 // 見上げる's painted places: a picture like 縁側から, painted round the eye at q but larger than a view (F, cx, cy given), so that
@@ -3490,8 +3490,10 @@ if(glow)addGlow(wc,12,0.5,true);
 ctx.strokeStyle=rgb(shade([120,100,70],nF));ctx.lineWidth=0.5;
 for(var k=-2;k<=2;k++){ctx.beginPath();ctx.moveTo(wc.x+k*r*0.38,wc.y-r*Math.sqrt(1-Math.pow(k*0.38,2)));ctx.lineTo(wc.x+k*r*0.38,wc.y+r*Math.sqrt(1-Math.pow(k*0.38,2)));ctx.stroke();}
 ctx.strokeStyle=rgb(shade([90,70,50],nF));ctx.lineWidth=0.8;ctx.beginPath();ctx.ellipse(wc.x,wc.y,r,r,0,0,TAU);ctx.stroke();
-var sx0=X0+0.98,sx1=X1-0.05,np=4;
+var sx0=X0+0.98,sx1=X1-0.05,np=4,dOpen=DOOROPEN&&EVT!=='hinamatsuri';
+if(dOpen){try{doorRoom(ctx,doorGeo(),glow,function(c){return c;},seasonName(),EVT);}catch(e){}}   // (見上げる, the door opened: the room behind the middle two, those two slid behind the outer ones)
 for(var q=0;q<np;q++){
+if(dOpen&&(q===1||q===2))continue;
 if(EVT==='hinamatsuri'&&(q===1||q===2)){if(q===1)teaInterior(ctx,lerp(sx0,sx1,1/np),lerp(sx0,sx1,3/np),glow);continue;}
 var a2=lerp(sx0,sx1,q/np)+0.02,b2=lerp(sx0,sx1,(q+1)/np)-0.02;
 quad3(ctx,[[a2,FH+0.3,ZW-0.01],[b2,FH+0.3,ZW-0.01],[b2,2.0,ZW-0.01],[a2,2.0,ZW-0.01]],glow?shoji:shade(shoji,nF,{amb:1.2}));
@@ -3501,6 +3503,10 @@ for(var m=1;m<3;m++){var xx=lerp(a2,b2,m/3),p=P(xx,FH+0.3,ZW-0.02),p2=P(xx,2.0,Z
 for(m=1;m<6;m++){var yy=lerp(FH+0.3,2.0,m/6),p3=P(a2,yy,ZW-0.02),p4=P(b2,yy,ZW-0.02);ctx.beginPath();ctx.moveTo(p3.x,p3.y);ctx.lineTo(p4.x,p4.y);ctx.stroke();}
 if(glow)addGlow(P((a2+b2)/2,1.3,ZW),13,0.5,true);
 }
+if(dOpen)[0,3].forEach(function(q3){var a3=lerp(sx0,sx1,q3/np)+0.03,b3=lerp(sx0,sx1,(q3+1)/np)-0.01,zz=ZW-0.03;
+quad3(ctx,[[a3,FH+0.3,zz],[b3,FH+0.3,zz],[b3,2.0,zz],[a3,2.0,zz]],glow?shoji:shade(shoji,nF,{amb:1.2}));quad3(ctx,[[a3,FH+0.02,zz],[b3,FH+0.02,zz],[b3,FH+0.3,zz],[a3,FH+0.3,zz]],shade([130,104,76],nF));
+ctx.strokeStyle=glow?'rgba(120,80,40,0.75)':rgb(shade([150,130,100],nF));ctx.lineWidth=0.4;for(var m3=1;m3<3;m3++){var x3=lerp(a3,b3,m3/3),p5=P(x3,FH+0.3,zz-0.01),p6=P(x3,2.0,zz-0.01);ctx.beginPath();ctx.moveTo(p5.x,p5.y);ctx.lineTo(p6.x,p6.y);ctx.stroke();}
+for(m3=1;m3<6;m3++){var y3=lerp(FH+0.3,2.0,m3/6),p7=P(a3,y3,zz-0.01),p8=P(b3,y3,zz-0.01);ctx.beginPath();ctx.moveTo(p7.x,p7.y);ctx.lineTo(p8.x,p8.y);ctx.stroke();}});
 quad3(ctx,[[X0,2.0,ZW-0.03],[X1,2.0,ZW-0.03],[X1,2.1,ZW-0.03],[X0,2.1,ZW-0.03]],shade(wood,nF));
 [X0,X0+0.97,X1].forEach(function(x2){quad3(ctx,[[x2-0.06,FH,ZW-0.04],[x2+0.06,FH,ZW-0.04],[x2+0.06,WT,ZW-0.04],[x2-0.06,WT,ZW-0.04]],shade([84,62,46],nF));});
 }
@@ -6769,7 +6775,7 @@ return p;
 async function renderStatic(job){if(job.cube||job.pic){cubeGuard(true);try{return await renderStatic0(job);}finally{cubeGuard(false);}}return renderStatic0(job);}
 async function renderStatic0(job){
 var t0=now(),PH={},tp=t0;function mark(n){var t=now();PH[n]=Math.round(t-tp);tp=t;}
-setupScene(job);GLOWS=[];SWAYG=[];TMPS=[];
+setupScene(job);GLOWS=[];SWAYG=[];TMPS=[];DOOROPEN=!!(job.pic&&job.pic.door);
 var tick=makeTicker(job,job.budget||24),tk;
 var bw=job.bw,bh=job.bh,out=mkCanvas(bw,bh),ctx=out.getContext('2d');
 GRAINPAT=makeGrainPat(ctx);
@@ -6887,6 +6893,7 @@ var hzy=(CAM.cy-CAM.F*CAM.s/CAM.c)*KS,hzg=cgx.createLinearGradient(0,hzy-3*KS,0,
 ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='destination-in';ctx.drawImage(cvg,0,0);ctx.restore();}
 if(skm){var sx2=skm.getContext('2d');sx2.setTransform(1,0,0,1,0,0);sx2.globalCompositeOperation='destination-out';sx2.drawImage(gc,0,0,qw,qh);sx2.drawImage(obj,0,0,qw,qh);try{var skd=sx2.getImageData(0,0,qw,qh),sdd2=skd.data;for(var q9=3;q9<sdd2.length;q9+=4){var a9=(sdd2[q9]-140)*2.2;sdd2[q9]=a9<0?0:a9>255?255:a9;}sx2.putImageData(skd,0,0);}catch(e){}}
 freeTmps();mark('mask');
+DOOROPEN=false;
 return{canvas:out,sway:sway,mask:wm,occ:occ,sky:skm,glows:glows.filter(function(g){return!g.pool;}),grass:engGrassCull(SWAYG.slice()),ms:now()-t0,phases:PH};
 }
 function goldLight(ctx,gc,obj,bw,bh){
@@ -14458,7 +14465,7 @@ return p;
 }
 function picGet(q){   // the place's picture: kept on the phone; asked for as a draft, a quick rough one (a tenth of the work) while the full one is not yet painted
 var base=q.base||cur.spec,sp=picSpec(q,base),pc=q.pic,ks=pc.ks||2,kp=String(base.key).split('|');kp[2]=sp.season;kp[3]=sp.light;
-var key=kp.slice(0,6).join('|')+'|pic2|'+[pc.x,pc.y,pc.z].map(function(v){return(+v).toFixed(2);}).join(',')+'|'+[pc.psi,pc.th,pc.F,pc.W,pc.H,pc.cx,pc.cy,ks].map(function(v){return(+v).toFixed(1);}).join(',')+(pc.eng?'|e':'')+'|'+(pc.rmin||0)+(pc.skipHouse?'|h':'');
+var key=kp.slice(0,6).join('|')+'|pic2|'+[pc.x,pc.y,pc.z].map(function(v){return(+v).toFixed(2);}).join(',')+'|'+[pc.psi,pc.th,pc.F,pc.W,pc.H,pc.cx,pc.cy,ks].map(function(v){return(+v).toFixed(1);}).join(',')+(pc.eng?'|e':'')+(pc.door?'|d1':'')+'|'+(pc.rmin||0)+(pc.skipHouse?'|h':'');
 var mem=function(k){for(var i=0;i<PICM.length;i++)if(PICM[i].key===k)return PICM[i];return null;};
 var m=mem(key);if(m&&(m.done||!q.draft))return m.p;
 var dm=q.draft?mem(key+'|d'):null;if(dm&&!m)return dm.p;

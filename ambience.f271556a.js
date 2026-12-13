@@ -8215,8 +8215,9 @@ function picHit(pc, r) { // where a direction (east, north, up) falls in a place
   var px = pc.cx + pc.F * qx / d, py = pc.cy - pc.F * (Y * Math.cos(th) + qz * Math.sin(th)) / d;
   return px >= 1 && px <= pc.W - 1 && py >= 1 && py <= pc.H - 1;
 }
+var PIC_PTS = null;
 function picIn(pcs, cm, w, h) { // the whole view inside the place's pictures
-  var P9 = [[0, 1], [0.5, 1], [1, 1], [0, 0.5], [1, 0.5], [0, 0], [0.5, 0], [1, 0], [0.25, 1], [0.75, 1], [0, 0.25], [1, 0.25], [0, 0.75], [1, 0.75], [0.25, 0], [0.75, 0], [0.5, 0.5]];
+  var P9 = PIC_PTS || (PIC_PTS = (function () { var a = [[0.5, 0.5]], i; for (i = 0; i <= 8; i++) { var u = i / 8; a.push([u, 0], [u, 1], [0, u], [1, u]); } return a; })());   // (along every edge: no gap between two pictures slips through)
   for (var i = 0; i < P9.length; i++) { var r = cm.ray(P9[i][0] * w, P9[i][1] * h), ok = false; for (var j = 0; j < pcs.length && !ok; j++) ok = picHit(pcs[j], r); if (!ok) return false; }
   return true;
 }
@@ -8806,6 +8807,7 @@ function mountSky(el, opts) {
       var pz = picZoom(w, h); z = z ? Math.max(z, pz * 0.999) : pz; p = clamp(p, L.p0, L.p1);
       var pcs = L.pics.filter(function (q, i) { return !i || GS.pnt && GS.pnt.side && GS.pnt.side[i - 1]; }), fit = function (yy, pp) { camSet0.call(cam, yy, pp, z, w, h); return picIn(pcs, cam, w, h); },   // (only as far round as is painted yet)
       dy0 = clamp(((y - L.yaw) % 360 + 540) % 360 - 180, -L.yr, L.yr), k, m, lo, hi;
+      if (!fit(L.yaw, L.pc)) { var zl = z, zh = 4; for (k = 0; k < 10; k++) { z = (zl + zh) / 2; if (fit(L.yaw, L.pc)) zh = z; else zl = z; } z = Math.min(4, zh * 1.12); }   // (a view taller or wider than the picture, full screen on a phone: closer in, till it fits)
       if (!fit(L.yaw + dy0, p)) {
         if (!fit(L.yaw, p)) { var dp = p - L.pc; lo = 0; hi = 1; for (k = 0; k < 12; k++) { m = (lo + hi) / 2; if (fit(L.yaw, L.pc + dp * m)) lo = m; else hi = m; } p = L.pc + dp * lo; }
         lo = 0; hi = 1; for (k = 0; k < 12; k++) { m = (lo + hi) / 2; if (fit(L.yaw + dy0 * m, p)) lo = m; else hi = m; } y = L.yaw + dy0 * lo;
@@ -8835,13 +8837,19 @@ function mountSky(el, opts) {
     var faces = [0, 1, 2, 3, 4, 5].filter(function (f) { return f !== pv.back; });
     var pre = [];   // the other places, painted ahead (the painter keeps them on the phone)
     (st.spots || []).forEach(function (sp) { if (sp.id !== st.spot) { var b = pvFor(sp.at, sp.to).back; [0, 1, 2, 3, 4, 5].forEach(function (f) { if (f !== b) { var aj = painterJob(sp.at, sp.to, f, N); aj.ahead = true; pre.push(aj); } }); } });
-    GS.pnt = { t0: nowS(), key: GS.cubeKey, main: c ? c.main || null : null, side: c ? c.side || [] : [], dr: c ? c.dr || [] : [], atlasDraft: c ? !!c.atlasDraft : false, atlas: c ? c.atlas || null : null, img: c ? c.img : [], sw: c ? c.sw : [], wm: c ? c.wm || [] : [], part: c ? c.part : [], fail: [], faces: faces, pre: pre, items: keep, rmin: RMIN, busy: false, at: st.spotAt, to: st.spotTo, N: N };
+    GS.pnt = { t0: nowS(), key: GS.cubeKey, dpics: c ? c.dpics || [] : [], main: c ? c.main || null : null, side: c ? c.side || [] : [], dr: c ? c.dr || [] : [], atlasDraft: c ? !!c.atlasDraft : false, atlas: c ? c.atlas || null : null, img: c ? c.img : [], sw: c ? c.sw : [], wm: c ? c.wm || [] : [], part: c ? c.part : [], fail: [], faces: faces, pre: pre, items: keep, rmin: RMIN, busy: false, at: st.spotAt, to: st.spotTo, N: N };
     if (!c) { PCACHE.push({ key: GS.cubeKey, img: GS.pnt.img, sw: GS.pnt.sw, wm: GS.pnt.wm, dr: GS.pnt.dr, part: GS.pnt.part }); if (PCACHE.length > 2) PCACHE.shift(); }
     painterNext();
   }
+  function doorAt() { var T = GD.TH, a = T.X0 + 0.98, b = T.X1 - 0.05; return { a: a, b: b, z: T.ZW, y0: T.FH + 0.02, y1: 2.0 }; }   // the teahouse's shoji front (garden coordinates)
+  function doorNeed() {   // which of the place's pictures show the teahouse's door
+    var pv = GS.pv; if (!pv || !pv.pics || !GD.feat(st.stageRaw).teahouse) return [];
+    var D = doorAt(), v = [(D.a + D.b) / 2 - GD.VX, D.z - GD.VZ, 1.2 + GZ], n = Math.hypot(v[0], v[1], v[2]), r = [v[0] / n, v[1] / n, v[2] / n];
+    return pv.pics.map(function (pc) { return picHit(pc, r); });
+  }
   function picAtlasFor(P) {   // the place's pictures in one texture: side by side, each with its swaying parts (left) and where its pond shows (right) under it at half size
     var pv = GS.pv; if (!pv || !P.main) return;
-    var L = [{ pic: P.main, pc: pv.pics[0] }]; (P.side || []).forEach(function (q, i) { if (q && q.pic) L.push({ pic: q.pic, pc: pv.pics[i + 1] }); });
+    var dp = st.doorOpen ? P.dpics || [] : [], L = [{ pic: dp[0] || P.main, pc: pv.pics[0] }]; (P.side || []).forEach(function (q, i) { if (q && q.pic) L.push({ pic: dp[i + 1] || q.pic, pc: pv.pics[i + 1] }); });   // (the teahouse's door open: its open pictures where they are painted)
     var x0 = 0, Hm = 0, B = L.map(function (q) { var c0 = q.pic.canvas, Wp = c0.width, Hp = c0.height, hw = Math.ceil(Wp / 2), hh = Math.ceil(Hp / 2), bw = Math.max(Wp, hw * 2 + 4), b = { q: q, Wp: Wp, Hp: Hp, hw: hw, hh: hh, x: x0 }; x0 += bw + 4; Hm = Math.max(Hm, Hp + 2 + hh); return b; });
     var a = P.atlasC || (P.atlasC = mk()); a.width = x0; a.height = Hm; var x = a.getContext('2d'); x.clearRect(0, 0, a.width, a.height);
     var R = [], K = [], H = [], O = [];
@@ -8855,7 +8863,7 @@ function mountSky(el, opts) {
     while (R.length < 12) { R.push(1, 0, 0, 1); K.push(1, 0, 0, 0); H.push(1, 1, 0, 0); O.push(0, 0, 0, 0); }
     P.atlas = { c: a, n: B.length, R: R, K: K, H: H, O: O, A: [a.width, a.height, B.length, 0], v: (P.atlas && P.atlas.v || 0) + 1 };
     if (typeof window !== 'undefined' && window.__mogiDebug) window.__picAtlas = a;
-    var pce = PCACHE.filter(function (q) { return q.key === P.key; })[0]; if (pce) { pce.atlas = P.atlas; pce.atlasDraft = P.atlasDraft; pce.main = P.main; pce.side = P.side; }
+    var pce = PCACHE.filter(function (q) { return q.key === P.key; })[0]; if (pce) { pce.atlas = P.atlas; pce.atlasDraft = P.atlasDraft; pce.main = P.main; pce.side = P.side; pce.dpics = P.dpics; }
     GS.picKey = null;
   }
   function painterNext() {
@@ -8865,6 +8873,11 @@ function mountSky(el, opts) {
     if (f < 0) for (i = 0; i < nS; i++) if (!P.side[i] && !P.sfail) { sd = i; break; }   // (then the pictures to either side, drafts first)
     if (f < 0 && sd < 0) for (i = 0; i < order.length; i++) if (P.faces.indexOf(order[i]) >= 0 && P.dr[order[i]] && !P.fail[order[i]]) { f = order[i]; break; }   // (then the full picture, over its draft)
     if (f < 0 && sd < 0) for (i = 0; i < nS; i++) if (P.side[i] && P.side[i].draft && !P.sfail) { sd = i; break; }
+    if (f < 0 && sd < 0 && !P.dfail) { var dn = doorNeed(); for (i = 0; i < dn.length; i++) if (dn[i] && !(P.dpics || [])[i] && (i === 0 ? P.main && !P.atlasDraft : P.side[i - 1] && !P.side[i - 1].draft)) {   // (the teahouse with its door open, from here: painted ahead, so that a tap opens it at once)
+      P.busy = true; var dj = painterJob(P.at, P.to, 4, 16), di = i; dj.pic = Object.assign({}, pv0.pics[i], { door: 1 }); dj.picOnly = true; dj.ahead = !st.doorOpen; P.dpics = P.dpics || [];
+      var ddone = function (r) { P.busy = false; if (dead || GS.pnt !== P) return; if (r && r.pic && !r.draft) { P.dpics[di] = r.pic; if (st.doorOpen) picAtlasFor(P); } else P.dfail = true; painterNext(); };
+      try { Promise.resolve(o.painter(dj)).then(ddone, function () { ddone(null); }); } catch (e) { ddone(null); }
+      return; } }
     if (sd >= 0) {
       P.busy = true; var sj = painterJob(P.at, P.to, 4, 16); sj.pic = pv0.pics[sd + 1]; sj.picOnly = true; sj.part = [0, 1, 0, 1]; if (!P.side[sd]) sj.draft = true;
       var sdone = function (r) { P.busy = false; if (dead || GS.pnt !== P) return; if (r && r.pic) { P.side[sd] = { pic: r.pic, draft: !!r.draft }; picAtlasFor(P); } else P.sfail = true; painterNext(); };
@@ -9383,6 +9396,13 @@ function mountSky(el, opts) {
   function gardenTap(x, y) {   // 見上げる in the garden: a lit lantern flares when tapped; a tap on the pond scatters food, and the koi come for it
     if (st.world !== 'garden' || !glOn()) return false;
     var t = st.now, S = sound();
+    if (GS.pv && GS.pv.pic && GS.pnt && GD.feat(st.stageRaw).teahouse) {   // the teahouse: its shoji slid open, or shut again
+      var D = doorAt(), bx = [1e9, 1e9, -1e9, -1e9], ok = true;
+      [[D.a, D.y0], [D.b, D.y0], [D.b, D.y1], [D.a, D.y1]].forEach(function (c) { var q = cam.p([c[0] - GD.VX, D.z - GD.VZ, c[1] + GZ]); if (!q) { ok = false; return; } bx[0] = Math.min(bx[0], q[0]); bx[1] = Math.min(bx[1], q[1]); bx[2] = Math.max(bx[2], q[0]); bx[3] = Math.max(bx[3], q[1]); });
+      if (ok && x > bx[0] - 6 && x < bx[2] + 6 && y > bx[1] - 6 && y < bx[3] + 6 && doorNeed().some(function (q) { return q; })) {
+        st.doorOpen = !st.doorOpen; if (S) S.cue('noren'); var Pn = GS.pnt; Pn.dfail = false; picAtlasFor(Pn); if (!Pn.busy) painterNext(); camDirty = true; kick(); return true;
+      }
+    }
     if (st.lights && (st.light === 'night' || st.light === 'dusk')) {
       var bi = -1, bd2 = 1e9; st.lights.forEach(function (L, i) { var p = cam.p(L.p); if (!p) return; var r = L.r * cam.F / p[2], d = Math.hypot(x - p[0], y - p[1]); if (d < Math.max(18, r * 0.45) && d < bd2) { bd2 = d; bi = i; } });
       if (bi >= 0) { GS.flares = GS.flares || {}; GS.flares[bi] = t; if (S) S.cue('lantern'); camDirty = true; kick(); return true; }
@@ -9680,6 +9700,7 @@ function mountSky(el, opts) {
         x.putImageData(im, 0, 0); var o = mk(); o.width = o.height = n || 512; o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return o.toDataURL(); },
       readFaces: function () { var o = []; for (var w = 0; w < 3; w++) for (var i = 0; i < 6; i++) o.push(Math.round(GLR.readFace(w, i))); return o; },
       koiF: function () { return [st.stageRaw, st.F && st.F.koi, st.F && st.F.pond, !!GS.gm]; },
+      doorScr: function () { var D = doorAt(), q = cam.p([(D.a + D.b) / 2 - GD.VX, D.z - GD.VZ, 1.2 + GZ]); return { q: q, need: doorNeed(), open: !!st.doorOpen, have: (GS.pnt && GS.pnt.dpics || []).map(function (p) { return !!p; }) }; },
       feed: function () { return GS.feed ? { x: GS.feed.x, z: GS.feed.z, t0: GS.feed.t0, now: st.now } : null; }, flares: function () { return GS.flares || null; }, lights: function () { return (st.lights || []).map(function (L) { var p = cam.p(L.p); return p ? [p[0], p[1]] : null; }); },
       koi: function () { return GS.koi ? GS.koi.map(function (k) { return [k.x - GD.VX, k.z - GD.VZ, k.dp, k.ph, k.cv]; }) : null; }, feats: function () { return GS.lastDraw && GS.lastDraw[1].__F; },
       painter: function () { var P = GS.pnt; return P ? { done: P.img.filter(Boolean).length, fail: P.fail.filter(Boolean).length, busy: P.busy, at: P.at, pre: P.pre.length, secs: P.t1 ? +(P.t1 - P.t0).toFixed(1) : null, src: P.src } : null; },
