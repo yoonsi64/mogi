@@ -19,7 +19,7 @@
             ] },
             { no: 2, title: '言語と認識', items: [
                 { genre: '言語', title: '相手依存の自己規定', author: '鈴木孝夫' },
-                { genre: '科学', title: '科学的「発見」とは', author: '小川眞里子' }
+                { id: 'ronri-2-2', genre: '科学', title: '科学的「発見」とは', author: '小川眞里子' }
             ] },
             { no: 3, title: '人間を見つめる', items: [
                 { genre: '人間', title: '分人とは何か', author: '平野啓一郎' },
@@ -182,6 +182,127 @@
                 text: '千葉県に生まれた。哲学者。十七世紀のヨーロッパの哲学者と二十世紀のフランスの哲学者を主な研究対象としつつ、〈暇と退屈の倫理学〉というテーマで現代社会についても考察する。主な著作に、『暇と退屈の倫理学』『ドゥルーズの哲学原理』『来るべき民主主義』『中動態の世界』などがある。',
                 source: '本文は『いつもそばには本があった。』（二〇一九年刊）による。'
             }
+        },
+        'ronri-2-2': {
+            id: 'ronri-2-2', book: 'seisen-ronri', part: '第一部', no: 2, chapter: '言語と認識', genre: '科学',
+            title: "科学的「発見」とは",
+            author: "小川眞里子",
+            authorHtml: "<ruby>小<rt>お</rt>川<rt>がわ</rt></ruby><ruby>眞<rt>ま</rt>里<rt>り</rt>子<rt>こ</rt></ruby>",
+            pages: [
+                { p: 34, lines: [
+                    "　「見ることは信じること。」とか、「百聞は一見に{r|如|し}かず。」などとことわざにもあるよう",
+                    "に、見るということは、私たちの信念を形成するうえでかなり大きなウエイトを占めてい",
+                    "る。現場を目撃したとか、{*|動かしがたい}証拠写真が挙がってきたという事態は、それだけ",
+                    "でことが明白であるように考えられる。しかし事実を観察するということは、それほど単",
+                    "純ではない。まずここのところに気づくことが肝心である。ここに挙げる事例は、筆者が",
+                    "勤務校で学生に見せているものなので、気楽に取り組んでみていただきたい。",
+                    "　まずは科学哲学者{n1|ノーウッド・ハンソン}が著書『知覚と発見』の中で紹介し",
+                    "ている例から一つを取り上げてみよう。図1である。学生に図を示して、「何",
+                    "が見えますか。」と尋ねると実にさまざまな答えが返ってくる。少々",
+                    "{*|突拍子もない}質問に学生たちは一瞬戸惑いながらも、過去にこんなもの、これに似たも",
+                    "{>|〔図1〕}"
+                ] },
+                { p: 35, lines: [
+                    "のを見たことがなかっただろうか、大急ぎで頭の中をサーチし始める。そして「二本の棒",
+                    "に毛虫が二匹ずつ付いている。」とか、「これは横に張り出した枝が払われた木の幹だ。」",
+                    "とか言う。あるいはなかには「お姉さんと妹が木に抱きついていて向こう側から手を回し",
+                    "ているところだ。」と言う女子学生や、「何か動物が木につかまっているところだ。」と言",
+                    "う学生もいる。後者の二人は、左右の二つずつの模様に、自分の視線が届かないところで",
+                    "つながりを持たせようとし、大きな木と想定したものの背後に{*|想像を膨らませ}ている。な",
+                    "かには木の背後に想像を巡らすのではなく、「これはビルの谷間を描いたもので、左右の",
+                    "窓からは部屋の中のにぎやかな話し声がワイワイと外に聞こえているのを示している。」",
+                    "と表現したユニークな学生もいた。先の学生が木という実質に見立てている部分をこの学",
+                    "生は空間とし、音を描き込んだと見るところがいかにもマンガ世代である。",
+                    "　「何が見えるか。」という先の問いに対し「姉妹や動物」と答えた学生と同じように、し",
+                    "かし端的に「コアラが見える。」と答える学生もいた。コアラなどどこにも描かれていな",
+                    "い絵に向かって「コアラが見える。」という発言は何を意味しているのだろうか。私たちは、",
+                    "直接視界にないものもかなり補いながら見ることができる。視界に存在するものだけより",
+                    "も、何かを補って見ることによって、いっそうふさわしい意味をくみ取ろうとする。",
+                    "　これについてハンソンは種明かしとして、ごく自然に一匹の熊が木につかまっている様"
+                ] },
+                { p: 36, lines: [
+                    "子を示している。そしてそのほかに彼",
+                    "が示したのは次の{?1}図2である。図1の",
+                    "情報からは、(イ)や(ロ)がふさわしくない",
+                    "ことはすぐに分かる。しかし下向きの",
+                    "熊は先の情報に不都合はない。更に、",
+                    "赤ちゃん熊をおんぶしているという想",
+                    "像まで可能である。",
+                    "{>|〔図2〕}",
+                    "　図1を得られたデータとし、図2を考えついた理論と見立てると、(イ)(ロ)はデータに照ら",
+                    "して正しくなく、(ハ)(ニ)は正しいということになる。しかしこのデータだけではそれ以上の",
+                    "{*|決着がつけられ}ない。では、データがあれば一意的に理論が導出されるかといえば、そも",
+                    "そもデータを解析する時点で、熊をとるか毛虫をとるかという、ある予見のもとにデータ",
+                    "を見ていることに注意せねばならない。",
+                    "　私たちの観察は、観察するときの状況や観察者の持つ背景知識によって左右される。つ",
+                    "まり、見るということはそれほど自明なことではない。机の上のパソコンだとか電話とい",
+                    "うように単純にして明快という場合ばかりではない。だからこそ入念な観察が必要なので"
+                ] },
+                { p: 37, lines: [
+                    "ある。次に図3はどうだろうか。何を想像されるだろうか。これ全体を一枚の絵として見る",
+                    "人は、高層ビルの窓と言ったりする。あるいはたくさん並んだ顕微鏡写真、点字を並べた",
+                    "もの、蛍が飛んでいるところ、雪、{n2|染色体}などいろいろな答えがある。ところがこちらか",
+                    "ら何も言わなくても、これが時系列に沿って並んでいると想定して眺める学生が少数なが",
+                    "ら必ず出てくる。あるとき、そうした見方をする学生がクラスの中からなかなか出てこな",
+                    "{>|〔図3〕}",
+                    "いのでやきもきしている",
+                    "と、一人がやや唐突に「二",
+                    "人の人間が見えます。」",
+                    "と言うので、クラス中が",
+                    "どっと笑いだしたことが",
+                    "あった。しかしそのあと",
+                    "様子を見ていると、意外",
+                    "な解答に笑いだした人た",
+                    "ちも、信じられないとい",
+                    "う表情から驚きの表情に",
+                    "変わってくる。"
+                ] },
+                { p: 38, lines: [
+                    "　実は図3は二人の人がダンスをしているのである。身体の要所要所にランプをつけて、",
+                    "暗がりで踊っていると言えば、そのように見えてくるのではないだろうか。柔道のような",
+                    "格闘技と考える人もいるが、とにかく二人の人間を読み取っているにはちがいない。私た",
+                    "ちは人が歩いたり走ったりする動作に、特別な関心を持っていつも観察してきているわけ",
+                    "ではない。しかし私たちの脳には、実に的確にその運動の特徴が刻み込まれている。それ",
+                    "ゆえ白い点の並びから人の動きを抽出することも可能なのだ。見るという行為を私たちは",
+                    "ベビーベッドに寝かされているときからずっと続けてきており、無意識のうちにさまざま",
+                    "なものを見て、膨大な量の学習を蓄積している。したがって、人の動きだと誰かが言いだ",
+                    "すと、ほとんど全員がそのように見ることができる。",
+                    "　熊の木登り、ダンスのコマ撮りを通して、観察することが多くの予断を伴うものであり、",
+                    "観察事実に意味を持たせるには、観察に先立つ理論がなければならないことがお分かりい",
+                    "ただけたと思う。観察に基礎を置くといっても、観察は千差万別である。発見と称する事",
+                    "柄は、端的な事実の観察によるものではなく、ある意図に沿ってデータを再編し構築する",
+                    "ものである。科学理論は、データから導出されるという、いわば外側からの要請に従って",
+                    "誕生するのではなく、観察する{n3|主体}が己の意図に沿って構成し構築するという主体的要素"
+                ] },
+                { p: 39, lines: [
+                    "を多分に含むものなのである。",
+                    "　私は学生とりわけ新入生に、毎年{*|工夫を凝らし}てさまざまな物を見せるのを楽しみにし",
+                    "ている。彼らは、このような設問を通してまず自分の想像力の貧困さを猛烈に反省する。",
+                    "友達に見えたのに自分には見えなかったとか、どんなに頑張ってもおんぶなんて絶対想像",
+                    "できないとか、ダンスなんて{*|つゆほども}思わなかったと。また自分は人の意見になんと影",
+                    "響されやすいのだろうと嘆く。そして次に感動する。なんて多くの見方があるのだろうと。",
+                    "単純な絵柄になんと多彩な意味を込めることができるのだろうと。そして「見ることは解",
+                    "釈することだ。」と考え始める。また発見（discover〈覆いを取る〉の意味）といっても、",
+                    "新聞をのけたら眼鏡が見つかったというのとは違い、ある予見のもとにデータを意味づけ、",
+                    "構築していくものだということを理解し始めるのである。"
+                ] }
+            ],
+            notes: {
+                1: {"word": "ノーウッド・ハンソン", "en": "Norwood Russell Hanson", "text": "アメリカの科学哲学者。『知覚と発見』は、一九六九年刊。〔一九二四—一九六七〕"},
+                2: {"word": "染色体", "text": "細胞の核が分裂する際に現れる糸状のもの。DNAを主成分とする。"},
+                3: {"word": "主体", "text": "▼評論（三七八ページ）"}
+            },
+            // * 語句: the book leaves a line to write the meaning; these meanings are Claude's
+            goku: {"動かしがたい": "動かすことができない。変えたり否定したりできないほど確かである。", "突拍子もない": "調子はずれで、ひどく意外だ。常識では考えられないほど並外れている。", "想像を膨らませ": "「想像を膨らませる」：あれこれ思い描いて、想像を大きく広げる。", "決着がつけられ": "「決着がつく（をつける）」：物事の結論が出る（を出す）。最終的に決まる（決める）。", "工夫を凝らし": "「工夫を凝らす」：いろいろと考えて、よい方法を熱心に考え出す。", "つゆほども": "「つゆほども…ない」：少しも…ない。全く…ない。"},
+            marks: {
+                1: {"q": "ハンソンは、なぜ「図2」を示したと考えられるか。", "page": 36, "ex": "図1という同じデータからでも、熊の姿を想定すれば（ハ）（ニ）のようにいくつもの理論（解釈）が成り立つことを示し、観察がある予見（背景知識）のもとに行われ、データだけでは一つの理論に決まらないことを分かってもらうため。"}
+            },
+            tebiki: [
+
+            ],
+            // 漢字と語彙 as multiple choice (choices are Claude's)
+            kanji: [],
+            bio: {"photo": "data:image/jpeg;base64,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", "years": "1948年〔昭和23〕—", "text": "岐阜県に生まれた。科学史・科学論研究者。専門は十九世紀イギリスの生物学・医学で、科学とジェンダー（社会的文化的に構築された性差）にも関心を持っている。主な著作に、『甦（よみがえ）るダーウィン』『病原菌と国家』、『歴史教育とジェンダー』（共著）『環境科学の歴史』（共訳）などがある。", "source": "本文は『フェミニズムと科学／技術』（二〇〇一年刊）による。"}
         }
     };
     // ===== 다락원 일본어 독해 중급 (古賀万紀子・青木優子) =====
