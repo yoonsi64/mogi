@@ -10938,7 +10938,7 @@
                     n++; pctSum += p.pct;
                     if (!it.kind) added++;          // ふくしゅう and the like are not counted as 課 (45課中45課)
                     body += '<button class="ar-item" data-id="' + it.id + '">' +
-                        '<span class="ar-item-main">' + label + '<b>' + escapeHtml(it.title) + '</b><small>' + escapeHtml(it.author) + '</small>' +
+                        '<span class="ar-item-main">' + label + '<b>' + escapeHtml(it.title) + '</b>' + (it.author ? '<small>' + escapeHtml(it.author) + '</small>' : '') +
                         '<span class="ar-chips">' + (p.hasText ? '<span class="ar-chip' + (p.read ? ' done' : '') + '" data-t="text" title="本文を開く">' + (p.read ? '通読 ✓' : '未読') + '</span>' : '') +
                         (p.qTotal ? '<span class="ar-chip' + (p.answered === p.qTotal ? ' done' : '') + '" data-t="q" title="' + lb.q + 'を開く">' + lb.q + ' ' + p.answered + '/' + p.qTotal + '</span>' : '') +
                         (p.kanjiTotal ? '<span class="ar-chip' + (p.kanjiOk === p.kanjiTotal ? ' done' : '') + '" data-t="kanji" title="' + lb.kanji + 'を開く">' + lb.kanji + ' ' + p.kanjiOk + '/' + p.kanjiTotal + '</span>' : '') +
