@@ -3781,7 +3781,7 @@ html.dark { --omk-paper: #ece4d2; --omk-line: #cdbd9b; }
 .gd-cap-bar { height: 3px; margin-top: 5px; background: rgba(255,255,255,.25); border-radius: 2px; overflow: hidden; }
 .gd-cap-bar i { display: block; height: 100%; background: linear-gradient(90deg, #e07a4a, #ffb27a); border-radius: 2px; }
 
-.home-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; margin: 0 0 12px; }
+.home-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: 6px; margin: 0 0 12px; }
 .home-tile, .home-tiles .omk-home { position: relative; width: auto; margin: 0; min-height: 82px; padding: 10px 4px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     text-align: center; border: 1px solid var(--border-light); border-radius: var(--radius, 12px); background: var(--surface); color: var(--text-main); box-shadow: var(--shadow); cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
 .home-tile b, .home-tiles .omk-tile-main { font-size: 0.8rem; font-weight: bold; white-space: nowrap; }
@@ -4468,3 +4468,26 @@ html.no-furigana .tutor.tt-furi-on rt { display: revert; }       /* the チュ�
 .notice-grid.kd-tbl.kd-mkt tr > th:first-child { white-space: nowrap; text-align: left; }
 .notice-grid.kd-tbl.kd-mkt td { text-align: center; }
 .notice-grid.kd-tbl.kd-mkt td[colspan] { text-align: left; }
+/* ホーム › チューター: the reviews due and the saved sessions */
+.home-tile.tt-tile.due { border-color: var(--active-blue); }
+.home-tile.tt-tile.due small { color: var(--active-blue); font-weight: bold; }
+.tt-hub { padding-top: 4px; }
+.tt-hub-meta { display: flex; gap: 16px; margin-top: 10px; font-size: 0.82rem; color: var(--text-sub); }
+.tt-hub-meta b { color: var(--text-main, inherit); font-size: 0.95rem; }
+.tt-hub-rv .practice-btn { margin: 0; }
+.tt-sess { display: flex; align-items: stretch; gap: 6px; border-top: 1px solid var(--border-light); padding: 10px 0; }
+.tt-sess:first-of-type { border-top: none; padding-top: 2px; }
+.tt-sess-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; border: none; background: none; padding: 0; margin: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.tt-sess-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tt-sess-top b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.95rem; }
+.tt-sess-top span { flex: none; font-size: 0.78rem; color: var(--text-sub); }
+.tt-sess-sub { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-sub); }
+.tt-sess-sub em { font-style: normal; font-weight: bold; color: var(--active-blue); }
+.tt-sess.end .tt-sess-sub em { color: #2f8f5b; }
+.tt-sess-del { flex: none; align-self: center; border: 1px solid var(--border-light); background: none; color: var(--text-sub); border-radius: 14px; padding: 4px 10px; font-size: 0.75rem; min-height: 30px; cursor: pointer; }
+.tt-sess-del.sure { border-color: var(--incorrect-color); color: var(--incorrect-color); font-weight: bold; }
+.tt-rvnote { display: block; margin-top: 4px; font-size: 0.85rem; font-weight: normal; }
+.home-tiles .home-tile b, .home-tiles .omk-tile-main { letter-spacing: -0.02em; }
+.tt-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tt-top .tt-title { flex: 1; }
+.tt-top .tt-furi, .tt-top .tt-count { flex: none; white-space: nowrap; }
