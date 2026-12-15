@@ -10852,7 +10852,7 @@
     // 上級読解: textbooks read like the paper book (縦書き with the book's own lines and line numbers),
     // keeping the book's features: 脚注, 語句(*), 本文中の問い(?), 学習の手引き, 漢字と語彙, 論理の力, 言語活動.
     // Kept apart from the JLPT books: no scores, statistics or 復習 come from here.
-    // Line markup: {n1|語} footnote 1 · {*|語句} word to look up · {?1} side question 1 · {r|漢字|かな} ruby
+    // Line markup: {n1|語} footnote 1 · {*|語句} word to look up ({*|part|語句} for a part of one broken over lines) · {?1} side question 1 · {r|漢字|かな} ruby
     //   {r|美知|み/ち}: one reading per kanji, each centered over its own kanji (used when every part is 2 kana or less,
     //   so nothing gets spread out); a reading without / stays centered over the whole word (饗宴, 哲学＝ピロソピアー)
     // =====================================================================
@@ -10879,7 +10879,7 @@
             .replace(/\{□\|([^{}]+)\}/g, '<span class="ar-boxch" data-c="$1">$1</span>').replace(/\{□_\}/g, '<span class="ar-boxsp"></span>')
             .replace(/\{n(\d+)\|([^{}]+)\}/g, '<span class="ar-fn" data-n="$1" role="button" tabindex="0">$2</span>')
             .replace(/\{f(\d+)\|([^{}]+)\}/g, '<span class="ar-figref" data-f="$1" role="button" tabindex="0">$2</span>')   // 図N: tap to see the figure (figs[N])
-            .replace(/\{\*\|([^{}]+)\}/g, '<span class="ar-goku" data-w="$1" role="button" tabindex="0">$1</span>')
+            .replace(/\{\*\|([^{}|]+)(?:\|([^{}]+))?\}/g, function(m, w, key) { return '<span class="ar-goku" data-w="' + (key || w) + '" role="button" tabindex="0">' + w + '</span>'; })   // {*|突拍子も|突拍子もない}: part of a 語句 broken over two lines
             .replace(/\{\?(\d+)\}/g, '<span class="ar-mark" data-n="$1" role="button" tabindex="0" aria-label="問い$1"></span>')
             // a play: {s|A} is the speaker's name in its own column (not read aloud; each speech is read on its own),
             // {i} lines a continued speech up under the text
@@ -11105,11 +11105,16 @@
         var fg = (r.figs || {})[n]; if (!fg) return '';
         return '<div class="' + cls + '" data-f="' + n + '" role="button" tabindex="0"><img class="ar-fig-in" src="' + fg.src + '" alt="' + escapeHtml(fg.cap) + '">' + '<span class="ar-fig-incap">' + escapeHtml(fg.cap) + '</span></div>';
     }
+    // a 語句 broken over two lines ({*|突拍子も|突拍子もない} + {*|ない|突拍子もない}) is one word again where the lines run on
+    function arGokuJoin(html) {
+        return html.replace(/<span class="ar-goku" data-w="([^"]+)" role="button" tabindex="0">([^<]*)<\/span>((?:<span class="ar-(?:pg|ln)anchor"[^>]*><\/span>)*)<span class="ar-goku" data-w="\1" role="button" tabindex="0">([^<]*)<\/span>/g,
+            '$3<span class="ar-goku" data-w="$1" role="button" tabindex="0">$2$4</span>');
+    }
     function arFigGroups(r, pg, htmls) {
         (r.figPlace || []).filter(function(g) { return g.p === pg.p; }).sort(function(a, b) { return b.from - a.from; }).forEach(function(g) {
             var fg = (r.figs || {})[g.f]; if (!fg) return;
             var a = g.from - 1, b = g.to;
-            var txt = '<div class="ar-figtxt">' + (g.flow ? '<div class="ar-line ar-figflow">' + pg.lines.slice(a, b).map(function(l) { return arTateLatin(arMarkup(l)); }).join('') + '</div>' : htmls.slice(a, b).join('')) + '</div>';
+            var txt = '<div class="ar-figtxt">' + (g.flow ? '<div class="ar-line ar-figflow">' + arGokuJoin(pg.lines.slice(a, b).map(function(l) { return arTateLatin(arMarkup(l)); }).join('')) + '</div>' : htmls.slice(a, b).join('')) + '</div>';
             var box = arFigBox(r, g.f, 'ar-figbox');
             htmls.splice(a, b - a, '<div class="ar-figgrp ' + (g.pos === 'top' ? 'top' : 'bottom') + '" style="--fig-h:' + g.h + '; --fig-ar:' + (fg.w / fg.h).toFixed(3) + '">' + (g.pos === 'top' ? box + txt : txt + box) + '</div>');
         });
@@ -11118,7 +11123,7 @@
     function arBookHtml(r) {
         var maxLen = 0, pages = arPages(r);
         // (a credit line {>|…} does not count: arFitRight breaks it to fit; nor do the tags of underline and bold)
-        pages.forEach(function(pg) { pg.lines.forEach(function(l) { if (/^\{>\|/.test(l)) return; maxLen = Math.max(maxLen, l.replace(/<[^>]*>/g, '').replace(/\{s\|[^{}]+\}|\{i\}/g, '＿＿＿＿').replace(/\{r\|([^|{}]+)\|[^{}]+\}/g, '$1').replace(/\{[n*f]\d*\|([^{}]+)\}/g, '$1').replace(/\{\?\d+\}/g, '').replace(/\{□\|([^{}]+)\}|\{□_\}/g, '$1＿＿').replace(/[{}]/g, '').length); }); });
+        pages.forEach(function(pg) { pg.lines.forEach(function(l) { if (/^\{>\|/.test(l)) return; maxLen = Math.max(maxLen, l.replace(/<[^>]*>/g, '').replace(/\{s\|[^{}]+\}|\{i\}/g, '＿＿＿＿').replace(/\{r\|([^|{}]+)\|[^{}]+\}/g, '$1').replace(/\{[n*f]\d*\|([^{}|]+)(?:\|[^{}]*)?\}/g, '$1').replace(/\{\?\d+\}/g, '').replace(/\{□\|([^{}]+)\}|\{□_\}/g, '$1＿＿').replace(/[{}]/g, '').length); }); });
         // a whole book line fits the screen height: 13–22px depending on the window
         var fit = 'clamp(13px, calc((100vh - 222px) / ' + (maxLen + 4.7) + '), 22px)';
         var zoomed = function(f) { return 'calc(' + f + ' * var(--ar-zoom, 1))'; };
@@ -11169,7 +11174,7 @@
             });
         });
         figWait.forEach(function(n) { var fp = [arFigBox(r, n, 'ar-figp')]; fp.fig = true; paras.push(fp); });
-        return paras.map(function(p, k) { if (p.fig) return p[0]; var c = (p.noIndent ? ' ar-noind' : '') + (p.aside ? ' ar-aside' : '') + (p.sep ? ' ar-sep' : '') + (p.verse ? ' ar-vl' : '') + (p.stanza || (!p.verse && k && paras[k - 1].verse) ? ' ar-vst' : ''); return '<p' + (c ? ' class="' + c.slice(1) + '"' : '') + '>' + p.join('') + '</p>'; }).join('');
+        return paras.map(function(p, k) { if (p.fig) return p[0]; var c = (p.noIndent ? ' ar-noind' : '') + (p.aside ? ' ar-aside' : '') + (p.sep ? ' ar-sep' : '') + (p.verse ? ' ar-vl' : '') + (p.stanza || (!p.verse && k && paras[k - 1].verse) ? ' ar-vst' : ''); return '<p' + (c ? ' class="' + c.slice(1) + '"' : '') + '>' + arGokuJoin(p.join('')) + '</p>'; }).join('');
     }
     var AR_ICONS = {
         play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg>',
