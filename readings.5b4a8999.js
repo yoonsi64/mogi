@@ -14,11 +14,11 @@
         toc: [{ part: '第一部', chapters: [
             { no: 1, title: '発見への誘い', items: [
                 { id: 'ronri-1-1', genre: '読書', title: 'いつもそばには本があった', author: '國分功一郎' },
-                { genre: '芸術', title: 'ミロのヴィーナス', author: '清岡卓行' },
+                { id: 'ronri-1-2', genre: '芸術', title: 'ミロのヴィーナス', author: '清岡卓行' },
                 { kind: 'コラム', title: '論理の力を鍛えよう' }
             ] },
             { no: 2, title: '言語と認識', items: [
-                { genre: '言語', title: '相手依存の自己規定', author: '鈴木孝夫' },
+                { id: 'ronri-2-1', genre: '言語', title: '相手依存の自己規定', author: '鈴木孝夫' },
                 { id: 'ronri-2-2', genre: '科学', title: '科学的「発見」とは', author: '小川眞里子' }
             ] },
             { no: 3, title: '人間を見つめる', items: [
@@ -183,6 +183,293 @@
                 source: '本文は『いつもそばには本があった。』（二〇一九年刊）による。'
             }
         },
+        'ronri-1-2': {
+            id: 'ronri-1-2', book: 'seisen-ronri', part: '第一部', no: 1, chapter: '発見への誘い', genre: '芸術',
+            title: 'ミロのヴィーナス',
+            author: '清岡卓行',
+            authorHtml: '<ruby>清<rt>きよ</rt>岡<rt>おか</rt></ruby><ruby>卓<rt>たか</rt>行<rt>ゆき</rt></ruby>',
+            pages: [
+                { p: 14, lines: [
+                    "　{n1|ミロのヴィーナス}を眺めながら、彼女がこんなにも魅惑的であるためには、両腕を失っ",
+                    "ていなければならなかったのだと、僕はふと不思議な思いにとらわれたことがある。つま",
+                    "り、そこには、美術作品の運命という制作者の{*|あずかり知らぬ}何物かも、微妙な協力をし",
+                    "ているように思われてならなかったのである。",
+                    "　{n2|パロス}産の大理石でできている彼女は、十九世紀の初め頃、メロス島でそこの農民によ",
+                    "り思いがけなく発掘され、フランス人に買い取られて、パリの{n3|ルーヴル美術館}に運ばれた",
+                    "といわれている。そのとき、彼女はその両腕を、故郷であるギリシャの海か陸のどこか、",
+                    "いわば生臭い秘密の場所にうまく忘れてきたのであった。いや、もっと的確に言うならば、",
+                    "彼女はその両腕を、自分の美しさのために、無意識的に隠してきたのであった。よりよく",
+                    "国境を渡っていくために、そしてまた、{?1}よりよく時代を超えていくために。このことは、",
+                    "僕には、特殊から普遍への{*|巧まざる}跳躍であるようにも思われるし、また、部分的な具象"
+                ] },
+                { p: 16, lines: [
+                    "の放棄による、ある全体性への偶然の肉薄であるようにも思われる。",
+                    "　僕はここで{n4|逆説}を{*|弄しよう}としているのではない。これは僕の実感なのだ。ミロの",
+                    "ヴィーナスは、言うまでもなく、高雅と豊満の驚くべき合致を示しているところの、いわ",
+                    "ば美というものの一つの典型であり、その顔にしろ、その胸から腹にかけてのうねりにし",
+                    "ろ、あるいはその背中の広がりにしろ、どこを見つめていても、ほとんど飽きさせること",
+                    "のない均整の魔がそこにはたたえられている。しかも、それらに比較して、ふと気づくな",
+                    "らば、失われた両腕は、ある捉えがたい神秘的な雰囲気、いわば生命の多様な可能性の夢",
+                    "を深々とたたえている。つまりそこでは、大理石でできた二本の美しい腕が失われた代わ",
+                    "りに、存在すべき無数の美しい腕への暗示という、不思議に心象的な表現が思いがけなく",
+                    "もたらされたのである。それは、確かに半ばは偶然の生みだしたものだろうが、何という",
+                    "微妙な全体性への羽ばたきであることだろうか。その雰囲気に一度でも引きずり込まれた",
+                    "ことがある人間は、そこに具体的な二本の腕が復活することを、ひそかに恐れるにちがい",
+                    "ない。たとえ、それがどんなにみごとな二本の腕であるとしても。",
+                    "　したがって、僕にとっては、ミロのヴィーナスの失われた両腕の復元案というものが、",
+                    "全て興ざめたもの、滑稽で{n5|グロテスク}なものに思われてしかたがない。もちろん、そこに"
+                ] },
+                { p: 17, lines: [
+                    "は、失われた原形というものが客観的に推定されるはずであるから、全ての復元のための",
+                    "試みは正当であり、僕の困惑は勝手なものだろう。しかし、失われていることにひとたび",
+                    "心から感動した場合、もはやそれ以前の失われていない昔に感動することはほとんどでき",
+                    "ないのである。なぜなら、ここで問題となっていることは、表現における量の変化ではな",
+                    "くて、質の変化であるからだ。表現の次元そのものが既に異なってしまっているとき、対",
+                    "象への愛とよんでもいい感動が、どうして他の対象へ遡ったりすることができるだろう",
+                    "か？　一方にあるのは、おびただしい夢をはらんでいる無であり、もう一方にあるのは、",
+                    "たとえそれがどんなにすばらしいものであろうとも、限定されてあるところの何らかの有",
+                    "である。",
+                    "　例えば、彼女の左手はりんごを{r|掌|たなごころ}の上に載せていたかもしれない。そして、{n6|{r|人柱|じん/ちゅう}像}に支",
+                    "えられていたかもしれない。あるいは、盾を持っていただろうか？　それとも、{n7|{r|笏|しゃく}}を？",
+                    "いや、そうした場合とは全く異なって、入浴前か入浴後の何らかの羞恥の姿態を示すもの",
+                    "であるのかもしれない。更には、こういうふうにも考えられる。実は彼女は単身像ではな",
+                    "くて、群像の一つであり、その左手は恋人の肩の上にでも置かれていたのではないか、と。",
+                    "――復元案は、実証的に、また想像的に、さまざまに試みられているようである。僕は、",
+                    "そうした関係の書物を読み、その中の説明図を眺めたりしながら、恐ろしくむなしい気持"
+                ] },
+                { p: 18, lines: [
+                    "ちに襲われるのだ。選ばれたどんなイメージも、既に述べたように、失われていること以",
+                    "上の美しさを生みだすことができないのである。もし真の原形が発見され、そのことが疑",
+                    "いようもなく僕に納得されたとしたら、僕は一種の怒りをもって、{?2}その真の原形を否認し",
+                    "たいと思うだろう、まさに、芸術というものの名において。",
+                    "　ここで、別の意味で興味があることは、失われているものが、両腕以外の何物かであっ",
+                    "てはならないということである。両腕でなく他の肉体の部分が失われていたとしたら、僕",
+                    "がここで述べている感動は、恐らく生じなかったにちがいない。例えば、目が潰れていた",
+                    "り、鼻が欠けていたり、あるいは乳房がもぎとられていたりして、しかも両腕が損なわれ",
+                    "ずにきちんとついていたとしたら、そこには、生命の変幻自在な輝きなど、たぶんありえ",
+                    "なかったのである。",
+                    "　なぜ、失われたものが両腕でなければならないのか？　僕はここで、彫刻における{n8|トルソ}",
+                    "の美学などに近づこうとしているのではない。腕というもの、もっと切り詰めて言えば、",
+                    "手というものの人間存在における象徴的な意味について、注目しておきたいのである。そ",
+                    "れが最も深く、最も根源的に暗示しているものは何だろうか？　ここには、実体と象徴の",
+                    "ある程度の合致がもちろんあるわけだが、それは、世界との、他人との、あるいは自己と"
+                ] },
+                { p: 19, lines: [
+                    "の、千変万化する交渉の手段である。言い換えるなら、{?3}そうした関係を媒介するもの、あ",
+                    "るいは、その原則的な方式そのものである。だから、機械とは手の延長であるという、あ",
+                    "る哲学者が用いた比喩はまことに美しく聞こえるし、また、恋人の手を初めて握る幸福を",
+                    "{*|こよなく}たたえた、ある文学者の述懐は不思議に厳粛な響きを持っている。どちらの場合",
+                    "も、極めて自然で、人間的である。そして、例えばこれらの言葉に対して、美術品である",
+                    "という運命を担ったミロのヴィーナスの失われた両腕は、不思議な{n9|アイロニー}を呈示する",
+                    "のだ。ほかならぬその欠落によって、逆に、可能なあらゆる手への夢を奏でるのである。"
+                ] }
+            ],
+            notes: {
+                1: {"word": "ミロのヴィーナス", "en": "Venus of Milo", "text": "一八二〇年、ギリシャ（当時はオスマン帝国）領メロス（ミロ）島で発見されたヴィーナス像。「ヴィーナス」は、美と愛の女神。"},
+                2: {"word": "パロス", "text": "メロス島に近いエーゲ海の島。緻密で良質の大理石を産する。"},
+                3: {"word": "ルーヴル美術館", "text": "フランス国立美術博物館。もと王宮で、一七九三年以来、美術館となった。"},
+                4: {"word": "逆説", "text": "▼評論（三七七ページ）"},
+                5: {"word": "グロテスク", "en": "grotesque", "text": "（フランス語）怪奇。異様。"},
+                6: {"word": "人柱像", "text": "人をかたどった柱。"},
+                7: {"word": "笏", "text": "ここでは、笏杖（しゃくじょう）。儀式用の杖（つえ）。"},
+                8: {"word": "トルソ", "en": "torso", "text": "（イタリア語）頭部、腕、脚を持たない、胴体だけの彫像。"},
+                9: {"word": "アイロニー", "en": "irony", "text": "皮肉。反語。"}
+            },
+            // * 語句: the book leaves a line to write the meaning; these meanings are Claude's
+            goku: {"あずかり知らぬ": "そのことに関係していない。関わりがなく、何も知らない。", "巧まざる": "（巧＝たく）わざとたくらんだのではない。意図しないのに自然にそうなった。", "弄しよう": "「弄する」：（逆説・策などを）もてあそぶように使う。わざと巧みに用いる。", "こよなく": "この上なく。何よりも。"},
+            marks: {
+                1: {"q": "「よりよく時代を超えていく」とは、どういうことか。", "page": 14, "ex": "両腕を失っていることで、特定の時代の好みや約束事に縛られない美しさを持ち、どの時代の人々にも魅力的なものとして受け入れられ続けるということ。"},
+                2: {"q": "なぜ「真の原形を否認したい」のか。", "page": 18, "ex": "失われた両腕は無数の美しい腕を想像させる「夢をはらんだ無」であり、どんな原形もそれ以上の美しさを生みだせない。真の原形が確定すると、その無限の可能性の夢が一つの限定された「有」に変わり、芸術としての美が損なわれてしまうから。"},
+                3: {"q": "「そうした関係」とは、何を指すか。", "page": 19, "ex": "世界との、他人との、あるいは自己との関係。"}
+            },
+            tebiki: [
+                {"t": "本文は三つの部分に分かれているが、それぞれに取り上げられている事柄や問題に注意して、本文を通読しよう。", "read": true},
+                {"t": "次の部分は、それぞれ具体的にどのようなことを指しているか。傍線部の言葉に注意して説明しよう。　1「逆説を弄しようとしている」〔一六・2〕", "quote": "逆説を弄しようとしている", "page": 16, "ex": "両腕が失われているからこそミロのヴィーナスは美しい、という一見常識に反する（矛盾した）言い方を、わざと奇抜な理屈としてもてあそんでいるということ。筆者はそうではなく、それが自分の実感なのだと述べている。"},
+                {"t": "次の部分は、それぞれ具体的にどのようなことを指しているか。傍線部の言葉に注意して説明しよう。　2「不思議なアイロニーを呈示する」〔一九・6〕", "quote": "不思議なアイロニーを呈示する", "page": 19, "ex": "手は世界・他人・自己と関わる人間的な手段であり、それを称える言葉がある。それに対して、ミロのヴィーナスは手（両腕）を欠いていることによって、かえってあらゆる可能な手への夢を感じさせる、という皮肉なありさまを示していること。"},
+                {"t": "次の部分はそれぞれどのようなことを述べているか。　1「特殊から普遍への巧まざる跳躍」〔一四・11〕", "quote": "特殊から普遍への", "page": 14, "ex": "両腕を失ったことで、特定の時代・場所に属する一つの具体的な像（特殊）から、国境や時代を超えて誰にでも訴える美（普遍）へと、意図せず自然に飛躍したということ。"},
+                {"t": "次の部分はそれぞれどのようなことを述べているか。　2「生命の多様な可能性の夢」〔一六・7〕", "quote": "生命の多様な可能性の夢", "page": 16, "ex": "失われた両腕が、どのような姿であったかを限定しないため、見る者に無数の美しい腕のあり方を想像させるということ。"},
+                {"t": "次の部分はそれぞれどのようなことを述べているか。　3「表現における量の変化ではなくて、質の変化である」〔一七・4〕", "quote": "表現における量の変化ではな", "page": 17, "ex": "両腕が失われたことは、単に腕二本分が欠けたという部分的な違いではなく、「限定された有」から「夢をはらんだ無」へと、表現の次元そのものが変わってしまったということ。"},
+                {"t": "「なぜ、失われたものが両腕でなければならないのか？」〔一八・12〕という問いに対する筆者の考えを、本文に即してまとめよう。", "quote": "なぜ、失われたものが両腕でなければならないのか", "page": 18, "ex": "手は、世界・他人・自己との千変万化する交渉の手段であり、そうした関係を媒介する人間存在の象徴である。だから両腕が失われていることで、かえって可能なあらゆる手への夢、つまり生命の多様な可能性が暗示される。目や鼻など他の部分が失われていたら、そうした感動は生じなかったから。"}
+            ],
+            // 漢字と語彙 as multiple choice: the answer plus kanji (or readings) that look or sound alike (choices are Claude's)
+            kanji: [{"title": "次の傍線部の仮名を漢字に直そう。", "items": [{"k": "ミワク", "post": "的な人", "a": "魅惑", "opts": ["魅惑", "魅或", "味惑", "魅感"]}, {"k": "ハックツ", "post": "作業", "a": "発掘", "opts": ["発掘", "発屈", "発堀", "発窟"]}, {"pre": "特殊と", "k": "フヘン", "a": "普遍", "opts": ["普遍", "不変", "普偏", "不偏"]}, {"pre": "神秘的な", "k": "フンイキ", "a": "雰囲気", "opts": ["雰囲気", "粉囲気", "雰意気", "噴囲気"]}, {"pre": "客観的に", "k": "スイテイ", "post": "する", "a": "推定", "opts": ["推定", "推測", "水定", "推訂"]}, {"k": "コンワク", "post": "の表情", "a": "困惑", "opts": ["困惑", "混惑", "困或", "昏惑"]}, {"k": "ナットク", "post": "がいかない", "a": "納得", "opts": ["納得", "納徳", "納特", "納篤"]}, {"pre": "最も", "k": "コンゲン", "post": "的なもの", "a": "根源", "opts": ["根源", "根元", "根原", "混源"]}, {"pre": "風景が", "k": "センペンバンカ", "post": "する", "a": "千変万化", "opts": ["千変万化", "千辺万化", "千変万花", "先変万化"]}, {"k": "ゲンシュク", "post": "な響きを持つ", "a": "厳粛", "opts": ["厳粛", "厳縮", "原粛", "厳淑"]}, {"pre": "夢を", "k": "かな", "post": "でる", "a": "奏", "opts": ["奏", "叶", "鳴", "撫"]}]}, {"title": "次の傍線部の漢字の読みを示そう。", "items": [{"pre": "問題点を", "k": "捉", "post": "える", "a": "とら", "opts": ["とら", "つか", "とど", "ささ"]}, {"pre": "策を", "k": "弄", "post": "する", "a": "ろう", "opts": ["ろう", "りょう", "もう", "ほう"]}, {"pre": "面目が", "k": "潰", "post": "れる", "a": "つぶ", "opts": ["つぶ", "くず", "こわ", "やぶ"]}, {"pre": "比", "k": "喩", "post": "を用いる", "a": "ゆ", "opts": ["ゆ", "ゆう", "ろん", "よ"]}]}],
+            ronri: [{"t": "「譲歩」を用いて論じている部分を指摘しよう。", "note": "▼「つなげる力」（一三六ページ）", "ex": "「もちろん、そこには、失われた原形というものが客観的に推定されるはずであるから、全ての復元のための試みは正当であり、僕の困惑は勝手なものだろう。しかし、失われていることにひとたび心から感動した場合、もはやそれ以前の失われていない昔に感動することはほとんどできないのである。」〔一六・15〜一七・4〕（ほかに「それは、確かに半ばは偶然の生みだしたものだろうが、何という微妙な全体性への羽ばたきであることだろうか。」〔一六・10〕も譲歩の形）"}],
+            bio: {"photo": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/wAALCADSAMgBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/AN1GYgDccemaf5sm7hjn1zUtrMwG0k/nVtJHZgSxzjrmpVJ285wfenoSyYwSfXNP+YD5eFJqZFI24P1OacFIXAU4zSySKBgkZFU5tUt4NwYgEdjWdJ4ps42YbmB9etA8U6e5ILNnA61dttVtZT+7ljIPoelXUkU4K8k8cU9k3dc5HJz0NNC4ADcd802XnG1T/jUMmQoz0prKzkZyo/nSPGVGRz7VGeuOBTHTK8mmsCEJxjFICAq7cHPf0rORPRf1p8i7DuH5VNbrk5wPwq8OQOgJ4qVEGzGeDzU0anZgYBFPwAvFMeVYlO/CADksa5zUPF9hbbgJ2dh2A4rk73xpPcswiASM5GQeax5dSeZC3mH3PWs65upZCQGYhTgZOBQbuSJ8dRtwTnr71dgvGV1+XaepIbpXV6Dr8tvcL5ku+InHvXodvMk8YYNvVuR7VOYyxGCNuc9eaY4B47VDJHgjByPWmkep/OopSFXCk59aaucDP60j428AknvioyGGM81GSC3cD1FUFwr4bJzUoUHGM1PboMAYb1q6ihcAjgc1KFyMnjNSqPY47YrK17XLTSE/ftmQjITPOK8u8R+MbrUJXigPkRAHg85rmAGYZYlyT3NW1iU9Bhhnqeoq4ljMsbPHCwjI53DGaheJ45kO5fTOM4PvUZL7iqqoyD24P0pDdfuwHQE9Mg1atLj5gnBweGxjmvT/AAHePLbSRNyqn5T6V1+c8Dr04pWAx8w5/lURJ2EdT2qMcvgggeoqJox5hHLc0MqglV4+tRuSAB78kVGBkndjHbnpTcDaMDknmqPltjdkGngYAbJJqzEeR1q2oxjk5zU3sMEetVNW1FNN0ye6kIyg4HvXh+v6y+rXjySkgnJB9T2qjZRI7ZlYjPBPtV2NLQSjasrKePvVoQxxOVCpsVDxt5/WtCVFyAVYHAwd1ZcyqJmzhi+ec9CPaoIxH5wLliFByuMdfSqkyx48tVw4bkZz+OamWPZuTad2M4zXUeF9XutNgkMao+e4wSPwrrNM8XRzFhcnZJn0rorXUoJsBZFYHng1aLbsYx/9ajb/AAjHrUcvHGcVA+cZB/SkZBjnJ9aiYZAxg1GAAAPfqaqohBzntzUgAUd8mpocNhsfSrqrzk+lPUcZB5rz34pX0vlRWWSkRO9vfFeewWDzgeXknIwO5rdsdHW1gM95tBAO2P1NZht5biZzCoB6ACrkel3kS4LdBjrVyG0vVKsoDjkcjnrTpNOnAZpI1bPOQOlQf2a4Y9FyOQO9U7mJVkUInPQkd6jCyb3YgqWGFzVi3hdlfys5VcbTzk1dtboRuIruMqOgZTz9K6HTL2O1kBz5sDcc9QK663ujJHHJE2+Lqc9hW1HhkBH3T0+lQsobO45APeoyvORwo6cUjnONp61ExCgg9RUAO4cj3qspI+Xpn9aXJMijr3q1A45B6+3erqAbgen1pz4DEA8dq4DxxdW17eLCiGTy/ldsd6wbcJA+ERd54AH9ahv7iRoxGfnLHIYdvb6VNp0Hl5Ltlic8CtmNMlRkHv8ASr9vAUUsTxnPTipZPmRd7KrEE5I7Vjaqto0ZELljjl8YH0rCaNtgfYPKYnYBVlLbbHucksV596oyK63AWLKAZII7Gp4k+322H2rIBkk8HNJE0lsQMkxj15xXS+GdXEc62zHCOMfjXoUKhYUGe1OzngqNueagdmLEHAHvUTAryce/FRON3I65qInHJIqtGHxkgYqVQAM8A1PCBjP6VcBPUjtSXQxbuXJVQM5rx/VbqM38skTsEZiPaltvmXfwd33fXmtU26xRuQo3svftUVqoCdywGTWra7nwq8nb3rYjYYwOnfjNZeoR3c7SRxsIY+7HistNLkmkEaO7IOC44ArQ/suK2QAbiVXn0z61VuLYsqhN27GTt61lXEAlZD/F93GeSfeqi4t7hCh4bAz6H3pZp2kUlfu9CRVe2keGYPkbuoPoRXrvhC8a90iOSZg7jq1bEnbj6c1A+GUDA/GomX069xmmMQFPHNQsq8YGc+tVYzkEHjPrT0ViAcAAVZhUYAycmrkQJABHNZ/iiaSHQ7zyslyuOPevGRGZJA8uXwcY9KuqXhIIGZDxz0T/ABNWmuSkZjLl2J5Pc1ctJFAxvwvfityC7t4ox8yEdvU1q2skNyDtcAY5A7VZe3thtE3z+m45AqK7vLe1BEatgnbgCsS41iyEkiylgRxjHWqx1OyuZCIWCEjjPasm4Obkru6DJOeorNnYrKpkH7puhzxmqUpEXy7uoyRT7c7lGRksQSMV7F4Rt0h0aLZjawzxWu/yg45FQYI5JNJIc+/sRUDPnvgd6ilfJCmq0QzliCD2qZBhRxxnrVmHbg+lWUXLcckVBrmF06YMM5UjFeRXamN3GAqDg4H581SnkKq05VgB0BqTTneQNM6ckZqzYxXF7cSYwsWQBzW/FoAKq4dlc9h0zXQaZEYV2yrjHGBWp5cEkeVxnqSe9VLiOJSR144yeM1zt5pBu5cREBc9aqSaF9miYI3Knk1z7GZbjbKuSCcEccVVuZWB8skeWBgA1TkOZBuwEHfHIq/p8atMijjJwCK9i8LwPBpUUchJwOK0+eQM4HWoXwW4JyeKidRuPzA4/OomAHLE/lSBPmGfxNU0OAP5VJvwAMYFW7fIzkiraZ4Axiqmsoz2MoUZOK81vrcNGxPA5+UVz9+jt5cMZODyxHY1f00L9nIJOcc1saTJHbh0ZgEJye2a2be9s5H2tMuU+baHHT1rT+32jqFVhk96daozyYHUH1/I1Wmula5McjAAHHPap5LiIxNmSONQAAoIFZF5dxsj7ZVLd8HOa52/KtLuyC3TC1j6nEq7CRgZzuPOaqoAyhe64NbunW5F2smcNnIHrXremk/Y4hjDbeRUxODxk0wnOOQP5U0qrMC3X2qOYfLxjPQVHtzERnB71QVD7ZqdBu4OM1PCu4kcgCrkRABHrRKpMbAg4NcD4gsmhmcopCnp6Vx8cTO0u87Sv5Vp6TFuQD5drfypWs47tzyx2nG3tU7eFhcSmaIlUwC0YHDYq5Y2BjvQ0gEcIOSOT9K6GzuPLeWRehyAPb1rLWMSm5D8TnDJk9ay30Ke7jlWVmB6rICSc/SqR8PrbJKHkdpSd4kLbf0ohibyyrYLLzk1nakC7qrthf8ACqgj/fgqMg4rqNFTzdSgQg/1r1NAFiUAHAFITx3qGRMFsk5x0xzSIx2Y6Y9aY2MjBP40wr3JP41SQkAAEGpB8vOOTVq36Dpu96sIPn44FShjghuRWN4kthNZEL94V5nqEWHOcLjg1Joh2SlHwuOPXNdBBYc5VwFbk57Vr2aKiKMtn0zxSag0ZiGFCr1JPeqNvIh+ZgwHpmqjOVmLdcH862re42JlkbDdaqalCLgholfYevFZN5ZeQhkXG7piuY1hWkfCKSSAaZp/yOS7EuBwO9eo+EtKjjtI7l1HmNzmul2hWxnGaQr3WmnJJ/n61E4UH1b1pnALDgmmsAeT19qzo2PykDHPQ1ZjTDkkg1ZjAyTx0qdCR15pynOPrUc0QlhZSOK808QWYju3B6H045rJtXEdypdSeevpXZ6bIJI+OQenFadrCrfMwKJ61javOk87xh1SGLuTjJ9KuWkVu+ml2f5wOOKwbhZopGniIaP+LJrp7BFurWOVONwHHeluMxBg35d653VZVKMFYDHt1rmZRmRjtLEdqg0K0m1LUwUXaoccCvcNPiSC0SNQBtXBBqU5ABHJPSkIGc8n29KZJz6VXk3EAZI9TRGAEI59eKawOM5yMVRiCkDPUVPHEoOWOFNWgPlJGMelPAA+uKerYx+VPBG089q5fxXpweIzxqCR1964eJQ07fIM5/Kuq0gIsaOScVpzTARbRkA8DFclrGlNevNCZjEhIdST1Poanja8WyW1LKdq7N69CfWs+PS2tY3EVxLKz8YPT611enyLZxRJ5nzbQPrTtTfzUBBABOetc3ejJyXG0ZA9qyflLljynf3FdR4EsJPNkuVj2wk8ZHNegxkY+vFB5HT8aaxwOScjpUUmeo4FRDcMfyxSDGD6deKjc84AH51WVR9KnjGBggmphg49RxUvbHepETil79M9uKq6kgazmG3gr0ry+IH7e6/w55rdtN0MeCMCpZJcoF9ehp8MQcgk5Y+tWIghmCbQccZA60XUCo52YXA71ntIwmVE5Gc/5NTQ7rgP83TgjvWbqKJEuOCfTFYlvGJLnYoOGYDH1r13S7aO1so4oxtUDuKtgDpmmZPIxx60FiwJwSBQ4BHofSocnGOc1GSMDjbnqKZJg9ACBzVOJiVwy8CrEbAn5fpUqjPIOMVInUkHJqbd1xkfhTSxzgc0oBYEPjmvOdfgW01xjCDirkI82M4BztNZt1ftat8sDySY4UD+tVRrOoGcr5KRgdN3JrQXUdSKkrFD5n98Z4/CqF1f6q5LExnJwcjAqSzm1ObeXa3GPlyFP866DR4ZFhMsjAsBz6Z+lZerupkkYtkLxms7w1PAuvWkczbWkYkbvWvXNwK+3tRkZyRgdqiOAc0NwoI5x70gII+6c+lMkbqACR7VEOQM4FMYjof/ANdZ+MkHPHSrcWNnTipgeQuMU9MlwO3rU+SB14pMk5z1NOXIBOeB1BrjPGlv+9WZBhiMZrJ0y8+faz4YcY9TT5mUzN8vzep6Uq2cczBlOHHOR3qT+z924mSYsewbAoXTkVsnLeoNEhMfyKoRc9qmFyYLd85AxnFc3qE7yOsUfzPKQNo75rQ8QeGJI/D8bRIxvoiHyvX6D6U7wf45a2C6frhb5eFmPXPo3+NelQ3Kzxh43DIRww5BoBwPXJpzAHBHFNJPeh3zngn6VDxt68+/Sow24lW6j3qioztCnmrcSnbk9Kkj5fAPHrU0Qx6U8EY9frTQMHOTmnsw4AOTXEfEvWINNsFiDB7yQ5VB/D7mvPPDV3fXF5IUHmqAZGB7YrrINUt58IDiTkFT2PpWjYSRhiUPQfnWsssZKsWAA56VBNdx4Py844rFub8KSTjd2FZUl5NcbwW2pnr/AIVt+BdGkutRN7NGDBEcKWHVvau51m28y1YocELXhfi6Ly9TIRBvIy/PU1J4e8Wapo6qkEgktwf9TJyB9K7Ow+JaYzeWDL6mNs/zrotL8Z6NqTBEuPJkP8Mw2/8A1q3o3SYF45EcY4IINLyT0Apr8nOM/wAqYThvpVOMfvCMcgVbjU4GevpTiQuSRzQZ0jXdIyoo5JY4rA1DxvollIyveLIw42xjNY138S7CPIs7eWdv7znaK5LVviNq90WS3aO2jyceWOfzrlbi4nu2ea4keSVjks5yTXtngTS7WLR0CQIdyLubHJOOay/E/hjypnu7GImJuXROoPqK5u2uJ4nVQ24LnAPWrA1C8AwIuO1Maa8k5duDzz2qMIZTmRySP0ra0LQrrU5VCr5dup+ZzXp2nWMdhbJBAoWNR37+9SXe1otuK+f/AB+ynxHdeSQUTjr1rAUk4yMj61IA/TjaRmlVVWM9Pqe1SwX1zanMFxLHxwVcitvTfGWs2gBa7aZP7ko3frXbaN4/sLgLHfq9tKe+Mqf8K6q3uIruIS28ySIe6nIFEa/N0GalZhHEzSMqoBnLHAFcH4i+JFpYSSQ6fAbqQceYThM+3rXnOr+ItQ1m78y7uG29o14UVmyFepAzjoKRpCyr8hyDg0s6K2CuABTw42gLgY6g9a98+HZWbw3ZvHjaVxx6105AGcnFYmr+FLHUV8yJPs85/jT+orhPEttN4dMQvYxLG5/dsh64rnf7bW7uo4li8pJGChmPA9zXq+ieFbS3jjluVFxLjcTn5Sa6iCNEQIqKgXoF6U9vXFU72dLS2mnlI2xoWyT6V84ahMby+nnkJYu5NQxxDd8wwuMg4pjjexJOPp2oiI2n06AUJtbAOAOetKUXG0DAz97nml53jBHTpV3StWu9PmDW0zx4P3ATg/UV7Fruu2WiWJnu5Pnx8ka/eavG/FXi6+1yVldzFa5+WNOBj39awWjXyS5kJOMAY4psALrlgcD0qURsAGBHrj0pw3A9BuIyc0jDbkHnPORTEyFPBOOTXuPweuhL4a8sHHkyFcY6Z5rvQFOc04MEU7ug/WvGPi0L5NciFzcB4XTdEqjAQelcMqMOjc/rXrfwv8VtdBNK1ByZUX9wx7gfw16QWHJA5oLcc9e1cl8Sb37H4ZugG2tKBGPxrwfIPIyinjg08N5a7QSS3P0pGBVCwBxn5vc0qr+7BjLZpjoCRk5J608btvHb060w7twyR/Kgs4OSp+oqnqep3WqXclxeyF2frzwPpVdgqxqoGWPP09KsM26MrwD0NLEGG7sccD1pwkwBjB9aM5Y55Y8YHY0sq8jj5vQdKjR234UDJ716n8FLp/Ov7du+1xXrXuTg1GRv7jC9a81+MECGHT58rvyye5FeYugVCYjlsVf8N2t5e6xaQ2RdZ2bIkXjZjvX0LYPIsCLcEtKoAZv73vVokc5zzXmHxkumFnZwZzuYuRn0ryZGO1sAjHvxUiSZI38n+dSFsDABIx070hYxs20qSf0pUAJYueccDNAJDBTyo5yKVyCOOnTrSspAJGQB+tYqgMwCjj3pVT52Oct2qTKqAN2TjOe+fSrIIVd3O4jvUQPOVIyO1NJHXJU+1OXgc8g9M1IYyykqORxXbfCC5MPinymIHmxMoB9sGvb3JwABk9zQFCn0BHNeefF6LOjQMDkifA9uK8tYbcKR9OcV6v8ACfSTHYvqc4xLIdkf+6O9d7tyTtOPSlkdth5GRXjPxauSddii4YRxgHB9a4LcA7HnHanBBtBxzng1KrjcdmMj+I0IDyN2c9eKRXCsSw3DpT8gbjnAPGKQBchs7Wz0p7u7Kxb8xzWDENpI5GPepOS+SPwqXy/lBAXA6ilDEupPPtmnlhwRjgUB0YkpnPehSwGAOT39KkJZZM+vWt7wJdiDxZYO52/PtBPuK+h1b5eetNZsKc15Z8VtWilntbGNwxhy8oHZu1ed7vnBYD5ec17H8Jb4T6FNATuaKQnr2NdrH1z09qZP94D37V4B4zvPt/iW+lyCBIRkegrnnIbOwHI7460scLNkh+AMkGnjjAbA561Kz7CBkMOxxjFKnzrjAzn160SAP8hxx1xSJ/dLZx+tMGQNuMg9qy9xVWA6GljPPK/l3qdZFDAGPA9KiLGSXgYHTNPwVX5sAVIgzjkDPbvindioPI6UO5WHlW38ZqTTbgR39tJjbIkqsD3619M2z77dHXuAfrUOp3H2TTrqcvgpGWBPY9q+fLuZrm/lknyzSMSWbqfeql4F3ER424/Gu6+D9+bTWZrMtlJ4s5A6kGvYVzuzmoNSnFvayzHGI1LHP0r5vvphLezOcAM5P61UdyHyvPrjpViB0YfMoyR096bL5ZYgHgU7fuBLY5OKfuCjIXIPWmBz1CnAPUikPABP15pUlOW6cjFZHAyM5XqaVQRhh1x69KA7NjqMcU4kIuBn5j1NTKQUwwBpiylSOwB5x1NOdx5isp7ZNSiaNkTJOerZqKFwrnIGOoNfRfg+7F74fsZhz+7CkD1FV/Hlx5Phm8xu3SAKAB614hPBOy4WKUv7KTUBtrzCn7JcZ74jaul8CW97Z+I7KZ7W4VA+CDGRgGveNh3KQDyaxvGiXJ8OXi20Mks0ibFVFyea8O/4RbX2AxpdycnJ+SrMXg/xDlSumTgjtgVLJ4G199hj0uYHksSQP61J/wAIF4jlbnTiBjruUVLH8O/EZXb9iUd+ZBU6/DnxECM28efXzBxUifDbxDuzstwvpvzT0+GevkfMbYe++hvhbrjsCZrZR6bjivLCSHwDxg1b08Bs7gDx3rSs4YiBmNDz3UVpra27SRhoIiMdCgrpLLTbFok3WVseO8S/4VtWuk6ceun2n/flf8K2LDSNN3/8g+z6f88V/wAK1YdMsARiytf+/S/4VoW+m2Hmj/QrX/v0v+FaltFHFGEijRFGcBQAKHjR2IdFYDsRml8iLYf3Sf8AfIp4jTZ9xfyojRQAQo/KpO5px6U0feFHc0UhoHUUjdaG60hpK//Z", "years": "1922年〔大正11〕—2006年〔平成18〕", "text": "中国遼寧省（りょうねいしょう）大連（ターリエン）に生まれた。詩人、小説家。詩と小説を並行させる創作活動を通じて、夢と現実の関わりを描く。主な著作に、詩集『氷った焔（ほのお）』『ひとつの愛』、小説『アカシヤの大連』『海の瞳』、評論『抒情（じょじょう）の前線』などがある。", "source": "「ミロのヴィーナス」は、『手の変幻』（一九六六年刊）に発表。本文は『手の変幻』（一九九〇年刊）による。"}
+        },
+        'ronri-2-1': {
+            id: 'ronri-2-1', book: 'seisen-ronri', part: '第一部', no: 2, chapter: '言語と認識', genre: '言語',
+            title: "相手依存の自己規定",
+            author: "鈴木孝夫",
+            authorHtml: "<ruby>鈴<rt>すず</rt>木<rt>き</rt></ruby><ruby>孝<rt>たか</rt>夫<rt>お</rt></ruby>",
+            pages: [
+                { p: 24, lines: [
+                    "　私がアメリカのある大学に滞在しているとき、日本から、友人の一人が、私の興味を持",
+                    "ちそうな話題を選んで新聞の切り抜きを送ってくれた。その中に、近頃の中学生・高校生",
+                    "の悩みとして、「自分の心をすっかり打ち明けてとことんまで話のできる相手が誰もいな",
+                    "いこと」が大きな比率を占めているという記事があった。学校の先生は悩みごとの",
+                    "{*|相談に乗って}くれない。同級生は皆受験のライバルで、心を打ち明けることなど{*|思いもよらない}",
+                    "し、両親はただ勉強しろの一点張りで、話にもならない。自分は{?1}この孤独にもう耐えられ",
+                    "ないというのである。",
+                    "　私は、たまたま担当していた大学院の講義が、日本人の自我の構造と言語表現の関係に",
+                    "触れるものだったので、早速この話を学生たちにして、どう思うかと尋ねてみた。驚いた",
+                    "ことに、何人かの学生がおかしくてたまらないという様子で笑いだしたのである。私が",
+                    "{*|理由をただす}と、一人が次のように答えた。"
+                ] },
+                { p: 25, lines: [
+                    "　私は、本当に大切なことは友人はもちろん親にも話したことがない。先生や他人と相当",
+                    "深くいろいろ議論はするが、それは自分の心の中にあるだいじな問題について自分で決定",
+                    "する手がかりを得るためであって、問題そのものを打ち明けることはしないし、ましてそ",
+                    "の解決を他人から教わろうとは思わない。個人が本当に個人である部分は、他人に言えな",
+                    "い部分であって、{?2}それを明かすことは自分の存在を{*|危険にさらす}ようなものだ。だから何",
+                    "もかも心をすっかり打ち明ける他人がいないことで悩むなど{*|愚の骨頂}である、というよう",
+                    "な答えであった。",
+                    "　私は少々{r|啞然|あ/ぜん}として他の者の意見をも求めてみた。女子学生の一人は、自分も大体同意",
+                    "見で、本当に自分にとって大切なことは夫にも決して言ったことがないと言う。そして自",
+                    "分以外の人間に、自分の本当の気持ちなど分かるはずがないと付け加えるのだった。",
+                    "　これは一つの挿話にしかすぎないのであるが、しかしこの話ほど、私がこれから述べよ",
+                    "うとする、日本人にとって、自分とは何か、相手とは何かの問題を解明するための適切な",
+                    "糸口を与えてくれるものもないと思うのである。",
+                    "　私たち日本人は、絶えず自分の本当の気持ち、意のあるところを誰か適当な他人に分かっ",
+                    "てもらうことを求めているらしい。他の人に賛成してもらいたい、同意してほしい、共感"
+                ] },
+                { p: 26, lines: [
+                    "を味わいたいという願望は、私たちの他人との関係の中で{*|手を替え品を替え}て各種の行動",
+                    "に現れてくる。何もかもぶちまけてしまいたい、すっかりしゃべって{*|胸がせいせいする}と",
+                    "いうような態度、日本の犯罪者の自白率が高いという事実、外交の舞台でしばしば問題に",
+                    "なる日本人の機密や秘密を保持することの難しさ、それらは全て、重大な問題を一人心に",
+                    "しまって、それの重みにじっと耐えていくという固く閉ざされた自我の仕組みが、私たち",
+                    "日本人には極めて弱いためなのではないかと思われる。",
+                    "　今述べたような極めて印象的で大づかみな日本人の自我の構造は、私の考えでは、私た",
+                    "ちの人間関係の把握の様式と深い関係がある。それは、日本人は自分が何であるかという",
+                    "自己同一性の確認を他者を基準にして行う傾向が強いからである。他者の存在をまず前提",
+                    "とし、自己をその上に拡大投影して自他の合一を図るか、他者との具体的な関係において、",
+                    "自己の座標を決定しながら自己確認を行うかのどちらかの方式をとる。どちらも相手を基",
+                    "準とする自己確認である点では共通のものと言える。",
+                    "　今述べた点を、もっと具体的な事実に基づきながら説明しよう。",
+                    "　現代の標準日本語には、話し手が自分を表す一人称代名詞、そして相手を示す二人称代",
+                    "名詞が、それぞれ数個もあることが知られている。ところが実際に、ある特定の人物を限っ"
+                ] },
+                { p: 27, lines: [
+                    "て、その人が日常の生活の中で自分および相手をどのように言語で表現しているかを調査",
+                    "してみたところ、{?3}意外な結果が出たのである。",
+                    "　第一に、人称代名詞を使用する範囲が意外に限られているという事実である。それでは",
+                    "代わりに何を使っているかというと、自分および相手の、広い意味での資格や地位を表す",
+                    "言葉が使用されていることが分かった。",
+                    "　例えば一家の長である男性は、子供と話すときには、自分のことを「お父さん」とか、「パ",
+                    "パ」と言う。兄は弟妹に向かって、「お兄ちゃんのボールペンどこへやった？」などと言",
+                    "うのである。しかし弟が姉に対して自分のことを、「ねえ、弟ちゃんにこれちょうだいよ。」",
+                    "というようなことは言わないし、男子が母親に向かって、「息子は出かけるよ。」とも言わ",
+                    "ない。このような場合には、「僕」「私」のような代名詞を使うのである。",
+                    "　相手に直接呼びかける場合にも、お父さん、お母さん、おじさん、おばさん、兄さん、",
+                    "姉さんなどは用いられるが、弟、妹、息子、娘、孫、{r|甥|おい}、{r|姪|めい}のような言葉は、いかに変形",
+                    "しても使用することはできない。このような親族に対しては、名前か二人称代名詞を使う",
+                    "のが普通である。その反面、親や兄姉には人称代名詞を使って呼びかけることはまれであ",
+                    "る。",
+                    "　こうした相手および自分を示す言葉の使い方は、家の外での社会的な場面においても見"
+                ] },
+                { p: 28, lines: [
+                    "ることができる。学校の先生は生徒に対して自分のことを先生と言う。生徒のほうは、先",
+                    "生を先生と呼んで、あなたなどとは言わない。会社でも、目上を職名・地位名で呼ぶのは",
+                    "普通であるが、二人称代名詞は用いられないのである。",
+                    "　そこでこのような原則に基づいて、一人の個人が生活の中でどのくらいの異なった自己",
+                    "の呼び方をするものかを、次に見てみることにする。",
+                    "　年齢四十歳の小学校の先生Ａには妻と男の子一人、そしてまだ大学生の弟がいる。ほか",
+                    "に近い親族としては別居している父と兄がいる。この先生がいくつ自分の呼び方を持って",
+                    "いるかというと、少なく見て七種もあるのである。自分の子に対しては「お父さん」、弟",
+                    "に対するときは「兄さん」、妻と話すときは「俺」、父に対しては「僕」、兄に対しても同",
+                    "様である。隣の子に向かっているときは「おじさん」、学校で生徒に教えるときは「先生」、",
+                    "同僚に対しては「僕」、校長に対しては「私」であることが分かった。",
+                    "　この人は、話の相手が誰で、自分に対してどのような地位、資格を持っているかを見極",
+                    "めたうえで、その場に最も適切な言葉選びをしている。つまり、相手の性質が自分の自己",
+                    "を言語的に把握する角度に直接反映するのである。「自分は何者であるのか」ということが、",
+                    "「相手は誰か」に依存する構造になっていると言える。このような言語による自己把握の",
+                    "相対性は、少なくとも西欧諸国の言語には全く見られないことは{*|特筆に値する}。"
+                ] },
+                { p: 29, lines: [
+                    "　英・独・{r|仏|ふつ}のようなヨーロッパの言語では、話者が自己を言語的に表現する角度は、原",
+                    "則として一定不変であって、用語としては一人称代名詞のみが用いられる。私はこの型の",
+                    "自己把握を絶対的な自己表現と呼んで、日本型の相対的自己表現と区別したのである。",
+                    "　このような相手に依存する自己規定とは、自己が自己自身を見る視点を他者の立",
+                    "場に移すことを意味すると考えられる。人は自分を「お父さん」として把握できるために",
+                    "は、自分の子供の視点から自分を見る必要がある。また、ある人が先生と自称しうるため",
+                    "には、生徒の立場から自己を見直さなければならないからである。",
+                    "　相対的な自己表現の言語習慣は、かくして必然的に相手の立場からの自己規定、他者を",
+                    "介しての自己同一性の確立という心理的パターンにつながっていくものと言えよう。これ",
+                    "は自己と相手の立場の同一化と称することもできよう。自分が具体的な自分であるために",
+                    "は相手が必要であり、その相手を通しての確認が要求されるからである。",
+                    "　私が初めに、自分の気持ちを打ち明け、理解し同調してくれる者がいないという、最近",
+                    "の中学生・高校生の悩みの中に、アメリカ人の理解できない自我の構造が現れていること",
+                    "を指摘し、このことが日本人の人間関係の把握の様式および言葉の使い方に深いつながり",
+                    "があると述べたのは、このことを指していたのである。",
+                    "　この仕組みが、社会学者が日本人の特性として指摘する他人志向型の大勢順応主義と無"
+                ] },
+                { p: 30, lines: [
+                    "関係でないことは明らかであろう。他の人の出方が分からないうちは、自分の意志を決定",
+                    "できないのである。しかしまた、自分を自分の立場からは決定しにくいという心理構造は、",
+                    "マイナスの面ばかりあるとは言えないと思う。日本人は一貫した独自の主義・方針を立て",
+                    "て、それをどこまでも貫こうとするより、具体的な状況に応じて、そのときそのときの最",
+                    "も効率のよい解決を見いだすことに{*|長じている}のはこのためであって、独断専行的な硬直",
+                    "さがしばしば目立つ西欧的な行動様式といい対照をなしている。",
+                    "　この相手に頼る相対的な自己確認のパターンは、日本人の欧米人に対する心理的動揺を",
+                    "も説明することができる。私たちが人間関係における自己の座標を決定できるためには、",
+                    "相手が誰であって、その人が自分より上か下かといった相手の位置付けが先決条件となっ",
+                    "ている。ところが、外国人は私たちがこのような位置付けを行う一切の手がかりを与えて",
+                    "くれない。そこで私たちは相手が決定できないために、結果として自己の位置付けもでき",
+                    "ないという心理的な不安定の状態に置かれることになる。また、私たちは見知らぬ他人に",
+                    "対しては、顔見知りの人に対する場合とは非常に異なった接し方をするので有名である。",
+                    "　これも、自分が位置付けすることが不可能な相手に対しては、相手を無視することによっ",
+                    "て自己の不安定化を避けようとするからにほかならない。日本人は相手の正体が不明のと",
+                    "きは、その相手と正常な人間関係を組めないと言っても言いすぎではないと思う。"
+                ] },
+                { p: 31, lines: [
+                    "　日本人の持つ、この柔らかい、相手と同調しなければ安定しないような弱い自我の構造",
+                    "は、次のような現象にもよく現れている。",
+                    "　日本人が外国人に日本語を教えているとき、相手が片言の日本語を使うものだから、い",
+                    "つのまにか引き込まれて、気がついてみるとこちらも片言になっていることがよくある。",
+                    "相手の不確実な日本語が、こちらの心理的安定を崩してしまうのである。",
+                    "　相手に合わせることをしない欧米人の場合は、こちらが例えば下手な英語を使っても、",
+                    "彼らの英語がしどろもどろになるようなことはまずないと言ってよい。",
+                    "　考えてみると、日本語の語彙の中には相手および他人の気持ちを、こちらが一方的に推",
+                    "し量る性質の言葉や表現が多い。「{*|察しがよい}、悪い」、「気がきく、きかない」、「思いや",
+                    "りがある、ない」のような表現は概してヨーロッパ語に翻訳しにくいものだが、他人が意",
+                    "見なり願望なりを言語で表明しないうちは相手の気持ちを推し量るような態度に出ないこ",
+                    "とが、日本以外の文化では常道だということを知れば当然である。「ありがた迷惑」とい",
+                    "う複雑な感情も、他人の気持ちを察して行為を先取りすることが平素行われているからこ",
+                    "そ成立するので、いつも明示的に頼まれたことだけしかやらなければ問題は生じないわけ",
+                    "である。",
+                    "　相手の立場でものを考え、自己を拡大して他者を取り込むという傾向のある日本的な精"
+                ] },
+                { p: 32, lines: [
+                    "神風土では、自己に対立するものとしての他者（相手）の意識が当然のこととして希薄に",
+                    "なる。日本人には真の対話がないとよく言われるが、対話とは元来、求心的に{r|収斂|しゅう/れん}する固",
+                    "い自我を持つ者どうしが、自己に{r|拮抗|きっ/こう}し、対立する他者との意見の調整を図り、利害を調",
+                    "節する機能を果たすものとしての言語なのであるから、相手を自己の立場の原点としての",
+                    "み考える拡散型自我構造を持つ日本人には最も異質なものなのである。"
+                ] }
+            ],
+            notes: {},
+            // * 語句: the book leaves a line to write the meaning; these meanings are Claude's
+            goku: {"相談に乗って": "「相談に乗る」：相談を受けて、一緒に考えたり助言したりする。", "思いもよらない": "全く考えも及ばない。想像もできない。", "理由をただす": "理由をはっきりさせるために問い尋ねる。", "危険にさらす": "危険な状態に身を置く。守りのない状態で危険に向き合わせる。", "愚の骨頂": "この上なく愚かなこと。", "手を替え品を替え": "さまざまに方法を変えて。あの手この手で。", "胸がせいせいする": "心につかえていたものがなくなって、さっぱりする。", "特筆に値する": "特に取り上げて書き記すだけの価値がある。", "長じている": "「長じ（ず）る」：（…に）すぐれている。得意である。", "察しがよい": "人の気持ちや事情を、言われなくてもすばやく推し量ることができる。"},
+            marks: {
+                1: {"q": "「この孤独」とは、どういう孤独か。", "page": 24, "ex": "先生も同級生も両親も自分の悩みを聞いてくれず、自分の心をすっかり打ち明けてとことんまで話のできる相手が誰もいないという孤独。"},
+                2: {"q": "「それ」とは、何を指すか。", "page": 25, "ex": "個人が本当に個人である部分、つまり他人に言えない部分（自分の心の中にある本当に大切な問題）。"},
+                3: {"q": "なぜ「意外な結果」なのか。", "page": 27, "ex": "一人称・二人称代名詞は数個もあるのに、実際の生活では人称代名詞はあまり使われず、その代わりに「お父さん」「先生」など、自分や相手の資格や地位を表す言葉が使われていることが分かったから。"}
+            },
+            tebiki: [
+                {"t": "本文は三つの部分からなっている。それぞれの部分に取り上げられている事柄や問題に注意して、本文を通読しよう。", "read": true},
+                {"t": "次の部分はそれぞれどのようなことを述べているか。　1「言語による自己把握の相対性」〔二八・15〕", "quote": "言語による自己把握の", "page": 28, "ex": "日本人は、話の相手が誰で、自分に対してどのような地位・資格を持っているかによって、自分を表す言葉（お父さん・兄さん・俺・僕・先生・私など）を変える。自分が何者であるかという言語的な把握が、相手によって変わるということ。"},
+                {"t": "次の部分はそれぞれどのようなことを述べているか。　2「日本人の欧米人に対する心理的動揺」〔三〇・7〕", "quote": "日本人の欧米人に対する心理的動揺", "page": 30, "ex": "日本人は相手の位置付け（上か下かなど）を決めてから自分の座標を決めるが、外国人はその手がかりを与えてくれないため、相手も自分も位置付けられず、心理的に不安定になるということ。"},
+                {"t": "次の部分はそれぞれどのようなことを述べているか。　3「相手の立場でものを考え、自己を拡大して他者を取り込むという傾向」〔三一・16〕", "quote": "相手の立場でものを考え", "page": 31, "ex": "日本人は、他人の気持ちを察して先回りし、自分と相手を区別せず一体のものとして捉えようとする。そのため、自己に対立する他者という意識が薄くなるということ。"},
+                {"t": "次の部分はそれぞれどのようなことを述べているか。　4「求心的に収斂する固い自我」〔三二・2〕", "quote": "求心的に", "page": 32, "ex": "相手が誰であっても変わらず、自分の内側の一点にまとまっている、他者から独立した欧米型の自我のこと。重大な問題を一人で心にしまい、それに耐えていける「固く閉ざされた自我」。"},
+                {"t": "本文に説明されている日本語の一人称代名詞・二人称代名詞の使われ方を整理し、その例をもとに述べられた日本人の自己把握の在り方の特色をまとめよう。", "ex": "人称代名詞を使う範囲は限られ、代わりに「お父さん」「兄さん」「先生」など資格や地位を表す言葉が使われる。目上（親・兄姉・先生・上司）は人称代名詞では呼ばず、目下（弟・妹・子供など）に対しては名前か二人称代名詞を使う。先生Ａの例のように、相手によって自称が七種も変わる。つまり日本人は、相手の立場から自分を見て自己を規定する「相対的自己表現」をしており、自己把握が相手に依存している。"},
+                {"t": "「日本人の自我の構造」の特色とそのプラス面・マイナス面について、欧米人の場合と比較しながら整理しよう。", "ex": "特色：日本人は自己確認を他者を基準にして行い、相手と同調しなければ安定しない柔らかく弱い自我を持つ（欧米人は相手に左右されない固い自我）。プラス面：具体的な状況に応じて、その時々の最も効率のよい解決を見いだすことに長じている（欧米人は独断専行的な硬直さが目立つ）。マイナス面：他人志向型の大勢順応主義に陥りやすく、相手の出方が分からないと自分の意志を決められない。正体不明の相手（外国人・見知らぬ他人）には心理的に動揺したり無視したりし、真の対話も成り立ちにくい。"}
+            ],
+            // 漢字と語彙 as multiple choice (choices are Claude's)
+            kanji: [{"title": "次の傍線部の仮名を漢字に直そう。", "items": [{"pre": "外国に", "k": "タイザイ", "post": "する", "a": "滞在", "opts": ["滞在", "帯在", "滞存", "滞財"]}, {"k": "キミツ", "post": "事項", "a": "機密", "opts": ["機密", "機蜜", "気密", "奇密"]}, {"pre": "職場の", "k": "ドウリョウ", "a": "同僚", "opts": ["同僚", "同寮", "同療", "同瞭"]}, {"pre": "問題点を", "k": "ハアク", "post": "する", "a": "把握", "opts": ["把握", "把渥", "把屋", "覇握"]}, {"pre": "心理的", "k": "ドウヨウ", "a": "動揺", "opts": ["動揺", "動謡", "同揺", "動遥"]}]}],
+            ronri: [{"t": "本文について、「情報の問い」「意味の問い」「論証の問い」を意識しながら質問を考えよう。", "note": "▼「質問する力」（一五〇ページ）"}],
+            gengo: [{"t": "自分をはじめ身近な人たちが、一人称代名詞・二人称代名詞をどのように用いているかを調べ、それが自己把握の仕方とどのように関わっているかをまとめ、発表しよう。"}],
+            bio: {"photo": "data:image/jpeg;base64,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", "years": "1926年〔大正15〕—2021年〔令和3〕", "text": "東京都に生まれた。言語社会学者。言語を、文化・思想・社会と密着したものとして考察し、独創的な評論活動を展開する。主な著作に、『ことばと文化』『ことばと社会』『武器としてのことば』『日本語と外国語』などがある。", "source": "「相手依存の自己規定」は『閉（とざ）された言語・日本語の世界』（一九七五年刊）に発表。本文は『鈴木孝夫著作集』２（二〇〇〇年刊）による。"}
+        },
         'ronri-2-2': {
             id: 'ronri-2-2', book: 'seisen-ronri', part: '第一部', no: 2, chapter: '言語と認識', genre: '科学',
             title: "科学的「発見」とは",
@@ -298,11 +585,15 @@
                 1: {"q": "ハンソンは、なぜ「図2」を示したと考えられるか。", "page": 36, "ex": "図1という同じデータからでも、熊の姿を想定すれば（ハ）（ニ）のようにいくつもの理論（解釈）が成り立つことを示し、観察がある予見（背景知識）のもとに行われ、データだけでは一つの理論に決まらないことを分かってもらうため。"}
             },
             tebiki: [
-
+                {"t": "三四ページの「図1」と三七ページの「図3」が何に見えるか考えてから、本文を通読しよう。", "read": true},
+                {"t": "「事実を観察するということは、それほど単純ではない。」〔三四・4〕とあるが、それはなぜか。三四ページ8行から三六ページ12行までを読んで考えよう。", "quote": "それほど単", "page": 34, "ex": "同じ図1を見ても、毛虫・木の幹・姉妹・動物・ビルの谷間・コアラなど、人によって見えるものが違う。私たちは視界にないものまで補い、ある予見（背景知識）のもとにデータを見ているので、熊と見るか毛虫と見るかによって解釈が変わり、データだけでは一つの結論（理論）に決まらないから。"},
+                {"t": "「信じられないという表情から驚きの表情に変わってくる。」〔三七・14〕とあるが、それはなぜか。", "quote": "う表情から驚きの表情に", "page": 37, "ex": "白い点の並びを「二人の人間」と見るという意外な解答を最初は信じられなかったが、時系列に沿って並んだ人の動き（ダンス）だと言われると、自分にもそのように見えてくるから。私たちの脳には人の運動の特徴が刻み込まれており、誰かが言いだすとほとんど全員がそう見ることができるのである。"},
+                {"t": "「『見ることは解釈することだ。』」〔三九・7〕とは、どのようなことか。", "quote": "見ることは解", "page": 39, "ex": "見ることは、目に映るものをそのまま受け取ることではなく、観察者が状況や背景知識、ある予見をもとに、データに意味を与えて読み取る行為だということ。"}
             ],
             // 漢字と語彙 as multiple choice (choices are Claude's)
-            kanji: [],
-            bio: {"photo": "data:image/jpeg;base64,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", "years": "1948年〔昭和23〕—", "text": "岐阜県に生まれた。科学史・科学論研究者。専門は十九世紀イギリスの生物学・医学で、科学とジェンダー（社会的文化的に構築された性差）にも関心を持っている。主な著作に、『甦（よみがえ）るダーウィン』『病原菌と国家』、『歴史教育とジェンダー』（共著）『環境科学の歴史』（共訳）などがある。", "source": "本文は『フェミニズムと科学／技術』（二〇〇一年刊）による。"}
+            kanji: [{"title": "次の傍線部の仮名を漢字に直そう。", "items": [{"k": "ヒャクブン", "post": "は一見にしかず", "a": "百聞", "opts": ["百聞", "百文", "百分", "白聞"]}, {"pre": "用心が", "k": "カンジン", "a": "肝心", "opts": ["肝心", "感心", "関心", "寛心"]}, {"pre": "夢が", "k": "ふく", "post": "らむ", "a": "膨", "opts": ["膨", "脹", "服", "復"]}, {"k": "タンテキ", "post": "に示す", "a": "端的", "opts": ["端的", "単的", "短的", "担的"]}, {"k": "トウトツ", "post": "な発言", "a": "唐突", "opts": ["唐突", "当突", "唐凸", "糖突"]}, {"k": "テキカク", "post": "な理解", "a": "的確", "opts": ["的確", "適格", "敵確", "的格"]}, {"k": "トクチョウ", "post": "のある声", "a": "特徴", "opts": ["特徴", "特微", "得徴", "徳徴"]}, {"pre": "リストから", "k": "チュウシュツ", "post": "する", "a": "抽出", "opts": ["抽出", "注出", "宙出", "柚出"]}, {"pre": "援助を", "k": "ヨウセイ", "post": "する", "a": "要請", "opts": ["要請", "養成", "要清", "容請"]}, {"k": "モウレツ", "post": "な暑さ", "a": "猛烈", "opts": ["猛烈", "盲烈", "猛列", "妄烈"]}, {"pre": "不幸を", "k": "なげ", "post": "く", "a": "嘆", "opts": ["嘆", "投", "歎", "難"]}]}, {"title": "次の傍線部の仮名を、意味に注意して漢字に直そう。", "pairs": [[{"pre": "人格を", "k": "ケイセイ", "post": "する", "a": "形成", "opts": ["形成", "形勢", "形声", "経世"], "note": "形成：形づくること"}, {"k": "ケイセイ", "post": "が不利になる", "a": "形勢", "opts": ["形成", "形勢", "形声", "経世"], "note": "形勢：変化していく物事のその時々のありさま"}], [{"k": "ジタイ", "post": "を見守る", "a": "事態", "opts": ["事態", "自体", "辞退", "字体"], "note": "事態：物事のなりゆき・状態"}, {"pre": "考え方", "k": "ジタイ", "post": "はよい", "a": "自体", "opts": ["事態", "自体", "辞退", "字体"], "note": "自体：それそのもの"}], [{"k": "ヨダン", "post": "を許さない", "a": "予断", "opts": ["予断", "余談", "与断", "予談"], "note": "予断：前もって判断すること"}, {"k": "ヨダン", "post": "になるが", "a": "余談", "opts": ["予断", "余談", "与断", "予談"], "note": "余談：本筋から外れた話"}], [{"pre": "工夫を", "k": "こ", "post": "らす", "a": "凝", "opts": ["凝", "懲", "濃", "超"], "note": "凝らす：一つのことに集中させる"}, {"pre": "悪を", "k": "こ", "post": "らしめる", "a": "懲", "opts": ["凝", "懲", "濃", "超"], "note": "懲らしめる：罰を与えて二度としないようにさせる"}]]}],
+            ronri: [{"t": "この文章の中心的な「問い」と「主張」は何か、まとめよう。", "note": "▼「要約する力」（一四六ページ）", "ex": "問い：事実を観察する（見る）ということは、単純で明白なことなのか。科学的な「発見」とはどのようなものか。　主張：観察は状況や背景知識に左右され、多くの予断を伴う。科学的な「発見」は、端的な事実の観察によるのではなく、観察する主体がある予見（意図）のもとにデータを意味づけ、再編し構築していくものである。"}],
+            bio: {"photo": "data:image/jpeg;base64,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", "years": "1948年〔昭和23〕—", "text": "岐阜県に生まれた。科学史・科学論研究者。専門は十九世紀イギリスの生物学・医学で、科学とジェンダー（社会的文化的に構築された性差）にも関心を持っている。主な著作に、『甦（よみがえ）るダーウィン』『病原菌と国家』、『歴史教育とジェンダー』（共著）『環境科学の歴史』（共訳）などがある。", "source": "本文は『フェミニズムと科学／技術』（二〇〇一年刊）による。"}
         }
     };
     // ===== 다락원 일본어 독해 중급 (古賀万紀子・青木優子) =====
