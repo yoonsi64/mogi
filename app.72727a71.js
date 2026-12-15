@@ -11103,7 +11103,8 @@
     // text in the shorter columns. In 横書き the figure follows the paragraph. Tap a figure to see it full screen.
     function arFigBox(r, n, cls) {
         var fg = (r.figs || {})[n]; if (!fg) return '';
-        return '<div class="' + cls + '" data-f="' + n + '" role="button" tabindex="0"><img class="ar-fig-in" src="' + fg.src + '" alt="' + escapeHtml(fg.cap) + '">' + '<span class="ar-fig-incap">' + escapeHtml(fg.cap) + '</span></div>';
+        // ill: an illustration rather than a figure (no caption; kept in colour on a paper-coloured card in dark mode)
+        return '<div class="' + cls + (fg.ill ? ' ar-fig-ill' : '') + '" data-f="' + n + '" role="button" tabindex="0"><img class="ar-fig-in" src="' + fg.src + '" alt="' + escapeHtml(fg.cap || '挿絵') + '">' + (fg.cap ? '<span class="ar-fig-incap">' + escapeHtml(fg.cap) + '</span>' : '') + '</div>';
     }
     // a 語句 broken over two lines ({*|突拍子も|突拍子もない} + {*|ない|突拍子もない}) is one word again where the lines run on
     function arGokuJoin(html) {
@@ -11114,6 +11115,8 @@
         (r.figPlace || []).filter(function(g) { return g.p === pg.p; }).sort(function(a, b) { return b.from - a.from; }).forEach(function(g) {
             var fg = (r.figs || {})[g.f]; if (!fg) return;
             var a = g.from - 1, b = g.to;
+            // from > to: no lines beside it, the illustration stands as a column of its own after line to
+            if (b < g.from) { htmls.splice(a, 0, '<div class="ar-figgrp bottom" style="--fig-h:' + g.h + '; --fig-ar:' + (fg.w / fg.h).toFixed(3) + '">' + arFigBox(r, g.f, 'ar-figbox') + '</div>'); return; }
             var txt = '<div class="ar-figtxt">' + (g.flow ? '<div class="ar-line ar-figflow">' + arGokuJoin(pg.lines.slice(a, b).map(function(l) { return arTateLatin(arMarkup(l)); }).join('')) + '</div>' : htmls.slice(a, b).join('')) + '</div>';
             var box = arFigBox(r, g.f, 'ar-figbox');
             htmls.splice(a, b - a, '<div class="ar-figgrp ' + (g.pos === 'top' ? 'top' : 'bottom') + '" style="--fig-h:' + g.h + '; --fig-ar:' + (fg.w / fg.h).toFixed(3) + '">' + (g.pos === 'top' ? box + txt : txt + box) + '</div>');

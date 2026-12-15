@@ -1081,6 +1081,9 @@
             height: calc(var(--ar-len) * var(--fig-h)); width: calc((var(--ar-len) * var(--fig-h) - 1.6em) * var(--fig-ar)); padding: 0.4em 0; box-sizing: border-box; cursor: zoom-in; }
         .ar-v .ar-figbox .ar-fig-in { height: calc(100% - 1.3em); width: auto; max-width: 100%; mix-blend-mode: multiply; }
         html.dark .ar-figbox .ar-fig-in, html.dark .ar-figp .ar-fig-in { filter: invert(0.9); mix-blend-mode: screen; }
+        .ar-fig-ill .ar-fig-in { mix-blend-mode: normal; }
+        html.dark .ar-fig-ill .ar-fig-in { filter: none; mix-blend-mode: normal; background: #f3efe6; border-radius: 10px; padding: 6px; box-sizing: border-box; }
+        .ar-v .ar-figbox.ar-fig-ill .ar-fig-in { height: 100%; }
         .ar-fig-incap { font-family: var(--gothic, sans-serif); font-size: 0.58em; color: var(--text-sub); }
         .ar-figp { margin: 1em auto; text-align: center; cursor: zoom-in; }
         .ar-figp .ar-fig-in { display: block; margin: 0 auto 0.3em; max-width: min(100%, 300px); max-height: 46vh; mix-blend-mode: multiply; }
