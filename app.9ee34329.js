@@ -10878,6 +10878,7 @@
             .replace(/\{\^\}|\{<\}|\{v\+?\}/g, '')
             .replace(/\{□\|([^{}]+)\}/g, '<span class="ar-boxch" data-c="$1">$1</span>').replace(/\{□_\}/g, '<span class="ar-boxsp"></span>')
             .replace(/\{n(\d+)\|([^{}]+)\}/g, '<span class="ar-fn" data-n="$1" role="button" tabindex="0">$2</span>')
+            .replace(/\{f(\d+)\|([^{}]+)\}/g, '<span class="ar-figref" data-f="$1" role="button" tabindex="0">$2</span>')   // 図N: tap to see the figure (figs[N])
             .replace(/\{\*\|([^{}]+)\}/g, '<span class="ar-goku" data-w="$1" role="button" tabindex="0">$1</span>')
             .replace(/\{\?(\d+)\}/g, '<span class="ar-mark" data-n="$1" role="button" tabindex="0" aria-label="問い$1"></span>')
             // a play: {s|A} is the speaker's name in its own column (not read aloud; each speech is read on its own),
@@ -11096,17 +11097,35 @@
     }
     // a line with nothing but ＊: the mark for the end of a section. It is set in the middle of the line, and 読み上げ leaves it out.
     var AR_SEP = /^[\s　]*[＊*]+[\s　]*$/;
+    // the book's figures (r.figs), set where the book prints them (r.figPlace): beside lines from–to of page p, below
+    // ('bottom') or above ('top') them, taking the share h of the column; in 縦書き those lines stand shorter and the
+    // figure fills the rest of their columns, as in the book. flow: the lines are too long for that, so they run on as one
+    // text in the shorter columns. In 横書き the figure follows the paragraph. Tap a figure to see it full screen.
+    function arFigBox(r, n, cls) {
+        var fg = (r.figs || {})[n]; if (!fg) return '';
+        return '<div class="' + cls + '" data-f="' + n + '" role="button" tabindex="0"><img class="ar-fig-in" src="' + fg.src + '" alt="' + escapeHtml(fg.cap) + '">' + '<span class="ar-fig-incap">' + escapeHtml(fg.cap) + '</span></div>';
+    }
+    function arFigGroups(r, pg, htmls) {
+        (r.figPlace || []).filter(function(g) { return g.p === pg.p; }).sort(function(a, b) { return b.from - a.from; }).forEach(function(g) {
+            var fg = (r.figs || {})[g.f]; if (!fg) return;
+            var a = g.from - 1, b = g.to;
+            var txt = '<div class="ar-figtxt">' + (g.flow ? '<div class="ar-line ar-figflow">' + pg.lines.slice(a, b).map(function(l) { return arTateLatin(arMarkup(l)); }).join('') + '</div>' : htmls.slice(a, b).join('')) + '</div>';
+            var box = arFigBox(r, g.f, 'ar-figbox');
+            htmls.splice(a, b - a, '<div class="ar-figgrp ' + (g.pos === 'top' ? 'top' : 'bottom') + '" style="--fig-h:' + g.h + '; --fig-ar:' + (fg.w / fg.h).toFixed(3) + '">' + (g.pos === 'top' ? box + txt : txt + box) + '</div>');
+        });
+        return htmls;
+    }
     function arBookHtml(r) {
         var maxLen = 0, pages = arPages(r);
         // (a credit line {>|…} does not count: arFitRight breaks it to fit; nor do the tags of underline and bold)
-        pages.forEach(function(pg) { pg.lines.forEach(function(l) { if (/^\{>\|/.test(l)) return; maxLen = Math.max(maxLen, l.replace(/<[^>]*>/g, '').replace(/\{s\|[^{}]+\}|\{i\}/g, '＿＿＿＿').replace(/\{r\|([^|{}]+)\|[^{}]+\}/g, '$1').replace(/\{[n*]\d*\|([^{}]+)\}/g, '$1').replace(/\{\?\d+\}/g, '').replace(/\{□\|([^{}]+)\}|\{□_\}/g, '$1＿＿').replace(/[{}]/g, '').length); }); });
+        pages.forEach(function(pg) { pg.lines.forEach(function(l) { if (/^\{>\|/.test(l)) return; maxLen = Math.max(maxLen, l.replace(/<[^>]*>/g, '').replace(/\{s\|[^{}]+\}|\{i\}/g, '＿＿＿＿').replace(/\{r\|([^|{}]+)\|[^{}]+\}/g, '$1').replace(/\{[n*f]\d*\|([^{}]+)\}/g, '$1').replace(/\{\?\d+\}/g, '').replace(/\{□\|([^{}]+)\}|\{□_\}/g, '$1＿＿').replace(/[{}]/g, '').length); }); });
         // a whole book line fits the screen height: 13–22px depending on the window
         var fit = 'clamp(13px, calc((100vh - 222px) / ' + (maxLen + 4.7) + '), 22px)';
         var zoomed = function(f) { return 'calc(' + f + ' * var(--ar-zoom, 1))'; };
         return '<div class="ar-book ar-v" style="--ar-len:' + (maxLen + 0.6) + 'em; --ar-fs:' + zoomed(fit) + '; --ar-fs:' + zoomed(fit.replace('100vh', '100dvh')) + '; font-size: var(--ar-fs)">' + pages.map(function(pg, pi) {
             return '<section class="ar-page" data-p="' + pg.p + '">' +
                 (pi === 0 ? '<div class="ar-title">' + arTitleHtml(r, arTateLatin(escapeHtml(r.title))) + '</div><div class="ar-author">' + r.authorHtml + '</div>' : '') +
-                pg.lines.map(function(line, i) { var n = i + 1, aside = /^\{<\}/.test(line), next = pg.lines[i + 1], vst = /^\{v\+\}/.test(line) || (i > 0 && /^\{v\+?\}/.test(pg.lines[i - 1]) && !/^\{v/.test(line)); if (AR_SEP.test(line)) return '<div class="ar-line ar-sep"' + (n % 5 === 0 ? ' data-n="' + n + '"' : '') + '>＊</div>'; return '<div class="ar-line' + (vst ? ' ar-vst' : '') + (aside ? ' ar-aside-line' + (next != null && !/^\{<\}/.test(next) ? ' ar-aside-end' : '') : '') + '"' + (n % 5 === 0 ? ' data-n="' + n + '"' : '') + '>' + arTateLatin(arMarkup(line)) + '</div>'; }).join('') +
+                arFigGroups(r, pg, pg.lines.map(function(line, i) { var n = i + 1, aside = /^\{<\}/.test(line), next = pg.lines[i + 1], vst = /^\{v\+\}/.test(line) || (i > 0 && /^\{v\+?\}/.test(pg.lines[i - 1]) && !/^\{v/.test(line)); if (AR_SEP.test(line)) return '<div class="ar-line ar-sep"' + (n % 5 === 0 ? ' data-n="' + n + '"' : '') + '>＊</div>'; return '<div class="ar-line' + (vst ? ' ar-vst' : '') + (aside ? ' ar-aside-line' + (next != null && !/^\{<\}/.test(next) ? ' ar-aside-end' : '') : '') + '"' + (n % 5 === 0 ? ' data-n="' + n + '"' : '') + '>' + arTateLatin(arMarkup(line)) + '</div>'; })).join('') +
                 '</section>';
         }).join('') + '</div>';
     }
@@ -11135,9 +11154,12 @@
                 return line ? '<p class="ar-vl">' + a + arMarkup(line) + '</p>' : '<p class="ar-vgap">' + a + '</p>';
             }).join('');
         }).join('');
-        var paras = [], cur = null;
+        var paras = [], cur = null, figWait = [];
         arPages(r).forEach(function(pg) {
             pg.lines.forEach(function(line, i) {
+                // a figure goes in after the paragraph that holds the last line it stands beside
+                if (figWait.length && (line.charAt(0) === '　' || AR_SEP.test(line))) { figWait.forEach(function(n) { var fp = [arFigBox(r, n, 'ar-figp')]; fp.fig = true; paras.push(fp); }); figWait = []; cur = null; }
+                (r.figPlace || []).forEach(function(g) { if (g.p === pg.p && g.to === i + 1) figWait.push(g.f); });
                 if (AR_SEP.test(line)) { var sp = [(i === 0 ? '<span class="ar-pganchor" data-p="' + pg.p + '"></span>' : '') + arLnAnchor(i) + '＊']; sp.sep = true; paras.push(sp); cur = null; return; }
                 var aside = /^\{<\}/.test(line); line = line.replace(/^\{<\}/, '');
                 // a poem set inside the prose: each {v} line stands alone, as printed; {v+} begins a stanza
@@ -11146,7 +11168,8 @@
                 cur.push((i === 0 ? '<span class="ar-pganchor" data-p="' + pg.p + '"></span>' : '') + arLnAnchor(i) + arMarkup(line.replace(/\{i\}/g, '')));
             });
         });
-        return paras.map(function(p, k) { var c = (p.noIndent ? ' ar-noind' : '') + (p.aside ? ' ar-aside' : '') + (p.sep ? ' ar-sep' : '') + (p.verse ? ' ar-vl' : '') + (p.stanza || (!p.verse && k && paras[k - 1].verse) ? ' ar-vst' : ''); return '<p' + (c ? ' class="' + c.slice(1) + '"' : '') + '>' + p.join('') + '</p>'; }).join('');
+        figWait.forEach(function(n) { var fp = [arFigBox(r, n, 'ar-figp')]; fp.fig = true; paras.push(fp); });
+        return paras.map(function(p, k) { if (p.fig) return p[0]; var c = (p.noIndent ? ' ar-noind' : '') + (p.aside ? ' ar-aside' : '') + (p.sep ? ' ar-sep' : '') + (p.verse ? ' ar-vl' : '') + (p.stanza || (!p.verse && k && paras[k - 1].verse) ? ' ar-vst' : ''); return '<p' + (c ? ' class="' + c.slice(1) + '"' : '') + '>' + p.join('') + '</p>'; }).join('');
     }
     var AR_ICONS = {
         play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg>',
@@ -11626,6 +11649,8 @@
             // a portrait, when the note has one (notes[n].photo)
             arPopup(el, nt.photo ? '<div class="ar-fn-pop"><img class="ar-fn-photo" src="' + nt.photo + '" alt="' + escapeHtml(nt.word) + '"><div>' + body + '</div></div>' : body);
         }); });
+        // the book's figures: tap a figure, or 図N in the text, to see it full screen
+        book.querySelectorAll('.ar-figbox, .ar-figp, .ar-figref').forEach(function(el) { arBindTap(el, function() { var fg = (r.figs || {})[el.dataset.f]; if (fg) arFigFull(fg); }); });
         book.querySelectorAll('.ar-goku').forEach(function(el) { arBindTap(el, function() {
             var w = el.dataset.w;
             arPopup(el, '<span class="ar-pop-k">＊ 語句</span><span class="footnote-pop-word">' + escapeHtml(w) + '</span>' + escapeHtml(r.goku[w] || '') +
@@ -11824,6 +11849,14 @@
     window.addEventListener('resize', function() { if (arOpen()) arPlacePageBadges(document.querySelector('#ar-view .ar-book.ar-h')); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { if (arOpen()) arPlacePageBadges(document.querySelector('#ar-view .ar-book.ar-h')); });
 
+    // a figure full screen: tap anywhere to close
+    function arFigFull(fg) {
+        var o = document.createElement('div');
+        o.className = 'ar-fig-full';
+        o.innerHTML = '<img src="' + fg.src + '" alt="' + escapeHtml(fg.cap) + '"><span>〔' + escapeHtml(fg.cap) + '〕</span>';
+        o.addEventListener('click', function() { o.remove(); });
+        document.body.appendChild(o);
+    }
     function arBindTap(el, fn) {
         el.addEventListener('click', function(e) { e.stopPropagation(); fn(); });
         el.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
@@ -11832,9 +11865,13 @@
         if (footnoteFor === el) { hideFootnote(); return; }
         hideFootnote();
         footnotePop.innerHTML = html;
+        footnotePop.classList.remove('fig');
         footnotePop.classList.add('show');
         footnoteFor = el;
         el.classList.add('footnote-open');
+        arPopupPlace(el);
+    }
+    function arPopupPlace(el) {
         var r = el.getBoundingClientRect(), pw = footnotePop.offsetWidth, ph = footnotePop.offsetHeight, gap = 8;
         var left = Math.max(12, Math.min(r.left + r.width / 2 - pw / 2, window.innerWidth - pw - 12));
         var top = r.bottom + gap;

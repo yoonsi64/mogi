@@ -1061,6 +1061,32 @@
         .ar-ex > div:first-of-type { margin-top: 6px; padding: 8px 10px; background: var(--surface-2); border-radius: 6px; line-height: 1.75; font-family: var(--reading-font); }
         .ar-ex-note { font-size: 0.72rem; color: var(--text-sub); margin-top: 4px; }
         .ar-fn-pop { display: flex; gap: 12px; align-items: flex-start; }
+        /* the book's figures (図N in the text): a solid underline with a small 図 mark; the popup shows the picture */
+        .ar-figref { position: relative; cursor: pointer; text-decoration: underline solid 1.5px; text-decoration-color: var(--active-blue); text-underline-offset: 3px; color: var(--active-blue); }
+        .ar-v .ar-figref { text-underline-position: left; }
+        .ar-figref.footnote-open { background: color-mix(in srgb, var(--active-blue) 14%, transparent); border-radius: 3px; }
+        .footnote-pop.fig { max-width: min(360px, calc(100vw - 24px)); padding: 10px; }
+        .ar-fig-pop { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        .ar-fig-img { display: block; max-width: 100%; max-height: 52vh; width: auto; height: auto; background: #fff; border-radius: 6px; padding: 6px; box-sizing: border-box; cursor: zoom-in; }
+        .ar-fig-cap { font-family: var(--gothic, sans-serif); font-size: 0.78rem; color: var(--text-sub); }
+        /* the book's figures set beside shortened columns (figPlace): in 縦書き the group is one column-high block; its lines
+           take the top (or bottom) part and the figure the rest, as the book prints it */
+        .ar-v .ar-figgrp { display: flex; flex-direction: row; align-items: flex-start; height: var(--ar-len); flex: none; }
+        .ar-v .ar-figtxt { height: calc(var(--ar-len) * (1 - var(--fig-h))); flex: none; }
+        .ar-v .ar-figtxt .ar-line { height: 100%; }
+        .ar-v .ar-figtxt .ar-line[data-n]::after { content: none; }
+        .ar-v .ar-figflow { white-space: normal; line-break: strict; }
+        .ar-v .ar-figgrp.top .ar-figtxt { margin-block-start: 0; }
+        .ar-v .ar-figbox { writing-mode: horizontal-tb; flex: none; align-self: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25em;
+            height: calc(var(--ar-len) * var(--fig-h)); width: calc((var(--ar-len) * var(--fig-h) - 1.6em) * var(--fig-ar)); padding: 0.4em 0; box-sizing: border-box; cursor: zoom-in; }
+        .ar-v .ar-figbox .ar-fig-in { height: calc(100% - 1.3em); width: auto; max-width: 100%; mix-blend-mode: multiply; }
+        html.dark .ar-figbox .ar-fig-in, html.dark .ar-figp .ar-fig-in { filter: invert(0.9); mix-blend-mode: screen; }
+        .ar-fig-incap { font-family: var(--gothic, sans-serif); font-size: 0.58em; color: var(--text-sub); }
+        .ar-figp { margin: 1em auto; text-align: center; cursor: zoom-in; }
+        .ar-figp .ar-fig-in { display: block; margin: 0 auto 0.3em; max-width: min(100%, 300px); max-height: 46vh; mix-blend-mode: multiply; }
+        .ar-fig-full { position: fixed; inset: 0; z-index: 4000; background: rgba(0,0,0,0.82); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; cursor: zoom-out; }
+        .ar-fig-full img { max-width: 100%; max-height: calc(100vh - 70px); background: #fff; border-radius: 8px; padding: 8px; box-sizing: border-box; }
+        .ar-fig-full span { color: #fff; font-size: 0.9rem; }
         .ar-fn-photo { width: 64px; height: 80px; object-fit: cover; border-radius: 6px; flex-shrink: 0; border: 1px solid var(--border-light); background: var(--surface-2); }
         .ar-pop-k { display: block; font-size: 0.72rem; color: var(--active-blue); font-weight: bold; margin-bottom: 2px; }
         .ar-pop-note { display: block; font-size: 0.7rem; color: var(--text-sub); margin-top: 4px; }
