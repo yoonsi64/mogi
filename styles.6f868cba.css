@@ -1082,6 +1082,7 @@
         .ar-v .ar-figbox .ar-fig-in { height: calc(100% - 1.3em); width: auto; max-width: 100%; mix-blend-mode: multiply; }
         html.dark .ar-figbox .ar-fig-in, html.dark .ar-figp .ar-fig-in { filter: invert(0.9); mix-blend-mode: screen; }
         .ar-fig-ill .ar-fig-in { mix-blend-mode: normal; }
+        .ar-v .ar-figgrp.alone .ar-figbox { align-self: auto; margin-block-start: auto; }   /* an illustration standing alone sits at the foot of the column */
         html.dark .ar-fig-ill .ar-fig-in { filter: none; mix-blend-mode: normal; background: #f3efe6; border-radius: 10px; padding: 6px; box-sizing: border-box; }
         .ar-v .ar-figbox.ar-fig-ill .ar-fig-in { height: 100%; }
         .ar-fig-incap { font-family: var(--gothic, sans-serif); font-size: 0.58em; color: var(--text-sub); }

@@ -11116,7 +11116,7 @@
             var fg = (r.figs || {})[g.f]; if (!fg) return;
             var a = g.from - 1, b = g.to;
             // from > to: no lines beside it, the illustration stands as a column of its own after line to
-            if (b < g.from) { htmls.splice(a, 0, '<div class="ar-figgrp bottom" style="--fig-h:' + g.h + '; --fig-ar:' + (fg.w / fg.h).toFixed(3) + '">' + arFigBox(r, g.f, 'ar-figbox') + '</div>'); return; }
+            if (b < g.from) { htmls.splice(a, 0, '<div class="ar-figgrp bottom alone" style="--fig-h:' + g.h + '; --fig-ar:' + (fg.w / fg.h).toFixed(3) + '">' + arFigBox(r, g.f, 'ar-figbox') + '</div>'); return; }
             var txt = '<div class="ar-figtxt">' + (g.flow ? '<div class="ar-line ar-figflow">' + arGokuJoin(pg.lines.slice(a, b).map(function(l) { return arTateLatin(arMarkup(l)); }).join('')) + '</div>' : htmls.slice(a, b).join('')) + '</div>';
             var box = arFigBox(r, g.f, 'ar-figbox');
             htmls.splice(a, b - a, '<div class="ar-figgrp ' + (g.pos === 'top' ? 'top' : 'bottom') + '" style="--fig-h:' + g.h + '; --fig-ar:' + (fg.w / fg.h).toFixed(3) + '">' + (g.pos === 'top' ? box + txt : txt + box) + '</div>');
