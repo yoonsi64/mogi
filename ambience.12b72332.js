@@ -8217,9 +8217,9 @@ function pvFor(at, to) { var h = to ? spotYaw('garden', at, to) : 180, ax = Math
   return { yaw: h, ax: ax, yr: pc.eng ? 45 : 60, p0: -40, p1: pc.eng ? 35 : 84, pc: -9, front: FRONT[ax], back: BACKF[FRONT[ax]], pic: pc, pics: pics }; }
 /* each place is one picture, painted by the garden's painter as the 縁側から picture is (at the 縁側 it is that very view), wider and
    taller than the view so that you can turn and look up or down a little inside it: 58° either side of its middle, 66° above (50° at the 縁側, under its eave) and
-   below it, 300 points to the radian (1.6 times that in pixels). The faces are cut from it; the view never leaves it down or to
+   below it, 300 points to the radian (twice that in pixels). The faces are cut from it; the view never leaves it down or to
    the sides; away from the 縁側 it may rise past the top into the open sky. */
-var PIC_A = 58, PIC_UP = 66, PIC_UP_ENG = 50, PIC_DN = 50, PIC_F = 300, PIC_TH = 4, PIC_KS = 1.6, PIC_SIDE = 85, PIC_SA = 32;
+var PIC_A = 58, PIC_UP = 66, PIC_UP_ENG = 50, PIC_DN = 50, PIC_F = 300, PIC_TH = 4, PIC_KS = 2.0, PIC_SIDE = 85, PIC_SA = 32;
 function picFor(at, h, A) {
   var T = GD.TH, eng = Math.abs(at[0] - (T.X0 + 0.1)) < 0.01 && Math.abs(at[1] - (T.ZE + 0.15)) < 0.01, F = PIC_F, top = F * Math.tan((eng ? PIC_UP_ENG : PIC_UP) * D2R), w = Math.round(2 * F * Math.tan((A || PIC_A) * D2R)), hh = Math.round(top + F * Math.tan(PIC_DN * D2R));
   return { x: at[0], y: EYE + (at[2] || 0), z: at[1], psi: norm360(180 - h), th: PIC_TH, eng: eng, rmin: eng ? 0 : 0.9, F: F, W: w, H: hh, cx: w / 2, cy: Math.round(top), ks: PIC_KS };
@@ -9900,7 +9900,9 @@ Fx.prototype.draw = function (g, cam, st) {
       var S = { cam: cam, dpr: 1, g: g, gn: g, onScreen: SceneCtx.prototype.onScreen, ctx: function () { return g; }, jac: SceneCtx.prototype.jac, shape: SceneCtx.prototype.shape };
       S.dpr = st.dprNow || 1;
       if (k === 'petal') {
-        var pp = cam.p(e.p); if (!pp) continue; var rr = sz * F / pp[2], near = pp[2] < 1.6;
+        // (one brushing past the lens is left out, and none drawn larger than a petal seen at arm's length: up close they were
+        // big blurred pink ovals floating in the sky)
+        var pp = cam.p(e.p); if (!pp || pp[2] < 0.9) continue; var rr = Math.min(sz * F / pp[2], 7), near = false;
         g.setTransform(S.dpr, 0, 0, S.dpr, 0, 0); g.fillStyle = col; g.globalAlpha = near ? 0.55 : 0.9;
         if (near) { g.shadowColor = col; g.shadowBlur = Math.min(10, rr * 0.8) * S.dpr; }
         g.beginPath(); g.ellipse(pp[0], pp[1], Math.max(0.6, rr * 0.8), Math.max(0.35, rr * (0.18 + 0.4 * Math.abs(Math.sin(tumble)))), tumble, 0, TAU); g.fill();

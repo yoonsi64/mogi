@@ -526,12 +526,14 @@ lit*=0.5+0.5*clamp(dist*1.15);
 if(o.litBoost)lit=clamp(lit+o.litBoost);
 var fl=o.flat===undefined?0.88:o.flat;
 var tone=c.tone||0;
-if(!o.sparse){ctx.fillStyle=rgb(tc(ramp(o.pal,lit*0.24+0.02),tint));blob(ctx,p.x,p.y+rs*0.1,rs*(o.mass===undefined?0.8:o.mass),rng,9,0.3,fl*1.02);ctx.fill();}
-var cnt=Math.min((o.max||260)*DQ,Math.max(o.sparse?4:10,rs*rs*(o.density||1.25)*DQ));
+var nearK=CAM.yaw?clamp((rs*KS-30)/70):0;   // (見上げる, a cluster close by: its dark mass, meant to read as depth from afar, showed as a big dark disc; there it fades, and the leaves are drawn their own size and more of them)
+if(!o.sparse&&nearK<1){ctx.globalAlpha=1-nearK*0.85;ctx.fillStyle=rgb(tc(ramp(o.pal,lit*0.24+0.02+nearK*0.18),tint));blob(ctx,p.x,p.y+rs*0.1,rs*(o.mass===undefined?0.8:o.mass)*(1-nearK*0.25),rng,9,0.3,fl*1.02);ctx.fill();ctx.globalAlpha=1;}
+var capF=1,dsF=o.dab*p.k/dq;if(CAM.yaw){var dsT2=Math.max(2.2,0.022*p.k/dq);if(dsF>dsT2)capF=Math.min(6,(dsF/dsT2)*(dsF/dsT2));}
+var cnt=Math.min((o.max||260)*DQ*capF,Math.max(o.sparse?4:10,rs*rs*(o.density||1.25)*DQ*capF));
 var paths=[];for(b=0;b<NB;b++)paths.push(new Path2D());
 var acc=o.accent?[new Path2D(),new Path2D(),new Path2D()]:null,accT=new Path2D();
 var snowP=o.snow?new Path2D():null;
-var ds=o.dab*p.k/dq;
+var ds=dsF/Math.sqrt(capF);
 for(var k=0;k<cnt;k++){
 var a=rng()*TAU,rr=Math.pow(rng(),0.62)*1.12,ox=Math.cos(a)*rr,oy=Math.sin(a)*rr*fl;
 var local=clamp(lit+(o.localK===undefined?0.36:o.localK)*(ox*LS[0]+oy*LS[1]/fl*0.8)+(rng()-0.5)*0.3-(oy>0?oy*0.25:0));
@@ -746,8 +748,9 @@ var ds=(opt.dab?opt.dab*p.k/dq:blossom?Math.max(0.5,0.07*p.k)/dq:Math.max(0.55,0
 var leafK=blossom?(ds*KS>6?'flower':'circle'):opt.kind==='leaf'?'oval':(ds*KS>6.5)?'momiji':'maple';
 if(blossom)lit=clamp(lit*0.78+0.2);
 if(CAM.yaw&&p.d<5&&!blossom&&opt.kind!=='leaf'&&!opt.dab){nearSpray(ctx,sp,lit,tone,pal,alt,rng,tint,haze,C);continue;}
+var capK=1;if(CAM.yaw){var dsT=Math.max(2.2,(blossom?0.018:0.024)*p.k/dq),kf=ds/dsT;if(kf>1){capK=Math.min(6,kf*kf);ds=dsT;}}   // (見上げる, a crown close by: leaves and flowers their own size, and more of them, not the distant view's big dabs)
 var paths=[];for(var b=0;b<NB;b++)paths.push(new Path2D());
-var cnt=Math.min((opt.cap||150)*DQ*dens,Math.max(5,rs*rs*0.6*DQ*dens*(opt.dab?0.0049/(opt.dab*opt.dab):1)));
+var cnt=Math.min((opt.cap||150)*DQ*dens*capK,Math.max(5,rs*rs*0.6*DQ*dens*capK*(opt.dab?0.0049/(opt.dab*opt.dab):1)));
 for(var k=0;k<cnt;k++){
 var a=rng()*TAU,rr=Math.sqrt(rng()),ox=Math.cos(a)*rr,oy=Math.sin(a)*rr;
 if(rr>0.75&&rng()<(rr-0.75)*2.4)continue;
@@ -3702,7 +3705,8 @@ function drawWaterfall(ctx){
 if(sil())return;
 var LF=LAY.fall,f={xc:LF.x,wd:LF.wd,ytop:LF.ytop,ztop:LF.ztop,zbot:LF.zbot},rng=mulberry32(61),xc=f.xc,zbot=f.zbot,ytop=f.ytop,wd=f.wd,i;
 var lt=lightTint(0.7),night=LIT.id==='night',ice=SEA.cold,dq=Math.sqrt(DQ);
-if(CAM.yaw&&Math.abs(CAM.z-(f.ztop+f.zbot)/2)<1.5){drawFallSide(ctx,f,lt,night,ice);return;}
+var fzm=(f.ztop+f.zbot)/2;   // (seen from beside or from behind, not only level with it: the front sheet's streaks bunched into hatching and its dark back showed as a slab)
+if(CAM.yaw&&(Math.abs(CAM.z-fzm)<1.5||CAM.z>fzm-0.2||Math.abs(CAM.x-xc)>(fzm-CAM.z)*1.1)){drawFallSide(ctx,f,lt,night,ice);return;}
 function at(u,v){return fallPt(f,u,v);}
 var lipStone=makeRock(171,xc,f.ztop+0.04,wd*0.82,0.13,0.26,{by:ytop-0.1,flat:0.35,amp:0.18,alb:[112,108,102],moss:0.5,nu:26,nv:10,outline:0.06});
 drawRock(ctx,lipStone);
