@@ -12244,10 +12244,32 @@
     }
     // a numbered blank （❶　） / （②） : the number set in the middle of the brackets
     function arBlankNo(h) { return h.replace(/[（(][\s　]*([❶-❿①-⑳])[\s　]*[）)]/g, '（<span class="kj-bn">$1</span>）'); }
+    // Japanese lines that break between words, not inside them: the text is cut into words (Intl.Segmenter) and each kept on
+    // one line, a particle, an ending or a closing mark staying with the word before it (so no line opens with る or を, and
+    // センペンバンカ|する never parts as センペンバン|カする). parts: [text] or [text, html] (html: that piece as it is shown,
+    // e.g. the underlined word, kept whole). Without Intl.Segmenter the text is left as it was.
+    var arJaSeg = null;
+    function arJaWrap(parts) {
+        var plain = function() { return parts.map(function(p) { return p.length > 1 ? p[1] : escapeHtml(p[0]); }).join(''); };
+        if (arJaSeg === null) { try { arJaSeg = window.Intl && Intl.Segmenter ? new Intl.Segmenter('ja', { granularity: 'word' }) : false; } catch (e) { arJaSeg = false; } }
+        if (!arJaSeg) return plain();
+        var toks = [];
+        parts.forEach(function(p) {
+            if (p.length > 1) { toks.push({ t: p[0], h: p[1] }); return; }
+            Array.from(arJaSeg.segment(p[0])).forEach(function(g) { toks.push({ t: g.segment, h: escapeHtml(g.segment) }); });
+        });
+        var out = [];
+        toks.forEach(function(k) {
+            var last = out[out.length - 1];
+            if (last && k.t && (/^[\u3041-\u309f]{1,3}$/.test(k.t) || /^[、。，．」』）)\]！？!?…ー・\s]/.test(k.t)) && (last.t + k.t).length <= 12) { last.t += k.t; last.h += k.h; }
+            else out.push({ t: k.t, h: k.h });
+        });
+        return out.map(function(k) { return '<span class="ja-w">' + k.h + '</span>'; }).join('<wbr>');
+    }
     function arKanjiItemHtml(key, it, st) {
         var res = st.kanji[key] || {}, done = res.ok !== undefined;
         return '<div class="kj-item' + (arIsOX(it) ? ' kj-ox' : '') + (res.ok === true ? ' ok' : res.ok === false ? ' ng' : '') + '" data-k="' + key + '">' +
-            '<div class="kj-q">' + (it.q ? arBlankNo(escapeHtml(it.q)) : escapeHtml(it.pre || '') + arKjBlank(it.k, done && (it.pre || it.post) ? it.a : '') + escapeHtml(it.post || '')) + '</div>' +
+            '<div class="kj-q">' + (it.q ? arBlankNo(escapeHtml(it.q)) : arJaWrap([[it.pre || ''], [it.k, arKjBlank(it.k, done && (it.pre || it.post) ? it.a : '')], [it.post || '']].filter(function(p) { return p[0] || p[1]; }))) + '</div>' +
             // the choices of a question not yet answered are shuffled afresh each time the screen is opened (ar.mix), in every
             // book; an answered one keeps a fixed order. ○× keep ○ first. The book's numbers (1 …, 2 …) are dropped from the
             // labels, as they no longer match the order (the value keeps them, so answers and saved results still match)
@@ -12262,6 +12284,16 @@
     // 読み方: one size for every word and every set of readings; a word or a reading that would not fit on one line
     // is shrunk just enough (the four readings of a word always share one size)
     function arKjFit(body) {
+        // the other items' choices: kept on one line where they are short words (千変万化, not 千変万 / 化), the four of an
+        // item shrunk alike just enough to fit
+        body.querySelectorAll('.kj-item').forEach(function(it) {
+            if (it.closest('.kj-yomi')) return;
+            var os = Array.prototype.slice.call(it.querySelectorAll('.kj-opt'));
+            if (!os.length || os.some(function(o) { return o.textContent.length > 8; })) return;
+            os.forEach(function(o) { o.classList.add('kj-nw'); o.style.fontSize = ''; });
+            var r = 1; os.forEach(function(o) { if (o.scrollWidth > o.clientWidth + 1) r = Math.min(r, (o.clientWidth - 2) / o.scrollWidth); });
+            if (r < 1) { var fs = parseFloat(getComputedStyle(os[0]).fontSize); os.forEach(function(o) { o.style.fontSize = Math.max(10, Math.floor(fs * r * 10) / 10) + 'px'; }); }
+        });
         var items = body.querySelectorAll('.kj-yomi .kj-item');
         if (!items.length) return;
         var fit = function(els) {
@@ -12295,7 +12327,7 @@
         if (res.ok === undefined) return '';
         if (arIsOX(it)) return it.note ? '<span class="kj-note">' + escapeHtml(it.note) + '</span>' : '';
         var aa = (it.opts || []).every(function(x) { return /^[1-9１-９][\s　]/.test(x); }) ? String(it.a).replace(/^[1-9１-９][\s　]+/, '') : it.a;   // without the book's number, as on the buttons
-        var full = it.q ? '<b>' + escapeHtml(aa) + '</b>' : escapeHtml(it.pre || '') + '<b>' + escapeHtml(it.a) + '</b>' + escapeHtml(it.post || '');
+        var full = it.q ? '<b>' + escapeHtml(aa) + '</b>' : arJaWrap([[it.pre || ''], [it.a, '<b>' + escapeHtml(it.a) + '</b>'], [it.post || '']].filter(function(p) { return p[0]; }));
         return '<div class="kj-res-row"><span class="kj-res-text">' + (res.ok ? '<span class="kj-mark">○</span>' : '<span class="kj-mark">✕</span>正解は ') + '<span class="kj-res-sent">' + full + '</span></span>' +
             '<button class="kj-say" aria-label="読み上げ"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13 7a4 4 0 0 1 0 6M15.2 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>' +
             (it.note ? '<span class="kj-note">' + escapeHtml(it.note) + '</span>' : '');
@@ -12332,6 +12364,7 @@
                         else if (o === btn) o.classList.add('wrong');
                     });
                     box.querySelector('.kj-res').innerHTML = arKanjiResult(it, st.kanji[box.dataset.k]);
+                    arKjFit(body);   // (the right answer is set in bold: the choices fitted again)
                     var gap = box.querySelector('.kj-gap');
                     if (gap && (it.pre || it.post)) { gap.className = 'kj-gap filled'; gap.textContent = it.a; }
                     if (it.pre || it.post) speakText(escapeHtml(arTtsKana(arKjSentence(it))));          // hear the finished sentence

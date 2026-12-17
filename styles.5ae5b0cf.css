@@ -1141,6 +1141,8 @@
         .kj-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
         .kj-opt { padding: 8px 4px; border: 1px solid var(--border-light); border-radius: 6px; background: var(--surface); color: var(--text-main); font-family: var(--reading-font); font-size: 1.12rem; cursor: pointer; }
         .kj-opt:disabled { cursor: default; opacity: 0.55; }
+        .kj-opt.kj-nw { white-space: nowrap; overflow: hidden; }
+        .ja-w { white-space: nowrap; }
         .kj-opt.right { opacity: 1; border-color: var(--correct-color); background: rgba(0, 128, 0, 0.1); color: var(--correct-color); font-weight: bold; }
         .kj-opt.wrong { opacity: 1; border-color: #c94a4a; background: rgba(201, 74, 74, 0.1); color: #c94a4a; text-decoration: line-through; }
         .kj-ox .kj-opt.wrong { text-decoration: none; }
