@@ -4493,3 +4493,8 @@ html.no-furigana .tutor.tt-furi-on rt { display: revert; }       /* the チュ�
 .tt-top .tt-furi, .tt-top .tt-count { flex: none; white-space: nowrap; }
 body.tt-on #quiz-topbar { display: none !important; }
 .tt-cardn { float: right; font-weight: normal; font-size: 0.78rem; color: var(--text-sub); letter-spacing: 0; }
+/* 学びの庭: the next stage's "あと…" under its time (too long for its column); the season and weather kept whole */
+.gd-st.next .gd-st-mark { grid-column: 3 / 5; grid-row: 2; margin-top: -2px; }
+.gd-top-title { min-width: 0; }
+.gd-top-title small { display: inline-block; white-space: nowrap; }
+.gd-st.next { row-gap: 2px; }
