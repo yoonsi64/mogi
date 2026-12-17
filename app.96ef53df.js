@@ -1148,7 +1148,7 @@
                 '<div class="gd-main">' +
                 '<div class="gd-stagebox"><div class="gd-zoom"><div class="gd-zoom-inner"><div class="gd-scene gd-scene-full"></div></div>' +
                 '<button class="gd-zoom-reset" hidden>元の大きさ</button><div class="gd-hint">ピンチで拡大・ドラッグで移動</div>' +
-                '<button class="gd-lookup" hidden>☾ 見上げる</button><button class="gd-lookup gd-engawa" hidden style="left:auto;right:10px">縁側から</button><button class="gd-fullbtn" aria-label="全画面">⛶ 全画面</button>' +
+                '<button class="gd-lookup" hidden>☾ 見上げる</button><button class="gd-lookup gd-engawa" hidden style="left:auto;right:8px">縁側から</button><button class="gd-fullbtn" aria-label="全画面">⛶ 全画面</button>' +
                 '<div class="gd-sky" aria-hidden="true"><div class="gd-sky-canvas"></div><button class="gd-sky-back">↓ 戻る</button></div></div></div>' +
                 '<div class="gd-side"><div class="gd-info"></div><button class="gd-focus-btn">🍵 集中モード</button><div class="gd-back" hidden><button></button></div>' +
                 '<div class="gd-dev"></div><div class="gd-list-title"></div><div class="gd-list"></div><div class="gd-rare-box"></div></div>' +

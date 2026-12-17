@@ -740,7 +740,7 @@
         .gd-sound { margin-left: auto; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.1); font-size: 1.05rem; }
         .gd-sound + .gd-world { margin-left: 6px; }
         .gd-view.dev .gd-sound { margin-left: auto; }
-        .gd-lookup { position: absolute; left: 10px; bottom: 10px; z-index: 4; border: 0; border-radius: 999px; padding: 7px 14px; font-size: 0.8rem; background: rgba(12, 16, 34, 0.62); color: #f3ead7; font-family: var(--mincho); font-weight: 700; letter-spacing: 0.1em; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+        .gd-lookup { position: absolute; left: 8px; bottom: 8px; z-index: 4; border: 0; border-radius: 999px; padding: 4px 10px; font-size: 0.7rem; background: rgba(12, 16, 34, 0.34); color: #f3ead7; font-family: var(--mincho); font-weight: 700; letter-spacing: 0.1em; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
         .gd-zoom.zoomed .gd-lookup { display: none; }
         .gd-zoom-inner { transition: transform 0.25s ease; }
         .gd-sky { position: absolute; inset: 0; z-index: 6; background: #05070f; transform: translateY(-100%); transition: transform 0.7s cubic-bezier(.3, .7, .2, 1); visibility: hidden; }
@@ -818,7 +818,7 @@
         .gd-zoom-inner { width: 100%; height: 100%; transform-origin: 0 0; will-change: transform; }
         .gd-zoom .gd-scene { aspect-ratio: auto; width: 100%; height: 100%; background: #2a2620; }
         .gd-zoom-reset { position: absolute; right: 10px; bottom: 10px; z-index: 4; border: 0; border-radius: 999px; padding: 6px 12px; font-size: 0.75rem; background: rgba(0, 0, 0, 0.55); color: #fff; }
-        .gd-hint { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 4; font-size: 0.7rem; color: #fff; background: rgba(0, 0, 0, 0.42); padding: 3px 10px; border-radius: 999px; pointer-events: none; white-space: nowrap; animation: gdHint 5s ease forwards; }
+        .gd-hint { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 4; font-size: 0.7rem; color: #fff; background: rgba(0, 0, 0, 0.42); padding: 3px 10px; border-radius: 999px; pointer-events: none; white-space: nowrap; animation: gdHint 5s ease forwards; }
         @keyframes gdHint { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
         .gd-zoom.zoomed .gd-hint { display: none; }
         .gd-side { padding: 14px 16px calc(28px + env(safe-area-inset-bottom)); max-width: 640px; margin: 0 auto; }
