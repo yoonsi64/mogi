@@ -4491,3 +4491,5 @@ html.no-furigana .tutor.tt-furi-on rt { display: revert; }       /* the チュ�
 .tt-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tt-top .tt-title { flex: 1; }
 .tt-top .tt-furi, .tt-top .tt-count { flex: none; white-space: nowrap; }
+body.tt-on #quiz-topbar { display: none !important; }
+.tt-cardn { float: right; font-weight: normal; font-size: 0.78rem; color: var(--text-sub); letter-spacing: 0; }

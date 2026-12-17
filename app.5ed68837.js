@@ -2243,6 +2243,7 @@
     }
 
     function returnHome() {
+        document.body.classList.remove('tt-on'); tutor = null;
         setAnswerMode(false);
         speechSession++;
         window.speechSynthesis.cancel();
@@ -2354,7 +2355,7 @@
     }
 
     function enterQuizMode(title) {
-        tutorInHub = false;
+        tutorInHub = false; document.body.classList.remove('tt-on');
         reviewRound = false; inReview = false;          // startReviewPractice sets them again for its rounds
         document.body.classList.add('in-quiz');
         if (grammarView) grammarView.style.display = 'none';
@@ -13179,6 +13180,63 @@
         if (ex && ex.meaning && q && tutorVTarget(q, '') && tutorVTarget(q, '').word === w) return { jp: ex.meaning, kr: ex.kr || (d && d.kr) || '' };
         return d ? { jp: d.jp, kr: d.kr || '' } : null;
     }
+    // a meaning with the word itself taken out (a note of its dictionary form, （ひるむ）, left out; 「懲りず」 → 「〇〇」), so it does not give the answer away
+    function tutorMask(txt, forms) {
+        var F = [];
+        (forms || []).forEach(function(x) {
+            x = String(x || ''); if (x.length < 2) return;
+            F.push(x);
+            if (/[ぁ-ゖ]$/.test(x) && x.length >= 3 && (hasKanji(x.slice(0, -1)) || x.length >= 4)) F.push(x.slice(0, -1));          // (懲りる → 懲り, as in 懲りず)
+        });
+        F = F.filter(function(x, i) { return F.indexOf(x) === i; }).sort(function(a, b) { return b.length - a.length; });
+        var out = String(txt || '');
+        F.forEach(function(x) { out = out.split(x).join('\u0002'); });
+        out = out.replace(/（[^（）]*\u0002[^（）]*）/g, function(g) { return g.replace(/[\u0002「」（）\s]/g, '').length <= 2 ? '' : g; });
+        return out.replace(/\u0002/g, '〇〇').trim();
+    }
+    // the meaning question for word t: the meaning (the word taken out) and the choices in the form it describes. A 解説 that gives the
+    // dictionary form's meaning, （ひるむ）恐れて気持ちがくじける, asks for ひるむ, not ひるまない; the others go the same way (ゆるまない → ゆるむ)
+    function tutorMeanView(t, wrongs) {
+        var w = t.word, d = t.def ? t.def.jp : '', df = t.defDict || (t.dict ? t.dict.w : null);
+        var wd0 = wordDefinitions[w] ? wordDefinitions[w].jp : '';
+        [d, wd0].forEach(function(x) {          // （ひるむ） in the 解説 or the word notes: the dictionary form
+            var m = String(x).match(/^（([^（）「」]{2,8})）/) || String(x).match(/（([^（）「」]{2,8})）。?$/);
+            if (!df && m && m[1] !== w && /[うくぐすつぬぶむるい]$/.test(m[1]) && w.indexOf(m[1].slice(0, -1)) === 0) df = m[1];
+        });
+        var view = { text: tutorMask(d, [w, df, t.reading]), word: w, wrongs: wrongs.slice(), conv: {} };
+        if (df && df !== w && d.indexOf(w) < 0) {          // (the meaning is written for the dictionary form)
+            var p = 0; while (p < w.length && p < df.length && w[p] === df[p]) p++;
+            var ws = w.slice(p), ds = df.slice(p), used = {}; used[df] = 1;
+            var verbDf = /[うくぐすつぬぶむる]$/.test(df);
+            var fit = function(x) {          // one word of the same kind and about the same length (not 番組に出る, 壊れている, ひどく)
+                return !!x && Math.abs(x.length - df.length) <= 2 && !/[をにがへの]/.test(x.slice(1, -1)) && !/(ている|なく|よく|しく|たく|たい|できない|くなる)$/.test(x) && !/(.{2})\1/.test(x) && !/\s/.test(x) &&
+                    !(/く$/.test(x) && (wordDefinitions[x.slice(0, -1) + 'い'] || tutorKnown(x.slice(0, -1) + 'い'))) &&
+                    (!verbDf || /[うくぐすつぬぶむる]$/.test(x)) && (!verbDf || !wordDefinitions[x] || /[うくぐすつぬぶむる]$/.test(wordDefinitions[x].jp.replace(/[。．]$/, '')));
+            };
+            var conv = wrongs.map(function(x) {
+                var y = null, dd = tutorDict(x);
+                if (dd) y = dd.w;
+                else if (wordDefinitions[x] && /[うくぐすつぬぶむるい]$/.test(x)) y = x;          // (already a dictionary form)
+                else if (ws && !/^[っん]/.test(ws) && x.length > ws.length && x.slice(-ws.length) === ws) {          // (ゆるまない → ゆるむ; a short ending, て or た, only to a word that is known)
+                    y = x.slice(0, -ws.length) + ds; if (ws.length < 3 && !wordDefinitions[y] && !tutorKnown(y)) y = null;
+                }
+                if (y && !used[y] && fit(y)) { used[y] = 1; view.conv[y] = x; return y; }
+                return null;
+            });
+            var sh = tutorShape(df), pool = shuffleInPlace(tutorVIndex().pool.filter(function(x) { return tutorShape(x) === sh && !used[x] && wordDefinitions[x] && x !== w && !tutorDict(x) && fit(x); }));
+            conv = conv.map(function(y) { if (y) return y; var z = pool.shift(); if (z) used[z] = 1; return z; }).filter(Boolean);          // (one that has no such form: another word of that form)
+            if (conv.length >= 2) { view.word = df; view.wrongs = conv; }
+        }
+        return view;
+    }
+    // what a wrong choice of the meaning question means: from the question's 解説 (ゆるむ＝…) or the word notes
+    function tutorWordNote(x, orig, qid) {
+        var q = qid ? findQuestion(qid) : null, ex = q ? explainFor(q) : null, hit = '';
+        if (ex && ex.opts) ex.opts.forEach(function(o) { var k = String(o || '').split(/[＝:：]/); if (!hit && k.length > 1 && (plainWord(k[0]).trim() === x || plainWord(k[0]).trim() === orig)) hit = k.slice(1).join('＝').trim(); });
+        if (!hit) { var wd = wordDefinitions[x] || wordDefinitions[orig]; if (wd) hit = wd.jp; }
+        hit = hit.replace(/^「([^「」]*)」$/, '$1');
+        return hit ? '「' + x + '」は「' + hit.replace(/。$/, '') + '」という意味。' : '';
+    }
     // the shape of a word, so that the wrong choices look like it: a noun in kanji, or ending in the same kana
     function tutorShape(w) { var last = w.slice(-1); return /[ぁ-ん]/.test(last) ? 'k' + last : hasKanji(w) ? 'n' : 'x'; }
     // three wrong choices for word w: the word you confused it with first, then the original question's own choices, then words like it
@@ -13298,6 +13356,14 @@
         var c = shuffleInPlace(pick(before, 0).concat(pick(after, 1))).slice(0, 3);
         return c.length === 3 ? c : null;
     }
+    // 誤用 needs four underlines: the wrong word and three other words of the sentence (a short sentence has too few)
+    function tutorErrFits(before, after) { var S = tutorSeg(); return !!S && !!tutorOtherSegs(before, after); }
+    function tutorErrSent(t) {
+        var id = tutorErrWord(t), eq = id !== null ? findQuestion(id) : null; if (!eq) return false;
+        var parts = tutorBlank(eq.sentence).split(TUTOR_GAP);
+        return tutorErrFits(plainWord(parts[0]), plainWord(parts[1] || ''));
+    }
+    function tutorErrRows(e) { return tutorBankRows(e).filter(function(row) { var b = row[1].split('（　　）'); return tutorErrFits(gidxPlain(b[0]), gidxPlain(b[1] || '')); }); }
     function tutorErrWord(t) {          // 誤用 for a word: a 文脈規定 sentence it is the answer of, with one of that question's wrong choices in it
         var ids = (tutorVIndex().byWord[t.key] || []).filter(function(id) { var q = findQuestion(id); return q && q.type === 'Context' && plainWord(q.options[q.correct]) === t.word; });
         var other = ids.filter(function(id) { return t.src.every(function(s) { return s.id !== id; }); });
@@ -13327,7 +13393,8 @@
         if (t.kind === 'v') {
             t.dict = tutorDict(t.word, t.reading || '');
             var def = tutorDef(t.word, t.qid) || null, wrongs = tutorWrongWords(t, 3), sents = tutorSentences(t), ap = tutorApplyItems(t);
-            if (!def && t.dict) def = tutorDef(t.dict.w);          // (the notes have the dictionary form)
+            if (!def && t.dict) { def = tutorDef(t.dict.w); if (def) t.defDict = t.dict.w; }          // (the notes have the dictionary form)
+            sents = sents.filter(function(x) { var g = String(x.gap).replace(/<rt>[\s\S]*?<\/rt>/g, '').replace(/<[^>]+>/g, ''); return [t.word, t.dict && t.dict.w].every(function(y) { return !y || y.length < 2 || g.indexOf(y) < 0; }); });
             t.def = def; t.sents = sents;
             // (recognition first, then mostly application: the written 応用問題, 用法, 使い分け, 誤用, with the plainer formats after them)
             if (def && wrongs.length >= 2) f.push('mean');
@@ -13336,7 +13403,7 @@
             if (ap[1]) f.push('app1');
             if (sents.length && wrongs.length >= 2) f.push('cloze');
             if (tutorPairWord(t)) f.push('pair');
-            if (tutorErrWord(t) !== null && tutorSeg()) f.push('err');
+            if (tutorSeg() && tutorErrSent(t)) f.push('err');
             if (ap[2]) f.push('app2');
             if (def && t.conf && tutorDef(t.conf)) f.push('def');
             if ((tutorVIndex().byWord[t.key] || []).some(function(id) { return t.src.every(function(s) { return s.id !== id; }); })) f.push('q');
@@ -13345,16 +13412,20 @@
         }
         var e = t.e >= 0 ? gidxE[t.e] : null, ap = tutorApplyItems(t), q0 = findQuestion(t.qid);
         var gl = t.gl = e ? '' : tutorInfo(t.p)[1] || (tutorInfo(t.p)[0] ? tutorGloss(q0, t.b, tutorInfo(t.p)[0].replace(/〜/g, '～')) || tutorGloss(q0, t.b, tutorInfo(t.p)[0]) : '');
+        gl = t.gl = String(gl || '').replace(/※[^※]*$/, '').trim();          // (※原本は書き込み式の問題… is about the book, not the pattern)
+        // a meaning that has the pattern in it (〜てでも: どんな無理をしてでも) would give the answer away in 意味から選ぶ / 意味を選ぶ
+        var nmG = e ? e.n : tutorInfo(t.p)[0] || '', mnG = e ? e.j : gl;
+        var giveAway = String(mnG).indexOf(String(nmG).replace(/[〜～]/g, '')) >= 0 && String(nmG).replace(/[〜～]/g, '').length >= 2 || String(nmG).replace(/[（(][^）)]*[）)]/g, '').split(/[／・]/).some(function(x) { x = x.replace(/[〜～A-ZＡ-Ｚ\s]/g, ''); return x.length >= 2 && String(mnG).indexOf(x) >= 0; });
         if (e && e.bf) f.push('cloze');
         if (ap[0]) f.push('app0');
         if (tutorPairPat(t)) f.push('pair');
         if (ap[1]) f.push('app1');
-        if (e && tutorBankRows(e).length && tutorSeg()) f.push('err');
+        if (e && tutorSeg() && tutorErrRows(e).length) f.push('err');
         if (ap[2]) f.push('app2');
-        if (e || gl) f.push('m2p');
+        if ((e || gl) && !giveAway) f.push('m2p');
         if ((tutorGIndex()[t.p] || []).some(function(id) { return t.src.every(function(s) { return s.id !== id; }); })) f.push('q');
         if (e && e.bc) f.push('comp');
-        if (e || gl) f.push('p2m');
+        if ((e || gl) && !giveAway) f.push('p2m');
         if (f.length < 2 && q0 && (q0.type === 'Grammar' || (q0.type === 'Text Grammar' && t.b >= 0))) f.push('again');          // (little else to practise it with: the question itself once more, after the card)
         return f;
     }
@@ -13548,6 +13619,7 @@
         var at = T.items.indexOf(t), b = Math.floor(at / TUTOR_BATCH) * TUTOR_BATCH;
         return T.items.slice(b, b + TUTOR_BATCH).filter(function(o) { return o !== t && o.kind === t.kind; });
     }
+    function tutorWClass(w) { w = String(w || ''); return /[うくぐすつぬぶむる]$/.test(w) ? 'v' : /い$/.test(w) ? 'a' : 'n'; }          // (verb, adjective, the rest)
     function tutorMix(t, X) {
         if (!X.opts || X.opts.length < 3 || !TUTOR_RECOG[X.fmt] || X.fmt === 'read') return;
         var wrong = X.opts.filter(function(o) { return !o.ok; }), k = 0, max = Math.min(2, wrong.length - 1), e0 = t.e >= 0 ? gidxE[t.e] : null;
@@ -13555,6 +13627,7 @@
             if (k >= max) return;
             var h = '', note = '';
             if (t.kind === 'v') {
+                if (X.fmt === 'mean' && tutorWClass(m.word) !== tutorWClass(X.meanWord || t.word)) return;          // (a noun among verbs gives the answer away)
                 if (X.fmt === 'mean' && m.word !== t.word && !(m.def && t.def && m.def.jp === t.def.jp)) { h = escapeHtml(m.word); note = m.def ? '「' + m.word + '」は「' + m.def.jp + '」という意味。' : ''; }
                 else if (X.fmt === 'def' && m.def && t.def && m.def.jp !== t.def.jp) { h = escapeHtml(m.def.jp); note = 'これは「' + m.word + '」の意味。'; }
             } else if (m.e >= 0 && m.e !== t.e) {
@@ -13618,10 +13691,18 @@
         return c[0];
     }
     // ----- ホーム › チューター: the reviews due, and the sessions
+    // what the tile says under チューター: something to do (reviews due, a session to finish) or when the next review is
+    function tutorTileSub(due, open) {
+        if (due) return '復習 ' + due + '項目';
+        if (open) return '続き ' + open + '件';
+        var R = tutorStore().r, today = getTodayDateString(), next = Object.keys(R).map(function(k) { return R[k].d; }).filter(function(d) { return d && d > today; }).sort()[0];
+        if (next) { var p = String(next).split('-'); return next === tutorDay(1) ? '復習は明日' : '復習 ' + +p[1] + '/' + +p[2]; }
+        return '学び直す';
+    }
     function tutorTileHtml() {
         var S = tutorStore(), due = tutorDueKeys().length, open = S.s.filter(function(x) { return !x.end; }).length;
         return '<button class="home-tile tt-tile' + (due ? ' due' : '') + '" id="home-tutor"><span class="home-tile-icon">💡</span><b>チューター</b><small>' +
-            (due ? '復習 ' + due + '項目' : open ? '続き ' + open + '件' : S.s.length ? 'セッション ' + S.s.length : '学び直す') + '</small></button>';
+            tutorTileSub(due, open) + '</small></button>';
     }
     function tutorHubOpen() {
         pendingOrigin = 'home'; sessionOrigin = 'home';
@@ -13665,6 +13746,7 @@
     }
     function tutorClose() {
         var T = tutor; tutorSave(); tutor = null;
+        document.body.classList.remove('tt-on');
         quizContainer.querySelectorAll('.tutor').forEach(function(t) { t.parentNode.removeChild(t); });
         if (T && T.hub) { tutorHub(); return; }
         var res = quizContainer.querySelector('.results-screen'); if (res) res.hidden = false;
@@ -13674,6 +13756,7 @@
     function tutorBox(html) {
         var box = quizContainer.querySelector('.tutor');
         if (!box) { box = document.createElement('div'); box.className = 'tutor'; quizContainer.appendChild(box); }
+        document.body.classList.add('tt-on');          // (the tutor's own bar, with its ×, in place of the test's: one bar, not two)
         var T = tutor, ex = T.items.filter(function(t) { return t.need; }), done = ex.filter(tutorLearnt).length, all = Math.max(1, ex.length);          // (an item with no exercise, only its card, is not counted)
         var rev = T.mode === 'rev', rdone = rev ? T.items.filter(function(t) { return t.r0 !== undefined; }).length : 0;
         box.innerHTML = '<div class="tt-top"><button class="tt-x" aria-label="' + (T.hub ? 'チューターのページにもどる' : 'チューターを閉じる') + '">' + (T.hub ? '‹' : '×') + '</button>' +
@@ -13786,7 +13869,10 @@
                 (e ? gidxDetailHtml(e) : '');
         }
         if (t.kind === 'g') html += tutorCompMine(q, ex);
-        var box = tutorBox('<div class="explain-card mx tt-card"><div class="explain-title">' + (t.kind === 'v' ? 'ことば' : '文型') + '</div>' + html + tutorWhyMine(t) + '</div>' +
+        // (which card of the few in a row this is: the questions on them come after the last)
+        var T0 = tutor, run = [], k0 = T0.pos; while (k0 > 0 && T0.queue[k0 - 1].c !== undefined) k0--; for (var k1 = k0; k1 < T0.queue.length && T0.queue[k1].c !== undefined; k1++) run.push(k1);
+        var cardN = run.length > 1 ? '<span class="tt-cardn">カード ' + (T0.pos - k0 + 1) + ' / ' + run.length + (T0.pos - k0 + 1 === run.length ? '　次は、この' + run.length + 'つの問題' : '') + '</span>' : '';
+        var box = tutorBox('<div class="explain-card mx tt-card"><div class="explain-title">' + (t.kind === 'v' ? 'ことば' : '文型') + cardN + '</div>' + html + tutorWhyMine(t) + '</div>' +
             '<button class="practice-btn tt-go">' + (tutorNextIsCard() ? '次へ' : '練習する') + '</button>');
         tutorSay(box);
         if (t.kind === 'g' && t.e >= 0) gidxBindDetail(box, gidxE[t.e], function(i) { gidxSheet(i); });
@@ -13817,16 +13903,21 @@
         var mk = function(list, okAt, notes) { X.opts = shuffleInPlace(list.map(function(h, k) { return { html: h, ok: k === okAt, note: notes ? notes[k] : '' }; })); };
         if (t.kind === 'v') {
             var wr = tutorWrongWords(t, 3);
-            if (fmt === 'mean') { X.dir = 'この意味の言葉はどれですか。'; X.prompt = '<span class="tt-mean">' + escapeHtml(t.def.jp) + '</span>'; mk([w].concat(wr).map(escapeHtml), 0); }
-            else if (fmt === 'cloze') { var sp = t.sents.length > 2 ? t.sents.slice(2) : t.sents, s = sp[Math.floor(Math.random() * sp.length)]; X.dir = '（　）に入る言葉はどれですか。'; X.prompt = s.gap; X.full = s.html; mk([w].concat(wr).map(escapeHtml), 0); }
+            if (fmt === 'mean') {
+                var MV = tutorMeanView(t, wr); X.dir = 'この意味の言葉はどれですか。'; X.prompt = '<span class="tt-mean">' + escapeHtml(MV.text) + '</span>';
+                mk([MV.word].concat(MV.wrongs).map(escapeHtml), 0, [''].concat(MV.wrongs.map(function(x) { return tutorWordNote(x, MV.conv[x] || x, t.qid); })));
+                X.meanWord = MV.word;
+            }
+            else if (fmt === 'cloze') { var sp = t.sents.length > 2 ? t.sents.slice(2) : t.sents, s = sp[Math.floor(Math.random() * sp.length)]; X.dir = '（　）に入る言葉はどれですか。'; X.prompt = s.gap; X.full = s.html; mk([w].concat(wr).map(escapeHtml), 0, [''].concat(wr.map(function(x) { return tutorWordNote(x, x, t.qid); }))); }
             else if (fmt === 'def') {
                 var d1 = tutorDef(w, t.qid), d2 = tutorDef(t.conf), others = shuffleInPlace(tutorVIndex().pool.filter(function(x) { return x !== w && x !== t.conf && wordDefinitions[x] && wordDefinitions[x].jp !== d1.jp; })).slice(0, 2);
                 X.dir = '「' + w + '」の意味はどれですか。'; X.prompt = '<span class="tt-word">' + escapeHtml(w) + '</span>';
-                mk([d1.jp, d2.jp].concat(others.map(function(x) { return wordDefinitions[x].jp; })).map(escapeHtml), 0, ['', 'これは「' + t.conf + '」の意味。'].concat(others.map(function(x) { return 'これは「' + x + '」の意味。'; })));
+                mk([tutorMask(d1.jp, [w, t.dict && t.dict.w, t.reading]), tutorMask(d2.jp, [t.conf])].concat(others.map(function(x) { return tutorMask(wordDefinitions[x].jp, [x]); })).map(escapeHtml), 0, ['', 'これは「' + t.conf + '」の意味。'].concat(others.map(function(x) { return 'これは「' + x + '」の意味。'; })));
             }
             else if (fmt === 'read') {
                 var q0 = findQuestion(t.qid); X.dir = '「' + w + '」の読み方はどれですか。'; X.prompt = '<span class="tt-word">' + escapeHtml(w) + '</span>';
-                mk([q0.options[q0.correct]].concat(q0.options.filter(function(o, k) { return k !== q0.correct; })).map(function(o) { return escapeHtml(plainWord(o)); }), 0);
+                var rx = explainFor(q0), ri = [q0.correct].concat(q0.options.map(function(o, k) { return k; }).filter(function(k) { return k !== q0.correct; }));
+                mk(ri.map(function(k) { return escapeHtml(plainWord(q0.options[k])); }), 0, ri.map(function(k, n) { return n && rx && rx.opts ? plainWord(rx.opts[k] || '') : ''; }));
             }
             else if (fmt === 'q') X.q = findQuestion(shuffleInPlace((tutorVIndex().byWord[t.key] || []).filter(function(id) { return t.src.every(function(s) { return s.id !== id; }); }))[0]);
             else if (fmt === 'use') {
@@ -13867,11 +13958,11 @@
                 X.pair = { a: PP.e.n, b: PP.o.n, rows: shuffleInPlace([{ s: { gap: gap(ra), html: fill(ra) }, ans: 'a' }, { s: { gap: gap(rb), html: fill(rb) }, ans: 'b' }]), ea: PP.e, eb: PP.o };
             }
             else if (fmt === 'err') {
-                var row = shuffleInPlace(tutorBankRows(e))[0], wk = 3 + Math.floor(Math.random() * 3), bits = row[1].split('（　　）');
+                var row = shuffleInPlace(tutorErrRows(e))[0], wk = 3 + Math.floor(Math.random() * 3), bits = row[1].split('（　　）');
                 X.err = { before: gidxPlain(bits[0]), after: gidxPlain(bits[1]), wrong: row[wk], right: row[2], fix: row.slice(2, 6), why: gidxWhy && gidxWhy.f ? (gidxWhy.f[gidxBankKey(e, 'f', row)] || [])[wk - 3] : '', wi: wk - 2 };
             }
             else if (!e) {          // not in the index: its name and the book's note of its meaning, against other patterns
-                var inf = [tutorInfo(t.p)[0], t.gl], qo = tutorQOpts(t), ot = shuffleInPlace(gidxE.filter(function(o) { return !o.kd && o.lv >= 2 && o.j !== inf[1] && gidxFold(o.n) !== gidxFold(inf[0]); })).slice(0, 3);
+                var inf = [tutorInfo(t.p)[0], t.gl], qo = tutorQOpts(t), seenJ = {}, ot = shuffleInPlace(gidxE.filter(function(o) { return !o.kd && o.lv >= 2 && o.j !== inf[1] && gidxFold(o.n) !== gidxFold(inf[0]); })).filter(function(o) { if (seenJ[o.j]) return false; seenJ[o.j] = 1; return true; }).slice(0, 3);
                 X.dir = GIDX_QZ_DIR[fmt];
                 if (fmt === 'm2p' && qo) { X.prompt = '<span class="gx-qz-mean">' + escapeHtml(inf[1]) + '</span>'; X.opts = shuffleInPlace(qo); }
                 else if (fmt === 'm2p') { X.prompt = '<span class="gx-qz-mean">' + escapeHtml(inf[1]) + '</span>'; mk([inf[0]].concat(ot.map(function(o) { return o.n; })).map(escapeHtml), 0, [''].concat(ot.map(function(o) { return '「' + o.n + '」は「' + o.j + '」という意味。'; }))); }

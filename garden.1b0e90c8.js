@@ -6596,7 +6596,7 @@ if(SEA.cold&&i%4)continue;
 }
 var hpx=LX(7.75),hpz=LZ(8.35),hy=hillH(hpx,hpz)-0.05,hp=genPine(29,hpx,hpz,0.4,hy);put(hpx,hpz,{sway:{flex:0.35,y0:hy},draw:function(c){drawPine(c,hp);},key:P(hpx,0,hpz-0.25).d});
 }
-if(F.shishi){var sx=LAY.shishi;put(sx.x,sx.z,{hit:{id:'shishi'},draw:function(c){drawShishiStatic(c);},anchor:'shishi'});}
+if(F.shishi){var sx=LAY.shishi;put(sx.x,sx.z,{hit:{id:'shishi'},draw:function(c){drawShishiStatic(c);if(CAM.cube)drawShishiTube(c,-0.62);},anchor:'shishi'});}   // (a cube face has no moving layer over it: the bamboo painted in, at rest. A place's picture has its frames apart: picShishi)
 if(F.cherry){var cy0=hillH(LAY.cherry.x,LAY.cherry.z),ch=genCherry(77,LAY.cherry.x,LAY.cherry.z,Math.max(0,cy0-0.1));put(LAY.cherry.x,LAY.cherry.z,{bend:0.6,sway:{flex:0.6,tag:'cherry',y0:cy0},draw:function(c){drawCherry(c,ch);},ao:function(c){var p=P(LAY.cherry.x,cy0,LAY.cherry.z);c.beginPath();c.ellipse(p.x,p.y,0.5*p.k,0.2*p.k,0,0,TAU);c.fill();}});}
 if(F.pond){
 var fr=mulberry32(808),nf=SEA.fallen==='leaf'?Math.round(30*clamp(F.maple)*leafAmt(CAL)):SEA.fallen==='petal'?Math.round((46+(F.namiki?24:0)+(F.cherry?40:0))*sakuraCal(CAL).ground):0;
@@ -6781,6 +6781,38 @@ var bw=job.bw,bh=job.bh,out=mkCanvas(bw,bh),ctx=out.getContext('2d');
 GRAINPAT=makeGrainPat(ctx);
 var scene=buildScene();
 function lsT(c,s){c.setTransform(s,0,0,s,0,0);}
+// 見上げる: the 鹿威し's bamboo in a place's picture. It moves, so it is not in the picture: its frames through a tip (the slow fill, then the
+// tip, the pour, the knock and the rings, a twentieth of a second apart; in winter only the tip, when tapped) are painted apart, each cut
+// to what it covers, side by side on one sheet, with where what stands before it hides it (occ). 見上げる lays the frame of the moment
+// over its picture.
+var SHISHI_FILL=[0,2.4,4.8,6.6];
+function picShishi(scene,bw,bh){
+var A=animAnchors().filter(function(a){return a.id==='shishi';})[0];if(!A)return null;
+var X0=Math.max(0,Math.floor(A.bb[0]*KS)),Y0=Math.max(0,Math.floor(A.bb[1]*KS)),X1=Math.min(bw,Math.ceil(A.bb[2]*KS)),Y1=Math.min(bh,Math.ceil(A.bb[3]*KS)),w=X1-X0,h=Y1-Y0;
+if(w<4||h<4)return null;
+var oc=mkCanvas(w,h),ox=oc.getContext('2d');ox.setTransform(KS,0,0,KS,-X0,-Y0);MODE='k';
+for(var j=0;j<scene.up.length;j++){var su=scene.up[j];if(su.key<A.key-0.02&&su.anchor!=='shishi')safeDraw(su,ox);}
+MODE='n';
+var cold=!!SEA.cold,U=cold?[0]:SHISHI_FILL.slice(),u;
+for(u=cold?7.45:7.2;u<9.2+1e-6;u+=0.05)U.push(Math.round(u*100)/100);
+var g={W:W,H:H,KS:KS,cam:CAM,F:F,SEA:SEA,LIT:LIT,tint:lightTint(1),shPh:0},f0=SHISHI_T-2;
+var fc=mkCanvas(w,h),fx=fc.getContext('2d'),cuts=[];
+U.forEach(function(uu){
+var t=uu<7.2?uu*f0/7.2:uu-7.2+f0;g.shTap=cold&&uu>=7.45?t-(uu-7.45):undefined;
+fx.setTransform(1,0,0,1,0,0);fx.clearRect(0,0,w,h);fx.globalAlpha=1;fx.globalCompositeOperation='source-over';
+fx.setTransform(KS,0,0,KS,-X0,-Y0);drawAnchorLayer(fx,g,t,false,true);fx.setTransform(1,0,0,1,0,0);
+var d=fx.getImageData(0,0,w,h).data,a0=w,b0=h,a1=-1,b1=-1;
+for(var y=0;y<h;y++)for(var x=0;x<w;x++)if(d[(y*w+x)*4+3]>2){if(x<a0)a0=x;if(x>a1)a1=x;if(y<b0)b0=y;if(y>b1)b1=y;}
+if(a1<0){cuts.push(null);return;}
+var cw=a1-a0+1,ch=b1-b0+1,c=mkCanvas(cw,ch);c.getContext('2d').drawImage(fc,a0,b0,cw,ch,0,0,cw,ch);cuts.push({c:c,x:a0,y:b0});
+});
+var SW=Math.min(4096,Math.max(w,1024)),px=0,py=0,rowH=0,rects=[];   // (the sheet: frames in rows)
+cuts.forEach(function(q){if(!q){rects.push(null);return;}var cw=q.c.width,ch=q.c.height;if(px+cw>SW){px=0;py+=rowH+1;rowH=0;}rects.push([px,py,cw,ch,q.x,q.y]);px+=cw+1;rowH=Math.max(rowH,ch);});
+var sheet=mkCanvas(SW,Math.max(1,py+rowH)),sx=sheet.getContext('2d');
+cuts.forEach(function(q,i){if(q)sx.drawImage(q.c,rects[i][0],rects[i][1]);q&&(q.c.width=q.c.height=0);});
+fc.width=fc.height=0;
+return{X0:X0,Y0:Y0,w:w,h:h,u:U,cold:cold,rects:rects,sheet:sheet,occ:oc,W:bw,H:bh};
+}
 var hw=Math.max(1,Math.round(bw/2)),hh=Math.max(1,Math.round(bh/2));
 var qw=Math.max(1,Math.round(bw/4)),qh=Math.max(1,Math.round(bh/4)),skm=job.mask!==false?mkCanvas(qw,qh):null;
 if(skm){SKYM=skm.getContext('2d');SKYM.fillStyle='#fff';SKYM.fillRect(0,0,qw,qh);lsT(SKYM,KS*qw/bw);}
@@ -6893,8 +6925,9 @@ var hzy=(CAM.cy-CAM.F*CAM.s/CAM.c)*KS,hzg=cgx.createLinearGradient(0,hzy-3*KS,0,
 ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='destination-in';ctx.drawImage(cvg,0,0);ctx.restore();}
 if(skm){var sx2=skm.getContext('2d');sx2.setTransform(1,0,0,1,0,0);sx2.globalCompositeOperation='destination-out';sx2.drawImage(gc,0,0,qw,qh);sx2.drawImage(obj,0,0,qw,qh);try{var skd=sx2.getImageData(0,0,qw,qh),sdd2=skd.data;for(var q9=3;q9<sdd2.length;q9+=4){var a9=(sdd2[q9]-140)*2.2;sdd2[q9]=a9<0?0:a9>255?255:a9;}sx2.putImageData(skd,0,0);}catch(e){}}
 freeTmps();mark('mask');
+var shf=null;if(PIC&&F.shishi){try{shf=picShishi(scene,bw,bh);}catch(e){shf=null;}}
 DOOROPEN=false;
-return{canvas:out,sway:sway,mask:wm,occ:occ,sky:skm,glows:glows.filter(function(g){return!g.pool;}),grass:engGrassCull(SWAYG.slice()),ms:now()-t0,phases:PH};
+return{shishi:shf,canvas:out,sway:sway,mask:wm,occ:occ,sky:skm,glows:glows.filter(function(g){return!g.pool;}),grass:engGrassCull(SWAYG.slice()),ms:now()-t0,phases:PH};
 }
 function goldLight(ctx,gc,obj,bw,bh){
 var L=LIT,k=(L.gold===2?1:0.65)*(L.overcast?1-L.overcast*0.8:1),yo=hYo(),i;
@@ -14331,9 +14364,9 @@ var cur=st.openCursor();
 cur.onsuccess=function(){
 var c=cur.result;
 if(c){var k=String(c.key);if(k.indexOf(VERSION+'|')!==0)c.delete();else list.push({k:c.key,t:(c.value&&c.value.t)||0});c.continue();}
-else{list.sort(function(a,b){return b.t-a.t;});var isP=function(e){return String(e.k).indexOf('|pic2|')>0;};   // (見上げる's places: large pictures, two dozen kept (three a place); the cube faces they replaced, none)
-list.filter(isP).slice(24).forEach(function(e){st.delete(e.k);});list.forEach(function(e){var k=String(e.k);if(k.indexOf('|cube2|')>0||k.indexOf('|pic1|')>0)st.delete(e.k);});
-list.filter(function(e){return!isP(e)&&String(e.k).indexOf('|cube2|')<0&&String(e.k).indexOf('|pic1|')<0;}).slice(80).forEach(function(e){st.delete(e.k);});}
+else{list.sort(function(a,b){return b.t-a.t;});var isP=function(e){return String(e.k).indexOf('|pic4|')>0;};   // (見上げる's places: large pictures, two dozen kept (three a place); the cube faces they replaced, none)
+list.filter(isP).slice(24).forEach(function(e){st.delete(e.k);});list.forEach(function(e){var k=String(e.k);if(k.indexOf('|cube2|')>0||/\|pic[123]\|/.test(k))st.delete(e.k);});
+list.filter(function(e){return!isP(e)&&String(e.k).indexOf('|cube2|')<0&&!/\|pic[123]\|/.test(String(e.k));}).slice(80).forEach(function(e){st.delete(e.k);});}
 };
 }catch(e){}
 });
@@ -14457,15 +14490,15 @@ var urgent=!q.ahead,bw=Math.round(pc.W*ks),bh=Math.round(pc.H*ks),J={cancelled:f
 if(urgent){PICURG++;if(PICRUN&&PICRUN.ahead&&PICRUN.key!==key)PICRUN.J.cancelled=true;}
 var run=function(){return enqueue(function(){if(J.cancelled)throw CANCEL;PICRUN={J:J,ahead:!urgent,key:key};var sv=saveState();
 return renderStatic(jobFor(sp,{pic:pc,cube:null,W:pc.W,H:pc.H,KS:ks,DQ:q.DQ||(store?1:0.6),bw:bw,bh:bh,mask:false,view:null,get cancelled(){return J.cancelled||dead;},budget:q.budget||24})).then(function(r){restoreState(sv);PICRUN=null;
-if(store)setTimeout(function(){Promise.all([toBlob(r.canvas,'image/png'),r.sway?toBlob(r.sway,'image/png'):null,r.mask?toBlob(r.mask,'image/png'):null]).then(function(b){if(b[0])return cachePut(key,{img:b[0],sway:b[1],water:b[2],t:Date.now(),v:VERSION});}).catch(function(){});},60);
-return{canvas:r.canvas,sway:r.sway,water:r.mask,src:store?'paint':'draft',draft:!store,phases:r.phases,ms:r.ms};},function(e){restoreState(sv);PICRUN=null;throw e;});});};
+if(store)setTimeout(function(){var sh=r.shishi;Promise.all([toBlob(r.canvas,'image/png'),r.sway?toBlob(r.sway,'image/png'):null,r.mask?toBlob(r.mask,'image/png'):null,sh?toBlob(sh.sheet,'image/png'):null,sh?toBlob(sh.occ,'image/png'):null]).then(function(b){if(b[0])return cachePut(key,{img:b[0],sway:b[1],water:b[2],shs:b[3],sho:b[4],shm:shishiMeta(sh),t:Date.now(),v:VERSION});}).catch(function(){});},60);
+return{canvas:r.canvas,sway:r.sway,water:r.mask,shishi:r.shishi||null,src:store?'paint':'draft',draft:!store,phases:r.phases,ms:r.ms};},function(e){restoreState(sv);PICRUN=null;throw e;});});};
 var p=urgent?run():picGate().then(run);
 if(urgent){var dn=function(){PICURG--;};p.then(dn,dn);}
 return p;
 }
 function picGet(q){   // the place's picture: kept on the phone; asked for as a draft, a quick rough one (a tenth of the work) while the full one is not yet painted
 var base=q.base||cur.spec,sp=picSpec(q,base),pc=q.pic,ks=pc.ks||2,kp=String(base.key).split('|');kp[2]=sp.season;kp[3]=sp.light;
-var key=kp.slice(0,6).join('|')+'|pic2|'+[pc.x,pc.y,pc.z].map(function(v){return(+v).toFixed(2);}).join(',')+'|'+[pc.psi,pc.th,pc.F,pc.W,pc.H,pc.cx,pc.cy,ks].map(function(v){return(+v).toFixed(1);}).join(',')+(pc.eng?'|e':'')+(pc.door?'|d1':'')+'|'+(pc.rmin||0)+(pc.skipHouse?'|h':'');
+var key=kp.slice(0,6).join('|')+'|pic4|'+[pc.x,pc.y,pc.z].map(function(v){return(+v).toFixed(2);}).join(',')+'|'+[pc.psi,pc.th,pc.F,pc.W,pc.H,pc.cx,pc.cy,ks].map(function(v){return(+v).toFixed(1);}).join(',')+(pc.eng?'|e':'')+(pc.door?'|d1':'')+'|'+(pc.rmin||0)+(pc.skipHouse?'|h':'');
 var mem=function(k){for(var i=0;i<PICM.length;i++)if(PICM[i].key===k)return PICM[i];return null;};
 var m=mem(key);if(m&&(m.done||!q.draft))return m.p;
 var dm=q.draft?mem(key+'|d'):null;if(dm&&!m)return dm.p;
@@ -14474,7 +14507,9 @@ if(m&&q.draft&&!m.done){if(PICRUN&&PICRUN.key===key)return m.p;   // (its full p
 return dm?dm.p:keep(key+'|d',picPaint(sp,pc,0.5,q,key,false));}
 var p=cacheGet(key).then(function(rec){
 if(!rec||!rec.img)return null;
-return Promise.all([blobToCanvas(rec.img),rec.sway?blobToCanvas(rec.sway):null,rec.water?blobToCanvas(rec.water):null]).then(function(a){return a[0]&&a[0].width===bw?{canvas:a[0],sway:a[1],water:a[2],src:'cache'}:null;}).catch(function(){return null;});
+return Promise.all([blobToCanvas(rec.img),rec.sway?blobToCanvas(rec.sway):null,rec.water?blobToCanvas(rec.water):null,rec.shs?blobToCanvas(rec.shs):null,rec.sho?blobToCanvas(rec.sho):null]).then(function(a){
+var sh=rec.shm&&a[3]&&a[4]?Object.assign({},rec.shm,{sheet:a[3],occ:a[4]}):null;
+return a[0]&&a[0].width===bw?{canvas:a[0],sway:a[1],water:a[2],shishi:sh,src:'cache'}:null;}).catch(function(){return null;});
 });
 if(q.draft)return p.then(function(got){if(got){keep(key,Promise.resolve(got),true);return got;}if(q.cacheOnly)return null;var d=mem(key+'|d');return d?d.p:keep(key+'|d',picPaint(sp,pc,0.5,q,key,false));});
 return keep(key,p.then(function(got){if(got||q.cacheOnly)return got;return picPaint(sp,pc,ks,q,key,true);}),true);
@@ -14507,14 +14542,20 @@ if(A2<0.5)continue;var iA=1/A2;o[oi]=R*iA;o[oi+1]=G*iA;o[oi+2]=B*iA;o[oi+3]=A2>2
 if(!any)return{blank:true,c:out};
 ox.putImageData(od,0,0);return{c:out};
 }
+function shishiRest(r){   // a face cut from the picture (where 見上げる cannot lay the frames over it): its bamboo painted in, at rest
+var s=r.shishi;if(!s||!s.rects||!s.rects[0])return r.canvas;if(r.restC)return r.restC;
+var c=mkCanvas(r.canvas.width,r.canvas.height),x=c.getContext('2d');x.drawImage(r.canvas,0,0);
+var t=mkCanvas(s.w,s.h),tx=t.getContext('2d'),q=s.rects[0];tx.drawImage(s.sheet,q[0],q[1],q[2],q[3],q[4],q[5],q[2],q[3]);tx.globalCompositeOperation='destination-out';tx.drawImage(s.occ,0,0);
+x.drawImage(t,s.X0,s.Y0);r.restC=c;return c;}
+function shishiMeta(s){return s?{X0:s.X0,Y0:s.Y0,w:s.w,h:s.h,u:s.u,cold:s.cold,rects:s.rects,W:s.W,H:s.H}:null;}
 function picFace(q){
 return picWait(now()).then(function(b){if(!b)return null;q.base=b;return picGet(q);}).then(function(r){
-if(!r||!r.canvas)return null;if(window.__mogiDebug)window.__picLast=r.canvas;if(q.picOnly)return{draft:!!r.draft,pic:{canvas:r.canvas,sway:r.sway||null,water:r.water||null},src:r.src,ms:r.ms};   // (a picture to the side: wanted whole, no face cut from it)
+if(!r||!r.canvas)return null;if(window.__mogiDebug)window.__picLast=r.canvas;if(q.picOnly)return{draft:!!r.draft,pic:{canvas:r.canvas,sway:r.sway||null,water:r.water||null,shishi:r.shishi||null},src:r.src,ms:r.ms};   // (a picture to the side: wanted whole, no face cut from it)
 var pc=q.pic,ks=pc.ks||2,N=q.N||1024,pt=q.part||[0,1,0,1],bw=Math.round((pt[1]-pt[0])*N),bh=Math.round((pt[3]-pt[2])*N);
-var t0=now(),c=picCut(r.canvas,pc.W,pc.H,ks,pc,q,1,bw,bh);if(!c)return null;
+var t0=now(),c=picCut(shishiRest(r),pc.W,pc.H,ks,pc,q,1,bw,bh);if(!c)return null;
 var s=r.sway?picCut(r.sway,pc.W,pc.H,ks,pc,q,0.5,Math.max(1,Math.round(bw/2)),Math.max(1,Math.round(bh/2))):null;
 var wq=r.water?picCut(r.water,pc.W,pc.H,ks,pc,q,0.5,Math.max(1,Math.round(bw/2)),Math.max(1,Math.round(bh/2))):null;
-return{draft:!!r.draft,pic:{canvas:r.canvas,sway:r.sway||null,water:r.water||null},canvas:c.c,sway:s&&!s.blank?s.c:null,water:wq&&!wq.blank?wq.c:null,blank:!!c.blank,src:r.src,ms:r.ms,phases:r.phases,cutMs:now()-t0};
+return{draft:!!r.draft,pic:{canvas:r.canvas,sway:r.sway||null,water:r.water||null,shishi:r.shishi||null},canvas:c.c,sway:s&&!s.blank?s.c:null,water:wq&&!wq.blank?wq.c:null,blank:!!c.blank,src:r.src,ms:r.ms,phases:r.phases,cutMs:now()-t0};
 });
 }
 var jobs={};

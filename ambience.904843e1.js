@@ -7992,6 +7992,10 @@ function makeSkyGL(canvas) {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     return true;
   };
+  R.picPatch = function (x, y, c) {   // part of the picture's texture painted again (見上げる's 鹿威し: the bamboo where it is now)
+    if (!picT || !c) return; gl.bindTexture(gl.TEXTURE_2D, picT); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    try { gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, gl.RGBA, gl.UNSIGNED_BYTE, c); } catch (e) { } gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  };
   R.groundMap = function (data, w, h) { gl.bindTexture(gl.TEXTURE_2D, gmT); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data); };
   R.lightMap = function (data, n) { gl.bindTexture(gl.TEXTURE_2D, lmT); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); if (data) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, data); };
   function full(Pr) { gl.useProgram(Pr.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); for (var i = 1; i < 4; i++) gl.disableVertexAttribArray(i); }
@@ -8852,16 +8856,17 @@ function mountSky(el, opts) {
     var dp = st.doorOpen ? P.dpics || [] : [], L = [{ pic: dp[0] || P.main, pc: pv.pics[0] }]; (P.side || []).forEach(function (q, i) { if (q && q.pic) L.push({ pic: dp[i + 1] || q.pic, pc: pv.pics[i + 1] }); });   // (the teahouse's door open: its open pictures where they are painted)
     var x0 = 0, Hm = 0, B = L.map(function (q) { var c0 = q.pic.canvas, Wp = c0.width, Hp = c0.height, hw = Math.ceil(Wp / 2), hh = Math.ceil(Hp / 2), bw = Math.max(Wp, hw * 2 + 4), b = { q: q, Wp: Wp, Hp: Hp, hw: hw, hh: hh, x: x0 }; x0 += bw + 4; Hm = Math.max(Hm, Hp + 2 + hh); return b; });
     var a = P.atlasC || (P.atlasC = mk()); a.width = x0; a.height = Hm; var x = a.getContext('2d'); x.clearRect(0, 0, a.width, a.height);
-    var R = [], K = [], H = [], O = [];
+    var R = [], K = [], H = [], O = [], SH = [];
     B.forEach(function (b) {
       var pic = b.q.pic, pc = b.q.pc; x.drawImage(pic.canvas, b.x, 0);
+      if (pic.shishi && pic.shishi.W === b.Wp && pic.shishi.sheet && pic.shishi.occ) SH.push({ x: b.x, d: pic.shishi, pc: pc, Wp: b.Wp, last: -1 });   // (its bamboo, laid over it frame by frame: shishiStep)
       if (pic.sway) { var t = mk(); t.width = b.hw; t.height = b.hh; var tx = t.getContext('2d'); tx.drawImage(pic.canvas, 0, 0, b.hw, b.hh); tx.globalCompositeOperation = 'destination-in'; tx.drawImage(pic.sway, 0, 0, b.hw, b.hh); x.drawImage(t, b.x, b.Hp + 2); t.width = t.height = 0; }
       if (pic.water) x.drawImage(pic.water, b.x + b.hw + 4, b.Hp + 2, b.hw, b.hh);
       var k = b.Wp / pc.W, tp = pc.th * D2R, ps = pc.psi * D2R;
       R.push(Math.cos(ps), Math.sin(ps), Math.sin(tp), Math.cos(tp)); K.push(pc.F * k, pc.cx * k, pc.cy * k, b.Wp); H.push(b.hw, b.hh, b.Hp, 0); O.push(b.x, 0, 0, 0);
     });
     while (R.length < 12) { R.push(1, 0, 0, 1); K.push(1, 0, 0, 0); H.push(1, 1, 0, 0); O.push(0, 0, 0, 0); }
-    P.atlas = { c: a, n: B.length, R: R, K: K, H: H, O: O, A: [a.width, a.height, B.length, 0], v: (P.atlas && P.atlas.v || 0) + 1 };
+    P.atlas = { c: a, n: B.length, R: R, K: K, H: H, O: O, A: [a.width, a.height, B.length, 0], v: (P.atlas && P.atlas.v || 0) + 1, sh: SH };
     if (typeof window !== 'undefined' && window.__mogiDebug) window.__picAtlas = a;
     var pce = PCACHE.filter(function (q) { return q.key === P.key; })[0]; if (pce) { pce.atlas = P.atlas; pce.atlasDraft = P.atlasDraft; pce.main = P.main; pce.side = P.side; pce.dpics = P.dpics; }
     GS.picKey = null;
@@ -9227,7 +9232,9 @@ function mountSky(el, opts) {
     if (GS.gm && GS.koi && GLR.koiOK && GLR.koiOK()) F.push('F_KOIA');
     if (GS.pnt) F.push('F_PAINTED'); if (GS.pnt && GS.pv && GS.pv.pic) F.push('F_PIC');
     if (GS.pnt && GS.pnt.atlas && GS.pv && GS.pv.pic && GLR.picTex) {   // (its picture straight from its own texture, once it is there)
-      var At = GS.pnt.atlas; if (GS.picKey !== At) { GS.picOK = GLR.picTex(At.c); GS.picKey = At; }
+      var At = GS.pnt.atlas; if (GS.picKey !== At) { GS.picOK = GLR.picTex(At.c); GS.picKey = At; (At.sh || []).forEach(function (e) { e.last = -1; }); }
+      if (GS.picOK && At.sh && At.sh.length && GLR.picPatch) shishiStep(At, st.now);
+      shishiKnock(st.now);
       if (GS.picOK) { F.push('F_PICT'); U.uPicR = At.R; U.uPicK = At.K; U.uPicA = At.A; U.uPicH = At.H; U.uPicO = At.O; }
     }   // (a place's picture paints its own water)
     U.__F = F;
@@ -9393,6 +9400,45 @@ function mountSky(el, opts) {
     clearTimeout(labTimer); labTimer = setTimeout(hideLabel, 8000);
   }
   function hideLabel() { lab.classList.remove('on'); st.hl = null; camDirty = true; kick(); }
+  /* ---- 鹿威し in a place's picture: the bamboo fills slowly, tips, pours, knocks on its stone and falls back, every 20 seconds (as in the
+     garden); in winter it rests, and tips only when tapped. A tap tips it now. Its frames come with the picture (garden.*.js picShishi):
+     the one for the moment is laid over the picture's texture, the picture under it, and what stands before it over it again. ---- */
+  var SH_T = 20;
+  function shishiUAt(t) { var u = ((t % SH_T) + SH_T) % SH_T, f = SH_T - 2; return u < f ? u * 7.2 / f : u - f + 7.2; }
+  function shishiNow(t, cold) {
+    if (st.reduced) return 0;
+    if (cold) { var d = GS.shTap === undefined ? -1 : t - GS.shTap; return d >= 0 && d < 1.75 ? 7.45 + d : 0; }
+    return shishiUAt(t + (GS.shPh || 0));
+  }
+  function shishiKnock(t) {   // its knock on the stone, wherever you stand in the garden (as in the garden's own view)
+    if (st.world !== 'garden' || !GD.feat(st.stageRaw).shishi) { GS.shPrev = undefined; return; }
+    var cold = st.season === 'winter', prev = GS.shPrev === undefined ? t : GS.shPrev; GS.shPrev = t;
+    var knock = cold ? GS.shTap !== undefined && prev - GS.shTap < 0.8 && t - GS.shTap >= 0.8 : !st.reduced && Math.floor((prev + (GS.shPh || 0) - (SH_T - 0.95)) / SH_T) !== Math.floor((t + (GS.shPh || 0) - (SH_T - 0.95)) / SH_T);
+    if (knock && t - prev < 1) { var S = sound(); if (S) S.cue('shishi'); }
+  }
+  function shishiStep(At, t) {
+    var cold = At.sh[0].d.cold, u = shishiNow(t, cold);
+    At.sh.forEach(function (e) {
+      var d = e.d, U = d.u, k = 0, bd = 1e9; for (var i = 0; i < U.length; i++) { var dd = Math.abs(U[i] - u); if (dd < bd) { bd = dd; k = i; } }
+      if (k === e.last) return; e.last = k;
+      var c = e.cv || (e.cv = mk()), tl = e.tl || (e.tl = mk()); if (c.width !== d.w || c.height !== d.h) { c.width = tl.width = d.w; c.height = tl.height = d.h; }
+      var x = c.getContext('2d'), y = tl.getContext('2d'), r = d.rects[k];
+      x.globalCompositeOperation = 'copy'; x.drawImage(At.c, e.x + d.X0, d.Y0, d.w, d.h, 0, 0, d.w, d.h); x.globalCompositeOperation = 'source-over';   // (the picture there, without its bamboo)
+      y.clearRect(0, 0, d.w, d.h);
+      if (r) { y.drawImage(d.sheet, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]); y.globalCompositeOperation = 'destination-out'; y.drawImage(d.occ, 0, 0); y.globalCompositeOperation = 'source-over'; x.drawImage(tl, 0, 0); }
+      GLR.picPatch(e.x + d.X0, d.Y0, c);
+    });
+  }
+  function shishiTap(x, y, t) {   // a tap on the 鹿威し: it tips now (not while it is tipping already)
+    var At = GS.pnt && GS.pnt.atlas; if (!At || !At.sh || !At.sh.length || !GS.picOK) return false;
+    var r = cam.ray(x, y), hit = false;
+    At.sh.forEach(function (e) { if (hit) return; var px = picPxJS(e.pc, r); if (!px) return; var k = e.Wp / e.pc.W, X = px[0] * k, Y = px[1] * k, d = e.d, m = 0.06 * Math.max(d.w, d.h); if (X > d.X0 - m && X < d.X0 + d.w + m && Y > d.Y0 - m && Y < d.Y0 + d.h + m) hit = true; });
+    if (!hit) return false;
+    var cold = At.sh[0].d.cold, u = shishiNow(t, cold);
+    if (u > 7.2 && u < 9.2) return true;
+    if (cold) GS.shTap = t; else GS.shPh = ((SH_T - 1.75) - (t % SH_T) + SH_T) % SH_T;
+    camDirty = true; kick(); return true;
+  }
   function gardenTap(x, y) {   // 見上げる in the garden: a lit lantern flares when tapped; a tap on the pond scatters food, and the koi come for it
     if (st.world !== 'garden' || !glOn()) return false;
     var t = st.now, S = sound();
@@ -9403,6 +9449,7 @@ function mountSky(el, opts) {
         st.doorOpen = !st.doorOpen; if (S) S.cue('noren'); var Pn = GS.pnt; Pn.dfail = false; picAtlasFor(Pn); if (!Pn.busy) painterNext(); camDirty = true; kick(); return true;
       }
     }
+    if (GS.pv && GS.pv.pic && shishiTap(x, y, t)) return true;   // the 鹿威し: it tips
     if (st.lights && (st.light === 'night' || st.light === 'dusk')) {
       var bi = -1, bd2 = 1e9; st.lights.forEach(function (L, i) { var p = cam.p(L.p); if (!p) return; var r = L.r * cam.F / p[2], d = Math.hypot(x - p[0], y - p[1]); if (d < Math.max(18, r * 0.45) && d < bd2) { bd2 = d; bi = i; } });
       if (bi >= 0) { GS.flares = GS.flares || {}; GS.flares[bi] = t; if (S) S.cue('lantern'); camDirty = true; kick(); return true; }
@@ -9689,7 +9736,7 @@ function mountSky(el, opts) {
       if (root.parentNode) root.parentNode.removeChild(root);
       if (st.posSet) el.style.position = '';
     },
-    _debug: (typeof window === 'undefined' || !window.__mogiDebug) ? undefined : { layers: function () { return { cache: cache, scene: scene, fol: folC, front: frontC, nearB: nearB, starC: starC }; }, st: st, cam: cam, storm: storm, fw: function () { return fw; }, fx: fx, tick: function (n, dt) { for (var i = 0; i < n; i++) { st.now += dt; windNow(); render(dt); } }, pick: function (x, y) { pick(x, y); render(); }, setCam: function (y, p, z) { setCam(y, p, z || 1); render(); }, render: function () { st.now = nowS(); render(0); }, flush: function () { g.getImageData(0, 0, 1, 1); }, parts: function () { var T = {}, t; function f() { g.getImageData(0, 0, 1, 1); cache.getContext('2d').getImageData(0, 0, 1, 1); scene.getContext('2d').getImageData(0, 0, 1, 1); } f(); t = performance.now(); rebuildCache(); f(); T.cache = performance.now() - t; t = performance.now(); rebuildScene(); f(); T.scene = performance.now() - t; t = performance.now(); for (var i = 0; i < 5; i++) { st.now += 0.033; render(); f(); } T.frame = (performance.now() - t) / 5; st.dragging = true; t = performance.now(); rebuildCache(); rebuildScene(); render(); f(); T.drag = performance.now() - t; st.dragging = true; t = performance.now(); rebuildCache(); f(); T.dCache = performance.now() - t; t = performance.now(); rebuildScene(); f(); T.dScene = performance.now() - t; t = performance.now(); render(); f(); T.dRender = performance.now() - t; st.dragging = false; return T; },
+    _debug: (typeof window === 'undefined' || !window.__mogiDebug) ? undefined : { shTap: function (x, y) { return shishiTap(x, y, st.now); }, GS: GS, layers: function () { return { cache: cache, scene: scene, fol: folC, front: frontC, nearB: nearB, starC: starC }; }, st: st, cam: cam, storm: storm, fw: function () { return fw; }, fx: fx, tick: function (n, dt) { for (var i = 0; i < n; i++) { st.now += dt; windNow(); render(dt); } }, pick: function (x, y) { pick(x, y); render(); }, setCam: function (y, p, z) { setCam(y, p, z || 1); render(); }, render: function () { st.now = nowS(); render(0); }, flush: function () { g.getImageData(0, 0, 1, 1); }, parts: function () { var T = {}, t; function f() { g.getImageData(0, 0, 1, 1); cache.getContext('2d').getImageData(0, 0, 1, 1); scene.getContext('2d').getImageData(0, 0, 1, 1); } f(); t = performance.now(); rebuildCache(); f(); T.cache = performance.now() - t; t = performance.now(); rebuildScene(); f(); T.scene = performance.now() - t; t = performance.now(); for (var i = 0; i < 5; i++) { st.now += 0.033; render(); f(); } T.frame = (performance.now() - t) / 5; st.dragging = true; t = performance.now(); rebuildCache(); rebuildScene(); render(); f(); T.drag = performance.now() - t; st.dragging = true; t = performance.now(); rebuildCache(); f(); T.dCache = performance.now() - t; t = performance.now(); rebuildScene(); f(); T.dScene = performance.now() - t; t = performance.now(); render(); f(); T.dRender = performance.now() - t; st.dragging = false; return T; },
       starScreen: function (name) { if (glOn()) glScreens(); return st.ls && st.ls[SKY_NAMED[name]]; },
       gl: function () { return glOn() ? { q: GS.q, steps: GS.steps, expo: GS.expo, mean: GS.mean, faces: GS.faceReady.slice(), dome: GS.domeRow, fade: GS.domeFade, isGL2: GLR.isGL2 } : null; },
       ready: function () { return !glOn() || glReady(); },
