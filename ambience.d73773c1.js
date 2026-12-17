@@ -7338,8 +7338,9 @@ var GLSL_MAIN = GLSL_P + GLSL_COMMON + '\n' + GLSL_DOME + '\n' + [
   '    for (int i = 0; i < 3; i++) { if (float(i) >= uPicA.z) break; vec4 R = uPicR[i], K = uPicK[i], H = uPicH[i], O = uPicO[i]; vec3 pp = picPx(d, R, K);',
   '      if (pp.z > 0.0 && pp.x >= 0.0 && pp.y >= 0.0 && pp.x <= K.w && pp.y <= H.z) {',
   '        float w = max(1e-3, clamp(min(pp.x, K.w - pp.x) / (K.w * 0.05), 0.0, 1.0)); ws += w;',
-  '        p0 += texture2D(uPic, (O.xy + pp.xy) / uPicA.xy) * w; vec2 h = clamp(pp.xy * 0.5, vec2(1.0), H.xy - 1.0); wm += texture2D(uPic, (O.xy + h + vec2(H.x + 4.0, H.z + 2.0)) / uPicA.xy).a * w;',
-  '        vec3 pq = picPx(dw, R, K); if (pq.z > 0.0 && pq.x >= 0.0 && pq.y >= 0.0 && pq.x <= K.w && pq.y <= H.z) { vec2 h2 = clamp(pq.xy * 0.5, vec2(1.0), H.xy - 1.0); p1 += texture2D(uPic, (O.xy + h2 + vec2(0.0, H.z + 2.0)) / uPicA.xy) * w; } } }',
+  '        float fy = clamp(pp.y / (H.z * 0.07), 0.0, 1.0); fy = fy * fy * (3.0 - 2.0 * fy);',   // (its top edge fades into the sky, for a view that rises past it)
+  '        p0 += texture2D(uPic, (O.xy + pp.xy) / uPicA.xy) * fy * w; vec2 h = clamp(pp.xy * 0.5, vec2(1.0), H.xy - 1.0); wm += texture2D(uPic, (O.xy + h + vec2(H.x + 4.0, H.z + 2.0)) / uPicA.xy).a * w;',
+  '        vec3 pq = picPx(dw, R, K); if (pq.z > 0.0 && pq.x >= 0.0 && pq.y >= 0.0 && pq.x <= K.w && pq.y <= H.z) { vec2 h2 = clamp(pq.xy * 0.5, vec2(1.0), H.xy - 1.0); p1 += texture2D(uPic, (O.xy + h2 + vec2(0.0, H.z + 2.0)) / uPicA.xy) * fy * w; } } }',
   '    if (ws > 0.0) { p0 /= ws; p1 /= ws; wm /= ws; }',
   '    vec4 pc = p1 + p0 * (1.0 - p1.a); o = pc + o * (1.0 - pc.a); gWM = wm; }',
   '#elif defined(F_PIC)',
@@ -8213,13 +8214,14 @@ function paintedSpots(list, F) {
   return pl;
 }
 function pvFor(at, to) { var h = to ? spotYaw('garden', at, to) : 180, ax = Math.round(h / 90) % 4 * 90; var pc = picFor(at, h), pics = [pc]; if (!pc.eng) pics.push(picFor(at, h - PIC_SIDE, PIC_SA), picFor(at, h + PIC_SIDE, PIC_SA));   // (and a narrower one to either side, but at the 縁側: the house wall to the left, the shrubs at its edge to the right)
-  return { yaw: h, ax: ax, yr: pc.eng ? 45 : 60, p0: -40, p1: 35, pc: -9, front: FRONT[ax], back: BACKF[FRONT[ax]], pic: pc, pics: pics }; }
+  return { yaw: h, ax: ax, yr: pc.eng ? 45 : 60, p0: -40, p1: pc.eng ? 35 : 84, pc: -9, front: FRONT[ax], back: BACKF[FRONT[ax]], pic: pc, pics: pics }; }
 /* each place is one picture, painted by the garden's painter as the 縁側から picture is (at the 縁側 it is that very view), wider and
-   taller than the view so that you can turn and look up or down a little inside it: 58° either side of its middle, 50° above and
-   below it, 300 points to the radian (1.6 times that in pixels). The faces are cut from it; the view never leaves it. */
-var PIC_A = 58, PIC_UP = 50, PIC_DN = 50, PIC_F = 300, PIC_TH = 4, PIC_KS = 1.6, PIC_SIDE = 85, PIC_SA = 32;
+   taller than the view so that you can turn and look up or down a little inside it: 58° either side of its middle, 66° above (50° at the 縁側, under its eave) and
+   below it, 300 points to the radian (1.6 times that in pixels). The faces are cut from it; the view never leaves it down or to
+   the sides; away from the 縁側 it may rise past the top into the open sky. */
+var PIC_A = 58, PIC_UP = 66, PIC_UP_ENG = 50, PIC_DN = 50, PIC_F = 300, PIC_TH = 4, PIC_KS = 1.6, PIC_SIDE = 85, PIC_SA = 32;
 function picFor(at, h, A) {
-  var T = GD.TH, eng = Math.abs(at[0] - (T.X0 + 0.1)) < 0.01 && Math.abs(at[1] - (T.ZE + 0.15)) < 0.01, F = PIC_F, top = F * Math.tan(PIC_UP * D2R), w = Math.round(2 * F * Math.tan((A || PIC_A) * D2R)), hh = Math.round(top + F * Math.tan(PIC_DN * D2R));
+  var T = GD.TH, eng = Math.abs(at[0] - (T.X0 + 0.1)) < 0.01 && Math.abs(at[1] - (T.ZE + 0.15)) < 0.01, F = PIC_F, top = F * Math.tan((eng ? PIC_UP_ENG : PIC_UP) * D2R), w = Math.round(2 * F * Math.tan((A || PIC_A) * D2R)), hh = Math.round(top + F * Math.tan(PIC_DN * D2R));
   return { x: at[0], y: EYE + (at[2] || 0), z: at[1], psi: norm360(180 - h), th: PIC_TH, eng: eng, rmin: eng ? 0 : 0.9, F: F, W: w, H: hh, cx: w / 2, cy: Math.round(top), ks: PIC_KS };
 }
 function picHit(pc, r) { // where a direction (east, north, up) falls in a place's picture (the painter's own camera: x east, y up, z north)
@@ -8822,9 +8824,15 @@ function mountSky(el, opts) {
       var pcs = L.pics.filter(function (q, i) { return !i || GS.pnt && GS.pnt.side && GS.pnt.side[i - 1]; }), fit = function (yy, pp) { camSet0.call(cam, yy, pp, z, w, h); return picIn(pcs, cam, w, h); },   // (only as far round as is painted yet)
       dy0 = clamp(((y - L.yaw) % 360 + 540) % 360 - 180, -L.yr, L.yr), k, m, lo, hi;
       if (!fit(L.yaw, L.pc)) { var zl = z, zh = 4; for (k = 0; k < 10; k++) { z = (zl + zh) / 2; if (fit(L.yaw, L.pc)) zh = z; else zl = z; } z = Math.min(4, zh * 1.12); }   // (a view taller or wider than the picture, full screen on a phone: closer in, till it fits)
+      // (up, the view may rise past the picture's top into the open sky, where the picture fades out, except at the 縁側;
+      // down and to the sides it stays inside it. pf: the highest pitch at which the whole view is still in the picture, used for how far round it turns)
+      // (y itself no further round than yr: before, a drag or a fling past it kept its own yaw whenever the view at yr fitted, and
+      // turned on past the pictures' edges into the unpainted land beyond)
+      var pf = p; y = L.yaw + dy0;
       if (!fit(L.yaw + dy0, p)) {
-        if (!fit(L.yaw, p)) { var dp = p - L.pc; lo = 0; hi = 1; for (k = 0; k < 12; k++) { m = (lo + hi) / 2; if (fit(L.yaw, L.pc + dp * m)) lo = m; else hi = m; } p = L.pc + dp * lo; }
-        lo = 0; hi = 1; for (k = 0; k < 12; k++) { m = (lo + hi) / 2; if (fit(L.yaw + dy0 * m, p)) lo = m; else hi = m; } y = L.yaw + dy0 * lo;
+        if (!fit(L.yaw, p)) { var dp = p - L.pc; lo = 0; hi = 1; for (k = 0; k < 12; k++) { m = (lo + hi) / 2; if (fit(L.yaw, L.pc + dp * m)) lo = m; else hi = m; } pf = L.pc + dp * lo; }
+        lo = 0; hi = 1; for (k = 0; k < 12; k++) { m = (lo + hi) / 2; if (fit(L.yaw + dy0 * m, pf)) lo = m; else hi = m; } y = L.yaw + dy0 * lo;
+        if (p < L.pc || L.pic.eng) p = pf;   // (at the 縁側 the view stays inside its picture, under the eave, as it always has)
       }
       return camSet0.call(this, y, p, z, w, h);
     }
