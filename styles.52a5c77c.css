@@ -1097,6 +1097,12 @@
         .ar-3d-cap { position: absolute; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); text-align: center; color: #ccc; font-family: var(--gothic, sans-serif); font-size: 0.8rem; line-height: 1.6; pointer-events: none; padding: 0 12px; }
         .ar-3d-cap small { color: #888; font-size: 0.7rem; }
         .ar-3d-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #ddd; font-family: var(--gothic, sans-serif); font-size: 0.9rem; }
+        .ar-3d-msg.over { inset: auto; top: calc(max(12px, env(safe-area-inset-top)) + 54px); left: 0; right: 0; pointer-events: none; font-size: 0.8rem; color: #eee; }
+        .ar-3d-q { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,0.12); }
+        .ar-3d-q button { border: none; background: none; color: #ccc; font-family: var(--gothic, sans-serif); font-size: 0.85rem; padding: 0.45em 1.1em; border-radius: 999px; cursor: pointer; }
+        .ar-3d-q button small { margin-inline-start: 0.4em; font-size: 0.75em; color: #999; }
+        .ar-3d-q button.active { background: rgba(255,255,255,0.9); color: #222; font-weight: 600; }
+        .ar-3d-q button.active small { color: #666; }
         .ar-3d-tag { display: inline-block; margin-inline-start: 0.5em; padding: 0.05em 0.7em; border-radius: 999px; border: 1px solid var(--active-blue); color: var(--active-blue); font-size: 0.95em; line-height: 1.5; }
         .ar-figp .ar-3d-tag { font-size: 0.8rem; }
         .ar-fn-pop.wide { flex-direction: column; gap: 8px; }

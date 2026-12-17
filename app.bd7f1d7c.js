@@ -11891,10 +11891,61 @@
         if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('このブラウザは3D表示に対応していません'));
         return new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(function(b) { return new Uint8Array(b); });
     }
+    function ar3dRead2(m, u) {
+        // format 2: positions as 16-bit deltas per axis, faces as 24-bit deltas (first corner) and offsets (the other two)
+        var nv = m.nv, nf = m.nf, n3 = nv * 3, o = 0, pos = new Float32Array(n3), s = m.size / m.q;
+        for (var ax = 0; ax < 3; ax++) {
+            var acc = 0, lo = u.subarray(o, o + nv), hi = u.subarray(o + nv, o + 2 * nv); o += 2 * nv;
+            for (var i = 0; i < nv; i++) { acc += ((lo[i] | (hi[i] << 8)) << 16) >> 16; pos[i * 3 + ax] = m.min[ax] + acc * s; }
+        }
+        var idx = new Uint32Array(nf * 3), pl = [];
+        for (var k = 0; k < 3; k++) { pl.push([u.subarray(o, o + nf), u.subarray(o + nf, o + 2 * nf), u.subarray(o + 2 * nf, o + 3 * nf)]); o += 3 * nf; }
+        function v24(p, f) { return p[0][f] | (p[1][f] << 8) | (p[2][f] << 16); }
+        for (var f = 0, first = 0; f < nf; f++) {
+            first += (v24(pl[0], f) << 8) >> 8;
+            idx[f * 3] = first; idx[f * 3 + 1] = first + v24(pl[1], f); idx[f * 3 + 2] = first + v24(pl[2], f);
+        }
+        return { pos: pos, idx: idx };
+    }
+    function ar3dFinish(m, g) {
+        var pos = g.pos, idx = g.idx, nv = m.nv, nf = m.nf, n3 = nv * 3, i, f;
+        // z-up scan → y-up; centre on the vertical axis, feet at y = 0
+        var mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9, mnz = 1e9, mxz = -1e9;
+        for (i = 0; i < nv; i++) {
+            var x = pos[i * 3], y = pos[i * 3 + 2], z = -pos[i * 3 + 1];
+            pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+            if (x < mnx) mnx = x; if (x > mxx) mxx = x; if (y < mny) mny = y; if (y > mxy) mxy = y; if (z < mnz) mnz = z; if (z > mxz) mxz = z;
+        }
+        var cx = (mnx + mxx) / 2, cz = (mnz + mxz) / 2, H = mxy - mny;
+        for (i = 0; i < nv; i++) { pos[i * 3] = (pos[i * 3] - cx) / H; pos[i * 3 + 1] = (pos[i * 3 + 1] - mny) / H; pos[i * 3 + 2] = (pos[i * 3 + 2] - cz) / H; }
+        // smooth normals
+        var nrm = new Float32Array(n3);
+        for (f = 0; f < nf; f++) {
+            var a = idx[f * 3] * 3, b = idx[f * 3 + 1] * 3, c = idx[f * 3 + 2] * 3;
+            var ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2];
+            var vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
+            var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+            nrm[a] += nx; nrm[a + 1] += ny; nrm[a + 2] += nz; nrm[b] += nx; nrm[b + 1] += ny; nrm[b + 2] += nz; nrm[c] += nx; nrm[c + 1] += ny; nrm[c + 2] += nz;
+        }
+        for (i = 0; i < n3; i += 3) { var l0 = Math.hypot(nrm[i], nrm[i + 1], nrm[i + 2]) || 1; nrm[i] /= l0; nrm[i + 1] /= l0; nrm[i + 2] /= l0; }
+        // smoothing passes over each face's neighbours (two for the simplified model: they hide the small dents left by
+        // simplifying the scan; none for the full scan, whose detail is the point)
+        for (var pass = 0; pass < (m.smooth == null ? 2 : m.smooth); pass++) {
+            var acc2 = new Float32Array(n3);
+            for (f = 0; f < nf; f++) {
+                var i0 = idx[f * 3] * 3, i1 = idx[f * 3 + 1] * 3, i2 = idx[f * 3 + 2] * 3;
+                for (var q = 0; q < 3; q++) { var sm = nrm[i0 + q] + nrm[i1 + q] + nrm[i2 + q]; acc2[i0 + q] += sm; acc2[i1 + q] += sm; acc2[i2 + q] += sm; }
+            }
+            for (i = 0; i < n3; i += 3) { var l2 = Math.hypot(acc2[i], acc2[i + 1], acc2[i + 2]) || 1; nrm[i] = acc2[i] / l2; nrm[i + 1] = acc2[i + 1] / l2; nrm[i + 2] = acc2[i + 2] / l2; }
+        }
+        for (i = 0; i < n3; i += 3) { var l = Math.hypot(nrm[i], nrm[i + 1], nrm[i + 2]) || 1; nrm[i] /= l; nrm[i + 1] /= l; nrm[i + 2] /= l; }
+        return (arMeshCache[m.key] = { pos: pos, nrm: nrm, idx: idx, n: nf * 3 });
+    }
     function ar3dDecode(m) {
         if (arMeshCache[m.key]) return Promise.resolve(arMeshCache[m.key]);
         return ar3dGunzip(ar3dB64(m.data)).then(function(u) {
             var nv = m.nv, nf = m.nf, o = 0, n3 = nv * 3;
+            if (m.fmt === 2) return ar3dFinish(m, ar3dRead2(m, u));
             var lo = u.subarray(o, o + n3), hi = u.subarray(o + n3, o + 2 * n3); o += 2 * n3;
             var pos = new Float32Array(n3), s = m.size / m.q;
             for (var ax = 0; ax < 3; ax++) {
@@ -11909,36 +11960,8 @@
                 first += A[f];
                 idx[f * 3] = first; idx[f * 3 + 1] = first + (bl[f] | (bh[f] << 8)); idx[f * 3 + 2] = first + (cl[f] | (ch[f] << 8));
             }
-            // z-up scan → y-up; centre on the vertical axis, feet at y = 0
-            var mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9, mnz = 1e9, mxz = -1e9;
-            for (i = 0; i < nv; i++) {
-                var x = pos[i * 3], y = pos[i * 3 + 2], z = -pos[i * 3 + 1];
-                pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
-                if (x < mnx) mnx = x; if (x > mxx) mxx = x; if (y < mny) mny = y; if (y > mxy) mxy = y; if (z < mnz) mnz = z; if (z > mxz) mxz = z;
-            }
-            var cx = (mnx + mxx) / 2, cz = (mnz + mxz) / 2, H = mxy - mny;
-            for (i = 0; i < nv; i++) { pos[i * 3] = (pos[i * 3] - cx) / H; pos[i * 3 + 1] = (pos[i * 3 + 1] - mny) / H; pos[i * 3 + 2] = (pos[i * 3 + 2] - cz) / H; }
-            // smooth normals
-            var nrm = new Float32Array(n3);
-            for (f = 0; f < nf; f++) {
-                var a = idx[f * 3] * 3, b = idx[f * 3 + 1] * 3, c = idx[f * 3 + 2] * 3;
-                var ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2];
-                var vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
-                var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-                nrm[a] += nx; nrm[a + 1] += ny; nrm[a + 2] += nz; nrm[b] += nx; nrm[b + 1] += ny; nrm[b + 2] += nz; nrm[c] += nx; nrm[c + 1] += ny; nrm[c + 2] += nz;
-            }
-            for (i = 0; i < n3; i += 3) { var l0 = Math.hypot(nrm[i], nrm[i + 1], nrm[i + 2]) || 1; nrm[i] /= l0; nrm[i + 1] /= l0; nrm[i + 2] /= l0; }
-            // two smoothing passes over each face's neighbours: hides the small dents left by simplifying the scan
-            for (var pass = 0; pass < 2; pass++) {
-                var acc2 = new Float32Array(n3);
-                for (f = 0; f < nf; f++) {
-                    var i0 = idx[f * 3] * 3, i1 = idx[f * 3 + 1] * 3, i2 = idx[f * 3 + 2] * 3;
-                    for (var q = 0; q < 3; q++) { var sm = nrm[i0 + q] + nrm[i1 + q] + nrm[i2 + q]; acc2[i0 + q] += sm; acc2[i1 + q] += sm; acc2[i2 + q] += sm; }
-                }
-                for (i = 0; i < n3; i += 3) { var l2 = Math.hypot(acc2[i], acc2[i + 1], acc2[i + 2]) || 1; nrm[i] = acc2[i] / l2; nrm[i + 1] = acc2[i + 1] / l2; nrm[i + 2] = acc2[i + 2] / l2; }
-            }
-            for (i = 0; i < n3; i += 3) { var l = Math.hypot(nrm[i], nrm[i + 1], nrm[i + 2]) || 1; nrm[i] /= l; nrm[i + 1] /= l; nrm[i + 2] /= l; }
-            return (arMeshCache[m.key] = { pos: pos, nrm: nrm, idx: idx, n: nf * 3 });
+            return ar3dFinish(m, { pos: pos, idx: idx });
+
         });
     }
 
@@ -11960,33 +11983,55 @@
     function ar3dRotX(a) { var c = Math.cos(a), s = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]); }
     function ar3dTrans(x, y, z) { return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]); }
     function arModel3DView(m) {
+        // ライト (the simplified model, quick to open) first; フル (the full scan) when chosen, kept where you turned it
         var ov = document.createElement('div'); ov.className = 'ar-3d';
         ov.innerHTML = '<canvas></canvas><div class="ar-3d-msg">読み込み中…</div><button class="ar-3d-close" aria-label="閉じる">✕</button>' +
+            (m.full ? '<div class="ar-3d-q seg" role="group" aria-label="3Dモデルの精細さ"><button data-q="lite" class="active">ライト</button><button data-q="full">フル<small>' + escapeHtml(m.full.mb || '') + '</small></button></div>' : '') +
             '<div class="ar-3d-cap">' + escapeHtml(m.cap || '') + '<br><small>ドラッグで回転・ピンチで拡大・ダブルタップで元に戻す' + (m.credit ? '　' + escapeHtml(m.credit) : '') + '</small></div>';
         document.body.appendChild(ov);
-        var cv = ov.querySelector('canvas'), msg = ov.querySelector('.ar-3d-msg'), alive = true, raf = 0;
+        var cv = ov.querySelector('canvas'), msg = ov.querySelector('.ar-3d-msg'), alive = true, raf = 0, want = 'lite';
         function close() { alive = false; cancelAnimationFrame(raf); ov.remove(); document.removeEventListener('keydown', onKey); }
         function onKey(e) { if (e.key === 'Escape') close(); }
         document.addEventListener('keydown', onKey);
         ov.querySelector('.ar-3d-close').addEventListener('click', close);
         var gl = cv.getContext('webgl', { antialias: true }) || cv.getContext('experimental-webgl');
         if (!gl) { msg.textContent = 'この端末では3D表示ができません'; return; }
-        arModelLoad(m).then(ar3dDecode).then(function(mesh) {
+        var uintOk = !!gl.getExtension('OES_element_index_uint');
+        function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; }
+        var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, AR3D_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, AR3D_FS)); gl.linkProgram(pr); gl.useProgram(pr);
+        var lp = gl.getAttribLocation(pr, 'p'), ln = gl.getAttribLocation(pr, 'n'), uM = gl.getUniformLocation(pr, 'mvp'), uN = gl.getUniformLocation(pr, 'nm');
+        var bP = gl.createBuffer(), bN = gl.createBuffer(), bI = gl.createBuffer(), mesh = null;
+        gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
+        function use(ms) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferData(gl.ARRAY_BUFFER, ms.pos, gl.STATIC_DRAW); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 0, 0);
+            gl.bindBuffer(gl.ARRAY_BUFFER, bN); gl.bufferData(gl.ARRAY_BUFFER, ms.nrm, gl.STATIC_DRAW); gl.enableVertexAttribArray(ln); gl.vertexAttribPointer(ln, 3, gl.FLOAT, false, 0, 0);
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ms.idx, gl.STATIC_DRAW);
+            mesh = ms;
+        }
+        function load(q) {
+            want = q;
+            var src = q === 'full' ? Object.assign({}, m.full) : m;
+            if (q === 'full' && !uintOk) { msg.textContent = 'この端末ではフルの3Dモデルを表示できません'; return; }
+            if (!ov.contains(msg)) ov.insertBefore(msg, cv.nextSibling);
+            msg.textContent = q === 'full' ? 'フルのモデルを読み込み中…' + (m.full.mb ? '（' + m.full.mb + '）' : '') : '読み込み中…';
+            msg.classList.toggle('over', !!mesh);
+            arModelLoad(src).then(ar3dDecode).then(function(ms) {
+                if (!alive || want !== q) return;
+                msg.remove(); use(ms);
+            }).catch(function(err) { if (alive && want === q) msg.textContent = err.message || '3Dモデルを読み込めませんでした'; });
+        }
+        ov.querySelectorAll('.ar-3d-q button').forEach(function(b) {
+            b.addEventListener('click', function() {
+                if (b.classList.contains('active')) return;
+                ov.querySelectorAll('.ar-3d-q button').forEach(function(x) { x.classList.toggle('active', x === b); });
+                load(b.dataset.q);
+            });
+        });
+        var yaw0 = m.yaw || 0, yaw = yaw0, pitch = 0.08, dist = 2.35, auto = !window.__ar3dStill, last = performance.now();
+        function draw(now) {
             if (!alive) return;
-            msg.remove();
-            if (mesh.idx instanceof Uint32Array) gl.getExtension('OES_element_index_uint');
-            function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; }
-            var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, AR3D_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, AR3D_FS)); gl.linkProgram(pr); gl.useProgram(pr);
-            function buf(t, d) { var b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, d, gl.STATIC_DRAW); return b; }
-            buf(gl.ARRAY_BUFFER, mesh.pos); var lp = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 0, 0);
-            buf(gl.ARRAY_BUFFER, mesh.nrm); var ln = gl.getAttribLocation(pr, 'n'); gl.enableVertexAttribArray(ln); gl.vertexAttribPointer(ln, 3, gl.FLOAT, false, 0, 0);
-            buf(gl.ELEMENT_ARRAY_BUFFER, mesh.idx);
-            var uM = gl.getUniformLocation(pr, 'mvp'), uN = gl.getUniformLocation(pr, 'nm');
-            gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
-            var yaw0 = m.yaw || 0, yaw = yaw0, pitch = 0.08, dist = 2.35, auto = !window.__ar3dStill, last = performance.now();
-            function draw(now) {
-                if (!alive) return;
-                var dt = Math.min(0.05, (now - last) / 1000); last = now;
+            var dt = Math.min(0.05, (now - last) / 1000); last = now;
+            if (mesh) {
                 if (auto) yaw += dt * 0.35;
                 var dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
                 if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
@@ -11996,34 +12041,35 @@
                 gl.uniformMatrix4fv(uM, false, ar3dMul(P, ar3dMul(view, model)));
                 gl.uniformMatrix3fv(uN, false, new Float32Array([model[0], model[1], model[2], model[4], model[5], model[6], model[8], model[9], model[10]]));
                 gl.drawElements(gl.TRIANGLES, mesh.n, mesh.idx instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
-                raf = requestAnimationFrame(draw);
             }
             raf = requestAnimationFrame(draw);
-            // pointer controls
-            var pts = {}, lastTap = 0, pinch0 = 0, dist0 = dist;
-            cv.addEventListener('pointerdown', function(e) {
-                cv.setPointerCapture(e.pointerId); pts[e.pointerId] = { x: e.clientX, y: e.clientY }; auto = false;
-                var ids = Object.keys(pts);
-                if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); dist0 = dist; }
-                if (ids.length === 1) { var t = performance.now(); if (t - lastTap < 300) { yaw = yaw0; pitch = 0.08; dist = 2.35; auto = true; } lastTap = t; }
-            });
-            cv.addEventListener('pointermove', function(e) {
-                var p = pts[e.pointerId]; if (!p) return;
-                var ids = Object.keys(pts);
-                if (ids.length === 1) {
-                    yaw += (e.clientX - p.x) * 0.01; pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - p.y) * 0.006));
-                } else if (ids.length === 2) {
-                    p.x = e.clientX; p.y = e.clientY;
-                    var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y);
-                    if (pinch0) dist = Math.max(0.6, Math.min(5, dist0 * pinch0 / d));
-                    return;
-                }
+        }
+        raf = requestAnimationFrame(draw);
+        // pointer controls
+        var pts = {}, lastTap = 0, pinch0 = 0, dist0 = dist;
+        cv.addEventListener('pointerdown', function(e) {
+            cv.setPointerCapture(e.pointerId); pts[e.pointerId] = { x: e.clientX, y: e.clientY }; auto = false;
+            var ids = Object.keys(pts);
+            if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); dist0 = dist; }
+            if (ids.length === 1) { var t = performance.now(); if (t - lastTap < 300) { yaw = yaw0; pitch = 0.08; dist = 2.35; auto = true; } lastTap = t; }
+        });
+        cv.addEventListener('pointermove', function(e) {
+            var p = pts[e.pointerId]; if (!p) return;
+            var ids = Object.keys(pts);
+            if (ids.length === 1) {
+                yaw += (e.clientX - p.x) * 0.01; pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - p.y) * 0.006));
+            } else if (ids.length === 2) {
                 p.x = e.clientX; p.y = e.clientY;
-            });
-            function up(e) { delete pts[e.pointerId]; pinch0 = 0; }
-            cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-            cv.addEventListener('wheel', function(e) { e.preventDefault(); auto = false; dist = Math.max(0.6, Math.min(5, dist * Math.exp(e.deltaY * 0.001))); }, { passive: false });
-        }).catch(function(err) { if (alive) msg.textContent = err.message || '3Dモデルを読み込めませんでした'; });
+                var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y);
+                if (pinch0) dist = Math.max(0.6, Math.min(5, dist0 * pinch0 / d));
+                return;
+            }
+            p.x = e.clientX; p.y = e.clientY;
+        });
+        function up(e) { delete pts[e.pointerId]; pinch0 = 0; }
+        cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+        cv.addEventListener('wheel', function(e) { e.preventDefault(); auto = false; dist = Math.max(0.6, Math.min(5, dist * Math.exp(e.deltaY * 0.001))); }, { passive: false });
+        load('lite');
     }
     function arFigFull(fg) {
         var o = document.createElement('div');

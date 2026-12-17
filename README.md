@@ -10,7 +10,7 @@ The page loads these scripts in order (index.html); every `name.<hash>.js` is fi
 | `words.*.js` | `WORD_DECKS`, `KANJI_READINGS`, `WAGARA` |
 | `meta.*.js` | `Q_DIFF = /*DIFF*/`, `P_DIFF = /*PDIFF*/`, `MOCK_EX = /*MOCKEX*/` |
 | `readings.*.js` | `READING_BOOKS` and every `READINGS[...]` (読解 books) |
-| `model3d-*.js` | a 3D model for a reading's figure (`figs[n].model`: file, key, cap, credit), loaded only when 「3Dで見る」 is opened |
+| `model3d-*.js` | a 3D model for a reading's figure (`figs[n].model`: file, key, cap, credit; `full`: a full-detail file offered as フル in the viewer), loaded only when opened |
 | `app.*.js` | all the code; runs last and uses the globals above |
 
 The data files are plain globals and run before app.js, so they must not call functions defined in app.js while loading. After editing, re-fingerprint and update the names in index.html and sw.js.
