@@ -8118,15 +8118,22 @@ function skyCSS() {
     '.mogisky-lab.on{opacity:1;transform:none}.mogisky-lab b{display:block;font:600 15px/1.35 "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif;letter-spacing:.04em;color:#fff6e2}' +
     '.mogisky-lab i{display:block;font-style:normal;font-size:10.5px;opacity:.7;margin:1px 0 4px}' +
     '.mogisky-day .mogisky-lab{background:rgba(255,255,255,0.78);color:#27324a;border-color:rgba(40,60,90,0.12)}.mogisky-day .mogisky-lab b{color:#1d2a44}' +
-    '.mogisky-msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:6px 14px;border-radius:99px;white-space:nowrap;pointer-events:none;' +
-    'background:rgba(255,255,255,0.55);color:#2c3e5c;font:500 12.5px/1.4 "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;letter-spacing:.08em;transition:opacity .6s}' +
+    '.mogisky-msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:3px 10px;border-radius:99px;white-space:nowrap;pointer-events:none;' +
+    'background:rgba(255,255,255,0.32);color:#2c3e5c;font:500 11px/1.4 "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;letter-spacing:.08em;transition:opacity .6s}' +
     '.mogisky-x{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(10,14,30,0.42);color:#fff;font:20px/36px system-ui,sans-serif;' +
     'text-align:center;cursor:pointer;padding:0}.mogisky-day .mogisky-x{background:rgba(255,255,255,0.6);color:#2c3e5c}' +
     /* 立つ場所: the name of where you stand between two hairlines, and under it one quiet bar of the places (it scrolls sideways
        when they do not fit, its ends fading); the current one a paper-white pill with a vermilion dot. The whole fades away
        after a few seconds untouched and comes back at a touch or the mouse near the bottom */
-    '.mogisky-spots{position:absolute;left:0;right:0;bottom:calc(48px + env(safe-area-inset-bottom, 0px));display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;' +
+    '.mogisky-spots{position:absolute;left:10px;right:auto;bottom:calc(12px + env(safe-area-inset-bottom, 0px));display:flex;flex-direction:column;align-items:flex-start;gap:7px;pointer-events:none;' +
     'transition:opacity .45s ease,transform .45s ease,visibility 0s 0s}' +
+    /* (folded: only where you stand, a small chip in the bottom corner; touched, the other places open above it) */
+    '.mogisky-bar:not(.open) .mogisky-chips button[aria-pressed=false]{display:none}' +
+    '.mogisky-bar:not(.open){background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}' +
+    '.mogisky-bar:not(.open) .mogisky-chips button[aria-pressed=true]{background:rgba(12,16,28,0.34);color:rgba(255,249,236,0.82);box-shadow:none}' +
+    '.mogisky-day .mogisky-bar:not(.open) .mogisky-chips button[aria-pressed=true]{background:rgba(255,255,255,0.4);color:#22304a}' +
+    '.mogisky-spots .mogisky-bar{max-width:none}.mogisky-spots .mogisky-chips{overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}' +
+    '.mogisky-bar.open{border-radius:16px}.mogisky-bar.open .mogisky-chips{flex-direction:column;overflow:visible;border-radius:14px}.mogisky-bar.open .mogisky-chips button{text-align:left}' +
     '.mogisky-spots.mogisky-idle{opacity:0;transform:translateY(8px);visibility:hidden;transition:opacity 1.2s ease,transform 1.2s ease,visibility 0s 1.2s}' +
     '.mogisky-here{display:flex;align-items:center;gap:9px;font:500 12px/1.3 "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif;letter-spacing:.2em;' +
     'color:rgba(255,249,236,0.92);text-shadow:0 1px 4px rgba(0,0,0,0.55)}.mogisky-here::before,.mogisky-here::after{content:"";width:22px;height:1px;background:currentColor;opacity:.5}' +
@@ -8317,7 +8324,7 @@ function mountSky(el, opts) {
   var spotsIdleT = 0, spotsHover = false;
   function spotsNearBottom(y) { var r = root.getBoundingClientRect(); return y > r.bottom - Math.max(130, Math.min(220, r.height * 0.24)); }
   function spotsWake(ms) { var was = spotsEl.classList.contains('mogisky-idle'); spotsEl.classList.remove('mogisky-idle'); clearTimeout(spotsIdleT); spotsIdleT = setTimeout(spotsRest, ms || 2600); return was; }
-  function spotsRest() { if (dead) return; if (spotsHover || spotsEl.contains(document.activeElement)) { spotsIdleT = setTimeout(spotsRest, 1500); return; } spotsEl.classList.add('mogisky-idle'); }
+  function spotsRest() { if (dead) return; if (spotsHover || spotsEl.contains(document.activeElement)) { spotsIdleT = setTimeout(spotsRest, 1500); return; } spotsEl.classList.add('mogisky-idle'); var ob = spotsEl.querySelector('.mogisky-bar.open'); if (ob) setTimeout(function () { ob.classList.remove('open'); }, 1200); }
   spotsEl.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { spotsHover = true; spotsWake(); } });
   spotsEl.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { spotsHover = false; spotsWake(2500); } });
   spotsEl.addEventListener('focusin', function () { spotsWake(); });
@@ -9638,12 +9645,12 @@ function mountSky(el, opts) {
     list.forEach(function (p) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = p.ja; b.setAttribute('aria-pressed', p.id === st.spot ? 'true' : 'false');
       if (p.id === st.spot) { curB = b; b.setAttribute('aria-current', 'location'); }
-      b.addEventListener('click', function (e) { e.stopPropagation(); spotGo(p.id); });
+      b.addEventListener('click', function (e) { e.stopPropagation(); if (p.id === st.spot) { bar.classList.toggle('open'); spotsWake(bar.classList.contains('open') ? 6000 : 0); return; } bar.classList.remove('open'); spotGo(p.id); });
       row.appendChild(b);
     });
     function ends() { var ov = row.scrollWidth > row.clientWidth + 2; row.classList.toggle('ovl', ov && row.scrollLeft > 2); row.classList.toggle('ovr', ov && row.scrollLeft < row.scrollWidth - row.clientWidth - 2); }
     row.addEventListener('scroll', ends, { passive: true });
-    if (curB) row.scrollLeft = Math.max(0, curB.offsetLeft - (row.clientWidth - curB.offsetWidth) / 2);   // (the current place in the middle of the bar)
+    // (folded to its one chip, the bar does not scroll)
     spotsEl._ends = ends; ends(); spotsWake();
   }
   function spotEyeVec(at) { // where a spot's eye is, from the eye as it stands now

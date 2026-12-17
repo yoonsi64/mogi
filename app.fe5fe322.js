@@ -1549,7 +1549,7 @@
         var b = GD.view && GD.view.querySelector('.gd-engawa'); if (!b) return;
         var t = gdEngawaStage(), ok = gdViewWorld() === 'garden' && t >= 0 && o && o.stage >= t && !!(GD.vctrl && GD.vctrl.setView);
         if (!ok && GD.engawa) { GD.engawa = false; if (GD.vctrl && GD.vctrl.setView) try { GD.vctrl.setView(null); } catch (e) {} }
-        b.hidden = !ok; b.textContent = '縁側から';
+        b.hidden = true; b.textContent = '縁側から';   // (縁側 is one of 見上げる's places: no button of its own)
     }
     function gdEngawaToggle() {   // 縁側から: 見上げる, standing at its 縁側 (one view of the veranda, not a second one beside it)
         if (GD.engawa) { GD.engawa = false; if (GD.vctrl && GD.vctrl.setView) try { GD.vctrl.setView(null); } catch (e) {} }
