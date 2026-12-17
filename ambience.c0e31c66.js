@@ -8125,20 +8125,22 @@ function skyCSS() {
     /* 立つ場所: the name of where you stand between two hairlines, and under it one quiet bar of the places (it scrolls sideways
        when they do not fit, its ends fading); the current one a paper-white pill with a vermilion dot. The whole fades away
        after a few seconds untouched and comes back at a touch or the mouse near the bottom */
-    '.mogisky-spots{position:absolute;left:0;right:0;bottom:calc(50px + env(safe-area-inset-bottom, 0px));display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;' +
+    '.mogisky-spots{position:absolute;left:0;right:0;bottom:calc(48px + env(safe-area-inset-bottom, 0px));display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;' +
     'transition:opacity .45s ease,transform .45s ease,visibility 0s 0s}' +
     '.mogisky-spots.mogisky-idle{opacity:0;transform:translateY(8px);visibility:hidden;transition:opacity 1.2s ease,transform 1.2s ease,visibility 0s 1.2s}' +
     '.mogisky-here{display:flex;align-items:center;gap:9px;font:500 12px/1.3 "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif;letter-spacing:.2em;' +
     'color:rgba(255,249,236,0.92);text-shadow:0 1px 4px rgba(0,0,0,0.55)}.mogisky-here::before,.mogisky-here::after{content:"";width:22px;height:1px;background:currentColor;opacity:.5}' +
-    '.mogisky-bar{display:flex;max-width:calc(100% - 24px);padding:3px;border-radius:99px;pointer-events:auto;background:rgba(12,16,28,0.36);border:1px solid rgba(255,244,222,0.17);' +
-    'box-shadow:0 3px 16px rgba(0,0,0,0.18);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}' +
+    '.mogisky-bar{display:flex;max-width:calc(100% - 24px);padding:2px;border-radius:99px;pointer-events:auto;background:rgba(12,16,28,0.24);border:1px solid rgba(255,244,222,0.12);' +
+    'box-shadow:0 2px 10px rgba(0,0,0,0.12);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}' +
+    /* (kept small and low: the place's name is on its chip, so the line naming it above the bar is left out) */
+    '.mogisky-here{display:none!important}' +
     '.mogisky-chips{position:relative;display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 28px;border-radius:99px;touch-action:pan-x}' +
     '.mogisky-chips::-webkit-scrollbar{display:none}' +
     '.mogisky-chips.ovl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px);mask-image:linear-gradient(90deg,transparent,#000 26px)}' +
     '.mogisky-chips.ovr{-webkit-mask-image:linear-gradient(270deg,transparent,#000 26px);mask-image:linear-gradient(270deg,transparent,#000 26px)}' +
     '.mogisky-chips.ovl.ovr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)}' +
-    '.mogisky-chips button{flex:none;scroll-snap-align:center;border:0;border-radius:99px;min-height:34px;padding:0 13px;background:transparent;color:rgba(255,249,236,0.86);cursor:pointer;' +
-    'font:500 12.5px/34px "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif;letter-spacing:.08em;white-space:nowrap;-webkit-tap-highlight-color:transparent;' +
+    '.mogisky-chips button{flex:none;scroll-snap-align:center;border:0;border-radius:99px;min-height:27px;padding:0 10px;background:transparent;color:rgba(255,249,236,0.8);cursor:pointer;' +
+    'font:500 11px/27px "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif;letter-spacing:.08em;white-space:nowrap;-webkit-tap-highlight-color:transparent;' +
     'transition:background .3s,color .3s,box-shadow .3s}' +
     '.mogisky-chips button:hover{background:rgba(255,249,236,0.1)}' +
     '.mogisky-chips button[aria-pressed=true]{background:rgba(250,246,236,0.94);color:#1f2a40;box-shadow:0 1px 4px rgba(0,0,0,0.22)}' +
@@ -8314,7 +8316,7 @@ function mountSky(el, opts) {
      near it), it fades away again after a few seconds untouched; never while the pointer is over it or a chip has the focus */
   var spotsIdleT = 0, spotsHover = false;
   function spotsNearBottom(y) { var r = root.getBoundingClientRect(); return y > r.bottom - Math.max(130, Math.min(220, r.height * 0.24)); }
-  function spotsWake(ms) { var was = spotsEl.classList.contains('mogisky-idle'); spotsEl.classList.remove('mogisky-idle'); clearTimeout(spotsIdleT); spotsIdleT = setTimeout(spotsRest, ms || 4200); return was; }
+  function spotsWake(ms) { var was = spotsEl.classList.contains('mogisky-idle'); spotsEl.classList.remove('mogisky-idle'); clearTimeout(spotsIdleT); spotsIdleT = setTimeout(spotsRest, ms || 2600); return was; }
   function spotsRest() { if (dead) return; if (spotsHover || spotsEl.contains(document.activeElement)) { spotsIdleT = setTimeout(spotsRest, 1500); return; } spotsEl.classList.add('mogisky-idle'); }
   spotsEl.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { spotsHover = true; spotsWake(); } });
   spotsEl.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { spotsHover = false; spotsWake(2500); } });
@@ -8345,6 +8347,7 @@ function mountSky(el, opts) {
     var d = o.date ? new Date(o.date) : new Date();
     st.baseMs = +d; st.baseT = nowS();
     st.world = o.world === 'town' ? 'town' : 'garden';
+    if (st.doorOpen === undefined) st.doorOpen = true;   // the teahouse's shoji stand open (the lit room seen from the 縁側 and the pond); a tap on them slides them shut, and open again
     st.light = ['morning', 'day', 'dusk', 'night'].indexOf(o.light) >= 0 ? o.light : lightForDate(d);
     st.season = ['spring', 'summer', 'autumn', 'winter'].indexOf(o.season) >= 0 ? o.season : seasonForDate(d);
     st.stageRaw = o.stage === undefined ? STAGE_TOP : stageNorm(o.stage);   // (32 stages: what each world has, by the stage)
@@ -9431,8 +9434,18 @@ function mountSky(el, opts) {
   }
   function shishiTap(x, y, t) {   // a tap on the 鹿威し: it tips now (not while it is tipping already)
     var At = GS.pnt && GS.pnt.atlas; if (!At || !At.sh || !At.sh.length || !GS.picOK) return false;
-    var r = cam.ray(x, y), hit = false;
-    At.sh.forEach(function (e) { if (hit) return; var px = picPxJS(e.pc, r); if (!px) return; var k = e.Wp / e.pc.W, X = px[0] * k, Y = px[1] * k, d = e.d, m = 0.06 * Math.max(d.w, d.h); if (X > d.X0 - m && X < d.X0 + d.w + m && Y > d.Y0 - m && Y < d.Y0 + d.h + m) hit = true; });
+    // (only on the bamboo itself, a finger's width round it, found from where it stands in the garden: its tube, the post with
+    // its spout, the two uprights at the pivot. The box its picture's frames fill was far larger and, from the 縁側, lay over the
+    // stone lantern beside it, so a tap on the lantern tipped the bamboo instead)
+    var s = GD.LAY.shishi, m = -1, k = 1.25, sx = s.x, sz = s.z, pv = [sx + 0.12 * m * k, 0.42 * k], ang = -0.35, hit = false;
+    var segs = [[[pv[0] - 0.3 * k * Math.cos(ang) * m, pv[1] - 0.3 * k * Math.sin(ang), sz], [pv[0] + 0.62 * k * Math.cos(ang) * m, pv[1] + 0.62 * k * Math.sin(ang), sz]],
+      [[sx - 0.28 * m * k, 0, sz + 0.08], [sx - 0.28 * m * k, 0.98 * k, sz + 0.08]], [[pv[0], 0, sz], [pv[0], 0.5 * k, sz]]];
+    segs.forEach(function (sg) {
+      if (hit) return; var p = cam.p(gP(sg[0][0], sg[0][1], sg[0][2])), q = cam.p(gP(sg[1][0], sg[1][1], sg[1][2])); if (!p || !q) return;
+      var dx = q[0] - p[0], dy = q[1] - p[1], L2 = dx * dx + dy * dy || 1, u = clamp(((x - p[0]) * dx + (y - p[1]) * dy) / L2, 0, 1);
+      var dd = Math.hypot(x - p[0] - u * dx, y - p[1] - u * dy), rr = Math.max(11, 0.07 * cam.F / Math.max(0.3, p[2] + (q[2] - p[2]) * u));
+      if (dd < rr) hit = true;
+    });
     if (!hit) return false;
     var cold = At.sh[0].d.cold, u = shishiNow(t, cold);
     if (u > 7.2 && u < 9.2) return true;
@@ -9449,11 +9462,11 @@ function mountSky(el, opts) {
         st.doorOpen = !st.doorOpen; if (S) S.cue('noren'); var Pn = GS.pnt; Pn.dfail = false; picAtlasFor(Pn); if (!Pn.busy) painterNext(); camDirty = true; kick(); return true;
       }
     }
-    if (GS.pv && GS.pv.pic && shishiTap(x, y, t)) return true;   // the 鹿威し: it tips
-    if (st.lights && (st.light === 'night' || st.light === 'dusk')) {
+    if (st.lights && (st.light === 'night' || st.light === 'dusk')) {   // a lit lantern first: the 鹿威し stands close by it from the 縁側
       var bi = -1, bd2 = 1e9; st.lights.forEach(function (L, i) { var p = cam.p(L.p); if (!p) return; var r = L.r * cam.F / p[2], d = Math.hypot(x - p[0], y - p[1]); if (d < Math.max(18, r * 0.45) && d < bd2) { bd2 = d; bi = i; } });
       if (bi >= 0) { GS.flares = GS.flares || {}; GS.flares[bi] = t; if (S) S.cue('lantern'); camDirty = true; kick(); return true; }
     }
+    if (GS.pv && GS.pv.pic && shishiTap(x, y, t)) return true;   // the 鹿威し: it tips
     if (!GS.koi) return false;
     var r = cam.ray(x, y); if (r[2] > -0.03) return false;
     var eh = -GZ, k = eh / -r[2], wx = GD.VX + r[0] * k, wz = GD.VZ + r[1] * k;
@@ -11549,6 +11562,12 @@ function sndCue(E, name, arg, focus, at, so) {
           else gsDrop(E, t + 0.06 + si * R(0.03, 0.09), spo, 'water', R(0.25, 0.6), R(1.1, 1.6));
         }
         return;
+      case 'kaeru': // a frog touched at night (spring, summer): it hops up and croaks twice, グッグッ … グッグッ, as its throat swells in the picture
+        var kp = R(0.92, 1.08), ko = out(0.2 * (ccov > 0.2 ? 0.7 : 1), R(-0.4, 0.4), muf || 5000);
+        [1.0, 2.5].forEach(function (b) { snPhrase(E, t + b, ko, [{ t: 0, d: 0.18, f: [210 * kp, 240 * kp, 200 * kp], a: 0.9 }, { t: 0.3, d: 0.18, f: [205 * kp, 236 * kp, 196 * kp], a: 0.8 }], { type: 'sawtooth', att: 0.01, rel: 0.04, am: [32, 0.8, 'square'], bp: [700, 2] }); });
+        return;
+      case 'mushi': // a cricket touched on an autumn night: it climbs onto the stone and sings three times, コロコロリー
+        var mo = out(0.11, R(-0.4, 0.4), muf || 12000); [0.9, 1.9, 2.9].forEach(function (b) { GSI.korogi(E, t + b, mo); }); return;
       case 'bird': case 'birdtap': // a bird in the garden: the season's own; touched, it flies off with a whir of wings (a startled animal rustles away)
         if (name === 'birdtap' && /^(usagi|tanuki|kitsune|shika)$/.test(gid || '')) { snNoise(E, t, out(0.08, R(-0.5, 0.5), 6000), { kind: 'pink', type: 'bandpass', f: R(2500, 4000), q: 0.7, att: 0.02, hold: 0.25, dec: 0.4 }); if (RARE[gid] && E.rnd() < 0.5) RARE[gid](E, t + 0.6, out(0.1, R(-0.5, 0.5), 7000)); return; }
         if (name === 'birdtap') GSB.wings(E, t, out(0.05, R(-0.4, 0.4), 7000), 1);

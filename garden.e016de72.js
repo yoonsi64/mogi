@@ -12445,7 +12445,14 @@ case'fuji':
 var fsea=seasonName();
 o.dur=5;o.bees=[];if(fsea!=='winter'){o.swing=true;for(i=0;i<(fsea==='spring'?3:2);i++)o.bees.push(beePath(rng,LAY.wis,fsea,o.dur,i));cue('bees');}else{o.still=true;cue('gust');}
 break;
-case'bridge':case'stone':o.perch=hit.perch;o.dur=4.2;o.dir=rng()<0.5?1:-1;cue('birdtap');break;
+case'bridge':case'stone':o.perch=hit.perch;o.dir=rng()<0.5?1:-1;
+if(g.LIT.id==='night'){   // (at night no bird comes: the season's night instead. Spring and summer a frog hops up onto it and croaks; autumn a cricket climbs out from under it and sings; winter its frost glitters in the dark)
+o.kind='night';o.sea=g.season;
+if(o.sea==='winter'){o.dur=2.8;o.gl=[];for(i=0;i<7;i++)o.gl.push({dx:(rng()-0.5)*0.34,dz:(rng()-0.5)*0.2,d:rng()*1.4,s:0.6+rng()*0.6});}
+else if(o.sea==='autumn'){o.dur=5.6;o.ch=[0.9,1.9,2.9];cue('mushi');}
+else{o.dur=5.0;o.cr=[1.0,1.3,2.5,2.8];cue('kaeru');}
+break;}
+o.dur=4.2;cue('birdtap');break;
 case'rare':if(rare){rareStartle(rare,g);cue(rare.id==='usagi'||rare.id==='kitsune'||rare.id==='tanuki'||rare.id==='shika'?'startle':'birdtap',{id:rare.id});}o.dur=0.1;break;
 }
 return o;
@@ -12638,6 +12645,50 @@ ctx.save();ctx.translate(cp.x,cp.y);ctx.rotate(-tilt*1.1);ctx.fillStyle=rgb(mulc
 if(tilt>0.2){ctx.strokeStyle='rgba(226,240,246,0.7)';ctx.lineWidth=0.45;ctx.beginPath();ctx.moveTo(cp.x-0.04*cp.k,cp.y);ctx.quadraticCurveTo(cp.x-0.07*cp.k,cp.y+0.05*cp.k,cp.x-0.06*cp.k,Pa([B[0],B[1],B[2]]).y);ctx.stroke();}
 if(u>1.0&&u<3.6){var bc=Pa(B);for(i=0;i<2;i++){var ra=((u-1.0)*0.9+i*0.5)%1,rr3=(0.02+ra*0.1)*bc.k;ctx.strokeStyle='rgba(230,240,246,'+(0.5*(1-ra))+')';ctx.lineWidth=0.4;ctx.beginPath();ctx.ellipse(bc.x,bc.y,rr3,rr3*0.42,0,0,TAU);ctx.stroke();}}
 ctx.globalAlpha=1;
+}
+if(o.kind==='night'){
+var pr=o.perch,pp=P(pr[0],pr[1],pr[2]),kk=pp.k,fwd=P(pr[0]+o.dir*0.3,pr[1],pr[2]),fc=fwd.x>=pp.x?1:-1;
+if(o.sea==='winter'){   // frost on the stone catching the moonlight: small glints that come and go
+var op=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';
+o.gl.forEach(function(q){var a=u-q.d;if(a<0||a>1.3)return;var e=Math.sin(a/1.3*Math.PI),sp=P(pr[0]+q.dx,pr[1]+0.01,pr[2]+q.dz),r=Math.max(1.2,0.035*sp.k)*q.s;
+stamp(ctx,sprite('soft'),sp.x,sp.y,r*2.2,r*2.2,0.35*e);ctx.globalAlpha=0.8*e;ctx.strokeStyle='rgba(236,244,255,1)';ctx.lineWidth=Math.max(0.4,r*0.22);
+ctx.beginPath();ctx.moveTo(sp.x-r*1.6,sp.y);ctx.lineTo(sp.x+r*1.6,sp.y);ctx.moveTo(sp.x,sp.y-r*1.6);ctx.lineTo(sp.x,sp.y+r*1.6);ctx.stroke();});
+ctx.globalCompositeOperation=op;ctx.globalAlpha=1;
+}else if(o.sea==='autumn'){   // a cricket: out from under the stone's edge, up onto it, its wings raised and shivering as it sings, then a hop away
+var c0=[pr[0]-o.dir*0.16,pr[1]-0.06,pr[2]+0.1],c1=[pr[0],pr[1]+0.005,pr[2]],c2=[pr[0]+o.dir*0.55,0.01,pr[2]+0.12],q,al=1,sing=0;
+if(u<0.8){var e0=u/0.8;q=arcPos(c0,c1,e0*e0*(3-2*e0),0.02);al=Math.min(1,u/0.3);}
+else if(u<4.4){q=c1;o.ch.forEach(function(c){if(u>c&&u<c+0.75)sing=1;});}
+else{var e1=Math.min(1,(u-4.4)/0.5);q=arcPos(c1,c2,e1,0.16);al=1-Math.max(0,(u-4.6)/0.6);}
+if(al>0){var cp=P(q[0],q[1],q[2]),L=Math.max(4,0.2*cp.k),x=cp.x,y=cp.y,body=rgb(mulc([58,44,30],tint)),leg=rgb(mulc([74,58,40],tint));
+ctx.save();ctx.globalAlpha=al;ctx.translate(x,y);ctx.scale(fc,1);ctx.lineCap='round';
+ctx.strokeStyle=leg;ctx.lineWidth=Math.max(0.5,L*0.09);
+ctx.beginPath();ctx.moveTo(-L*0.12,-L*0.1);ctx.lineTo(-L*0.42,-L*0.42);ctx.lineTo(-L*0.62,0);ctx.stroke();   // the big hind leg, knee up
+ctx.beginPath();ctx.moveTo(L*0.18,-L*0.08);ctx.lineTo(L*0.3,0);ctx.moveTo(L*0.02,-L*0.08);ctx.lineTo(L*0.06,0);ctx.stroke();
+ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(0,-L*0.16,L*0.42,L*0.15,0,0,TAU);ctx.fill();
+ctx.beginPath();ctx.ellipse(L*0.4,-L*0.18,L*0.12,L*0.11,0,0,TAU);ctx.fill();
+ctx.strokeStyle='rgba(206,216,240,0.38)';ctx.lineWidth=Math.max(0.4,L*0.035);ctx.beginPath();ctx.ellipse(0,-L*0.16,L*0.42,L*0.15,0,Math.PI*1.05,Math.PI*1.95);ctx.stroke();   // (the moonlight along its back: it reads against the dark stone)
+ctx.strokeStyle=body;ctx.lineWidth=Math.max(0.35,L*0.04);ctx.beginPath();ctx.moveTo(L*0.48,-L*0.24);ctx.quadraticCurveTo(L*0.7,-L*0.75,L*1.15,-L*0.5);ctx.moveTo(L*0.46,-L*0.22);ctx.quadraticCurveTo(L*0.8,-L*0.55,L*1.2,-L*0.28);ctx.stroke();   // the long antennae
+if(sing){var sh=0.5+0.5*Math.sin(u*90);ctx.fillStyle=rgb(mulc([120,100,70],tint),0.55+0.3*sh);ctx.beginPath();ctx.ellipse(-L*0.05,-L*(0.32+0.04*sh),L*0.3,L*0.09,-0.35,0,TAU);ctx.fill();}   // the wings raised, shivering
+ctx.restore();ctx.globalAlpha=1;}
+}else{   // a frog: hops up onto the stone from the grass, croaks (its throat swelling), hops off again
+var f0=[pr[0]-o.dir*0.5,0.02,pr[2]+0.18],f1=[pr[0],pr[1]+0.005,pr[2]],f2=[pr[0]+o.dir*0.6,0.02,pr[2]+0.1],q,al=1,crk=0,jump=0;
+if(u<0.6){var e2=u/0.6;q=arcPos(f0,f1,e2,0.22);al=Math.min(1,u/0.2);jump=1;}
+else if(u<4.1){q=f1;o.cr.forEach(function(c){if(u>c&&u<c+0.24)crk=Math.sin((u-c)/0.24*Math.PI);});}
+else{var e3=Math.min(1,(u-4.1)/0.55);q=arcPos(f1,f2,e3,0.24);al=1-Math.max(0,(u-4.4)/0.6);jump=1;}
+if(al>0){var fp=P(q[0],q[1],q[2]),L2=Math.max(5,0.28*fp.k),x2=fp.x,y2=fp.y,skin=rgb(mulc(o.sea==='spring'?[96,120,58]:[84,112,52],tint)),dk=rgb(mulc([52,66,34],tint)),pale=rgb(mulc([206,204,170],tint));
+ctx.save();ctx.globalAlpha=al;ctx.translate(x2,y2);ctx.scale(fc,1);
+if(crk>0){ctx.fillStyle=pale;ctx.beginPath();ctx.ellipse(L2*0.36,-L2*0.12,L2*0.13*(0.6+crk),L2*0.1*(0.6+crk),0,0,TAU);ctx.fill();}   // the throat swelling as it croaks
+ctx.fillStyle=dk;
+if(jump){ctx.beginPath();ctx.ellipse(-L2*0.55,-L2*0.12,L2*0.32,L2*0.07,0.35,0,TAU);ctx.fill();}   // the hind legs stretched out behind
+else{ctx.beginPath();ctx.ellipse(-L2*0.22,-L2*0.1,L2*0.22,L2*0.11,0.2,0,TAU);ctx.fill();}   // folded under it
+ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(0,-L2*0.2,L2*0.42,L2*0.2,-0.22,0,TAU);ctx.fill();
+ctx.beginPath();ctx.ellipse(L2*0.3,-L2*0.3,L2*0.17,L2*0.12,-0.15,0,TAU);ctx.fill();
+ctx.beginPath();ctx.arc(L2*0.3,-L2*0.42,L2*0.07,0,TAU);ctx.fill();   // the eye bump
+ctx.strokeStyle='rgba(206,220,240,0.36)';ctx.lineWidth=Math.max(0.4,L2*0.03);ctx.beginPath();ctx.ellipse(0,-L2*0.2,L2*0.42,L2*0.2,-0.22,Math.PI*1.08,Math.PI*1.9);ctx.stroke();   // (moonlight along its back)
+ctx.fillStyle=rgb([12,12,10]);ctx.beginPath();ctx.arc(L2*0.32,-L2*0.43,Math.max(0.4,L2*0.035),0,TAU);ctx.fill();
+ctx.strokeStyle=dk;ctx.lineWidth=Math.max(0.5,L2*0.06);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(L2*0.2,-L2*0.1);ctx.lineTo(L2*0.26,0);ctx.stroke();   // a front leg
+ctx.restore();ctx.globalAlpha=1;}
+}
 }
 if(o.kind==='bridge'||o.kind==='stone'){
 var pr=o.perch,x,y,z,pose='perch';
@@ -13075,7 +13126,7 @@ lines(bars,glow?[120,80,40]:C([120,100,70],nF),Math.max(0.4,0.014*kw));
 var rs=[];for(i=0;i<32;i++)rs.push([rim[i],rim[(i+1)%32]]);
 if(!S)ctx.lineCap='round';lines(rs,C([96,76,54],nF),Math.max(0.6,0.02*kw));ctx.lineCap='butt';
 for(var q=0;q<np;q++){
-if(hina&&(q===1||q===2)){if(q===1)engRoom(ctx,S,lerp(sx0,sx1,1/np),lerp(sx0,sx1,3/np),glow);continue;}
+if((hina||DOOROPEN)&&(q===1||q===2)){if(q===1)engRoom(ctx,S,lerp(sx0,sx1,1/np),lerp(sx0,sx1,3/np),glow);continue;}   // (雛祭り, or 見上げる's door opened: the middle two slid away, the room behind)
 var a2=lerp(sx0,sx1,q/np),b2=lerp(sx0,sx1,(q+1)/np),xc=(a2+b2)/2,kq=kAt(xc,1.2),y1=FH+0.3,y2=2.0,pf=paper;
 engQuad(ctx,[[a2,FH+0.02,zs],[b2,FH+0.02,zs],[b2,y1,zs],[a2,y1,zs]],C([138,110,80],nF,1,{amb:1.25}),0.3);
 if(!S){var g0=P(xc,y1,zs),g1=P(xc,y2,zs);pf=ctx.createLinearGradient(g0.x,g0.y,g1.x,g1.y);pf.addColorStop(0,rgb(scl(paper,glow?0.92:1.1)));pf.addColorStop(glow?0.45:0.35,rgb(paper));pf.addColorStop(1,rgb(scl(paper,glow?0.86:0.8)));}
