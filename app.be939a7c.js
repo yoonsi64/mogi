@@ -1284,14 +1284,14 @@
         }, 6000);
     }
     function gdSkyOpen() { return !!(GD.view && GD.view.classList.contains('sky')); }
-    function gdOpenSky() {
+    function gdOpenSky(spot) {
         if (!window.MogiSky || gdSkyOpen()) return;
         var w = gdViewWorld(), o = gdViewOpts(gdState(w));
         GD.view.classList.add('sky');
         GD.view.querySelector('.gd-sky').setAttribute('aria-hidden', 'false');
         if (GD.vctrl) GD.vctrl.pause();
         var box = GD.view.querySelector('.gd-sky-canvas'); box.innerHTML = '';
-        GD.sky = MogiSky.mount(box, { date: o.date || new Date(), light: o.light, season: o.season, world: w, stage: skyStage(w, o.stage), event: o.event, weather: o.weather, fireworks: o.fireworks,
+        GD.sky = MogiSky.mount(box, { spot: w === 'garden' && typeof spot === 'string' ? spot : undefined, date: o.date || new Date(), light: o.light, season: o.season, world: w, stage: skyStage(w, o.stage), event: o.event, weather: o.weather, fireworks: o.fireworks,
             painter: function(q) { return gdViewWorld() === 'garden' && GD.vctrl && GD.vctrl.cubeFace ? GD.vctrl.cubeFace(q) : null; },   // the garden painted round each spot by its own painter
             onCue: function(name) {
                 if (GD.devMode) return;
@@ -1549,15 +1549,13 @@
         var b = GD.view && GD.view.querySelector('.gd-engawa'); if (!b) return;
         var t = gdEngawaStage(), ok = gdViewWorld() === 'garden' && t >= 0 && o && o.stage >= t && !!(GD.vctrl && GD.vctrl.setView);
         if (!ok && GD.engawa) { GD.engawa = false; if (GD.vctrl && GD.vctrl.setView) try { GD.vctrl.setView(null); } catch (e) {} }
-        b.hidden = !ok; b.textContent = GD.engawa ? '↩ 庭を見渡す' : '縁側から'; b.setAttribute('aria-pressed', GD.engawa ? 'true' : 'false');
+        b.hidden = !ok; b.textContent = '縁側から';
     }
-    function gdEngawaToggle() {
-        if (!GD.vctrl || !GD.vctrl.setView) return;
-        GD.engawa = !GD.engawa;
-        try { GD.vctrl.setView(GD.engawa ? 'engawa' : null); } catch (e) {}
-        if (GD.zoomReset) GD.zoomReset();
-        gdEngawaBtn(gdViewOpts(gdState(gdViewWorld())));
+    function gdEngawaToggle() {   // 縁側から: 見上げる, standing at its 縁側 (one view of the veranda, not a second one beside it)
+        if (GD.engawa) { GD.engawa = false; if (GD.vctrl && GD.vctrl.setView) try { GD.vctrl.setView(null); } catch (e) {} }
+        gdOpenSky('engawa');
     }
+
     function gdSceneTap(x, y) {
         if (!GD.vctrl || !GD.vctrl.tap || gdSkyOpen()) return;
         var r = GD.view.querySelector('.gd-scene-full').getBoundingClientRect();
