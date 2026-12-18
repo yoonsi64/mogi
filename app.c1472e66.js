@@ -4608,13 +4608,14 @@
                 var sib = dir < 0 ? n.previousSibling : n.nextSibling;
                 if (!sib) {
                     n = n.parentNode;
-                    if (!n || n.nodeType !== 1) return 0;
-                    if (getComputedStyle(n).display !== 'inline') return 0;
+                    if (!n || n.nodeType !== 1) return -1;
+                    if (getComputedStyle(n).display !== 'inline') return -1;          // the edge of the block: no neighbour
                     continue;
                 }
                 n = sib;
                 if (n.nodeType === 1) {
-                    if (n.nodeName === 'RUBY' || n.nodeName === 'BR' || (n.querySelector && n.querySelector('rt')) || getComputedStyle(n).display !== 'inline') return 0;
+                    if (n.nodeName === 'BR' || getComputedStyle(n).display !== 'inline') return -1;
+                    if (n.nodeName === 'RUBY' || (n.querySelector && n.querySelector('rt'))) return 0;
                 }
                 var t = n.textContent || '';
                 if (!t.length) continue;
@@ -4624,26 +4625,29 @@
             if (!ch || /\s/.test(ch)) return 0;
             return /[぀-ヿ　-〿！-／：-＠]/.test(ch) ? 0.5 : 0;          // kana, ー and punctuation; never a kanji
         };
-        var L = room(-1), R = room(1), gap = 0;
+        var L = room(-1), R = room(1), gap = 0, sS = 0, sE = 0, last = pairs.length - 1;
         pairs.forEach(function(p, i) {
             if (p.o <= 0.01) return;
-            var left = i ? Math.max(0, -pairs[i - 1].o) + RUBY_TOUCH / 2 : L;
-            var right = i < pairs.length - 1 ? Math.max(0, -pairs[i + 1].o) + RUBY_TOUCH / 2 : R;
-            // Centred where there is room on both sides; where only one side has kana, it reaches over them as far as allowed
-            var ms = Math.min(p.o, left), me = Math.min(p.o, right), rest = 2 * p.o - ms - me;
-            var add = Math.min(rest, left - ms); ms += add; rest -= add;
-            add = Math.min(rest, right - me); me += add; rest -= add;
-            if (rest > 0.05) gap = 1;
-            p.rt.dataset.fit = [ms, me, left, right, r].map(function(x) { return +x.toFixed(3); }).join(',');          // for the line-edge check
-            if (ms > 0) p.rt.style.marginInlineStart = (-ms / r).toFixed(3) + 'em';
-            if (me > 0) p.rt.style.marginInlineEnd = (-me / r).toFixed(3) + 'em';
-            if (ms > 0 || me > 0) rb.dataset.rf = '1';
+            var left = i ? Math.max(0, -pairs[i - 1].o) + RUBY_TOUCH / 2 : Math.max(0, L);
+            var right = i < last ? Math.max(0, -pairs[i + 1].o) + RUBY_TOUCH / 2 : Math.max(0, R);
+            // Always centred over its kanji. It reaches over the kana or punctuation beside the word as far as allowed; where
+            // that is not enough (a kanji or another reading beside it), the rest is space on that side of the word, so the
+            // reading never leans to one side. At the edge of a block it may reach out for now: the line-edge check sets it
+            // flush with the edge. Inside a word there is no space to give: the word gets one reading (below).
+            if ((i && p.o > left + 0.05) || (i < last && p.o > right + 0.05)) gap = 1;
+            if (!i && L >= 0) sS = Math.max(sS, p.o - left);
+            if (i === last && R >= 0) sE = Math.max(sE, p.o - right);
+            p.rt.dataset.fit = [p.o, p.o, left, right, r].map(function(x) { return +x.toFixed(3); }).join(',');          // for the line-edge check
+            p.rt.style.marginInlineStart = p.rt.style.marginInlineEnd = (-p.o / r).toFixed(3) + 'em';
+            rb.dataset.rf = '1';
         });
         // A reading per kanji that would leave space inside the word: the word is handled as one (熟語ルビ as グループルビ)
         if (gap && pairs.length > 1) {
             rubyWhole(rb, pairs);
             return rubyFit(rb);
         }
+        if (sS > 0.01) rb.style.marginInlineStart = sS.toFixed(3) + 'em';
+        if (sE > 0.01) rb.style.marginInlineEnd = sE.toFixed(3) + 'em';
         if (rb.dataset.rf) rubyEdgeCheck(rb);
     }
     // A reading may not reach past the start or end of a line. At the start of a line the word and its reading both start
@@ -4684,18 +4688,22 @@
                 var box = rt.getBoundingClientRect();
                 var f = (rt.dataset.fit || '').split(',').map(Number), ms = f[0] || 0, me = f[1] || 0, fl = f[2] || 0, fr = f[3] || 0, r = f[4] || 0;
                 var em = function(x) { return x > 0.001 && r ? (-x / r).toFixed(3) + 'em' : ''; };
-                var tot = ms + me;
-                if (m && (ltr ? box.left < lo - 0.5 : box.right > hi + 0.5)) {
+                var tot = ms + me, rbx = rb.getBoundingClientRect();
+                var lead = parseFloat(getComputedStyle(rb).marginInlineStart) || 0, tail = parseFloat(getComputedStyle(rb).marginInlineEnd) || 0;
+                var atStart = i === 0 && lead > 0 && (ltr ? rbx.left - lead <= lo + 1 : rbx.right + lead >= hi - 1);          // space before a word that begins a line
+                var atEnd = i === rts.length - 1 && tail > 0 && (ltr ? rbx.right + tail >= hi - 1 : rbx.left - tail <= lo + 1);
+                if (m && (atStart || (ltr ? box.left < lo - 0.5 : box.right > hi + 0.5))) {
                     var rest = tot - Math.min(fr, tot);
                     if (rest > 0.05 && rts.length > 1) { whole = true; return; }          // no space inside a word: one reading over it
                     rt.style.marginInlineStart = ''; rt.style.marginInlineEnd = em(tot);
-                    if (rest > 0.05) rb.style.marginInlineEnd = rest.toFixed(3) + 'em';
+                    rb.style.marginInlineStart = ''; rb.style.marginInlineEnd = rest > 0.05 ? rest.toFixed(3) + 'em' : '';
                     return;
                 }
-                if (e && (ltr ? box.right > hi + 0.5 : box.left < lo - 0.5)) {
+                if (e && (atEnd || (ltr ? box.right > hi + 0.5 : box.left < lo - 0.5))) {
                     var rest2 = tot - Math.min(fl, tot);
                     if (rest2 > 0.05 && rts.length > 1) { whole = true; return; }
-                    rt.style.marginInlineEnd = ''; rt.style.marginInlineStart = em(tot);
+                    rt.style.marginInlineEnd = ''; rt.style.marginInlineStart = em(tot); rb.style.marginInlineEnd = '';
+                    rb.style.marginInlineStart = '';
                     if (rest2 > 0.05) { rb.style.marginInlineStart = rest2.toFixed(3) + 'em'; rb.dataset.re = '1'; rubyEdgeCheck(rb); }
                 }
             });
