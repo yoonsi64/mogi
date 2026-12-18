@@ -12690,7 +12690,7 @@
         var lines = String(t).split('\n');
         if (lines.length > 1) return lines.map(function(l) { return l.trim(); });
         var NS = '、。，．・：；？！ー～…‥」』）〕】〉》ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ々ゝゞ', NE = '「『（〔【〈《';
-        var c = Array.from(String(t).trim()), n = c.length, k = Math.ceil(n / 16), out = [], i = 0;
+        var c = String(t).trim().match(/\{r\|[^{}]+\}|[\s\S]/gu) || [], n = c.length, k = Math.ceil(n / 16), out = [], i = 0;   // a {r|漢字|よみ} stays whole
         while (i < n) {
             var left = k - out.length, j = left <= 1 ? n : Math.min(n, i + Math.ceil((n - i) / left));
             while (j < n && NS.indexOf(c[j]) >= 0) j++;
@@ -12725,11 +12725,12 @@
         '<g filter="url(#arSealInk)"><rect x="3" y="3" width="94" height="94" rx="6" fill="currentColor" mask="url(#arSealCut)"/></g></svg>';
     function arMeigenHtml(b) {
         if (!b.meigen) return '';
-        var cols = arMeigenCols(b.meigen), h = Math.max.apply(null, cols.map(function(l) { return Array.from(l).length; }));
+        // the book's furigana in the 名言 and the 説明 are given as {r|漢字|よ/み}; the column height counts only the base text
+        var cols = arMeigenCols(b.meigen), h = Math.max.apply(null, cols.map(function(l) { return Array.from(l.replace(/\{r\|([^|{}]+)\|[^{}]+\}/g, '$1')).length; }));
         return '<div class="ar-bio-mg"><div class="ar-bio-qwrap">' + AR_MEIGEN_SEAL +
-            '<p class="ar-bio-q" style="height:' + (h + 0.3) + 'em">' + cols.map(escapeHtml).join('<br>') + '</p>' +
+            '<p class="ar-bio-q" style="height:' + (h + 0.3) + 'em">' + cols.map(function(l) { return arMarkup(escapeHtml(l)); }).join('<br>') + '</p>' +
             (b.meigenBy ? '<p class="ar-bio-by">―' + escapeHtml(b.meigenBy) + '\u2060―</p>' : '') + '</div></div>' +
-            (b.setsumei ? '<p class="ar-bio-ex">' + AR_SETSUMEI_TAG + '' + escapeHtml(b.setsumei) + '</p>' : '');
+            (b.setsumei ? '<p class="ar-bio-ex">' + AR_SETSUMEI_TAG + '' + arMarkup(escapeHtml(b.setsumei)) + '</p>' : '');
     }
 
     // ---------- 読む速さ: a practice area of its own. Pick a passage (or おまかせ), read it with no questions,
