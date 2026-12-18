@@ -2595,7 +2595,7 @@
                 libCoverHtml(lib, '') +
                 '<span class="lib-head-text">' +
                     '<span class="lib-title">' + escapeHtml(lib.title) + '</span>' +
-                    '<span class="lib-meta">' + escapeHtml(lib.publisher) + '・' + (lib.units ? lib.units.filter(function(u) { return u.parts.length; }).length + '項目' : lib.weeks + '週間') + '・' + qs.length + '問' + (dueHere ? '・<b class="lib-due">復習' + dueHere + '</b>' : '') + '</span>' +
+                    '<span class="lib-meta">' + (lib.publisher ? escapeHtml(lib.publisher) + '・' : '') + (lib.units ? lib.units.filter(function(u) { return u.parts.length; }).length + '項目' : lib.weeks + '週間') + '・' + qs.length + '問' + (dueHere ? '・<b class="lib-due">復習' + dueHere + '</b>' : '') + '</span>' +
                     '<span class="lib-progress"><span class="lib-progress-track"><i style="width:' + pctDone + '%"></i></span><span class="lib-progress-num">' + pctDone + '%</span></span>' +
                 '</span>' +
                 '<span class="lib-chevron" aria-hidden="true">›</span>' +
@@ -2604,7 +2604,7 @@
                 '<button class="home-all-btn lib-all-btn" data-lib="' + lib.id + '">全範囲で解く（' + qs.length + '問・ランダム）</button>' +
                 '<div class="lib-info">' + escapeHtml(lib.fullTitle) +
                     (lib.authors ? '<br>' + escapeHtml(lib.authors) + (/(著|編|監修|지음|공저|엮음|감수)/.test(lib.authors) ? '' : ' 著') : '') +
-                    '<br>' + escapeHtml(lib.publisher) + (lib.edition ? '　' + escapeHtml(lib.edition).replace(/（[^）]*）/g, function(m) { return '<span class="nowrap">' + m + '</span>'; }) : '') + (lib.isbn ? '　<span class="nowrap">ISBN ' + escapeHtml(lib.isbn) + '</span>' : '') +
+                    (lib.publisher || lib.edition || lib.isbn ? '<br>' : '') + escapeHtml(lib.publisher || '') + (lib.edition ? (lib.publisher ? '　' : '') + escapeHtml(lib.edition).replace(/（[^）]*）/g, function(m) { return '<span class="nowrap">' + m + '</span>'; }) : '') + (lib.isbn ? '　<span class="nowrap">ISBN ' + escapeHtml(lib.isbn) + '</span>' : '') +
                     (lib.notice ? '<br><span class="lib-notice">' + lib.notice + '</span>' : '') +
                 '</div>' +
             '</div>' +
