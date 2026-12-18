@@ -11188,7 +11188,9 @@
                 var aside = /^\{<\}/.test(line); line = line.replace(/^\{<\}/, '');
                 // a poem set inside the prose: each {v} line stands alone, as printed; {v+} begins a stanza
                 if (/^\{v\+?\}/.test(line)) { var vl = [(i === 0 ? '<span class="ar-pganchor" data-p="' + pg.p + '"></span>' : '') + arLnAnchor(i) + arMarkup(line)]; vl.verse = true; vl.stanza = /^\{v\+\}/.test(line); paras.push(vl); cur = null; return; }
-                if (!cur || line.charAt(0) === '　' || /^(\{>\||<b>|\{\^\})/.test(line) || aside !== !!cur.aside) { cur = []; cur.aside = aside; if (/^\{\^\}/.test(line)) cur.noIndent = true; paras.push(cur); line = line.replace(/^　/, ''); }
+                // a line all in bold is a heading (コラム, a section title) and starts a paragraph; a line that only begins in bold
+                // (重要文法 broken over the line end, e.g. 「…<b>にほ</b>」「<b>かならない</b>。」) carries on the sentence
+                if (!cur || line.charAt(0) === '　' || /^(\{>\||\{\^\})/.test(line) || /^<b>(?:(?!<\/b>).)*<\/b>$/.test(line) || aside !== !!cur.aside) { cur = []; cur.aside = aside; if (/^\{\^\}/.test(line)) cur.noIndent = true; paras.push(cur); line = line.replace(/^　/, ''); }
                 cur.push((i === 0 ? '<span class="ar-pganchor" data-p="' + pg.p + '"></span>' : '') + arLnAnchor(i) + arMarkup(line.replace(/\{i\}/g, '')));
             });
         });
