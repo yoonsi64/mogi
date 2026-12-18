@@ -4559,8 +4559,7 @@
     // reading per kanji when each fits over its own kanji; when they don't (入社: にゅう is wider than 入), the whole reading is
     // centred over the whole word (熟語ルビ handled as グループルビ). A reading wider than its base may reach over neighbouring
     // kana or punctuation, up to one ruby character (half a character) on each side, never over a kanji or another reading;
-    // what is left is space around the base. Inside [data-ruby-reach] (the 名言, set as in the book) it may reach over the
-    // whole of a neighbouring kana, so 蔑[ないがしろ] leaves no space around 蔑. A whole-word reading shorter than its word is spread over it, 1:2:1. Widths are
+    // what is left is space around the base. A whole-word reading shorter than its word is spread over it, 1:2:1. Widths are
     // counted in characters (kanji and kana are square). Logical margins, for vertical text too.
     function rubyCharsW(t) { var w = 0; Array.from(t).forEach(function(c) { w += /[\u0000-ɏ｡-ﾟ]/.test(c) ? 0.55 : 1; }); return w; }
     function rubyRatio(rb, rt) {
@@ -4624,7 +4623,7 @@
                 break;
             }
             if (!ch || /\s/.test(ch)) return 0;
-            return /[぀-ヿ　-〿！-／：-＠]/.test(ch) ? (rb.closest('[data-ruby-reach]') ? 1 : 0.5) : 0;          // kana, ー and punctuation; never a kanji
+            return /[぀-ヿ　-〿！-／：-＠]/.test(ch) ? 0.5 : 0;          // kana, ー and punctuation; never a kanji
         };
         var L = room(-1), R = room(1), gap = 0, sS = 0, sE = 0, last = pairs.length - 1;
         pairs.forEach(function(p, i) {
@@ -10431,7 +10430,7 @@
     // 読解 help: a reading question missed 3 times or more in 今日の復習 shows, once answered there again, the part(s) of the
     // passage the answer rests on (highlighted) and why the answer is right and the others are not. The notes are in
     // readex.*.js (READ_EX, written by Claude, not from the books), loaded the first time one is needed.
-    var READ_EX_SRC = 'readex.2e21b8a1.js', readExLoading = false;
+    var READ_EX_SRC = 'readex.8fc75e75.js', readExLoading = false;
     function reviewMisses(id) { var n = 0; attemptLog.forEach(function(at) { if (at.id === id && at.rv && !at.ok) n++; }); return n; }
     function readExFor(q) {
         if (!inReview || q.type !== 'Comprehension' || reviewMisses(q.id) < 3) return null;
@@ -12726,12 +12725,20 @@
             '<rect x="11.5" y="11.5" width="77" height="77" rx="2.5" fill="none" stroke="#000" stroke-width="2.6"/>' +
             '<path fill="#000" d="M54.1 23.18C52.91 25.49 51.31 27.73 49.36 29.84C49.49 28.37 48.18 26.64 44.4 26.38C45.62 25.39 46.7 24.3 47.7 23.18ZM45.3 17.81C43.6 22.77 39.73 28.24 35.66 31.15L35.86 31.38C38.42 30.45 40.85 29.1 43.06 27.44C44.05 28.59 45.01 30.13 45.42 31.57C46.06 31.92 46.64 32.05 47.18 31.98C43.66 35.22 39.34 37.97 34.74 39.98L34.93 40.3C38.19 39.66 41.2 38.7 43.95 37.55V48.34H44.82C47.18 48.34 48.59 47.31 48.59 47.02V45.36H58.38V48.11H59.18C60.85 48.11 63.15 47.15 63.18 46.86V36.94C63.95 36.78 64.37 36.46 64.59 36.18L60.21 32.78L58.03 35.18H49.04L48.75 35.09C53.46 32.24 57.14 28.59 59.73 24.34C60.62 24.27 60.98 24.14 61.23 23.73L56.91 19.66L54.06 22.29H48.46C49.1 21.52 49.65 20.75 50.16 19.95C51.09 20.02 51.34 19.86 51.47 19.5ZM58.38 44.46H48.59V36.08H58.38ZM40.59 54.35 40.85 55.25H58.9C59.34 55.25 59.7 55.09 59.79 54.74C58.22 53.46 55.66 51.63 55.66 51.63L53.39 54.35ZM40.59 63.15 40.85 64.05H59.47C59.92 64.05 60.27 63.89 60.37 63.54C58.86 62.29 56.43 60.53 56.43 60.53L54.29 63.15ZM40.62 67.6 40.88 68.5H59.63C60.11 68.5 60.46 68.34 60.56 67.98C59.06 66.74 56.62 64.98 56.62 64.98L54.45 67.6ZM35.06 58.77 35.31 59.66H64.34C64.82 59.66 65.17 59.5 65.26 59.15C63.66 57.74 60.98 55.73 60.98 55.73L58.61 58.77ZM55.34 72.82V79.06H44.72V72.82ZM40.08 71.92V82.19H40.72C42.64 82.19 44.72 81.17 44.72 80.75V79.95H55.34V81.9H56.18C57.71 81.9 60.18 81.14 60.21 80.91V73.68C60.94 73.52 61.39 73.2 61.62 72.91L57.14 69.55L54.99 71.92H44.98L40.08 70.06Z"/></mask></defs>' +
         '<g filter="url(#arSealInk)"><rect x="3" y="3" width="94" height="94" rx="6" fill="currentColor" mask="url(#arSealCut)"/></g></svg>';
+    // A reading too long for its word even with the usual overhang (蔑 ないがしろ: half-size kana reach half a character
+    // over the kana on each side, the rest is space around the word) is set smaller in the 名言 (.ar-rlong), so the space
+    // around the word is small. The overhang and the space are the ruby fitter's (rubyFit), as everywhere else.
+    function arMeigenLongRuby(html) {
+        return html.replace(/<ruby>([^<]+)<rt>([^<]+)<\/rt><\/ruby>/g, function(m, base, rd) {
+            return Array.from(rd).length * 0.5 > Array.from(base).length + 1 ? '<ruby class="ar-rlong">' + base + '<rt>' + rd + '</rt></ruby>' : m;
+        });
+    }
     function arMeigenHtml(b) {
         if (!b.meigen) return '';
         // the book's furigana in the 名言 and the 説明 are given as {r|漢字|よ/み}; the column height counts only the base text
         var cols = arMeigenCols(b.meigen), h = Math.max.apply(null, cols.map(function(l) { return Array.from(l.replace(/\{r\|([^|{}]+)\|[^{}]+\}/g, '$1')).length; }));
         return '<div class="ar-bio-mg"><div class="ar-bio-qwrap">' + AR_MEIGEN_SEAL +
-            '<p class="ar-bio-q" data-ruby-reach="1" style="height:' + (h + 0.3) + 'em">' + cols.map(function(l) { return arMarkup(escapeHtml(l)); }).join('<br>') + '</p>' +
+            '<p class="ar-bio-q" style="height:' + (h + 0.3) + 'em">' + cols.map(function(l) { return arMeigenLongRuby(arMarkup(escapeHtml(l))); }).join('<br>') + '</p>' +
             (b.meigenBy ? '<p class="ar-bio-by">―' + escapeHtml(b.meigenBy) + '\u2060―</p>' : '') + '</div></div>' +
             (b.setsumei ? '<p class="ar-bio-ex">' + AR_SETSUMEI_TAG + '' + arMarkup(escapeHtml(b.setsumei)) + '</p>' : '');
     }

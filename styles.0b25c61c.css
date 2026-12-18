@@ -1180,6 +1180,7 @@
         .ar-bio p.ar-bio-q { font-size: 1.02rem; font-weight: bold; line-height: 1.9; writing-mode: vertical-rl; text-orientation: upright; line-break: strict; max-width: calc(100% - 4.6rem); overflow-x: auto; margin: 0; }     /* 縦書き; its height and column breaks are set per 名言 */
         .ar-bio-mgtag { display: block; width: 2.5rem; height: 2.5rem; flex-shrink: 0; margin: 1px 0 0; color: var(--pen); transform: rotate(-4deg); mix-blend-mode: multiply; }     /* the 名言 seal (drawn in arMeigenHtml) */
         html.dark .ar-bio-mgtag { mix-blend-mode: normal; }
+        .ar-bio-q ruby.ar-rlong rt { font-size: 0.44em; }     /* a reading too long for its word (arMeigenLongRuby): smaller, so the space around the word is small */
         .ar-bio p.ar-bio-by { font-size: 0.72rem; color: var(--text-sub); writing-mode: vertical-rl; text-orientation: mixed; white-space: nowrap; align-self: flex-start; margin: 0 8px 0 0; }     /* the last column, from the top */
         .ar-bio p.ar-bio-ex { margin: 10px 0 8px; }
         .ar-bio-tag { display: inline-block; width: 1.893rem; height: 1.075rem; margin-right: 6px; vertical-align: calc(0.38em - 0.5375rem); }     /* 説明, an image (drawn in app.js); its middle level with the middle of the characters */
