@@ -4559,7 +4559,8 @@
     // reading per kanji when each fits over its own kanji; when they don't (入社: にゅう is wider than 入), the whole reading is
     // centred over the whole word (熟語ルビ handled as グループルビ). A reading wider than its base may reach over neighbouring
     // kana or punctuation, up to one ruby character (half a character) on each side, never over a kanji or another reading;
-    // what is left is space around the base. A whole-word reading shorter than its word is spread over it, 1:2:1. Widths are
+    // what is left is space around the base. Inside [data-ruby-reach] (the 名言, set as in the book) it may reach over the
+    // whole of a neighbouring kana, so 蔑[ないがしろ] leaves no space around 蔑. A whole-word reading shorter than its word is spread over it, 1:2:1. Widths are
     // counted in characters (kanji and kana are square). Logical margins, for vertical text too.
     function rubyCharsW(t) { var w = 0; Array.from(t).forEach(function(c) { w += /[\u0000-ɏ｡-ﾟ]/.test(c) ? 0.55 : 1; }); return w; }
     function rubyRatio(rb, rt) {
@@ -4623,7 +4624,7 @@
                 break;
             }
             if (!ch || /\s/.test(ch)) return 0;
-            return /[぀-ヿ　-〿！-／：-＠]/.test(ch) ? 0.5 : 0;          // kana, ー and punctuation; never a kanji
+            return /[぀-ヿ　-〿！-／：-＠]/.test(ch) ? (rb.closest('[data-ruby-reach]') ? 1 : 0.5) : 0;          // kana, ー and punctuation; never a kanji
         };
         var L = room(-1), R = room(1), gap = 0, sS = 0, sE = 0, last = pairs.length - 1;
         pairs.forEach(function(p, i) {
@@ -12730,7 +12731,7 @@
         // the book's furigana in the 名言 and the 説明 are given as {r|漢字|よ/み}; the column height counts only the base text
         var cols = arMeigenCols(b.meigen), h = Math.max.apply(null, cols.map(function(l) { return Array.from(l.replace(/\{r\|([^|{}]+)\|[^{}]+\}/g, '$1')).length; }));
         return '<div class="ar-bio-mg"><div class="ar-bio-qwrap">' + AR_MEIGEN_SEAL +
-            '<p class="ar-bio-q" style="height:' + (h + 0.3) + 'em">' + cols.map(function(l) { return arMarkup(escapeHtml(l)); }).join('<br>') + '</p>' +
+            '<p class="ar-bio-q" data-ruby-reach="1" style="height:' + (h + 0.3) + 'em">' + cols.map(function(l) { return arMarkup(escapeHtml(l)); }).join('<br>') + '</p>' +
             (b.meigenBy ? '<p class="ar-bio-by">―' + escapeHtml(b.meigenBy) + '\u2060―</p>' : '') + '</div></div>' +
             (b.setsumei ? '<p class="ar-bio-ex">' + AR_SETSUMEI_TAG + '' + arMarkup(escapeHtml(b.setsumei)) + '</p>' : '');
     }
