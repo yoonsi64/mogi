@@ -13720,7 +13720,22 @@
         WORD_DECKS.forEach(function(d) { (d.words || []).forEach(function(x) { add(x.word, x.reading); }); });
         (wordList || []).forEach(function(x) { add(x.word, x.reading); });
         if (gidxE) gidxE.forEach(function(e) { e.x.forEach(function(x) { String(x).replace(/\{([^|{}]+)\|([^{}]+)\}/g, function(z, b, r) { add(b, r); return z; }); }); });
+        [typeof MOCK_EX !== 'undefined' ? MOCK_EX : null, typeof EXPLAIN !== 'undefined' ? EXPLAIN : null].forEach(function(X) {          // the readings a 解説 gives (rd) for words the app has nowhere else (風害)
+            if (X) Object.keys(X).forEach(function(k) { var rd = X[k] && X[k].rd; if (rd) Object.keys(rd).forEach(function(w) { add(w, rd[w]); }); });
+        });
         tutorRd = m; return m;
+    }
+    // a run of kanji that is no word the app knows, cut into words it knows of two kanji or more (風評被害: 風評＋被害), or null
+    function tutorCut(run, M) {
+        var best = [[]];
+        for (var k = 1; k <= run.length; k++) {
+            best[k] = null;
+            for (var a = Math.max(0, k - 8); a <= k - 2; a++) {
+                var w = run.slice(a, k), e = M[w];
+                if (best[a] && e && e.r && (!best[k] || best[a].length + 1 < best[k].length)) best[k] = best[a].concat([w]);
+            }
+        }
+        return best[run.length] && best[run.length].length > 1 ? best[run.length] : null;
     }
     // the furigana of the チューター's screen, as the switch says: kept or taken off what is printed, and added where it is not
     // the okurigana a stem is followed by in the text fits the word's: the same kana, or (a verb in 五段) its row (怠る: 怠った, 怠らない)
@@ -13753,6 +13768,14 @@
             var t = tn.nodeValue, out = '', i = 0, hit = false;
             while (i < t.length) {
                 if (!hasKanji(t[i])) { out += escapeHtml(t[i]); i++; continue; }
+                if (!(i > 0 && (hasKanji(t[i - 1]) || t[i - 1] === '々'))) {          // at the start of a run of kanji that the app knows only in parts
+                    var re = i; while (re < t.length && (hasKanji(t[re]) || t[re] === '々')) re++;
+                    var cut = re - i >= 4 && !M[t.slice(i, re)] ? tutorCut(t.slice(i, re), M) : null;
+                    if (cut) {
+                        cut.forEach(function(w) { if (tutorHard(w, [w])) { out += '<ruby class="tt-rb">' + escapeHtml(w) + '<rt>' + escapeHtml(M[w].r) + '</rt></ruby>'; hit = true; } else out += escapeHtml(w); });
+                        i = re; continue;
+                    }
+                }
                 var best = '', rd = '', form = '';
                 for (var L = Math.min(8, t.length - i); L >= 1 && !best; L--) {
                     var w = t.substr(i, L), e = M[w]; if (!e || /[ぁ-ゖ]/.test(w)) continue;
