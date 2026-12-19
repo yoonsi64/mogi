@@ -4602,9 +4602,9 @@
             rubyWhole(rb, pairs);
             return rubyFit(rb);
         }
-        // A name in a 人物 heading (川原　泉) stands alone: its readings stay centred, reaching past the name's ends and over
-        // the space between its parts, with no space added and no line-edge check
-        var inName = !!(rb.closest && rb.closest('.ar-bio-name'));
+        // A name in a 人物 heading (川原　泉) or the word in the word sheet's 読み line (兄妹) stands alone: its readings stay
+        // centred, reaching past the word's ends and over the space between a name's parts, with no space added and no line-edge check
+        var inName = !!(rb.closest && rb.closest('.ar-bio-name, .ws-reading-show'));
         var room = function(dir) {          // how far the reading may reach over the next character
             var n = rb, ch = '';
             while (n) {
