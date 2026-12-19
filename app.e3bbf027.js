@@ -12535,24 +12535,14 @@
         }
         return segs;
     }
-    // A word given in several spellings has its reading under each (慎(つつし)む・謹(つつし)む; 掴(つか)（捕(つか)・捉(つか)）まえる),
-    // and alternative readings of one spelling sit together under its kanji (脅(おど・おびや)かす), never under the ・ or the kana.
+    // A pair of words given together (鋭角・鈍角 えいかく・どんかく) has each reading under its own word, each word with its ・ kept on
+    // one line. (A word with several spellings or readings, 慎む・謹む or 身体 しんたい・からだ, shows the first with its furigana and
+    // the others on a small line under it: renderArWords.)
     function awFuriHtml(base, rd, x0) {
-        var spell = base.split('・'), alts = rd.split(/[・／]/), sep = (rd.match(/[・／]/) || ['・'])[0], segs;
-        var bm = base.match(/^([^（）・]+)（([^（）]+)）(.*)$/);
-        if (bm && alts.length === 1) {
-            var hs = awSegs(bm[1] + bm[3], rd), n = Array.from(bm[1]).length, head = [], hr = '';
-            hs.forEach(function(sg) { if (n > 0) { head.push(sg); n -= Array.from(sg.t).length; if (sg.r) hr += sg.r; } });
-            segs = head.concat([{ t: '（' }]);
-            bm[2].split('・').forEach(function(x, k) { if (k) segs.push({ t: '・' }); segs = segs.concat(awSegs(x, hr)); });
-            segs = segs.concat([{ t: '）' }], hs.slice(head.length));
-        } else if (spell.length > 1 && (alts.length === 1 || alts.length === spell.length)) {
-            segs = [];      // g: each spelling with its ・ kept on one line (障害・障礙・ / 障碍)
-            spell.forEach(function(x, k) { segs = segs.concat(awSegs(x, alts.length === 1 ? rd : alts[k]).map(function(sg) { sg.g = k; return sg; })); if (k < spell.length - 1) segs.push({ t: '・', g: k }); });
-        } else if (spell.length === 1 && alts.length > 1) {
-            var each = alts.map(function(x) { return awSegs(base, x); });
-            var same = each.every(function(e) { return e.length === each[0].length && e.every(function(sg, k) { return sg.t === each[0][k].t && !sg.r === !each[0][k].r; }); });
-            segs = same ? each[0].map(function(sg, k) { return sg.r ? { t: sg.t, r: each.map(function(e) { return e[k].r; }).join(sep) } : sg; }) : [{ t: base, r: rd }];
+        var spell = base.split('・'), alts = rd.split('・'), segs;
+        if (spell.length > 1 && alts.length === spell.length) {
+            segs = [];
+            spell.forEach(function(x, k) { segs = segs.concat(awSegs(x, alts[k]).map(function(sg) { sg.g = k; return sg; })); if (k < spell.length - 1) segs.push({ t: '・', g: k }); });
         } else segs = awSegs(base, rd);
         var wid = function(str) { return Array.from(str).reduce(function(n, c) { return n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1); }, 0); };
         var out = segs.map(function(sg, k) {
@@ -12579,7 +12569,16 @@
                 // a ～ (～折(に), 準～) or a bracketed お ((お)見合い) is not read either
                 var lm = base.match(/^(?:[～〜]|[（(][^（）()]*[）)])/), lead = lm ? lm[0] : ''; if (lead) { base = base.slice(lead.length); if (rd.charAt(0) === lead) rd = rd.slice(1); }
                 var tm = base.length > 1 && base.match(/[～〜]$/); if (tm) { base = base.slice(0, -1); tail = tm[0] + tail; if (rd.slice(-1) === tm[0]) rd = rd.slice(0, -1); }
-                return '<div class="aw-row"><button class="aw-say" data-s="' + si + '" data-i="' + i + '"><b class="aw-w">' + escapeHtml(lead) + (rd && rd !== base ? awFuriHtml(base, rd, Array.from(lead).length) : escapeHtml(base)) + escapeHtml(tail) + '</b></button>' +
+                // several spellings (慎む・謹む; 掴（捕・捉）まえる = 掴まえる・捕まえる・捉まえる) or readings (身体 しんたい・からだ, 空～ そら／から):
+                // the first spelling with the first reading, and the others on a small line under it (謹む とも書く, からだ とも読む)
+                var bm = base.match(/^([^（）・]+)（([^（）]+)）(.*)$/), spells = bm ? [bm[1]].concat(bm[2].split('・')).map(function(x) { return x + bm[3]; }) : base.split('・');
+                var rds = rd.split(/[・／]/), alt = '';
+                if (rd && (spells.length > 1 || rds.length > 1) && spells.length !== rds.length) {
+                    if (spells.length > 1) alt += '<span class="aw-alt">' + escapeHtml(spells.slice(1).join('・')) + ' <span class="aw-nw">とも書く</span></span>';
+                    if (rds.length > 1) alt += '<span class="aw-alt aw-alt-r">' + escapeHtml(rds.slice(1).join('・')) + ' <span class="aw-nw">とも読む</span></span>';
+                    base = spells[0]; rd = rds[0];
+                }
+                return '<div class="aw-row"><button class="aw-say" data-s="' + si + '" data-i="' + i + '"><b class="aw-w">' + escapeHtml(lead) + (rd && rd !== base ? awFuriHtml(base, rd, Array.from(lead).length) : escapeHtml(base)) + escapeHtml(tail) + '</b>' + alt + '</button>' +
                     '<span class="aw-ko" lang="' + (/[\uac00-\ud7a3]/.test(w[2]) ? 'ko' : 'ja') + '">' + escapeHtml(w[2]) + '</span>' +
                     '<button class="aw-add' + (inList ? ' in' : '') + '" data-s="' + si + '" data-i="' + i + '" aria-label="' + escapeHtml(w[0]) + 'を単語帳に追加">' + (inList ? '✓' : '＋') + '</button></div>';
             }).join('') + '</div></section>';

@@ -566,7 +566,9 @@
         .aw-say b { font-family: var(--reading-font); font-size: 1rem; }
         .aw-say b.aw-w { line-height: 2.3; margin-top: -0.4em; padding-bottom: 0.4em; }    /* the room under each line of the word for its furigana, so a word that wraps (障害・障礙・障碍) keeps its readings clear of the next line; one line sits exactly as before (line-height 1.5 + 0.8em under it) */
         .aw-k { position: relative; white-space: nowrap; }    /* a run of kanji is not broken between lines */
-        .aw-sp { white-space: nowrap; }    /* nor is one spelling of a word given in several */
+        .aw-sp { white-space: nowrap; }    /* nor is one word of a pair (鋭角・鈍角) */
+        .aw-say .aw-alt { font-family: var(--reading-font); font-size: 0.78rem; line-height: 1.3; margin-top: -0.15em; color: var(--text-sub); }    /* a word's other spellings or readings, under it (謹む とも書く) */
+        .aw-nw { white-space: nowrap; }
         .aw-kr { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: -0.1em; font-size: 0.55em; font-weight: normal; line-height: 1.2; white-space: nowrap; color: var(--text-sub); }   /* awFuriHtml: centred under its kanji */
         .aw-ko { flex: 1; font-size: 0.85rem; line-height: 1.45; color: var(--text-main); }
         .aw-add { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border-light); background: var(--bg-paper); color: var(--active-blue); font-size: 1rem; font-weight: bold; cursor: pointer; }
@@ -902,7 +904,7 @@
         .ar-furi.on { border-color: var(--active-blue); color: var(--active-blue); background: color-mix(in srgb, var(--active-blue) 10%, var(--surface)); }
         .ar-furi:not(.on)::after { content: ''; position: absolute; left: 7px; right: 7px; top: 50%; border-top: 1.5px solid currentColor; transform: rotate(-35deg); }
         #ar-view.ar-nofuri .ar-body rt { display: none; }
-        #ar-view.aw-nofuri .ar-body .aw-kr { visibility: hidden; }   /* 語彙 with its readings hidden (the word keeps the room under it: the rows do not move) */
+        #ar-view.aw-nofuri .ar-body .aw-kr, #ar-view.aw-nofuri .ar-body .aw-alt-r { visibility: hidden; }   /* 語彙 with its readings hidden (the word keeps the room under it: the rows do not move) */
         #ar-view.aw-nofuri .ar-body .aw-k { margin: 0 !important; }   /* …and its letters set as normal, without the room a long reading opened up (追 求 する → 追求する) */
         .ar-head-title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.95rem; }
         .ar-mode { border-color: var(--border-light); border-radius: 8px; }   /* 縦／横: the same height and frame as the buttons beside it */
