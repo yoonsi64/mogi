@@ -4602,6 +4602,9 @@
             rubyWhole(rb, pairs);
             return rubyFit(rb);
         }
+        // A name in a 人物 heading (川原　泉) stands alone: its readings stay centred, reaching past the name's ends and over
+        // the space between its parts, with no space added and no line-edge check
+        var inName = !!(rb.closest && rb.closest('.ar-bio-name'));
         var room = function(dir) {          // how far the reading may reach over the next character
             var n = rb, ch = '';
             while (n) {
@@ -4609,7 +4612,7 @@
                 if (!sib) {
                     n = n.parentNode;
                     if (!n || n.nodeType !== 1) return -1;
-                    if (getComputedStyle(n).display !== 'inline') return -1;          // the edge of the block: no neighbour
+                    if (getComputedStyle(n).display !== 'inline') return inName ? 1 : -1;          // the edge of the block: no neighbour
                     continue;
                 }
                 n = sib;
@@ -4622,6 +4625,7 @@
                 ch = dir < 0 ? t[t.length - 1] : t[0];
                 break;
             }
+            if (inName && ch === '\u3000') return 0.5;
             if (!ch || /\s/.test(ch)) return 0;
             return /[぀-ヿ　-〿！-／：-＠]/.test(ch) ? 0.5 : 0;          // kana, ー and punctuation; never a kanji
         };
@@ -4648,7 +4652,7 @@
         }
         if (sS > 0.01) rb.style.marginInlineStart = sS.toFixed(3) + 'em';
         if (sE > 0.01) rb.style.marginInlineEnd = sE.toFixed(3) + 'em';
-        if (rb.dataset.rf) rubyEdgeCheck(rb);
+        if (rb.dataset.rf && !inName) rubyEdgeCheck(rb);
     }
     // A reading may not reach past the start or end of a line. At the start of a line the word and its reading both start
     // at the edge, and the reading reaches over the next kana instead (as far as allowed; any space left goes after the
