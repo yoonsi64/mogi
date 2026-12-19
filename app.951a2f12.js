@@ -11038,14 +11038,14 @@
         });
     }
     // the コラム tab is a second 本文: the same reader (縦／横, 読み上げ, ふりがな, the place you were) on a text of its own —
-    // its heading as the title, no author — kept under its own name (<id>~col) so its place and 読み上げ do not mix with
+    // its heading as the title (「コラム」 itself is a label over it, not part of the title), no author — kept under its own name (<id>~col) so its place and 読み上げ do not mix with
     // the 本文's; 縦／横 is shared with the 本文
     function arColView(full) {
         if (full.colView) return full.colView;
         var pages = full.colPages.map(function(pg) { return { p: pg.p, lines: pg.lines.slice() }; });
         var head = String(pages[0].lines[0] || '');
         pages[0].lines.shift();
-        full.colView = Object.assign({}, full, { id: full.id + '~col', pages: pages, title: head.replace(/<[^>]+>/g, '').replace(/\{r\|([^|{}]+)\|[^{}]+\}/g, '$1'),
+        full.colView = Object.assign({}, full, { id: full.id + '~col', pages: pages, title: head.replace(/<[^>]+>/g, '').replace(/\{r\|([^|{}]+)\|[^{}]+\}/g, '$1').replace(/^コラム[\s　]*/, ''),
             author: '', authorHtml: '', intro: null, isCol: true, colPages: null, colView: null });
         return full.colView;
     }
@@ -11134,6 +11134,38 @@
         });
         return htmls;
     }
+    // A title longer than its column (the title is set 1.5 times larger than the text) goes on in a second column, broken
+    // where it reads naturally: before a dash that starts a subtitle (――神様の経営哲学), else after the 、 nearest the
+    // middle, else after the particle nearest the middle (日本のポップミュージックを／リードするロックバンド) — never inside 「」.
+    function arTitleLines(t, cap) {
+        var chars = Array.from(t), w = function(cs) { return cs.reduce(function(n, c) { return n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1); }, 0) * 1.08; };
+        if (w(chars) <= cap || chars.length < 6) return [t];
+        var mid = chars.length / 2, best = -1, depth = 0, cut = function(i) { return [chars.slice(0, i).join('').replace(/[\s　]+$/, ''), chars.slice(i).join('').replace(/^[\s　]+/, '')]; };
+        var dash = chars.findIndex(function(c, i) { return i > 2 && c === '―'; });
+        if (dash > 0) return cut(dash);
+        [/[、，]/, /[をがはにでともやずへの]/].some(function(re) {
+            depth = 0; best = -1;
+            chars.forEach(function(c, i) {
+                if (/[「『（(]/.test(c)) depth++; else if (/[」』）)]/.test(c)) depth = Math.max(0, depth - 1);
+                else if (!depth && i > 1 && i < chars.length - 2 && re.test(c) && (best < 0 || Math.abs(i + 1 - mid) < Math.abs(best - mid))) best = i + 1;
+            });
+            return best > 0;
+        });
+        return best > 0 ? cut(best) : [t];
+    }
+    // a subtitle after a dash (―三種の神器―) keeps together: when the title wraps, it goes to the next line whole
+    function arHTitleHtml(t) {
+        var i = Array.from(t).findIndex(function(c, k) { return k > 2 && c === '―'; });
+        if (i < 0) return escapeHtml(t);
+        var cs = Array.from(t); return escapeHtml(cs.slice(0, i).join('')) + '<span class="ar-h-sub">' + escapeHtml(cs.slice(i).join('')) + '</span>';
+    }
+    // the heading of the vertical text: a コラム's label, the title (in two columns when it is too long), the author
+    function arTateHead(r, maxLen) {
+        var lines = r.title ? arTitleLines(r.title, (maxLen + 0.6) / 1.5 - 0.4) : [];
+        return (r.isCol ? '<div class="ar-kicker">コラム</div>' : '') +
+            (lines.length ? '<div class="ar-title' + (lines.length > 1 ? ' ar-title2' : '') + '">' + arTitleHtml(r, lines.map(function(l) { return arTateLatin(escapeHtml(l)); }).join('<br>')) + '</div>' : '') +
+            '<div class="ar-author">' + r.authorHtml + '</div>';
+    }
     function arBookHtml(r) {
         var maxLen = 0, pages = arPages(r);
         // (a credit line {>|…} does not count: arFitRight breaks it to fit; nor do the tags of underline and bold)
@@ -11143,7 +11175,7 @@
         var zoomed = function(f) { return 'calc(' + f + ' * var(--ar-zoom, 1))'; };
         return '<div class="ar-book ar-v" style="--ar-len:' + (maxLen + 0.6) + 'em; --ar-fs:' + zoomed(fit) + '; --ar-fs:' + zoomed(fit.replace('100vh', '100dvh')) + '; font-size: var(--ar-fs)">' + pages.map(function(pg, pi) {
             return '<section class="ar-page" data-p="' + pg.p + '">' +
-                (pi === 0 ? '<div class="ar-title">' + arTitleHtml(r, arTateLatin(escapeHtml(r.title))) + '</div><div class="ar-author">' + r.authorHtml + '</div>' : '') +
+                (pi === 0 ? arTateHead(r, maxLen) : '') +
                 arFigGroups(r, pg, pg.lines.map(function(line, i) { var n = i + 1, aside = /^\{<\}/.test(line), next = pg.lines[i + 1], vst = /^\{v\+\}/.test(line) || (i > 0 && /^\{v\+?\}/.test(pg.lines[i - 1]) && !/^\{v/.test(line)); if (AR_SEP.test(line)) return '<div class="ar-line ar-sep"' + (n % 5 === 0 ? ' data-n="' + n + '"' : '') + '>＊</div>'; return '<div class="ar-line' + (vst ? ' ar-vst' : '') + (aside ? ' ar-aside-line' + (next != null && !/^\{<\}/.test(next) ? ' ar-aside-end' : '') : '') + '"' + (n % 5 === 0 ? ' data-n="' + n + '"' : '') + '>' + arTateLatin(arMarkup(line)) + '</div>'; })).join('') +
                 '</section>';
         }).join('') + '</div>';
@@ -11636,7 +11668,7 @@
         var hint = '<div class="ar-hint-row"><div class="ar-hint"><span class="nowrap">タップ：<span class="ar-mark-demo"></span>問い・下線・＊</span>　<span class="nowrap">' + (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches ? 'なぞる・長押し' : '長押し') + '：単語帳</span>　<span class="nowrap">ピンチ：文字の大きさ</span></div>' + toggle + '</div>';
         body.innerHTML = pagebar + (mode === 'v'
             ? arBookHtml(r)
-            : '<div class="ar-book ar-h"><h2 class="ar-h-title">' + arTitleHtml(r, escapeHtml(r.title)) + '</h2><div class="ar-h-author">' + r.authorHtml + '</div>' + (r.intro ? arIntroHtml(r) : '') + arParagraphsHtml(r) + '</div>') +
+            : '<div class="ar-book ar-h">' + (r.isCol ? '<div class="ar-h-kicker">コラム</div>' : '') + (r.title ? '<h2 class="ar-h-title">' + arTitleHtml(r, arHTitleHtml(r.title)) + '</h2>' : '') + '<div class="ar-h-author">' + r.authorHtml + '</div>' + (r.intro ? arIntroHtml(r) : '') + arParagraphsHtml(r) + '</div>') +
             // at the end of the text: mark it read (the shelf's 未読 becomes 通読 ✓)
             (r.isCol ? '' : '<label class="ar-check ar-read-check"><input type="checkbox"' + (st.done.t1 ? ' checked' : '') + '> 最後まで読んだ（通読）</label>') + hint;
         var book = body.querySelector('.ar-book');
