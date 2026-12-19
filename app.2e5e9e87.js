@@ -11161,18 +11161,20 @@
         if (i < 0) return keep(t);
         var cs = Array.from(t); return keep(cs.slice(0, i).join('')) + '<span class="ar-h-sub">' + keep(cs.slice(i).join('')) + '</span>';
     }
-    // In メイゲン読解 the name under the title is the person the 課 is about (whose 名言 it is), not the writer of the text:
-    // it is labelled 人物 and set at the start of the line, not where a byline goes
+    // In メイゲン読解 the name with the title is the person the 課 is about (whose 名言 it is), not the writer of the text:
+    // it stands over the title with a 人物 label, like a コラム's label, not where a byline goes
+    function arAboutPerson(r) { return !!(r.authorHtml && arBookOf(r).aboutPerson); }
     function arAuthorDiv(r, cls) {
-        var about = !!(r.authorHtml && arBookOf(r).aboutPerson);
-        return '<div class="' + cls + (about ? ' ar-about' : '') + '">' + (about ? '<span class="ar-about-label">人物</span>' : '') + r.authorHtml + '</div>';
+        var about = arAboutPerson(r);
+        return '<div class="' + cls + (about ? ' ar-about' : '') + '">' + (about ? '<span class="ar-about-label">人物</span><span class="ar-about-name">' + r.authorHtml + '</span>' : r.authorHtml) + '</div>';
     }
     // the heading of the vertical text: a コラム's label, the title (in two columns when it is too long), the author
     function arTateHead(r, maxLen) {
         var lines = r.title ? arTitleLines(r.title, (maxLen + 0.6) / 1.5 - 0.4) : [];
-        return (r.isCol ? '<div class="ar-kicker">コラム</div>' : '') +
+        var about = arAboutPerson(r);
+        return (r.isCol ? '<div class="ar-kicker">コラム</div>' : '') + (about ? arAuthorDiv(r, 'ar-author') : '') +
             (lines.length ? '<div class="ar-title' + (lines.length > 1 ? ' ar-title2' : '') + '">' + arTitleHtml(r, lines.map(function(l) { return arTateLatin(escapeHtml(l)); }).join('<br>')) + '</div>' : '') +
-            arAuthorDiv(r, 'ar-author');
+            (about ? '' : arAuthorDiv(r, 'ar-author'));
     }
     function arBookHtml(r) {
         var maxLen = 0, pages = arPages(r);
@@ -11302,6 +11304,7 @@
     var AR_SECTION_NO = /^(第|その|其の)?[0-9０-９一二三四五六七八九十百〇ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+(章|節|話|部|回|幕|場)?$/;
     function arSentenceList() {
         var r = ar.r, out = [{ text: r.title, el: '.ar-title, .ar-h-title' }, { text: r.author, say: arRubyReading(r.authorHtml) || r.author, el: '.ar-author, .ar-h-author' }];
+        if (arAboutPerson(r)) out.reverse();          // the 人物 stands over the title: read first
         var book = document.querySelector('#ar-view .ar-book'), pt = arPlainText(book), text = pt.text, runs = [];      // runs: each furigana word's place in the text, and its furigana
         if (!book) {      // not on the 本文 tab: build the same text from the data
             text = '';
@@ -11676,7 +11679,7 @@
         var hint = '<div class="ar-hint-row"><div class="ar-hint"><span class="nowrap">タップ：<span class="ar-mark-demo"></span>問い・下線・＊</span>　<span class="nowrap">' + (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches ? 'なぞる・長押し' : '長押し') + '：単語帳</span>　<span class="nowrap">ピンチ：文字の大きさ</span></div>' + toggle + '</div>';
         body.innerHTML = pagebar + (mode === 'v'
             ? arBookHtml(r)
-            : '<div class="ar-book ar-h">' + (r.isCol ? '<div class="ar-h-kicker">コラム</div>' : '') + (r.title ? '<h2 class="ar-h-title">' + arTitleHtml(r, arHTitleHtml(r.title)) + '</h2>' : '') + arAuthorDiv(r, 'ar-h-author') + (r.intro ? arIntroHtml(r) : '') + arParagraphsHtml(r) + '</div>') +
+            : '<div class="ar-book ar-h">' + (r.isCol ? '<div class="ar-h-kicker">コラム</div>' : '') + (arAboutPerson(r) ? arAuthorDiv(r, 'ar-h-author') : '') + (r.title ? '<h2 class="ar-h-title">' + arTitleHtml(r, arHTitleHtml(r.title)) + '</h2>' : '') + (arAboutPerson(r) ? '' : arAuthorDiv(r, 'ar-h-author')) + (r.intro ? arIntroHtml(r) : '') + arParagraphsHtml(r) + '</div>') +
             // at the end of the text: mark it read (the shelf's 未読 becomes 通読 ✓)
             (r.isCol ? '' : '<label class="ar-check ar-read-check"><input type="checkbox"' + (st.done.t1 ? ' checked' : '') + '> 最後まで読んだ（通読）</label>') + hint;
         var book = body.querySelector('.ar-book');
