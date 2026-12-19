@@ -12477,17 +12477,6 @@
         }
         return awSplits[base + '|' + toHiragana(rd)] || null;
     }
-    function awUnderHtml(html) {
-        return html.replace(/<ruby>([\s\S]*?)<\/ruby>/g, function(m, inner) {
-            var segs = [];
-            inner.replace(/([^<]+)<rt>([^<]*)<\/rt>/g, function(mm, a, r) { segs.push([a, r]); });
-            if (segs.length === 1) { var sp = awSplitFor(segs[0][0], segs[0][1]); if (sp) segs = Array.from(segs[0][0]).map(function(ch, i) { return [ch, sp[i]]; }); }
-            // one kanji, one reading: a ruby per kanji, so each reading sits under its own kanji (a long one widens its kanji a little, as in print)
-            // (one ruby with a reading per kanji, so readings that would run into each other can be joined under the word: 周到 しゅうとう;
-            // a ruby here too for one kanji, so a long reading follows the same rules as everywhere: 承 うけたまわ)
-            return '<ruby class="aw-rb">' + segs.map(function(x) { return x[0] + '<rt>' + x[1] + '</rt>'; }).join('') + '</ruby>';
-        });
-    }
     function renderArWords(body, r) {
         var passage = r.pages.map(function(pg) { return pg.lines.map(arPlainLine).join(''); }).join('');
         var total = 0;
@@ -12496,12 +12485,14 @@
             html += '<section class="ar-sec"><h3 class="ar-sec-title">' + escapeHtml(sec.sec) + '</h3><div class="aw-list">' + sec.list.map(function(w, i) {
                 total++;
                 var inList = !!findWordEntry(w[0]);
-                // a part of speech in brackets after the word (無際限(な), 診察（する）) takes no furigana: the reading goes under the word itself
+                // the reading is a line of its own under the word, from its left edge, as a dictionary prints it (no furigana per
+                // kanji: a reading longer than its kanji spread the word apart and ran into the next kanji's: 盗塁 と うるい)
+                // a part of speech in brackets after the word (無際限(な), 診察（する）) is not read: the reading is the word's
                 var pm = w[0].match(/^(.+?)([（(][^（）()]+[）)])$/), base = pm ? pm[1] : w[0], tail = pm ? pm[2] : '', rd = w[1] || '';
                 if (tail && rd) { var tk = tail.slice(1, -1); if (rd.slice(-tail.length) === tail) rd = rd.slice(0, -tail.length); else if (rd.length > tk.length && rd.slice(-tk.length) === tk && !base.endsWith(tk)) rd = rd.slice(0, -tk.length); }
-                // a leading ～ (～折(に)) takes no furigana either: the reading goes under the word after it
+                // a leading ～ (～折(に)) is not read either
                 var lead = /^[～〜]/.test(base) ? base.charAt(0) : ''; if (lead) { base = base.slice(1); if (rd.charAt(0) === lead) rd = rd.slice(1); }
-                return '<div class="aw-row"><button class="aw-say" data-s="' + si + '" data-i="' + i + '"><b class="aw-w">' + escapeHtml(lead) + (rd && rd !== base ? awUnderHtml(furiganaHtml(base, rd)) : escapeHtml(base)) + escapeHtml(tail) + '</b></button>' +
+                return '<div class="aw-row"><button class="aw-say" data-s="' + si + '" data-i="' + i + '"><b class="aw-w">' + escapeHtml(lead + base + tail) + '</b><span class="aw-rd">' + (rd && rd !== base ? escapeHtml(rd) : '') + '</span></button>' +
                     '<span class="aw-ko" lang="' + (/[\uac00-\ud7a3]/.test(w[2]) ? 'ko' : 'ja') + '">' + escapeHtml(w[2]) + '</span>' +
                     '<button class="aw-add' + (inList ? ' in' : '') + '" data-s="' + si + '" data-i="' + i + '" aria-label="' + escapeHtml(w[0]) + 'を単語帳に追加">' + (inList ? '✓' : '＋') + '</button></div>';
             }).join('') + '</div></section>';
