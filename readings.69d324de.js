@@ -1491,6 +1491,7 @@
     // Each 課 = one 名言. Pages are added as they arrive; the rest show as 未追加.
     READING_BOOKS.push({
         id: 'meigen-dokkai-1',
+        aboutPerson: true,      // the name under each title is the person the 課 is about (whose 名言 it is), not its writer
         title: '메이겐 독해 일본어 1',
         short: '메이겐 독해 1',
         publisher: '다락원',
@@ -1527,6 +1528,7 @@
     // Each 課 = one 名言. Pages are added as they arrive; the rest show as 未追加.
     READING_BOOKS.push({
         id: 'meigen-dokkai-2',
+        aboutPerson: true,      // the name under each title is the person the 課 is about (whose 名言 it is), not its writer
         title: '메이겐 독해 일본어 2',
         short: '메이겐 독해 2',
         publisher: '다락원',

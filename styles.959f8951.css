@@ -1021,6 +1021,11 @@
         .ar-book.ar-h { --ar-fs: calc(1.08rem * var(--rs, 1) * var(--ar-zoom, 1)); font-size: var(--ar-fs); line-height: 2.1; }
         .ar-h-title { font-size: 1.35em; margin: 4px 0 0; line-height: 1.6; }
         .ar-h-sub { display: inline-block; }      /* 「―三種の神器―」: a subtitle wraps whole */
+        .ar-h-title { word-break: auto-phrase; }  /* a long title breaks between phrases */
+        .ar-h-keep { display: inline-block; }     /* 「無常」: a word in 「」 is not broken */
+        .ar-h-author.ar-about { text-align: left; }
+        .ar-author.ar-about { text-align: start; }
+        .ar-about-label { display: inline-block; font-size: 0.68em; font-weight: bold; color: var(--text-sub); border: 1px solid currentColor; border-radius: 4px; padding: 0.1em 0.35em; margin-inline-end: 0.7em; letter-spacing: 0.05em; line-height: 1.3; vertical-align: middle; }
         .ar-h-author { text-align: right; margin-bottom: 12px; }
         .ar-h p { text-indent: 1em; margin: 0 0 0.5em; }
         .ar-h p.ar-vl { text-indent: 0; margin: 0; }

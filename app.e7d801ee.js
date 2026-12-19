@@ -11154,17 +11154,25 @@
         return best > 0 ? cut(best) : [t];
     }
     // a subtitle after a dash (―三種の神器―) keeps together: when the title wraps, it goes to the next line whole
+    // and a word in 「」 is never broken (少女たちの「常住」と／「無常」, not …「無／常」)
     function arHTitleHtml(t) {
+        var keep = function(x) { return escapeHtml(x).replace(/([「『][^「」『』]{1,12}[」』])/g, '<span class="ar-h-keep">$1</span>'); };
         var i = Array.from(t).findIndex(function(c, k) { return k > 2 && c === '―'; });
-        if (i < 0) return escapeHtml(t);
-        var cs = Array.from(t); return escapeHtml(cs.slice(0, i).join('')) + '<span class="ar-h-sub">' + escapeHtml(cs.slice(i).join('')) + '</span>';
+        if (i < 0) return keep(t);
+        var cs = Array.from(t); return keep(cs.slice(0, i).join('')) + '<span class="ar-h-sub">' + keep(cs.slice(i).join('')) + '</span>';
+    }
+    // In メイゲン読解 the name under the title is the person the 課 is about (whose 名言 it is), not the writer of the text:
+    // it is labelled 人物 and set at the start of the line, not where a byline goes
+    function arAuthorDiv(r, cls) {
+        var about = !!(r.authorHtml && arBookOf(r).aboutPerson);
+        return '<div class="' + cls + (about ? ' ar-about' : '') + '">' + (about ? '<span class="ar-about-label">人物</span>' : '') + r.authorHtml + '</div>';
     }
     // the heading of the vertical text: a コラム's label, the title (in two columns when it is too long), the author
     function arTateHead(r, maxLen) {
         var lines = r.title ? arTitleLines(r.title, (maxLen + 0.6) / 1.5 - 0.4) : [];
         return (r.isCol ? '<div class="ar-kicker">コラム</div>' : '') +
             (lines.length ? '<div class="ar-title' + (lines.length > 1 ? ' ar-title2' : '') + '">' + arTitleHtml(r, lines.map(function(l) { return arTateLatin(escapeHtml(l)); }).join('<br>')) + '</div>' : '') +
-            '<div class="ar-author">' + r.authorHtml + '</div>';
+            arAuthorDiv(r, 'ar-author');
     }
     function arBookHtml(r) {
         var maxLen = 0, pages = arPages(r);
@@ -11668,7 +11676,7 @@
         var hint = '<div class="ar-hint-row"><div class="ar-hint"><span class="nowrap">タップ：<span class="ar-mark-demo"></span>問い・下線・＊</span>　<span class="nowrap">' + (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches ? 'なぞる・長押し' : '長押し') + '：単語帳</span>　<span class="nowrap">ピンチ：文字の大きさ</span></div>' + toggle + '</div>';
         body.innerHTML = pagebar + (mode === 'v'
             ? arBookHtml(r)
-            : '<div class="ar-book ar-h">' + (r.isCol ? '<div class="ar-h-kicker">コラム</div>' : '') + (r.title ? '<h2 class="ar-h-title">' + arTitleHtml(r, arHTitleHtml(r.title)) + '</h2>' : '') + '<div class="ar-h-author">' + r.authorHtml + '</div>' + (r.intro ? arIntroHtml(r) : '') + arParagraphsHtml(r) + '</div>') +
+            : '<div class="ar-book ar-h">' + (r.isCol ? '<div class="ar-h-kicker">コラム</div>' : '') + (r.title ? '<h2 class="ar-h-title">' + arTitleHtml(r, arHTitleHtml(r.title)) + '</h2>' : '') + arAuthorDiv(r, 'ar-h-author') + (r.intro ? arIntroHtml(r) : '') + arParagraphsHtml(r) + '</div>') +
             // at the end of the text: mark it read (the shelf's 未読 becomes 通読 ✓)
             (r.isCol ? '' : '<label class="ar-check ar-read-check"><input type="checkbox"' + (st.done.t1 ? ' checked' : '') + '> 最後まで読んだ（通読）</label>') + hint;
         var book = body.querySelector('.ar-book');
