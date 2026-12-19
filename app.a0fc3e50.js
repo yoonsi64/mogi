@@ -12525,22 +12525,45 @@
     // room (追求 する), except before the word's first kanji, where it reaches up to half a character into the margin so the
     // word stays in line with the others (a very long one, 寂寞 じゃくまく・せきばく, moves the word in by the rest). Widths in em: a kanji or kana 1, a reading kana 0.55 (AW_RT).
     var AW_RT = 0.55;
-    function awFuriHtml(base, rd, x0) {
-        var segs = [], m, re = /<ruby>([\s\S]*?)<\/ruby>|([^<]+)/g, html = furiganaHtml(base, rd);
-        while ((m = re.exec(html))) {
-            if (m[2]) { segs.push({ t: m[2] }); continue; }
-            var t = '', y = ''; m[1].replace(/([^<]+)<rt>([^<]*)<\/rt>/g, function(_, b, r) { t += b; y += r; return ''; });
-            segs.push({ t: t, r: y });
-        }
+    function awSegs(word, rd) {          // [{t, r}]: each run of kanji with its reading, and the kana between them (no r)
+        var segs = [], m, re = /<ruby>([\s\S]*?)<\/ruby>|([^<]+)/g, html = furiganaHtml(word, rd);
         var tmp = document.createElement('textarea'), plain = function(h) { tmp.innerHTML = h; return tmp.value; };
+        while ((m = re.exec(html))) {
+            if (m[2]) { segs.push({ t: plain(m[2]) }); continue; }
+            var t = '', y = ''; m[1].replace(/([^<]+)<rt>([^<]*)<\/rt>/g, function(_, b, r) { t += b; y += r; return ''; });
+            segs.push({ t: plain(t), r: plain(y) });
+        }
+        return segs;
+    }
+    // A word given in several spellings has its reading under each (慎(つつし)む・謹(つつし)む; 掴(つか)（捕(つか)・捉(つか)）まえる),
+    // and alternative readings of one spelling sit together under its kanji (脅(おど・おびや)かす), never under the ・ or the kana.
+    function awFuriHtml(base, rd, x0) {
+        var spell = base.split('・'), alts = rd.split(/[・／]/), sep = (rd.match(/[・／]/) || ['・'])[0], segs;
+        var bm = base.match(/^([^（）・]+)（([^（）]+)）(.*)$/);
+        if (bm && alts.length === 1) {
+            var hs = awSegs(bm[1] + bm[3], rd), n = Array.from(bm[1]).length, head = [], hr = '';
+            hs.forEach(function(sg) { if (n > 0) { head.push(sg); n -= Array.from(sg.t).length; if (sg.r) hr += sg.r; } });
+            segs = head.concat([{ t: '（' }]);
+            bm[2].split('・').forEach(function(x, k) { if (k) segs.push({ t: '・' }); segs = segs.concat(awSegs(x, hr)); });
+            segs = segs.concat([{ t: '）' }], hs.slice(head.length));
+        } else if (spell.length > 1 && (alts.length === 1 || alts.length === spell.length)) {
+            segs = [];      // g: each spelling with its ・ kept on one line (障害・障礙・ / 障碍)
+            spell.forEach(function(x, k) { segs = segs.concat(awSegs(x, alts.length === 1 ? rd : alts[k]).map(function(sg) { sg.g = k; return sg; })); if (k < spell.length - 1) segs.push({ t: '・', g: k }); });
+        } else if (spell.length === 1 && alts.length > 1) {
+            var each = alts.map(function(x) { return awSegs(base, x); });
+            var same = each.every(function(e) { return e.length === each[0].length && e.every(function(sg, k) { return sg.t === each[0][k].t && !sg.r === !each[0][k].r; }); });
+            segs = same ? each[0].map(function(sg, k) { return sg.r ? { t: sg.t, r: each.map(function(e) { return e[k].r; }).join(sep) } : sg; }) : [{ t: base, r: rd }];
+        } else segs = awSegs(base, rd);
         var wid = function(str) { return Array.from(str).reduce(function(n, c) { return n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1); }, 0); };
-        return segs.map(function(sg, k) {
-            var t = plain(sg.t);
+        var out = segs.map(function(sg, k) {
+            var t = sg.t;
             if (!sg.r) return escapeHtml(t);
             var ex = Math.max(0, (Array.from(sg.r).length * AW_RT - wid(t)) / 2), atStart = k === 0 && !x0;
             var mg = ex ? ' style="margin:0 ' + ex.toFixed(2) + 'em 0 ' + (atStart ? Math.max(0, ex - 0.5) : ex).toFixed(2) + 'em"' : '';
             return '<span class="aw-k"' + mg + '>' + escapeHtml(t) + '<span class="aw-kr">' + escapeHtml(sg.r) + '</span></span>';
-        }).join('');
+        });
+        if (segs[0].g === undefined) return out.join('');
+        return out.map(function(h, k) { return (k === 0 || segs[k].g !== segs[k - 1].g ? '<span class="aw-sp">' : '') + h + (k === segs.length - 1 || segs[k + 1].g !== segs[k].g ? '</span>' : ''); }).join('');
     }
     function renderArWords(body, r) {
         var passage = r.pages.map(function(pg) { return pg.lines.map(arPlainLine).join(''); }).join('');
@@ -12553,8 +12576,9 @@
                 // furigana under the word (awFuriHtml); a part of speech in brackets after the word (無際限(な), 診察（する）) takes none
                 var pm = w[0].match(/^(.+?)([（(][^（）()]+[）)])$/), base = pm ? pm[1] : w[0], tail = pm ? pm[2] : '', rd = w[1] || '';
                 if (tail && rd) { var tk = tail.slice(1, -1); if (rd.slice(-tail.length) === tail) rd = rd.slice(0, -tail.length); else if (rd.length > tk.length && rd.slice(-tk.length) === tk && !base.endsWith(tk)) rd = rd.slice(0, -tk.length); }
-                // a leading ～ (～折(に)) is not read either
-                var lead = /^[～〜]/.test(base) ? base.charAt(0) : ''; if (lead) { base = base.slice(1); if (rd.charAt(0) === lead) rd = rd.slice(1); }
+                // a ～ (～折(に), 準～) or a bracketed お ((お)見合い) is not read either
+                var lm = base.match(/^(?:[～〜]|[（(][^（）()]*[）)])/), lead = lm ? lm[0] : ''; if (lead) { base = base.slice(lead.length); if (rd.charAt(0) === lead) rd = rd.slice(1); }
+                var tm = base.length > 1 && base.match(/[～〜]$/); if (tm) { base = base.slice(0, -1); tail = tm[0] + tail; if (rd.slice(-1) === tm[0]) rd = rd.slice(0, -1); }
                 return '<div class="aw-row"><button class="aw-say" data-s="' + si + '" data-i="' + i + '"><b class="aw-w">' + escapeHtml(lead) + (rd && rd !== base ? awFuriHtml(base, rd, Array.from(lead).length) : escapeHtml(base)) + escapeHtml(tail) + '</b></button>' +
                     '<span class="aw-ko" lang="' + (/[\uac00-\ud7a3]/.test(w[2]) ? 'ko' : 'ja') + '">' + escapeHtml(w[2]) + '</span>' +
                     '<button class="aw-add' + (inList ? ' in' : '') + '" data-s="' + si + '" data-i="' + i + '" aria-label="' + escapeHtml(w[0]) + 'を単語帳に追加">' + (inList ? '✓' : '＋') + '</button></div>';

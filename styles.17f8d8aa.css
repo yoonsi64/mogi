@@ -564,8 +564,9 @@
         .aw-row:first-child { border-top: none; }
         .aw-say { flex: 0 0 42%; display: flex; flex-direction: column; align-items: flex-start; border: none; background: none; padding: 2px 0 2px 6px; color: var(--text-main); text-align: left; cursor: pointer; }
         .aw-say b { font-family: var(--reading-font); font-size: 1rem; }
-        .aw-say b.aw-w { line-height: 1.5; padding-bottom: 0.8em; }    /* the room under the word for its furigana */
-        .aw-k { position: relative; }
+        .aw-say b.aw-w { line-height: 2.3; margin-top: -0.4em; padding-bottom: 0.4em; }    /* the room under each line of the word for its furigana, so a word that wraps (障害・障礙・障碍) keeps its readings clear of the next line; one line sits exactly as before (line-height 1.5 + 0.8em under it) */
+        .aw-k { position: relative; white-space: nowrap; }    /* a run of kanji is not broken between lines */
+        .aw-sp { white-space: nowrap; }    /* nor is one spelling of a word given in several */
         .aw-kr { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: -0.1em; font-size: 0.55em; font-weight: normal; line-height: 1.2; white-space: nowrap; color: var(--text-sub); }   /* awFuriHtml: centred under its kanji */
         .aw-ko { flex: 1; font-size: 0.85rem; line-height: 1.45; color: var(--text-main); }
         .aw-add { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border-light); background: var(--bg-paper); color: var(--active-blue); font-size: 1rem; font-weight: bold; cursor: pointer; }
