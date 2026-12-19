@@ -566,7 +566,7 @@
         .aw-say b { font-family: var(--reading-font); font-size: 1rem; }
         .aw-say b.aw-w { line-height: 1.5; padding-bottom: 0.8em; }    /* the room under the word for its furigana */
         .aw-k { position: relative; }
-        .aw-kr { position: absolute; top: 100%; margin-top: -0.1em; font-size: 0.55em; font-weight: normal; line-height: 1.2; white-space: nowrap; color: var(--text-sub); }   /* awFuriHtml */
+        .aw-kr { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: -0.1em; font-size: 0.55em; font-weight: normal; line-height: 1.2; white-space: nowrap; color: var(--text-sub); }   /* awFuriHtml: centred under its kanji */
         .aw-ko { flex: 1; font-size: 0.85rem; line-height: 1.45; color: var(--text-main); }
         .aw-add { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border-light); background: var(--bg-paper); color: var(--active-blue); font-size: 1rem; font-weight: bold; cursor: pointer; }
         .aw-add.in { color: var(--correct-color); border-color: var(--correct-color); }

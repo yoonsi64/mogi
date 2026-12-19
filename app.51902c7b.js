@@ -12520,11 +12520,10 @@
         }
         return awSplits[base + '|' + toHiragana(rd)] || null;
     }
-    // Furigana under a 語彙 word, set so the word itself is never spread apart: one reading for each run of kanji (首位 しゅい,
-    // not し・ゅ・い), centred under it, kept together (never spaced out to the run's width); a reading longer than its kanji
-    // runs on under the kana after it (追求する: ついきゅう under 追求 and す) rather than pushing them away, starts no
-    // further left than the word, and keeps clear of the reading before it. The readings hang below the line (absolute),
-    // so nothing in the word moves. Widths in em: a kanji or kana 1, a reading kana 0.55 (AW_RT).
+    // Furigana under a 語彙 word: one reading for each run of kanji (首位 しゅい, not し・ゅ・い), centred under it and kept
+    // together — never spaced out to the run's width. A reading longer than its kanji opens the word up around them to make
+    // room (追求 する), except before the word's first kanji, where it reaches up to half a character into the margin so the
+    // word stays in line with the others (a very long one, 寂寞 じゃくまく・せきばく, moves the word in by the rest). Widths in em: a kanji or kana 1, a reading kana 0.55 (AW_RT).
     var AW_RT = 0.55;
     function awFuriHtml(base, rd, x0) {
         var segs = [], m, re = /<ruby>([\s\S]*?)<\/ruby>|([^<]+)/g, html = furiganaHtml(base, rd);
@@ -12535,14 +12534,12 @@
         }
         var tmp = document.createElement('textarea'), plain = function(h) { tmp.innerHTML = h; return tmp.value; };
         var wid = function(str) { return Array.from(str).reduce(function(n, c) { return n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1); }, 0); };
-        var x = x0 || 0, prevEnd = -1;
-        return segs.map(function(sg) {
-            var t = plain(sg.t), w = wid(t), out;
-            if (!sg.r) { x += w; return escapeHtml(t); }
-            var rw = Array.from(sg.r).length * AW_RT, st = x + (w - rw) / 2;
-            st = Math.max(st, prevEnd + 0.15, 0); prevEnd = st + rw;
-            out = '<span class="aw-k">' + escapeHtml(t) + '<span class="aw-kr" style="left:' + ((st - x) / AW_RT).toFixed(2) + 'em">' + escapeHtml(sg.r) + '</span></span>';
-            x += w; return out;
+        return segs.map(function(sg, k) {
+            var t = plain(sg.t);
+            if (!sg.r) return escapeHtml(t);
+            var ex = Math.max(0, (Array.from(sg.r).length * AW_RT - wid(t)) / 2), atStart = k === 0 && !x0;
+            var mg = ex ? ' style="margin:0 ' + ex.toFixed(2) + 'em 0 ' + (atStart ? Math.max(0, ex - 0.5) : ex).toFixed(2) + 'em"' : '';
+            return '<span class="aw-k"' + mg + '>' + escapeHtml(t) + '<span class="aw-kr">' + escapeHtml(sg.r) + '</span></span>';
         }).join('');
     }
     function renderArWords(body, r) {
