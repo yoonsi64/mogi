@@ -12520,6 +12520,31 @@
         }
         return awSplits[base + '|' + toHiragana(rd)] || null;
     }
+    // Furigana under a 語彙 word, set so the word itself is never spread apart: one reading for each run of kanji (首位 しゅい,
+    // not し・ゅ・い), centred under it, kept together (never spaced out to the run's width); a reading longer than its kanji
+    // runs on under the kana after it (追求する: ついきゅう under 追求 and す) rather than pushing them away, starts no
+    // further left than the word, and keeps clear of the reading before it. The readings hang below the line (absolute),
+    // so nothing in the word moves. Widths in em: a kanji or kana 1, a reading kana 0.55 (AW_RT).
+    var AW_RT = 0.55;
+    function awFuriHtml(base, rd, x0) {
+        var segs = [], m, re = /<ruby>([\s\S]*?)<\/ruby>|([^<]+)/g, html = furiganaHtml(base, rd);
+        while ((m = re.exec(html))) {
+            if (m[2]) { segs.push({ t: m[2] }); continue; }
+            var t = '', y = ''; m[1].replace(/([^<]+)<rt>([^<]*)<\/rt>/g, function(_, b, r) { t += b; y += r; return ''; });
+            segs.push({ t: t, r: y });
+        }
+        var tmp = document.createElement('textarea'), plain = function(h) { tmp.innerHTML = h; return tmp.value; };
+        var wid = function(str) { return Array.from(str).reduce(function(n, c) { return n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1); }, 0); };
+        var x = x0 || 0, prevEnd = -1;
+        return segs.map(function(sg) {
+            var t = plain(sg.t), w = wid(t), out;
+            if (!sg.r) { x += w; return escapeHtml(t); }
+            var rw = Array.from(sg.r).length * AW_RT, st = x + (w - rw) / 2;
+            st = Math.max(st, prevEnd + 0.15, 0); prevEnd = st + rw;
+            out = '<span class="aw-k">' + escapeHtml(t) + '<span class="aw-kr" style="left:' + ((st - x) / AW_RT).toFixed(2) + 'em">' + escapeHtml(sg.r) + '</span></span>';
+            x += w; return out;
+        }).join('');
+    }
     function renderArWords(body, r) {
         var passage = r.pages.map(function(pg) { return pg.lines.map(arPlainLine).join(''); }).join('');
         var total = 0;
@@ -12528,14 +12553,12 @@
             html += '<section class="ar-sec"><h3 class="ar-sec-title">' + escapeHtml(sec.sec) + '</h3><div class="aw-list">' + sec.list.map(function(w, i) {
                 total++;
                 var inList = !!findWordEntry(w[0]);
-                // the reading is a line of its own under the word, from its left edge, as a dictionary prints it (no furigana per
-                // kanji: a reading longer than its kanji spread the word apart and ran into the next kanji's: 盗塁 と うるい)
-                // a part of speech in brackets after the word (無際限(な), 診察（する）) is not read: the reading is the word's
+                // furigana under the word (awFuriHtml); a part of speech in brackets after the word (無際限(な), 診察（する）) takes none
                 var pm = w[0].match(/^(.+?)([（(][^（）()]+[）)])$/), base = pm ? pm[1] : w[0], tail = pm ? pm[2] : '', rd = w[1] || '';
                 if (tail && rd) { var tk = tail.slice(1, -1); if (rd.slice(-tail.length) === tail) rd = rd.slice(0, -tail.length); else if (rd.length > tk.length && rd.slice(-tk.length) === tk && !base.endsWith(tk)) rd = rd.slice(0, -tk.length); }
                 // a leading ～ (～折(に)) is not read either
                 var lead = /^[～〜]/.test(base) ? base.charAt(0) : ''; if (lead) { base = base.slice(1); if (rd.charAt(0) === lead) rd = rd.slice(1); }
-                return '<div class="aw-row"><button class="aw-say" data-s="' + si + '" data-i="' + i + '"><b class="aw-w">' + escapeHtml(lead + base + tail) + '</b><span class="aw-rd">' + (rd && rd !== base ? escapeHtml(rd) : '') + '</span></button>' +
+                return '<div class="aw-row"><button class="aw-say" data-s="' + si + '" data-i="' + i + '"><b class="aw-w">' + escapeHtml(lead) + (rd && rd !== base ? awFuriHtml(base, rd, Array.from(lead).length) : escapeHtml(base)) + escapeHtml(tail) + '</b></button>' +
                     '<span class="aw-ko" lang="' + (/[\uac00-\ud7a3]/.test(w[2]) ? 'ko' : 'ja') + '">' + escapeHtml(w[2]) + '</span>' +
                     '<button class="aw-add' + (inList ? ' in' : '') + '" data-s="' + si + '" data-i="' + i + '" aria-label="' + escapeHtml(w[0]) + 'を単語帳に追加">' + (inList ? '✓' : '＋') + '</button></div>';
             }).join('') + '</div></section>';
