@@ -366,16 +366,16 @@
         } catch (e) { /* storage full: keep going with in-memory data */ }
     }
     // A missed 読み・語彙 question puts its word in your own 単語帳 (not a book's), so the word itself is reviewed (cards,
-    // 意味を書く) and not only this question: 漢字読み・漢検の読み the underlined word with the right reading; 書き取り the
+    // 意味を書く) and not only this question: 漢字読み・漢検の読み the underlined word with the right reading; 書き取り and 表記 the
     // answer's kanji (read as the underlined kana); 文脈規定 the right choice; 言い換え類義 and 用法 the underlined word
     // (言い換え with its paraphrase as the meaning when there is no other). A word already there gets this place added.
-    var MISSED_WORD_TYPES = { 'Kanji Reading': 1, 'Kanken Reading': 1, 'Kanken Writing': 1, 'Context': 1, 'Paraphrases': 1, 'Usage': 1 };
+    var MISSED_WORD_TYPES = { 'Kanji Reading': 1, 'Kanken Reading': 1, 'Kanken Writing': 1, 'Orthography': 1, 'Context': 1, 'Paraphrases': 1, 'Usage': 1 };
     function missedWordToList(q) {
         if (!q || !MISSED_WORD_TYPES[q.type]) return;
         var um = /<u>([\s\S]*?)<\/u>/.exec(q.sentence || ''), u = um ? plainWord(um[1]) : '', ans = q.options ? plainWord(q.options[q.correct || 0]) : '';
         var word = '', reading = '', hint = '';
         if (q.type === 'Kanji Reading' || q.type === 'Kanken Reading') { word = u; reading = toHiragana(ans); }
-        else if (q.type === 'Kanken Writing') { word = ans; reading = toHiragana(u); }
+        else if (q.type === 'Kanken Writing' || q.type === 'Orthography') { word = ans; reading = toHiragana(u); }
         else if (q.type === 'Context') word = ans;
         else { word = u; if (q.type === 'Paraphrases') hint = '≒ ' + ans; }
         word = String(word || '').trim();
@@ -8268,7 +8268,7 @@
             var selectedText = userAnswers[q.id];
             var isCorrect = isAnswered && (selectedText === q.options[q.correct]);
 
-            if (q.type === 'Context' && isAnswered) {
+            if ((q.type === 'Context' || q.type === 'Word Formation') && isAnswered) {          // (語形成: the affix fills its blank the same way)
                 var correctText = q.options[q.correct];
                 sentenceHtml = sentenceHtml.replace(/\[\s*\]/g, '<span class="context-fill tappable-word" data-word="' + correctText + '">' + correctText + '</span>');
             } else if (q.type === 'Grammar' && isAnswered) {
@@ -8280,7 +8280,7 @@
                     return '<span class="context-fill tappable-word" data-word="' + part + '">' + part + '</span>';
                 });
             } else {
-                if (q.type === 'Context' || q.type === 'Grammar') {
+                if (q.type === 'Context' || q.type === 'Word Formation' || q.type === 'Grammar') {
                     sentenceHtml = sentenceHtml.replace(/\[\s*\]/g, '[&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;]');
                 }
                 // 漢検 同音・同訓異字: the underline marks the katakana to write in kanji, not a word to look up
@@ -8298,7 +8298,7 @@
                     var tappable = false;
                     if (q.type === 'Paraphrases') tappable = true;
                     else if (q.type === 'Grammar') tappable = (opt === q.options[q.correct]);
-                    else if (q.type === 'Context') tappable = !!wordDefinitions[plainWord(opt)];          // a choice with furigana is looked up by its plain text
+                    else if (q.type === 'Context' || q.type === 'Word Formation') tappable = !!wordDefinitions[plainWord(opt)];          // a choice with furigana is looked up by its plain text
                     else tappable = (opt === q.options[q.correct] && !!wordDefinitions[plainWord(opt)]);
                     if (tappable) optionText = '<span class="tappable-word" data-word="' + escapeHtml(plainWord(opt)) + '">' + opt + '</span>';
                 }
@@ -10551,6 +10551,7 @@
         var correct = plain(q.options[q.correct]), target = plain((q.sentence.match(/<u>(.*?)<\/u>/) || [])[1]), picked = plain(selectedText);
         var rows = [];
         var head = q.type === 'Kanji Reading' ? '「<b>' + target + '</b>」の読み方は「<b>' + correct + '</b>」'
+            : q.type === 'Orthography' ? '「<b>' + target + '</b>」を漢字で書くと「<b>' + correct + '</b>」'
             : q.type === 'Context' ? '正解' + optLabel(q, q.correct) + '「<b>' + correct + '</b>」'
             : q.type === 'Paraphrases' ? '「<b>' + target + '</b>」≒「<b>' + correct + '</b>」'
             : q.type === 'Usage' ? '正しい使い方は' + optLabel(q, q.correct)
@@ -15406,7 +15407,7 @@
     // JLPT-style score report (目安), shown once every question of the test is answered: 言語知識 and 読解 each
     // scaled to 60 from the share answered correctly (the real test uses equated scaled scores), 聴解 not taken;
     // 参考情報 A/B/C at the official cut-offs (67% / 34%); 合否 against N1's 基準点 19 per section and 100/180 overall.
-    var MOCK_CAT = { 'Kanji Reading': 'v', 'Context': 'v', 'Paraphrases': 'v', 'Usage': 'v', 'Grammar': 'g', 'Composition': 'g', 'Text Grammar': 'g', 'Comprehension': 'r' };
+    var MOCK_CAT = { 'Kanji Reading': 'v', 'Orthography': 'v', 'Word Formation': 'v', 'Context': 'v', 'Paraphrases': 'v', 'Usage': 'v', 'Grammar': 'g', 'Composition': 'g', 'Text Grammar': 'g', 'Comprehension': 'r' };
     function mockReportHtml() {
         var c = { v: { ok: 0, n: 0 }, g: { ok: 0, n: 0 }, r: { ok: 0, n: 0 } }, answered = 0;
         mk.items.forEach(function(it) {
@@ -16145,7 +16146,7 @@
             var underlined = (q.sentence.match(/<u>(.*?)<\/u>/g) || []).map(function(m) { return m.replace(/<rt>.*?<\/rt>/g, '').replace(/<[^>]+>/g, ''); });
             var blankCount = (q.sentence.match(/\[\s*\]|\(\s*\)|（\s*）/g) || []).length;
 
-            if (q.type === 'Kanji Reading' || q.type === 'Paraphrases' || q.type === 'Usage') {
+            if (q.type === 'Kanji Reading' || q.type === 'Orthography' || q.type === 'Paraphrases' || q.type === 'Usage') {
                 if (underlined.length !== 1) add(q, '下線（<u>）の語がちょうど1つではありません');
                 underlined.forEach(function(w) { if (!wordDefinitions[w]) add(q, '下線の語「' + w + '」の定義がありません'); });
             }
@@ -16153,11 +16154,11 @@
                 var stem = (/[一-龯]/.test(underlined[0]) && underlined[0].replace(/[ぁ-ん]+$/, '')) || underlined[0].replace(/[だなにするとたぐく]+$/, ''); stem = stem.slice(0, 2);
                 q.options.forEach(function(o, i) { if (stem && plainWord(o).indexOf(stem) === -1) add(q, '用法の選択肢' + (i + 1) + 'に「' + underlined[0] + '」が含まれていません'); });
             }
-            if (q.type === 'Paraphrases' && q.options) {
+            if ((q.type === 'Paraphrases' || q.type === 'Orthography') && q.options) {
                 var ans = plainWord(q.options[q.correct]);   // furigana in a choice is not part of the word (tap looks it up the same way)
                 if (!wordDefinitions[ans]) add(q, '正解「' + ans + '」の定義がありません');
             }
-            if (q.type === 'Context' || q.type === 'Grammar') {
+            if (q.type === 'Context' || q.type === 'Word Formation' || q.type === 'Grammar') {
                 if (blankCount === 0) add(q, '空欄（[ ] または ( )）がありません');
                 if (q.options) {
                     var parts = answerParts(q.options[q.correct]);
@@ -16803,7 +16804,7 @@
     function paceUnderstood(r) { return r.ok === 1 || r.ok === true || r.und >= 1; }
     // 問題の種類・難易度: each question (a 文章の文法 blank each) answered correctly at least once, with the time it first was
     // (from the answer history; an answer right now in 成績表 without a history entry counts, undated)
-    var QTYPE_ICONS = { 'Kanji Reading': '🀄', 'Context': '🧩', 'Paraphrases': '🔁', 'Usage': '🧭', 'Grammar': '⚙️', 'Composition': '🧱', 'Text Grammar': '📜',
+    var QTYPE_ICONS = { 'Kanji Reading': '🀄', 'Orthography': '🖋️', 'Word Formation': '🔗', 'Context': '🧩', 'Paraphrases': '🔁', 'Usage': '🧭', 'Grammar': '⚙️', 'Composition': '🧱', 'Text Grammar': '📜',
         'Comprehension:short': '📄', 'Comprehension:mid': '📃', 'Comprehension:long': '📘', 'Comprehension:compare': '⚖️', 'Comprehension:search': '🔎',
         'Kanken Reading': '🎴', 'Kanken Writing': '✒️', 'Kanken Homophone': '👥', 'Kanken Radical': '🔣' };
     var QDIFF_ICONS = ['🟢', '🔵', '🟡', '🟠', '🔴'];
@@ -19371,7 +19372,7 @@
     // 誤答ノート by question type: a deck per type (読解 split 短文・中文・長文・統合理解・情報検索), each with its count, the type's overall
     // 正答率 and a 解き直す button; tapping a deck shows only its mistakes. Every mistake carries its type's label.
     var currentMistakeType = 'all';
-    var MX_TYPE_COLORS = { 'Kanji Reading': '#3a6fb0', 'Context': '#2b8a80', 'Paraphrases': '#6a55c2', 'Usage': '#9a6a2a', 'Grammar': '#c0612b',
+    var MX_TYPE_COLORS = { 'Kanji Reading': '#3a6fb0', 'Orthography': '#2f86b6', 'Word Formation': '#a8546a', 'Context': '#2b8a80', 'Paraphrases': '#6a55c2', 'Usage': '#9a6a2a', 'Grammar': '#c0612b',
         'Composition': '#c23b6e', 'Text Grammar': '#8a3fa8', 'Comprehension:short': '#3d8b3d', 'Comprehension:mid': '#2f7a5c', 'Comprehension:long': '#5b7f1f', 'Comprehension:compare': '#2f6f8f', 'Comprehension:search': '#7a6a1f',
         'Kanken Reading': '#4f6d8a', 'Kanken Writing': '#7a5a8a', 'Kanken Homophone': '#8a6a4f', 'Kanken Radical': '#5f7f7f' };
     var MX_TYPE_SUB = { 'Composition': '並べ替え' };
@@ -19406,7 +19407,7 @@
         var decks = {}, catStats = computeCategoryStats();
         entries.forEach(function(en) { var c = statCat(en.q); (decks[c] = decks[c] || []).push(en); });
         // the decks in groups of related types: 文字・語彙, 文法, 読解, 漢検 (each in the test's own order)
-        var MX_GROUPS = [['文字・語彙', ['Kanji Reading', 'Context', 'Paraphrases', 'Usage']], ['文法', ['Grammar', 'Composition', 'Text Grammar']],
+        var MX_GROUPS = [['文字・語彙', ['Kanji Reading', 'Orthography', 'Word Formation', 'Context', 'Paraphrases', 'Usage']], ['文法', ['Grammar', 'Composition', 'Text Grammar']],
             ['読解', ['Comprehension:short', 'Comprehension:mid', 'Comprehension:long', 'Comprehension:compare', 'Comprehension:search']], ['漢検', ['Kanken Reading', 'Kanken Writing', 'Kanken Homophone', 'Kanken Radical']]];
         var grouped = {};
         MX_GROUPS.forEach(function(g) { g[1].forEach(function(c) { grouped[c] = true; }); });
@@ -19621,7 +19622,7 @@
     ];
     function koToJa(s) {
         if (typeof s !== 'string' || !/[\uac00-\ud7a3]/.test(s)) return s;
-        s = s.replace(/(\d+)년 (\d+)월 (\d+)일 발행/g, '$1年$2月$3日発行').replace(/(\d+)년 (\d+)월 (\d+)일/g, '$1年$2月$3日').replace(/(\d+)년/g, '$1年')
+        s = s.replace(/(\d+)년 (\d+)월 (\d+)일 발행/g, '$1年$2月$3日発行').replace(/(\d+)년 (\d+)월 (\d+)일/g, '$1年$2月$3日').replace(/(\d+)년/g, '$1年').replace(/(\d+)쇄/g, '第$1刷')
              .replace(/파이널(\d+)(?!\d*회)/g, '模擬試験 第$1回').replace(/(\d+)회/g, '第$1回').replace(/(\d+)일째/g, '$1日目').replace(/(\d+)일치/g, '$1日分').replace(/출제 (\d+)순위/g, '出題頻度$1位');
         KO_JA_TERMS.forEach(function(p) { s = s.split(p[0]).join(p[1]); });
         return s;
