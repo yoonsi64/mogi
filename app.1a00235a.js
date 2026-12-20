@@ -5431,6 +5431,7 @@
     function showWordInList(id) {
         showWordList();
         var item = document.querySelector('.word-item[data-id="' + id + '"]');
+        while (!item && wlMoreFn && wlMoreFn()) item = document.querySelector('.word-item[data-id="' + id + '"]');          // (further down than the pages shown)
         if (!item) return;
         requestAnimationFrame(function() {
             item.scrollIntoView({ block: 'center' });
@@ -7359,7 +7360,12 @@
         if (currentWordSort === 'kana') items.sort(function(a, b) { return a.word.localeCompare(b.word, 'ja'); });
         else if (activeDeck) items.sort(function(a, b) { return a.added - b.added; });   // a deck: the book's order
         else items.sort(function(a, b) { return b.added - a.added; });
-        content.innerHTML = items.map(function(e, i) {
+        // Drawn WL_PAGE words at a time, more as the list is scrolled near its end (hundreds of words, each with furigana and
+        // its sentences, took a second or two to lay out). A changed book, day, search, order or filter starts again at one
+        // page; coming back keeps as many as were shown.
+        var sig = [activeDeck, wlWeek, wlSearch, currentWordSort, !!getSetting('wlHideLearned', false)].join('|');
+        if (sig !== wlSig) { wlSig = sig; wlShownN = WL_PAGE; }
+        var itemHtml = function(e, i) {
             var d = new Date(e.added);
             return '<div class="word-item" data-id="' + e.id + '">' +
                 '<div class="word-item-word"><span class="word-item-no" aria-hidden="true">' + (i + 1) + '</span>' + entryWordHtml(e) + '<button class="word-item-speak" aria-label="「' + escapeHtml(e.word) + '」を読み上げ" title="読み上げ">🔊</button>' + (isLearned(e) ? '<span class="word-learned" title="カードで3回続けて覚えた">覚えた</span>' : '') + '</div>' +
@@ -7376,15 +7382,19 @@
                 '<div class="dict-row word-item-dicts">' + dictButtonsHtml() + '</div>' +
                 '<button class="word-item-delete" data-id="' + e.id + '" aria-label="削除">×</button>' +
                 '</div>';
-        }).join('');
-        content.querySelectorAll('.word-item').forEach(function(el) {
+        };
+        var moreLabel = function() { return '続きを表示（あと' + (items.length - wlShownN) + '語）'; };
+        content.innerHTML = '<div class="wl-items">' + items.slice(0, wlShownN).map(itemHtml).join('') + '</div>' +
+            (items.length > wlShownN ? '<button class="mx-more wl-more">' + moreLabel() + '</button>' : '');
+        var bind = function(root) {
+        root.querySelectorAll('.word-item').forEach(function(el) {
             el.addEventListener('click', function(ev) {
                 if (ev.target.closest('.word-item-delete, .word-item-open, .dict-row')) return;
                 var entry = wordList.find(function(w) { return w.id === el.dataset.id; });
                 if (entry) openWordSheet({ word: entry.furigana || entry.word, context: entry.context, qid: entry.qid, editId: entry.id });
             });
         });
-        content.querySelectorAll('.word-item-delete').forEach(function(btn) {
+        root.querySelectorAll('.word-item-delete').forEach(function(btn) {
             btn.addEventListener('click', function(ev) {
                 ev.stopPropagation();
                 var entry = wordList.find(function(w) { return w.id === btn.dataset.id; });
@@ -7397,23 +7407,22 @@
                 });
             });
         });
-        setTimeout(fillMissingReadings, 0);
         // 🔊 reads the word only (its reading when known, so kanji aren't misread), never the メモ
-        content.querySelectorAll('.word-item-speak').forEach(function(btn) {
+        root.querySelectorAll('.word-item-speak').forEach(function(btn) {
             btn.addEventListener('click', function(ev) {
                 ev.stopPropagation();
                 var entry = wordList.find(function(w) { return w.id === btn.closest('.word-item').dataset.id; });
                 if (entry) speakText(escapeHtml(ttsWord(entry.word, entry.reading)));
             });
         });
-        content.querySelectorAll('.word-item-dicts .dict-btn').forEach(function(btn) {
+        root.querySelectorAll('.word-item-dicts .dict-btn').forEach(function(btn) {
             btn.addEventListener('click', function(ev) {
                 ev.stopPropagation();
                 var entry = wordList.find(function(w) { return w.id === btn.closest('.word-item').dataset.id; });
                 if (entry) openDictionary(btn.dataset.dict, entry.word, entry.id);
             });
         });
-        content.querySelectorAll('.word-item-open').forEach(function(btn) {
+        root.querySelectorAll('.word-item-open').forEach(function(btn) {
             btn.addEventListener('click', function(ev) {
                 ev.stopPropagation();
                 var qid = parseInt(btn.dataset.qid, 10);
@@ -7423,7 +7432,31 @@
                 startListQuiz([qid], qid, false, 'practice');
             });
         });
+        };
+        bind(content);
+        setTimeout(fillMissingReadings, 0);
+        wlMoreFn = function() {          // the next page; false when all are shown
+            var b = content.querySelector('.wl-more'); if (!b || !b.isConnected) return false;
+            var from = wlShownN; wlShownN = Math.min(items.length, wlShownN + WL_PAGE);
+            var tmp = document.createElement('div'); tmp.innerHTML = items.slice(from, wlShownN).map(function(e, j) { return itemHtml(e, from + j); }).join('');
+            bind(tmp);
+            var box = content.querySelector('.wl-items');
+            while (tmp.firstChild) box.appendChild(tmp.firstChild);
+            if (items.length > wlShownN) { b.textContent = moreLabel(); if (wlObs) { wlObs.unobserve(b); wlObs.observe(b); } }
+            else { b.remove(); if (wlObs) wlObs.disconnect(); }
+            return true;
+        };
+        if (wlObs) { wlObs.disconnect(); wlObs = null; }
+        var mb = content.querySelector('.wl-more');
+        if (mb) {
+            mb.addEventListener('click', function() { wlMoreFn(); });
+            if (typeof IntersectionObserver !== 'undefined') {
+                wlObs = new IntersectionObserver(function(es) { if (es.some(function(x) { return x.isIntersecting; }) && wordlistView.style.display !== 'none') wlMoreFn(); }, { rootMargin: '800px 0px' });
+                wlObs.observe(mb);
+            }
+        }
     }
+    var WL_PAGE = 50, wlShownN = 50, wlSig = '', wlObs = null, wlMoreFn = null;
 
     document.getElementById('wordlist-toggle').addEventListener('click', showWordList);
     document.getElementById('wordlist-export').addEventListener('click', exportWordList);
