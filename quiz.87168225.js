@@ -15797,7 +15797,7 @@
             fullTitle: 'JLPT 급소공략 N1 문자・어휘 2nd EDITION',
             publisher: '다락원',
             authors: '이승근・박병춘 공저',
-            edition: '2018년 9월 10일 발행（전자책 2019년 2월 18일）',
+            edition: '개정판 2018년 9월 10일 발행（전자책 2019년 2월 18일）',
             isbn: '978-89-277-5747-4',
             badge: 'N1',
             color: '#1e88c8',
