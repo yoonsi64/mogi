@@ -4257,11 +4257,16 @@
     function bracketFuriganaHtml(spec) {
         var p = typeof spec === 'string' ? parseBracketFurigana(spec) : spec;
         if (!p) return escapeHtml(spec || '');
-        return p.segs.map(function(s) {
-            if (!s.base) return escapeHtml(s.text);
+        // Kanji with their own [ ] side by side (突[とつ]入[にゅう]) are one word: one <ruby>, so that readings that would
+        // run into each other are drawn as one reading over the word, as for a word without [ ]
+        var out = '', open = false;
+        p.segs.forEach(function(s) {
+            if (!s.base) { if (!s.text) return; if (open) { out += '</ruby>'; open = false; } out += escapeHtml(s.text); return; }
             var sp = Array.from(s.base).length > 1 ? rubySplitFor(s.base, s.rt) : null;          // 実社会[じっしゃかい] → 実(じっ)社(しゃ)会(かい)
-            return '<ruby>' + (sp ? sp.map(function(x) { return escapeHtml(x[0]) + '<rt>' + escapeHtml(x[1]) + '</rt>'; }).join('') : escapeHtml(s.base) + '<rt>' + escapeHtml(s.rt) + '</rt>') + '</ruby>';
-        }).join('');
+            if (!open) { out += '<ruby>'; open = true; }
+            out += sp ? sp.map(function(x) { return escapeHtml(x[0]) + '<rt>' + escapeHtml(x[1]) + '</rt>'; }).join('') : escapeHtml(s.base) + '<rt>' + escapeHtml(s.rt) + '</rt>';
+        });
+        return out + (open ? '</ruby>' : '');
     }
     // ---------- furigana per kanji ----------
     // Every reading the app has seen over a single kanji (the questions' ruby, the reading books' furigana, the
