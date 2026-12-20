@@ -4580,3 +4580,8 @@ body.tt-on #quiz-topbar { display: none !important; }
 .tt-field > span { display: block; margin-bottom: 4px; font-size: 0.78rem; font-weight: bold; color: var(--text-sub); }
 .tt-field select { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--border-dark); background: var(--surface, #fff); color: var(--text-main); font: inherit; font-size: 16px; }
 .tt-new-q { width: 100%; box-sizing: border-box; margin-bottom: 10px; padding: 10px; border: 1px solid var(--border-dark); background: var(--surface, #fff); color: var(--text-main); font: inherit; font-size: 16px; }
+/* 文型さくいん: 500+ rows; the ones off screen are not laid out until they come near (the jump buttons still find them) */
+.gx-row { content-visibility: auto; contain-intrinsic-size: auto 90px; }
+.gx-row:has(> .gx-head[aria-expanded="true"]) { content-visibility: visible; }
+/* 誤答ノート: the button under the items drawn so far (the next ones also come on their own as it nears) */
+.mx-more { display: block; width: 100%; margin: 4px 0 16px; padding: 12px; border: 1px solid var(--border-dark); background: var(--surface, #fff); color: var(--active-blue); font: inherit; font-size: 0.88rem; font-weight: bold; cursor: pointer; }

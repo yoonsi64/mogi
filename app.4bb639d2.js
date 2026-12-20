@@ -213,9 +213,23 @@
         }
     }
 
-    function findQuestion(id) {
-        return quizData.find(function(q) { return q.id == id; });
+    // quizData looked up by id, and by unit (lib|week) and day (lib|week|day): built once, again only if questions are added. 記録, the
+    // badges and 学ぶ asked thousands of times, each a walk through all 8,000+ questions
+    var qIndex = null;
+    function qIdx() {
+        if (!qIndex || qIndex.n !== quizData.length) {
+            var byId = Object.create(null), unit = Object.create(null);
+            quizData.forEach(function(q) {
+                var k = String(q.id); if (!(k in byId)) byId[k] = q;
+                var u = q.lib + '|' + q.week, ud = u + '|' + q.day;
+                (unit[u] || (unit[u] = [])).push(q); (unit[ud] || (unit[ud] = [])).push(q);
+            });
+            qIndex = { n: quizData.length, id: byId, u: unit };
+        }
+        return qIndex;
     }
+    function findQuestion(id) { return qIdx().id[String(id)]; }
+    function unitQuestions(lib, w, d) { return (qIdx().u[lib + '|' + w + (d === undefined ? '' : '|' + d)] || []).slice(); }
 
     // A Text Grammar answer counts as "complete" only when every blank is filled
     function isTextGrammarComplete(q, ans) {
@@ -2441,7 +2455,7 @@
 
     function dayStatus(w, d, lib) {
         lib = lib || DEFAULT_LIB;
-        var qs = quizData.filter(function(q) { return q.lib === lib && q.week === w && q.day === d; });
+        var qs = unitQuestions(lib, w, d);
         var max = 0, earned = 0, answered = 0;
         qs.forEach(function(q) {
             var pts = getEarnedPoints(q);
@@ -15914,7 +15928,7 @@
                 var weekHtml = '';
                 var weekEarned = 0, weekMax = 0;
                 for (var d = 1; d <= daysIn(lib, w); d++) {
-                    var dayQs = quizData.filter(function(q) { return q.lib === lib.id && q.week === w && q.day === d; });
+                    var dayQs = unitQuestions(lib.id, w, d);
                     if (dayQs.length === 0) continue;
                     // During a retake this is the last finished score, kept until the new attempt is complete
                     var shown = homeDayStatus(w, d, lib.id);
@@ -16782,6 +16796,11 @@
     // { all7: [time the 7th type was reached, per day], honban: [end of each sitting that counts], weeks: { wk: time done },
     //   now: { wk, ch, val } } — days and weeks once reached are kept (jlptBadgeExtra), as attemptLog only keeps the latest answers
     function extraBadgeStats() {
+        var k = badgeMemoKey();
+        if (xbMemo.k !== k) { xbMemo.v = extraBadgeStats0(); xbMemo.k = badgeMemoKey(); }
+        return xbMemo.v;
+    }
+    function extraBadgeStats0() {
         var keep = loadJSON('jlptBadgeExtra', {}); keep.all7 = keep.all7 || {}; keep.wk = keep.wk || {};
         var att = attemptLog.filter(function(a) { return a && a.t; }).slice().sort(function(x, y) { return x.t - y.t; });
         var byDay = {}, W = {}, wrongs = {}, nowWk = weekKeyOf(Date.now());
@@ -16827,7 +16846,31 @@
             honban: honban.sort(function(x, y) { return x - y; }), weeks: keep.wk,
             now: { wk: nowWk, ch: ch, val: weeklyValue(ch, B), doneT: keep.wk[nowWk] || 0 } };
     }
+    // The badges are worked out from the whole history (6,000 answers, every book): 記録 and the check after each return to ホーム
+    // took most of a second on a phone. They are kept until something is saved (any localStorage write but the badges' own and
+    // the study clocks, which tick every 10 seconds), the answers grow, or ten minutes pass (for the badges that count time).
+    // A value saved again unchanged (今日の復習 is, on every screen) doesn't count.
+    var badgeDataVer = 0, BADGE_QUIET = /^jlpt(BadgeLog|BadgeExtra|MistakeZero|BadgeDatesFilled|BadgeTiers2|BadgeNew\d+|WeeklyFromSet|StudyTime_.*|WorldTime_.*|TimeSpent)$/;
+    try {
+        (function() {
+            var P = Storage.prototype, set = P.setItem, rm = P.removeItem, clr = P.clear;
+            var bump = function(st, k) { try { if (st === window.localStorage && !BADGE_QUIET.test(String(k))) badgeDataVer++; } catch (e) {} };
+            P.setItem = function(k, v) { try { if (this.getItem(k) !== String(v)) bump(this, k); } catch (e) { bump(this, k); } return set.apply(this, arguments); };          // (the same value again changes nothing)
+            P.removeItem = function(k) { bump(this, k); return rm.apply(this, arguments); };
+            P.clear = function() { bump(this, ''); return clr.apply(this, arguments); };
+        })();
+    } catch (e) {}
+    function badgeMemoKey() {
+        var last = attemptLog[attemptLog.length - 1];
+        return [badgeDataVer, attemptLog.length, last && last.t, Object.keys(reportAnswers).length, Object.keys(allModeMistakes).length, getTodayDateString(), Math.floor(Date.now() / 600000)].join('|');
+    }
+    var badgeMemo = { k: '', v: null }, xbMemo = { k: '', v: null };
     function computeBadges(streaks, bestDay, masteredCount) {
+        var k = badgeMemoKey();
+        if (badgeMemo.k !== k) { badgeMemo.v = computeBadges0(streaks, bestDay, masteredCount); badgeMemo.k = badgeMemoKey(); }          // (its own writes don't count)
+        return badgeMemo.v;
+    }
+    function computeBadges0(streaks, bestDay, masteredCount) {
         streaks = streaks || computeStreaks();
         if (bestDay === undefined) { bestDay = 0; Object.keys(dailyStats).forEach(function(k) { bestDay = Math.max(bestDay, (dailyStats[k] && dailyStats[k].answered) || 0); }); }
         if (masteredCount === undefined) masteredCount = countMastered();
@@ -17016,7 +17059,7 @@
         LIBRARIES.forEach(function(lib) {
             var units = 0, done = 0;
             for (var w = 1; w <= lib.weeks; w++) {
-                var qs = quizData.filter(function(q) { return q.lib === lib.id && q.week === w; });
+                var qs = unitQuestions(lib.id, w);
                 if (!qs.length) continue;
                 units++;
                 if (qs.every(function(q) { return getEarnedPoints(q).answered === getMaxPoints(q); })) done++;
@@ -18706,7 +18749,7 @@
 
         // ---------- 2. Study days + calendar ----------
         // as many weeks as fit at a normal square size (16 on a phone, about 30 on a computer)
-        var statsInnerW = Math.max(280, (statsContent.clientWidth || 360) - 34);
+        var statsInnerW = Math.max(280, (statsLastW || statsContent.clientWidth || 360) - 34);          // (the width kept from the last draw: reading it lays out the old page)
         var WEEKS = Math.max(16, Math.min(53, Math.floor((statsInnerW - 18 + 3) / 21)));
         var start = addDays(mondayOf(new Date()), -(WEEKS - 1) * 7);
         var cells = '';
@@ -18761,8 +18804,7 @@
             if (isMultiLib()) weekRows += '<div class="lib-cov-title">' + escapeHtml(lib.title) + '</div>';
             for (var w = 1; w <= lib.weeks; w++) {
                 var wa = 0, wm = 0;
-                quizData.forEach(function(q) {
-                    if (q.lib !== lib.id || q.week !== w) return;
+                unitQuestions(lib.id, w).forEach(function(q) {
                     wa += getEarnedPoints(q).answered; wm += getMaxPoints(q);
                 });
                 if (!wm) continue;
@@ -18946,7 +18988,7 @@
         checkNewBadges(badges);
         var earned = badges.filter(function(bg) { return badgeLevel(bg) > 0; }).length, bSort = getSetting('badgeSort', 'cat');
         html += '<div class="stat-card" id="badge-card">' +
-            '<div class="stat-card-title">達成バッジ（' + earned + ' / ' + badges.length + '）</div>' + weeklyCardHtml() + badgeSoonHtml(badges) +
+            '<div class="stat-card-title">達成バッジ（' + earned + ' / ' + badges.length + '）</div>' + (!collTab ? '</div>' : weeklyCardHtml() + badgeSoonHtml(badges) +          // (its 1,000+ tiles only on コレクション, where it shows)
             '<div class="badge-sort"><span class="seg" id="badge-sort"><button data-v="cat"' + (bSort !== 'date' ? ' class="active"' : '') + '>種類別</button><button data-v="date"' + (bSort === 'date' ? ' class="active"' : '') + '>獲得順</button></span></div>' +
             '<div class="badge-by-date"' + (bSort === 'date' ? '' : ' hidden') + '>' + badgeLogHtml(badges) + '</div>' +
             '<div class="badge-by-cat"' + (bSort === 'date' ? ' hidden' : '') + '>' + BADGE_CATS.map(function(c) {
@@ -18956,7 +18998,7 @@
                 return '<div class="badge-cat"><span>' + c[1] + '</span><span>' + got + ' / ' + list.length + '</span></div>' +
                     '<div class="badge-grid">' + list.map(badgeTileHtml).join('') + '</div>';
             }).join('') + '</div>' +
-            '<div class="stat-sub" style="margin-top:10px;">バッジをタップすると、条件と獲得した日が見られます。段階のあるバッジは 銅・銀・金・プラチナ・ダイヤ と上がります。</div></div>';
+            '<div class="stat-sub" style="margin-top:10px;">バッジをタップすると、条件と獲得した日が見られます。段階のあるバッジは 銅・銀・金・プラチナ・ダイヤ と上がります。</div></div>');
 
         // ---------- 11. What's counted ----------
         html += '<div class="stat-sub" style="padding: 0 4px 8px;">' +
@@ -19264,8 +19306,11 @@
             entries.sort(function(a, b) { return libOrder(a.q) - libOrder(b.q) || a.q.week - b.q.week || a.q.day - b.q.day; });
         }
 
-        var html = '';
-        entries.forEach(function(entry) {
+        // Drawn MX_PAGE at a time, more as the list is scrolled near its end: thousands of items (each with furigana to fit)
+        // took seconds to lay out. A changed kind or order starts again at one page; coming back keeps as many as were shown.
+        var sig = currentMistakeType + '|' + currentMistakeSort;
+        if (sig !== mxSig) { mxSig = sig; mxShownN = MX_PAGE; }
+        var itemHtml = function(entry) {
             var q = entry.q;
             var desc = describeAnswer(q, entry.answer);
             var explanation = '';
@@ -19286,15 +19331,19 @@
                 ? '<button class="bookmark-delete-btn mistake-delete-btn" data-id="' + q.id + '" title="誤答ノートから削除" style="bottom:auto; top:8px;">×</button>'
                 : '';
 
-            html += '<div class="mistake-item" data-id="' + q.id + '" data-source="' + entry.source + '">' +
+            return '<div class="mistake-item" data-id="' + q.id + '" data-source="' + entry.source + '">' +
                 '<div class="mistake-item-header"><span>' + mxTypeChip(statCat(q)) + qWhere(q) + sourceTag + '</span></div>' +
                 '<div class="mistake-item-sentence">' + previewSentence(q) + '</div>' +
                 '<div class="mistake-explanation"><div>あなたの回答: ' + desc.user + '</div><div><span>正解: ' + desc.correct + '</span></div><div>' + explanation + '</div>' + rationaleHtml + '</div>' +
                 '<div class="mistake-timestamp">' + formatMistakeTime(entry.time) + '</div>' +
                 deleteBtn +
                 '</div>';
-        });
-        mistakesContent.innerHTML = deckHtml + html;
+        };
+        var moreHtml = function() {
+            var left = entries.length - mxShownN;
+            return left > 0 ? '<button class="mx-more">続きを表示（あと' + left + '問）</button>' : '';
+        };
+        mistakesContent.innerHTML = deckHtml + '<div class="mx-items">' + entries.slice(0, mxShownN).map(itemHtml).join('') + '</div>' + moreHtml();
         var shownIds = function(source) { return entries.filter(function(en) { return en.source === source; }).map(function(en) { return en.q.id; }); };
         mistakesContent.querySelectorAll('.mx-all, .mx-dpick').forEach(function(b) {
             b.addEventListener('click', function() {
@@ -19312,7 +19361,8 @@
             });
         });
 
-        document.querySelectorAll('.mistake-item').forEach(function(item) {
+        var bindItems = function(root) {
+        root.querySelectorAll('.mistake-item').forEach(function(item) {
             item.addEventListener('click', function(e) {
                 if (e.target.closest('.mistake-delete-btn')) return;
                 var id = parseInt(item.dataset.id);
@@ -19324,7 +19374,7 @@
                 }
             });
         });
-        document.querySelectorAll('.mistake-delete-btn').forEach(function(btn) {
+        root.querySelectorAll('.mistake-delete-btn').forEach(function(btn) {
             btn.addEventListener('click', function(e) {
                 e.stopPropagation();
                 delete allModeMistakes[parseInt(btn.dataset.id)];
@@ -19332,7 +19382,30 @@
                 showMistakes();
             });
         });
+        };
+        bindItems(mistakesContent);
+        var more = function() {
+            var b = mistakesContent.querySelector('.mx-more'); if (!b) return;
+            var from = mxShownN; mxShownN = Math.min(entries.length, mxShownN + MX_PAGE);
+            var tmp = document.createElement('div'); tmp.innerHTML = entries.slice(from, mxShownN).map(itemHtml).join('');
+            bindItems(tmp);
+            var box = mistakesContent.querySelector('.mx-items');
+            while (tmp.firstChild) box.appendChild(tmp.firstChild);
+            var left = entries.length - mxShownN;
+            if (left > 0) { b.textContent = '続きを表示（あと' + left + '問）'; if (mxObs) { mxObs.unobserve(b); mxObs.observe(b); } }          // (observed again: still near the end, the next page follows)
+            else { b.remove(); if (mxObs) mxObs.disconnect(); }
+        };
+        var mb = mistakesContent.querySelector('.mx-more');
+        if (mxObs) { mxObs.disconnect(); mxObs = null; }
+        if (mb) {
+            mb.addEventListener('click', more);
+            if (typeof IntersectionObserver !== 'undefined') {          // (the next page comes on its own as the end comes near)
+                mxObs = new IntersectionObserver(function(es) { if (es.some(function(x) { return x.isIntersecting; }) && mistakesView.style.display !== 'none') more(); }, { rootMargin: '800px 0px' });
+                mxObs.observe(mb);
+            }
+        }
     }
+    var MX_PAGE = 40, mxShownN = 40, mxSig = '', mxObs = null;
 
     // Shared launcher for bookmark and mistake review lists
     function startListQuiz(ids, startId, bookmarkMode, mode) {
