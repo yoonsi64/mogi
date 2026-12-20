@@ -3813,7 +3813,7 @@
         });
         return { seen: seen, due: due };
     }
-    function deckTitleHtml(t) { return / N1$/.test(t) ? escapeHtml(t.replace(/ N1$/, '')) + '<b class="wl-shelf-lv">N1</b>' : escapeHtml(t); }
+    function deckTitleHtml(t) { var m = / (N[12])$/.exec(t); return m ? escapeHtml(t.slice(0, m.index)) + '<b class="wl-shelf-lv' + (m[1] === 'N2' ? ' n2' : '') + '">' + m[1] + '</b>' : escapeHtml(t); }
     function deckSchedHtml(d) {
         var bk = d.book, cnt = {}, sel = deckDaySel();
         d.words.forEach(function(w) { cnt[w.deckDay] = (cnt[w.deckDay] || 0) + 1; });

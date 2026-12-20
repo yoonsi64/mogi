@@ -1832,6 +1832,7 @@
         .wl-shelf-on { display: inline-block; margin-left: 7px; padding: 1px 8px; border-radius: 999px; background: var(--active-blue); color: #fff; font-size: 0.66rem; font-weight: bold; vertical-align: 2px; letter-spacing: .04em; }
         html.dark .wl-shelf-on { color: #0d1117; }
         .wl-shelf-lv { display: inline-block; background: #E60012; color: #fff; padding: 0 5px; border-radius: 3px; margin-left: 5px; font-size: 0.76rem; vertical-align: 1px; }
+.wl-shelf-lv.n2 { background: #1565C0; }
         .wl-shelf-check { flex-shrink: 0; color: var(--active-blue); font-weight: bold; font-size: 1.15rem; line-height: 1; }
         .wl-shelf .lib-body { padding: 8px 10px 10px; }
         .wl-shelf .wl-sched { padding: 0; }
