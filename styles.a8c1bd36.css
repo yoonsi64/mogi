@@ -4508,8 +4508,8 @@ html.no-furigana .tutor.tt-furi-on rt { display: revert; }       /* the チュ�
 .home-tile.tt-tile.due { border-color: var(--active-blue); }
 .home-tile.tt-tile.due small { color: var(--active-blue); font-weight: bold; }
 .tt-hub { padding-top: 4px; }
-.tt-hub-meta { display: flex; gap: 16px; margin-top: 10px; font-size: 0.82rem; color: var(--text-sub); }
-.tt-hub-meta b { color: var(--text-main, inherit); font-size: 0.95rem; }
+.tt-hub-meta { display: flex; gap: 12px; margin-left: auto; font-size: 0.78rem; font-weight: normal; letter-spacing: 0; color: var(--text-sub); }
+.tt-hub-meta b { color: var(--text-main, inherit); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
 .tt-hub-rv .practice-btn { margin: 0; }
 .tt-sess { display: flex; align-items: stretch; gap: 6px; border-top: 1px solid var(--border-light); padding: 10px 0; }
 .tt-sess:first-of-type { border-top: none; padding-top: 2px; }
@@ -4520,8 +4520,8 @@ html.no-furigana .tutor.tt-furi-on rt { display: revert; }       /* the チュ�
 .tt-sess-sub { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-sub); }
 .tt-sess-sub em { font-style: normal; font-weight: bold; color: var(--active-blue); }
 .tt-sess.end .tt-sess-sub em { color: #2f8f5b; }
-.tt-sess-del { flex: none; align-self: center; border: 1px solid var(--border-light); background: none; color: var(--text-sub); border-radius: 14px; padding: 4px 10px; font-size: 0.75rem; min-height: 30px; cursor: pointer; }
-.tt-sess-del.sure { border-color: var(--incorrect-color); color: var(--incorrect-color); font-weight: bold; }
+.tt-sess-del { flex: none; align-self: center; border: none; background: none; color: var(--text-sub); padding: 4px 2px 4px 8px; font-size: 0.75rem; min-height: 32px; cursor: pointer; }
+.tt-sess-del.sure { color: var(--incorrect-color); font-weight: bold; }
 .tt-rvnote { display: block; margin-top: 4px; font-size: 0.85rem; font-weight: normal; }
 .home-tiles .home-tile b, .home-tiles .omk-tile-main { letter-spacing: -0.02em; }
 .tt-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -4534,3 +4534,49 @@ body.tt-on #quiz-topbar { display: none !important; }
 .gd-top-title { min-width: 0; }
 .gd-top-title small { display: inline-block; white-space: nowrap; }
 .gd-st.next { row-gap: 2px; }
+/* チューター: the pair you mix up, side by side; 聞いて選ぶ */
+.tt-cxh span { font-weight: normal; color: var(--text-sub); font-size: 0.78rem; margin-left: 4px; }
+.tt-cx { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 8px; }
+.tt-cxc { border: 1px solid var(--border-light); border-radius: 8px; padding: 8px 10px; font-size: 0.85rem; line-height: 1.5; min-width: 0; }
+.tt-cxc.me { border-color: var(--active-blue); }
+.tt-cxc > b { display: block; font-size: 0.98rem; }
+.tt-cxr { display: block; font-size: 0.75rem; color: var(--text-sub); }
+.tt-cxm { margin-top: 2px; }
+.tt-cxe { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border-light); font-size: 0.82rem; }
+.tt-cxe b { color: var(--active-blue); }
+.tt-cxn { margin-top: 6px; font-size: 0.78rem; color: var(--text-sub); }
+.tt-say-s { padding: 2px 10px; font-size: 0.78rem; margin-left: 8px; border-radius: 12px; vertical-align: middle; }
+.tt-cxs { border: none; background: none; padding: 0 2px; font-size: 0.85rem; cursor: pointer; }
+/* チューター's page: the review line, 続きから, 新しく始める (one source at a time), 完了したセッション */
+.tt-hub-rv .stat-card-title, .tt-hub-done .stat-card-title { display: flex; align-items: baseline; }
+.tt-hub-line { display: flex; align-items: baseline; gap: 12px; margin: 0 0 14px; padding: 10px 12px; border-left: 3px solid var(--active-blue); background: var(--surface, #fff); font-size: 0.88rem; }
+.tt-hub-line b { font-variant-numeric: tabular-nums; }
+.tt-hub-intro { margin: 0 0 14px; font-size: 0.85rem; line-height: 1.7; color: var(--text-sub); }
+.tt-sess .tt-sess-sub em::after { content: ' ›'; }
+.tt-sess.end .tt-sess-sub em::after { content: ' ✓'; }
+.stat-card-title + .tt-sess { border-top: none; padding-top: 2px; }
+.tt-src { display: flex; width: 100%; box-sizing: border-box; }
+.tt-src button { flex: 1; min-width: 0; padding: 8px 2px; font-family: inherit; white-space: nowrap; }
+.tt-panel { padding-top: 12px; }
+.tt-lead { margin: 0 0 10px; font-size: 0.82rem; line-height: 1.6; color: var(--text-sub); }
+.tt-pick { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; box-sizing: border-box; padding: 10px 4px; border: none; border-top: 1px solid var(--border-light); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tt-pick:last-child { border-bottom: 1px solid var(--border-light); }
+.tt-pick > span { flex: 1; min-width: 0; font-size: 0.95rem; font-weight: bold; }
+.tt-pick > em { flex: none; font-style: normal; font-size: 0.82rem; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.tt-pick > em::after { content: '›'; margin-left: 10px; font-size: 1.1rem; color: var(--active-blue); }
+.tt-pick.tt-pat > span { font-weight: normal; }
+.tt-pick.tt-pat b { display: block; color: var(--active-blue); font-size: 0.95rem; }
+.tt-pick.tt-pat small { display: block; margin-top: 2px; font-size: 0.78rem; color: var(--text-sub); }
+.tt-pick:focus-visible, .tt-src button:focus-visible { outline: 2px solid var(--active-blue); outline-offset: -2px; }
+.tt-gp { margin: 0 0 12px; padding: 0; list-style: none; counter-reset: gp; }
+.tt-gp li { display: flex; align-items: baseline; gap: 10px; padding: 6px 0; border-top: 1px solid var(--border-light); font-size: 0.88rem; counter-increment: gp; }
+.tt-gp li::before { content: counter(gp); flex: none; width: 1.4em; color: var(--text-sub); font-size: 0.78rem; text-align: right; font-variant-numeric: tabular-nums; }
+.tt-gp li span { flex: 1; min-width: 0; }
+.tt-gp li em { flex: none; font-style: normal; font-size: 0.78rem; color: var(--incorrect-color); font-variant-numeric: tabular-nums; }
+.practice-btn.tt-go1 { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; margin: 4px 0 0; }
+.practice-btn.tt-go1 small { font-weight: normal; font-size: 0.78rem; opacity: 0.85; }
+.tt-field { display: block; margin-bottom: 10px; }
+.tt-field[hidden] { display: none; }
+.tt-field > span { display: block; margin-bottom: 4px; font-size: 0.78rem; font-weight: bold; color: var(--text-sub); }
+.tt-field select { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--border-dark); background: var(--surface, #fff); color: var(--text-main); font: inherit; font-size: 16px; }
+.tt-new-q { width: 100%; box-sizing: border-box; margin-bottom: 10px; padding: 10px; border: 1px solid var(--border-dark); background: var(--surface, #fff); color: var(--text-main); font: inherit; font-size: 16px; }
