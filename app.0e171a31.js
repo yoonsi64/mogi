@@ -3784,6 +3784,7 @@
         return d.words.map(function(w) {
             if (!byId[w.id]) return JSON.parse(JSON.stringify(w));
             var e = Object.assign(JSON.parse(JSON.stringify(w)), byId[w.id], { context: w.context, ctxTr: w.ctxTr, others: w.others, source: w.source, deckDay: w.deckDay });
+            if (w.wtype) { e.wtype = w.wtype; if (e.meaning === w.meaning + '\u3000（' + w.wtype + '）') e.meaning = w.meaning; } else delete e.wtype;   // the book's (する)/(な), once kept at the end of the meaning, is a badge now
             if (/^[〜～]/.test(w.reading || '') && '〜' + e.reading === w.reading) e.reading = w.reading;   // saved before 〜 readings kept their 〜 (のすえ → 〜のすえ); a reading the user changed stays
             if (!w.furigana && e.furigana && toHiragana(e.reading || '') === toHiragana(w.reading || '')) e.furigana = '';   // placed again with the current furigana rules (the deck's reading, unchanged by the user)
             return e;
@@ -4358,6 +4359,9 @@
         return chars.map(function(c, i) { var piece = rd.substr(at, found[0][i].length); at += found[0][i].length; return [c, piece]; });
     }
     // Furigana for a saved word: your own [ ] version first, otherwise the reading over the kanji part
+    // the book's word type (する, な: JLPT N1 단기 합격) as a small badge after the word
+    var WORD_TYPE_TITLE = { 'する': '「する」を付けて動詞としても使う', 'な': '「な」を付けて名詞を修飾する（な形容詞）' };
+    function wordTypeHtml(e) { return e && e.wtype ? '<span class="word-type" title="' + escapeHtml(WORD_TYPE_TITLE[e.wtype] || e.wtype) + '">' + escapeHtml(e.wtype) + '</span>' : ''; }
     function entryWordHtml(e) {
         return e.furigana ? bracketFuriganaHtml(e.furigana) : furiganaHtml(e.word, e.reading);
     }
@@ -5721,7 +5725,7 @@
         body.innerHTML = '<div class="flash-card anki' + (flash.revealed ? ' revealed' : '') + '">' +
             (label ? '<div class="flash-source">' + escapeHtml(label) + '</div>' : '') +
             srsKindHtml(e) +
-            '<div class="flash-word">' + (flash.revealed ? entryWordHtml(e) : escapeHtml(e.word)) + '</div>' +
+            '<div class="flash-word">' + (flash.revealed ? entryWordHtml(e) + wordTypeHtml(e) : escapeHtml(e.word)) + '</div>' +
             (flash.revealed ?
                 '<hr class="fc-answer">' +
                 '<div class="flash-meaning' + (e.meaning ? '' : ' empty') + '">' + (e.meaning ? escapeHtml(e.meaning) : '（意味・メモなし）') + '</div>' +
@@ -7368,7 +7372,7 @@
         var itemHtml = function(e, i) {
             var d = new Date(e.added);
             return '<div class="word-item" data-id="' + e.id + '">' +
-                '<div class="word-item-word"><span class="word-item-no" aria-hidden="true">' + (i + 1) + '</span>' + entryWordHtml(e) + '<button class="word-item-speak" aria-label="「' + escapeHtml(e.word) + '」を読み上げ" title="読み上げ">🔊</button>' + (isLearned(e) ? '<span class="word-learned" title="カードで3回続けて覚えた">覚えた</span>' : '') + '</div>' +
+                '<div class="word-item-word"><span class="word-item-no" aria-hidden="true">' + (i + 1) + '</span>' + entryWordHtml(e) + wordTypeHtml(e) + '<button class="word-item-speak" aria-label="「' + escapeHtml(e.word) + '」を読み上げ" title="読み上げ">🔊</button>' + (isLearned(e) ? '<span class="word-learned" title="カードで3回続けて覚えた">覚えた</span>' : '') + '</div>' +
                 '<div class="word-item-meaning' + (e.meaning ? '' : ' empty') + '">' + (e.meaning ? escapeHtml(e.meaning) : 'タップして意味・メモを追加') + '</div>' +
                 '<div class="word-item-def' + (e.writeDef ? '' : ' empty') + '">' + (e.writeDef ? '<b>書く練習</b>' + escapeHtml(e.writeDef) : '✎ タップして書く練習の定義を追加') + '</div>' +
                 (e.context ? '<div class="word-item-context">' + highlightIn(e.context, e.word) + (e.ctxTr ? '<div class="word-item-tr">' + escapeHtml(e.ctxTr) + '</div>' : '') + '</div>' : '') +

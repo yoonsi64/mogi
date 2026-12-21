@@ -1753,6 +1753,7 @@
         .toggle-chip { padding: 6px 12px; border: 1px solid var(--border-light); background: var(--surface); color: var(--text-sub); border-radius: 16px; font-size: 0.78rem; font-weight: bold; }
         .toggle-chip.on { background: var(--accent-soft); border-color: var(--active-blue); color: var(--active-blue); }
         .hide-furigana .word-item-word rt { visibility: hidden; }
+        .word-type { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 1px 7px; font-size: 0.65rem; font-weight: bold; line-height: 1.5; color: var(--text-sub); border: 1px solid var(--border-light); border-radius: 10px; font-family: var(--gothic); }
         .word-learned { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 1px 7px; font-size: 0.65rem; font-weight: bold; color: var(--correct-color); border: 1px solid var(--correct-color); border-radius: 10px; font-family: var(--gothic); }
         mark.word-highlight { background: #ffe066; color: inherit; border-radius: 3px; padding: 0 1px; box-decoration-break: clone; -webkit-box-decoration-break: clone; animation: wordPulse 0.9s ease-out 2; }
         html.dark mark.word-highlight { background: rgba(255, 214, 0, 0.38); }
