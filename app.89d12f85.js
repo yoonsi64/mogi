@@ -2527,10 +2527,10 @@
         return !!libOpenNow[lib.id];
     }
     // a section whose subtitle lists grammar (新完全マスター文法: 〜が早いか・〜や／〜や否や・…): one pill per grammar point,
-    // under the heading, alternatives of one point (／) kept together in its pill
+    // under the heading, alternatives of one point (／) kept together in its pill; a point may begin before its 〜 (ただ〜のみ)
     function grammarPills(sub) {
         if (!sub || sub.indexOf('〜') !== 0) return '';
-        return '<div class="gram-pills">' + sub.split(/・(?=〜)/).map(function(g) { return '<span class="gram-pill">' + escapeHtml(g) + '</span>'; }).join('') + '</div>';
+        return '<div class="gram-pills">' + sub.split(/・(?=[^・]*〜)/).map(function(g) { return '<span class="gram-pill">' + escapeHtml(g) + '</span>'; }).join('') + '</div>';
     }
     // Every section in every book is laid out the same way: the title and the score on the first line, then what is in
     // it: the grammar points as pills (新完全マスター文法), anything else (問題の種類, a description, 001〜030) as one
@@ -17795,7 +17795,7 @@
         sc.onerror = function() { gidxWhyAsked = false; if (sc.parentNode) sc.parentNode.removeChild(sc); };
         document.head.appendChild(sc);
     }
-    var GIDX_SRC = 'gramidx.98ffd95d.js', gidxLoading = false, gidxWaiters = [], gidxByPat = null, gidxE = null, gidxSim = {};
+    var GIDX_SRC = 'gramidx.124346c3.js', gidxLoading = false, gidxWaiters = [], gidxByPat = null, gidxE = null, gidxSim = {};
     var grammarView = document.getElementById('grammar-view'), grammarContent = document.getElementById('grammar-content');
     var gidxState = { q: '', missed: false, lv: 0, open: -1 };          // kept while the app is open: the search, the filters, the open entry
     var gidxQuiz = null;          // 文型クイズ in progress: { items: [{ i, t }], pos, log, cur }
@@ -19704,7 +19704,7 @@
         ['출제 예상 문자・어휘', '出題予想 文字・語彙'], ['실전 모의고사', '実戦模擬試験'], ['종합 모의고사', '総合模擬試験'], ['최종 모의고사', '最終模擬試験'], ['파이널 테스트', '模擬試験'], ['파이널', '模擬試験'],
         ['예상 문제', '予想問題'], ['내용 이해 - 단문', '内容理解（短文）'], ['내용 이해 - 중문', '内容理解（中文）'], ['내용 이해 - 장문', '内容理解（長文）'],
         ['종합 이해', '統合理解'], ['주장 이해', '主張理解'], ['정보 검색', '情報検索'],
-        ['언어 지식', '言語知識'], ['문자・어휘', '文字・語彙'], ['연습 문제', '練習問題'], ['한자 읽기', '漢字読み'], ['문맥 구성', '文脈規定'], ['유의 표현', '言い換え類義'], ['풀이 방법 설명', '解き方の説明'], ['풀이 방법', '解き方'], ['역접', '逆接'], ['순접', '順接'],     // JLPT N1 단기 합격's 연습 문제
+        ['언어 지식', '言語知識'], ['문자・어휘', '文字・語彙'], ['연습 문제', '練習問題'], ['한자 읽기', '漢字読み'], ['문맥 구성', '文脈規定'], ['유의 표현', '言い換え類義'], ['풀이 방법 설명', '解き方の説明'], ['풀이 방법', '解き方'], ['역접', '逆接'], ['순접', '順接'], ['조금・유일', '少し・唯一'], ['범위', '範囲'],     // JLPT N1 단기 합격's 연습 문제
         ['한자읽기', '漢字読み'], ['문맥규정', '文脈規定'], ['유의표현', '言い換え類義'], ['용법', '用法'],
         ['서간문', '書簡文'], ['수필문', '随筆'], ['설명문', '説明文'], ['논설문', '論説文'], ['기사문', '記事'], ['평론문', '評論文'],
         ['안내문', '案内文'], ['정보문', '資料'], ['광고문', '広告'], ['소설', '小説'], ['칼럼', 'コラム'], ['편지', '手紙'],
