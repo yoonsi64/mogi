@@ -15610,8 +15610,7 @@
     // ids 45000 + (회−1)*100 + 問. week = 회, day = 問題1〜6.
     // Misprints corrected at the user's request (2026-12-21): 1회 問25 「派手は服装」→「派手な服装」, 2회 問7 「ください.」→「。」,
     // 3회 問26 「人をの差別」→「人を差別」, and 2회 問4, printed as a 表記 item (きし with the choices 辺・崖・底・岸) under 問題1's
-    // reading direction, is a 漢字読み question like the rest of 問題1: 岸 underlined, with reading-style distractors of
-    // our own (ぎし・がん・きじ); the answer stays ④ きし, as in the book's key.
+    // reading direction, is a 漢字読み question like the rest of 問題1: 岸 underlined, the choices are the printed kanji's readings.
     // Answers: the book's key (정답 pp.231・234・237). 1회 問題3・4 print their direction with 「、」.
     var BK2 = 'boka-n2';
     var BK2_D = ["＿＿＿の言葉の読み方として最もよいものを、1・2・3・4から一つ選びなさい。", "＿＿＿の言葉を漢字で書くとき、最もよいものを1・2・3・4から一つ選びなさい。", "（　　）に入れるのに最もよいものを1・2・3・4から一つ選びなさい。", "（　　）に入れるのに最もよいものを1・2・3・4から一つ選びなさい。", "＿＿＿の言葉に意味が最も近いものを、1・2・3・4から一つ選びなさい。", "次の言葉の使い方として最もよいものを、1・2・3・4から一つ選びなさい。"];
@@ -15655,7 +15654,7 @@
         bk2Q(2, 1, "Kanji Reading", "相手の<ruby>提案<rt>ていあん</rt></ruby>を<u>快く</u>受け入れる。", ["いさぎよく", "こころよく", "いちじるしく", "まぎらわしく"], 1),
         bk2Q(2, 2, "Kanji Reading", "このテーブルは<u>頑丈</u>にできている。", ["がんじょう", "けんじょう", "がんこ", "けんこ"], 0),
         bk2Q(2, 3, "Kanji Reading", "<ruby>歯<rt>は</rt></ruby>の<u>治療</u>を受ける。", ["しりょ", "ちりょ", "しりょう", "ちりょう"], 3),
-        bk2Q(2, 4, "Kanji Reading", "川の<u>岸</u>にたくさんの花が咲いている。", ["ぎし", "がん", "きじ", "きし"], 3),
+        bk2Q(2, 4, "Kanji Reading", "川の<u>岸</u>にたくさんの花が咲いている。", ["あたり", "がけ", "そこ", "きし"], 3),
         bk2Q(2, 5, "Kanji Reading", "二つのチームが<ruby>優勝<rt>ゆうしょう</rt></ruby>を<u>競って</u>いる。", ["あらそって", "うばって", "きそって", "はらって"], 2),
         bk2Q(2, 6, "Orthography", "<ruby>地震<rt>じしん</rt></ruby>に<u>そなえて</u>食べ物や水を用意する。", ["与えて", "備えて", "準えて", "蓄えて"], 1),
         bk2Q(2, 7, "Orthography", "<u>しばふ</u>の中に入らないでください。", ["草原", "芝生", "庭園", "土地"], 1),
