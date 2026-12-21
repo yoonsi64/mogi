@@ -19603,6 +19603,9 @@
     // the rest of the app. Only book titles and people's / publishers' names stay in Korean. Applied once at start-up,
     // so the data can keep the books' wording and new units are converted the same way.
     var KO_JA_TERMS = [
+        // JLPT N1 단기 합격's DAY sections (first: 경어 and 명사 alone are converted further down)
+        ['경어와 함께 사용하는 말', '敬語と一緒に使う言葉'], ['경어 표현', '敬語表現'], ['관용 표현', '慣用表現'], ['존경어', '尊敬語'], ['겸양어', '謙譲語'],
+        ['의성어', '擬音語'], ['의태어', '擬態語'], ['접두어', '接頭語'], ['접미어', '接尾語'], ['글자', '字'], ['일반', '一般'], ['복합', '複合'], ['그 외', 'その他'],
         ['콕콕 실전문제', '実戦問題'], ['실전문제', '実戦問題'], ['사역·수동·사역수동 표현', '使役・受身・使役受身の表現'], ['접속사·부사·기타', '接続詞・副詞・その他'],
         ['N1 문법 ', 'N1文法 '], ['문법', '文法'], ['경어', '敬語'], ['조사', '助詞'], ['종이책', '紙の本'], [' 편저', ' 編著'],
         ['Part 1 유형별 독해 문제 공략하기', 'Part 1 タイプ別 読解問題の攻略'], ['Part 2 파이널 테스트', 'Part 2 模擬試験'],
