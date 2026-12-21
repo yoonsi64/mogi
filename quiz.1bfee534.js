@@ -15608,7 +15608,7 @@
     );
     // ===== 한권으로 끝내기 보카 N2 (다락원)：실전 모의고사 1〜3회 문자・어휘（問題1〜6, pp.210–230）=====
     // ids 45000 + (회−1)*100 + 問. week = 회, day = 問題1〜6 (2회 問4 is a 表記 item printed in 問題1, so it stays there).
-    // No answer key was supplied with the pages: the answers are Claude's own. 1회 問題3・4 print their direction with 「、」.
+    // Answers: the book's key (정답 pp.231・234・237). 1회 問題3・4 print their direction with 「、」.
     var BK2 = 'boka-n2';
     var BK2_D = ["＿＿＿の言葉の読み方として最もよいものを、1・2・3・4から一つ選びなさい。", "＿＿＿の言葉を漢字で書くとき、最もよいものを1・2・3・4から一つ選びなさい。", "（　　）に入れるのに最もよいものを1・2・3・4から一つ選びなさい。", "（　　）に入れるのに最もよいものを1・2・3・4から一つ選びなさい。", "＿＿＿の言葉に意味が最も近いものを、1・2・3・4から一つ選びなさい。", "次の言葉の使い方として最もよいものを、1・2・3・4から一つ選びなさい。"];
     var bk2Q = function(t, n, type, sentence, options, correct) {
