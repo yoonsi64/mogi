@@ -2842,7 +2842,7 @@
     }
     // drag by the grip: the card follows the finger, the others make room (sliding into place), the page scrolls when the
     // book is dragged toward the top or bottom edge; let go and the shelf's order is saved
-    function libDrag(sh, card, grip) {
+    function libDrag(sh, card, grip, onSave) {
         if (!grip) return;
         function scroller() {
             for (var e = sh.parentElement; e && e !== document.body; e = e.parentElement) {
@@ -2912,7 +2912,7 @@
                 card.classList.remove('lib-dragging'); card.style.transform = '';
                 anc.forEach(function(x) { x.style.overflowAnchor = ''; });
                 cards().forEach(function(x) { x.style.transition = ''; x.style.transform = ''; });
-                if (moved) libSaveShelf(sh);
+                if (moved) (onSave || libSaveShelf)(sh);
             }
             // on the window: moving the card in the page ends the grip's pointer capture
             window.addEventListener('pointermove', move, { passive: false }); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
@@ -3828,11 +3828,69 @@
             '<div class="wl-sched">' + cells + '</div>' +
             '<div class="lib-info">' + escapeHtml(d.title) + (bk.author ? '<br>' + escapeHtml(bk.author) + ' 著' : '') + '<br>' + escapeHtml(bk.publisher || '') + (bk.year ? '　' + escapeHtml(bk.year) + '年' : '') + '</div>';
     }
+    // 単語帳を選ぶ › 並び替え: the 学ぶ shelves' four orders for the word books. 標準 is the learner's own order (編集: drag ≡;
+    // kept in jlptDeckOrder, books not in it follow in their listed order); 最近使った順 = the last card studied in the book
+    // (カード・書いて覚える); 進んでいる順 = the % on the card; 名前順 = the title. Ties keep the 標準 order. マイ単語帳 stays on top.
+    // The choice is kept in jlptDeckSort (its own, not the 学ぶ shelves'). The order is worked out when the 単語帳 opens or the
+    // order is changed; tapping a book or a day keeps it, so a card never moves under the finger.
+    var DECK_SORTS = [['std', '標準'], ['recent', '最近使った順'], ['progress', '進んでいる順'], ['name', '名前順']];
+    var deckSortBy = null, deckEditing = false, deckShownOrder = null;
+    function deckSortGet() {
+        if (deckSortBy === null) {
+            var v = null;
+            try { v = localStorage.getItem('jlptDeckSort'); } catch (e) {}
+            deckSortBy = DECK_SORTS.some(function(x) { return x[0] === v; }) ? v : 'std';
+        }
+        return deckSortBy;
+    }
+    function deckSortSet(v) { deckSortBy = v; try { localStorage.setItem('jlptDeckSort', v); } catch (e) {} }
+    function deckSavedList(d) { return activeDeck === d.id ? wordList : loadJSON(deckStoreKey(d.id), []); }
+    function deckLastStudied(list) {
+        var t = 0;
+        (Array.isArray(list) ? list : []).forEach(function(e) {
+            if (!e) return;
+            t = Math.max(t, e.lastReviewed || 0, (e.srs && e.srs.lt) || 0, (e.wsrs && e.wsrs.lt) || 0, (e.wwsrs && e.wwsrs.lt) || 0);
+        });
+        return t;
+    }
+    function deckOrdered() {
+        var by = deckEditing ? 'std' : deckSortGet(), saved = loadJSON('jlptDeckOrder', []);
+        if (!Array.isArray(saved)) saved = [];
+        var std = WORD_DECKS.map(function(d, i) { var k = saved.indexOf(d.id); return [d, k < 0 ? 1e6 + i : k]; })
+            .sort(function(x, y) { return x[1] - y[1]; }).map(function(p) { return p[0]; });
+        if (deckShownOrder) {          // as last shown; a book added since goes after them
+            var at = function(d, i) { var k = deckShownOrder.indexOf(d.id); return k < 0 ? 1e6 + i : k; };
+            return std.map(function(d, i) { return [d, at(d, i)]; }).sort(function(x, y) { return x[1] - y[1]; }).map(function(p) { return p[0]; });
+        }
+        var key = {};
+        if (by === 'recent') std.forEach(function(d) { key[d.id] = -deckLastStudied(deckSavedList(d)); });
+        else if (by === 'progress') std.forEach(function(d) { key[d.id] = -(deckStudyStats(deckSavedList(d)).seen / (d.words.length || 1)); });
+        var out = by === 'std' ? std : std.map(function(d, i) { return [d, i]; }).sort(function(x, y) {
+            if (by === 'name') return x[0].title.localeCompare(y[0].title, 'ja', { numeric: true }) || x[1] - y[1];
+            return key[x[0].id] - key[y[0].id] || x[1] - y[1];
+        }).map(function(p) { return p[0]; });
+        deckShownOrder = out.map(function(d) { return d.id; });
+        return out;
+    }
+    function deckSortHtml() {
+        var cur = deckSortGet();
+        return '<div class="sort-controls lib-sort wl-deck-sort" role="group" aria-label="単語帳の並び替え"><span class="lib-sort-label" aria-hidden="true">並び替え</span><span class="seg sort-seg">' +
+            DECK_SORTS.map(function(x) { var on = x[0] === cur && !deckEditing; return '<button data-sort="' + x[0] + '" class="' + (on ? 'active' : '') + '" aria-pressed="' + on + '">' + x[1] + '</button>'; }).join('') + '</span>' +
+            '<button class="lib-edit-btn' + (deckEditing ? ' active' : '') + '" aria-pressed="' + deckEditing + '">' + (deckEditing ? '完了' : '編集') + '</button></div>' +
+            (deckEditing ? '<div class="lib-edit-note">≡ をドラッグして単語帳の並びを変えると、それが「標準」の順になります。</div>' : '');
+    }
+    function deckSaveOrder(sh) {
+        var ids = [].map.call(sh.querySelectorAll(':scope > .lib-card'), function(e) { return e.dataset.deck; });
+        try { localStorage.setItem('jlptDeckOrder', JSON.stringify(ids)); } catch (e) {}
+        deckShownOrder = ids;
+    }
+    // re-drawn where it was: the page keeps its place (folding the open book while editing would move it)
+    function deckRedraw() { var y = window.scrollY; renderDeckPicker(); window.scrollTo(0, y); }
     function renderDeckPicker() {
         var box = document.getElementById('wl-decks'); if (!box) return;
         var mine = activeDeck ? (myWordList || []) : wordList, closed = getSetting('wlBookClosed', false);
         var card = function(id, title, meta, cover, ink, list, total, sched) {
-            var on = (activeDeck || '') === id, st = deckStudyStats(list), pct = total ? Math.round(st.seen / total * 100) : 0, open = on && sched && !closed;
+            var on = (activeDeck || '') === id, st = deckStudyStats(list), pct = total ? Math.round(st.seen / total * 100) : 0, open = on && sched && !closed && !deckEditing;
             return '<section class="lib-card wl-shelf' + (on ? ' on' : '') + (open ? ' open' : '') + '" data-deck="' + id + '" style="--lib-color:' + ink + '">' +
                 '<button class="lib-head wl-shelf-head"' + (on && sched ? ' aria-expanded="' + open + '"' : '') + (on ? ' aria-current="true"' : '') + '>' + cover +
                     '<span class="lib-head-text"><span class="lib-title">' + title + (on ? '<span class="wl-shelf-on">使用中</span>' : '') + '</span>' +
@@ -3842,15 +3900,17 @@
                 '</button>' + (open ? '<div class="lib-body">' + deckSchedHtml(deckById(id)) + '</div>' : '') + '</section>';
         };
         var html = card('', 'マイ単語帳', '自分で集めた言葉・' + mine.length + '語', '<span class="lib-cover wl-my-cover" aria-hidden="true"><span>マイ</span></span>', 'var(--active-blue)', mine, mine.length, false);
-        WORD_DECKS.forEach(function(d, i) {
-            var bk = d.book || {}, saved = activeDeck === d.id ? wordList : loadJSON(deckStoreKey(d.id), []);
+        html += '</div><div class="wl-shelf-list wl-books">';
+        deckOrdered().forEach(function(d) {
+            var i = WORD_DECKS.indexOf(d), bk = d.book || {}, saved = deckSavedList(d);
             var cover = bk.cover ? libCoverHtml({ cover: bk.cover }, '') : '<span class="lib-cover" aria-hidden="true"><span>' + escapeHtml(d.title.slice(0, 2)) + '</span></span>';
             var meta = escapeHtml((bk.publisher ? bk.publisher + '・' : '') + (bk.schedule && bk.schedule.length ? bk.schedule.length + (bk.unit || '日分') + '・' : '') + d.words.length + '語');
             html += card(d.id, deckTitleHtml(d.title), meta, cover, bk.color || DECK_INK[i % DECK_INK.length], saved, d.words.length, !!(bk.schedule && bk.schedule.length));
         });
-        box.innerHTML = '<div class="wl-modes-label">単語帳を選ぶ</div><div class="wl-shelf-list">' + html + '</div>';
+        box.innerHTML = '<div class="wl-modes-label">単語帳を選ぶ</div>' + (WORD_DECKS.length > 1 ? deckSortHtml() : '') + '<div class="wl-shelf-list">' + html + '</div>';
         box.querySelectorAll('.wl-shelf-head').forEach(function(h) { h.addEventListener('click', function() {
             var id = h.parentNode.dataset.deck, d = deckById(id);
+            if (deckEditing && id) return;
             if (id === (activeDeck || '')) { if (d && d.book) { setSetting('wlBookClosed', !getSetting('wlBookClosed', false)); renderDeckPicker(); } return; }
             if (getSetting('wlBookClosed', false)) setSetting('wlBookClosed', false);   // a book you switch to opens on its schedule
             switchDeck(id); renderWordListItems();
@@ -3862,6 +3922,33 @@
             wlWeek = cur.join(','); syncDaySelect(); renderWordListItems(); renderDeckPicker();
         }); });
         var clr = box.querySelector('.wl-sd-clear'); if (clr) clr.addEventListener('click', function() { wlWeek = ''; syncDaySelect(); renderWordListItems(); renderDeckPicker(); });
+        box.querySelectorAll('.wl-deck-sort button[data-sort]').forEach(function(b) { b.addEventListener('click', function() {
+            deckEditing = false; deckSortSet(b.dataset.sort); deckShownOrder = null; deckRedraw();
+            var nb = box.querySelector('.wl-deck-sort button[data-sort="' + b.dataset.sort + '"]'); if (nb) nb.focus({ preventScroll: true });
+        }); });
+        var deb = box.querySelector('.wl-deck-sort .lib-edit-btn');
+        if (deb) deb.addEventListener('click', function() {
+            deckEditing = !deckEditing; if (deckEditing) deckSortSet('std'); deckShownOrder = null; deckRedraw();
+            var nb = box.querySelector('.wl-deck-sort .lib-edit-btn'); if (nb) nb.focus({ preventScroll: true });
+        });
+        // 編集: a ≡ on each book (drag it, or ↑ ↓ keys); letting go saves the order as 標準
+        var books = box.querySelector('.wl-books');
+        if (deckEditing && books) [].forEach.call(books.querySelectorAll(':scope > .lib-card'), function(card) {
+            var bar = document.createElement('div');
+            bar.className = 'lib-edit';
+            bar.innerHTML = '<button type="button" class="lib-grip" aria-label="並べ替え（ドラッグ、または ↑ ↓ キー）">≡</button>';
+            card.insertBefore(bar, card.firstChild);
+            var g = bar.firstChild;
+            g.addEventListener('keydown', function(e) {
+                if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+                e.preventDefault();
+                var sib = e.key === 'ArrowUp' ? card.previousElementSibling : card.nextElementSibling;
+                if (!sib) return;
+                if (e.key === 'ArrowUp') books.insertBefore(card, sib); else books.insertBefore(sib, card);
+                deckSaveOrder(books); g.focus({ preventScroll: true }); card.scrollIntoView({ block: 'nearest' });
+            });
+            libDrag(books, card, g, deckSaveOrder);
+        });
         document.getElementById('wordlist-view').classList.toggle('deck-on', !!activeDeck);
         var nb = document.querySelector('#wordlist-sort-controls button[data-sort="new"]'); if (nb) nb.textContent = activeDeck ? '本の順' : '新しい順';
     }
@@ -7340,6 +7427,7 @@
         quizView.style.display = 'none'; dashboardView.style.display = 'none'; statsView.style.display = 'none'; bookmarksView.style.display = 'none'; mistakesView.style.display = 'none'; settingsView.style.display = 'none';
         wordlistView.style.display = 'block';
         closePopup();
+        deckShownOrder = null;
         renderDeckPicker();
         renderWordListItems();
     }
