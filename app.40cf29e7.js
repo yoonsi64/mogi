@@ -3610,6 +3610,8 @@
     setTimeout(wordFixOnce, 2500);
     var LONG_PRESS_MS = 500;
     var LONG_PRESS_MOVE_PX = 10;
+    // a choice that fills two or three places of a passage (逸脱／自立): each part with its letter
+    function abOptHtml(o) { return String(o).split('／').map(function(x, k) { return '<span class="ab-tag">' + 'abc'.charAt(k) + '</span>' + x; }).join('　／　'); }
     var LONG_PRESS_TARGETS = '.ar-line, .ar-h p, .ar-card-q, .kj-q, .kj-res-sent, .ar-ex > div:first-of-type, .ab-say, .kw-text, .sentence-text, .reading-box p, .reading-box td, .reading-box, .reading-intro, .option-btn, .comp-sentence, .drag-item, .inline-slot, .direction-box, .reading-notes, .question-text, .gx-qz .gx-ext';
     var pressTimer = null, pressStart = null, suppressClickUntil = 0;
     var wordSheetState = null;   // { text, start, end, context, qid, editId }
@@ -6388,7 +6390,7 @@
             q.blanks.forEach(function(b, i) {
                 var tag = '<span class="exr-blank' + (i === it.blank ? ' cur' : '') + '">' + blankNum(q, i) + (b.ab ? '-a' : '') + '</span>';
                 body = body.replace('[[' + (i + 1) + ']]', tag);
-                if (b.ab) body = body.replace('[[' + (i + 1) + 'b]]', '<span class="exr-blank' + (i === it.blank ? ' cur' : '') + '">' + blankNum(q, i) + '-b</span>');
+                if (b.ab) ['b', 'c'].forEach(function(p) { body = body.replace('[[' + (i + 1) + p + ']]', '<span class="exr-blank' + (i === it.blank ? ' cur' : '') + '">' + blankNum(q, i) + '-' + p + '</span>'); });
             });
             h += (q.intro ? '<div class="reading-intro">' + q.intro + '</div>' : '') + '<div class="exr-passage sentence-text">' + body.replace(/\n/g, '<br>') + '</div>';
             h += mark(q.blanks[it.blank].options, q.blanks[it.blank].correct);
@@ -8170,13 +8172,13 @@
                     var animateSlot = lastTextGrammarBlank && lastTextGrammarBlank.qid === q.id && lastTextGrammarBlank.bIdx === i && lastTextGrammarBlank.fresh;
                     var shown = blank.ab ? userChoice.split('／') : [userChoice], slotCls = 'inline-slot drop-zone ' + (ok ? 'correct-slot' : 'incorrect-slot');
                     replaceStr = '<span class="' + slotCls + '" data-blank="' + i + '">' + shown[0] + '<span class="pen-mini">' + penMark(ok ? 'ok' : 'ng', animateSlot) + '</span></span>';
-                    if (blank.ab) replaceB = '<span class="' + slotCls + '" data-blank="' + i + '">' + (shown[1] || '') + '</span>';
+                    if (blank.ab) replaceB = function(p) { return '<span class="' + slotCls + '" data-blank="' + i + '">' + (shown[p] || '') + '</span>'; };
                 } else {
                     replaceStr = '<span class="blank-number" data-blank="' + i + '">' + num + (blank.ab ? '-a' : '') + '</span>';
-                    if (blank.ab) replaceB = '<span class="blank-number" data-blank="' + i + '">' + num + '-b</span>';
+                    if (blank.ab) replaceB = function(p) { return '<span class="blank-number" data-blank="' + i + '">' + num + '-' + 'abc'.charAt(p) + '</span>'; };
                 }
                 passageHtml = passageHtml.replace('[[' + (i + 1) + ']]', replaceStr);
-                if (blank.ab) passageHtml = passageHtml.replace('[[' + (i + 1) + 'b]]', replaceB);      // its second place (a/b blanks)
+                if (blank.ab) passageHtml = passageHtml.replace('[[' + (i + 1) + 'b]]', replaceB(1)).replace('[[' + (i + 1) + 'c]]', replaceB(2));      // its second and third places (a/b, a/b/c blanks)
             });
 
             // Annotated words: the popup key is the plain word, without any furigana
@@ -8532,7 +8534,7 @@
             if (isReadOnly && opt === blank.options[blank.correct]) cls += ' correct';
             else if (isReadOnly && opt === userChoice) cls += ' incorrect';
             contentHtml += '<button class="' + cls + '" data-opt="' + oIdx + '" ' + (isReadOnly ? 'disabled' : '') + '>' +
-                '<span class="option-prefix">' + (CIRCLED[oIdx] || (oIdx + 1)) + '</span><span class="option-text">' + (blank.ab ? '<span class="ab-tag">a</span>' + opt.split('／')[0] + '　／　<span class="ab-tag">b</span>' + (opt.split('／')[1] || '') : opt) + '</span>' +
+                '<span class="option-prefix">' + (CIRCLED[oIdx] || (oIdx + 1)) + '</span><span class="option-text">' + (blank.ab ? abOptHtml(opt) : opt) + '</span>' +
                 '</button>';
         });
 
@@ -9602,7 +9604,7 @@
         q.blanks.forEach(function(blank, i) {
             var ans = blank.options[blank.correct].split('／');
             text = text.replace(new RegExp('\\s*\\[\\[' + (i + 1) + '\\]\\]\\s*'), ans[0]);
-            if (blank.ab) text = text.replace(new RegExp('\\s*\\[\\[' + (i + 1) + 'b\\]\\]\\s*'), ans[1] || '');
+            if (blank.ab) ['b', 'c'].forEach(function(p, k) { text = text.replace(new RegExp('\\s*\\[\\[' + (i + 1) + p + '\\]\\]\\s*'), ans[k + 1] || ''); });
         });
         text = text.replace(/（中略）/g, '');
         var lines = text.split('\n').filter(function(line) {
@@ -15297,7 +15299,7 @@
     }
     function mockOptionHtml(it, oi) {
         var t = it.opts[oi];
-        return it.ab ? '<span class="ab-tag">a</span>' + t.split('／')[0] + '　／　<span class="ab-tag">b</span>' + (t.split('／')[1] || '') : t;
+        return it.ab ? abOptHtml(t) : t;
     }
 
     function buildMockView() {
@@ -15373,7 +15375,7 @@
             q.blanks.forEach(function(b, i) {
                 var box = '<span class="mk-blank' + (i === it.blank ? ' cur' : '') + '">' + blankNum(q, i) + '</span>';
                 h = h.replace('[[' + (i + 1) + ']]', box);
-                if (b.ab) h = h.replace('[[' + (i + 1) + 'b]]', box);
+                if (b.ab) h = h.replace('[[' + (i + 1) + 'b]]', box).replace('[[' + (i + 1) + 'c]]', box);
             });
             var tn = mockNotes(h, q);
             passage = (q.intro ? '<div class="reading-intro">' + q.intro + '</div>' : '') +
