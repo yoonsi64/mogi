@@ -17785,7 +17785,7 @@
     var GPASS_SRC = 'grampass.9336000a.js', gidxPass = null;
     // why each wrong choice is wrong (gramwhy): loaded after the index, in the background; until it is there the 解説 lists
     // the other choices without reasons. { f: { 問題集 key: [reason ×3] }, p: [passage][blank] = [reason ×3] }
-    var GWHY_SRC = 'gramwhy.c3ec615d.js', gidxWhy = null, gidxWhyAsked = false;
+    var GWHY_SRC = 'gramwhy.70399563.js', gidxWhy = null, gidxWhyAsked = false;
     function gidxWhyLoad() {
         if (gidxWhy || gidxWhyAsked) return;
         gidxWhyAsked = true;
@@ -17795,7 +17795,7 @@
         sc.onerror = function() { gidxWhyAsked = false; if (sc.parentNode) sc.parentNode.removeChild(sc); };
         document.head.appendChild(sc);
     }
-    var GIDX_SRC = 'gramidx.4e076620.js', gidxLoading = false, gidxWaiters = [], gidxByPat = null, gidxE = null, gidxSim = {};
+    var GIDX_SRC = 'gramidx.e4e4021b.js', gidxLoading = false, gidxWaiters = [], gidxByPat = null, gidxE = null, gidxSim = {};
     var grammarView = document.getElementById('grammar-view'), grammarContent = document.getElementById('grammar-content');
     var gidxState = { q: '', missed: false, lv: 0, open: -1 };          // kept while the app is open: the search, the filters, the open entry
     var gidxQuiz = null;          // 文型クイズ in progress: { items: [{ i, t }], pos, log, cur }
