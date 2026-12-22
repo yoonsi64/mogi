@@ -2531,7 +2531,7 @@
     // A press opens the point's 文型さくいん entry (gidxPillSheet)
     function grammarPills(sub) {
         if (!sub || sub.indexOf('〜') !== 0) return '';
-        return '<div class="gram-pills">' + sub.split(/・(?=[^・]*〜)/).map(function(g) { return '<button type="button" class="gram-pill" aria-haspopup="dialog">' + escapeHtml(g) + '</button>'; }).join('') + '</div>';
+        return '<div class="gram-pills">' + sub.split('・').map(function(g) { return '<button type="button" class="gram-pill" aria-haspopup="dialog">' + escapeHtml(g) + '</button>'; }).join('') + '</div>';
     }
     // Every section in every book is laid out the same way: the title and the score on the first line, then what is in
     // it: the grammar points as pills (新完全マスター文法), anything else (問題の種類, a description, 001〜030) as one
@@ -17622,7 +17622,7 @@
     // ===== 苦手な文型 (統計) =====
     // GRAM_SRC (window.MogiGram) says which grammar pattern each 文法 question tests (made from the 解説 and the books' notes);
     // the card counts your answers by pattern, most missed first. Loaded when 統計 is first opened.
-    var GRAM_SRC = 'grampat.2aa1de8e.js', gramLoading = false, gramWaiters = [], gramExtra = {}, GRAM_TOP = 10;
+    var GRAM_SRC = 'grampat.e2f3671c.js', gramLoading = false, gramWaiters = [], gramExtra = {}, GRAM_TOP = 10;
     function gramLoad(cb) {
         if (window.MogiGram) { if (cb) cb(); return; }
         if (cb) gramWaiters.push(cb);
@@ -17796,7 +17796,7 @@
         sc.onerror = function() { gidxWhyAsked = false; if (sc.parentNode) sc.parentNode.removeChild(sc); };
         document.head.appendChild(sc);
     }
-    var GIDX_SRC = 'gramidx.597e6acd.js', gidxLoading = false, gidxWaiters = [], gidxByPat = null, gidxE = null, gidxSim = {};
+    var GIDX_SRC = 'gramidx.f4d0fa64.js', gidxLoading = false, gidxWaiters = [], gidxByPat = null, gidxE = null, gidxSim = {};
     var grammarView = document.getElementById('grammar-view'), grammarContent = document.getElementById('grammar-content');
     var gidxState = { q: '', missed: false, lv: 0, open: -1 };          // kept while the app is open: the search, the filters, the open entry
     var gidxQuiz = null;          // 文型クイズ in progress: { items: [{ i, t }], pos, log, cur }
@@ -18878,8 +18878,14 @@
         var add = function(p) { var i = gidxByPat[p]; if (i !== undefined && out.indexOf(i) < 0) out.push(i); };
         var u = gramUnit(q, b);
         if (typeof u === 'number') add(u);
+        // the 敬語 questions share one pattern, which has no entry: theirs are found by name (お／ご〜願う, 召し上がる)
+        var kei = typeof u === 'number' && G.p[u][0].indexOf('敬語') === 0;
         var ex = explainFor(q, b >= 0 ? b : undefined), txt = gramStrip((ex && ex.point) || '') + ' ' + gramStrip(q.rationale || '') + ' ' + (b >= 0 ? '' : gramStrip(q.meaning || '')), re = /「([^「」]{2,30})」/g, m;
         while ((m = re.exec(txt))) {
+            if (kei) {
+                var hit = gidxE.filter(function(e) { return e.kd && (e.n === m[1] || e.n.split('／').indexOf(m[1]) >= 0); })[0];
+                if (hit) { if (out.indexOf(hit.i) < 0) out.push(hit.i); continue; }
+            }
             if (!/[～〜]/.test(m[1])) continue;
             var c = gramClean(m[1]);
             if (c && G.a[c] !== undefined) add(G.a[c]);
@@ -18935,19 +18941,21 @@
         gidxBindDetail(s, e, function(j) { gidxSheet(j); });
     }
     // the grammar points in a book's contents (.gram-pill). Most are found as they are written (the index's own name, its
-    // written forms in grampat, or its reading); here are those the index has under a fuller form, and those whose bare form
-    // is another pattern (단기 합격 teaches 〜ところ as お忙しいところ, 〜ながら as 昔ながらの)
+    // written forms in grampat, or its reading); here are those the index has under another form or in several entries, and
+    // those whose bare form is another pattern (단기 합격 teaches 〜ところ as お忙しいところ, 〜ながら as 昔ながらの)
     var GRAM_PILL = {
-        '〜からというもの': '〜てからというもの', '〜ばそれまで': '〜ばそれまでだ', '〜といったところ': '〜といったところだ', '〜始末': '〜始末だ',
-        '〜あるまじき': '〜（として）あるまじき', '〜にあたらない': '〜にはあたらない', '〜てしかるべき': '〜てしかるべきだ',
-        '〜からいる': '〜からある／〜からする／〜からの', '〜ながら': '〜ながらに（して）／〜ながらの', '〜ところ': '〜ところを'
+        '〜からというもの': ['〜てからというもの'], '〜ばそれまで': ['〜ばそれまでだ'], '〜といったところ': ['〜といったところだ'], '〜始末': ['〜始末だ'],
+        '〜あるまじき': ['〜（として）あるまじき'], '〜にあたらない': ['〜にはあたらない'], '〜てしかるべき': ['〜てしかるべきだ'],
+        '〜からいる': ['〜からある／〜からする／〜からの'], '〜ながら': ['〜ながらに（して）／〜ながらの'], '〜ところ': ['〜ところを'],
+        '〜あがる': ['あがる'], '〜召す': ['お年を召す／お気に召す', 'お召しになる', '召し上がる'], 'お越しになる': ['お見えになる／お越しになる']
     };
+    function gidxByName(n) { for (var k = 0; k < gidxE.length; k++) if (gidxE[k].n === n) return k; return -1; }
     function gidxPillEntries(t) {
         var out = [], G = window.MogiGram;
-        String(t).replace(/[①-⑳]/g, '').split('／').forEach(function(a) {
-            var i = -1, k;
-            a = GRAM_PILL[a] || a;
-            for (k = 0; k < gidxE.length && i < 0; k++) if (gidxE[k].n === a) i = k;
+        t = String(t).replace(/[①-⑳]/g, '');
+        // a ／ inside one name (お／ご〜願う) does not part two points
+        (GRAM_PILL[t] || (gidxByName(t) >= 0 ? [t] : t.split('／'))).forEach(function(a) {
+            var i = gidxByName(a), k;
             if (i < 0 && G) { k = gramClean(a); if (k && G.a[k] !== undefined && gidxByPat[G.a[k]] !== undefined) i = gidxByPat[G.a[k]]; }
             if (i < 0) i = tutorFindEntry(a);
             if (i >= 0 && out.indexOf(i) < 0) out.push(i);
@@ -19754,7 +19762,7 @@
         ['출제 예상 문자・어휘', '出題予想 文字・語彙'], ['실전 모의고사', '実戦模擬試験'], ['종합 모의고사', '総合模擬試験'], ['최종 모의고사', '最終模擬試験'], ['파이널 테스트', '模擬試験'], ['파이널', '模擬試験'],
         ['예상 문제', '予想問題'], ['내용 이해 - 단문', '内容理解（短文）'], ['내용 이해 - 중문', '内容理解（中文）'], ['내용 이해 - 장문', '内容理解（長文）'],
         ['종합 이해', '統合理解'], ['주장 이해', '主張理解'], ['정보 검색', '情報検索'],
-        ['언어 지식', '言語知識'], ['문자・어휘', '文字・語彙'], ['연습 문제', '練習問題'], ['한자 읽기', '漢字読み'], ['문맥 구성', '文脈規定'], ['유의 표현', '言い換え類義'], ['풀이 방법 설명', '解き方の説明'], ['풀이 방법', '解き方'], ['역접', '逆接'], ['순접', '順接'], ['조금・유일', '少し・唯一'], ['범위', '範囲'], ['불평・욕', '不平・悪口'], ['목적・금지・수단・대비・강제', '目的・禁止・手段・対比・強制'], ['강조', '強調'], ['직후・동시', '直後・同時'], ['가정', '仮定'], ['관계', '関係'], ['부정①', '否定①'], ['부정②', '否定②'], ['입장・상황・모습', '立場・状況・様子'], ['명사를 수식하는 文法・동사의 文法', '名詞を修飾する文法・動詞の文法'], ['명사 수식・동사', '名詞修飾・動詞'],     // JLPT N1 단기 합격's 연습 문제
+        ['언어 지식', '言語知識'], ['문자・어휘', '文字・語彙'], ['연습 문제', '練習問題'], ['한자 읽기', '漢字読み'], ['문맥 구성', '文脈規定'], ['유의 표현', '言い換え類義'], ['풀이 방법 설명', '解き方の説明'], ['풀이 방법', '解き方'], ['역접', '逆接'], ['순접', '順接'], ['조금・유일', '少し・唯一'], ['범위', '範囲'], ['불평・욕', '不平・悪口'], ['목적・금지・수단・대비・강제', '目的・禁止・手段・対比・強制'], ['강조', '強調'], ['직후・동시', '直後・同時'], ['가정', '仮定'], ['관계', '関係'], ['부정①', '否定①'], ['부정②', '否定②'], ['입장・상황・모습', '立場・状況・様子'], ['명사를 수식하는 文法・동사의 文法', '名詞を修飾する文法・動詞の文法'], ['명사 수식・동사', '名詞修飾・動詞'], ['열거・반복', '列挙・反復'],     // JLPT N1 단기 합격's 연습 문제
         ['한자읽기', '漢字読み'], ['문맥규정', '文脈規定'], ['유의표현', '言い換え類義'], ['용법', '用法'],
         ['서간문', '書簡文'], ['수필문', '随筆'], ['설명문', '説明文'], ['논설문', '論説文'], ['기사문', '記事'], ['평론문', '評論文'],
         ['안내문', '案内文'], ['정보문', '資料'], ['광고문', '広告'], ['소설', '小説'], ['칼럼', 'コラム'], ['편지', '手紙'],
