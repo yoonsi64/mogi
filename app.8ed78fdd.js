@@ -17624,7 +17624,7 @@
     // ===== 苦手な文型 (統計) =====
     // GRAM_SRC (window.MogiGram) says which grammar pattern each 文法 question tests (made from the 解説 and the books' notes);
     // the card counts your answers by pattern, most missed first. Loaded when 統計 is first opened.
-    var GRAM_SRC = 'grampat.915a6ec5.js', gramLoading = false, gramWaiters = [], gramExtra = {}, GRAM_TOP = 10;
+    var GRAM_SRC = 'grampat.c93449f5.js', gramLoading = false, gramWaiters = [], gramExtra = {}, GRAM_TOP = 10;
     function gramLoad(cb) {
         if (window.MogiGram) { if (cb) cb(); return; }
         if (cb) gramWaiters.push(cb);
@@ -17773,7 +17773,8 @@
     // <b> on the pattern), the patterns of MogiGram.p it covers, level (1 = N1, 2 = N2, 3 = N3 and below), 接続,
     // its group of look-alike patterns (-1: none), what sets it apart in that group, 敬語 kind ('' for a pattern),
     // for each example the slot its pattern sits in, a 文の組み立て question made from one example (these two are still in
-    // the file, but the quiz no longer asks from the examples: 穴うめ and 組み立て come only from the 問題集), Korean of each example].
+    // the file, but the quiz no longer asks from the examples: 穴うめ and 組み立て come only from the 問題集), Korean of each example, patterns too close
+    // in meaning to be wrong choices for each other in the quiz (names; often left out)].
     // The meanings, glosses, levels, 接続, look-alike notes and furigana are written for the app, not taken from the books.
     // Loaded when 文型 is first opened, with 統計 (the link from 苦手な文型) and with the first 文法 解説 (its link).
     // 文型クイズの問題集 (grambank): 例文の穴うめ and 文の組み立て problems written for the quiz, by pattern name:
@@ -17798,7 +17799,7 @@
         sc.onerror = function() { gidxWhyAsked = false; if (sc.parentNode) sc.parentNode.removeChild(sc); };
         document.head.appendChild(sc);
     }
-    var GIDX_SRC = 'gramidx.f4d0fa64.js', gidxLoading = false, gidxWaiters = [], gidxByPat = null, gidxE = null, gidxSim = {};
+    var GIDX_SRC = 'gramidx.3a7dd7ba.js', gidxLoading = false, gidxWaiters = [], gidxByPat = null, gidxE = null, gidxSim = {};
     var grammarView = document.getElementById('grammar-view'), grammarContent = document.getElementById('grammar-content');
     var gidxState = { q: '', missed: false, lv: 0, open: -1 };          // kept while the app is open: the search, the filters, the open entry
     var gidxQuiz = null;          // 文型クイズ in progress: { items: [{ i, t }], pos, log, cur }
@@ -17886,7 +17887,7 @@
                 var GB = window.MogiGramBank || {};
                 gidxPass = ((window.MogiGramPass || {}).p || []).map(function(a, b) { return { b: b, d: a[0], title: a[1], t: a[2], bl: a[3], ko: a[4], fu: a[5] || null }; });
                 gidxE = window.MogiGramIdx.e.map(function(a, i) {
-                    var e = { i: i, n: a[0], y: a[1], j: a[2], k: a[3], x: a[4], g: a[5], lv: a[6], c: a[7], s: a[8], sn: a[9], kd: a[10], xk: a[13] || [] };          // xk: Korean gloss of each example
+                    var e = { i: i, n: a[0], y: a[1], j: a[2], k: a[3], x: a[4], g: a[5], lv: a[6], c: a[7], s: a[8], sn: a[9], kd: a[10], xk: a[13] || [], nr: a[14] || [] };          // xk: Korean gloss of each example
                     e.g.forEach(function(p) { gidxByPat[p] = i; });
                     if (e.s >= 0) (gidxSim[e.s] || (gidxSim[e.s] = [])).push(i);
                     e.f = [e.n, e.y, e.j, e.k, e.kd].map(gidxFold).join('|');          // what the search looks in
@@ -18515,7 +18516,7 @@
     }
     // wrong choices for entry e: other patterns that do not mean the same (not its look-alikes, not the same gloss); score(o) puts the likelier ones first
     function gidxOtherOk(e, o) {
-        return o.i !== e.i && !!o.kd === !!e.kd && !(e.s >= 0 && o.s === e.s) && o.j !== e.j && o.k1 !== e.k1 && o.nf.indexOf(e.nf) < 0 && e.nf.indexOf(o.nf) < 0;
+        return o.i !== e.i && !!o.kd === !!e.kd && !(e.s >= 0 && o.s === e.s) && o.j !== e.j && o.k1 !== e.k1 && o.nf.indexOf(e.nf) < 0 && e.nf.indexOf(o.nf) < 0 && e.nr.indexOf(o.n) < 0 && o.nr.indexOf(e.n) < 0;
     }
     function gidxQuizOthers(e, score) {
         var list = shuffleInPlace(gidxE.filter(function(o) { return gidxOtherOk(e, o); }));
