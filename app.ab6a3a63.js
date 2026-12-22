@@ -246,10 +246,11 @@
     function compositionToShuffled(q, originalOrder) {
         return originalOrder.map(function(idx) { return q.fragmentMap ? q.fragmentMap.indexOf(idx) : idx; });
     }
+    function samePiece(q, a, b) { return a === b || (a >= 0 && q.fragments[a] === q.fragments[b]); }          // two pieces can carry the same words (目といい鼻といい): either one is right in either place
     function isCompositionAnswerCorrect(id, answerStr) {
         var orig = findQuestion(id);
         var ua = answerStr.split(',').map(Number);
-        return ua[orig.starIndex] === orig.correctOrder[orig.starIndex];
+        return samePiece(orig, ua[orig.starIndex], orig.correctOrder[orig.starIndex]);
     }
 
     // ===== Points: every question is 1 point, a passage is 1 point per blank =====
@@ -8274,7 +8275,7 @@
                     var fragIdx = selectedOrder[slotIdx];
                     slotContent = '<div class="drag-item" data-idx="' + fragIdx + '">' + q.fragments[fragIdx] + '</div>';
                     if (isAnswered) {
-                        checkClass = (q.correctOrder[slotIdx] === fragIdx) ? 'correct-slot' : 'incorrect-slot';
+                        checkClass = samePiece(q, fragIdx, q.correctOrder[slotIdx]) ? 'correct-slot' : 'incorrect-slot';
                     }
                 }
                 var html = '<span class="inline-slot drop-zone ' + cls + ' ' + checkClass + (slotContent ? ' filled' : '') + '" data-slot="' + slotIdx + '">' + starText + slotContent + '</span>';
@@ -14707,8 +14708,9 @@
     }
     function tutorCompMine(q, ex, onlyWhy) {          // a 文の組み立て question of the test: your order (answers are kept in the pieces' own order)
         var a = userAnswers[q.id]; if (q.type !== 'Composition' || typeof a !== 'string' || !q.fragments || !q.correctOrder) return '';
-        var ua = a.split(',').map(Number), parts = String(q.sentence).split(/\[[^\]]*\]/).map(function(x) { return plainWord(x); });
+        var ua = compositionToShuffled(q, a.split(',').map(Number)), parts = String(q.sentence).split(/\[[^\]]*\]/).map(function(x) { return plainWord(x); });
         if (ua.length !== q.correctOrder.length || parts.length !== ua.length + 1 || ua.some(isNaN)) return '';
+        q.correctOrder.forEach(function(f, i) { var j = ua.indexOf(f); if (ua[i] !== f && j >= 0 && samePiece(q, ua[i], f)) { ua[j] = ua[i]; ua[i] = f; } });
         return tutorOrderHtml({ pre: parts[0], mids: parts.slice(1, -1), post: parts[parts.length - 1], user: ua, right: q.correctOrder,
             frag: function(f) { return plainWord(q.fragments[f]); }, steps: ex && ex.steps, why: window.MogiCompWhy && window.MogiCompWhy[q.id], onlyWhy: onlyWhy });
     }
