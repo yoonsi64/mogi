@@ -15721,7 +15721,7 @@
     // day = 1 for 例, 회+1 for each 회. Answers: the book's 정답 under each 회.
     // Kept as printed: 문맥 구성 22회 問1 「にも関わらず」; 유의 표현 6회 問5 匿名 → 偽名 (the closest, not a synonym);
     //   Corrected at the user's request: 한자 읽기 例 問2 命令を背く → 命令に背く; 유의 표현 3회 問10 ドイツ語や英語 → フランス語やスペイン語 (German and English are Germanic);
-    //   문법 2회 問3 一丸になればこそ → 一丸となればこそ; 문법 7회 問1 元気な部長 → 元気だった部長.
+    //   문법 2회 問3 一丸になればこそ → 一丸となればこそ; 문법 7회 問1 元気な部長 → 元気だった部長; 문법 5회 問5 熱く語る → 熱く語りすぎる.
     //   용법 9회 問4: the key's answer is 「つくづく感じる」, though 「人の顔をつくづく見る」 (gaze intently) is also Japanese.
     // The wide gaps after some 、 are the typesetting's; full-width digits are written half-width.
     var DG = 'dangi-n1';
@@ -16493,7 +16493,7 @@
         {"type": "Grammar", "sentence": "重い荷物を運ぶなら言ってくれれば[    ]、一人で運んだなんて大変だったでしょう。", "options": ["手伝うと思いきや", "手伝ったといえども", "手伝ったものを", "手伝うものとして"], "correct": 2, "meaning": "〜ものを：〜のに（そうしなかったのが残念だ）", "direction": "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。", "label": "問2", "id": 49702, "lib": "dangi-n1", "week": 10, "day": 1},
         {"type": "Grammar", "sentence": "私が住んでいる<ruby>新潟県<rt>にいがたけん</rt></ruby>は冬になると雪が降り積もって大変だが、<ruby>青森県<rt>あおもりけん</rt></ruby>[    ]世界の中でも一位を誇るほど降雪量が多いそうだ。", "options": ["といえども", "とあっては", "にあたっては", "に至っては"], "correct": 3, "meaning": "〜に至っては：〜の場合は（中でも極端な例）", "direction": "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。", "label": "問3", "id": 49703, "lib": "dangi-n1", "week": 10, "day": 1},
         {"type": "Grammar", "sentence": "部下「資料の準備が終わらず会議に遅刻をしてしまい、申し訳ございませんでした。」<br>上司「会議は前々から決まっていたんだから、前もって準備しておけば[    ]。忙しいのは分かるけど、次は気を付けてね。」", "options": ["よかったとしても", "よかったとは", "よかったものだ", "よかったものを"], "correct": 3, "meaning": "〜ものを：〜のに（そうしなかったのが残念だ）", "direction": "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。", "label": "問4", "id": 49704, "lib": "dangi-n1", "week": 10, "day": 1},
-        {"type": "Grammar", "sentence": "父は、野球の話になるといつも熱く語る[    ]。", "options": ["ものがある", "きらいがある", "にもほどがある", "かいがある"], "correct": 1, "meaning": "〜きらいがある：〜という（よくない）傾向がある", "direction": "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。", "label": "問5", "id": 49705, "lib": "dangi-n1", "week": 10, "day": 1},
+        {"type": "Grammar", "sentence": "父は、野球の話になるといつも熱く語りすぎる[    ]。", "options": ["ものがある", "きらいがある", "にもほどがある", "かいがある"], "correct": 1, "meaning": "〜きらいがある：〜という（よくない）傾向がある", "direction": "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。", "label": "問5", "id": 49705, "lib": "dangi-n1", "week": 10, "day": 1},
         {"type": "Grammar", "sentence": "<ruby>中本<rt>なかもと</rt></ruby>「私のことを、イケメン二人が取り合って喧嘩とかしないかなあ。」<br><ruby>佐藤<rt>さとう</rt></ruby>「何言ってるの。ドラマ[    ]、そんなことあるわけないでしょ。」", "options": ["じゃあるまいし", "じゃ済まないし", "であることだし", "というものだし"], "correct": 0, "meaning": "〜じゃあるまいし：〜ではないのだから", "direction": "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。", "label": "問6", "id": 49706, "lib": "dangi-n1", "week": 10, "day": 1},
         {"type": "Grammar", "sentence": "最近のSNS[    ]、人のことを悪く言うことが普通になっている。", "options": ["を経て", "ならまだしも", "といえども", "ときたら"], "correct": 3, "meaning": "〜ときたら：〜は（不満・非難の気持ち）", "direction": "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。", "label": "問7", "id": 49707, "lib": "dangi-n1", "week": 10, "day": 1},
         {"type": "Grammar", "sentence": "この苦悩が、あいつ[    ]分かるはずがないだろう。", "options": ["ごときに", "ときたら", "にひきかえ", "に至っては"], "correct": 0, "meaning": "〜ごとき：〜なんか（見下して）", "direction": "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。", "label": "問8", "id": 49708, "lib": "dangi-n1", "week": 10, "day": 1},
