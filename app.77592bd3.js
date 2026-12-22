@@ -2527,10 +2527,11 @@
         return !!libOpenNow[lib.id];
     }
     // a section whose subtitle lists grammar (新完全マスター文法: 〜が早いか・〜や／〜や否や・…): one pill per grammar point,
-    // under the heading, alternatives of one point (／) kept together in its pill; a point may begin before its 〜 (ただ〜のみ)
+    // under the heading, alternatives of one point (／) kept together in its pill; a point may begin before its 〜 (ただ〜のみ).
+    // A press opens the point's 文型さくいん entry (gidxPillSheet)
     function grammarPills(sub) {
         if (!sub || sub.indexOf('〜') !== 0) return '';
-        return '<div class="gram-pills">' + sub.split(/・(?=[^・]*〜)/).map(function(g) { return '<span class="gram-pill">' + escapeHtml(g) + '</span>'; }).join('') + '</div>';
+        return '<div class="gram-pills">' + sub.split(/・(?=[^・]*〜)/).map(function(g) { return '<button type="button" class="gram-pill" aria-haspopup="dialog">' + escapeHtml(g) + '</button>'; }).join('') + '</div>';
     }
     // Every section in every book is laid out the same way: the title and the score on the first line, then what is in
     // it: the grammar points as pills (新完全マスター文法), anything else (問題の種類, a description, 001〜030) as one
@@ -18909,23 +18910,72 @@
     }
     function gidxSheetClose() { var s = document.getElementById('gx-sheet'); if (s) s.parentNode.removeChild(s); document.removeEventListener('keydown', gidxSheetKey); }
     function gidxSheetKey(ev) { if (ev.key === 'Escape') gidxSheetClose(); }
-    function gidxSheet(i) {
-        var e = gidxE && gidxE[i]; if (!e) return;
-        gidxSheetClose(); sayLoad();
+    // the sheet itself, with what is in its head and body; the caller gets the element
+    function gidxSheetBox(label, head, body) {
+        gidxSheetClose();
         var s = document.createElement('div');
-        s.id = 'gx-sheet'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-label', '文型さくいん：' + e.n);
-        s.innerHTML = '<div class="gx-sheet-box"><div class="gx-sheet-head">' + gidxNameHtml(e, false) +
-            '<button class="gx-sheet-x" aria-label="閉じる">×</button></div><div class="gx-sheet-body">' + gidxDetailHtml(e) + '</div></div>';
+        s.id = 'gx-sheet'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-label', '文型さくいん：' + label);
+        s.innerHTML = '<div class="gx-sheet-box"><div class="gx-sheet-head">' + head +
+            '<button class="gx-sheet-x" aria-label="閉じる">×</button></div><div class="gx-sheet-body">' + body + '</div></div>';
         s.addEventListener('click', function(ev) { if (ev.target === s) gidxSheetClose(); });
         document.body.appendChild(s);
         s.querySelector('.gx-sheet-x').addEventListener('click', gidxSheetClose);
-        gidxBindDetail(s, e, function(j) { gidxSheet(j); });
         document.addEventListener('keydown', gidxSheetKey);
         var box = s.querySelector('.gx-sheet-box'); box.setAttribute('tabindex', '-1'); box.focus();
+        return s;
+    }
+    // one entry in the sheet; all: the entries of a point the book teaches together (〜に堪える／〜に堪えない), each a press away
+    function gidxSheet(i, all) {
+        var e = gidxE && gidxE[i]; if (!e) return;
+        sayLoad();
+        var more = (all || []).filter(function(j) { return j !== i && gidxE[j]; });
+        var s = gidxSheetBox(e.n, gidxNameHtml(e, false), (more.length ? '<div class="gx-also">' + more.map(function(j) {
+            return '<button class="gx-link" data-i="' + j + '" data-all="' + all.join(' ') + '">' + escapeHtml(gidxE[j].n) + '</button>';
+        }).join('') + '</div>' : '') + gidxDetailHtml(e));
+        gidxBindDetail(s, e, function(j) { gidxSheet(j); });
+    }
+    // the grammar points in a book's contents (.gram-pill). Most are found as they are written (the index's own name, its
+    // written forms in grampat, or its reading); here are those the index has under a fuller form, and those whose bare form
+    // is another pattern (단기 합격 teaches 〜ところ as お忙しいところ, 〜ながら as 昔ながらの)
+    var GRAM_PILL = {
+        '〜からというもの': '〜てからというもの', '〜ばそれまで': '〜ばそれまでだ', '〜といったところ': '〜といったところだ', '〜始末': '〜始末だ',
+        '〜あるまじき': '〜（として）あるまじき', '〜にあたらない': '〜にはあたらない', '〜てしかるべき': '〜てしかるべきだ',
+        '〜からいる': '〜からある／〜からする／〜からの', '〜ながら': '〜ながらに（して）／〜ながらの', '〜ところ': '〜ところを'
+    };
+    function gidxPillEntries(t) {
+        var out = [], G = window.MogiGram;
+        String(t).replace(/[①-⑳]/g, '').split('／').forEach(function(a) {
+            var i = -1, k;
+            a = GRAM_PILL[a] || a;
+            for (k = 0; k < gidxE.length && i < 0; k++) if (gidxE[k].n === a) i = k;
+            if (i < 0 && G) { k = gramClean(a); if (k && G.a[k] !== undefined && gidxByPat[G.a[k]] !== undefined) i = gidxByPat[G.a[k]]; }
+            if (i < 0) i = tutorFindEntry(a);
+            if (i >= 0 && out.indexOf(i) < 0) out.push(i);
+        });
+        return out;
+    }
+    function gidxPillSheet(t) {
+        var head = '<span class="gx-main"><span class="gx-top"><b class="gx-name">' + escapeHtml(t) + '</b></span></span>';
+        var note = function(m) { return '<div class="empty-bookmarks">' + m + '</div>'; };
+        var show = function() {
+            var l = gidxPillEntries(t);
+            if (l.length) gidxSheet(l[0], l); else gidxSheetBox(t, head, note('この文型は文型さくいんにありません。'));
+        };
+        if (gidxE && window.MogiGram) { show(); return; }
+        var s = gidxSheetBox(t, head, note('読み込み中…')), left = 2;
+        var done = function() {
+            if (--left || document.getElementById('gx-sheet') !== s) return;          // still loading, or closed meanwhile
+            if (gidxE) show(); else s.querySelector('.gx-sheet-body').innerHTML = note('文型のデータを読み込めませんでした。通信できるときにもう一度開いてください。');
+        };
+        gidxLoad(done); gramLoad(done);
     }
     document.addEventListener('click', function(ev) {
-        var b = ev.target && ev.target.closest ? ev.target.closest('.gx-link') : null;
-        if (b) { ev.preventDefault(); ev.stopPropagation(); gidxSheet(+b.getAttribute('data-i')); }
+        var b = ev.target && ev.target.closest ? ev.target.closest('.gx-link, .gram-pill') : null;
+        if (!b) return;
+        ev.preventDefault(); ev.stopPropagation();
+        if (b.classList.contains('gram-pill')) { gidxPillSheet(b.textContent); return; }
+        var all = b.getAttribute('data-all');
+        gidxSheet(+b.getAttribute('data-i'), all ? all.split(' ').map(Number) : null);
     }, true);
 
     var statsResizeT = null, statsLastW = 0;
