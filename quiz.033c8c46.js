@@ -15716,6 +15716,9 @@
     // ===== 新日本语能力考试N1文法强化训练（解析版・第3版）(华东理工大学出版社)：20回N1文法强化训练 =====
     // Each 回 is a 文法 test of 20: 問題I (問1〜10), 問題II (問11〜15), 問題III (問16〜20, one passage). week 1, day = 回;
     // id = 92000 + 回*20 + 問 (the passage: + 16). Answers: the book's 解答・解説. Full-width digits are written half-width.
+    // As printed (the book's own slips are kept): 第6回 問1 状況と次第によっては (事と次第), passage 得意げな顔しない; 第9回 passage 行動の違いも異なっている;
+    // 第11回 問9 何もかも彼に限った (何も); 第14回 passage 社会＿＿ (社会人); 第15回 passage 世の中乱れる; 第16回 問4 ご留意いたします, 問6 読むだびに (たびに);
+    // 第18回 passage 考えて見ます. 第2回 passage: an opening 「 that is never closed is left out.
     quizData.push(
         {"type": "Grammar", "sentence": "30歳の若さで部長になるなんて、うらやましい[    ]。", "options": ["あまりだ", "に限る", "限りだ", "ほどだ"], "correct": 2, "meaning": "〜限りだ：とても〜だと感じる", "direction": "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。", "label": "問1", "id": 92021, "lib": "kyoka-bunpo-n1", "week": 1, "day": 1},
         {"type": "Grammar", "sentence": "引っ越してきたばかりで、あたりの様子も分からない[    ]、どうぞよろしくお願いします。", "options": ["ことさえ", "こととて", "ことには", "ことから"], "correct": 1, "meaning": "〜こととて：〜ことなので", "direction": "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。", "label": "問2", "id": 92022, "lib": "kyoka-bunpo-n1", "week": 1, "day": 1},
@@ -16010,7 +16013,7 @@
         {"type": "Grammar", "sentence": "大変厳しい状況といっても、あきらめずに一生懸命がんばれば成功の可能性はなきにしも[    ]だ。", "options": ["なし", "あらず", "あるべき", "あるまい"], "correct": 1, "meaning": "〜なきにしもあらず：全然ないわけではない", "direction": "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。", "label": "問3", "id": 92383, "lib": "kyoka-bunpo-n1", "week": 1, "day": 19},
         {"type": "Grammar", "sentence": "社長にあってもあいさつもろくにしない失礼[    ]新入社員がいる。", "options": ["極める", "極めない", "極まる", "極まっている"], "correct": 2, "meaning": "〜極まる：この上なく〜だ", "direction": "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。", "label": "問4", "id": 92384, "lib": "kyoka-bunpo-n1", "week": 1, "day": 19},
         {"type": "Grammar", "sentence": "今朝はいつもの時刻に発車する電車に乗り損なって、もう少しで遅刻する[    ]。", "options": ["ところだった", "ことだった", "ものだった", "はずだった"], "correct": 0, "meaning": "〜ところだった：もう少しで〜する（悪い）結果になった", "direction": "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。", "label": "問5", "id": 92385, "lib": "kyoka-bunpo-n1", "week": 1, "day": 19},
-        {"type": "Grammar", "sentence": "人間は[    ]によっては、まったく違う人生の展開を迎えるかもしれない。", "options": ["考えかけ", "考えそう", "考えよう", "考えがち"], "correct": 2, "meaning": "〜よう：〜のしかた、方法", "direction": "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。", "label": "問6", "id": 92386, "lib": "kyoka-bunpo-n1", "week": 1, "day": 19},
+        {"type": "Grammar", "sentence": "人間は[    ]によっては、まったく違う人生の展開を迎えるかもしれない。", "options": ["考えかけ", "考えそう", "考えよう", "考えがち"], "correct": 2, "meaning": "〜ようによっては：〜のしかたによっては", "direction": "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。", "label": "問6", "id": 92386, "lib": "kyoka-bunpo-n1", "week": 1, "day": 19},
         {"type": "Grammar", "sentence": "観客の皆様のご期待に[    ]よう、心を込めて歌わせていただきます。", "options": ["あてる", "そえる", "かなえる", "つれる"], "correct": 1, "meaning": "〜にそえる：〜（期待・希望）に合うようにできる", "direction": "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。", "label": "問7", "id": 92387, "lib": "kyoka-bunpo-n1", "week": 1, "day": 19},
         {"type": "Grammar", "sentence": "会社に入ったばかりの新人で、何が[    ]さっぱりわからない。", "options": ["なんだか", "なにとぞ", "なんとか", "なんでも"], "correct": 0, "meaning": "何が何だか：全然（わからない）", "direction": "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。", "label": "問8", "id": 92388, "lib": "kyoka-bunpo-n1", "week": 1, "day": 19},
         {"type": "Grammar", "sentence": "仕事の報告[    ]、入院中の課長のお見舞いに行った。", "options": ["までも", "かたがた", "なくして", "ならでは"], "correct": 1, "meaning": "〜かたがた：〜を兼ねて（改まった言い方）", "direction": "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。", "label": "問9", "id": 92389, "lib": "kyoka-bunpo-n1", "week": 1, "day": 19},
