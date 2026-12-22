@@ -63,6 +63,7 @@
         var t = (orig.passage || '') + ' ' + (orig.intro || '') + ' ' + (orig.direction || '');
         if (/ab-label/.test(t) || /[AＡ]と[BＢ]/.test(t)) return 'compare';
         if (/右のページ|次のページ/.test(t + ' ' + (orig.sentence || ''))) return 'search';
+        if (/class=\\?"notice/.test(orig.passage || '') && /^(次は、|下のページ)/.test(orig.direction || '')) return 'search';          // (「次は、ある大学の…の説明である」)
         var size = qSize(orig);
         if (size !== 'short' && /notice-table|kd-tbl|<table/.test(orig.passage || '') && (!unit || /模擬試験|読解/.test(unit))) return 'search';
         return size;
@@ -10679,7 +10680,7 @@
     // 読解 help: a reading question missed 3 times or more in 今日の復習 shows, once answered there again, the part(s) of the
     // passage the answer rests on (highlighted) and why the answer is right and the others are not. The notes are in
     // readex.*.js (READ_EX, written by Claude, not from the books), loaded the first time one is needed.
-    var READ_EX_SRC = 'readex.57fb8598.js', readExLoading = false;
+    var READ_EX_SRC = 'readex.d23ed91f.js', readExLoading = false;
     function reviewMisses(id) { var n = 0; attemptLog.forEach(function(at) { if (at.id === id && at.rv && !at.ok) n++; }); return n; }
     function readExFor(q) {
         if (!inReview || q.type !== 'Comprehension' || reviewMisses(q.id) < 3) return null;
@@ -17624,7 +17625,7 @@
     // ===== 苦手な文型 (統計) =====
     // GRAM_SRC (window.MogiGram) says which grammar pattern each 文法 question tests (made from the 解説 and the books' notes);
     // the card counts your answers by pattern, most missed first. Loaded when 統計 is first opened.
-    var GRAM_SRC = 'grampat.ea5f2681.js', gramLoading = false, gramWaiters = [], gramExtra = {}, GRAM_TOP = 10;
+    var GRAM_SRC = 'grampat.2558bd73.js', gramLoading = false, gramWaiters = [], gramExtra = {}, GRAM_TOP = 10;
     function gramLoad(cb) {
         if (window.MogiGram) { if (cb) cb(); return; }
         if (cb) gramWaiters.push(cb);
@@ -17799,7 +17800,7 @@
         sc.onerror = function() { gidxWhyAsked = false; if (sc.parentNode) sc.parentNode.removeChild(sc); };
         document.head.appendChild(sc);
     }
-    var GIDX_SRC = 'gramidx.b85494d4.js', gidxLoading = false, gidxWaiters = [], gidxByPat = null, gidxE = null, gidxSim = {};
+    var GIDX_SRC = 'gramidx.2d5bd903.js', gidxLoading = false, gidxWaiters = [], gidxByPat = null, gidxE = null, gidxSim = {};
     var grammarView = document.getElementById('grammar-view'), grammarContent = document.getElementById('grammar-content');
     var gidxState = { q: '', missed: false, lv: 0, open: -1 };          // kept while the app is open: the search, the filters, the open entry
     var gidxQuiz = null;          // 文型クイズ in progress: { items: [{ i, t }], pos, log, cur }
