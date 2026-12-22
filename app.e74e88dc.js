@@ -17778,14 +17778,14 @@
     //   c: { name: [[difficulty, before, piece ×4 in order, after, ★ place, Korean, readings]] } }
     // (two blanks: the choices are pairs, "a／b"; readings: see gidxFuri). Difficulty is on the app's scale (3 N1標準,
     // 4 むずかしい). 穴うめ and 組み立て are asked only from here: a pattern with none is asked only for its meaning.
-    var GBANK_SRC = 'grambank.f482fc0c.js';
+    var GBANK_SRC = 'grambank.2b7f804c.js';
     // 文章の文法 (grampass): passages of about 750 characters with five blanks each, as in JLPT 問題7, written for the quiz:
     // { p: [[difficulty, title, text (¶ between paragraphs, 【1】…【5】 at the blanks), [[right, wrong, wrong, wrong, note] ×5],
     //        Korean translation, [readings of each paragraph]]] }
     var GPASS_SRC = 'grampass.9336000a.js', gidxPass = null;
     // why each wrong choice is wrong (gramwhy): loaded after the index, in the background; until it is there the 解説 lists
     // the other choices without reasons. { f: { 問題集 key: [reason ×3] }, p: [passage][blank] = [reason ×3] }
-    var GWHY_SRC = 'gramwhy.910de5b3.js', gidxWhy = null, gidxWhyAsked = false;
+    var GWHY_SRC = 'gramwhy.4961f7e4.js', gidxWhy = null, gidxWhyAsked = false;
     function gidxWhyLoad() {
         if (gidxWhy || gidxWhyAsked) return;
         gidxWhyAsked = true;
