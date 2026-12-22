@@ -15722,7 +15722,7 @@
     // Kept as printed: 문맥 구성 22회 問1 「にも関わらず」; 유의 표현 6회 問5 匿名 → 偽名 (the closest, not a synonym);
     //   문법 12회 問2 地球の未来を心配せずにはおかない (one's own feeling: usually 心配せずにはいられない);
     //   문법 13회 問5 distractor てからというもの after やって; 14회 問5: the third choice is numbered 2 in the book;
-    //   문법 15회 問13 自分の意志 (意思を伝える is the usual spelling); 문법 16회 問題7 というのも…脳内伝達物質です (からです would close it);
+    //   문법 16회 問題7 というのも…脳内伝達物質です (からです would close it);
     //   Corrected at the user's request: 한자 읽기 例 問2 命令を背く → 命令に背く; 유의 표현 3회 問10 ドイツ語や英語 → フランス語やスペイン語 (German and English are Germanic);
     //   문법 2회 問3 一丸になればこそ → 一丸となればこそ; 문법 7회 問1 元気な部長 → 元気だった部長; 문법 5회 問5 熱く語る → 熱く語りすぎる.
     //   용법 9회 問4: the key's answer is 「つくづく感じる」, though 「人の顔をつくづく見る」 (gaze intently) is also Japanese.
