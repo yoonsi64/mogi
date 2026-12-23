@@ -8111,7 +8111,7 @@
     function hideFootnote() {
         if (!footnoteFor) return;
         footnotePop.classList.remove('show');
-        footnoteFor.classList.remove('footnote-open');
+        document.querySelectorAll('.footnote-open').forEach(function(x) { x.classList.remove('footnote-open'); });
         footnoteFor = null;
     }
     function showFootnote(el) {
@@ -12670,8 +12670,27 @@
         footnotePop.classList.remove('fig');
         footnotePop.classList.add('show');
         footnoteFor = el;
-        el.classList.add('footnote-open');
+        arMarkParts(el).forEach(function(x) { x.classList.add('footnote-open'); });
         arPopupPlace(el);
+    }
+    // 縦書き keeps the book's lines, so a word or phrase broken at the end of one (にとど｜まらない) is two marks, one on each line:
+    // all the marks of the one el is part of, that is those of the same note or 語句 with nothing between them
+    function arMarkParts(el) {
+        var view = document.getElementById('ar-view'), kind = el.matches('.ar-fn') ? '.ar-fn' : el.matches('.ar-goku') ? '.ar-goku' : '';
+        if (!kind || !view || !view.contains(el)) return [el];
+        var all = Array.from(view.querySelectorAll(kind)).filter(function(x) { return x.dataset.n === el.dataset.n && x.dataset.w === el.dataset.w; });
+        var a = all.indexOf(el), b = a;
+        function meet(x, y) {
+            var w = document.createTreeWalker(view, NodeFilter.SHOW_TEXT), n; w.currentNode = x;
+            while ((n = w.nextNode())) {
+                if (y.contains(n)) return true;
+                if (!x.contains(n) && n.data.trim() && !n.parentElement.closest('rt, .ar-pganchor, .ar-pgbadge, .ar-lnanchor, .ar-lnbadge, .ar-figbox, .ar-figp')) return false;
+            }
+            return false;
+        }
+        while (a > 0 && meet(all[a - 1], all[a])) a--;
+        while (b < all.length - 1 && meet(all[b], all[b + 1])) b++;
+        return all.slice(a, b + 1);
     }
     function arPopupPlace(el) {
         var r = el.getBoundingClientRect(), pw = footnotePop.offsetWidth, ph = footnotePop.offsetHeight, gap = 8;
