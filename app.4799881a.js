@@ -12586,7 +12586,7 @@
             var dt = Math.min(0.05, (now - last) / 1000); last = now;
             if (two) twoFingers();
             if (mesh) {
-                if (auto) yaw += dt * 0.35;
+                if (auto && !held) yaw += dt * 0.35;
                 var dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
                 if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
                 gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -12598,47 +12598,53 @@
             }
             raf = requestAnimationFrame(draw);
         }
-        // pointer controls. A touch stops the turning; a press that does not move starts it again from there (or leaves it
-        // stopped, if it was turning), and a double tap puts everything back. One finger turns the statue. Two fingers going
-        // the same way move it up or down and leave its angle and size alone; going together or apart they zoom.
-        var pts = {}, two = null, many = false, still = false, wasAuto = auto, downAt = 0, tapAt = -1e9;
+        // pointer controls. Only a tap stops the turning, or starts it again from there; a double tap puts everything back.
+        // One finger turns the statue, which waits while it is held and then goes on as it was, turning or still. Two
+        // fingers going the same way move it up or down and leave its angle and size alone; together or apart they zoom.
+        var pts = {}, two = null, many = false, held = false, still = false, downAt = 0, tapAt = -1e9, slidAt = -1e9;
         function pair() {
             var k = Object.keys(pts), a = pts[k[0]], b = pts[k[1]];
-            return { kind: two ? two.kind : '', d: Math.hypot(a.x - b.x, a.y - b.y), y: (a.y + b.y) / 2, dist: dist, mid: mid };
+            return { kind: two ? two.kind : '', d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), y: (a.y + b.y) / 2, dist: dist, mid: mid };
         }
-        function twoFingers() {         // once a frame, when both fingers have been heard from
-            var q = pair(), along = Math.abs(q.y - two.y), apart = Math.abs(q.d - two.d);
-            if (!two.kind) {
-                if (Math.max(along, apart) < 8) return;
-                q.kind = along > apart ? 'move' : 'zoom'; two = q;         // and that is what these two fingers do until they are lifted
-            } else if (two.kind === 'zoom') dist = Math.max(0.6, Math.min(5, two.dist * two.d / q.d));
+        function twoFingers() {         // once a frame, when both fingers have been heard from, and as they are lifted
+            var q = pair(), along = q.y - two.y, apart = q.d - two.d, slip = 8;
+            if (!two.kind) {            // the first of the two they do is what they do until they are lifted
+                if (Math.max(Math.abs(along), Math.abs(apart)) < slip) return;
+                if (Math.abs(along) > Math.abs(apart)) { two.kind = 'move'; two.y += along < 0 ? -slip : slip; }
+                else { two.kind = 'zoom'; two.d = Math.max(1, two.d + (apart < 0 ? -slip : slip)); }
+            }
+            if (two.kind === 'zoom') dist = Math.max(0.6, Math.min(5, two.dist * two.d / q.d));
             else mid = Math.max(0, Math.min(1, two.mid + (q.y - two.y) * 2 * dist * Math.tan(FOV / 2) / cv.clientHeight / Math.cos(pitch)));
         }
+        // a tap is never quite still. Asked again as the finger is lifted: Android does not report the first 15 px of a slide
+        function slid(e, p) { return Math.hypot(e.clientX - p.x, e.clientY - p.y) >= (e.pointerType === 'mouse' ? 3 : 8); }
         cv.addEventListener('pointerdown', function(e) {
-            if (e.isPrimary) { pts = {}; two = null; many = false; still = true; wasAuto = auto; downAt = e.timeStamp; }          // the first finger
-            else { many = true; still = false; }
+            if (e.isPrimary) { pts = {}; two = null; many = false; held = still = true; downAt = e.timeStamp; }          // the first finger
+            else { many = true; held = still = false; }
             cv.setPointerCapture(e.pointerId); pts[e.pointerId] = { x: e.clientX, y: e.clientY };
             if (!two && Object.keys(pts).length === 2) two = pair();
-            auto = false;
         });
         cv.addEventListener('pointermove', function(e) {
             var p = pts[e.pointerId]; if (!p) return;
+            // (also the points between two frames: a finger that has been away and back has slid too)
+            if (still && !(e.getCoalescedEvents ? e.getCoalescedEvents() : []).concat(e).some(function(c) { return slid(c, p); })) return;
             var dx = e.clientX - p.x, dy = e.clientY - p.y;
-            if (still && Math.hypot(dx, dy) < (e.pointerType === 'mouse' ? 3 : 8)) return;          // a press is never quite still
             still = false; p.x = e.clientX; p.y = e.clientY;
             if (many) return;           // also when one of two fingers is lifted first: the other must not turn the statue
             yaw += dx * 0.01; pitch = Math.max(-1.2, Math.min(1.2, pitch + dy * 0.006));
         });
         function up(e) {
-            if (!pts[e.pointerId]) return;
+            var p = pts[e.pointerId]; if (!p) return;
+            if (two) twoFingers();
             delete pts[e.pointerId];
-            two = Object.keys(pts).length > 1 ? pair() : null;
-            if (!still || e.type === 'pointercancel') return;
+            two = Object.keys(pts).length > 1 ? pair() : null; held = false;
+            // not a tap: a slide, a touch the phone took back, or a finger that bounced as it left a slide
+            if (!still || e.type === 'pointercancel' || slid(e, p) || downAt - slidAt < 100) { still = false; slidAt = e.timeStamp; return; }
             if (downAt - tapAt < 300) { yaw = yaw0; pitch = 0.08; dist = 2.35; mid = 0.5; auto = true; tapAt = -1e9; }
-            else { auto = !wasAuto; tapAt = downAt; }
+            else { auto = !auto; tapAt = downAt; }
         }
         cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-        cv.addEventListener('wheel', function(e) { e.preventDefault(); auto = false; dist = Math.max(0.6, Math.min(5, dist * Math.exp(e.deltaY * 0.001))); }, { passive: false });
+        cv.addEventListener('wheel', function(e) { e.preventDefault(); dist = Math.max(0.6, Math.min(5, dist * Math.exp(e.deltaY * 0.001))); }, { passive: false });
         raf = requestAnimationFrame(draw);
         load('lite');
     }
