@@ -14039,7 +14039,7 @@
     // 応用問題 (applybank.*.js): questions written for the app that use a pattern or a word in a new context, for the ones missed
     // most (more are added over time). { g: { pattern's name in 文型さくいん: [item] }, w: { word (dictionary form): [item] } };
     // item: [kind, prompt, [right, wrong ×3], [why ×3]], kind: next (what follows), para (closest in meaning), ctx (fill in), use (用法)
-    var TUTOR_APPLY_SRC = 'applybank.661d0237.js', tutorApplyAsked = false;
+    var TUTOR_APPLY_SRC = 'applybank.a235571f.js', tutorApplyAsked = false;
     function tutorKkLoad(cb0) {          // the kanji's 級 and the words' counts (for the level of a word), and the 応用問題
         var cb = function() {          // (the counts come with the word cutter, a few seconds after the app opens: wait for them a little)
             if (!window.MogiApplyBank && !tutorApplyAsked) { tutorApplyAsked = true; var sa = document.createElement('script'); sa.src = TUTOR_APPLY_SRC; sa.onload = sa.onerror = function() { if (!window.MogiApplyBank) tutorApplyAsked = false; cb(); }; document.head.appendChild(sa); return; }
@@ -17637,7 +17637,7 @@
     // ===== 苦手な文型 (統計) =====
     // GRAM_SRC (window.MogiGram) says which grammar pattern each 文法 question tests (made from the 解説 and the books' notes);
     // the card counts your answers by pattern, most missed first. Loaded when 統計 is first opened.
-    var GRAM_SRC = 'grampat.7cbb7b81.js', gramLoading = false, gramWaiters = [], gramExtra = {}, GRAM_TOP = 10;
+    var GRAM_SRC = 'grampat.215705a8.js', gramLoading = false, gramWaiters = [], gramExtra = {}, GRAM_TOP = 10;
     function gramLoad(cb) {
         if (window.MogiGram) { if (cb) cb(); return; }
         if (cb) gramWaiters.push(cb);
@@ -17816,7 +17816,7 @@
         sc.onerror = function() { gidxWhyAsked = false; if (sc.parentNode) sc.parentNode.removeChild(sc); };
         document.head.appendChild(sc);
     }
-    var GIDX_SRC = 'gramidx.86cab120.js', gidxLoading = false, gidxWaiters = [], gidxByPat = null, gidxE = null, gidxSim = {};
+    var GIDX_SRC = 'gramidx.e2d87fda.js', gidxLoading = false, gidxWaiters = [], gidxByPat = null, gidxE = null, gidxSim = {};
     var grammarView = document.getElementById('grammar-view'), grammarContent = document.getElementById('grammar-content');
     var GIDX_BY_KEY = 'jlptGramIdxBy';          // the list's order: 'kana' (あいうえお) or 'fn' (意味別: the groups, each opened by a tap)
     var gidxState = { q: '', missed: false, lv: 0, open: -1, tag: '', by: 'kana', gopen: {} };          // kept while the app is open: the search, the filters, the open entry, the open groups
