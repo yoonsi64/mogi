@@ -1116,6 +1116,8 @@
         .ar-figp { margin: 1em auto; text-align: center; cursor: zoom-in; }
         .ar-figp .ar-fig-in { display: block; margin: 0 auto 0.3em; max-width: min(100%, 300px); max-height: 46vh; mix-blend-mode: multiply;
             width: min(100%, 300px, var(--fig-w), calc(46vh * var(--fig-r))); aspect-ratio: var(--fig-r); object-fit: contain; }      /* its size is known before the picture is read in: the line and page numbers beside the text stay level with it */
+        .ar-fig-crop .ar-fig-in { object-fit: cover; }          /* the middle of a wider file; .ar-fig-full shows the whole */
+        .ar-v .ar-figbox.ar-fig-crop .ar-fig-in { width: 100%; height: auto; aspect-ratio: var(--fig-r); flex: none; }
         .ar-fig-full { position: fixed; inset: 0; z-index: 4000; background: rgba(0,0,0,0.82); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; cursor: zoom-out; }
         .ar-fig-full img { max-width: 100%; max-height: calc(100vh - 70px); background: #fff; border-radius: 8px; padding: 8px; box-sizing: border-box; }
         .ar-fig-full span { color: #fff; font-size: 0.9rem; }
@@ -1137,7 +1139,7 @@
         .ar-figp .ar-3d-tag { font-size: 0.8rem; }
         .ar-fn-pop.wide { flex-direction: column; gap: 8px; }
         .ar-fn-photo.wide { width: 100%; height: auto; max-height: 220px; object-fit: contain; }
-        .ar-fn-photo { width: 64px; height: 80px; object-fit: cover; border-radius: 6px; flex-shrink: 0; border: 1px solid var(--border-light); background: var(--surface-2); }
+        .ar-fn-photo { width: 64px; height: 80px; object-fit: cover; object-position: 50% 0; cursor: zoom-in; border-radius: 6px; flex-shrink: 0; border: 1px solid var(--border-light); background: var(--surface-2); }
         .ar-pop-k { display: block; font-size: 0.72rem; color: var(--active-blue); font-weight: bold; margin-bottom: 2px; }
         .ar-pop-note { display: block; font-size: 0.7rem; color: var(--text-sub); margin-top: 4px; }
         .ar-pop-btn { display: block; margin-top: 8px; padding: 6px 12px; border: 1px solid var(--active-blue); background: none; color: var(--active-blue); border-radius: 6px; font-weight: bold; font-size: 0.8rem; cursor: pointer; }

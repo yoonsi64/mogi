@@ -11600,7 +11600,8 @@
     function arFigBox(r, n, cls) {
         var fg = (r.figs || {})[n]; if (!fg) return '';
         // ill: an illustration rather than a figure (no caption; kept in colour on a paper-coloured card in dark mode)
-        return '<div class="' + cls + (fg.ill ? ' ar-fig-ill' : '') + '" data-f="' + n + '" role="button" tabindex="0"><img class="ar-fig-in" style="--fig-w:' + fg.w + 'px; --fig-r:' + (fg.w / fg.h).toFixed(4) + '" src="' + fg.src + '" alt="' + escapeHtml(fg.cap || '挿絵') + '">' + (fg.cap || fg.model ? '<span class="ar-fig-incap">' + escapeHtml(fg.cap || '') + (fg.model ? '<span class="ar-3d-tag">3Dで見る</span>' : '') + '</span>' : '') + '</div>';
+        // crop: the file shows more than the book prints: here its middle, in the shape w × h; a tap shows all of it
+        return '<div class="' + cls + (fg.ill ? ' ar-fig-ill' : '') + (fg.crop ? ' ar-fig-crop' : '') + '" data-f="' + n + '" role="button" tabindex="0"><img class="ar-fig-in" style="--fig-w:' + fg.w + 'px; --fig-r:' + (fg.w / fg.h).toFixed(4) + '" src="' + fg.src + '" alt="' + escapeHtml(fg.cap || '挿絵') + '">' + (fg.cap || fg.model ? '<span class="ar-fig-incap">' + escapeHtml(fg.cap || '') + (fg.model ? '<span class="ar-3d-tag">3Dで見る</span>' : '') + '</span>' : '') + '</div>';
     }
     // a 語句 broken over two lines ({*|突拍子も|突拍子もない} + {*|ない|突拍子もない}) is one word again where the lines run on
     function arGokuJoin(html) {
@@ -12215,10 +12216,12 @@
             var nt = r.notes[el.dataset.n];
             var body = '<span class="footnote-pop-word">' + escapeHtml(nt.word) + (nt.en ? '　' + escapeHtml(nt.en) : '') + '</span>' + escapeHtml(nt.text);
             // a portrait, when the note has one (notes[n].photo)
-            arPopup(el, nt.photo ? '<div class="ar-fn-pop"><img class="ar-fn-photo" src="' + nt.photo + '" alt="' + escapeHtml(nt.word) + '"><div>' + body + '</div></div>' : body);
+            arPopup(el, nt.photo ? '<div class="ar-fn-pop"><img class="ar-fn-photo" role="button" tabindex="0" src="' + nt.photo + '" alt="' + escapeHtml(nt.word) + '"><div>' + body + '</div></div>' : body);
             // a photo wider than tall (a place, not a person) is shown full width above the note
             var fph = nt.photo && footnotePop.querySelector('.ar-fn-photo');
-            if (fph) { var wide = function() { if (fph.naturalWidth > fph.naturalHeight * 1.15 && footnoteFor === el) { fph.classList.add('wide'); fph.parentNode.classList.add('wide'); arPopupPlace(el); } }; if (fph.complete) wide(); else fph.onload = wide; }
+            if (fph) { var wide = function() { if (fph.naturalWidth > fph.naturalHeight * 1.15 && footnoteFor === el) { fph.classList.add('wide'); fph.parentNode.classList.add('wide'); arPopupPlace(el); } }; if (fph.complete) wide(); else fph.onload = wide;
+                // a tap on it shows the whole photo; the note is still there when it is closed
+                arBindTap(fph, function() { arFigFull({ src: nt.photo, cap: nt.word }).addEventListener('click', function(e) { e.stopPropagation(); }); }); }
         }); });
         // the book's figures: tap a figure, or 図N in the text, to see it full screen
         book.querySelectorAll('.ar-figbox, .ar-figp, .ar-figref').forEach(function(el) { arBindTap(el, function() { var fg = (r.figs || {})[el.dataset.f]; if (fg) (fg.model ? arModel3D(fg) : arFigFull(fg)); }); });
@@ -12654,6 +12657,7 @@
         o.innerHTML = '<img src="' + fg.src + '" alt="' + escapeHtml(fg.cap) + '"><span>〔' + escapeHtml(fg.cap) + '〕</span>';
         o.addEventListener('click', function() { o.remove(); });
         document.body.appendChild(o);
+        return o;
     }
     function arBindTap(el, fn) {
         el.addEventListener('click', function(e) { e.stopPropagation(); fn(); });
