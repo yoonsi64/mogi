@@ -17778,8 +17778,12 @@
     // its group of look-alike patterns (-1: none), what sets it apart in that group, 敬語 kind ('' for a pattern),
     // for each example the slot its pattern sits in, a 文の組み立て question made from one example (these two are still in
     // the file, but the quiz no longer asks from the examples: 穴うめ and 組み立て come only from the 問題集), Korean of each example, patterns too close
-    // in meaning to be wrong choices for each other in the quiz (names; often left out)].
+    // in meaning to be wrong choices for each other in the quiz (names; often left out), its 意味 group (a code of
+    // MogiGramIdx.fg: [[code, name]] in the order shown; '' for 敬語), its ニュアンス tags (letters of MogiGramIdx.ft: [[letter, label]])].
+    // An entry without a look-alike group can still carry the note (what sets it apart): it is shown with the patterns
+    // close to it, which are the ones it names as too close and the ones that name it (e.rel).
     // The meanings, glosses, levels, 接続, look-alike notes and furigana are written for the app, not taken from the books.
+    // So are the 意味 groups and the ニュアンス tags (checked against the function index and the register notes of a grammar dictionary).
     // Loaded when 文型 is first opened, with 統計 (the link from 苦手な文型) and with the first 文法 解説 (its link).
     // 文型クイズの問題集 (grambank): 例文の穴うめ and 文の組み立て problems written for the quiz, by pattern name:
     // { f: { name: [[difficulty, sentence with （　　）, right, wrong, wrong, wrong, Korean, readings]] },
@@ -17803,9 +17807,12 @@
         sc.onerror = function() { gidxWhyAsked = false; if (sc.parentNode) sc.parentNode.removeChild(sc); };
         document.head.appendChild(sc);
     }
-    var GIDX_SRC = 'gramidx.a5a97d1a.js', gidxLoading = false, gidxWaiters = [], gidxByPat = null, gidxE = null, gidxSim = {};
+    var GIDX_SRC = 'gramidx.ed83b837.js', gidxLoading = false, gidxWaiters = [], gidxByPat = null, gidxE = null, gidxSim = {};
     var grammarView = document.getElementById('grammar-view'), grammarContent = document.getElementById('grammar-content');
-    var gidxState = { q: '', missed: false, lv: 0, open: -1 };          // kept while the app is open: the search, the filters, the open entry
+    var GIDX_BY_KEY = 'jlptGramIdxBy';          // the list's order: 'kana' (あいうえお) or 'fn' (意味別: the groups, each opened by a tap)
+    var gidxState = { q: '', missed: false, lv: 0, open: -1, tag: '', by: 'kana', gopen: {} };          // kept while the app is open: the search, the filters, the open entry, the open groups
+    try { if (localStorage.getItem(GIDX_BY_KEY) === 'fn') gidxState.by = 'fn'; } catch (e) {}
+    var gidxFG = [], gidxFT = [], gidxFgName = {}, gidxFtName = {};
     var gidxQuiz = null;          // 文型クイズ in progress: { items: [{ i, t }], pos, log, cur }
     var GIDX_ROWS = ['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ', 'まみむめも', 'やゆよ', 'らりるれろ', 'わをん'];
     var GIDX_SMALL = { 'ぁ': 'あ', 'ぃ': 'い', 'ぅ': 'う', 'ぇ': 'え', 'ぉ': 'お', 'っ': 'つ', 'ゃ': 'や', 'ゅ': 'ゆ', 'ょ': 'よ', 'ゎ': 'わ' };
@@ -17874,9 +17881,12 @@
     }
     function gidxLv(e) { return '<span class="gx-lv l' + e.lv + '">N' + e.lv + '</span>'; }
     // an entry's name, level, meaning and gloss, as a row of the list and the sheet show them (withKind: its 敬語 kind too)
+    function gidxTagsHtml(e) {
+        return e.tg.split('').map(function(t) { return gidxFtName[t] ? '<span class="gx-tg t-' + t + '">' + gidxFtName[t] + '</span>' : ''; }).join('');
+    }
     function gidxNameHtml(e, withKind) {
         return '<span class="gx-main"><span class="gx-top"><b class="gx-name">' + escapeHtml(e.n).replace(/／/g, '／<wbr>') + '</b>' + gidxLv(e) +
-            (withKind && e.kd ? '<span class="gx-kd">' + e.kd + '</span>' : '') + '</span>' +
+            (withKind && e.kd ? '<span class="gx-kd">' + e.kd + '</span>' : '') + gidxTagsHtml(e) + '</span>' +
             '<span class="gx-jp">' + escapeHtml(e.j) + '</span><span class="gx-kr" lang="ko">' + escapeHtml(e.k) + '</span></span>';
     }
     function gidxLoad(cb) {
@@ -17890,17 +17900,27 @@
                 gidxByPat = {}; gidxSim = {};
                 var GB = window.MogiGramBank || {};
                 gidxPass = ((window.MogiGramPass || {}).p || []).map(function(a, b) { return { b: b, d: a[0], title: a[1], t: a[2], bl: a[3], ko: a[4], fu: a[5] || null }; });
+                gidxFG = (window.MogiGramIdx.fg || []).concat([['KG', '敬語']]); gidxFT = window.MogiGramIdx.ft || [];
+                gidxFgName = {}; gidxFG.forEach(function(g) { gidxFgName[g[0]] = g[1]; });
+                gidxFtName = {}; gidxFT.forEach(function(t) { gidxFtName[t[0]] = t[1]; });
                 gidxE = window.MogiGramIdx.e.map(function(a, i) {
                     var e = { i: i, n: a[0], y: a[1], j: a[2], k: a[3], x: a[4], g: a[5], lv: a[6], c: a[7], s: a[8], sn: a[9], kd: a[10], xk: a[13] || [], nr: a[14] || [] };          // xk: Korean gloss of each example
+                    e.fg = a[10] ? 'KG' : gidxFgName[a[15]] ? a[15] : 'OT'; e.tg = a[16] || ''; e.rel = [];
                     e.g.forEach(function(p) { gidxByPat[p] = i; });
                     if (e.s >= 0) (gidxSim[e.s] || (gidxSim[e.s] = [])).push(i);
-                    e.f = [e.n, e.y, e.j, e.k, e.kd].map(gidxFold).join('|');          // what the search looks in
+                    e.f = [e.n, e.y, e.j, e.k, e.kd, gidxFgName[e.fg] || '', e.tg.split('').map(function(t) { return gidxFtName[t] || ''; }).join('・')].map(gidxFold).join('|');          // what the search looks in
                     e.nf = gidxFold(e.n); e.k1 = gidxFold(String(e.k).split(/[,、／\/]/)[0]);          // for telling like patterns apart in the quiz
                     e.bf = (GB.f && GB.f[e.n]) || null; e.bc = (GB.c && GB.c[e.n]) || null; e.bn = { f: Math.floor(Math.random() * 8), c: Math.floor(Math.random() * 8) };
                     e.f0 = e.nf + '|' + e.y;                                  // a hit in the pattern itself comes first,
                     e.f1 = '|' + (e.j + '／' + e.k).split(/[／\/,、・①②③]/).map(gidxFold).join('|');          // then a meaning that begins with the words
                     return e;
                 });
+                // the patterns close to each one (both ways), in the list's order
+                var byName = {}; gidxE.forEach(function(e) { byName[e.n] = e.i; });
+                gidxE.forEach(function(e) {
+                    e.nr.forEach(function(n) { var j = byName[n]; if (j === undefined || j === e.i) return; if (e.rel.indexOf(j) < 0) e.rel.push(j); if (gidxE[j].rel.indexOf(e.i) < 0) gidxE[j].rel.push(e.i); });
+                });
+                gidxE.forEach(function(e) { e.rel.sort(function(a, b) { return a - b; }); });
                 // the questions once made from the index examples (穴うめ and 組み立て of a pattern, one record each) are
                 // asked no more: their records are dropped, so they are not counted as resting or due
                 var drop = 0;
@@ -17961,17 +17981,81 @@
         go(); requestAnimationFrame(go);
     }
     // what an entry opens to: 接続, the examples (furigana, 読み上げ), the look-alike patterns and how each differs
-    function gidxDetailHtml(e) {
-        var sim = e.s >= 0 ? gidxSim[e.s] : null;
-        return (e.c ? '<div class="gx-conn"><span class="gx-key">接続</span><span>' + escapeHtml(e.c) + '</span></div>' : '') +
+    // 出題例: sentences of the app's own 文法 and 文の組み立て questions that test an entry's patterns, with the answer in its
+    // place (underlined). Shown in the list only: in a quiz or the tutor they would give answers away.
+    var gidxAskMap = null, gidxAskN = -1, GIDX_ASK_MAX = 3;
+    function gidxAskBuild() {
+        if (gidxAskMap && gidxAskN === quizData.length) return gidxAskMap;
+        var m = {};
+        quizData.forEach(function(q) {
+            if (q.type !== 'Grammar' && q.type !== 'Composition') return;
+            var p = gramUnit(q, -1); if (p === null || p === undefined) return;
+            (m[p] || (m[p] = [])).push(q);
+        });
+        gidxAskMap = m; gidxAskN = quizData.length;
+        return m;
+    }
+    function gidxAskFill(q) {          // the sentence with the answer in it, or '' when it can't be put in
+        var s = String(q.sentence || ''), u = function(x) { return '<u class="gx-ans">' + x + '</u>'; };
+        if (q.type === 'Composition') {
+            if (!q.fragments || !q.correctOrder) return '';
+            var k = 0, bad = false;          // (slots side by side become one underlined run, without the spaces between them)
+            var out = s.replace(/[ \u3000]*((?:\[\s*\]|\[★\])(?:[ \u3000]*(?:\[\s*\]|\[★\]))*)[ \u3000]*/g, function(all, run) {
+                return u(run.match(/\[\s*\]|\[★\]/g).map(function() { var fr = q.fragments[q.correctOrder[k++]]; if (fr === undefined) bad = true; return fr; }).join(''));
+            });
+            return bad || k !== q.correctOrder.length ? '' : out;
+        }
+        if (!q.options || q.options[q.correct] === undefined) return '';
+        var gaps = s.match(/\[\s*\]|\(\s*\)/g), ans = String(q.options[q.correct]);
+        if (!gaps) return '';
+        if (gaps.length === 1) return s.replace(/\[\s*\]|\(\s*\)/, function() { return u(ans); });
+        var parts = ans.split(/\s*[／\/]\s*/), j = 0;
+        return parts.length === gaps.length ? s.replace(/\[\s*\]|\(\s*\)/g, function() { return u(parts[j++]); }) : '';
+    }
+    function gidxAsked(e) {
+        if (!window.MogiGram) return [];
+        var m = gidxAskBuild(), list = [], seen = {};
+        e.g.forEach(function(p) {
+            (m[p] || []).forEach(function(q) {
+                var html = gidxAskFill(q); if (!html) return;
+                var plain = html.replace(/<rt>[\s\S]*?<\/rt>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+                if (plain.length < 10 || plain.length > 90 || seen[plain]) return;
+                seen[plain] = 1; list.push({ q: q, html: html, len: plain.length });
+            });
+        });
+        // one question's own blank first (文法), then 組み立て; the shorter sentences; one from each book before a second
+        list.sort(function(a, b) { return (a.q.type === 'Composition') - (b.q.type === 'Composition') || a.len - b.len || a.q.id - b.q.id; });
+        var out = [], libs = {};
+        [0, 1].forEach(function(pass) {
+            list.forEach(function(x) { if (out.length >= GIDX_ASK_MAX || out.indexOf(x) >= 0) return; if (!pass && libs[x.q.lib]) return; libs[x.q.lib] = 1; out.push(x); });
+        });
+        return out;
+    }
+    function gidxAskedHtml(e) {
+        var list = gidxAsked(e); if (!list.length) return '';
+        return '<div class="gx-ask"><div class="gx-key">出題例</div><ul class="gx-askl">' + list.map(function(x) {
+            var lib = getLib(x.q.lib);
+            return '<li><span class="gx-askt sentence-text">' + x.html.replace(/\n/g, '<br>') + '</span><span class="gx-asks">' + escapeHtml(lib.short || lib.title) + '</span></li>';
+        }).join('') + '</ul></div>';
+    }
+    // inList: in the 文型さくいん list itself (its 意味 group is a button that shows the group, and the 出題例 are shown)
+    function gidxDetailHtml(e, inList) {
+        var sim = e.s >= 0 ? gidxSim[e.s] : null, shown = {};
+        var others = (sim || []).filter(function(i) { return i !== e.i; });
+        others.forEach(function(i) { shown[i] = 1; });
+        (e.rel || []).forEach(function(i) { if (!shown[i] && i !== e.i) { shown[i] = 1; others.push(i); } });
+        var fg = e.fg && e.fg !== 'KG' && gidxFgName[e.fg] ? gidxFgName[e.fg] : '';
+        return (fg ? '<div class="gx-conn gx-fgrow"><span class="gx-key">意味</span>' + (inList ? '<button class="gx-fg" data-g="' + e.fg + '">' + fg + '</button>' : '<span>' + fg + '</span>') + '</div>' : '') +
+            (e.c ? '<div class="gx-conn"><span class="gx-key">接続</span><span>' + escapeHtml(e.c) + '</span></div>' : '') +
             '<ul class="gx-ex">' + e.x.map(function(x, k) {
                 return '<li><span class="gx-ext">' + gidxRuby(x) + '</span><button class="gx-say" data-k="' + k + '" aria-label="例文を読み上げる">🔊</button></li>';
             }).join('') + '</ul>' +
-            (sim ? '<div class="gx-sim"><div class="gx-key">似ている文型</div>' +
-                '<div class="gx-simrow me"><b>' + escapeHtml(e.n) + '</b><span>' + escapeHtml(e.sn) + '</span></div>' +
-                sim.filter(function(i) { return i !== e.i; }).map(function(i) {
+            (inList ? gidxAskedHtml(e) : '') +
+            (others.length ? '<div class="gx-sim"><div class="gx-key">似ている文型</div>' +
+                (e.sn ? '<div class="gx-simrow me"><b>' + escapeHtml(e.n) + '</b><span>' + escapeHtml(e.sn) + '</span></div>' : '') +
+                others.map(function(i) {
                     var o = gidxE[i];
-                    return '<button class="gx-simrow" data-i="' + i + '"><b>' + escapeHtml(o.n) + '</b><span>' + escapeHtml(o.sn) + '</span></button>';
+                    return '<button class="gx-simrow" data-i="' + i + '"><b>' + escapeHtml(o.n) + '</b><span>' + escapeHtml(o.sn || o.j) + '</span></button>';
                 }).join('') + '</div>' : '');
     }
     // the buttons of gidxDetailHtml in box: 読み上げ, and a look-alike pattern (toSim(index))
@@ -17988,12 +18072,14 @@
         var head = row.querySelector('.gx-head'), body = row.querySelector('.gx-body'), e = gidxE[+row.getAttribute('data-i')];
         if (on && !body.firstChild) {
             var c = gidxCounts()[e.i], ids = gidxPracticeIds(e.g), ql = gidxQzLog[e.n];
-            body.innerHTML = gidxDetailHtml(e) +
+            body.innerHTML = gidxDetailHtml(e, true) +
                 (c && c.att ? '<div class="gx-rec">あなたの解答：' + c.att + '回中' + c.miss + '回ミス（正答率' + Math.round((c.att - c.miss) / c.att * 100) + '%）</div>' : '') +
                 (ql ? '<div class="gx-rec' + (c && c.att ? ' two' : '') + '">文型クイズ：' + (ql[0] + ql[1]) + '回中' + ql[0] + '回正解</div>' : '') +
                 (ids.length ? '<button class="practice-btn gx-go">この文型を練習（' + ids.length + '問）</button>' : '') +
                 (e.kd ? '' : '<button class="practice-btn sub gx-tt">💡 チューターで学ぶ</button>');
             gidxBindDetail(body, e, function(i) { gidxFocus(i); });
+            var fgb = body.querySelector('.gx-fg');          // its 意味 group: the list by 意味, that group open, this entry in it
+            if (fgb) fgb.addEventListener('click', function() { gidxSetBy('fn'); gidxFocus(e.i); });
             var tt = body.querySelector('.gx-tt'); if (tt) tt.addEventListener('click', function() { tutorOpenFrom('learn', '文型：' + e.n, [], { ge: [e.n] }); });
             var go = body.querySelector('.gx-go');
             if (go) go.addEventListener('click', function() { gidxPractice(e.g, e.n); });
@@ -18005,7 +18091,8 @@
         var st = gidxState, e = gidxE[i];
         var row = document.querySelector('#gx-list .gx-row[data-i="' + i + '"]');
         if (!row) {
-            st.q = ''; st.missed = false; if (st.lv && st.lv !== e.lv) st.lv = 0;
+            st.q = ''; st.missed = false; if (st.lv && st.lv !== e.lv) st.lv = 0; if (st.tag && e.tg.indexOf(st.tag) < 0) st.tag = '';
+            st.gopen[e.fg] = 1;          // (by 意味: its group is opened)
             var input = document.getElementById('gx-search'); if (input) input.value = '';
             gidxSyncChips(); st.open = i; gidxRenderList();
             row = document.querySelector('#gx-list .gx-row[data-i="' + i + '"]');
@@ -18016,12 +18103,44 @@
     function gidxSyncChips() {
         var st = gidxState;
         document.querySelectorAll('#grammar-content .gx-f').forEach(function(b) {
-            gidxPressed(b, b.hasAttribute('data-lv') ? +b.getAttribute('data-lv') === st.lv : st.missed);
+            gidxPressed(b, b.hasAttribute('data-lv') ? +b.getAttribute('data-lv') === st.lv : b.hasAttribute('data-tg') ? b.getAttribute('data-tg') === st.tag : st.missed);
         });
+        document.querySelectorAll('#grammar-content .gx-by button').forEach(function(b) {
+            var on = b.getAttribute('data-by') === st.by; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+        });
+    }
+    function gidxSetBy(by) {
+        var st = gidxState; if (st.by === by) return;
+        st.by = by; gidxStore(GIDX_BY_KEY, by); gidxSyncChips(); gidxRenderList();
     }
     function gidxRenderList() {
         var box = document.getElementById('gx-list'); if (!box || !gidxE) return;
         var E = gidxE, st = gidxState, cnt = gidxCounts(), q = gidxFold(st.q), flat = !!q || st.missed, html = '', n = 0, last = '', heads = {}, keigo = false, lastKd = '';
+        var byFn = st.by === 'fn' && !flat, groups = {};          // by 意味: the entries of each group, drawn when the group is opened
+        var rowHtml = function(i, kind) {
+            var e = E[i], c = cnt[i];
+            return '<div class="gx-row" data-i="' + i + '"><button class="gx-head" aria-expanded="false">' + gidxNameHtml(e, kind) +
+                '<span class="gx-side">' + (c && c.miss ? '<span class="gx-missn">ミス' + c.miss + '</span>' : '') + '<span class="gx-caret" aria-hidden="true"></span></span>' +
+                '</button><div class="gx-body" hidden></div></div>';
+        };
+        var bindRows = function(root) {
+            root.querySelectorAll('.gx-head').forEach(function(h) {
+                h.addEventListener('click', function() {
+                    var row = h.parentNode, on = h.getAttribute('aria-expanded') !== 'true';
+                    gidxOpenRow(row, on);
+                    gidxState.open = on ? +row.getAttribute('data-i') : -1;
+                });
+            });
+        };
+        var fillKgo = function() {          // 敬語: the questions are not sorted by expression, so one practice set for the whole section
+            var kgo = document.getElementById('gx-kgo');
+            if (!kgo || kgo.firstChild || !window.MogiGram) return;
+            var kn = gidxPracticeIds([window.MogiGram.k]).length;
+            if (kn) {
+                kgo.innerHTML = '<button class="practice-btn sub gx-kgo-btn">敬語の問題を練習（' + kn + '問）</button>';
+                kgo.firstChild.addEventListener('click', function() { gidxPractice([window.MogiGram.k], '敬語'); });
+            }
+        };
         var order = E.map(function(e, i) { return i; });
         if (q) {
             var rank = function(i) { return E[i].f0.indexOf(q) >= 0 ? 0 : E[i].f1.indexOf('|' + q) >= 0 ? 1 : 2; };
@@ -18032,7 +18151,9 @@
             if (q && e.f.indexOf(q) < 0) return;
             if (st.missed && !(c && c.miss)) return;
             if (st.lv && e.lv !== st.lv) return;
+            if (st.tag && e.tg.indexOf(st.tag) < 0) return;
             n++;
+            if (byFn) { (groups[e.fg] || (groups[e.fg] = [])).push(i); return; }
             if (!flat) {
                 if (e.kd) {
                     if (!keigo) { keigo = true; html += '<h3 class="gx-kana" id="gx-k-keigo">敬語</h3><div id="gx-kgo"></div>'; }
@@ -18042,37 +18163,53 @@
                     if (k !== last) { html += '<h3 class="gx-kana" id="gx-k-' + k.charCodeAt(0) + '">' + k + '</h3>'; last = k; heads[k] = 1; }
                 }
             }
-            html += '<div class="gx-row" data-i="' + i + '"><button class="gx-head" aria-expanded="false">' + gidxNameHtml(e, flat) +
-                '<span class="gx-side">' + (c && c.miss ? '<span class="gx-missn">ミス' + c.miss + '</span>' : '') + '<span class="gx-caret" aria-hidden="true"></span></span>' +
-                '</button><div class="gx-body" hidden></div></div>';
+            html += rowHtml(i, flat);
         });
-        if (!n) html = '<div class="empty-bookmarks">' + (q ? '「' + escapeHtml(st.q.trim()) + '」に合う文型は見つかりませんでした。' : st.missed ? '文法の問題でまちがえると、その文型がここに並びます。' : '文型がありません。') + '</div>';
+        if (byFn) {
+            html = gidxFG.map(function(g) {
+                var L = groups[g[0]]; if (!L) return '';
+                var miss = L.reduce(function(a, i) { return a + (cnt[i] && cnt[i].miss ? 1 : 0); }, 0);
+                return '<section class="gx-grp" data-g="' + g[0] + '"><button class="gx-ghead" aria-expanded="false"><b>' + g[1] + '</b>' +
+                    (miss ? '<span class="gx-missn">ミス' + miss + '文型</span>' : '') + '<span class="gx-gn">' + L.length + '</span><span class="gx-caret" aria-hidden="true"></span></button>' +
+                    '<div class="gx-gbody" hidden></div></section>';
+            }).join('');
+        }
+        if (!n) html = '<div class="empty-bookmarks">' + (q ? '「' + escapeHtml(st.q.trim()) + '」に合う文型は見つかりませんでした。' : st.missed ? '文法の問題でまちがえると、その文型がここに並びます。' : st.tag ? '「' + (gidxFtName[st.tag] || '') + '」の文型は、この条件ではありません。' : '文型がありません。') + '</div>';
         box.innerHTML = html;
-        document.getElementById('gx-count').textContent = flat || st.lv ? n + '件' : E.length + '文型';
+        document.getElementById('gx-count').textContent = flat || st.lv || st.tag ? n + '件' : E.length + '文型';
         var jump = document.getElementById('gx-jump');
-        jump.hidden = flat;
+        jump.hidden = flat || byFn;
+        if (byFn) {
+            var openGrp = function(sec, on) {
+                var g = sec.getAttribute('data-g'), body = sec.querySelector('.gx-gbody'), head = sec.querySelector('.gx-ghead');
+                if (on && !body.firstChild) {
+                    var lastK = '';
+                    body.innerHTML = (g === 'KG' ? '<div id="gx-kgo"></div>' : '') + (groups[g] || []).map(function(i) {
+                        var kd = E[i].kd, h = '';
+                        if (kd && kd !== lastK) { lastK = kd; h = '<h4 class="gx-kind">' + (kd === '依頼' ? 'ていねいな依頼' : kd) + '</h4>'; }
+                        return h + rowHtml(i, false);
+                    }).join('');
+                    bindRows(body);
+                    if (g === 'KG') fillKgo();
+                }
+                body.hidden = !on; head.setAttribute('aria-expanded', String(on));
+                if (on) st.gopen[g] = 1; else delete st.gopen[g];
+            };
+            box.querySelectorAll('.gx-grp').forEach(function(sec) {
+                sec.querySelector('.gx-ghead').addEventListener('click', function() { openGrp(sec, sec.querySelector('.gx-ghead').getAttribute('aria-expanded') !== 'true'); });
+                if (st.gopen[sec.getAttribute('data-g')]) openGrp(sec, true);
+            });
+            if (st.open >= 0) { var r0 = box.querySelector('.gx-row[data-i="' + st.open + '"]'); if (r0) gidxOpenRow(r0, true); }
+            return;
+        }
         jump.querySelectorAll('button').forEach(function(b) {
             if (b.getAttribute('data-r') === 'k') { b.disabled = !keigo; return; }
             var row = GIDX_ROWS[+b.getAttribute('data-r')], first = '';
             for (var j = 0; j < row.length && !first; j++) if (heads[row.charAt(j)]) first = row.charAt(j);
             b.disabled = !first; b.setAttribute('data-k', first);
         });
-        box.querySelectorAll('.gx-head').forEach(function(h) {
-            h.addEventListener('click', function() {
-                var row = h.parentNode, on = h.getAttribute('aria-expanded') !== 'true';
-                gidxOpenRow(row, on);
-                gidxState.open = on ? +row.getAttribute('data-i') : -1;
-            });
-        });
-        // 敬語: the questions are not sorted by expression, so one practice set for the whole section
-        var kgo = document.getElementById('gx-kgo');
-        if (kgo && window.MogiGram) {
-            var kn = gidxPracticeIds([window.MogiGram.k]).length;
-            if (kn) {
-                kgo.innerHTML = '<button class="practice-btn sub gx-kgo-btn">敬語の問題を練習（' + kn + '問）</button>';
-                kgo.firstChild.addEventListener('click', function() { gidxPractice([window.MogiGram.k], '敬語'); });
-            }
-        }
+        bindRows(box);
+        fillKgo();
         if (st.open >= 0) { var r = box.querySelector('.gx-row[data-i="' + st.open + '"]'); if (r) gidxOpenRow(r, true); }
     }
     // focusPat: a pattern of MogiGram.p to show (from 苦手な文型): its entry is opened and scrolled to
@@ -18093,12 +18230,16 @@
         if (!window.MogiGram) gramLoad(function(failed) { if (!failed && gidxOnScreen() && !gidxQuiz) gidxRenderList(); });          // for your misses and the practice sets
         sayLoad();
         var st = gidxState, focus = -1;
-        if (focusPat !== undefined && gidxByPat && gidxByPat[focusPat] !== undefined) { focus = gidxByPat[focusPat]; st.q = ''; st.missed = false; st.lv = 0; st.open = focus; }
+        if (focusPat !== undefined && gidxByPat && gidxByPat[focusPat] !== undefined) { focus = gidxByPat[focusPat]; st.q = ''; st.missed = false; st.lv = 0; st.tag = ''; st.open = focus; st.gopen[gidxE[focus].fg] = 1; }
         grammarContent.innerHTML = '<div class="gx-title"><h2>文型さくいん</h2><span id="gx-count"></span><button id="gx-quiz" class="gx-quizbtn">クイズ</button></div>' +
             '<div class="gx-tools"><input type="search" id="gx-search" class="gx-search" placeholder="検索（文型・読み・意味・한국어）" aria-label="文型を検索（文型・読み・意味・韓国語）" autocomplete="off" lang="ja"></div>' +
             '<div class="gx-chips">' + [[0, 'すべて'], [1, 'N1'], [2, 'N2'], [3, 'N3']].map(function(l) {
                 return '<button class="toggle-chip gx-f" data-lv="' + l[0] + '">' + l[1] + '</button>';
             }).join('') + '<button id="gx-missed" class="toggle-chip gx-f">まちがえた文型だけ</button></div>' +
+            (gidxFT.length ? '<div class="gx-chips gx-tgs" role="group" aria-label="ニュアンスでしぼる">' + gidxFT.map(function(t) {
+                return '<button class="toggle-chip gx-f" data-tg="' + t[0] + '">' + t[1] + '</button>';
+            }).join('') + '</div>' : '') +
+            '<div class="seg gx-by" role="group" aria-label="並び方"><button data-by="kana">五十音順</button><button data-by="fn">意味別</button></div>' +
             '<div class="gx-jump" id="gx-jump">' + GIDX_ROWS.map(function(r, i) { return '<button data-r="' + i + '" aria-label="' + r.charAt(0) + '行へ">' + r.charAt(0) + '</button>'; }).join('') +
             '<button data-r="k" class="gx-jk" aria-label="敬語へ">敬語</button></div>' +
             '<div id="gx-list"></div>';
@@ -18108,7 +18249,9 @@
         input.addEventListener('input', function() { st.q = input.value; st.open = -1; gidxRenderList(); });
         grammarContent.querySelectorAll('.gx-f').forEach(function(b) {
             b.addEventListener('click', function() {
-                if (b.hasAttribute('data-lv')) st.lv = +b.getAttribute('data-lv'); else st.missed = !st.missed;
+                if (b.hasAttribute('data-lv')) st.lv = +b.getAttribute('data-lv');
+                else if (b.hasAttribute('data-tg')) st.tag = st.tag === b.getAttribute('data-tg') ? '' : b.getAttribute('data-tg');
+                else st.missed = !st.missed;
                 st.open = -1; gidxSyncChips(); gidxRenderList();
             });
         });
@@ -18118,6 +18261,7 @@
                 if (el) gidxScrollTo(el);
             });
         });
+        grammarContent.querySelectorAll('.gx-by button').forEach(function(b) { b.addEventListener('click', function() { st.open = -1; gidxSetBy(b.getAttribute('data-by')); }); });
         document.getElementById('gx-quiz').addEventListener('click', gidxQuizSetup);
         gidxRenderList();
         if (focus >= 0) { var row = grammarContent.querySelector('.gx-row[data-i="' + focus + '"]'); if (row) gidxScrollTo(row); }

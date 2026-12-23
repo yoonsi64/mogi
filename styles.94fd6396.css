@@ -4591,3 +4591,33 @@ body.tt-on #quiz-topbar { display: none !important; }
 .gx-row:has(> .gx-head[aria-expanded="true"]) { content-visibility: visible; }
 /* 誤答ノート: the button under the items drawn so far (the next ones also come on their own as it nears) */
 .mx-more { display: block; width: 100%; margin: 4px 0 16px; padding: 12px; border: 1px solid var(--border-dark); background: var(--surface, #fff); color: var(--active-blue); font: inherit; font-size: 0.88rem; font-weight: bold; cursor: pointer; }
+/* 文型さくいん: ニュアンス tags, the 五十音順／意味別 switch, the 意味 groups, 出題例 */
+.gx-tgs { flex-wrap: nowrap; overflow-x: auto; margin: -2px 0 10px; padding: 0 0 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.gx-tgs::-webkit-scrollbar { display: none; }
+.gx-tgs .toggle-chip { flex: none; white-space: nowrap; }
+.gx-by { display: flex; width: 100%; box-sizing: border-box; margin-bottom: 10px; }
+.gx-by button { flex: 1; min-width: 0; font-family: inherit; }
+.gx-tg { display: inline-block; margin-left: 6px; font-size: 0.66rem; font-weight: normal; color: var(--text-sub); border: 1px solid var(--border-light); border-radius: 3px; padding: 0 4px; line-height: 1.55; vertical-align: 2px; white-space: nowrap; }
+.gx-tg.t-m { color: var(--incorrect-color); border-color: currentColor; }
+.gx-tg.t-p { color: #17803A; border-color: currentColor; }
+html.dark .gx-tg.t-p { color: #5fce87; }
+.gx-grp { border-bottom: 1px solid var(--border-dark); }
+.gx-ghead { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 12px 2px; background: none; border: none; color: var(--text-main); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gx-ghead b { flex: 1; min-width: 0; font-size: 0.98rem; line-height: 1.4; }
+.gx-gn { flex: none; min-width: 2.2em; text-align: right; font-size: 0.82rem; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.gx-ghead[aria-expanded="true"] b { color: var(--active-blue); }
+.gx-ghead[aria-expanded="true"] .gx-caret { transform: rotate(-135deg); margin-top: 6px; }
+.gx-ghead:focus-visible, .gx-fg:focus-visible { outline: 2px solid var(--active-blue); outline-offset: -2px; }
+.gx-gbody { padding: 0 0 6px 10px; border-top: 1px solid var(--border-light); }
+.gx-gbody .gx-row:last-child { border-bottom: none; }
+.gx-gbody .gx-kind { margin-top: 12px; }
+.gx-fgrow { padding-bottom: 6px; }
+.gx-fg { border: none; background: none; padding: 0; font: inherit; font-size: 0.85rem; color: var(--active-blue); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.gx-ask { margin-top: 4px; padding-top: 10px; border-top: 1px dashed var(--border-light); }
+.gx-askl { list-style: none; margin: 4px 0 0; padding: 0; }
+.gx-askl li { padding: 7px 0; font-size: 0.9rem; line-height: 1.9; overflow-wrap: anywhere; }
+.gx-askl li + li { border-top: 1px dashed var(--border-light); }
+.gx-askt rt { font-size: 0.52em; font-weight: normal; color: var(--text-sub); }
+.gx-ans { text-decoration: underline; text-decoration-color: var(--active-blue); text-decoration-thickness: 2px; text-underline-offset: 4px; font-weight: bold; color: var(--active-blue); }
+.gx-ans + .gx-ans { margin-left: 1px; }
+.gx-asks { display: block; margin-top: 1px; font-size: 0.7rem; line-height: 1.4; color: var(--text-sub); }
