@@ -362,6 +362,8 @@
             line-height: 1.2;
             font-size: 0.95rem;
         }
+        .slot-keep { white-space: nowrap; }
+        .slot-keep .inline-slot { white-space: normal; }
         .inline-slot.star-zone {
             border-color: var(--star-color);
             border-style: solid;

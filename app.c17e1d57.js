@@ -2108,6 +2108,10 @@
             var pick = function(opts, x) {
                 if (!Array.isArray(opts) || !x || opts.indexOf(x) > -1) return x;
                 var px = plainWord(x), hit = opts.filter(function(o) { return typeof o === 'string' && plainWord(o) === px; });
+                if (hit.length === 1) return hit[0];
+                // the same choice written to the standard since (「なり/なり」→「なり / なり」, a closing 。 added or dropped)
+                var loose = function(w) { return plainWord(w).replace(/[\s\u3000]+/g, '').replace(/／/g, '/').replace(/。$/, ''); };
+                px = loose(x); hit = opts.filter(function(o) { return typeof o === 'string' && loose(o) === px; });
                 return hit.length === 1 ? hit[0] : x;
             };
             var nv = v;
@@ -7927,7 +7931,7 @@
 
     // a word without its furigana or tags: <ruby>円滑<rt>えんかつ</rt></ruby> → 円滑
     // the parts of a two-part answer (「といい / といい」); a slash inside a tag (</rt>) is not a separator
-    function answerParts(s) { return String(s).split(/\/(?![^<>]*>)/); }
+    function answerParts(s) { return String(s).split(/\/(?![^<>]*>)/).map(function(p) { return p.trim(); }); }
     function plainWord(w) { return String(w || '').replace(/<rt>[\s\S]*?<\/rt>|<rp>[\s\S]*?<\/rp>/g, '').replace(/<[^>]+>/g, '').trim(); }
     function showDefinition(word) {
         word = plainWord(word);
@@ -8265,7 +8269,8 @@
             var isCorrectC = isAnswered && isCompositionAnswerCorrect(q.id, userAnswers[q.id]);
 
             var slotIdx = 0;
-            sentenceHtml = sentenceHtml.replace(/\[\s*\]|\[★\]/g, function(match) {
+            // (a 。 or 、 right after a slot stays on the slot's line instead of dropping to a line of its own)
+            sentenceHtml = sentenceHtml.replace(/(\[\s*\]|\[★\])([。、．，」』）？！]*)/g, function(all, match, tail) {
                 var isStar = match.indexOf('★') > -1;
                 var cls = isStar ? 'star-zone' : '';
                 var starText = (isStar && !isAnswered) ? '<span class="star-mark">★</span>' : '';
@@ -8281,7 +8286,7 @@
                 }
                 var html = '<span class="inline-slot drop-zone ' + cls + ' ' + checkClass + (slotContent ? ' filled' : '') + '" data-slot="' + slotIdx + '">' + starText + slotContent + '</span>';
                 slotIdx++;
-                return html;
+                return tail ? '<span class="slot-keep">' + html + tail + '</span>' : html;
             });
 
             var poolHtml = '';

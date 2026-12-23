@@ -9,6 +9,8 @@
 //   - every 読解 question: READ_EX[id] (readex.*.js) with why, one opts note per choice ("" for the answer)
 //     and hl spans quoted exactly from the passage
 //   - a 模擬試験 (LIBRARIES practiceTest) also needs MOCK_EX for 問1〜25
+//   - written the way its type is written everywhere (tools/format.js; README › How a question is written):
+//     `node tools/format.js --write` rewrites what a rule can; a missing underline or slot is added by hand
 // 漢検 questions (types starting with "Kanken") carry their explanation in q.note and are left out.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const R = path.join(__dirname, '..');
@@ -22,8 +24,11 @@ const mock = new Set(LIBS.filter(l => l.practiceTest).map(l => l.id));
 const name = {}; LIBS.forEach(l => name[l.id] = l.short || l.title);
 const out = [];
 const bad = (q, msg) => out.push((name[q.lib] || q.lib) + ' ' + (q.label || q.id) + ' [' + q.id + ']: ' + msg);
+const fmt = require('./format.js'); let offStandard = 0;
 for (const q of Q) {
   if (/^Kanken/.test(q.type)) continue;
+  fmt.structure(q).forEach(m => bad(q, m));
+  fmt.rules(q).forEach(c => { offStandard++; bad(q, c.path.join('.') + ' is not written to the standard (' + fmt.RULE_NAME[c.rule] + '): ' + JSON.stringify(c.old).slice(0, 60)); });
   if (!QD[q.id]) bad(q, 'no difficulty rating (Q_DIFF in meta.*.js)');
   if (q.type === 'Comprehension') {
     const pk = q.group || 'p' + q.id;
@@ -45,5 +50,5 @@ for (const q of Q) {
     if (mock.has(q.lib) && /^問(\d+)$/.test(q.label || '') && +q.label.slice(1) <= 25 && !MX[q.id]) bad(q, '模擬試験 問1〜25 need MOCK_EX (meta.*.js)');
   }
 }
-if (out.length) { console.log(out.length + ' problem(s):\n' + out.join('\n')); process.exit(1); }
+if (out.length) { console.log(out.length + ' problem(s):\n' + out.join('\n') + (offStandard ? '\n→ node tools/format.js --write rewrites the ' + offStandard + ' string(s) off the standard' : '')); process.exit(1); }
 console.log('OK — ' + Q.length + ' questions checked');

@@ -32,6 +32,24 @@ It prints `OK` or lists what is missing, and exits with code 1 if anything is. F
 
 `.githooks/pre-commit` runs the same check on every commit; turn it on in a clone with `git config core.hooksPath .githooks`.
 
+### How a question is written
+
+Questions of one type are written the same way in every book, whatever the book's own typography. The check above refuses anything else; `node tools/format.js` lists what is off the standard and `node tools/format.js --write` rewrites it in `quiz.*.js` (then give the file its new fingerprint).
+
+| Type | `sentence` | Choices |
+|---|---|---|
+| 漢字読み・表記・言い換え類義 | the word in question in `<u>…</u>`, once | four |
+| 用法 | the word alone, in `<u>…</u>` | four sentences, the word as it is used there in `<u>…</u>` (the whole inflected form: `<u>ほつれて</u>きた`) |
+| 文脈規定・語形成 | one blank `[    ]` (four spaces), no space beside it: `…には[    ]、…`. A space stays only next to `⇔ → ≒ ＝` | four |
+| 文法形式 | the same blank; two blanks when the answer has two parts | a two-part choice is `といい / といい` (half-width slash, a space each side) |
+| 文の組み立て | three `[  ]` (two spaces) and one `[★]`, one space between slots and between words and a slot, none beside `、。`: `…ついに [  ] [★] [  ] [  ]。` | `fragments` ×4, `correctOrder`, `starIndex` |
+| 文章の文法 | paragraphs split by `\n` with no leading `　`; markers `[[1]]`, one space between words and a marker, none beside `、。` | `blanks[i].options` |
+| 読解 | `passage` (paragraphs as `<p>`), the question in `sentence` | four; all end with `。` or none does, unless they are different kinds of phrase |
+
+In any type: a scene note before the sentence and a source line under a passage are in full-width parentheses (`（電話で）<br>…`); in a dialogue the speaker's name is plain and `「` follows it directly (`部長「…」<br>安田「…」`); a direction that names the star says `＿★＿`. Books differ in the wording of their directions, in labels, in how many choices a drill has and in how much furigana they print; those are kept as the book has them.
+
+Answers are saved as the text of the chosen choice. When a choice is respelled (furigana, an underline, spacing, a closing `。`), `rematchAnswer` in `app.*.js` matches saved answers again on the plain text, so respelling is safe; changing the words of a choice is not.
+
 A book's lesson can carry its word table: `sheet: { t: title, g: [{ h: group heading, r: [[word HTML, meaning], ...], n: note }] }` on the part in `LIBRARIES` (`units[].parts[]`). It is shown above that lesson's questions, open on the first one (see `partSheetHtml` in `app.*.js`; ドリル&模試 テーマ別ミニ特訓講座 uses it).
 
 Where a book's questions came from a different printing than the user's own copy, the ids are listed in `tools/sources/` (for 20日で合格 N1: `20nichi-n1-watermark.json`), so those questions can be checked or replaced when the user's pages arrive. A day tag may hold `|` to break a long saying onto two lines in its day box (`'三つ子の|魂百まで'`); the `|` is removed everywhere else.
