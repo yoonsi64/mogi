@@ -1002,6 +1002,7 @@
         .ar-fn::before, .ar-goku::before { position: absolute; font-family: var(--gothic, sans-serif); font-size: 0.5em; line-height: 1; color: var(--active-blue); top: -0.85em; left: -0.4em; }
         .ar-fn::before { content: none; }      /* footnotes are not numbered: the dashed underline marks them */
         .ar-goku::before { content: '＊'; }
+        .ar-goku.ar-cont::before { content: none; }
         .ar-v .ar-fn::before, .ar-v .ar-goku::before { writing-mode: horizontal-tb; top: -0.3em; right: -0.85em; left: auto; }
         .ar-fn.footnote-open, .ar-goku.footnote-open { background: none; color: var(--active-blue); text-decoration-style: solid; text-decoration-color: var(--active-blue); }
         /* 問い marks in the text: the same 「?」 badge as 本文中の問い on the 問い tab (.ar-qno), sized to the text */

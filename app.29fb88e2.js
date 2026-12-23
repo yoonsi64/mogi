@@ -12225,6 +12225,8 @@
         }); });
         // the book's figures: tap a figure, or 図N in the text, to see it full screen
         book.querySelectorAll('.ar-figbox, .ar-figp, .ar-figref').forEach(function(el) { arBindTap(el, function() { var fg = (r.figs || {})[el.dataset.f]; if (fg) (fg.model ? arModel3D(fg) : arFigFull(fg)); }); });
+        // the ＊ stands once, where the phrase begins, and not again on the rest of one broken over two lines
+        book.querySelectorAll('.ar-goku').forEach(function(el) { el.classList.toggle('ar-cont', arMarkParts(el)[0] !== el); });
         book.querySelectorAll('.ar-goku').forEach(function(el) { arBindTap(el, function() {
             var w = el.dataset.w;
             arPopup(el, '<span class="ar-pop-k">＊ 語句</span><span class="footnote-pop-word">' + escapeHtml(w) + '</span>' + escapeHtml(r.goku[w] || '') +
