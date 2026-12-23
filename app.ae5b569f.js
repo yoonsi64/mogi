@@ -17628,7 +17628,7 @@
     // ===== 苦手な文型 (統計) =====
     // GRAM_SRC (window.MogiGram) says which grammar pattern each 文法 question tests (made from the 解説 and the books' notes);
     // the card counts your answers by pattern, most missed first. Loaded when 統計 is first opened.
-    var GRAM_SRC = 'grampat.5204e5f4.js', gramLoading = false, gramWaiters = [], gramExtra = {}, GRAM_TOP = 10;
+    var GRAM_SRC = 'grampat.728dd4a7.js', gramLoading = false, gramWaiters = [], gramExtra = {}, GRAM_TOP = 10;
     function gramLoad(cb) {
         if (window.MogiGram) { if (cb) cb(); return; }
         if (cb) gramWaiters.push(cb);
