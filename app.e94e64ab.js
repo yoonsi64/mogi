@@ -12220,8 +12220,8 @@
             // a photo wider than tall (a place, not a person) is shown full width above the note
             var fph = nt.photo && footnotePop.querySelector('.ar-fn-photo');
             if (fph) { var wide = function() { if (fph.naturalWidth > fph.naturalHeight * 1.15 && footnoteFor === el) { fph.classList.add('wide'); fph.parentNode.classList.add('wide'); arPopupPlace(el); } }; if (fph.complete) wide(); else fph.onload = wide;
-                // a tap on it shows the whole photo; the note is still there when it is closed
-                arBindTap(fph, function() { arFigFull({ src: nt.photo, cap: nt.word }).addEventListener('click', function(e) { e.stopPropagation(); }); }); }
+                // a tap on it shows the whole photo (notes[n].full, when the small one is cut from it); the note is still there when it is closed
+                arBindTap(fph, function() { arFigFull({ src: nt.full || nt.photo, cap: nt.word }).addEventListener('click', function(e) { e.stopPropagation(); }); }); }
         }); });
         // the book's figures: tap a figure, or 図N in the text, to see it full screen
         book.querySelectorAll('.ar-figbox, .ar-figp, .ar-figref').forEach(function(el) { arBindTap(el, function() { var fg = (r.figs || {})[el.dataset.f]; if (fg) (fg.model ? arModel3D(fg) : arFigFull(fg)); }); });
