@@ -362,6 +362,9 @@
             line-height: 1.2;
             font-size: 0.95rem;
         }
+        /* the ★ of the direction is the ★ of the slot below it: same face, size and weight (.inline-slot .star-mark) */
+        .dir-star { display: inline-block; font-family: var(--reading-font, inherit); font-size: 0.95rem; font-weight: normal; min-width: 2.4em; margin: 0 0.2em; padding: 0 0.15em; border-bottom: 1.5px solid currentColor; text-align: center; line-height: 1.1; box-sizing: border-box; }
+        .q-blank { white-space: nowrap; }
         .slot-keep { white-space: nowrap; }
         .slot-keep .inline-slot { white-space: normal; }
         .inline-slot.star-zone {

@@ -46,7 +46,9 @@ Questions of one type are written the same way in every book, whatever the book'
 | 文章の文法 | paragraphs split by `\n` with no leading `　`; markers `[[1]]`, one space between words and a marker, none beside `、。` | `blanks[i].options` |
 | 読解 | `passage` (paragraphs as `<p>`), the question in `sentence` | four; all end with `。` or none does, unless they are different kinds of phrase |
 
-In any type: a scene note before the sentence and a source line under a passage are in full-width parentheses (`（電話で）<br>…`); in a dialogue the speaker's name is plain and `「` follows it directly (`部長「…」<br>安田「…」`); a direction that names the star says `＿★＿`. Books differ in the wording of their directions, in labels, in how many choices a drill has and in how much furigana they print; those are kept as the book has them.
+The blank is `[    ]` in the data only: before it is answered the screen draws it as （　　）, the way the directions name it (`BLANK_HTML` in `app.*.js`; the question screen, the 文型クイズ and the 誤答ノート and ブックマーク lists).
+
+In any type: a scene note before the sentence and a source line under a passage are in full-width parentheses (`（電話で）<br>…`); in a dialogue the speaker's name is plain and `「` follows it directly (`部長「…」<br>安田「…」`); a direction that names the star says `＿★＿`, which the screen draws as the slot's ★ on a short line, as on the test paper (`dirHtml` in `app.*.js`). Books differ in the wording of their directions, in labels, in how many choices a drill has and in how much furigana they print; those are kept as the book has them.
 
 Answers are saved as the text of the chosen choice. When a choice is respelled (furigana, an underline, spacing, a closing `。`), `rematchAnswer` in `app.*.js` matches saved answers again on the plain text, so respelling is safe; changing the words of a choice is not.
 

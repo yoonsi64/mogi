@@ -7929,6 +7929,10 @@
     window.addEventListener('scroll', hideFootnote, { passive: true });
     window.addEventListener('resize', hideFootnote);
 
+    // a direction as it is printed on the test paper: the ★ of 文の組み立て sits on a short line (＿★＿ in the data)
+    function dirHtml(d) { return String(d || '').replace(/[＿_]*★[＿_]*/g, '<span class="dir-star">★</span>'); }
+    // the blank of 文脈規定・語形成・文法 as it is drawn before answering: （　　）, as the directions name it
+    var BLANK_HTML = '<span class="q-blank">（　　）</span>';
     // a word without its furigana or tags: <ruby>円滑<rt>えんかつ</rt></ruby> → 円滑
     // the parts of a two-part answer (「といい / といい」); a slash inside a tag (</rt>) is not a separator
     function answerParts(s) { return String(s).split(/\/(?![^<>]*>)/).map(function(p) { return p.trim(); }); }
@@ -8107,7 +8111,7 @@
             '<span class="question-type">' + ((!isBookmarkMode && !isMistakeMode && selectedWeek !== 'all') ? (selectedDay === 'unit' && q.label ? escapeHtml(q.label) + ' - ' : '') + typeLabel : qWhere(q) + ' - ' + typeLabel) + '</span>' +
             '</div>' +
             partSheetHtml(q) +
-            '<div class="direction-box">' + (q.direction || getLib(q.lib).direction || directions[q.type] || '') + '</div>' +
+            '<div class="direction-box">' + dirHtml(q.direction || getLib(q.lib).direction || directions[q.type] || '') + '</div>' +
             '</div>';
     }
 
@@ -8384,7 +8388,7 @@
                 });
             } else {
                 if (q.type === 'Context' || q.type === 'Word Formation' || q.type === 'Grammar') {
-                    sentenceHtml = sentenceHtml.replace(/\[\s*\]/g, '[&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;]');
+                    sentenceHtml = sentenceHtml.replace(/\[\s*\]/g, BLANK_HTML);
                 }
                 // 漢検 同音・同訓異字: the underline marks the katakana to write in kanji, not a word to look up
                 if (!/^Kanken/.test(q.type)) sentenceHtml = makeTappable(sentenceHtml, isAnswered);
@@ -9430,7 +9434,7 @@
         t = t.replace(/<(?:"[^"]*"|'[^']*'|[^>"'])*>?/g, '');
         t = ttsKanaAll(t);
         t = t.replace(/[＊*]+/g, ' ');          // ＊ is a mark on the page (a note, a list item, the end of a section), not a word to say
-        t = t.replace(/&nbsp;/g, ' ').replace(/\[\s*\]|\(\s*\)/g, '').replace(/\s+/g, ' ');
+        t = t.replace(/&nbsp;/g, ' ').replace(/\[\s*\]|\(\s*\)|（[\s\u3000]*）/g, '').replace(/\s+/g, ' ');
         // Web and e-mail addresses are not read out: letter by letter they are long and meaningless to hear
         // (with its label, e.g. From：, e-mail：, 宛先：, so the label is not left on its own)
         t = t.replace(/(?:(?:[A-Za-z-]+|メール|Eメール|差出人|宛先|URL)\s*[：:]\s*[<＜&lt;]*)?(?:https?:\/\/[^\s　）)」]+|www\.[^\s　）)」]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})[>＞&gt;]*/g, '');
@@ -14876,7 +14880,7 @@
         tutorMix(t, X);
         t.used[X.fmt] = (t.used[X.fmt] || 0) + 1;
         var body, headF = function() { return '<div class="question-header"><div style="display:flex;justify-content:space-between;align-items:center;width:100%"><span class="question-type">' + (t.kind === 'v' ? '語彙' : '文法') + ' - ' + (X.kindName ? '応用・' + X.kindName : TUTOR_FMT[X.fmt]) + '</span></div>' +
-            (X.dir || X.comp ? '<div class="direction-box">' + (X.comp ? GIDX_QZ_DIR.comp : X.dir) + '</div>' : '') + '</div>'; };
+            (X.dir || X.comp ? '<div class="direction-box">' + dirHtml(X.comp ? GIDX_QZ_DIR.comp : X.dir) + '</div>' : '') + '</div>'; };
         if (X.comp) {
             var g = X.comp, slot = 0;
             body = '<div class="comp-container"><div class="comp-sentence gx-ext">' + gidxRuby(g.tpl).replace(/\u0001/g, function() {
@@ -15416,7 +15420,7 @@
 
         var body = document.getElementById('mk-body'), oldTop = body.scrollTop;
         body.innerHTML = '<div class="mk-inner">' +
-            '<div class="direction-box"><b>問題' + it.mondai + '</b>　' + (q.direction || '') + '</div>' +
+            '<div class="direction-box"><b>問題' + it.mondai + '</b>　' + dirHtml(q.direction) + '</div>' +
             passage +
             '<div class="mk-q" id="mk-q"><span class="mk-qnum">' + it.num + '</span>' + stem + '</div>' +
             '<div class="options">' + opts + '</div>' + fb + '</div>';
@@ -18284,14 +18288,14 @@
     // you missed in 文法 questions, and patterns whose last answer here was wrong.
     var GIDX_QZ_KEY = 'jlptGramQuiz', GIDX_QZ_SET_KEY = 'jlptGramQuizSet';
     var gidxQzLog = loadJSON(GIDX_QZ_KEY, {}), gidxQzSet = loadJSON(GIDX_QZ_SET_KEY, null) || {};
-    var GIDX_QZ_TYPES = [['m2p', '意味 → 文型', '意味を見て、文型を選ぶ'], ['p2m', '文型 → 意味', '文型を見て、意味を選ぶ'], ['cloze', '例文の穴うめ', '例文の［　］に入る文型を選ぶ'],
+    var GIDX_QZ_TYPES = [['m2p', '意味 → 文型', '意味を見て、文型を選ぶ'], ['p2m', '文型 → 意味', '文型を見て、意味を選ぶ'], ['cloze', '例文の穴うめ', '例文の（　）に入る文型を選ぶ'],
         ['comp', '文の組み立て', '言葉を並べて、★に入るものを決める'], ['pass', '文章の文法', '長い文章の5つの空欄に入るものを選ぶ']];
     var GIDX_QZ_IDS = GIDX_QZ_TYPES.map(function(t) { return t[0]; });
     function gidxKindName(t) { return GIDX_QZ_TYPES[GIDX_QZ_IDS.indexOf(t)][1]; }
     var GIDX_QZ_DIR = {
         m2p: '次の意味を表す文型として最もよいものを、1・2・3・4から一つ選びなさい。',
         p2m: '次の文型の意味として最もよいものを、1・2・3・4から一つ選びなさい。',
-        cloze: '次の文の［　　］に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。',
+        cloze: '次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。',
         comp: '次の文の★に入る最もよいものを選びなさい。（言葉をタップしてから、入れたい空欄をタップしてください）',
         pass: '次の文章を読んで、文章全体の趣旨を踏まえて、1から5の中に入る最もよいものを、1・2・3・4から一つ選びなさい。'
     };
@@ -18737,7 +18741,7 @@
         var k = 0;
         return '<span class="gx-ext">' + gidxRuby(q.sent).replace(/\u0001/g, function() {
             var p = q.parts[k++];
-            return answered ? '<span class="context-fill">' + gidxRuby(p) + '</span>' : '[&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;]';
+            return answered ? '<span class="context-fill">' + gidxRuby(p) + '</span>' : BLANK_HTML;
         }) + '</span>';
     }
     function gidxQuizTop() { return '<div class="quiz-topbar"><button class="quiz-close gx-qz-quit" aria-label="終了して戻る">×</button><span class="quiz-title">文型クイズ</span></div>'; }
@@ -18752,7 +18756,7 @@
             '<span class="q-progress-label">' + (at.from < at.to ? at.from + '–' : '') + at.to + ' / ' + at.total + '</span></div>' +
             '<div style="display: flex; justify-content: space-between; align-items: center; width: 100%;"><span class="question-type">文型さくいん - ' + gidxKindName(kind) + '</span>' +
             (d ? '<span class="gx-qz-diff" style="--lv:' + DIFF_COLORS[d - 1] + '">' + DIFF_NAMES[d - 1] + '</span>' : '') + '</div>' +
-            '<div class="direction-box">' + GIDX_QZ_DIR[kind] + '</div></div>' + body + '</div>' +
+            '<div class="direction-box">' + dirHtml(GIDX_QZ_DIR[kind]) + '</div></div>' + body + '</div>' +
             '<footer class="gx-qz-footer"><button class="gx-next" disabled>' + (Q.pos + 1 >= Q.items.length ? '結果を見る' : '次の問題へ') + '</button></footer></div>';
     }
     // its × (back to the index) and 次の問題へ (to the next question once answered() says so); returns 次の問題へ
@@ -19552,7 +19556,9 @@
             var plainPassage = q.passage.replace(/<p class="reading-source">[\s\S]*?<\/p>/g, '').replace(/<rt>.*?<\/rt>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
             return (plainPassage.length > 60 ? plainPassage.slice(0, 60) + '…' : plainPassage) + '<br>問：' + q.sentence;
         }
-        var text = q.sentence.replace(/<rt>.*?<\/rt>/g, '').replace(/<[^>]*>?/gm, '').replace(/\[\s*(★?)\s*\]/g, function(m, s) { return '<span class="pv-blank">[<span' + (s ? ' class="pv-star"' : '') + '>' + (s || '&nbsp;') + '</span>]</span>'; });
+        // 文の組み立て keeps its four slots as [ ] [ ] [★] [ ]; the blank of the other types is （　　）, as on the question
+        var slots = q.type === 'Composition';
+        var text = q.sentence.replace(/<rt>.*?<\/rt>/g, '').replace(/<[^>]*>?/gm, '').replace(/\[\s*(★?)\s*\]/g, function(m, s) { return slots || s ? '<span class="pv-blank">[<span' + (s ? ' class="pv-star"' : '') + '>' + (s || '&nbsp;') + '</span>]</span>' : BLANK_HTML; });
         if (q.type === 'Text Grammar') {
             text = text.replace(/\[\[(\d+b?)\]\]/g, '[ $1 ]');
             if (text.length > 120) text = text.slice(0, 120) + '…';
