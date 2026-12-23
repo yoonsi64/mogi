@@ -14030,7 +14030,7 @@
     // 応用問題 (applybank.*.js): questions written for the app that use a pattern or a word in a new context, for the ones missed
     // most (more are added over time). { g: { pattern's name in 文型さくいん: [item] }, w: { word (dictionary form): [item] } };
     // item: [kind, prompt, [right, wrong ×3], [why ×3]], kind: next (what follows), para (closest in meaning), ctx (fill in), use (用法)
-    var TUTOR_APPLY_SRC = 'applybank.09012851.js', tutorApplyAsked = false;
+    var TUTOR_APPLY_SRC = 'applybank.0e5100ab.js', tutorApplyAsked = false;
     function tutorKkLoad(cb0) {          // the kanji's 級 and the words' counts (for the level of a word), and the 応用問題
         var cb = function() {          // (the counts come with the word cutter, a few seconds after the app opens: wait for them a little)
             if (!window.MogiApplyBank && !tutorApplyAsked) { tutorApplyAsked = true; var sa = document.createElement('script'); sa.src = TUTOR_APPLY_SRC; sa.onload = sa.onerror = function() { if (!window.MogiApplyBank) tutorApplyAsked = false; cb(); }; document.head.appendChild(sa); return; }
@@ -17628,7 +17628,7 @@
     // ===== 苦手な文型 (統計) =====
     // GRAM_SRC (window.MogiGram) says which grammar pattern each 文法 question tests (made from the 解説 and the books' notes);
     // the card counts your answers by pattern, most missed first. Loaded when 統計 is first opened.
-    var GRAM_SRC = 'grampat.b539dba1.js', gramLoading = false, gramWaiters = [], gramExtra = {}, GRAM_TOP = 10;
+    var GRAM_SRC = 'grampat.773e8d27.js', gramLoading = false, gramWaiters = [], gramExtra = {}, GRAM_TOP = 10;
     function gramLoad(cb) {
         if (window.MogiGram) { if (cb) cb(); return; }
         if (cb) gramWaiters.push(cb);
