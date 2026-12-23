@@ -4184,7 +4184,7 @@ button.gx-simrow { cursor: pointer; }
 .gx-sheet-box:focus { outline: none; }
 .gx-sheet-head { display: flex; align-items: flex-start; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border-light); }
 .gx-sheet-x { flex: none; width: 40px; height: 40px; margin: -6px -8px 0 0; border: none; background: none; color: var(--text-sub); font-size: 1.5rem; line-height: 1; cursor: pointer; }
-.gx-sheet-body { overflow-y: auto; padding-top: 10px; -webkit-overflow-scrolling: touch; }
+.gx-sheet-body { overflow-x: hidden; overflow-y: auto; margin-right: -8px; padding: 10px 8px 0 0; -webkit-overflow-scrolling: touch; }          /* up and down only: the 🔊 buttons reach 8px past the text, so the box does too */
 @media (min-width: 700px) { #gx-sheet { align-items: center; } .gx-sheet-box { border-radius: 16px; } }
 
 /* 文型クイズ › the setup page */
