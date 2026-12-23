@@ -366,7 +366,7 @@
         .dir-star { display: inline-block; font-family: var(--reading-font, inherit); font-size: 0.95rem; font-weight: normal; min-width: 2.4em; margin: 0 0.2em; padding: 0 0.15em; border-bottom: 1.5px solid currentColor; text-align: center; line-height: 1.1; box-sizing: border-box; }
         .q-blank { white-space: nowrap; }
         .slot-keep { white-space: nowrap; }
-        .slot-keep .inline-slot { white-space: normal; }
+        .slot-keep .inline-slot { white-space: normal; max-width: calc(100% - 2.6em); }      /* room beside a long answer for the marks that stay with it */
         .inline-slot.star-zone {
             border-color: var(--star-color);
             border-style: solid;
@@ -1971,7 +1971,7 @@
         .vertical-hint { font-size: 0.7rem; color: var(--text-sub); margin: -12px 0 14px; text-align: right; }
         .reading-source { font-size: 0.75rem; color: var(--text-sub); text-align: right; text-indent: 0 !important; margin-top: 4px; line-height: 1.5; overflow-wrap: anywhere; }
         /* source lines are broken by srcFit in app.js, never inside a word: each line is a block of its own (.src-ln); .src-p: a piece kept whole until the line can be measured */
-        .src-line, .src-ln { display: block; text-indent: 0; }
+        .src-ln { display: block; text-indent: 0; }
         .src-p, .src-ln { white-space: nowrap; }
         .src-ln.long { white-space: normal; overflow-wrap: anywhere; }
         .src-sp.end { display: none; }

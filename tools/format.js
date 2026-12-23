@@ -42,6 +42,10 @@ function slotSpacing(s, SL) {
   return s;
 }
 
+// 文章の文法: the source is the passage's last line, a paragraph of its own class (small, on the right, broken by the app)
+function sourceLine(s) {
+  return s.replace(/\n+[ \u3000]*(（(?:(?!\[\[)[^\n])*）)\s*$/, '\n<p class="reading-source">$1</p>');
+}
 // furigana: one word, one <ruby> with its whole reading. 中[ちゅう]堅[けん] typed as two words is fitted as two, with space between
 // them; side by side stay only two words (3年[ねん]住[す]んで): Intl.Segmenter tells, with the text around them
 const SEG = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('ja', { granularity: 'word' }) : null;
@@ -73,7 +77,7 @@ function rules(q) {
     add(['sentence'], s, slotSpacing(dialogue(fullParens(s)), '\\[[ \\u3000]*\\]|\\[★\\]').replace(/\[[ \u3000]*\]/g, '[  ]'), 'slots');
     if (typeof q.direction === 'string') add(['direction'], q.direction, q.direction.replace(/＿☆＿/g, '＿★＿'), 'star');       // the screen draws ★
   } else if (t === 'Text Grammar') {
-    add(['sentence'], s, slotSpacing(fullParens(s.replace(/(^|\n)\u3000+/g, '$1')), '\\[\\[\\d+[a-c]?\\]\\]'), 'passage');   // paragraphs start at the margin
+    add(['sentence'], s, slotSpacing(sourceLine(fullParens(s.replace(/(^|\n)\u3000+/g, '$1'))), '\\[\\[\\d+[a-c]?\\]\\]'), 'passage');   // paragraphs start at the margin
   }
   return out;
 }
@@ -90,7 +94,7 @@ function structure(q) {
   return out;
 }
 const RULE_NAME = { blank: 'the blank is [    ] with no space beside it; （場面） full-width; speakers not bold', pair: 'a two-part choice is written 「a / b」',
-  slots: 'one space between words and a slot, none beside 、。', star: 'the direction says ★', passage: 'no leading 　; one space between words and a marker, none beside 、。',
+  slots: 'one space between words and a slot, none beside 、。', star: 'the direction says ★', passage: 'no leading 　; one space between words and a marker, none beside 、。; the source at the end in <p class="reading-source">',
   ruby: 'one word, one <ruby> with its whole reading' };
 
 module.exports = { rules, structure, RULE_NAME };

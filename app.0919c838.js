@@ -5100,7 +5100,7 @@
     // On screen: the pieces are measured, the breaks chosen for the width there is, and each line set as a block of its own, so
     // the line can break nowhere else. Until it can be measured (a closed tab) the pieces are kept whole with <wbr> between
     // them. No character is added or taken away; the space where a line ends is hidden. Again when the width or the size changes.
-    var SRC_SEL = '.reading-source, .src-line, .ar-right, .ar-bio-src';
+    var SRC_SEL = '.reading-source, .ar-right, .ar-bio-src';
     var srcState = typeof WeakMap !== 'undefined' ? new WeakMap() : null, srcRO = null;
     function srcRead(el) {          // its lines (a <br> it is written with stays), each a list of pieces { a: atoms, s: the space after them, c: cost }
         var segs = [[]];
@@ -5183,8 +5183,6 @@
             list.forEach(function(el) { try { srcFit(el); } catch (err) { /* left as it was */ } });
         });
     }
-    // 文章の文法 whose book prints the source as the passage's last line: that line is a source line too
-    function srcLastLine(html) { return html.replace(/(^|\n)(（[^\n]*）)\s*$/, '$1<span class="src-line">$2</span>'); }
     if (typeof MutationObserver !== 'undefined') {
         new MutationObserver(function(muts) {
             var roots = [];
@@ -6614,10 +6612,9 @@
             var body = q.sentence;
             q.blanks.forEach(function(b, i) {
                 var tag = '<span class="exr-blank' + (i === it.blank ? ' cur' : '') + '">' + blankNum(q, i) + (b.ab ? '-a' : '') + '</span>';
-                body = body.replace('[[' + (i + 1) + ']]', tag);
-                if (b.ab) ['b', 'c'].forEach(function(p) { body = body.replace('[[' + (i + 1) + p + ']]', '<span class="exr-blank' + (i === it.blank ? ' cur' : '') + '">' + blankNum(q, i) + '-' + p + '</span>'); });
+                body = boxMarks(body, '\\[\\[' + (i + 1) + '([bc]?)\\]\\]', function(p) { return p ? '<span class="exr-blank' + (i === it.blank ? ' cur' : '') + '">' + blankNum(q, i) + '-' + p + '</span>' : tag; });
             });
-            h += (q.intro ? '<div class="reading-intro">' + q.intro + '</div>' : '') + '<div class="exr-passage sentence-text">' + srcLastLine(body).replace(/\n/g, '<br>') + '</div>';
+            h += (q.intro ? '<div class="reading-intro">' + q.intro + '</div>' : '') + '<div class="exr-passage sentence-text">' + body.replace(/\n/g, '<br>') + '</div>';
             h += mark(q.blanks[it.blank].options, q.blanks[it.blank].correct);
         } else if (q.type === 'Composition') {
             var k = 0;
@@ -6625,7 +6622,7 @@
                 var star = k === q.starIndex, f = q.fragments[q.correctOrder[k++]];
                 return '<span class="exr-frag' + (star ? ' star' : '') + '">' + (star ? '★' : '') + f + '</span>';
             });
-            h += '<div class="exr-sent sentence-text">' + q.sentence.replace(/\[★\]/g, '<span class="exr-slot">★</span>').replace(/\[\s*\]/g, '<span class="exr-slot"></span>') + '</div>';
+            h += '<div class="exr-sent sentence-text">' + boxMarks(q.sentence, '\\[(★|\\s*)\\]', function(s) { return '<span class="exr-slot">' + (s === '★' ? s : '') + '</span>'; }) + '</div>';
             h += mark(q.fragments, q.correctOrder[q.starIndex]);
             h += '<div class="explain-sub">正しい文</div><div class="exr-sent sentence-text">' + filled + '</div>';
         } else {
@@ -8151,6 +8148,15 @@
     function dirHtml(d) { return String(d || '').replace(/[＿_]*★[＿_]*/g, '<span class="dir-star">★</span>'); }
     // the blank of 文脈規定・語形成・文法 as it is drawn before answering: （　　）, as the directions name it
     var BLANK_HTML = '<span class="q-blank">（　　）</span>';
+    // A box in the text (a blank's number, an answer, a slot): the browser breaks a line on either side of a box, even before a 、.
+    // So the marks that may not begin a line (、。」）) stay with the box before them, and 「（ with the box after them (行頭・行末禁則).
+    // mark: the pattern that stands for the box in the text; make gets what its groups matched and gives the box's HTML.
+    function boxMarks(html, mark, make) {
+        return html.replace(new RegExp('([「『（(〈《〔［]*)(?:' + mark + ')([、。，．・：」』）)〉》〕］？！?!]*)', 'g'), function() {
+            var g = Array.prototype.slice.call(arguments, 1, -2), pre = g.shift(), post = g.pop(), box = make.apply(null, g);
+            return pre || post ? '<span class="slot-keep">' + pre + box + post + '</span><wbr>' : box;          // (<wbr>: a line may end here, also when a word with furigana follows)
+        });
+    }
     // a word without its furigana or tags: <ruby>円滑<rt>えんかつ</rt></ruby> → 円滑
     // the parts of a two-part answer (「といい / といい」); a slash inside a tag (</rt>) is not a separator
     function answerParts(s) { return String(s).split(/\/(?![^<>]*>)/).map(function(p) { return p.trim(); }); }
@@ -8406,13 +8412,12 @@
                     replaceStr = '<span class="blank-number" data-blank="' + i + '">' + num + (blank.ab ? '-a' : '') + '</span>';
                     if (blank.ab) replaceB = function(p) { return '<span class="blank-number" data-blank="' + i + '">' + num + '-' + 'abc'.charAt(p) + '</span>'; };
                 }
-                passageHtml = passageHtml.replace('[[' + (i + 1) + ']]', replaceStr);
-                if (blank.ab) passageHtml = passageHtml.replace('[[' + (i + 1) + 'b]]', replaceB(1)).replace('[[' + (i + 1) + 'c]]', replaceB(2));      // its second and third places (a/b, a/b/c blanks)
+                passageHtml = boxMarks(passageHtml, '\\[\\[' + (i + 1) + '([bc]?)\\]\\]', function(p) { return p ? replaceB(p === 'b' ? 1 : 2) : replaceStr; });      // (b, c: its second and third places, in a/b and a/b/c blanks)
             });
 
             // Annotated words: the popup key is the plain word, without any furigana
             passageHtml = footnoteWords(passageHtml, q);
-            passageHtml = srcLastLine(passageHtml).replace(/\n/g, '<br><br>');
+            passageHtml = passageHtml.replace(/\n/g, '<br><br>');
 
             // Feedback for the blank that was just answered (same wording as other questions)
             var feedbackHtml = '';
@@ -8492,7 +8497,7 @@
 
             var slotIdx = 0;
             // (a 。 or 、 right after a slot stays on the slot's line instead of dropping to a line of its own)
-            sentenceHtml = sentenceHtml.replace(/(\[\s*\]|\[★\])([。、．，」』）？！]*)/g, function(all, match, tail) {
+            sentenceHtml = boxMarks(sentenceHtml, '(\\[\\s*\\]|\\[★\\])', function(match) {
                 var isStar = match.indexOf('★') > -1;
                 var cls = isStar ? 'star-zone' : '';
                 var starText = (isStar && !isAnswered) ? '<span class="star-mark">★</span>' : '';
@@ -8508,7 +8513,7 @@
                 }
                 var html = '<span class="inline-slot drop-zone ' + cls + ' ' + checkClass + (slotContent ? ' filled' : '') + '" data-slot="' + slotIdx + '">' + starText + slotContent + '</span>';
                 slotIdx++;
-                return tail ? '<span class="slot-keep">' + html + tail + '</span>' : html;
+                return html;
             });
 
             var poolHtml = '';
@@ -15116,7 +15121,7 @@
             (X.dir || X.comp ? '<div class="direction-box">' + dirHtml(X.comp ? GIDX_QZ_DIR.comp : X.dir) + '</div>' : '') + '</div>'; };
         if (X.comp) {
             var g = X.comp, slot = 0;
-            body = '<div class="comp-container"><div class="comp-sentence gx-ext">' + gidxRuby(g.tpl).replace(/\u0001/g, function() {
+            body = '<div class="comp-container"><div class="comp-sentence gx-ext">' + boxMarks(gidxRuby(g.tpl), '\\u0001', function() {
                 var s = slot++, star = s === g.star;
                 return '<span class="inline-slot drop-zone' + (star ? ' star-zone' : '') + '" data-slot="' + s + '">' + (star ? '<span class="star-mark">★</span>' : '') + '</span>';
             }) + '</div><div class="drag-pool" id="tt-pool"></div><div class="btn-group"><button class="check-btn" id="tt-check" disabled>解答する</button><button class="reset-btn" id="tt-reset" disabled>リセット</button></div></div>';
@@ -15620,12 +15625,11 @@
             var h = q.sentence;
             q.blanks.forEach(function(b, i) {
                 var box = '<span class="mk-blank' + (i === it.blank ? ' cur' : '') + '">' + blankNum(q, i) + '</span>';
-                h = h.replace('[[' + (i + 1) + ']]', box);
-                if (b.ab) h = h.replace('[[' + (i + 1) + 'b]]', box).replace('[[' + (i + 1) + 'c]]', box);
+                h = boxMarks(h, '\\[\\[' + (i + 1) + '[bc]?\\]\\]', function() { return box; });
             });
             var tn = mockNotes(h, q);
             passage = (q.intro ? '<div class="reading-intro">' + q.intro + '</div>' : '') +
-                '<div class="sentence-text passage-text passage-lined">' + srcLastLine(tn.html).replace(/\n/g, '<br><br>') + '</div>' + tn.notesHtml;
+                '<div class="sentence-text passage-text passage-lined">' + tn.html.replace(/\n/g, '<br><br>') + '</div>' + tn.notesHtml;
         } else if (q.type === 'Comprehension') {
             var cn = mockNotes(q.passage, q), ph = cn.html;
             if (q.vertical) ph = uprightLatinInVertical(ph);
@@ -15634,7 +15638,7 @@
                 '<div class="reading-box passage-lined' + (q.vertical ? ' vertical' : '') + '">' + ph + '</div>' + cn.notesHtml;
             stem = q.sentence;
         } else if (q.type === 'Composition') {
-            stem = q.sentence.replace(/\[★\]/g, '<span class="mk-slot star">★</span>').replace(/\[\s*\]/g, '<span class="mk-slot"></span>');
+            stem = boxMarks(q.sentence, '\\[(★|\\s*)\\]', function(s) { return s === '★' ? '<span class="mk-slot star">★</span>' : '<span class="mk-slot"></span>'; });
         } else if (q.type === 'Usage') {
             stem = '<b class="mk-usage">' + q.sentence.replace(/<\/?u>/g, '') + '</b>';
         } else {
@@ -19035,7 +19039,7 @@
                   return '<button class="option-btn" data-k="' + k + '"><span class="option-prefix">' + CIRCLED[k] + '</span><span class="option-text">' + o.html + '</span></button>';
               }).join('') + '</div>'
             // 文の組み立て: the same pieces as the question screen's (slots in the sentence, the words below, 解答する / リセット)
-            : '<div class="comp-container"><div class="comp-sentence gx-ext">' + gidxRuby(q.tpl).replace(/\u0001/g, function() {
+            : '<div class="comp-container"><div class="comp-sentence gx-ext">' + boxMarks(gidxRuby(q.tpl), '\\u0001', function() {
                   var s = slot++, star = s === q.star;
                   return '<span class="inline-slot drop-zone' + (star ? ' star-zone' : '') + '" data-slot="' + s + '">' + (star ? '<span class="star-mark">★</span>' : '') + '</span>';
               }) + '</div><div class="drag-pool" id="gx-pool"></div><div class="comp-hint" id="gx-comp-hint"></div>' +
@@ -19157,7 +19161,7 @@
         var draw = function() {
             // the passage: an open blank is its number, an answered one your choice with ○ or ×
             passEl.innerHTML = gidxPassParas(p.t, function(h) {
-                return h.replace(/【([1-5])】/g, function(m, d) {
+                return boxMarks(h, '【([1-5])】', function(d) {
                     var k = +d - 1, j = q.picks[k];
                     if (!(j >= 0)) return '<span class="blank-number" data-blank="' + k + '" role="button" tabindex="0" aria-label="空欄' + d + '">' + d + '</span>';
                     var ok = okAt(k);

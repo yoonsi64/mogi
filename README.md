@@ -43,7 +43,7 @@ Questions of one type are written the same way in every book, whatever the book'
 | 文脈規定・語形成 | one blank `[    ]` (four spaces), no space beside it: `…には[    ]、…`. A space stays only next to `⇔ → ≒ ＝` | four |
 | 文法形式 | the same blank; two blanks when the answer has two parts | a two-part choice is `といい / といい` (half-width slash, a space each side) |
 | 文の組み立て | three `[  ]` (two spaces) and one `[★]`, one space between slots and between words and a slot, none beside `、。`: `…ついに [  ] [★] [  ] [  ]。` | `fragments` ×4, `correctOrder`, `starIndex` |
-| 文章の文法 | paragraphs split by `\n` with no leading `　`; markers `[[1]]`, one space between words and a marker, none beside `、。` | `blanks[i].options` |
+| 文章の文法 | paragraphs split by `\n` with no leading `　`; markers `[[1]]`, one space between words and a marker, none beside `、。`; the source last, in `<p class="reading-source">（…）</p>` | `blanks[i].options` |
 | 読解 | `passage` (paragraphs as `<p>`), the question in `sentence` | four; all end with `。` or none does, unless they are different kinds of phrase |
 
 The blank is `[    ]` in the data only: before it is answered the screen draws it as （　　）, the way the directions name it (`BLANK_HTML` in `app.*.js`; the question screen, the 文型クイズ and the 誤答ノート and ブックマーク lists).
@@ -52,7 +52,9 @@ In any type: a scene note before the sentence and a source line under a passage 
 
 **Furigana: no reading runs into another.** One word is one `<ruby>` with its whole reading, `<ruby>中堅<rt>ちゅうけん</rt></ruby>`, not one `<ruby>` for each kanji (the check refuses that). On screen (`rubyFit` in `app.*.js`) each kanji has its own reading where the readings fit side by side; where they would cross, the word has one reading, centred over it; and two words whose readings are longer than their kanji get a little space between them, never inside a word. In a reading book a word broken at the end of the book's line is written as two `{r|…}`; where the lines run on (横書き) it is one word again (`arLinesJoin`).
 
-**Source lines: no break inside a word.** A source line (`<p class="reading-source">`, the credit line `{>|…}` of a reading book, the source on its 作者 page, the last line in （ ） of a 文章の文法) that is too long for the screen is broken, best first: between author, title and publisher; at a dash, a space or a 、 inside the title; between phrases. These are never broken: a word and the particle or ending after it, a person's or a publisher's name, a number and its unit (10月, 第5集), a closing `』による）`. It is worked out on screen for the width there is (`srcBreaks`, `srcPlan`, `srcFit` in `app.*.js`), so nothing is written into the data; a `<br>` in a source line (before and after a web address) stays where it is.
+**Source lines: no break inside a word.** A source line (`<p class="reading-source">`, the credit line `{>|…}` of a reading book, the source on its 作者 page) that is too long for the screen is broken, best first: between author, title and publisher; at a dash, a space or a 、 inside the title; between phrases. These are never broken: a word and the particle or ending after it, a person's or a publisher's name, a number and its unit (10月, 第5集), a closing `』による）`. It is worked out on screen for the width there is (`srcBreaks`, `srcPlan`, `srcFit` in `app.*.js`), so nothing is written into the data; a `<br>` in a source line (before and after a web address) stays where it is.
+
+**No line begins with 、。」） or ends with 「（.** The browser sees to that in plain text but breaks a line on either side of a box, so wherever a blank's number, an answer or a slot is drawn, the marks beside it are kept on its line (`boxMarks` in `app.*.js`): draw a new kind of box through it.
 
 Answers are saved as the text of the chosen choice. When a choice is respelled (furigana, an underline, spacing, a closing `。`), `rematchAnswer` in `app.*.js` matches saved answers again on the plain text, so respelling is safe; changing the words of a choice is not.
 
