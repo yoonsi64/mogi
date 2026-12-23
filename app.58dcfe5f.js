@@ -372,13 +372,14 @@
     // answer's kanji (read as the underlined kana); 文脈規定 the right choice; 言い換え類義 and 用法 the underlined word
     // (言い換え with its paraphrase as the meaning when there is no other). A word already there gets this place added.
     var MISSED_WORD_TYPES = { 'Kanji Reading': 1, 'Kanken Reading': 1, 'Kanken Writing': 1, 'Orthography': 1, 'Context': 1, 'Paraphrases': 1, 'Usage': 1 };
+    var PARTICLE_ANS = /^(?:[をにがでとへはも]|から|まで)$/;
     function missedWordToList(q) {
         if (!q || !MISSED_WORD_TYPES[q.type]) return;
         var um = /<u>([\s\S]*?)<\/u>/.exec(q.sentence || ''), u = um ? plainWord(um[1]) : '', ans = q.options ? plainWord(q.options[q.correct || 0]) : '';
         var word = '', reading = '', hint = '';
         if (q.type === 'Kanji Reading' || q.type === 'Kanken Reading') { word = u; reading = toHiragana(ans); }
         else if (q.type === 'Kanken Writing' || q.type === 'Orthography') { word = ans; reading = toHiragana(u); }
-        else if (q.type === 'Context') word = ans;
+        else if (q.type === 'Context') { if (PARTICLE_ANS.test(ans)) return; word = ans; }          // (a 助詞 to fill in is not a word to learn)
         else { word = u; if (q.type === 'Paraphrases') hint = '≒ ' + ans; }
         word = String(word || '').trim();
         if (!word || word.length > 20) return;
@@ -13622,7 +13623,7 @@
         var um = /<u>([\s\S]*?)<\/u>/.exec(q.sentence || ''), u = um ? plainWord(um[1]) : '', ans = plainWord(q.options[q.correct || 0]);
         var t = { kind: 'v', qid: q.id, type: q.type, ans: ans, chose: chose ? plainWord(chose) : '', ci: chose ? q.options.indexOf(chose) : -1, word: '' };
         if (q.type === 'Kanji Reading') { t.word = u; t.reading = toHiragana(ans); }
-        else if (q.type === 'Context') t.word = ans;
+        else if (q.type === 'Context') { if (PARTICLE_ANS.test(ans)) return null; t.word = ans; }
         else t.word = u;
         t.word = String(t.word || '').trim();
         if (!t.word || t.word.length > 20) return null;
@@ -13842,7 +13843,7 @@
     var tutorCorpus = null;
     function tutorCorp() {
         if (tutorCorpus) return tutorCorpus;
-        var out = [], seen = {}, add = function(t, id) { t = String(t || '').replace(/\s+/g, '').trim(); if (t.length < 10 || t.length > 90 || seen[t] || /\[|（　|＿/.test(t)) return; seen[t] = 1; out.push({ t: t, id: id || 0 }); };
+        var out = [], seen = {}, add = function(t, id) { t = String(t || '').replace(/\s+/g, '').trim(); if (t.length < 10 || t.length > 90 || seen[t] || /\[|（　|＿|[⇔≒→＝]|他動詞「|ます形」/.test(t)) return; seen[t] = 1; out.push({ t: t, id: id || 0 }); };
         quizData.forEach(function(q) {
             if (!q.options && q.type !== 'Composition') return;
             var sn = String(q.sentence || '');
