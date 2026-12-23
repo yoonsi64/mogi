@@ -11278,7 +11278,7 @@
         ar = { id: id, baseId: id, full: arColSplit(READINGS[id]), tab: tab || st.tab || 'text', mix: String(Math.random()).slice(2, 10) };   // mix: the choices of unanswered questions are shuffled afresh each time the screen is opened
         ar.r = ar.full;
         var tabs = ar.r.tabs || AR_TABS;
-        if (ar.r.colPages) tabs = tabs.slice(0, 1).concat([['column', 'コラム']], tabs.slice(1));     // the コラム: its own tab, next to 本文
+        if (ar.r.colPages) tabs = tabs.slice(0, 1).concat([['column', arColLabel(ar.r)]], tabs.slice(1));     // the コラム (or 参考): its own tab, next to 本文
         if (!tabs.some(function(t) { return t[0] === ar.tab; })) ar.tab = tabs[0][0];          // a reading without 本文 (情報検索, ふくしゅう) opens on its first tab
         arPickTab(ar.tab);
         document.querySelector('#ar-view .ar-tabs').innerHTML = tabs.map(function(t) { return '<button role="tab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
@@ -11288,9 +11288,10 @@
         document.getElementById('ar-view').classList.toggle('aw-nofuri', !getSetting('awFuri', true));
         renderAr();
     }
-    // a page that is a コラム (it starts with 「<b>コラム」, as in メイゲン読解) is not part of the 本文: it gets its own
+    // a page that is a コラム (it starts with 「<b>コラム」, as in メイゲン読解) or a 参考 (「<b>参考」) is not part of the 本文: it gets its own
     // tab, so the 本文 (its pages, 読み上げ, 最後まで読んだ) ends where the reading ends
-    var AR_COL = /^<b>コラム/;
+    var AR_COL = /^<b>(コラム|参考)/;
+    function arColLabel(full) { var m = AR_COL.exec(full.colPages[0].lines[0] || ''); return m ? m[1] : 'コラム'; }
     function arColSplit(r) {
         if (!r || !r.pages || !r.pages.some(function(pg) { return AR_COL.test(pg.lines[0] || ''); })) return r;
         return Object.assign({}, r, {
@@ -11303,11 +11304,11 @@
     // the 本文's; 縦／横 is shared with the 本文
     function arColView(full) {
         if (full.colView) return full.colView;
-        var pages = full.colPages.map(function(pg) { return { p: pg.p, lines: pg.lines.slice() }; });
+        var pages = full.colPages.map(function(pg) { return { p: pg.p, len: pg.len, nonum: pg.nonum, lines: pg.lines.slice() }; });
         var head = String(pages[0].lines[0] || '');
         pages[0].lines.shift();
-        full.colView = Object.assign({}, full, { id: full.id + '~col', pages: pages, title: head.replace(/<[^>]+>/g, '').replace(/\{r\|([^|{}]+)\|[^{}]+\}/g, '$1').replace(/^コラム[\s　]*/, ''),
-            author: '', authorHtml: '', intro: null, isCol: true, colPages: null, colView: null });
+        full.colView = Object.assign({}, full, { id: full.id + '~col', pages: pages, title: head.replace(/<[^>]+>/g, '').replace(/\{r\|([^|{}]+)\|[^{}]+\}/g, '$1').replace(/^(コラム|参考)[\s　]*/, ''),
+            author: '', authorHtml: '', intro: null, isCol: true, colLabel: arColLabel(full), colPages: null, colView: null });
         return full.colView;
     }
     function arPickTab(t) {
@@ -11356,7 +11357,7 @@
         if (arPagesCache[r.id] && arPagesCache[r.id].src === r.pages) return arPagesCache[r.id].pages;
         var seen = {};
         var pages = r.pages.map(function(pg) {
-            return { p: pg.p, lines: pg.lines.map(function(l) {
+            return { p: pg.p, dan: pg.dan, len: pg.len, nonum: pg.nonum, lines: pg.lines.map(function(l) {
                 return l.replace(/\{r\|([^|{}]+)\|([^{}]+)\}/g, function(m, base, rd) {
                     var k = base + '|' + rd.replace(/\//g, '');
                     if (seen[k]) return base;
@@ -11376,7 +11377,7 @@
     function arFigBox(r, n, cls) {
         var fg = (r.figs || {})[n]; if (!fg) return '';
         // ill: an illustration rather than a figure (no caption; kept in colour on a paper-coloured card in dark mode)
-        return '<div class="' + cls + (fg.ill ? ' ar-fig-ill' : '') + '" data-f="' + n + '" role="button" tabindex="0"><img class="ar-fig-in" src="' + fg.src + '" alt="' + escapeHtml(fg.cap || '挿絵') + '">' + (fg.cap || fg.model ? '<span class="ar-fig-incap">' + escapeHtml(fg.cap || '') + (fg.model ? '<span class="ar-3d-tag">3Dで見る</span>' : '') + '</span>' : '') + '</div>';
+        return '<div class="' + cls + (fg.ill ? ' ar-fig-ill' : '') + '" data-f="' + n + '" role="button" tabindex="0"><img class="ar-fig-in" style="--fig-w:' + fg.w + 'px; --fig-r:' + (fg.w / fg.h).toFixed(4) + '" src="' + fg.src + '" alt="' + escapeHtml(fg.cap || '挿絵') + '">' + (fg.cap || fg.model ? '<span class="ar-fig-incap">' + escapeHtml(fg.cap || '') + (fg.model ? '<span class="ar-3d-tag">3Dで見る</span>' : '') + '</span>' : '') + '</div>';
     }
     // a 語句 broken over two lines ({*|突拍子も|突拍子もない} + {*|ない|突拍子もない}) is one word again where the lines run on
     function arGokuJoin(html) {
@@ -11433,21 +11434,22 @@
     function arTateHead(r, maxLen) {
         var lines = r.title ? arTitleLines(r.title, (maxLen + 0.6) / 1.5 - 0.4) : [];
         var about = arAboutPerson(r);
-        return (r.isCol ? '<div class="ar-kicker">コラム</div>' : '') + (about ? arAuthorDiv(r, 'ar-author') : '') +
+        return (r.isCol ? '<div class="ar-kicker">' + r.colLabel + '</div>' : '') + (about ? arAuthorDiv(r, 'ar-author') : '') +
             (lines.length ? '<div class="ar-title' + (lines.length > 1 ? ' ar-title2' : '') + '">' + arTitleHtml(r, lines.map(function(l) { return arTateLatin(escapeHtml(l)); }).join('<br>')) + '</div>' : '') +
             (about ? '' : arAuthorDiv(r, 'ar-author'));
     }
     function arBookHtml(r) {
         var maxLen = 0, pages = arPages(r);
         // (a credit line {>|…} does not count: arFitRight breaks it to fit; nor do the tags of underline and bold)
-        pages.forEach(function(pg) { pg.lines.forEach(function(l) { if (/^\{>\|/.test(l)) return; maxLen = Math.max(maxLen, l.replace(/<[^>]*>/g, '').replace(/\{s\|[^{}]+\}|\{i\}/g, '＿＿＿＿').replace(/\{r\|([^|{}]+)\|[^{}]+\}/g, '$1').replace(/\{[n*f]\d*\|([^{}|]+)(?:\|[^{}]*)?\}/g, '$1').replace(/\{\?\d+\}/g, '').replace(/\{□\|([^{}]+)\}|\{□_\}/g, '$1＿＿').replace(/[{}]/g, '').length); }); });
+        // (pg.len: the length of the book's line, given where a phrase in Latin letters, which lies on its side, makes a line count longer than it is)
+        pages.forEach(function(pg) { if (pg.len) { maxLen = Math.max(maxLen, pg.len); return; } pg.lines.forEach(function(l) { if (/^\{>\|/.test(l)) return; maxLen = Math.max(maxLen, l.replace(/<[^>]*>/g, '').replace(/\{s\|[^{}]+\}|\{i\}/g, '＿＿＿＿').replace(/\{r\|([^|{}]+)\|[^{}]+\}/g, '$1').replace(/\{[n*f]\d*\|([^{}|]+)(?:\|[^{}]*)?\}/g, '$1').replace(/\{\?\d+\}/g, '').replace(/\{□\|([^{}]+)\}|\{□_\}/g, '$1＿＿').replace(/[{}]/g, '').length); }); });
         // a whole book line fits the screen height: 13–22px depending on the window
         var fit = 'clamp(13px, calc((100vh - 222px) / ' + (maxLen + 4.7) + '), 22px)';
         var zoomed = function(f) { return 'calc(' + f + ' * var(--ar-zoom, 1))'; };
         return '<div class="ar-book ar-v" style="--ar-len:' + (maxLen + 0.6) + 'em; --ar-fs:' + zoomed(fit) + '; --ar-fs:' + zoomed(fit.replace('100vh', '100dvh')) + '; font-size: var(--ar-fs)">' + pages.map(function(pg, pi) {
             return '<section class="ar-page" data-p="' + pg.p + '">' +
                 (pi === 0 ? arTateHead(r, maxLen) : '') +
-                arFigGroups(r, pg, pg.lines.map(function(line, i) { var n = i + 1, aside = /^\{<\}/.test(line), next = pg.lines[i + 1], vst = /^\{v\+\}/.test(line) || (i > 0 && /^\{v\+?\}/.test(pg.lines[i - 1]) && !/^\{v/.test(line)); if (AR_SEP.test(line)) return '<div class="ar-line ar-sep"' + (n % 5 === 0 ? ' data-n="' + n + '"' : '') + '>＊</div>'; return '<div class="ar-line' + (vst ? ' ar-vst' : '') + (aside ? ' ar-aside-line' + (next != null && !/^\{<\}/.test(next) ? ' ar-aside-end' : '') : '') + '"' + (n % 5 === 0 ? ' data-n="' + n + '"' : '') + '>' + arTateLatin(arMarkup(line)) + '</div>'; })).join('') +
+                arFigGroups(r, pg, pg.lines.map(function(line, i) { var n = arLnLabel(pg, i), aside = /^\{<\}/.test(line), next = pg.lines[i + 1], vst = /^\{v\+\}/.test(line) || (i > 0 && /^\{v\+?\}/.test(pg.lines[i - 1]) && !/^\{v/.test(line)); if (AR_SEP.test(line)) return '<div class="ar-line ar-sep"' + (n ? ' data-n="' + n + '"' : '') + '>＊</div>'; return '<div class="ar-line' + (vst ? ' ar-vst' : '') + (aside ? ' ar-aside-line' + (next != null && !/^\{<\}/.test(next) ? ' ar-aside-end' : '') : '') + '"' + (n ? ' data-n="' + n + '"' : '') + '>' + arTateLatin(arMarkup(line)) + '</div>'; })).join('') +
                 '</section>';
         }).join('') + '</div>';
     }
@@ -11465,8 +11467,17 @@
             });
         }).join('');
     }
+    // the number the book gives a line of its page: 5, 10, 15 …  A page set in two tiers (pg.dan: how many lines the upper one
+    // has) numbers each tier on its own, as the book's references do (〔八四・下1〕), and the first line of a tier says which it
+    // is (上, 下). pg.nonum: a text the book sets without line numbers (参考)
+    function arLnLabel(pg, i) {
+        if (pg.nonum) return '';
+        var n = pg.dan && i >= pg.dan ? i - pg.dan + 1 : i + 1;
+        return pg.dan && n === 1 ? (i ? '下' : '上') : n % 5 === 0 ? String(n) : '';
+    }
     // 横書き: where every fifth line of the book's page begins (the same lines 縦書き numbers); its number is set in the margin
-    function arLnAnchor(i) { return (i + 1) % 5 === 0 ? '<span class="ar-lnanchor" data-n="' + (i + 1) + '"></span>' : ''; }
+    // (not 上: the page's own number stands at that line)
+    function arLnAnchor(pg, i) { var n = arLnLabel(pg, i); return n && n !== '上' ? '<span class="ar-lnanchor" data-n="' + n + '"></span>' : ''; }
     function arFigPara(r, n) {
         var fp = [(n.p ? '<span class="ar-pganchor" data-p="' + n.p + '"></span>' : '') + arFigBox(r, n.f || n, 'ar-figp')]; fp.fig = true; return fp;
     }
@@ -11474,7 +11485,7 @@
         if (r.verse) return arPages(r).map(function(pg) {
             return pg.lines.map(function(line, i) {
                 var a = i === 0 ? '<span class="ar-pganchor" data-p="' + pg.p + '"></span>' : '';
-                a += arLnAnchor(i);
+                a += arLnAnchor(pg, i);
                 if (AR_SEP.test(line)) return '<p class="ar-vl ar-sep">' + a + '＊</p>';
                 return line ? '<p class="ar-vl">' + a + arMarkup(line) + '</p>' : '<p class="ar-vgap">' + a + '</p>';
             }).join('');
@@ -11487,18 +11498,20 @@
                 // a figure goes in after the paragraph that holds the last line it stands beside
                 if (figWait.length && (line.charAt(0) === '　' || AR_SEP.test(line))) { figWait.forEach(function(n) { paras.push(arFigPara(r, n)); }); figWait = []; cur = null; }
                 (r.figPlace || []).forEach(function(g) { if (g.p === pg.p && g.to === i + 1) figWait.push(g.f); });
-                if (AR_SEP.test(line)) { var sp = [(i === 0 ? '<span class="ar-pganchor" data-p="' + pg.p + '"></span>' : '') + arLnAnchor(i) + '＊']; sp.sep = true; paras.push(sp); cur = null; return; }
+                if (AR_SEP.test(line)) { var sp = [(i === 0 ? '<span class="ar-pganchor" data-p="' + pg.p + '"></span>' : '') + arLnAnchor(pg, i) + '＊']; sp.sep = true; paras.push(sp); cur = null; return; }
+                // a line with only a full-width space: the blank line the book leaves before a heading
+                if (/^　+$/.test(line)) { var gp = [(i === 0 ? '<span class="ar-pganchor" data-p="' + pg.p + '"></span>' : '') + arLnAnchor(pg, i)]; gp.gap = true; paras.push(gp); cur = null; return; }
                 var aside = /^\{<\}/.test(line); line = line.replace(/^\{<\}/, '');
                 // a poem set inside the prose: each {v} line stands alone, as printed; {v+} begins a stanza
-                if (/^\{v\+?\}/.test(line)) { var vl = [(i === 0 ? '<span class="ar-pganchor" data-p="' + pg.p + '"></span>' : '') + arLnAnchor(i) + arMarkup(line)]; vl.verse = true; vl.stanza = /^\{v\+\}/.test(line); paras.push(vl); cur = null; return; }
+                if (/^\{v\+?\}/.test(line)) { var vl = [(i === 0 ? '<span class="ar-pganchor" data-p="' + pg.p + '"></span>' : '') + arLnAnchor(pg, i) + arMarkup(line)]; vl.verse = true; vl.stanza = /^\{v\+\}/.test(line); paras.push(vl); cur = null; return; }
                 // a line all in bold is a heading (コラム, a section title) and starts a paragraph; a line that only begins in bold
                 // (重要文法 broken over the line end, e.g. 「…<b>にほ</b>」「<b>かならない</b>。」) carries on the sentence
                 if (!cur || line.charAt(0) === '　' || /^(\{>\||\{\^\})/.test(line) || /^<b>(?:(?!<\/b>).)*<\/b>$/.test(line) || aside !== !!cur.aside) { cur = []; cur.aside = aside; if (/^\{\^\}/.test(line)) cur.noIndent = true; paras.push(cur); line = line.replace(/^　/, ''); }
-                cur.push((i === 0 ? '<span class="ar-pganchor" data-p="' + pg.p + '"></span>' : '') + arLnAnchor(i) + arMarkup(line.replace(/\{i\}/g, '')));
+                cur.push((i === 0 ? '<span class="ar-pganchor" data-p="' + pg.p + '"></span>' : '') + arLnAnchor(pg, i) + arMarkup(line.replace(/\{i\}/g, '')));
             });
         });
         figWait.forEach(function(n) { paras.push(arFigPara(r, n)); });
-        return paras.map(function(p, k) { if (p.fig) return p[0]; var c = (p.noIndent ? ' ar-noind' : '') + (p.aside ? ' ar-aside' : '') + (p.sep ? ' ar-sep' : '') + (p.verse ? ' ar-vl' : '') + (p.stanza || (!p.verse && k && paras[k - 1].verse) ? ' ar-vst' : ''); return '<p' + (c ? ' class="' + c.slice(1) + '"' : '') + '>' + arGokuJoin(p.join('')) + '</p>'; }).join('');
+        return paras.map(function(p, k) { if (p.fig) return p[0]; if (p.gap) return '<p class="ar-vgap">' + p[0] + '</p>'; var c = (p.noIndent ? ' ar-noind' : '') + (p.aside ? ' ar-aside' : '') + (p.sep ? ' ar-sep' : '') + (p.verse ? ' ar-vl' : '') + (p.stanza || (!p.verse && k && paras[k - 1].verse) ? ' ar-vst' : ''); return '<p' + (c ? ' class="' + c.slice(1) + '"' : '') + '>' + arGokuJoin(p.join('')) + '</p>'; }).join('');
     }
     var AR_ICONS = {
         play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg>',
@@ -11671,7 +11684,7 @@
         var nodes = [], text = '';
         if (!book) return { nodes: nodes, text: text };
         var walker = document.createTreeWalker(book, NodeFilter.SHOW_TEXT, {
-            acceptNode: function(n) { return n.parentElement.closest('rt, .ar-pganchor, .ar-pgbadge, .ar-lnanchor, .ar-lnbadge, .ar-title, .ar-author, .ar-h-title, .ar-h-author, .ar-pre, .ar-spk, .ar-sep') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }
+            acceptNode: function(n) { return n.parentElement.closest('rt, .ar-pganchor, .ar-pgbadge, .ar-lnanchor, .ar-lnbadge, .ar-title, .ar-author, .ar-h-title, .ar-h-author, .ar-pre, .ar-spk, .ar-sep, .ar-kicker, .ar-h-kicker, .ar-figbox, .ar-figp') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }
         });
         var n;
         while ((n = walker.nextNode())) { nodes.push({ n: n, s: text.length }); text += n.data; }
@@ -11940,7 +11953,7 @@
         var hint = '<div class="ar-hint-row"><div class="ar-hint"><span class="nowrap">タップ：<span class="ar-mark-demo"></span>問い・下線・＊</span>　<span class="nowrap">' + (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches ? 'なぞる・長押し' : '長押し') + '：単語帳</span>　<span class="nowrap">ピンチ：文字の大きさ</span></div>' + toggle + '</div>';
         body.innerHTML = pagebar + (mode === 'v'
             ? arBookHtml(r)
-            : '<div class="ar-book ar-h">' + (r.isCol ? '<div class="ar-h-kicker">コラム</div>' : '') + (arAboutPerson(r) ? arAuthorDiv(r, 'ar-h-author') : '') + (r.title ? '<h2 class="ar-h-title">' + arTitleHtml(r, arHTitleHtml(r.title)) + '</h2>' : '') + (arAboutPerson(r) ? '' : arAuthorDiv(r, 'ar-h-author')) + (r.intro ? arIntroHtml(r) : '') + arParagraphsHtml(r) + '</div>') +
+            : '<div class="ar-book ar-h">' + (r.isCol ? '<div class="ar-h-kicker">' + r.colLabel + '</div>' : '') + (arAboutPerson(r) ? arAuthorDiv(r, 'ar-h-author') : '') + (r.title ? '<h2 class="ar-h-title">' + arTitleHtml(r, arHTitleHtml(r.title)) + '</h2>' : '') + (arAboutPerson(r) ? '' : arAuthorDiv(r, 'ar-h-author')) + (r.intro ? arIntroHtml(r) : '') + arParagraphsHtml(r) + '</div>') +
             // at the end of the text: mark it read (the shelf's 未読 becomes 通読 ✓)
             (r.isCol ? '' : '<label class="ar-check ar-read-check"><input type="checkbox"' + (st.done.t1 ? ' checked' : '') + '> 最後まで読んだ（通読）</label>') + hint;
         var book = body.querySelector('.ar-book');
@@ -12172,7 +12185,7 @@
             var r = a.getBoundingClientRect(), b = document.createElement('span');
             b.className = 'ar-lnbadge';
             b.textContent = a.dataset.n;
-            b.title = a.dataset.n + '行目';
+            b.title = a.dataset.n + (/^\d/.test(a.dataset.n) ? '行目' : '段');
             book.appendChild(b);
             var top = Math.round(r.top + r.height / 2 - br.top - b.offsetHeight / 2);
             if (used[top]) { b.remove(); return; }          // two of the book's lines begin in one line on screen: one number is enough
@@ -12423,7 +12436,7 @@
             // the 「?」 badge bounces, and the phrase the question quotes (「…」) right after it is highlighted
             var mk = book.querySelector('.ar-mark[data-n="' + markNo + '"]'), q = ((ar.r.marks[markNo] || {}).q || '').match(/「([^」]+)」/);
             if (mk) { mk.classList.remove('ar-flash'); void mk.offsetWidth; mk.classList.add('ar-flash'); }
-            target = (q && mk && arHighlight(mk.closest('.ar-page, .ar-book'), q[1], mk)) || mk;
+            target = (q && mk && (arHighlight(mk.closest('.ar-page, .ar-book'), q[1], mk) || (/[『』]/.test(q[1]) && arHighlight(mk.closest('.ar-page, .ar-book'), q[1].replace(/『/g, '「').replace(/』/g, '」'), mk)))) || mk;
             // with the badges hidden there is nothing to bounce, so the phrase is highlighted for 3 seconds instead
             if (book.classList.contains('no-marks') && target !== mk) {
                 var hls = book.querySelectorAll('mark.ar-hl');
@@ -12440,7 +12453,7 @@
     }
     function arHighlight(scope, quote, after) {
         var walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
-            acceptNode: function(n) { return n.parentElement.closest('rt, .ar-pganchor, .ar-pgbadge') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }
+            acceptNode: function(n) { return n.parentElement.closest('rt, .ar-pganchor, .ar-pgbadge, .ar-figbox, .ar-figp') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }
         });
         var nodes = [], text = '', n;
         while ((n = walker.nextNode())) { nodes.push({ n: n, s: text.length }); text += n.data; }
@@ -12520,7 +12533,7 @@
             return arCardHtml('m' + n, '?', r.marks[n].q, { ex: r.marks[n].ex, show: 'mark:' + n });
         }).join('') + '</section>';
         html += arTebikiHtml(r) || '<section class="ar-sec"><h3 class="ar-sec-title">' + escapeHtml(r.qTitle || '学習の手引き') + '</h3>' + r.tebiki.map(function(t, i) {
-            return arCardHtml('t' + (i + 1), i + 1, t.t, { check: t.read, ex: t.ex, show: t.quote ? t.page + ':' + t.quote : '' });
+            return arCardHtml('t' + (i + 1), t.no || i + 1, t.t, { check: t.read, ex: t.ex, show: t.quote ? t.page + ':' + t.quote : '' });
         }).join('') + '</section>';
         if (r.ronri && r.ronri.length) html += '<section class="ar-sec"><h3 class="ar-sec-title">' + escapeHtml(r.ronriTitle || '論理の力') + '</h3>' + r.ronri.map(function(t, i) {
             return arCardHtml('r' + (i + 1), i + 1, t.t, { note: t.note, ex: t.ex });

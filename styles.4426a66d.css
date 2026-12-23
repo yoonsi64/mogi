@@ -1084,6 +1084,7 @@
         .ar-ex { margin-top: 8px; font-size: 0.86rem; }
         .ar-ex summary { cursor: pointer; color: var(--active-blue); font-weight: bold; font-size: 0.8rem; }
         .ar-ex > div:first-of-type { margin-top: 6px; padding: 8px 10px; background: var(--surface-2); border-radius: 6px; line-height: 1.75; font-family: var(--reading-font); }
+        .ar-card-q > span, .ar-ex > div:first-of-type { white-space: pre-line; }      /* the parts of a question or an answer (1 … 2 …, ・…) each on a line of their own */
         .ar-ex-note { font-size: 0.72rem; color: var(--text-sub); margin-top: 4px; }
         .ar-fn-pop { display: flex; gap: 12px; align-items: flex-start; }
         /* the book's figures (図N in the text): a solid underline with a small 図 mark; the popup shows the picture */
@@ -1112,7 +1113,8 @@
         .ar-v .ar-figbox.ar-fig-ill .ar-fig-in { height: 100%; }
         .ar-fig-incap { font-family: var(--gothic, sans-serif); font-size: 0.58em; color: var(--text-sub); }
         .ar-figp { margin: 1em auto; text-align: center; cursor: zoom-in; }
-        .ar-figp .ar-fig-in { display: block; margin: 0 auto 0.3em; max-width: min(100%, 300px); max-height: 46vh; mix-blend-mode: multiply; }
+        .ar-figp .ar-fig-in { display: block; margin: 0 auto 0.3em; max-width: min(100%, 300px); max-height: 46vh; mix-blend-mode: multiply;
+            width: min(100%, 300px, var(--fig-w), calc(46vh * var(--fig-r))); aspect-ratio: var(--fig-r); object-fit: contain; }      /* its size is known before the picture is read in: the line and page numbers beside the text stay level with it */
         .ar-fig-full { position: fixed; inset: 0; z-index: 4000; background: rgba(0,0,0,0.82); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; cursor: zoom-out; }
         .ar-fig-full img { max-width: 100%; max-height: calc(100vh - 70px); background: #fff; border-radius: 8px; padding: 8px; box-sizing: border-box; }
         .ar-fig-full span { color: #fff; font-size: 0.9rem; }
