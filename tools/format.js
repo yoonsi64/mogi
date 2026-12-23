@@ -42,11 +42,28 @@ function slotSpacing(s, SL) {
   return s;
 }
 
+// furigana: one word, one <ruby> with its whole reading. 中[ちゅう]堅[けん] typed as two words is fitted as two, with space between
+// them; side by side stay only two words (3年[ねん]住[す]んで): Intl.Segmenter tells, with the text around them
+const SEG = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('ja', { granularity: 'word' }) : null;
+const plain = h => h.replace(/<rt>[^<]*<\/rt>/g, '').replace(/<[^>]+>/g, '');
+function oneRuby(s) {
+  if (!SEG || !s.includes('</ruby><ruby>')) return s;
+  return s.replace(/(?:<ruby>[\u4e00-\u9fff々]<rt>[^<]*<\/rt><\/ruby>){2,}/g, (run, at) => {
+    const w = [...run.matchAll(/<ruby>(.)<rt>([^<]*)<\/rt><\/ruby>/g)].map(m => [m[1], m[2]]), before = plain(s.slice(0, at)).slice(-12);
+    const cuts = new Set([...SEG.segment(before + w.map(x => x[0]).join('') + plain(s.slice(at + run.length)).slice(0, 12))].map(g => g.index - before.length)), words = [];
+    w.forEach((x, i) => { if (!i || cuts.has(i)) words.push(['', '']); const last = words[words.length - 1]; last[0] += x[0]; last[1] += x[1]; });
+    return words.map(x => '<ruby>' + x[0] + '<rt>' + x[1] + '</rt></ruby>').join('');
+  });
+}
+
 // rules(q) → [{ path, old, new, rule }]: the strings of one question that are not written to the standard
 function rules(q) {
   const out = []; const add = (p, old, nw, rule) => { if (typeof old === 'string' && old !== nw) out.push({ path: p, old, new: nw, rule }); };
   const t = q.type, s = q.sentence;
+  ['options', 'fragments'].forEach(k => (q[k] || []).forEach((o, i) => { if (typeof o === 'string') add([k, i], o, oneRuby(o), 'ruby'); }));
+  if (typeof q.passage === 'string') add(['passage'], q.passage, oneRuby(q.passage), 'ruby');
   if (typeof s !== 'string') return out;
+  if (oneRuby(s) !== s) { add(['sentence'], s, oneRuby(s), 'ruby'); return out; }          // (one rule at a time for one string; the next run applies the others)
   if (t === 'Context' || t === 'Word Formation' || t === 'Grammar') {
     let n = blankSpacing(s); if (t === 'Grammar') n = dialogue(fullParens(n));
     add(['sentence'], s, n, 'blank');
@@ -73,7 +90,8 @@ function structure(q) {
   return out;
 }
 const RULE_NAME = { blank: 'the blank is [    ] with no space beside it; （場面） full-width; speakers not bold', pair: 'a two-part choice is written 「a / b」',
-  slots: 'one space between words and a slot, none beside 、。', star: 'the direction says ★', passage: 'no leading 　; one space between words and a marker, none beside 、。' };
+  slots: 'one space between words and a slot, none beside 、。', star: 'the direction says ★', passage: 'no leading 　; one space between words and a marker, none beside 、。',
+  ruby: 'one word, one <ruby> with its whole reading' };
 
 module.exports = { rules, structure, RULE_NAME };
 if (require.main !== module) return;

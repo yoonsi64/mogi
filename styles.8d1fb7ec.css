@@ -912,6 +912,7 @@
         .ar-furi.on { border-color: var(--active-blue); color: var(--active-blue); background: color-mix(in srgb, var(--active-blue) 10%, var(--surface)); }
         .ar-furi:not(.on)::after { content: ''; position: absolute; left: 7px; right: 7px; top: 50%; border-top: 1.5px solid currentColor; transform: rotate(-35deg); }
         #ar-view.ar-nofuri .ar-body rt { display: none; }
+        #ar-view.ar-nofuri .ar-body ruby { margin-inline: 0 !important; }      /* the space rubyFit puts beside a word is for its reading */
         #ar-view.aw-nofuri .ar-body .aw-kr, #ar-view.aw-nofuri .ar-body .aw-alt-r { visibility: hidden; }   /* 語彙 with its readings hidden (the word keeps the room under it: the rows do not move) */
         #ar-view.aw-nofuri .ar-body .aw-k { margin: 0 !important; }   /* …and its letters set as normal, without the room a long reading opened up (追 求 する → 追求する) */
         .ar-head-title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.95rem; }
@@ -985,8 +986,7 @@
         /* a line with only ＊ (the end of a section): in the middle of the line, with room around it */
         .ar-line.ar-sep { text-align: center; }
         .ar-h p.ar-sep { text-indent: 0; text-align: center; margin: 0.4em 0 0.9em; }
-        .ar-right { display: block; text-align: end; white-space: nowrap; font-size: 0.8em; }   /* a credit line (（『…』…より）): smaller, all the same size; arFitRight breaks a long one between its parts */
-        .ar-right-part { white-space: nowrap; }
+        .ar-right { display: block; text-align: end; white-space: nowrap; font-size: 0.8em; }   /* a credit line (（『…』…より）): smaller, all the same size; srcFit breaks a long one */
         .ar-bio-note { font-size: 0.78rem; color: var(--text-sub); border-top: 1px dashed var(--border-light); margin-top: 8px; padding-top: 6px; }
         .ar-bio-work { font-size: 0.8rem; color: var(--text-sub); margin-bottom: 2px; }
         .ar-bio + .ar-bio { margin-top: 12px; }
@@ -1970,6 +1970,12 @@
         .reading-box.vertical .reading-source { text-align: left; margin: 0 0 0 0; padding-top: 1em; }
         .vertical-hint { font-size: 0.7rem; color: var(--text-sub); margin: -12px 0 14px; text-align: right; }
         .reading-source { font-size: 0.75rem; color: var(--text-sub); text-align: right; text-indent: 0 !important; margin-top: 4px; line-height: 1.5; overflow-wrap: anywhere; }
+        /* source lines are broken by srcFit in app.js, never inside a word: each line is a block of its own (.src-ln); .src-p: a piece kept whole until the line can be measured */
+        .src-line, .src-ln { display: block; text-indent: 0; }
+        .src-p, .src-ln { white-space: nowrap; }
+        .src-ln.long { white-space: normal; overflow-wrap: anywhere; }
+        .src-sp.end { display: none; }
+        .src-one { white-space: nowrap; } .src-one wbr { display: none; } .src-apart .src-p { display: inline-block; text-indent: 0; }   /* while they are measured (a <wbr> breaks even where nothing else may) */
         .reading-notes { font-size: 0.75rem; color: var(--text-sub); margin: -10px 0 16px; line-height: 1.6; }
         /* Book footnote words in reading passages: dashed underline, tap for the footnote */
         .footnote-word { cursor: pointer; text-decoration: underline dashed; text-decoration-thickness: 1px; text-underline-offset: 0.3em; text-decoration-color: var(--text-sub); border-radius: 2px; -webkit-tap-highlight-color: transparent; }
@@ -2556,6 +2562,7 @@
         .option-btn { font-size: calc(1rem * var(--rs)); }
         .comp-sentence { font-size: calc(1.1rem * var(--rs)); }
         html.no-furigana rt { display: none; }
+        html.no-furigana ruby:not(#mock-view ruby, .gx-full ruby, .tutor ruby) { margin-inline: 0 !important; }      /* (those three can show their readings all the same) */
 
         /* Circled answer numbers + ○/× marks */
         .option-prefix { border-right: none !important; padding-right: 0; margin-right: 12px; font-size: 1.25em; line-height: 1; position: relative;

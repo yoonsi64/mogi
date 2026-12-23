@@ -4712,7 +4712,8 @@
         if (v === undefined) { v = getComputedStyle(el).display; if (rubyDispMap) rubyDispMap.set(el, v); }
         return v;
     }
-    var RUBY_TOUCH = 0.12;          // how far two neighbouring readings in one word may close up (kana have side bearings)
+    var RUBY_TOUCH = 0.12;          // two readings in one word that meet by no more than this stay per kanji, their kana set a little closer
+    var RUBY_APART = 0.08;          // what a reading keeps clear between itself and the next word's reading
     function rubyPairs(rb) {
         var pairs = [], base = '', ok = true;
         Array.prototype.forEach.call(rb.childNodes, function(n) {
@@ -4749,9 +4750,25 @@
             rubyWhole(rb, pairs);
             return rubyFit(rb);
         }
+        // Readings that only just meet (たて|まえ over 建前: furigana are set a little larger than half the text) stay each over its
+        // own kanji and are set a little closer, all their kana at one distance, so that neither runs into the other
+        for (k = 1; k < pairs.length; k++) {
+            var pa = pairs[k - 1], pb = pairs[k], cross = pa.o + pb.o;
+            if (cross <= 0.01) continue;
+            if (pa.o > 0) pa.cut = Math.max(pa.cut || 0, pb.o > 0 ? pa.o : cross);
+            if (pb.o > 0) pb.cut = Math.max(pb.cut || 0, pa.o > 0 ? pb.o : cross);
+        }
+        var closer = function(p, cut) {          // the reading takes 2 × cut less room, each of its kana a little less
+            var ls = 2 * cut / Array.from(p.rt.textContent.trim()).length / r;
+            p.ls = (p.ls || 0) + ls; p.o -= cut;
+            // (letter-spacing also follows the last kana: half of it goes back to the front)
+            p.rt.style.letterSpacing = (-p.ls).toFixed(3) + 'em'; p.rt.style.marginInlineStart = (-p.ls / 2).toFixed(3) + 'em'; p.rt.style.marginInlineEnd = (p.ls / 2).toFixed(3) + 'em';
+        };
+        pairs.forEach(function(p) { if (p.cut) closer(p, p.cut); });
         // A name in a 人物 heading (川原　泉) or the word in the word sheet's 読み line (兄妹) stands alone: its readings stay
         // centred, reaching past the word's ends and over the space between a name's parts, with no space added and no line-edge check
         var inName = !!(rb.closest && rb.closest('.ar-bio-name, .ws-reading-show'));
+        var beside = {};          // is the neighbour on that side a word with a reading of its own?
         var room = function(dir) {          // how far the reading may reach over the next character
             var n = rb, ch = '';
             while (n) {
@@ -4764,21 +4781,32 @@
                 }
                 n = sib;
                 if (n.nodeType === 1) {
+                    // (first: newer browsers give a ruby its own display, 'ruby', so the test below would take it for the end of the line)
+                    if (n.nodeName === 'RUBY') { beside[dir] = 1; return 0; }
                     if (n.nodeName === 'BR' || rubyDisp(n) !== 'inline') return -1;
-                    if (n.nodeName === 'RUBY' || (n.querySelector && n.querySelector('rt'))) return 0;
+                    if (n.querySelector && n.querySelector('rt')) {
+                        for (var kid = n; kid && kid.nodeType === 1 && kid.nodeName !== 'RUBY';) kid = dir < 0 ? kid.lastChild : kid.firstChild;          // (a word marked as a note, underlined …)
+                        if (kid && kid.nodeName === 'RUBY') beside[dir] = 1;
+                        return 0;
+                    }
                 }
                 var t = n.textContent || '';
                 if (!t.length) continue;
                 ch = dir < 0 ? t[t.length - 1] : t[0];
                 break;
             }
+            // a single kana between two words with readings (私の弟): each may reach over its own half only, and they stay apart
+            var next = n && t && t.length === 1 ? (dir < 0 ? n.previousSibling : n.nextSibling) : null, half = next && next.nodeName === 'RUBY' ? 0.5 - RUBY_APART : 0.5;
             if (inName && ch === '\u3000') return 0.5;
             if (!ch || /\s/.test(ch)) return 0;
-            return /[぀-ヿ　-〿！-／：-＠]/.test(ch) ? 0.5 : 0;          // kana, ー and punctuation; never a kanji
+            return /[぀-ヿ　-〿！-／：-＠]/.test(ch) ? half : 0;          // kana, ー and punctuation; never a kanji
         };
-        var L = room(-1), R = room(1), gap = 0, sS = 0, sE = 0, last = pairs.length - 1;
+        var L = room(-1), R = room(1), gap = 0, sS = 0, sE = 0, last = pairs.length - 1, aS = beside[-1] ? RUBY_APART : 0, aE = beside[1] ? RUBY_APART : 0;
         pairs.forEach(function(p, i) {
             if (p.o <= 0.01) return;
+            // Beside another word's reading it is first set as furigana are in print, half the text's size to a kana, so that the
+            // two words need less space between them for the two readings to stand apart
+            if (r > 0.5 && ((!i && aS) || (i === last && aE))) { closer(p, Math.min(p.o, Array.from(p.rt.textContent.trim()).length * (r - 0.5) / 2)); if (p.o <= 0.01) return; }
             var left = i ? Math.max(0, -pairs[i - 1].o) + RUBY_TOUCH / 2 : Math.max(0, L);
             var right = i < last ? Math.max(0, -pairs[i + 1].o) + RUBY_TOUCH / 2 : Math.max(0, R);
             // Always centred over its kanji. It reaches over the kana or punctuation beside the word as far as allowed; where
@@ -4786,10 +4814,10 @@
             // reading never leans to one side. At the edge of a block it may reach out for now: the line-edge check sets it
             // flush with the edge. Inside a word there is no space to give: the word gets one reading (below).
             if ((i && p.o > left + 0.05) || (i < last && p.o > right + 0.05)) gap = 1;
-            if (!i && L >= 0) sS = Math.max(sS, p.o - left);
-            if (i === last && R >= 0) sE = Math.max(sE, p.o - right);
-            p.rt.dataset.fit = [p.o, p.o, left, right, r].map(function(x) { return +x.toFixed(3); }).join(',');          // for the line-edge check
-            p.rt.style.marginInlineStart = p.rt.style.marginInlineEnd = (-p.o / r).toFixed(3) + 'em';
+            if (!i && L >= 0) sS = Math.max(sS, p.o - left + aS);
+            if (i === last && R >= 0) sE = Math.max(sE, p.o - right + aE);
+            p.rt.dataset.fit = [p.o, p.o, left, right, r, i ? 0 : aS, i < last ? 0 : aE].map(function(x) { return +x.toFixed(3); }).join(',');          // for the line-edge check
+            p.rt.style.marginInlineStart = (-p.o / r - (p.ls || 0) / 2).toFixed(3) + 'em'; p.rt.style.marginInlineEnd = (-p.o / r + (p.ls || 0) / 2).toFixed(3) + 'em';
             rb.dataset.rf = '1';
         });
         // A reading per kanji that would leave space inside the word: the word is handled as one (熟語ルビ as グループルビ)
@@ -4900,7 +4928,7 @@
                     var rest = tot - Math.min(fr, tot);
                     if (rest > 0.05 && rts.length > 1) { whole = true; return; }          // no space inside a word: one reading over it
                     rt.style.marginInlineStart = ''; rt.style.marginInlineEnd = em(tot);
-                    rb.style.marginInlineStart = ''; rb.style.marginInlineEnd = rest > 0.05 ? rest.toFixed(3) + 'em' : '';
+                    rb.style.marginInlineStart = ''; rb.style.marginInlineEnd = rest > 0.05 ? (rest + (f[6] || 0)).toFixed(3) + 'em' : '';
                     return;
                 }
                 if (e && (atEnd || (ltr ? box.right > hi + 0.5 : box.left < lo - 0.5))) {
@@ -4908,7 +4936,7 @@
                     if (rest2 > 0.05 && rts.length > 1) { whole = true; return; }
                     rt.style.marginInlineEnd = ''; rt.style.marginInlineStart = em(tot); rb.style.marginInlineEnd = '';
                     rb.style.marginInlineStart = '';
-                    if (rest2 > 0.05) { rb.style.marginInlineStart = rest2.toFixed(3) + 'em'; rb.dataset.re = '1'; rubyEdgeCheck(rb); }
+                    if (rest2 > 0.05) { rb.style.marginInlineStart = (rest2 + (f[5] || 0)).toFixed(3) + 'em'; rb.dataset.re = '1'; rubyEdgeCheck(rb); }
                 }
             });
             if (whole) { var pr = rubyPairs(rb); if (pr) { rubyWhole(rb, pr); rubyFit(rb); } }
@@ -4967,11 +4995,201 @@
             if (outer) { rubyCtxMap = null; rubyDispMap = null; }
         }
     }
+
+    // ---------- Source lines （福田健『図解「場の空気」が読める人、読めない人』による） ----------
+    // The app's rule: a source line is never broken inside a word. It is broken, best first, between author, title and publisher,
+    // at a dash or a space inside the title, between phrases; a word keeps its particles and endings, a name, a date's number and
+    // its unit, and 』による） stay whole. (README › How a question is written.)
+    // Where a source line （福田健『図解「場の空気」が読める人、読めない人』による） may be broken: [{ t: piece, c: cost of a break after it }].
+    // A piece is never broken: a word with the particles and endings that follow it, a person's or a publisher's name, a number
+    // with its unit, 』による）. Costs: 0 between author, title and publisher · 1 at a dash, a space or 、 inside a title · 2 between
+    // phrases · 4 and up inside compounds and web addresses, only where a line cannot be kept short enough otherwise.
+    var srcSeg = null;
+    // endings and small words that stay with the word before them; the particles after which a phrase ends; endings of a word (選び方, 笑い学)
+    var SRC_GO = /^(?:[ぁ-ゖ]|です|でした|ます|まし|ました|ませ|ません|でし|でしょ|でしょう|しょ|しょう|ましょ|ましょう|ない|なく|なかっ|なかった|なけれ|なら|たい|たく|たら|だろ|だろう|だっ|だった|まで|から|より|など|だけ|しか|ほど|くらい|ぐらい|ばかり|こそ|さえ|すら|でも|って|という|といっ|といった|として|とって|による|により|によっ|によって|によれ|よる|よっ|よって|について|つい|ついて|において|おい|おいて|における|おける|のに|ので|ため|けれ|けど|けれど|ながら|つつ|たり|だり|せる|させ|させる|られ|られる|いる|いっ|いく|おく|ある|あっ|あり|しまう|しまっ|みる|もらう|もらっ|くれる|くれ|あげる|ください|くださる|いただく|いただき|なさい|よう|そう|らしい|らしく|らしさ|みたい|こと|もの|とき|ころ|ごろ|ところ|わけ|はず|まま|うち|すぎ|すぎる|する|した|して|され|される|すれ|しよう|なり|べき|まい|ちゃう|じゃ|たち|ども|さん|ちゃん|くん|さま|なおす)$/;
+    var SRC_END = /^(?:は|が|を|に|へ|と|で|の|も|や|から|まで|より|など|って|て|ので|のに|しか|だけ|ほど|ばかり|こそ|さえ|でも|という|この|その|あの|どの)$/;
+    var SRC_SUF = /^[方学論力術法性感物者手心会家集記伝史帳帖誌館店所場圏型式風流系派的化用製版編篇章部室品賞号録出]$/;
+    function srcKind(c) {
+        return /[一-鿿㐀-䶿豈-﫿々〆ヶ〇]/.test(c) || c > '\ud83f' && c.length > 1 ? 'K' : /[ぁ-ゖゝゞ]/.test(c) ? 'h' : /[ァ-ヺーヽヾ]/.test(c) ? 'k' : /[0-9０-９A-Za-zＡ-Ｚａ-ｚÀ-ɏ]/.test(c) ? 'L' : /[\s　]/.test(c) ? 's' : 'p';
+    }
+    function srcBreaks(text) {
+        if (srcSeg === null) { try { srcSeg = window.Intl && Intl.Segmenter ? new Intl.Segmenter('ja', { granularity: 'word' }) : false; } catch (e) { srcSeg = false; } }
+        var cs = Array.from(text), n = cs.length, word = {}, segAt = {}, pos = 0, i;
+        if (srcSeg) Array.from(srcSeg.segment(text)).forEach(function(g) { var l = Array.from(g.segment).length; word[pos] = 1; for (var k = 0; k < l; k++) segAt[pos + k] = [pos, pos + l]; pos += l; });
+        var tok = function(i) { var s = segAt[i]; return s ? cs.slice(s[0], s[1]).join('') : cs[i] || ''; };
+        // web addresses: a break may come after a / of the path, and if need be at ? & = - _
+        var url = {}, m, re = /(?:https?:\/\/|www\.)[A-Za-z0-9\/:.?=&_%#~+\-]+|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|jp|org|net)(?![a-z])/g, idx = [], u = 0;
+        cs.forEach(function(c) { for (var k = 0; k < c.length; k++) idx.push(u); u++; });
+        while ((m = re.exec(text))) for (var q = 0, path = false; q < m[0].length; q++) { if (m[0][q] === '/' && !/[:\/]/.test(m[0][q - 1] || '') && m[0][q + 1] !== '/') path = true; url[idx[m.index + q]] = path ? 2 : 1; }          // 1: the site's name, never broken · 2: the path after it
+        var depth = 0, base = srcWrapped(cs) ? 1 : 0, out = [], cur = '', cost, open = 0;          // base 1: the whole line stands in （ ）, so what is outside a title is a name, a publisher or a date
+        for (i = 0; i < n; i++) {
+            var a = cs[i], b = cs[i + 1], ka = srcKind(a), kb = b === undefined ? '' : srcKind(b);
+            cur += a;
+            if (/[「『（(〈《【〔［＜<]/.test(a)) { depth++; open = i; } else if (/[」』）)〉》】〕］＞>]/.test(a)) depth--;
+            if (b === undefined) { out.push({ t: cur, c: 0 }); break; }
+            cost = -1;
+            var inT = depth > base, names = base && !inT, rest = cs.slice(i + 1).join(''), ta = tok(i), tb = tok(i + 1), la = Array.from(ta).length;
+            if (url[i] && url[i + 1]) cost = url[i] < 2 ? -1 : a === '/' ? 3 : /[?&]/.test(b) || /[=\-_]/.test(a) && b !== '/' && cs[i - 1] !== '/' ? 6 : -1;
+            else if (/[、。，．・：；？！?!…‥」』）)】〕］〉》＞>ーぁぃぅぇぉっゃゅょァィゥェォッャュョ々ゝゞ％%\s　]/.test(b)) cost = -1;
+            else if (/[「『（(〈《【〔［＜<]/.test(a)) cost = -1;
+            else if (!inT && /^(?:による|によっ|より|から|刊|発行|所収|に所収|所載|を一部|に掲載|に発表|ほか[『「）]|他[『「）]|著[『「）\s　]|編[『「）\s　]|訳[『「）\s　]|編著|監修|付[朝夕け）]|号)/.test(rest)) cost = -1;
+            else if (ka === 's') {
+                var p1 = cs[i - 1] || '';
+                cost = kb === 'h' && SRC_GO.test(tb) || !inT && srcNameGap(cs, i) ? -1 : a === ' ' && /[A-Za-z.]/.test(p1) && !/[0-9「『＜<]/.test(b) && (inT || kb !== 'K') ? 3 : inT ? 1 : 0;
+            }
+            else if (/[―—–−－〜～]/.test(a)) cost = !/[―—–−－〜～]/.test(b) && srcClosing(cs, i) === 1 ? 1 : -1;
+            else if (/[―—–−－〜～]/.test(b)) cost = ka === 'L' && srcKind(cs[i + 2] || '') === 'L' || srcClosing(cs, i + 1) ? -1 : 1;
+            else if (/[」』）)〉》】〕］＞>]/.test(a)) cost = kb === 'h' && (inT || /^(?:[のはをがにでともへ](?![ぁ-ゖ]{2})|など|って|という|だけ|まで)/.test(rest)) ? -1 : !inT ? 0 : /[」』]/.test(b) ? -1 : 3;
+            else if (/^[（(](?:[月火水木金土日]|[ぁ-ゖー]{1,8})[）)]/.test(rest)) cost = -1;          // 29日（金）, 閉（とざ）された
+            else if (/[「『（(〈《【〔［＜<]/.test(b)) cost = inT ? (ka === 'h' ? 1.5 : 3) : /[『「]/.test(b) ? 0.2 : /[＜<〈]/.test(b) ? 0 : 3;
+            else if (/[、。，．；？！?!…‥]/.test(a)) cost = 1;
+            else if (a === '：') cost = 0.5;
+            else if (a === '・') cost = inT ? 2.5 : 1.5;
+            else if (/[／\/]/.test(a)) cost = 1.5;
+            else if (ka === 'p' || kb === 'p') cost = -1;
+            else if (srcSeg && !word[i + 1]) cost = -1;
+            else if (!srcSeg && !(ka === 'h' && kb !== 'h')) cost = -1;          // (no word list in this browser: only after kana)
+            else if (ka === 'L' && kb === 'L' || /[0-9０-９]/.test(a)) cost = -1;
+            else if (/[〇一二三四五六七八九十百千]/.test(a) && /[年月日号時分秒版回巻章話割倍人度つ個週期作歳]/.test(b)) cost = -1;
+            else if (/[年月]/.test(a) && kb === 'L') cost = 4;
+            else if (!inT && /^[0-9０-９〇一二三四五六七八九十]{2,4}年/.test(rest)) cost = 1;          // 朝日新聞 | 2010年…
+            else if (names && /付け?$/.test(cur) && !/^[朝夕記]/.test(rest)) cost = 1;
+            else if (kb === 'h') cost = ka === 'h' && !names && SRC_END.test(ta) && !SRC_GO.test(tb) && Array.from(tb).length > 1 && !/^は(?:いけ|なら|ない)/.test(rest) ? 3 : -1;
+            else if (ka === 'h') {
+                var stem = /[いきぎしじちぢひびぴみりえけげせぜねへべぺめれ]/.test(a) && !SRC_END.test(ta);          // may be the first part of a compound
+                cost = names ? 8 : /^[おごみ御]$/.test(ta) || stem && SRC_SUF.test(tb) ? -1 : stem && a !== 'い' && srcKind(cs[i - 1] || '') === 'K' ? 6 : /^(?:この|その|あの|どの)$/.test(ta) ? 3 : 2;
+            }
+            else if (ka === kb) cost = srcRun(cs, i, ka) > 12 ? 12 : -1;          // 講談社, 学校図書館, ユビキタス: whole
+            else cost = kb === 'K' && Array.from(tb).length === 1 || la === 1 ? -1 : names ? 8 : 5;          // カラー版, 新トリック, 第2集
+            if (cost >= 1 && inT && !url[i]) cost += (i - open < 5 ? 1 : 0) + (/^.{1,3}[」』]/.test(rest) ? 0.5 : 0);          // not just after a title begins (『緑の／マンハッタン…) or just before it ends
+            if (cost >= 0) { out.push({ t: cur, c: cost }); cur = ''; }
+        }
+        return out;
+    }
+    function srcWrapped(cs) {
+        if (!/[（(]/.test(cs[0] || '')) return false;
+        for (var d = 0, i = 0; i < cs.length; i++) { if (/[（(]/.test(cs[i])) d++; else if (/[）)]/.test(cs[i]) && !--d) return /^[\s　。]*$/.test(cs.slice(i + 1).join('')); }
+        return false;
+    }
+    // a space inside a person's name: 大野 晋, 誠　一, C. ダグラス
+    function srcNameGap(cs, i) {
+        var a = cs.slice(0, i).join('').replace(/^[（(]/, ''), b = cs.slice(i + 1).join('');
+        return /(?:^|[\s　])[A-Z]\.$/.test(a) || /^[一-鿿々]{1,3}$/.test(a) && /^[一-鿿々]{1,3}(?:[『「\s　（(著編訳]|$)/.test(b);
+    }
+    function srcRun(cs, i, k) { var a = i, b = i; while (a > 0 && srcKind(cs[a - 1]) === k) a--; while (b < cs.length - 1 && srcKind(cs[b + 1]) === k) b++; return b - a + 1; }
+    // the dash at i closes a subtitle set between dashes (―核時代の起源を探る―』)
+    function srcClosing(cs, i) {          // 2: nothing but a closing mark after it · 1: the second dash of a pair, words after it · 0: it opens the subtitle
+        for (var k = i + 1; k < cs.length && /[―—–−－〜～\s　]/.test(cs[k]); k++) {}
+        return k >= cs.length || /[」』）)\/／]/.test(cs[k]) ? 2 : 0;
+    }
+    // The breaks for a line `room` wide: as few lines as the costs allow. w(i, j) = the width of pieces i..j on one line.
+    function srcPlan(ps, w, room) {
+        var n = ps.length, best = [0], prev = [-1], i, j;
+        for (j = 1; j <= n; j++) {
+            best[j] = Infinity; prev[j] = -1;
+            for (i = j - 1; i >= 0; i--) {
+                var x = w(i, j - 1), over = x > room + 0.5;
+                if (over && i < j - 1) break;
+                var c = best[i] + 3 + (over ? 40 : 0) + (j < n ? ps[j - 1].c : 0) + (x < room * 0.25 ? 1.5 : 0) + Math.pow(1 - Math.min(1, x / room), 2) * (j === n || i === 0 ? 0.4 : 1.2);
+                if (c < best[j]) { best[j] = c; prev[j] = i; }
+            }
+        }
+        var br = []; for (j = n; j > 0; j = prev[j]) br.unshift(j - 1);
+        br.pop(); return br;          // the pieces after which a line ends
+    }
+    // On screen: the pieces are measured, the breaks chosen for the width there is, and each line set as a block of its own, so
+    // the line can break nowhere else. Until it can be measured (a closed tab) the pieces are kept whole with <wbr> between
+    // them. No character is added or taken away; the space where a line ends is hidden. Again when the width or the size changes.
+    var SRC_SEL = '.reading-source, .src-line, .ar-right, .ar-bio-src';
+    var srcState = typeof WeakMap !== 'undefined' ? new WeakMap() : null, srcRO = null;
+    function srcRead(el) {          // its lines (a <br> it is written with stays), each a list of pieces { a: atoms, s: the space after them, c: cost }
+        var segs = [[]];
+        (function walk(node) {
+            Array.prototype.slice.call(node.childNodes).forEach(function(c) {
+                if (c.nodeType === 3) Array.from(c.data.replace(/[ \t\r\n]+/g, ' ')).forEach(function(ch) { segs[segs.length - 1].push({ t: ch, l: 1 }); });
+                else if (c.nodeType !== 1 || c.nodeName === 'WBR') return;
+                else if (c.nodeName === 'BR') segs.push([]);
+                else if (c.nodeName === 'SPAN' && /^(?:nobr|wr-url|src-)/.test(c.className)) { if (c.dataset.br) segs.push([]); walk(c); }          // (src-: a copy of a line already set)
+                else { var k = c.cloneNode(true); Array.prototype.forEach.call(k.querySelectorAll('rt, rp'), function(x) { x.remove(); }); segs[segs.length - 1].push({ t: k.textContent, l: Array.from(k.textContent).length, n: c }); }          // a word with furigana: one piece of the text
+            });
+        })(el);
+        return segs.map(function(atoms) {
+            var out = [], cur = { a: [], s: '', c: 0 }, k = 0, at = 0, end = 0;
+            srcBreaks(atoms.map(function(x) { return x.t; }).join('')).forEach(function(p) {
+                end += Array.from(p.t).length;
+                while (k < atoms.length && at + atoms[k].l <= end) { at += atoms[k].l; cur.a.push(atoms[k++]); }
+                if (at === end) { cur.c = p.c; out.push(cur); cur = { a: [], s: '', c: 0 }; }
+            });
+            if (cur.a.length) out.push(cur);
+            out.forEach(function(p) { while (p.a.length && /^[ \u3000]$/.test(p.a[p.a.length - 1].t)) p.s = p.a.pop().t + p.s; });
+            return out;
+        });
+    }
+    function srcFill(box, piece) {          // the piece's own nodes, so nothing in them is lost
+        var t = '';
+        piece.a.forEach(function(x) { if (!x.n) { t += x.t; return; } if (t) box.appendChild(document.createTextNode(t)); t = ''; box.appendChild(x.n); });
+        if (t) box.appendChild(document.createTextNode(t));
+    }
+    function srcSpan(cls, text) { var e = document.createElement('span'); e.className = cls; if (text) e.textContent = text; return e; }
+    function srcFit(el) {
+        if (!srcState) return;
+        var m = srcState.get(el);
+        if (!m || !el.querySelector('.src-p, .src-ln')) {          // new, or its text was set again
+            m = { segs: srcRead(el), key: '' }; srcState.set(el, m);
+            if (!srcRO && window.ResizeObserver) srcRO = new ResizeObserver(function(list) {
+                requestAnimationFrame(function() { list.forEach(function(x) { if (x.target.isConnected) srcFit(x.target); else srcRO.unobserve(x.target); }); });
+            });
+            if (srcRO) srcRO.observe(el);
+        }
+        var cs = getComputedStyle(el), fs = parseFloat(cs.fontSize), hz = /^horizontal/.test(cs.writingMode || 'horizontal-tb'), px = function(k) { return parseFloat(cs[k]) || 0; };
+        var room = hz ? el.clientWidth - px('paddingLeft') - px('paddingRight') : el.clientHeight - px('paddingTop') - px('paddingBottom'), key = room.toFixed(1) + '|' + fs;
+        if (m.key === key) return;
+        if (!(room > 0) || !m.w || m.fs !== fs) {
+            el.textContent = '';
+            m.segs.forEach(function(ps, i) {
+                if (i) el.appendChild(document.createElement('br'));
+                ps.forEach(function(p, j) { p.e = srcSpan('src-p'); srcFill(p.e, p); el.appendChild(p.e); if (p.s) el.appendChild(srcSpan('src-sp', p.s)); if (j < ps.length - 1) el.appendChild(document.createElement('wbr')); });
+            });
+            m.w = null;
+            if (!(room > 0)) { m.key = key; return; }
+            // where each piece starts and ends with all of them on one line; d: how much wider it is on its own (two brackets side by
+            // side, 』『, close up: at a line's end each has its full width)
+            var at = function(p) { var q = p.e.getBoundingClientRect(); return hz ? [q.left, q.right] : [q.top, q.bottom]; };
+            el.classList.add('src-one');
+            m.fs = fs; m.w = m.segs.map(function(ps) { return ps.map(at); });
+            el.classList.add('src-apart');
+            m.segs.forEach(function(ps, i) { ps.forEach(function(p, k) { var q = at(p), w = m.w[i][k]; w.push(Math.max(0, q[1] - q[0] - w[1] + w[0])); p.e = null; }); });
+            el.classList.remove('src-one', 'src-apart');
+        }
+        m.key = key;
+        el.textContent = '';
+        m.segs.forEach(function(ps, i) {
+            if (!ps.length) { el.appendChild(document.createElement('br')); return; }
+            var w = m.w[i], width = function(a, b) { return w[b][1] - w[a][0] + w[b][2] + (a < b ? w[a][2] : 0); };
+            var ends = srcPlan(ps, width, room), ln = null, from = 0;
+            ps.forEach(function(p, k) {
+                if (!ln) { el.appendChild(ln = srcSpan('src-ln')); from = k; if (i && !k) ln.dataset.br = 1; }
+                srcFill(ln, p);
+                var end = k === ps.length - 1 || ends.indexOf(k) >= 0;
+                if (p.s) { if (end) ln.appendChild(srcSpan('src-sp end', p.s)); else ln.appendChild(document.createTextNode(p.s)); }
+                if (end) { if (width(from, k) > room + 0.5) ln.classList.add('long'); ln = null; }          // (one piece longer than a whole line: broken anywhere)
+            });
+        });
+    }
+    function srcBatch(roots) {
+        roots.forEach(function(root) {
+            if (!root || root.nodeType !== 1 || !root.isConnected) return;
+            var list = root.matches && root.matches(SRC_SEL) ? [root] : root.firstElementChild ? Array.prototype.slice.call(root.querySelectorAll(SRC_SEL)) : [];
+            list.forEach(function(el) { try { srcFit(el); } catch (err) { /* left as it was */ } });
+        });
+    }
+    // 文章の文法 whose book prints the source as the passage's last line: that line is a source line too
+    function srcLastLine(html) { return html.replace(/(^|\n)(（[^\n]*）)\s*$/, '$1<span class="src-line">$2</span>'); }
     if (typeof MutationObserver !== 'undefined') {
         new MutationObserver(function(muts) {
             var roots = [];
             muts.forEach(function(m) { Array.prototype.forEach.call(m.addedNodes, function(n) { if (n.nodeType === 1) roots.push(n); }); });
-            if (roots.length) rubyBatch(roots);
+            if (roots.length) { rubyBatch(roots); srcBatch(roots); }
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
     if (document.body) splitGroupRubyIn(document.body);          // and those already on the page
@@ -6399,7 +6617,7 @@
                 body = body.replace('[[' + (i + 1) + ']]', tag);
                 if (b.ab) ['b', 'c'].forEach(function(p) { body = body.replace('[[' + (i + 1) + p + ']]', '<span class="exr-blank' + (i === it.blank ? ' cur' : '') + '">' + blankNum(q, i) + '-' + p + '</span>'); });
             });
-            h += (q.intro ? '<div class="reading-intro">' + q.intro + '</div>' : '') + '<div class="exr-passage sentence-text">' + body.replace(/\n/g, '<br>') + '</div>';
+            h += (q.intro ? '<div class="reading-intro">' + q.intro + '</div>' : '') + '<div class="exr-passage sentence-text">' + srcLastLine(body).replace(/\n/g, '<br>') + '</div>';
             h += mark(q.blanks[it.blank].options, q.blanks[it.blank].correct);
         } else if (q.type === 'Composition') {
             var k = 0;
@@ -8194,7 +8412,7 @@
 
             // Annotated words: the popup key is the plain word, without any furigana
             passageHtml = footnoteWords(passageHtml, q);
-            passageHtml = passageHtml.replace(/\n/g, '<br><br>');
+            passageHtml = srcLastLine(passageHtml).replace(/\n/g, '<br><br>');
 
             // Feedback for the blank that was just answered (same wording as other questions)
             var feedbackHtml = '';
@@ -11384,13 +11602,45 @@
         return html.replace(/<span class="ar-goku" data-w="([^"]+)" role="button" tabindex="0">([^<]*)<\/span>((?:<span class="ar-(?:pg|ln)anchor"[^>]*><\/span>)*)<span class="ar-goku" data-w="\1" role="button" tabindex="0">([^<]*)<\/span>/g,
             '$3<span class="ar-goku" data-w="$1" role="button" tabindex="0">$2$4</span>');
     }
+    // A word the book breaks at the end of a line, with furigana on both halves (宗／教的な, 供／給), is one word again where the lines
+    // run on: one <ruby>, so that its reading is fitted over the whole word and no space comes inside it. Two words that only
+    // meet there stay two (教育／現場): Intl.Segmenter tells, with the text around them; it takes 繁殖力 and 近未来 for two words, so a
+    // character that is only ever part of a word goes with its neighbour.
+    var arJoinSeg = null;
+    function arLinesJoin(parts) {
+        var text = function(h) { return h.replace(/<rt>[^<]*<\/rt>/g, '').replace(/<[^>]+>/g, ''); }, RB = '<ruby>((?:[^<]|<rt>[^<]*<\\/rt>)+)<\\/ruby>';
+        var atEnd = new RegExp(RB + '$'), atStart = new RegExp('^((?:<span class="ar-(?:pg|ln)anchor"[^>]*><\\/span>)*)' + RB), out = parts[0] || '';
+        for (var k = 1; k < parts.length; k++) {
+            var h = parts[k];
+            // (a word marked as a note, on both lines)
+            var na = /(<span class="ar-fn" data-n="(\d+)"[^>]*>)((?:(?!<\/?span).)*)<\/span>$/.exec(out), nb = /^((?:<span class="ar-(?:pg|ln)anchor"[^>]*><\/span>)*)<span class="ar-fn" data-n="(\d+)"[^>]*>/.exec(h);
+            if (na && nb && na[2] === nb[2]) { out = out.slice(0, na.index) + nb[1] + na[1] + na[3]; h = h.slice(nb[0].length); }
+            var a = atEnd.exec(out), b = atStart.exec(h);
+            if (a && b && arOneWord(text(out).slice(-12), text(h).slice(0, 12), text(b[2]).charAt(0) + (/<rt>([^<]*)/.exec(b[2]) || ['', ''])[1])) {
+                var pairs = [], re = /([^<]+)<rt>([^<]*)<\/rt>/g, m;
+                while ((m = re.exec(a[1] + b[2]))) pairs.push([m[1], m[2]]);
+                if (pairs.some(function(p) { return Array.from(p[0]).length > 1; })) pairs = [[pairs.map(function(p) { return p[0]; }).join(''), pairs.map(function(p) { return p[1]; }).join('')]];
+                out = out.slice(0, a.index) + b[1] + '<ruby>' + pairs.map(function(p) { return p[0] + '<rt>' + p[1] + '</rt>'; }).join('') + '</ruby>'; h = h.slice(b[0].length);
+            }
+            out += h;
+        }
+        return out;
+    }
+    function arOneWord(before, after, next) {
+        if (arJoinSeg === null) { try { arJoinSeg = window.Intl && Intl.Segmenter ? new Intl.Segmenter('ja', { granularity: 'word' }) : false; } catch (e) { arJoinSeg = false; } }
+        if (!arJoinSeg) return false;
+        var at = before.length, prev = '', nx = '';
+        var cut = Array.from(arJoinSeg.segment(before + after)).some(function(g) { if (g.index + g.segment.length === at) prev = g.segment; if (g.index === at) nx = g.segment; return g.index === at; });
+        return !cut || (nx.length === 1 && /^(?:的てき|力りょく|類るい|品ひん|君くん|氏し|者しゃ|性せい|化か|論ろん|学がく|家か|員いん|物ぶつ|所[しじ]ょ|間かん|内ない|人[じに]ん|中[ちじ]ゅう|代だい|用よう|頭とう)/.test(next)) ||
+            /^[近全各両再新旧最非不無未反諸相一二三四五六七八九十数]$/.test(prev);
+    }
     function arFigGroups(r, pg, htmls) {
         (r.figPlace || []).filter(function(g) { return g.p === pg.p; }).sort(function(a, b) { return b.from - a.from; }).forEach(function(g) {
             var fg = (r.figs || {})[g.f]; if (!fg) return;
             var a = g.from - 1, b = g.to;
             // from > to: no lines beside it, the illustration stands as a column of its own after line to
             if (b < g.from) { htmls.splice(a, 0, '<div class="ar-figgrp bottom alone" style="--fig-h:' + g.h + '; --fig-ar:' + (fg.w / fg.h).toFixed(3) + '">' + arFigBox(r, g.f, 'ar-figbox') + '</div>'); return; }
-            var txt = '<div class="ar-figtxt">' + (g.flow ? '<div class="ar-line ar-figflow">' + arGokuJoin(pg.lines.slice(a, b).map(function(l) { return arTateLatin(arMarkup(l)); }).join('')) + '</div>' : htmls.slice(a, b).join('')) + '</div>';
+            var txt = '<div class="ar-figtxt">' + (g.flow ? '<div class="ar-line ar-figflow">' + arGokuJoin(arLinesJoin(pg.lines.slice(a, b).map(function(l) { return arTateLatin(arMarkup(l)); }))) + '</div>' : htmls.slice(a, b).join('')) + '</div>';
             var box = arFigBox(r, g.f, 'ar-figbox');
             htmls.splice(a, b - a, '<div class="ar-figgrp ' + (g.pos === 'top' ? 'top' : 'bottom') + '" style="--fig-h:' + g.h + '; --fig-ar:' + (fg.w / fg.h).toFixed(3) + '">' + (g.pos === 'top' ? box + txt : txt + box) + '</div>');
         });
@@ -11511,7 +11761,7 @@
             });
         });
         figWait.forEach(function(n) { paras.push(arFigPara(r, n)); });
-        return paras.map(function(p, k) { if (p.fig) return p[0]; if (p.gap) return '<p class="ar-vgap">' + p[0] + '</p>'; var c = (p.noIndent ? ' ar-noind' : '') + (p.aside ? ' ar-aside' : '') + (p.sep ? ' ar-sep' : '') + (p.verse ? ' ar-vl' : '') + (p.stanza || (!p.verse && k && paras[k - 1].verse) ? ' ar-vst' : ''); return '<p' + (c ? ' class="' + c.slice(1) + '"' : '') + '>' + arGokuJoin(p.join('')) + '</p>'; }).join('');
+        return paras.map(function(p, k) { if (p.fig) return p[0]; if (p.gap) return '<p class="ar-vgap">' + p[0] + '</p>'; var c = (p.noIndent ? ' ar-noind' : '') + (p.aside ? ' ar-aside' : '') + (p.sep ? ' ar-sep' : '') + (p.verse ? ' ar-vl' : '') + (p.stanza || (!p.verse && k && paras[k - 1].verse) ? ' ar-vst' : ''); return '<p' + (c ? ' class="' + c.slice(1) + '"' : '') + '>' + arGokuJoin(arLinesJoin(p)) + '</p>'; }).join('');
     }
     var AR_ICONS = {
         play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg>',
@@ -11911,39 +12161,9 @@
         else renderArAbout(body, r);
     }
 
-    // A credit line (（「作品」『書名』著者　出版社より）): all the same size, on one line when it fits; one that doesn't is broken
-    // only between its parts, after a title (the 」』 that closes it) or at the space before the publisher, never inside a title
-    // or a name (a part longer than a whole line breaks where Japanese text may)
-    function arFitRight(book) {
-        if (!book) return;
-        book.querySelectorAll('.ar-right').forEach(function(el) {
-            if (el.dataset.txt) el.textContent = el.dataset.txt;
-            el.style.whiteSpace = '';
-            var h = /^horizontal/.test(getComputedStyle(el).writingMode || 'horizontal-tb');
-            var room = h ? el.clientWidth : el.clientHeight, need = h ? el.scrollWidth : el.scrollHeight;
-            if (!(need > room + 1 && room > 0) || el.children.length) { if (el.children.length && need > room + 1) el.style.whiteSpace = 'normal'; return; }
-            var t = el.textContent, parts = [], cur = '', depth = 0, base = /^[（(]/.test(t) ? 1 : 0;
-            Array.from(t).forEach(function(ch) {
-                if (ch === '　' && depth === base && cur) { parts.push(cur + ch); cur = ''; return; }
-                cur += ch;
-                if (/[「『（(]/.test(ch)) depth++;
-                else if (/[」』）)]/.test(ch)) { depth--; if (depth === base && /[」』]/.test(ch)) { parts.push(cur); cur = ''; } }
-            });
-            if (cur) parts.push(cur);
-            el.dataset.txt = t;
-            el.innerHTML = parts.map(function(p) { return '<span class="ar-right-part">' + escapeHtml(p) + '</span>'; }).join('');
-            el.style.whiteSpace = 'normal';
-            // a part longer than a whole line (a long title): broken at a bracket or space inside it (『緑のマンハッタン／「環境」をめぐる…』)
-            el.querySelectorAll('.ar-right-part').forEach(function(sp) {
-                var r = sp.getBoundingClientRect();
-                if ((h ? r.width : r.height) <= room) return;
-                var sub = sp.textContent.split(/(?<=[」』　])|(?=[「『])/).filter(Boolean);
-                sp.innerHTML = sub.map(function(p) { return '<span class="ar-right-part">' + escapeHtml(p) + '</span>'; }).join('');
-                sp.style.whiteSpace = 'normal';
-                sp.querySelectorAll('.ar-right-part').forEach(function(x) { var q = x.getBoundingClientRect(); if ((h ? q.width : q.height) > room) x.style.whiteSpace = 'normal'; });
-            });
-        });
-    }
+    // A credit line (（「作品」『書名』著者　出版社より）): all the same size, on one line when it fits; a longer one is broken as every
+    // source line is (srcFit)
+    function arFitRight(book) { if (book) Array.prototype.forEach.call(book.querySelectorAll('.ar-right'), srcFit); }
     function renderArText(body, r, st) {
         var mode = arLayout(st, r);
         var marksOn = getSetting('arMarks', true);
@@ -15405,7 +15625,7 @@
             });
             var tn = mockNotes(h, q);
             passage = (q.intro ? '<div class="reading-intro">' + q.intro + '</div>' : '') +
-                '<div class="sentence-text passage-text passage-lined">' + tn.html.replace(/\n/g, '<br><br>') + '</div>' + tn.notesHtml;
+                '<div class="sentence-text passage-text passage-lined">' + srcLastLine(tn.html).replace(/\n/g, '<br><br>') + '</div>' + tn.notesHtml;
         } else if (q.type === 'Comprehension') {
             var cn = mockNotes(q.passage, q), ph = cn.html;
             if (q.vertical) ph = uprightLatinInVertical(ph);
