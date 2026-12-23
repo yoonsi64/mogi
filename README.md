@@ -32,6 +32,8 @@ It prints `OK` or lists what is missing, and exits with code 1 if anything is. F
 
 **Word books.** Every card of a book in `WORD_DECKS` (`words.*.js`) also needs its kind of word (品詞): one letter per card in the book's `pos` string, in the order of its `words`. The 四択クイズ and 穴埋め › 選ぶ take their wrong choices only from cards with the same letter: from the book in use first, then from the other books, never from マイ単語帳 (`quizOthers` in `app.*.js`). After adding a book or building one again, run `node tools/word-types.js --write`: cards that had a letter keep it, new ones get one from the other books or from their form, and the ones marked `?` in its list are to be read. The check refuses a book without them.
 
+In 言葉→読み every wrong reading also fits the kana the word shows (衰える: …える); where too few words do, it is made from the readings of other kanji (`quizMade`). A word that has a second right reading, such as 描く (えがく・かく), goes into `QUIZ_ALSO` in `app.*.js`, unless the word books already give both. A meaning never shows its own word in a question (`quizNote`).
+
 `.githooks/pre-commit` runs the same check on every commit; turn it on in a clone with `git config core.hooksPath .githooks`.
 
 ### How a question is written
