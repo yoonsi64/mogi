@@ -11709,14 +11709,14 @@
         }).join('') + '</div>';
     }
     // 縦書き: Latin in the text, set the way Japanese books do. Numbers of one or two digits sit side by side in one
-    // square (縦中横); acronyms (SNS, ID) and longer numbers (1500, 2011) stand upright, one character under another;
+    // square (縦中横), and so does vs.; acronyms (SNS, ID) and longer numbers (1500, 2011) stand upright, one character under another;
     // ordinary words with lower case (Facebook, Web) stay turned on their side. Only the text between tags is touched.
     function arTateLatin(html) {
         return html.split(/(<[^>]+>)/).map(function(part, i) {
             if (!(i % 2)) part = part.replace(/\(/g, '（').replace(/\)/g, '）').replace(/\?/g, '？').replace(/!/g, '！');      // full-width brackets turn properly in vertical text; ？！ stand upright
             if (i % 2 || !/[0-9A-Za-zＡ-Ｚ]/.test(part)) return part;
             return part.replace(/[A-Za-z][A-Za-z.'’&-]*|[0-9]+(?:[.,][0-9]+)*/g, function(w) {
-                if (/^[0-9]{1,2}$/.test(w)) return '<span class="ar-tcy">' + w + '</span>';
+                if (/^(?:[0-9]{1,2}|vs\.)$/.test(w)) return '<span class="ar-tcy">' + w + '</span>';
                 if (/^[0-9]{3,4}$/.test(w) || /^[A-Z]{1,5}$/.test(w)) return '<span class="ar-up">' + w + '</span>';
                 return w;
             });

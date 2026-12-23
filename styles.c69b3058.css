@@ -1101,6 +1101,7 @@
         .ar-v .ar-figtxt { height: calc(var(--ar-len) * (1 - var(--fig-h))); flex: none; }
         .ar-v .ar-figtxt .ar-line { height: 100%; }
         .ar-v .ar-figtxt .ar-line[data-n]::after { content: none; }
+        .ar-v .ar-figgrp.top .ar-figtxt .ar-line[data-n]::after { content: attr(data-n); }          /* (above, the text reaches the foot of the page) */
         .ar-v .ar-figflow { white-space: normal; line-break: strict; }
         .ar-v .ar-figgrp.top .ar-figtxt { margin-block-start: 0; }
         .ar-v .ar-figbox { writing-mode: horizontal-tb; flex: none; align-self: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25em;
