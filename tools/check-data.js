@@ -11,6 +11,8 @@
 //   - a 模擬試験 (LIBRARIES practiceTest) also needs MOCK_EX for 問1〜25
 //   - written the way its type is written everywhere (tools/format.js; README › How a question is written):
 //     `node tools/format.js --write` rewrites what a rule can; a missing underline or slot is added by hand
+//   - every card of a word book (WORD_DECKS in words.*.js) has its letter in the book's pos string: what kind of word it is
+//     (tools/word-types.js fills in the missing ones)
 // 漢検 questions (types starting with "Kanken") carry their explanation in q.note and are left out.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const R = path.join(__dirname, '..');
@@ -50,5 +52,10 @@ for (const q of Q) {
     if (mock.has(q.lib) && /^問(\d+)$/.test(q.label || '') && +q.label.slice(1) <= 25 && !MX[q.id]) bad(q, '模擬試験 問1〜25 need MOCK_EX (meta.*.js)');
   }
 }
+const types = require('./word-types.js'), decks = types.load(fs.readFileSync(path.join(R, fs.readdirSync(R).find(x => /^words\.[0-9a-f]+\.js$/.test(x))), 'utf8'));
+decks.forEach(d => {
+  const p = d.pos || '';
+  if (p.length !== d.words.length || [...p].some(c => !types.KINDS.includes(c))) out.push(d.title + ' (words.*.js): pos has ' + p.length + ' letters for ' + d.words.length + ' cards → node tools/word-types.js --write');
+});
 if (out.length) { console.log(out.length + ' problem(s):\n' + out.join('\n') + (offStandard ? '\n→ node tools/format.js --write rewrites the ' + offStandard + ' string(s) off the standard' : '')); process.exit(1); }
 console.log('OK — ' + Q.length + ' questions checked');

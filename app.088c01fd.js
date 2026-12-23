@@ -6315,6 +6315,130 @@
     function wqPool(filtered) {
         return wordList.filter(function(e) { return wqMeaning(e) && (!filtered || wordMatchesFilters(e)); });
     }
+    // ---------- 品詞: what kind of word a card is, so that every wrong choice is the same kind as the answer ----------
+    // Each word book has one letter per card, in the order of its words (d.pos in words.*.js; tools/word-types.js makes them):
+    //   n 名詞  v 動詞  i い形容詞  a な形容詞  d 副詞  r 連体詞  c 接続詞  f 接頭語  b 接尾語  p 慣用句  s あいさつ  g 文型  k 漢字
+    var posIds = null, posWords = null;
+    function posLoad() {
+        posIds = {}; posWords = {};
+        WORD_DECKS.forEach(function(d) {
+            d.words.forEach(function(w, i) {
+                var p = (d.pos || '').charAt(i); if (!p) return;
+                posIds[w.id] = p;
+                var m = posWords[w.word] || (posWords[w.word] = {}); m[p] = (m[p] || 0) + 1;
+            });
+        });
+    }
+    function posInBooks(w) {          // what most of the word books say, or ''
+        var m = w && posWords.hasOwnProperty(w) ? posWords[w] : null, best = '';
+        if (m) Object.keys(m).forEach(function(p) { if (!best || m[p] > m[best]) best = p; });
+        return best;
+    }
+    // A card of a book: its letter. A word of マイ単語帳: what the books say about it or its 辞書形, else its form and its note.
+    function wordPos(e) {
+        if (!posIds) posLoad();
+        if (posIds[e.id]) return posIds[e.id];
+        var w = String(e.word || '').trim(), lines = String(e.meaning || '').split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
+        var dict = e.dictForm || (lines.length > 1 && /^[^\s、,，/／;；]{1,10}$/.test(lines[0]) && /[うくぐすつぬぶむるい]$/.test(lines[0]) ? lines[0] : '');
+        // a note that names the 辞書形: 「歯向かう」：…, …（ふくれる）
+        var note0 = lines[0] || (wordDefinitions[w] || {}).jp || '', nm = /^「([^」]{2,10}[うくぐすつぬぶむるい])」：/.exec(note0) || /（([^（）]{1,9}[うくぐすつぬぶむる])）/.exec(note0);
+        if (!dict && nm && /[ぁ-ゖ]$/.test(w)) dict = nm[1];
+        var p = posInBooks(w) || posInBooks(dict) || posInBooks(w + 'な') || (/[なだで]$/.test(w) ? posInBooks(w.slice(0, -1)) : '');
+        if (p) return p;
+        if (/[〜～]/.test(w)) return 'g';
+        if (/[。、]$/.test(w)) return 's';
+        if (/的$|[^の]な$/.test(w)) return 'a';
+        if (/.を./.test(w) || /[^ぁ-ゖ]が(?:ある|ない|する|つく|いい)/.test(w)) return 'p';
+        if (/.する$/.test(w)) return 'v';
+        if (/[^も]の$/.test(w)) return 'r';
+        // the note says what it is: …こと, …人 a noun, …ようす an adjective or an adverb, …する a verb
+        var def = (lines[dict && lines[0] === dict ? 1 : 0] || (wordDefinitions[w] || {}).jp || '').replace(/（[^（）]*）|^「[^「」]*」：?/g, '').split(/[、，。／/・]/).filter(Boolean).pop() || '';
+        var kana = /[ぁ-ゖ]$/.test(w), half = w.length / 2, twice = w.length > 3 && w.slice(0, half) === w.slice(half);
+        if (/(?:こと|もの|人|者|所|ところ|時|とき|力|心|気持ち|言葉|部分)$/.test(def.trim()) && !/[にと]$/.test(w)) return 'n';
+        if (twice || kana && /(?:に|と|も|ては|まで)$/.test(w)) return 'd';
+        if (dict) return /い$/.test(dict) ? 'i' : 'v';
+        if (/(?:ようす|様子|さま|感じ|状態)$/.test(def.trim())) return /(?:く|り|て)$/.test(w) ? 'd' : /い$/.test(w) ? 'i' : 'a';
+        if (kana && /[うくぐすつぬぶむる]$/.test(def) && /[うくぐすつぬぶむるてでただれりしいきちみびぎえけせねべめんばず]$/.test(w)) return 'v';
+        if (/い$/.test(w) && !/(?:たぐ|にお|ちが|つど|いこ|あ)い$/.test(w)) return 'i';
+        if (/[^ぁ-ゖ][ぁ-ゖ]*[うくぐすつぬぶむる]$/.test(w)) return 'v';
+        if (/^[ぁ-ゖー]{3,}$/.test(w) && /(?:に|と|も|まで|く|て|で|な|たり)$/.test(def)) return 'd';
+        return 'n';
+    }
+    // How a word is written, where that alone would give the answer away: カタカナ, letters, …な, …する, a conjugated ending
+    function quizForm(e, p) {
+        var w = String(e.word || ''), end = '';
+        if (p === 'a') end = (/[なだ]$/.exec(w) || [''])[0];
+        else if (p === 'v' || p === 'i') end = /する$/.test(w) ? 'する' : (p === 'v' ? /[うくぐすつぬぶむる]$/ : /い$/).test(w) ? '' : w.slice(-1);
+        return (/^[ァ-ヺー・･\s]+$/.test(w) ? 'カ' : /^[A-Za-zＡ-Ｚａ-ｚ.．・\s]+$/.test(w) ? 'A' : '') + end;
+    }
+    function quizGroups(list, G) {
+        list.forEach(function(x) { var p = wordPos(x), g = G[p] || (G[p] = {}), f = quizForm(x, p); (g[f] || (g[f] = [])).push(x); });
+        return G;
+    }
+    var quizBooks = null;          // the word books other than the one in use
+    function quizOtherBooks() {
+        if (!quizBooks || quizBooks.not !== activeDeck) {
+            var G = {}; WORD_DECKS.forEach(function(d) { if (d.id !== activeDeck) quizGroups(d.words, G); });
+            quizBooks = { not: activeDeck, G: G };
+        }
+        return quizBooks.G;
+    }
+    // the meanings in a note, one by one and without their endings: two words that share one mean the same
+    function quizGloss(t) {
+        t = String(t || ''); for (var k = 0; k < 3; k++) t = t.replace(/[(（\[［〈<][^()（）\[\]［］〈〉<>]*[)）\]］〉>]/g, '');
+        return t.split(/[,、，;；/／・·｜|:：①-⑳=＝⊕⊖↔〜～~\n]+/).map(function(x) {
+            return x.replace(/[\s.。…!?！？]/g, '').replace(/(?:스러움|스럽게|스럽다|스러운|로움|롭게|롭다|로운|시키다|적으로|적인|적임|하는|하다|되다|이다|하게|하여|히|한|함|임|됨|적|다)$/, '');
+        }).filter(Boolean);
+    }
+    function quizBare(t) { for (var k = 0; k < 3; k++) t = String(t || '').replace(/[(（][^()（）]*[)）]/g, ''); return t; }
+    // the text of a choice, in the language of the answer's (マイ単語帳 notes are Japanese + Korean, the word books' Korean); '' = cannot be used
+    function quizText(x, ask, like) {
+        if (ask === 'word') return x.word;
+        if (ask === 'reading') return x.reading && hasKanji(x.word) && toHiragana(x.reading) !== toHiragana(x.word) ? toHiragana(x.reading) : '';
+        var t = wqMeaning(x), ja = /[ぁ-ゖ]/, want = ja.test(quizBare(like));
+        if (ja.test(quizBare(t)) === want) return t;
+        var d = want && wordDefinitions[x.word];
+        return d && d.jp ? d.jp + (d.kr && getSetting('showKorean', true) ? ' / ' + d.kr : '') : '';
+    }
+    // n wrong choices for e, all of its kind of word (品詞): from the words in use first (G), then from the other word books
+    // (never from マイ単語帳); those written the same way before the others. No choice means or reads the same as the answer.
+    var QUIZ_NEAR = { r: 'a', a: 'r', c: 'd', d: 'c', f: 'b', b: 'f', s: 'p', p: 's', g: 'p', i: 'a', v: 'p' };          // only when a kind has too few words
+    function quizOthers(e, ask, n, G) {
+        var like = ask === 'word' ? '' : ask === 'reading' ? '' : wqMeaning(e), own = ask === 'word' ? e.word : ask === 'reading' ? toHiragana(e.reading) : like;
+        var note = wqMeaning(e), rd = toHiragana(e.reading || e.word), seen = {}, means = {}, out = [];
+        seen[own] = true; quizGloss(note).forEach(function(k) { means[k] = true; });
+        var take = function(x) {
+            if (x.id === e.id || x.word === e.word || toHiragana(x.reading || x.word) === rd) return;
+            var t = quizText(x, ask, like); if (!t || seen[t]) return;
+            if (ask !== 'reading') {
+                var m = wqMeaning(x), g = quizGloss(ask === 'meaning' ? t : m);
+                if (g.some(function(k) { return means.hasOwnProperty(k); })) return;
+                if (x.word.length > 1 && note.indexOf(x.word) > -1 || e.word.length > 1 && m.indexOf(e.word) > -1) return;          // the note names the other word (＝ …, ↔ …)
+                g.forEach(function(k) { means[k] = true; });
+            }
+            seen[t] = true; out.push({ e: x, t: t });
+        };
+        var draw = function(list) {          // in random order, without shuffling thousands of cards for each question
+            for (var k = 0; list && k < list.length && out.length < n; k++) {
+                var j = k + Math.floor(Math.random() * (list.length - k)), x = list[j]; list[j] = list[k]; list[k] = x;
+                take(x);
+            }
+        };
+        var kind = function(p) {
+            var f = quizForm(e, p), rest = function(g) { Object.keys(g || {}).forEach(function(k) { if (k !== f) draw(g[k]); }); };
+            draw((G[p] || {})[f]);
+            if (out.length < n) draw((quizOtherBooks()[p] || {})[f]);
+            if (out.length < n) rest(G[p]);
+            if (out.length < n) rest(quizOtherBooks()[p]);
+        };
+        var p0 = wordPos(e); kind(p0);
+        if (out.length < 2 && QUIZ_NEAR[p0]) kind(QUIZ_NEAR[p0]);
+        return out;
+    }
+    function quizChoices(e, ask, n, G) {          // the answer among its wrong choices: { opts: the words, txt: what each button says }
+        var all = shuffleInPlace([{ e: e, t: ask === 'word' ? e.word : ask === 'reading' ? toHiragana(e.reading) : wqMeaning(e) }].concat(quizOthers(e, ask, n - 1, G)));
+        return { opts: all.map(function(x) { return x.e; }), txt: all.map(function(x) { return x.t; }) };
+    }
     function wqOpen(title) {
         buildFlashView();
         document.querySelector('#flash-view .flash-title').textContent = title;
@@ -6865,13 +6989,13 @@
                 items.map(function(it) { return '<button data-v="' + it[0] + '"' + (String(o[key]) === String(it[0]) ? ' class="on"' : '') + '>' + it[1] + '</button>'; }).join('') + '</div></div>';
         };
         var draw = function() {
-            var pools = mcPools(o.kind), n = pools.pick.length, ok = n >= 1 && pools.all.length >= o.choices;
+            var pools = mcPools(o.kind), n = pools.pick.length, ok = n >= 1;
             var q = o.count ? Math.min(o.count, n) : n;
             body.innerHTML = '<div class="wq-card mset">' +
                 seg('kind', '問題の種類', [['w2m', '言葉→意味'], ['m2w', '意味→言葉'], ['mix', 'ミックス'], ['w2r', '言葉→読み']]) +
                 seg('count', '問題数', [[5, '5問'], [10, '10問'], [20, '20問'], [0, 'すべて']]) +
                 seg('choices', '選択肢', [[3, '3つ'], [4, '4つ'], [5, '5つ']]) +
-                '<div class="wq-note">' + (ok ? '使える単語 ' + n + '語 → ' + q + '問' : '使える単語が足りません（' + pools.all.length + '語・選択肢' + o.choices + 'つには' + o.choices + '語以上必要）') +
+                '<div class="wq-note">' + (ok ? '使える単語 ' + n + '語 → ' + q + '問' : '使える単語がありません') +
                 (o.kind === 'w2r' ? '<br>漢字のある単語の読み方を選びます' : '') + '</div>' +
                 '</div><div class="flash-actions"><button class="flash-know" id="mset-go"' + (ok ? '' : ' disabled') + '>始める</button></div>';
             body.querySelectorAll('.mset-seg button').forEach(function(b) {
@@ -6886,19 +7010,14 @@
         };
         draw();
     }
-    function mcText(e, what) { return what === 'reading' ? toHiragana(e.reading) : what === 'word' ? e.word : wqMeaning(e); }
     function runWordMC(o) {
         var pools = mcPools(o.kind);
-        if (!pools.pick.length || pools.all.length < o.choices) return;
-        var picks = shuffleInPlace(pools.pick.slice());
+        if (!pools.pick.length) return;
+        var picks = shuffleInPlace(pools.pick.slice()), G = quizGroups(pools.all, {});
         if (o.count) picks = picks.slice(0, o.count);
         wq = { kind: 'mc', opts: o, items: picks.map(function(e) {
             var ask = o.kind === 'w2r' ? 'reading' : o.kind === 'm2w' || (o.kind === 'mix' && Math.random() < 0.4) ? 'word' : 'meaning';
-            var seen = {}; seen[mcText(e, ask)] = true;
-            var others = shuffleInPlace(pools.all.filter(function(x) { return x.id !== e.id; })).filter(function(x) {
-                var t = mcText(x, ask); if (!t || seen[t]) return false; seen[t] = true; return true;
-            }).slice(0, o.choices - 1);
-            return { e: e, ask: ask, toWord: ask === 'word', opts: shuffleInPlace([e].concat(others)) };
+            return Object.assign({ e: e, ask: ask, toWord: ask === 'word' }, quizChoices(e, ask, o.choices, G));
         }), pos: 0, ok: 0, answered: -1, missed: [], streak: 0, bestStreak: 0, start: Date.now() };
         wqOpen('四択クイズ');
         renderWordMC();
@@ -6921,7 +7040,7 @@
             var cls = 'wq-opt' + (it.toWord || it.ask === 'reading' ? ' word' : '');
             if (done && o.id === e.id) cls += ' correct';
             else if (done && i === wq.answered) cls += ' wrong';
-            return '<button class="' + cls + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '>' + CIRCLED[i] + ' ' + escapeHtml(it.ask === 'meaning' ? wqClip(wqMeaning(o), 70) : mcText(o, it.ask)) + '</button>';
+            return '<button class="' + cls + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '>' + CIRCLED[i] + ' ' + escapeHtml(it.ask === 'meaning' ? wqClip(it.txt[i], 70) : it.txt[i]) + '</button>';
         }).join('');
         body.innerHTML = '<div class="wq-card">' +
             '<div class="wq-dir">' + (it.toWord ? 'この意味の言葉は？' : it.ask === 'reading' ? 'この言葉の読み方は？' : 'この言葉の意味は？') + '</div>' +
@@ -7439,7 +7558,7 @@
                 items.map(function(it) { return '<button data-v="' + it[0] + '"' + (String(o[key]) === String(it[0]) ? ' class="on"' : '') + '>' + it[1] + '</button>'; }).join('') + '</div></div>';
         };
         var draw = function() {
-            var pool = clozePool(true).length, all = clozePool(false).length, ok = pool >= 1 && (o.how === 'type' || all >= 4);
+            var pool = clozePool(true).length, ok = pool >= 1;
             var q = o.count ? Math.min(o.count, pool) : pool;
             body.innerHTML = '<div class="wq-card mset">' +
                 seg('how', '答え方', [['type', '書く'], ['choose', '選ぶ'], ['bank', '語群']]) +
@@ -7461,18 +7580,13 @@
         draw();
     }
     function runWordCloze(o) {
-        var pool = clozePool(true), all = clozePool(false);
+        var pool = clozePool(true), G = o.how === 'choose' ? quizGroups(wordList.filter(function(x) { return x.word; }), {}) : null;
         if (!pool.length) return;
         var picks = shuffleInPlace(pool.slice());
         if (o.count) picks = picks.slice(0, o.count);
         wq = { kind: 'cloze', opts: o, items: picks.map(function(e) {
             var ctxs = clozeContexts(e), ctx = ctxs[Math.floor(Math.random() * ctxs.length)];
-            var opts = null;
-            if (o.how === 'choose') {
-                var seen = {}; seen[e.word] = true;
-                opts = shuffleInPlace([e].concat(shuffleInPlace(all.filter(function(x) { return x.id !== e.id; })).filter(function(x) { if (seen[x.word]) return false; seen[x.word] = true; return true; }).slice(0, 3)));
-            }
-            return { e: e, ctx: ctx, opts: opts, bank: o.how === 'bank' };
+            return { e: e, ctx: ctx, opts: o.how === 'choose' ? quizChoices(e, 'word', 4, G).opts : null, bank: o.how === 'bank' };
         }), pos: 0, ok: 0, answered: null, missed: [], streak: 0, bestStreak: 0, start: Date.now(), used: {}, bankOrder: {} };
         wqOpen('穴埋め');
         renderWordCloze();

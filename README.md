@@ -30,6 +30,8 @@ It prints `OK` or lists what is missing, and exits with code 1 if anything is. F
 | a 解説 shown after answering (文字・語彙・文法, and each blank of 文章の文法 as `id_i`) | `EXPLAIN` in `explain.*.js`; 模擬試験 問1〜25 use `MOCK_EX` in `meta.*.js` |
 | 読解 help: the passage spans the answer rests on (`hl`, quoted exactly), `why`, and a note per choice | `READ_EX` in `readex.*.js` |
 
+**Word books.** Every card of a book in `WORD_DECKS` (`words.*.js`) also needs its kind of word (品詞): one letter per card in the book's `pos` string, in the order of its `words`. The 四択クイズ and 穴埋め › 選ぶ take their wrong choices only from cards with the same letter: from the book in use first, then from the other books, never from マイ単語帳 (`quizOthers` in `app.*.js`). After adding a book or building one again, run `node tools/word-types.js --write`: cards that had a letter keep it, new ones get one from the other books or from their form, and the ones marked `?` in its list are to be read. The check refuses a book without them.
+
 `.githooks/pre-commit` runs the same check on every commit; turn it on in a clone with `git config core.hooksPath .githooks`.
 
 ### How a question is written
