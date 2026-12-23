@@ -1122,8 +1122,10 @@
         .ar-3d { position: fixed; inset: 0; z-index: 9999; background: radial-gradient(ellipse at 50% 40%, #3a3a40 0%, #141417 75%); touch-action: none; user-select: none; -webkit-user-select: none; }
         .ar-3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
         .ar-3d-close { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(255,255,255,0.15); color: #fff; font-size: 20px; cursor: pointer; }
-        .ar-3d-cap { position: absolute; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); text-align: center; color: #ccc; font-family: var(--gothic, sans-serif); font-size: 0.8rem; line-height: 1.6; pointer-events: none; padding: 0 12px; }
+        .ar-3d-cap { position: absolute; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); text-align: center; color: #ccc; font-family: var(--gothic, sans-serif); font-size: 0.8rem; line-height: 1.6; pointer-events: none; padding: 0 12px; text-shadow: 0 0 2px #000, 0 0 4px #000, 0 0 8px #000; }          /* the shadow: the statue can stand behind it */
         .ar-3d-cap small { color: #888; font-size: 0.7rem; }
+        .ar-3d-cap small span { white-space: nowrap; }          /* lines end between two of these, never inside one */
+        @media (max-width: 380px) { .ar-3d-cap small { font-size: 0.65rem; } }          /* two lines there too, clear of the statue */
         .ar-3d-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #ddd; font-family: var(--gothic, sans-serif); font-size: 0.9rem; }
         .ar-3d-msg.over { inset: auto; top: calc(max(12px, env(safe-area-inset-top)) + 54px); left: 0; right: 0; pointer-events: none; font-size: 0.8rem; color: #eee; }
         .ar-3d-q { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,0.12); }

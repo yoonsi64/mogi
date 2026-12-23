@@ -12421,9 +12421,10 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { if (arOpen()) arPlacePageBadges(document.querySelector('#ar-view .ar-book.ar-h')); });
 
     // a figure full screen: tap anywhere to close
-    // 3D viewer: a figure with a model (ミロのヴィーナス p.15) opens full screen; drag to turn it, pinch or scroll to zoom,
-    // double-tap to reset. Plain WebGL, no libraries. The model is a file of its own (model3d-*.js, a quantised and
-    // gzipped mesh), fetched only when it is first opened, then kept by the offline helper like any other script.
+    // 3D viewer: a figure with a model (ミロのヴィーナス p.15) opens full screen and turns by itself; tap to stop it and to
+    // start it again, drag to turn it, two fingers to move it up or down, pinch or scroll to zoom, double-tap to reset.
+    // Plain WebGL, no libraries. The model is a file of its own (model3d-*.js, a quantised and gzipped mesh), fetched only
+    // when it is first opened, then kept by the offline helper like any other script.
     var arMeshCache = {}, arModelFiles = {};
     function arModelLoad(m) {
         var have = (window.AR_MODELS || {})[m.key];
@@ -12537,7 +12538,8 @@
         var ov = document.createElement('div'); ov.className = 'ar-3d';
         ov.innerHTML = '<canvas></canvas><div class="ar-3d-msg">読み込み中…</div><button class="ar-3d-close" aria-label="閉じる">✕</button>' +
             (m.full ? '<div class="ar-3d-q seg" role="group" aria-label="3Dモデルの精細さ"><button data-q="lite" class="active">ライト</button><button data-q="full">フル<small>' + escapeHtml(m.full.mb || '') + '</small></button></div>' : '') +
-            '<div class="ar-3d-cap">' + escapeHtml(m.cap || '') + '<br><small>ドラッグで回転・ピンチで拡大・ダブルタップで元に戻す' + (m.credit ? '　' + escapeHtml(m.credit) : '') + '</small></div>';
+            '<div class="ar-3d-cap">' + escapeHtml(m.cap || '') + '<br><small>' +
+            ['タップで停止／再開・', 'ドラッグで回転・', '2本指で上下に移動・', 'ピンチで拡大・', 'ダブルタップで元に戻す'].concat(m.credit ? ['　' + m.credit] : []).map(function(t) { return '<span>' + escapeHtml(t) + '</span>'; }).join('<wbr>') + '</small></div>';
         document.body.appendChild(ov);
         var cv = ov.querySelector('canvas'), msg = ov.querySelector('.ar-3d-msg'), alive = true, raf = 0, want = 'lite';
         function close() { alive = false; cancelAnimationFrame(raf); ov.remove(); document.removeEventListener('keydown', onKey); }
@@ -12577,48 +12579,67 @@
                 load(b.dataset.q);
             });
         });
-        var yaw0 = m.yaw || 0, yaw = yaw0, pitch = 0.08, dist = 2.35, auto = !window.__ar3dStill, last = performance.now();
+        // mid: the height on the statue (0 its foot, 1 its top) that stands at the middle of the screen
+        var FOV = 0.55, yaw0 = m.yaw || 0, yaw = yaw0, pitch = 0.08, dist = 2.35, mid = 0.5, auto = !window.__ar3dStill, last = performance.now();
         function draw(now) {
             if (!alive) return;
             var dt = Math.min(0.05, (now - last) / 1000); last = now;
+            if (two) twoFingers();
             if (mesh) {
                 if (auto) yaw += dt * 0.35;
                 var dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
                 if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
                 gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-                var model = ar3dMul(ar3dRotX(pitch), ar3dMul(ar3dRotY(yaw), ar3dTrans(0, -0.5, 0)));
-                var view = ar3dTrans(0, 0, -dist), P = ar3dPersp(0.55, w / h, 0.05, 20);
+                var model = ar3dMul(ar3dRotX(pitch), ar3dMul(ar3dRotY(yaw), ar3dTrans(0, -mid, 0)));
+                var view = ar3dTrans(0, 0, -dist), P = ar3dPersp(FOV, w / h, 0.05, 20);
                 gl.uniformMatrix4fv(uM, false, ar3dMul(P, ar3dMul(view, model)));
                 gl.uniformMatrix3fv(uN, false, new Float32Array([model[0], model[1], model[2], model[4], model[5], model[6], model[8], model[9], model[10]]));
                 gl.drawElements(gl.TRIANGLES, mesh.n, mesh.idx instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
             }
             raf = requestAnimationFrame(draw);
         }
-        raf = requestAnimationFrame(draw);
-        // pointer controls
-        var pts = {}, lastTap = 0, pinch0 = 0, dist0 = dist;
+        // pointer controls. A touch stops the turning; a press that does not move starts it again from there (or leaves it
+        // stopped, if it was turning), and a double tap puts everything back. One finger turns the statue. Two fingers going
+        // the same way move it up or down and leave its angle and size alone; going together or apart they zoom.
+        var pts = {}, two = null, many = false, still = false, wasAuto = auto, downAt = 0, tapAt = -1e9;
+        function pair() {
+            var k = Object.keys(pts), a = pts[k[0]], b = pts[k[1]];
+            return { kind: two ? two.kind : '', d: Math.hypot(a.x - b.x, a.y - b.y), y: (a.y + b.y) / 2, dist: dist, mid: mid };
+        }
+        function twoFingers() {         // once a frame, when both fingers have been heard from
+            var q = pair(), along = Math.abs(q.y - two.y), apart = Math.abs(q.d - two.d);
+            if (!two.kind) {
+                if (Math.max(along, apart) < 8) return;
+                q.kind = along > apart ? 'move' : 'zoom'; two = q;         // and that is what these two fingers do until they are lifted
+            } else if (two.kind === 'zoom') dist = Math.max(0.6, Math.min(5, two.dist * two.d / q.d));
+            else mid = Math.max(0, Math.min(1, two.mid + (q.y - two.y) * 2 * dist * Math.tan(FOV / 2) / cv.clientHeight / Math.cos(pitch)));
+        }
         cv.addEventListener('pointerdown', function(e) {
-            cv.setPointerCapture(e.pointerId); pts[e.pointerId] = { x: e.clientX, y: e.clientY }; auto = false;
-            var ids = Object.keys(pts);
-            if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); dist0 = dist; }
-            if (ids.length === 1) { var t = performance.now(); if (t - lastTap < 300) { yaw = yaw0; pitch = 0.08; dist = 2.35; auto = true; } lastTap = t; }
+            if (e.isPrimary) { pts = {}; two = null; many = false; still = true; wasAuto = auto; downAt = e.timeStamp; }          // the first finger
+            else { many = true; still = false; }
+            cv.setPointerCapture(e.pointerId); pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+            if (!two && Object.keys(pts).length === 2) two = pair();
+            auto = false;
         });
         cv.addEventListener('pointermove', function(e) {
             var p = pts[e.pointerId]; if (!p) return;
-            var ids = Object.keys(pts);
-            if (ids.length === 1) {
-                yaw += (e.clientX - p.x) * 0.01; pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - p.y) * 0.006));
-            } else if (ids.length === 2) {
-                p.x = e.clientX; p.y = e.clientY;
-                var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y);
-                if (pinch0) dist = Math.max(0.6, Math.min(5, dist0 * pinch0 / d));
-                return;
-            }
-            p.x = e.clientX; p.y = e.clientY;
+            var dx = e.clientX - p.x, dy = e.clientY - p.y;
+            if (still && Math.hypot(dx, dy) < (e.pointerType === 'mouse' ? 3 : 8)) return;          // a press is never quite still
+            still = false; p.x = e.clientX; p.y = e.clientY;
+            if (many) return;           // also when one of two fingers is lifted first: the other must not turn the statue
+            yaw += dx * 0.01; pitch = Math.max(-1.2, Math.min(1.2, pitch + dy * 0.006));
         });
-        function up(e) { delete pts[e.pointerId]; pinch0 = 0; }
+        function up(e) {
+            if (!pts[e.pointerId]) return;
+            delete pts[e.pointerId];
+            two = Object.keys(pts).length > 1 ? pair() : null;
+            if (!still || e.type === 'pointercancel') return;
+            if (downAt - tapAt < 300) { yaw = yaw0; pitch = 0.08; dist = 2.35; mid = 0.5; auto = true; tapAt = -1e9; }
+            else { auto = !wasAuto; tapAt = downAt; }
+        }
         cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
         cv.addEventListener('wheel', function(e) { e.preventDefault(); auto = false; dist = Math.max(0.6, Math.min(5, dist * Math.exp(e.deltaY * 0.001))); }, { passive: false });
+        raf = requestAnimationFrame(draw);
         load('lite');
     }
     function arFigFull(fg) {
