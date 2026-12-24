@@ -7287,6 +7287,9 @@
     // ---------- 難易度 (開発者メニュー): every question rated 1–5, with the reason ----------
     var DIFF_COLORS = ['#3c9a5f', '#6aa84f', '#c4960f', '#d46a2c', '#b8312f'];
     var DIFF_NAMES = ['やさしい', 'ややかんたん', 'N1標準', 'むずかしい', 'とてもむずかしい'];
+    // A question's difficulty beside it (文型クイズ, 文字・語彙クイズ): the word in a box like the level mark's, as a picture and not
+    // text (.diff-mark in the styles), so that it is the same on every screen and phone. (The 開発者メニュー list keeps its numbers.)
+    function diffMark(d) { return d >= 1 && d <= 5 ? '<span class="diff-mark d' + d + '" role="img" aria-label="難易度：' + DIFF_NAMES[d - 1] + '"></span>' : ''; }
     var df = { lv: 0, lib: 'all', type: 'all', mode: 'q' };
     // every reading text once: quiz passages (a group's questions share one) and the 読解 books' readings
     function diffPassages() {
@@ -20109,7 +20112,7 @@
             '<div class="q-progress" role="progressbar" aria-valuemin="1" aria-valuemax="' + at.total + '" aria-valuenow="' + at.to + '"><div class="q-progress-fill" style="width:' + Math.round(at.to / at.total * 100) + '%"></div></div>' +
             '<span class="q-progress-label">' + (at.from < at.to ? at.from + '–' : '') + at.to + ' / ' + at.total + '</span></div>' +
             '<div style="display: flex; justify-content: space-between; align-items: center; width: 100%;"><span class="question-type">' + (Q.w ? '文字・語彙 - ' + vqKindName(kind) : '文型さくいん - ' + gidxKindName(kind)) + '</span>' +
-            (d ? '<span class="gx-qz-diff" style="--lv:' + DIFF_COLORS[d - 1] + '">' + DIFF_NAMES[d - 1] + '</span>' : '') + '</div>' +
+            (d ? diffMark(d) : '') + '</div>' +
             '<div class="direction-box">' + dirHtml((Q.w ? VQ_DIR : GIDX_QZ_DIR)[kind]) + '</div></div>' + body + '</div>' +
             '<footer class="gx-qz-footer"><button class="gx-next" disabled>' + (Q.view != null ? (Q.pos >= Q.items.length ? '結果に戻る' : '現在の問題に戻る') : Q.pos + 1 >= Q.items.length ? '結果を見る' : '次の問題へ') + '</button></footer>' +
             '<div class="gx-qz-hist"><button class="history-title history-toggle">解答履歴 <span class="gx-qz-hn"></span><span class="history-chevron">▸</span></button><div class="history-list"></div></div></div>';
