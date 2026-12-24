@@ -4292,17 +4292,19 @@ button.gx-simrow { cursor: pointer; }
 .gx-qs-type.on { border-color: var(--active-blue); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--active-blue); }
 .gx-qs-type.on b { color: var(--active-blue); }
 .gx-qs-type.on::after { content: '✓'; position: absolute; top: 8px; right: 12px; font-size: 0.95rem; font-weight: bold; color: var(--active-blue); }
-/* 範囲・難易度・問題数: a name on the left, three equal cells to a row on the right */
-.gx-qs-set { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; margin-top: 16px; }
-.gx-qs-set .gx-qs-h { margin: 0; line-height: 42px; }
-.gx-qs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--border-light); border-radius: 10px; background: var(--border-light); overflow: hidden; }
+/* 範囲・難易度・問題数: a name on the left, on the right equal tabs with a line under the chosen one, drawn like .subnav (教材・誤答ノート …) */
+.gx-qs-set { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin-top: 12px; }
+.gx-qs-set .gx-qs-h { margin: 0; line-height: 44px; }
+.gx-qs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--border-light); }
+.gx-qs-grid[aria-labelledby="gx-qs-lr"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }          /* 範囲: all six side by side, how many under each */
 .gx-qs-grid.off { opacity: 0.45; }
-.gx-qs-chip { min-height: 42px; padding: 4px 2px; border: 0; background: var(--surface); color: var(--text-main); font: inherit; font-size: 0.86rem; font-weight: bold; cursor: pointer; }
+.gx-qs-chip { position: relative; min-height: 44px; padding: 4px 0; border: 0; background: none; color: var(--text-sub); font: inherit; font-size: clamp(0.78rem, 3.9vw, 0.88rem); font-weight: bold; line-height: 1.4; white-space: nowrap; cursor: pointer; }          /* (a set line-height: with "normal" N1 stood higher than すべて, its letters being of another font) */
 .gx-qs-chip:focus-visible { outline-offset: -3px; }
-.gx-qs-chip i { font-style: normal; font-weight: normal; font-size: 0.72rem; color: var(--text-sub); margin-left: 5px; font-variant-numeric: tabular-nums; }
-.gx-qs-chip.on { background: var(--active-blue); color: #fff; }
-.gx-qs-chip.on i { color: inherit; opacity: 0.85; }
-html.dark .gx-qs-chip.on, html.dark .gx-qs-resume-go { color: #0d1117; }
+.gx-qs-chip i { display: block; font-style: normal; font-weight: normal; font-size: 0.72rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.gx-qs-chip.on { color: var(--active-blue); }
+.gx-qs-chip.on::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 3px; background: var(--active-blue); border-radius: 3px 3px 0 0; }
+@media (max-width: 380px) { .gx-qs-chip.on::after { left: 3px; right: 3px; } }
+html.dark .gx-qs-resume-go { color: #0d1117; }
 .gx-qs-resume-t span span { display: inline-block; margin-right: 8px; }
 .gx-qs-how { margin-top: 12px; font-size: 0.78rem; color: var(--text-sub); }
 .gx-qs-how summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; list-style: none; cursor: pointer; }
