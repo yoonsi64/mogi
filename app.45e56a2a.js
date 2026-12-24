@@ -3716,6 +3716,8 @@
     var NOT_CONJUGATED = ['いざ知らず', '相変わらず', '思わず', '絶えず', '少なからず', '知らず知らず', '我知らず', '必ず', '取りあえず', '取り敢えず',
         '情けない', '頼りない', '果てしない', '申し訳ない', '物足りない', '何気ない', '素っ気ない', '呆気ない', '仕方ない', '仕方がない', '切ない', '少ない', '危ない',
         'やむを得ない', '止むを得ない', '勿体ない', '味気ない', '心ない', 'だらしない', 'みっともない', 'とんでもない', '途方もない', '他ならない', '堪らない', '詰まらない', '下らない', '構わない', '済まない'];
+    // Play the voice: a play mark whose sound goes out in two brush strokes. Drawn for Mogi; every button that reads something aloud has it (.vp)
+    var VP_ICON = '<svg class="vp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 6.6v10.8L12.4 12z" stroke-width="2.8"/><path d="M15.4 7.4a5 5 0 0 1 0 9.2 9 9 0 0 0 0-9.2zM18.2 4.4a8.87 8.87 0 0 1 0 15.2 13 13 0 0 0 0-15.2z" stroke-width=".9"/></svg>';
     // ---------- 辞書形・読み・意味を自動で ----------
     // A word is saved as it stands in its sentence (引き返した). What goes with it by itself: its 辞書形 (引き返す), kept in a field of its own
     // (e.dictForm) and not in the meaning, its reading (localReading) and its meaning (wordNote). Each is taken from where the app has it
@@ -6218,7 +6220,7 @@
     }
     function buildFlashView() {
         var ex = document.getElementById('flash-view');
-        if (ex) { ex.classList.remove('game'); flashUndoBtn(false); return; }          // the learning modes have no scene; wqOpen turns it back on for the games
+        if (ex) { ex.classList.remove('game'); flashUndoBtn(false); flashScope(); return; }          // the learning modes have no scene; wqOpen turns it back on for the games
         var v = document.createElement('div');
         v.id = 'flash-view'; v.className = 'flash-view';
         v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'カードで復習');
@@ -6232,11 +6234,24 @@
             '<feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="11" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.6 2.95" result="sp"/><feComposite in="r" in2="sp" operator="in" result="s"/>' +
             '<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="17" result="p"/><feColorMatrix in="p" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.4 0.3" result="pr"/><feComposite in="s" in2="pr" operator="in"/></filter></svg>' +
             '<div class="flash-head"><button class="flash-close" aria-label="閉じる">✕</button>' +
-            '<span class="flash-title">カードで復習</span><button class="flash-undo" hidden aria-label="ひとつ前の採点をやり直す">↶ やり直す</button><span class="flash-progress"></span></div>' +
+            '<span class="flash-names"><span class="flash-title">カードで復習</span><span class="flash-scope"><span class="fs-deck"></span><b class="fs-unit"></b></span></span><button class="flash-undo" hidden aria-label="ひとつ前の採点をやり直す">↶ やり直す</button><span class="flash-progress"></span></div>' +
             '<div class="flash-body"></div>';
         v.querySelector('.flash-close').addEventListener('click', closeFlashcards);
         v.querySelector('.flash-undo').addEventListener('click', flashUndo);
         document.body.appendChild(v);
+        flashScope();
+    }
+    // What is being studied, under the title of every study screen (カード・書いて覚える・クイズ・ゲーム): the word book and the units picked in it.
+    // One unit is named with its theme (1-1 肉親); three or more in a row as a range (DAY 01〜DAY 05)
+    function studyScope() {
+        var dk = deckById(activeDeck), bk = (dk && dk.book) || {}, sch = bk.schedule || [], d = deckDaySel().map(Number).sort(function(a, b) { return a - b; }), n = d.length;
+        var nm = function(x) { return (sch[x - 1] && sch[x - 1].label) || x + (bk.unit || '日目'); }, th = n === 1 && sch[d[0] - 1] && sch[d[0] - 1].pos;
+        return { deck: dk ? dk.title : 'マイ単語帳', unit: !n ? 'すべて' : n === 1 ? nm(d[0]) + (th ? ' ' + th : '') : n > 2 && d[n - 1] - d[0] === n - 1 ? nm(d[0]) + '〜' + nm(d[n - 1]) :
+            n <= 3 ? d.map(nm).join('・') : d.slice(0, 2).map(nm).join('・') + ' ほか' + (n - 2) };
+    }
+    function flashScope() {
+        var v = document.getElementById('flash-view'), x = studyScope(); if (!v) return;
+        v.querySelector('.fs-deck').textContent = x.deck; v.querySelector('.fs-unit').textContent = x.unit;
     }
     function startFlashcards(write) {
         if (write === true) { pickWriteDirection(); return; }
@@ -6303,7 +6318,7 @@
                 dictFormHtml(e, 'flash-dict') +
                 '<div class="flash-meaning' + (e.meaning ? '' : ' empty') + '">' + (e.meaning ? escapeHtml(e.meaning) : '（意味・メモなし）') + '</div>' +
                 (e.context ? '<div class="flash-context">' + highlightIn(e.context, e.word) + '</div>' : '') +
-                '<button class="flash-speak" aria-label="読み上げ">🔊</button>'
+                '<button class="flash-speak" aria-label="読み上げ">' + VP_ICON + '</button>'
                 : '<div class="flash-hint">読みと意味を思い出したら、カードをタップしてめくる</div>') +
             '<div class="flash-stamp good" aria-hidden="true">普通</div><div class="flash-stamp again" aria-hidden="true">もう一度</div>' +
             '<div class="flash-swipe-hint" aria-hidden="true"><span>← もう一度</span><span>普通 →</span></div>' +
@@ -6487,7 +6502,7 @@
                 (e[lastKey] && e[lastKey] !== mine ? '<div class="write-box"><small>前回の答え</small><div>' + escapeHtml(e[lastKey]) + '</div></div>' : '') +
             '</div>' +
             (e.context ? '<div class="flash-context">' + highlightIn(e.context, e.word) + '</div>' : '') +
-            '<button class="flash-speak" aria-label="読み上げ">🔊</button>' +
+            '<button class="flash-speak" aria-label="読み上げ">' + VP_ICON + '</button>' +
             '</div>' +
             '<div class="flash-actions">' + srsButtonsHtml(e, right ? [2, 3, 4] : null) + '</div>' +
             (toWord && !right ? '<div class="write-override">合っていたなら「難しい」〜「簡単」を選んでください</div>' : '');
@@ -8203,7 +8218,7 @@
         var itemHtml = function(e, i) {
             var d = new Date(e.added);
             return '<div class="word-item" data-id="' + e.id + '">' +
-                '<div class="word-item-word"><span class="word-item-no" aria-hidden="true">' + (i + 1) + '</span>' + entryWordHtml(e) + wordTypeHtml(e) + '<button class="word-item-speak" aria-label="「' + escapeHtml(e.word) + '」を読み上げ" title="読み上げ">🔊</button>' + (isLearned(e) ? '<span class="word-learned" title="カードで3回続けて覚えた">覚えた</span>' : '') + '</div>' +
+                '<div class="word-item-word"><span class="word-item-no" aria-hidden="true">' + (i + 1) + '</span>' + entryWordHtml(e) + wordTypeHtml(e) + '<button class="word-item-speak" aria-label="「' + escapeHtml(e.word) + '」を読み上げ" title="読み上げ">' + VP_ICON + '</button>' + (isLearned(e) ? '<span class="word-learned" title="カードで3回続けて覚えた">覚えた</span>' : '') + '</div>' +
                 dictFormHtml(e, 'word-item-dict') +
                 '<div class="word-item-meaning' + (e.meaning ? '' : ' empty') + '">' + (e.meaning ? escapeHtml(e.meaning) : 'タップして意味・メモを追加') + '</div>' +
                 '<div class="word-item-def' + (e.writeDef ? '' : ' empty') + '">' + (e.writeDef ? '<b>書く練習</b>' + escapeHtml(e.writeDef) : '✎ タップして書く練習の定義を追加') + '</div>' +
@@ -8243,7 +8258,7 @@
                 });
             });
         });
-        // 🔊 reads the word only (its reading when known, so kanji aren't misread), never the メモ
+        // the voice button reads the word only (its reading when known, so kanji aren't misread), never the メモ
         root.querySelectorAll('.word-item-speak').forEach(function(btn) {
             btn.addEventListener('click', function(ev) {
                 ev.stopPropagation();
@@ -8965,7 +8980,7 @@
 
             // the play button from the first answered blank on: it reads up to the first blank still open (see buildPassageSpeechHtml)
             var tgAnyAnswered = finalAnswers.some(function(a) { return a; });
-            var ttsHtmlTG = (isAnswered || tgAnyAnswered) ? '<button class="speak-btn" id="speak-btn" title="音声を再生" style="margin-bottom: 12px;">🔊 音声を再生</button>' : '';
+            var ttsHtmlTG = (isAnswered || tgAnyAnswered) ? '<button class="speak-btn" id="speak-btn" title="音声を再生" style="margin-bottom: 12px;">' + VP_ICON + ' 音声を再生</button>' : '';
 
             quizContainer.innerHTML = '<div class="question-card">' +
                 renderHeader(q, '文章の文法') +
@@ -9061,7 +9076,7 @@
                 // 解説 off (設定): only the button that reads the correct sentence aloud stays
                 rationaleHtml = '<div class="rationale-box' + (explainOn() ? '' : ' no-explain') + '">' +
                     '<div class="rationale-title">' +
-                    '<span>' + (explainOn() ? '解説 ' : '') + '<button class="speak-btn" id="speak-comp-btn" style="padding: 4px 8px; font-size: 0.8rem; display:inline-block; margin-left: 10px; vertical-align: middle;">🔊 正解を読む</button></span>' +
+                    '<span>' + (explainOn() ? '解説 ' : '') + '<button class="speak-btn" id="speak-comp-btn" style="padding: 4px 8px; font-size: 0.8rem; display:inline-block; margin-left: 10px; vertical-align: middle;">' + VP_ICON + ' 正解を読む</button></span>' +
                     (explainOn() ? '<button class="show-rationale-btn" id="toggle-rationale-btn">表示</button>' : '') + '</div>' +
                     (explainOn() ? '<div id="rat-' + q.id + '" class="rationale-content explain-card mx">' + buildCompExplanation(q, true) + '</div>' : '') +
                     '</div>';
@@ -9156,7 +9171,7 @@
                 optionsHtml += '<button class="' + classes + '" data-index="' + index + '" ' + (isAnswered ? 'disabled' : '') + '><span class="option-prefix">' + optLabel(q, index) + pen + '</span><span class="option-text">' + optionText + '</span></button>';
             });
 
-            var ttsHtml = isAnswered ? '<button class="speak-btn" id="speak-btn" title="音声を再生">🔊 音声を再生</button>' : '';
+            var ttsHtml = isAnswered ? '<button class="speak-btn" id="speak-btn" title="音声を再生">' + VP_ICON + ' 音声を再生</button>' : '';
             var readingHtml = '';
             if (q.type === 'Comprehension') {
                 var passageHtml = footnoteWords(q.passage, q);
@@ -13452,7 +13467,7 @@
         var aa = (it.opts || []).every(function(x) { return /^[1-9１-９][\s　]/.test(x); }) ? String(it.a).replace(/^[1-9１-９][\s　]+/, '') : it.a;   // without the book's number, as on the buttons
         var full = it.q ? '<b>' + escapeHtml(aa) + '</b>' : arJaWrap([[it.pre || ''], [it.a, '<b>' + escapeHtml(it.a) + '</b>'], [it.post || '']].filter(function(p) { return p[0]; }));
         return '<div class="kj-res-row"><span class="kj-res-text">' + (res.ok ? '<span class="kj-mark">○</span>' : '<span class="kj-mark">✕</span>正解は ') + '<span class="kj-res-sent">' + full + '</span></span>' +
-            '<button class="kj-say" aria-label="読み上げ"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13 7a4 4 0 0 1 0 6M15.2 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>' +
+            '<button class="kj-say" aria-label="読み上げ">' + VP_ICON + '</button></div>' +
             (it.note ? '<span class="kj-note">' + escapeHtml(it.note) + '</span>' : '');
     }
     function renderArKanji(body, r, st) {
@@ -13685,7 +13700,7 @@
         body.scrollTop = 0;
         body.querySelectorAll('.ab-say').forEach(function(b) { b.addEventListener('click', function() { speakText(escapeHtml(arTtsKana(b.dataset.t))); }); });
     }
-    // 会話: the dialogue with its blanks. Tap a blank, then a word from the 語群; tap 🔊 to hear the line.
+    // 会話: the dialogue with its blanks. Tap a blank, then a word from the 語群; tap the voice button to hear the line.
     function renderArKaiwa(body, r, st) {
         var kw = r.kaiwa, ans = kw.answers, act = null;
         var ok = function(n) { return st.kaiwa[n] === ans[n - 1]; };
@@ -13771,14 +13786,14 @@
                     return '<button class="kw-blank' + cls + (act === n ? ' act' : '') + '" data-n="' + n + '"><i>' + '①②③④⑤⑥⑦⑧⑨⑩'.charAt(n - 1) + '</i>' + (v ? escapeHtml(v) : '') + '</button>';
                 });
                 return '<div class="kw-line"><span class="kw-who kw-' + l[0] + '">' + l[0] + '</span><span class="kw-text">' + html + '</span><button class="kw-say" data-l="' + li + '" aria-label="この行を聞く">' +
-                    '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13 7a4 4 0 0 1 0 6M15.2 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>';
+                    '' + VP_ICON + '</button></div>';
             }).join('');
             var used = {};
             ans.forEach(function(a, i) { if (ok(i + 1)) used[a] = true; });
             var bank = arShuffled(ans, ar.id + 'kaiwa').map(function(a) { return '<button class="kw-chip"' + (used[a] ? ' disabled' : '') + ' data-v="' + escapeHtml(a) + '">' + escapeHtml(a) + '</button>'; }).join('');
             // a dialogue with no blanks (kw.answers empty): just the lines to read and hear; kw.names = who A and B are
             if (!ans.length) {
-                body.innerHTML = (kw.scene ? '<h3 class="kw-title">' + escapeHtml(kw.scene.replace(/^＜|＞$/g, '')) + '</h3>' : '') + '<div class="ar-intro">' + '本文に関連した会話です。' + (player && kw.segs ? '本のCDの音声で聞けます。🔊でその行だけをもう一度聞けます。' : '🔊で一行ずつ読み上げを聞けます（本ではCDの音声を聞きます）。') +
+                body.innerHTML = (kw.scene ? '<h3 class="kw-title">' + escapeHtml(kw.scene.replace(/^＜|＞$/g, '')) + '</h3>' : '') + '<div class="ar-intro">' + '本文に関連した会話です。' + (player && kw.segs ? '本のCDの音声で聞けます。' + VP_ICON + 'でその行だけをもう一度聞けます。' : '' + VP_ICON + 'で一行ずつ読み上げを聞けます（本ではCDの音声を聞きます）。') +
                     (kw.names ? '<br>' + Object.keys(kw.names).map(function(k) { return '<b class="kw-nm-' + escapeHtml(k) + '">' + escapeHtml(k) + '＝' + (k in kfn.names ? arKwFn('\uE000' + kfn.names[k] + '\uE001' + escapeHtml(kw.names[k]) + '\uE002') : escapeHtml(kw.names[k])) + '</b>'; }).join('　') : '') + '</div>' +
                     '<div class="kw-dialog">' + lines + '</div>' + (kfn.rest.length ? '<div class="ar-intro">' + arMarkup(escapeHtml(kfn.rest.join('　'))) + '</div>' : '');
                 arKwBindNotes(body, kw);
@@ -13789,8 +13804,8 @@
                 return;
             }
             body.innerHTML = '<div class="kj-score"><span>正解 <b>' + right + '</b> / ' + ans.length + '</span><span><button class="ar-link" id="kw-show">答えを見る</button>　<button class="ar-link" id="kw-reset">やり直す</button></span></div>' +
-                '<div class="ar-intro">' + (player ? '本文に関連した会話です。音声を聞きながら（　）をタップして、下の語群から入る言葉を選びましょう。' + (kw.segs ? '🔊でその行だけをもう一度聞けます。' : '🔊は一行ずつの読み上げです。') + (kw.guess ? '答えは Claude が本文から推測したものです（本の解答が分かれば直します）。' : '答えは本の正答です。')
-                    : '本文に関連した会話です。（　）をタップして、下の語群から入る言葉を選びましょう（本ではCDを聞きながら書き取ります。🔊で読み上げを聞けます）。答えは本の正答です。') + '</div>' +
+                '<div class="ar-intro">' + (player ? '本文に関連した会話です。音声を聞きながら（　）をタップして、下の語群から入る言葉を選びましょう。' + (kw.segs ? '' + VP_ICON + 'でその行だけをもう一度聞けます。' : '' + VP_ICON + 'は一行ずつの読み上げです。') + (kw.guess ? '答えは Claude が本文から推測したものです（本の解答が分かれば直します）。' : '答えは本の正答です。')
+                    : '本文に関連した会話です。（　）をタップして、下の語群から入る言葉を選びましょう（本ではCDを聞きながら書き取ります。' + VP_ICON + 'で読み上げを聞けます）。答えは本の正答です。') + '</div>' +
                 '<div class="kw-dialog">' + lines + '</div>' +
                 '<div class="kw-bank">' + (act ? '<div class="kw-bank-k">' + '①②③④⑤⑥⑦⑧⑨⑩'.charAt(act - 1) + ' に入る言葉</div>' : '<div class="kw-bank-k done">全部できました</div>') + '<div class="kw-chips">' + bank + '</div></div>';
             arKwBindNotes(body, kw);
@@ -15183,7 +15198,7 @@
             }
             var e = tutorEntryByName(name); if (!e) return '';
             return '<div class="tt-cxc' + (mine ? ' me' : '') + '"><b>' + escapeHtml(e.n) + '</b><div class="tt-cxm">' + escapeHtml(e.j) + '</div>' +
-                (e.x && e.x[0] ? '<div class="tt-cxe">' + gidxRuby(e.x[0]) + ' <button class="tt-say tt-cxs" data-say="' + escapeHtml(gidxPlain(e.x[0])) + '" aria-label="例文を聞く">🔊</button></div>' : '') + (e.sn ? '<div class="tt-cxn">' + escapeHtml(e.sn) + '</div>' : '') + '</div>';
+                (e.x && e.x[0] ? '<div class="tt-cxe">' + gidxRuby(e.x[0]) + ' <button class="tt-say tt-cxs" data-say="' + escapeHtml(gidxPlain(e.x[0])) + '" aria-label="例文を聞く">' + VP_ICON + '</button></div>' : '') + (e.sn ? '<div class="tt-cxn">' + escapeHtml(e.sn) + '</div>' : '') + '</div>';
         };
         return list.map(function(P) {
             var b = col(P.n, false); if (!b) return '';
@@ -15534,7 +15549,7 @@
         if (t.kind === 'v') {
             var rd = t.reading || (!q || q.type !== 'Kanji Reading' ? tutorReadingOf(t.word) : ''), dc = t.dict;
             html = '<div class="tt-head tt-nofuri"><b class="tt-word">' + escapeHtml(t.word) + '</b>' + (rd && rd !== t.word ? '<span class="tt-read">' + escapeHtml(rd) + '</span>' : '') +
-                '<button class="speak-btn tt-say" data-say="' + escapeHtml(dc ? dc.w : t.word) + '">🔊</button></div>' +
+                '<button class="speak-btn tt-say" data-say="' + escapeHtml(dc ? dc.w : t.word) + '">' + VP_ICON + '</button></div>' +
                 (dc ? '<div class="mx-mean tt-dict"><span class="mx-k">辞書形</span><b>' + escapeHtml(dc.w) + '</b>' + (dc.r ? '<span class="tt-read">' + escapeHtml(dc.r) + '</span>' : '') + '</div>' : '') +
                 (t.def ? '<div class="mx-mean"><span class="mx-k">意味</span>' + escapeHtml(t.def.jp) + (t.def.kr && tutorKr() ? '<span class="explain-kr" lang="ko">' + escapeHtml(t.def.kr) + '</span>' : '') + '</div>' : '') +
                 gairaiRow(dc ? dc.w : t.word) +
@@ -15542,7 +15557,7 @@
                 (ex && ex.point ? '<div class="mx-point">' + escapeHtml(plainWord(ex.point)) + '</div>' : '');
             var exs = []; if (ex && ex.ex) exs.push(ex.ex);
             (t.sents || []).slice(0, 2).forEach(function(s) { exs.push(s.html); });
-            if (exs.length) html += '<div class="explain-sub">例文</div><ul class="gx-ex tt-ex">' + exs.map(function(x) { return '<li><span>' + x + '</span><button class="tt-say" data-say="' + escapeHtml(plainWord(x)) + '" aria-label="例文を読み上げる">🔊</button></li>'; }).join('') + '</ul>';
+            if (exs.length) html += '<div class="explain-sub">例文</div><ul class="gx-ex tt-ex">' + exs.map(function(x) { return '<li><span>' + x + '</span><button class="tt-say" data-say="' + escapeHtml(plainWord(x)) + '" aria-label="例文を読み上げる">' + VP_ICON + '</button></li>'; }).join('') + '</ul>';
         } else {
             var e = t.e >= 0 ? gidxE[t.e] : null, info = e ? null : tutorInfo(t.p);
             html = '<div class="tt-head tt-nofuri"><b class="tt-word">' + escapeHtml(e ? e.n : info[0]) + '</b>' + (e ? gidxLv(e) : '') + '</div>' +
@@ -15751,7 +15766,7 @@
                     '<div class="mx-point">「' + escapeHtml(E3.wrong) + '」ではなく「' + escapeHtml(E3.right) + '」。' + (note ? escapeHtml(note) : '') + '</div>';
             }
             else {
-                if (X.full) exh += '<div class="explain-sub">正しい文 <button class="speak-btn tt-say tt-say-s" data-say="' + escapeHtml(plainWord(X.full)) + '" aria-label="正しい文を聞く">🔊 聞く</button></div><div class="mx-ex">' + X.full + '</div>';
+                if (X.full) exh += '<div class="explain-sub">正しい文 <button class="speak-btn tt-say tt-say-s" data-say="' + escapeHtml(plainWord(X.full)) + '" aria-label="正しい文を聞く">' + VP_ICON + ' 聞く</button></div><div class="mx-ex">' + X.full + '</div>';
                 if (X.g && X.g.t === 'cloze') { var kk = 0; exh += '<div class="explain-sub">正しい文</div><div class="mx-ex gx-ext">' + gidxFuri(gidxRuby(X.g.sent.replace(/\u0001/g, function() { return '<b>' + X.g.parts[kk++] + '</b>'; })), X.g.fu) + '</div>'; }
                 if (X.qex && X.qex.point) exh += '<div class="mx-point">' + escapeHtml(plainWord(X.qex.point)) + '</div>';
                 var others = X.opts.map(function(o, k) { if (o.ok || !o.note) return ''; return '<li' + (k === pickK ? ' class="explain-mine"' : '') + '>' + CIRCLED[k] + ' 「' + plainWord(o.html.replace(/<span class="gx-qz-okr"[\s\S]*$/, '')) + '」 ' + escapeHtml(o.note) + (k === pickK ? '<span class="explain-tag">あなたの答え</span>' : '') + '</li>'; }).join('');
@@ -18669,14 +18684,14 @@
     var GIDX_FURI_KEY = 'jlptGramQuizFuri', gidxFuriOn = false;
     try { gidxFuriOn = localStorage.getItem(GIDX_FURI_KEY) === '1'; } catch (e) {}
     function gidxFuriBtn() { return '<button class="gx-furi-btn' + (gidxFuriOn ? ' on' : '') + '" aria-pressed="' + gidxFuriOn + '">ふりがな</button>'; }
-    // 正しい文 in the 解説: its heading with 🔊 読む, ふりがな (when it has readings) and 한국어 (when it has a gloss), the
+    // 正しい文 in the 解説: its heading with the voice button 読む, ふりがな (when it has readings) and 한국어 (when it has a gloss), the
     // sentence or passage (html, readings in it already), and the gloss, closed (koHtml)
     function gidxFullHtml(html, koHtml, cls) {
-        return '<div class="explain-sub gx-full-h">正しい文 <button class="speak-btn gx-say-all">🔊 読む</button>' + (html.indexOf('<rt>') >= 0 ? gidxFuriBtn() : '') +
+        return '<div class="explain-sub gx-full-h">正しい文 <button class="speak-btn gx-say-all">' + VP_ICON + ' 読む</button>' + (html.indexOf('<rt>') >= 0 ? gidxFuriBtn() : '') +
             (koHtml ? '<button class="gx-ko-btn" aria-expanded="false">한국어</button>' : '') + '</div>' +
             '<div class="mx-ex gx-ext' + (cls ? ' ' + cls : '') + ' gx-full' + (gidxFuriOn ? '' : ' gx-furi-off') + '">' + html + '</div>' + koHtml;
     }
-    // its buttons in box: 🔊 reads sayHtml, ふりがな shows or hides the readings (remembered), 한국어 opens the gloss
+    // its buttons in box: the voice button reads sayHtml, ふりがな shows or hides the readings (remembered), 한국어 opens the gloss
     function gidxFullBind(box, sayHtml) {
         var say = box.querySelector('.gx-say-all'), b = box.querySelector('.gx-furi-btn'), full = box.querySelector('.gx-full');
         var koBtn = box.querySelector('.gx-ko-btn'), ko = box.querySelector('.gx-ko');
@@ -18861,7 +18876,7 @@
         return (fg ? '<div class="gx-conn gx-fgrow"><span class="gx-key">意味</span>' + (inList ? '<button class="gx-fg" data-g="' + e.fg + '">' + fg + '</button>' : '<span>' + fg + '</span>') + '</div>' : '') +
             (e.c ? '<div class="gx-conn"><span class="gx-key">接続</span><span>' + escapeHtml(e.c) + '</span></div>' : '') +
             '<ul class="gx-ex">' + e.x.map(function(x, k) {
-                return '<li><span class="gx-ext">' + gidxRuby(x) + '</span><button class="gx-say" data-k="' + k + '" aria-label="例文を読み上げる">🔊</button></li>';
+                return '<li><span class="gx-ext">' + gidxRuby(x) + '</span><button class="gx-say" data-k="' + k + '" aria-label="例文を読み上げる">' + VP_ICON + '</button></li>';
             }).join('') + '</ul>' +
             (inList ? gidxAskedHtml(e) : '') +
             (others.length ? '<div class="gx-sim"><div class="gx-key">似ている文型</div>' +

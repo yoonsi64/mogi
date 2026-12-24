@@ -325,6 +325,10 @@
         .tappable-word { cursor: pointer; border-bottom: 2px dotted var(--active-blue); transition: background-color 0.2s; }
         .tappable-word:active { background-color: #e6f0fa; }
         .speak-btn { background: #f0f0f0; border: 1px solid var(--border-dark); color: var(--text-main); border-radius: 0; padding: 8px 12px; font-size: 0.85rem; font-weight: bold; align-self: flex-start; transition: background-color 0.2s, color 0.2s; user-select: none; }
+        /* the voice icon (VP_ICON), as tall as the text beside it and in the colour of what can be tapped */
+        .vp { display: inline-block; flex: none; width: 1.3em; height: 1.3em; vertical-align: -0.3em; color: var(--active-blue); fill: currentColor; stroke: currentColor; stroke-linejoin: round; }
+        .flash-speak, .word-item-speak, .ws-hw-say, .gx-say, .kj-say, .kw-say { display: inline-flex; align-items: center; justify-content: center; }
+        .speak-btn:active .vp { color: inherit; }
         .speak-btn:active { background: var(--border-dark); color: var(--bg-paper); }
         .options { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 16px; }
         .option-btn { padding: 16px; border: 1px solid var(--border-light); background: var(--bg-paper); font-size: 1rem; text-align: left; transition: background-color 0.2s, border-color 0.2s; display: flex; align-items: center; min-height: 54px; user-select: none; }
@@ -1489,7 +1493,12 @@
         .flash-view.active { display: flex; }
         .flash-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
         .flash-close { width: 40px; height: 40px; border: 1px solid var(--border-light); background: var(--surface); font-size: 1.1rem; color: var(--text-main); border-radius: 8px; }
-        .flash-title { font-weight: bold; flex: 1; }
+        .flash-names { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+        .flash-title { font-weight: bold; line-height: 1.35; }
+        .flash-scope { display: flex; gap: 6px; font-size: 0.72rem; line-height: 1.4; color: var(--text-sub); }          /* the word book gives way first, the unit stays readable */
+        .flash-scope > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .fs-deck { flex: 0 1 auto; min-width: 3em; }
+        .fs-unit { flex: 0 0 auto; max-width: 62%; color: var(--text-main); }
         .flash-progress { font-size: 0.85rem; color: var(--text-sub); font-weight: bold; }
         .flash-body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
         .flash-card { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px 20px; border: 1px solid var(--border-light); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); text-align: center; overflow-y: auto; cursor: pointer; }
@@ -4207,7 +4216,7 @@ html.dark .unsure-btn[aria-pressed="true"] { color: #f0b860; }
 .gx-missn { font-size: 0.7rem; font-weight: bold; color: var(--incorrect-color); border: 1px solid currentColor; border-radius: 10px; padding: 1px 7px; white-space: nowrap; }
 .gx-caret { width: 8px; height: 8px; border-right: 2px solid var(--text-sub); border-bottom: 2px solid var(--text-sub); transform: rotate(45deg); margin: 1px 5px 0 3px; }
 .gx-head[aria-expanded="true"] .gx-caret { transform: rotate(-135deg); margin-top: 6px; }
-/* an entry's details (in the list, in the sheet, in a 解説): 接続, examples with furigana and 🔊, look-alikes, your record */
+/* an entry's details (in the list, in the sheet, in a 解説): 接続, examples with furigana and the voice button, look-alikes, your record */
 .gx-body { padding: 0 2px 14px; }
 .gx-key { display: inline-block; flex: none; font-size: 0.68rem; font-weight: bold; color: var(--text-sub); border: 1px solid var(--border-light); border-radius: 3px; padding: 0 5px; line-height: 1.6; margin-right: 8px; white-space: nowrap; }
 .gx-conn { display: flex; align-items: baseline; font-size: 0.85rem; line-height: 1.6; padding: 0 0 9px; }
@@ -4239,7 +4248,7 @@ button.gx-simrow { cursor: pointer; }
 .gx-sheet-box:focus { outline: none; }
 .gx-sheet-head { display: flex; align-items: flex-start; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border-light); }
 .gx-sheet-x { flex: none; width: 40px; height: 40px; margin: -6px -8px 0 0; border: none; background: none; color: var(--text-sub); font-size: 1.5rem; line-height: 1; cursor: pointer; }
-.gx-sheet-body { overflow-x: hidden; overflow-y: auto; margin-right: -8px; padding: 10px 8px 0 0; -webkit-overflow-scrolling: touch; }          /* up and down only: the 🔊 buttons reach 8px past the text, so the box does too */
+.gx-sheet-body { overflow-x: hidden; overflow-y: auto; margin-right: -8px; padding: 10px 8px 0 0; -webkit-overflow-scrolling: touch; }          /* up and down only: the the voice button buttons reach 8px past the text, so the box does too */
 @media (min-width: 700px) { #gx-sheet { align-items: center; } .gx-sheet-box { border-radius: 16px; } }
 
 /* 文型クイズ › the setup page */
@@ -4289,7 +4298,7 @@ body.gx-quiz-on header, body.gx-quiz-on .bottom-nav, body.gx-quiz-on #subnav { d
 .gx-qz .explain-card .gx-conn { padding-top: 8px; }
 .gx-qz .explain-sub .speak-btn { font-family: inherit; }
 .gx-qz .practice-btn { margin-top: 10px; }
-/* 解説 › 正しい文: 🔊 読む, ふりがな and 한국어 beside it; the readings over the sentence (shown by the ふりがな button, even when
+/* 解説 › 正しい文: the voice button 読む, ふりがな and 한국어 beside it; the readings over the sentence (shown by the ふりがな button, even when
    ふりがな is off in 設定), the Korean gloss under it */
 .gx-full-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .gx-full-h .speak-btn, .gx-ko-btn, .gx-furi-btn { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border: 1px solid var(--border-light); border-radius: 16px; background: var(--surface); color: var(--text-main); font: inherit; font-size: 0.8rem; font-weight: bold; cursor: pointer; margin: 0; width: auto; }
