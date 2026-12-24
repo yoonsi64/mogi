@@ -3744,7 +3744,7 @@
         var B = bookNoteIdx = { jp: {}, ko: {}, rd: {} };
         var clean = function(s) { return String(s || '').replace(/\{r\|([^|{}]*)\|[^{}]*\}/g, '$1').replace(/<rt>[^<]*<\/rt>/g, '').replace(/<[^>]*>/g, '').trim(); };
         var add = function(w, x) {
-            w = clean(w); x = clean(x); if (!w || !x || w.length > 14 || /[～〜…、。！？\s（）「」・]/.test(w) || /ここでは|誤植|原本|Claude|^▼/.test(x)) return;          // (「ここでは、…」 explains one passage)
+            w = clean(w); x = clean(x).replace(/▼[\s\S]*$/, '').trim(); if (!w || !x || w.length > 14 || /[～〜…、。！？\s（）「」・]/.test(w) || /ここでは|誤植|原本|Claude|^▼/.test(x)) return;          // (「ここでは、…」 explains one passage)
             var T = /[가-힣]/.test(x) ? B.ko : B.jp, m = /^「([^「」…]{2,14})」：/.exec(x); [w, m && m[1]].forEach(function(k) { if (k && !T.hasOwnProperty(k)) T[k] = x; });          // 「弄する」：… under 弄しよう
         };
         if (typeof READINGS !== 'undefined') Object.keys(READINGS).forEach(function(id) {
@@ -3767,6 +3767,13 @@
         if (m[2] === 'な') return !/^(?:大き|小さ|色ん|主|みん|どん|こん|そん|あん|いろん)$/.test(st) && (a || hasKanji(st) || /^[ァ-ヺー]+$/.test(st) && wordKnown(st)) ? st : '';
         return a ? st : '';
     }
+    // 言える → 言う, 咲かせる → 咲く: what one can do, or makes happen, is no word of its own unless a word book or the dictionary has it
+    function canBase(w) {
+        if (!hasKanji(w) || posWords.hasOwnProperty(w) || wordDefinitions.hasOwnProperty(w) && !/できる$/.test(wordDefinitions[w].jp) || LEXICAL_ERU.indexOf(w) >= 0) return '';
+        var m = /^(.+)せる$/.exec(w), b = m && m[1] + 'す'; if (b && hasKanji(b) && (posWords.hasOwnProperty(b) || wordDefinitions.hasOwnProperty(b))) return b;          // 動かせる: 動かす
+        m = /^(.+)([わかがさたなばまら])せる$/.exec(w); b = m && m[1] + GODAN_A[m[2]]; if (b && hasKanji(m[1].slice(-1)) && wordKnown(b)) return b;
+        m = /^(.+)([えけげせてねべめれ])る$/.exec(w); b = m && m[1] + GODAN_E[m[2]]; return b && hasKanji(m[1].slice(-1)) && wordKnown(b) ? b : '';
+    }
     // { form, alts, sure } or null when the word is its own 辞書形 (or nothing is known about it)
     function dictionaryForm(word) {
         word = String(word || '').trim();
@@ -3774,9 +3781,9 @@
         if (!posIds) posLoad();
         var inBooks = posWords.hasOwnProperty(word), st = inBooks && !/な$/.test(word) ? '' : naStem(word); if (st) return { form: st, alts: [st], sure: true };
         if (inBooks && !/[^ぁ-ゖ].*く$/.test(word) || !hasKanji(word) && posKana.hasOwnProperty(word)) return null;          // 断じて, 後ろめたい, 営み; さとう: a word book has it as it stands
-        var c = [], seen = {}, sg = segLemma(word), put = function(w, p) { if (w && w.length > 1 && w !== word && !seen[w]) { seen[w] = 1; c.push({ w: w, p: p, i: c.length, k: wordKnown(w) }); } };
+        var c = [], seen = {}, sg = segLemma(word), put = function(w, p) { if (w && w.length > 1 && w !== word && !seen[w] && (w !== 'する' || /^(?:し[^ぁ-ゖ]?|さ[せれ]|せ[ずぬよん]|す[るれ])/.test(word))) { seen[w] = 1; c.push({ w: w, p: p, i: c.length, k: wordKnown(w) }); } };
         if (sg) put(sg, -1);
-        else if (/[うくぐすつぬぶむるい]$/.test(word) && mogiSeg && mogiSeg.has(word)) return null;          // 駆り立てる
+        else if (/[うくぐすつぬぶむるい]$/.test(word) && mogiSeg && mogiSeg.has(word)) { var cb = canBase(word); return cb ? { form: cb, alts: [cb], sure: true } : null; }          // 駆り立てる
         dictCandidates(word).forEach(function(x) { put(x.w, x.p); });
         if (/く$/.test(word) && wordKnown(word.slice(0, -1) + 'い')) put(word.slice(0, -1) + 'い', 0);
         if (inBooks) c = c.filter(function(x) { return /い$/.test(x.w); });          // 空しく: 空しい
@@ -3785,9 +3792,7 @@
         var b = c[0], again = !b.k && /[てで]いる$/.test(b.w) ? dictionaryForm(b.w) : null; if (again) return again;          // 立ちはだかっていれば → 立ちはだかっている → 立ちはだかる
         if (!b.k && (!hasKanji(word) || inBooks || /[うくぐすつぬぶむる]$/.test(word))) return null;          // only a guess
         if (/^[一-鿿々]す$/.test(b.w) && !posWords.hasOwnProperty(b.w) && !wordDefinitions.hasOwnProperty(b.w) && wordKnown(b.w + 'る')) return { form: b.w + 'る', alts: [b.w + 'る'], sure: true };          // 察した: 察する, not 察す
-        // 測れる → 測る: what one can do is not a word of its own
-        var m = hasKanji(b.w) && /^(.+)([えけげせてねべめれ])る$/.exec(b.w), base = m && m[1] + GODAN_E[m[2]];
-        if (base && !posWords.hasOwnProperty(b.w) && LEXICAL_ERU.indexOf(b.w) < 0 && wordKnown(base) && hasKanji(m[1].slice(-1))) return { form: base, alts: [base], sure: true };
+        var base = canBase(b.w); if (base) return { form: base, alts: [base], sure: true };          // 測れて: 測る
         return { form: b.w, alts: c.map(function(x) { return x.w; }), sure: !!b.k || /^(?:[おご].+|.*[一-鿿々]{2})する$/.test(b.w) };          // (お連れする, 触発する)
     }
     // A note may name the 辞書形 itself: 「引き返す」：進んできた道を戻る, （強いて）無理に。 → ['引き返す', '進んできた道を戻る'], or null
@@ -3827,7 +3832,7 @@
     // { t: the meaning in Japanese, f: the 辞書形, k: the meaning in Korean }
     function wordNote(word, q) {
         word = String(word || '').trim();
-        var d = dictionaryForm(word), f = d && (d.sure || hasKanji(word)) ? d.form : '', sure = !!(d && d.sure), t = '', kr = '', named = false;
+        var d = dictionaryForm(word), f = d && (d.sure || hasKanji(word)) ? d.form : '', sure = !!(d && d.sure), t = '', kr = '', named = false, src = '';
         var use = function(x, xk) {          // (xk: the Korean that goes with x)
             x = String(x || '').trim(); if (isKorean(x)) { if (!kr) kr = x; return; }          // a word book's meaning
             if (t || !x || /｜ 部首/.test(x) || hasKanji(word) && toHiragana(x) === toHiragana(localReading(word))) return;
@@ -3837,15 +3842,15 @@
             if (k && k !== word) { f = k; sure = true; if (wordDefinitions.hasOwnProperty(k)) return dict(k); if (posGloss.hasOwnProperty(k)) return use(posGloss[k]); }
             t = nf ? nf[1] : x; if (xk && !kr) kr = xk;
         };
-        var N = q && q.notes, dict = function(w) { if (w && wordDefinitions.hasOwnProperty(w)) use(wordDefinitions[w].jp, wordDefinitions[w].kr); };
+        var N = q && q.notes, dict = function(w) { if (w && wordDefinitions.hasOwnProperty(w)) { var had = t, D = wordDefinitions[w].g && wordDefinitions[w].g.jp ? wordDefinitions[w].g : wordDefinitions[w]; use(D.jp, D.kr); if (!had && t) src = w; } };
         if (N) for (var k in N) if (k === word || k.replace(/[なするだ]$/, '') === word) use(N[k]);
         dict(word);
         if (t && !named && /[うくぐすつぬぶむる]$/.test(word)) f = '';          // いれる has a meaning of its own: it is no form of いる
         if (f && /[てでただ]$/.test(noteTail(t, f).split('\n')[0]) && wordDefinitions.hasOwnProperty(f)) t = kr = '';          // 落ち込んで is there as 気分が沈んで（落ち込む）: 落ち込む's own meaning reads better
-        [f, f && f + 'な', f && f + 'だ', f && /.する$/.test(f) && f.slice(0, -2)].forEach(dict);
+        [f, f && f + 'な', f && f + 'だ', f && /..する$/.test(f) && f.slice(0, -2)].forEach(dict);
         if (!t && q) { var ex = explainFor(q), tg = tutorVTarget(q, ''), xm = String(ex && ex.meaning || ''); if (xm && tg && tg.word === word && word.length > 1 && (!/^（?「/.test(xm) || noteForm(word, xm))) use(xm.replace(/。$/, ''), ex.kr); }          // (not of another word in it, nor of the compound a kanji makes: 銀 in 銀世界)
         // what a book says of it under a passage or in its list of words
-        [word, f, f && f + 'な', f && /.する$/.test(f) && f.slice(0, -2)].forEach(function(w) { if (w && bookNotes().jp.hasOwnProperty(w)) use(bookNotes().jp[w]); });
+        [word, f, f && f + 'な', f && /..する$/.test(f) && f.slice(0, -2)].forEach(function(w) { if (w && bookNotes().jp.hasOwnProperty(w)) use(bookNotes().jp[w]); });
         // what the 解説 say of it: the first sentence, where that is about the word and not about the question it stood in
         if (!t) [word, f].forEach(function(w) {
             var x = w ? String(tutorNotes()[w] || '').split('。')[0] : ''; if (!x || /読み|言わない|使わない|合わない|つながらない|ではない|反対の意味|文意|文脈|ここでは|「〜|～|の字$/.test(x)) return;
@@ -3860,9 +3865,18 @@
             dict(twin(w)); var r = w && hasKanji(w) ? sureReadings(w)[0] : ''; if (r && r.length > 2 && (posKana[r] || []).length < 2) dict(r);
         });
         // the Korean, where the meaning came without one
-        [word, f, f && f + 'な', f && /.する$/.test(f) && f.slice(0, -2)].forEach(function(w) { if (!kr && w && wordDefinitions.hasOwnProperty(w)) kr = wordDefinitions[w].kr || ''; });
-        [word, f].forEach(function(w) { if (t && kr) return; var k = t ? '' : twin(w); if (w && !posGloss.hasOwnProperty(w) && /.する$/.test(w)) w = w.slice(0, -2); if (w) use(posGloss.hasOwnProperty(w) ? posGloss[w] : k ? posGloss[k] : bookNotes().ko.hasOwnProperty(w) ? bookNotes().ko[w] : ''); });
-        if (!named && ownForm(word, t || kr) && !naStem(word)) f = '';
+        [word, f, f && f + 'な', f && /..する$/.test(f) && f.slice(0, -2)].forEach(function(w) { if (!kr && w && wordDefinitions.hasOwnProperty(w)) kr = wordDefinitions[w].kr || ''; });
+        [word, f].forEach(function(w) { if (t && kr) return; var k = t ? '' : twin(w); if (w && !posGloss.hasOwnProperty(w) && /..する$/.test(w)) w = w.slice(0, -2); if (w) use(posGloss.hasOwnProperty(w) ? posGloss[w] : k ? posGloss[k] : bookNotes().ko.hasOwnProperty(w) ? bookNotes().ko[w] : ''); });
+        // what is made of another word: お店, 寒さ, 進め方
+        var mk = /^[おご御](.+)$/.exec(word), un = !t && mk && hasKanji(mk[1]) ? wordNote(mk[1]) : null; if (un && un.t) { t = un.t + '（丁寧な言い方）'; if (!kr) kr = un.k; }
+        if (!t && (mk = /^(.+)さ$/.exec(word)) && (hasKanji(mk[1]) || mk[1].length > 2)) [mk[1] + 'い', mk[1], mk[1] + 'な'].some(function(b) {
+            var W = wordDefinitions.hasOwnProperty(b) ? wordDefinitions[b] : null, x = W ? W.jp : posGloss.hasOwnProperty(b) ? posGloss[b] : ''; if (!x) return false;
+            var a = /い$/.test(b) ? b : mk[1] + 'な', ko = W ? W.kr || '' : isKorean(x) ? x : ''; t = a + 'こと。その程度'; if (W) t = a + 'こと。' + x; if (!kr && ko) kr = '～함, ～한 정도 (' + a + ': ' + ko + ')'; return true;
+        });
+        if (!t && (mk = /^(.*[いきぎしちにびみりえけげせてねべめれ一-鿿])方$/.exec(word)) && mk[1].length > 1) {
+            un = dictionaryForm(mk[1]); if (un && un.sure && /[うくぐすつぬぶむる]$/.test(un.form)) { t = un.form + '方法。やり方'; if (!kr) { mk = wordNote(un.form).k; kr = '～하는 방법' + (mk ? ' (' + un.form + ': ' + mk + ')' : ''); } }
+        }
+        if (!named && (!f || src !== f) && ownForm(word, t || kr) && !naStem(word)) f = '';          // (what the 辞書形 itself means says nothing about the word: 正しき, 違い)
         if (f === word) f = '';
         return { t: noteTail(t, f), f: sure ? f : '', k: kr };
     }
