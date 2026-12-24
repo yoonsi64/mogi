@@ -2217,7 +2217,8 @@
         // Start the opening effect once the Mincho font is ready (so it never plays in a fallback font),
         // then hold the finished logo briefly and fade into the app.
         var started = false;
-        var quickWelcome = isQuickWelcome();
+        var reopening = reloadPending();          // 再読み込み was pressed: no opening to sit through, straight back to that screen
+        var quickWelcome = reopening || isQuickWelcome();
         if (quickWelcome) welcomeView.classList.add('quick');
         var withEffect = buildWelcomeScene();
         localStorage.setItem('jlptWelcomeDate', getTodayDateString());
@@ -2227,6 +2228,7 @@
             quizView.style.display = 'flex';
             showHomePlaceholder();
             bottomNav.style.display = 'flex';
+            reopenAfterReload();
         };
         var cleanUp = function() {
             welcomeView.style.display = 'none';
@@ -2247,7 +2249,7 @@
             started = true;
             welcomeView.classList.add('animate');
             // with a seasonal effect the opening lasts 5 seconds (tap to skip); without one it ends sooner
-            holdTimer = setTimeout(finishWelcome, withEffect ? OPENING_EFFECT_MS : (quickWelcome ? 1000 : 2400));
+            holdTimer = setTimeout(finishWelcome, reopening ? 0 : withEffect ? OPENING_EFFECT_MS : (quickWelcome ? 1000 : 2400));
         };
         if (document.fonts && document.fonts.load) {
             Promise.race([
@@ -15665,7 +15667,7 @@
                 panel.innerHTML = lead('読み込み中…');
                 gramLoad(function() {
                     if (!panel.isConnected || card.getAttribute('data-src') !== 'gp') return;
-                    if (!window.MogiGram) { panel.innerHTML = lead('文型のデータを読み込めませんでした。通信できるときにもう一度開いてください。'); return; }
+                    if (!window.MogiGram) { panel.innerHTML = loadFailBlock('文型のデータを読み込めませんでした。通信できるときにもう一度開いてください。'); return; }
                     var list = gramStats().slice(0, GRAM_TOP), m = [], seen = {};
                     list.forEach(function(st) { gramMissed(st).forEach(function(u) { if (!seen[u.id]) { seen[u.id] = 1; var a = userAnswers[u.id]; m.push([u.id, typeof a === 'string' ? a : '']); } }); });
                     if (!m.length) { panel.innerHTML = lead('文法の問題でまちがえた文型が、まちがえた回数の多い順にここに並びます。'); return; }
@@ -18876,7 +18878,7 @@
         var box = document.getElementById('gp-box'); if (!box) return;
         var note = function(t) { box.innerHTML = '<div class="stat-sub" style="padding:12px 0; text-align:center;">' + t + '</div>'; };
         if (!window.MogiGram) {
-            if (failed === true) note('文型のデータを読み込めませんでした。通信できるときにもう一度開いてください。');
+            if (failed === true) box.innerHTML = loadFailBlock('文型のデータを読み込めませんでした。通信できるときにもう一度開いてください。');
             else { note('読み込み中…'); gramLoad(gramFill); }
             return;
         }
@@ -19390,7 +19392,7 @@
             grammarContent.innerHTML = '<div class="empty-bookmarks">読み込み中…</div>';
             gidxLoad(function(failed) {
                 if (!gidxOnScreen()) return;
-                if (failed || !gidxE) grammarContent.innerHTML = '<div class="empty-bookmarks">文型のデータを読み込めませんでした。通信できるときにもう一度開いてください。</div>';
+                if (failed || !gidxE) grammarContent.innerHTML = loadFailPage('文型さくいん', '文型のデータを読み込めませんでした。通信できるときにもう一度開いてください。', 'learn/grammar');
                 else showGrammarIndex(focusPat);
             });
             return;
@@ -20392,7 +20394,7 @@
             grammarContent.innerHTML = '<div class="empty-bookmarks">読み込み中…</div>';
             vqLoad(function(failed) {
                 if (!vqOnScreen()) return;
-                if (failed) grammarContent.innerHTML = '<div class="empty-bookmarks">問題を読み込めませんでした。通信できるときにもう一度開いてください。</div>'; else vqSetup();
+                if (failed) grammarContent.innerHTML = loadFailPage('文字・語彙クイズ', '問題を読み込めませんでした。通信できるときにもう一度開いてください。', 'words/quiz'); else vqSetup();
             });
             return;
         }
@@ -20707,7 +20709,7 @@
         var s = gidxSheetBox(t, head, note('読み込み中…')), left = 2;
         var done = function() {
             if (--left || document.getElementById('gx-sheet') !== s) return;          // still loading, or closed meanwhile
-            if (gidxE) show(); else s.querySelector('.gx-sheet-body').innerHTML = note('文型のデータを読み込めませんでした。通信できるときにもう一度開いてください。');
+            if (gidxE) show(); else s.querySelector('.gx-sheet-body').innerHTML = loadFailBlock('文型のデータを読み込めませんでした。通信できるときにもう一度開いてください。');
         };
         gidxLoad(done); gramLoad(done);
     }
@@ -21455,6 +21457,31 @@
         loadQuestion();
     }
 
+    // A part of the app that is fetched when it is first opened could not be fetched. One cause needs no internet at
+    // all: the app was updated while this page stayed open, so the page asks for the files of the version before,
+    // which the site no longer has (appUpdatedHere: a newer offline helper has taken the page over). Reloading the
+    // page cures it either way, so the message comes with 再読み込み. On a list page it stands in the title line, where
+    // the page's own blue words are; in a card or a sheet, under the message. `back` names the screen to return to
+    // (tab/sub of openSub), so that the reload ends where it was pressed.
+    var appUpdatedHere = false;
+    var RELOAD_ICON = '<svg class="rl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>';
+    function reloadActHtml(back) { return '<button type="button" class="pg-act" data-reload="' + (back || '') + '">' + RELOAD_ICON + '再読み込み</button>'; }
+    function loadFailText(msg) { return appUpdatedHere ? 'アプリが新しくなりました。再読み込みすると表示されます。' : msg; }
+    function loadFailPage(title, msg, back) { return pgHead(title, '', reloadActHtml(back)) + '<p class="pg-fail">' + loadFailText(msg) + '</p>'; }
+    function loadFailBlock(msg, back) { return '<p class="pg-fail">' + loadFailText(msg) + '</p>' + reloadActHtml(back); }
+    document.addEventListener('click', function(e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-reload]') : null; if (!b) return;
+        try { var back = b.getAttribute('data-reload'); if (back) sessionStorage.setItem('mogiReopen', back); } catch (err) {}
+        location.reload();
+    });
+    // after that reload the app starts without its opening and goes back to the screen (see showApp)
+    function reloadPending() { try { return !!sessionStorage.getItem('mogiReopen'); } catch (e) { return false; } }
+    function reopenAfterReload() {
+        var back = null; try { back = sessionStorage.getItem('mogiReopen'); sessionStorage.removeItem('mogiReopen'); } catch (e) {}
+        if (!back) return;
+        var p = back.split('/'); try { openSub(p[0], p[1]); } catch (e) {}
+    }
+
     // When the app is served from a website (not opened as a local file), link the manifest and
     // register the offline cache so it can be added to the home screen and opened without internet.
     // Both need manifest.webmanifest and sw.js next to this file (see the mogi-app folder).
@@ -21465,6 +21492,8 @@
         link.href = 'manifest.webmanifest';
         document.head.appendChild(link);
         if ('serviceWorker' in navigator && !IN_ANDROID_APP) {
+            // a page that was already served by the offline helper and is taken over by a newer one: the app was updated
+            if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', function() { appUpdatedHere = true; });
             window.addEventListener('load', function() {
                 navigator.serviceWorker.register('sw.js').catch(function() { /* no sw.js next to the page: fine */ });
             });
