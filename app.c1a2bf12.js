@@ -19298,8 +19298,8 @@
     // you missed in 文法 questions, and patterns whose last answer here was wrong.
     var GIDX_QZ_KEY = 'jlptGramQuiz', GIDX_QZ_SET_KEY = 'jlptGramQuizSet';
     var gidxQzLog = loadJSON(GIDX_QZ_KEY, {}), gidxQzSet = loadJSON(GIDX_QZ_SET_KEY, null) || {};
-    var GIDX_QZ_TYPES = [['m2p', '意味 → 文型', '意味を見て、文型を選ぶ'], ['p2m', '文型 → 意味', '文型を見て、意味を選ぶ'], ['cloze', '例文の穴うめ', '例文の（　）に入る文型を選ぶ'],
-        ['comp', '文の組み立て', '言葉を並べて、★に入るものを決める'], ['pass', '文章の文法', '長い文章の5つの空欄に入るものを選ぶ']];
+    var GIDX_QZ_TYPES = [['m2p', '意味 → 文型', '意味から文型を選ぶ'], ['p2m', '文型 → 意味', '文型から意味を選ぶ'], ['cloze', '例文の穴うめ', '（　）に入る文型を選ぶ'],
+        ['comp', '文の組み立て', '並べて★の言葉を決める'], ['pass', '文章の文法', '長い文章の5つの空欄に入るものを選ぶ']];
     var GIDX_QZ_IDS = GIDX_QZ_TYPES.map(function(t) { return t[0]; });
     function gidxKindName(t) { return GIDX_QZ_TYPES[GIDX_QZ_IDS.indexOf(t)][1]; }
     var GIDX_QZ_DIR = {
@@ -19508,7 +19508,10 @@
         window.scrollTo(0, 0);
         return true;
     }
-    // the page where you choose what to be asked
+    // the page where you choose what to be asked. It is opened many times a day, so all of it stands on one screen: the kinds,
+    // then 範囲・難易度・問題数 as three rows of equal cells, and はじめる always in reach above the bottom bar. How the questions
+    // come round again is the same every time: it is folded away under しくみ, with the two numbers that change on its line.
+    // A line over はじめる appears only when the choices made need a word (gx-qs-note).
     function gidxQuizSetup() {
         if (!gidxE) return;
         gidxQuizOff();
@@ -19520,24 +19523,26 @@
         var ranges = [['all', 'すべて'], ['1', 'N1'], ['2', 'N2'], ['3', 'N3'], ['keigo', '敬語'], ['weak', '苦手']];
         var left = gidxQzSaved();
         grammarContent.innerHTML = '<div class="gx-qs"><div class="gx-title"><h2>文型クイズ</h2><span></span><button class="gx-quizbtn gx-qs-back">さくいんにもどる</button></div>' +
-            (left ? '<div class="gx-qs-resume" id="gx-qs-resume"><div class="gx-qs-resume-t"><b>前回のつづき</b><span>' + gidxQzTotal(left.items) + '問中 ' + (left.log.length + 1) + '問目から（ここまで ' +
-                left.log.filter(function(l) { return l.ok; }).length + ' / ' + left.log.length + ' 問正解）</span></div>' +
+            (left ? '<div class="gx-qs-resume" id="gx-qs-resume"><div class="gx-qs-resume-t"><b>前回のつづき</b><span><span>' + gidxQzTotal(left.items) + '問中 ' + (left.log.length + 1) + '問目から</span> <span>' +
+                left.log.filter(function(l) { return l.ok; }).length + ' / ' + left.log.length + ' 正解</span></span></div>' +
                 '<button class="gx-qs-resume-go">つづける</button><button class="gx-qs-resume-x" aria-label="前回のクイズを消す">×</button></div>' : '') +
             '<div class="gx-qs-h">出題形式<span>押した形式がまざって出ます</span></div><div class="gx-qs-types">' + GIDX_QZ_TYPES.map(function(t) {
                 return '<button class="gx-qs-type" data-t="' + t[0] + '" aria-pressed="false"><b>' + t[1] + '</b><span>' + t[2] + '</span></button>';
             }).join('') + '</div>' +
-            '<div class="gx-qs-h">範囲</div><div class="gx-qs-row">' + ranges.map(function(r) {
-                return '<button class="gx-qs-chip" data-r="' + r[0] + '" aria-pressed="false">' + r[1] + '<i>' + gidxQzPool(r[0], cnt).length + '</i></button>';
+            '<div class="gx-qs-set">' + [['範囲', 'r', ranges], ['難易度', 'd', [[0, 'すべて'], [3, 'N1標準'], [4, 'むずかしい']]], ['問題数', 'n', [[10, '10問'], [20, '20問'], [30, '30問']]]].map(function(g) {
+                return '<div class="gx-qs-h" id="gx-qs-l' + g[1] + '">' + g[0] + '</div><div class="gx-qs-grid" role="group" aria-labelledby="gx-qs-l' + g[1] + '">' + g[2].map(function(o) {
+                    return '<button class="gx-qs-chip" data-' + g[1] + '="' + o[0] + '" aria-pressed="false">' + o[1] + (g[1] === 'r' ? '<i></i>' : '') + '</button>';
+                }).join('') + '</div>';
             }).join('') + '</div>' +
-            '<div class="gx-qs-h">難易度<span>例文の穴うめ・文の組み立て・文章の文法の問題から</span></div><div class="gx-qs-row">' + [[0, 'すべて'], [3, 'N1標準'], [4, 'むずかしい']].map(function(d) {
-                return '<button class="gx-qs-chip" data-d="' + d[0] + '" aria-pressed="false">' + d[1] + '</button>';
-            }).join('') + '</div>' +
-            '<div class="gx-qs-h">問題数</div><div class="gx-qs-row">' + [10, 20, 30].map(function(n) {
-                return '<button class="gx-qs-chip" data-n="' + n + '" aria-pressed="false">' + n + '問</button>';
-            }).join('') + '</div>' +
-            '<div class="gx-qs-note" id="gx-qs-note"></div><div class="gx-qs-note gx-qs-passnote" id="gx-qs-pass" hidden></div><div class="gx-qs-note gx-qs-rest" id="gx-qs-rest"></div>' +
-            '<div class="gx-qs-note gx-qs-word">問題・選択肢・例文の言葉を長押しすると、単語帳に追加できます（マウスならドラッグかダブルクリック）。</div>' +
-            '<button class="practice-btn gx-qs-go">はじめる</button></div>';
+            '<details class="gx-qs-how"><summary><span id="gx-qs-rest"></span><span class="gx-qs-how-t">しくみ</span></summary><ul>' + [
+                '<b>正解した問題</b>はしばらく休みます。次に出るのは' + GIDX_REST[0] + '問あと（2回つづけて正解なら' + GIDX_REST[1] + '問あと、3回からは' + GIDX_REST[2].toLocaleString() + '問あと）です。',
+                '<b>まちがえた問題</b>は、このあと' + GIDX_WRONG_WITHIN + '回のクイズのうちにまた出ます。まちがえたことのある文型は、先に出ます。',
+                '<b>範囲</b>の数字は、選んだ形式で出題できる文型の数です。<b>苦手</b>は、文法の問題でまちがえた文型と、このクイズで最後にまちがえた文型です。',
+                '<b>難易度</b>は、例文の穴うめ・文の組み立て・文章の文法の問題にかかります。',
+                '<b>文章の文法</b>は、約750字のN1の文章1つにつき5問です。範囲が「すべて」か「N1」のときに、クイズの最後に出ます。',
+                '問題・選択肢・例文の<b>言葉を長押し</b>すると、単語帳に追加できます（マウスならドラッグかダブルクリック）。'
+            ].map(function(x) { return '<li>' + x + '</li>'; }).join('') + '</ul></details>' +
+            '<div class="gx-qs-bar"><div class="gx-qs-note" id="gx-qs-note" hidden></div><button class="practice-btn gx-qs-go">はじめる</button></div></div>';
         // a chip of the setup page: [the setting it sets, the value]
         var chip = function(b) { return b.hasAttribute('data-r') ? ['range', b.getAttribute('data-r')] : b.hasAttribute('data-d') ? ['d', +b.getAttribute('data-d')] : ['n', +b.getAttribute('data-n')]; };
         var sync = function() {
@@ -19549,25 +19554,23 @@
             // with 文章の文法 pressed the quiz closes with pw passages (five questions each); the rest are asked by pattern
             var pw = gidxPassWant(S, n > 0), pattN = Math.min(n, Math.max(0, S.n - 5 * pw)), total = pattN + 5 * pw;
             go.disabled = !total;
-            go.textContent = total ? 'はじめる（' + total + '問）' : 'はじめる';
-            var pn = document.getElementById('gx-qs-pass'), passOn = S.types.indexOf('pass') >= 0;
-            pn.hidden = !passOn;
-            pn.textContent = !passOn ? '' : !(S.range === 'all' || S.range === '1') ? '文章の文法はN1の文章です。範囲が「すべて」か「N1」のときに出ます。'
-                : !pw ? '文章の文法には、この難易度の文章がありません。'
-                : '文章の文法は、約750字の文章1つにつき5問です。この設定では、最後に文章が' + pw + 'つ出ます。';
-            var ex = S.types.filter(function(t) { return t === 'cloze' || t === 'comp'; }).length, only = ex === S.types.length;
-            document.getElementById('gx-qs-note').textContent = !S.types.length ? '出題形式を一つ以上えらんでください。'
-                : passOn && S.types.length === 1 ? ''
-                : S.range === 'weak' ? (n ? '苦手：文法の問題でまちがえた文型と、このクイズで最後にまちがえた文型です。' : '苦手な文型はまだありません。文法の問題やこのクイズでまちがえると、ここから出題できます。')
-                : ex && S.d ? '例文の穴うめ・文の組み立ては、問題集の「' + (S.d === 4 ? 'むずかしい' : 'N1標準') + '」の問題がある文型だけから出題します。'
-                : ex ? '例文の穴うめ・文の組み立ては、その形式の問題がある文型だけから出題します。' : 'まちがえたことのある文型が先に出ます。';
+            go.textContent = total ? 'はじめる（' + total + '問）' : S.types.length ? 'はじめる' : '出題形式をえらんでください';
+            // the 文章の文法 card says what it adds to this quiz, or why it adds nothing
+            var passOn = S.types.indexOf('pass') >= 0, inRange = S.range === 'all' || S.range === '1';
+            grammarContent.querySelector('.gx-qs-type[data-t="pass"] span').textContent = !passOn ? GIDX_QZ_TYPES[GIDX_QZ_IDS.indexOf('pass')][2]
+                : !inRange ? 'N1の文章なので、この範囲では出ません' : !pw ? 'この難易度の文章はありません' : '最後に文章が' + pw + 'つ（' + 5 * pw + '問）出ます';
+            // 難易度 is only for the kinds that have one
+            grammarContent.querySelector('.gx-qs-grid[aria-labelledby="gx-qs-ld"]').classList.toggle('off', !S.types.some(function(t) { return t === 'pass' || gidxBankKind(t); }));
             var freshN = gidxQzPool(S.range, cnt).filter(function(e) { return S.types.some(function(t) { return !!gidxQPick(e, t, false); }); }).length;
-            var want = pattN, restN = gidxRankN([3]), wrongN = gidxRankN([0, 4]);
-            document.getElementById('gx-qs-rest').innerHTML = !S.types.length ? '' :
-                '<b>正解した問題はしばらく休みます。</b>次に出るのは' + GIDX_REST[0] + '問あと（2回つづけて正解なら' + GIDX_REST[1] + '問あと、3回からは' + GIDX_REST[2].toLocaleString() + '問あと）です。まちがえた問題は、このあと' + GIDX_WRONG_WITHIN + '回のクイズのうちにまた出ます。' +
-                (restN ? '<span>いま休んでいる問題：' + restN.toLocaleString() + '問</span>' : '') +
-                (wrongN ? '<span>まちがえて、また出るのを待っている問題：' + wrongN.toLocaleString() + '問</span>' : '') +
-                (freshN < want ? '<span class="gx-qs-rest-low">この範囲で休んでいない問題は' + freshN + '問分です。足りない' + (want - freshN) + '問は、いちばん長く休んでいる問題から出します。</span>' : '');
+            var restN = gidxRankN([3]), wrongN = gidxRankN([0, 4]), nt = document.getElementById('gx-qs-note');
+            nt.textContent = !S.types.length ? ''
+                : !total && S.range === 'weak' ? '苦手な文型はまだありません。文法の問題やこのクイズでまちがえると、ここから出題できます。'
+                : !total && passOn && !inRange && S.types.length === 1 ? '文章の文法は、範囲が「すべて」か「N1」のときに出ます。'
+                : !total ? 'この組み合わせで出せる問題はありません。'
+                : freshN < pattN ? 'この範囲で休んでいない問題は' + freshN + '問分です。足りない' + (pattN - freshN) + '問は、いちばん長く休んでいる問題から出します。' : '';
+            nt.hidden = !nt.textContent;
+            document.getElementById('gx-qs-rest').innerHTML = (restN ? '<span>正解して休み中 <b>' + restN.toLocaleString() + '</b></span>' : '') + (wrongN ? '<span>まちがえて再出題待ち <b>' + wrongN.toLocaleString() + '</b></span>' : '') ||
+                '<span>くり返し出題について</span>';
             gidxStore(GIDX_QZ_SET_KEY, S);
         };
         grammarContent.querySelectorAll('.gx-qs-type').forEach(function(b) { b.addEventListener('click', function() {
