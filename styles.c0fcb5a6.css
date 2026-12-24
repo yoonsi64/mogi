@@ -1437,7 +1437,12 @@
         .ws-hw-word { min-width: 0; padding: 2px 0; border: none; background: none; color: var(--text-main); font-family: var(--reading-font); font-size: 1.5rem; font-weight: bold; line-height: 1.35; text-align: left; cursor: pointer; }
         .ws-hw-word ruby { ruby-position: over; }
         .ws-hw-word rt { font-size: 0.45em; font-weight: normal; color: var(--text-sub); }
-        .ws-hw-word i { margin-left: 8px; font-size: 0.95rem; font-style: normal; font-weight: normal; color: var(--text-sub); }
+        .pen { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical-align: -0.24em; fill: currentColor; stroke: currentColor; stroke-linejoin: round; }
+        .ws-hw-word .pen { margin-left: 10px; font-size: 1rem; vertical-align: -0.1em; color: var(--active-blue); }
+        .word-item-def .pen { margin-right: 5px; }
+        .ws-ko textarea { resize: none; line-height: 1.5; }
+        .ws-ko { align-items: flex-start; }
+        .ws-ko label { padding-top: 10px; }
         .ws-hw-say { flex: none; width: 40px; height: 40px; padding: 0; border: none; border-radius: 50%; background: none; font-size: 1.1rem; cursor: pointer; }
         .word-sheet.ws-ed .word-sheet-row, .word-sheet.ws-ed .ws-reading, .word-sheet.ws-ed .confirm-actions button { display: none; }
         .word-sheet.ws-ed .confirm-actions { margin-top: 0; }

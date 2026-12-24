@@ -393,7 +393,7 @@
             var note = wordNote(word, q);
             e = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), added: Date.now(), qid: q.id, source: place,
                   word: word, meaning: note.t || hint, furigana: '', fromMiss: 1, dictFor: word };
-            if (note.f) e.dictForm = note.f;
+            if (note.f) e.dictForm = note.f; e.ko = note.k;
             if (reading && hasKanji(word)) { e.reading = reading; e.readingChecked = true; }
             else { e.reading = localReading(word); e.readingChecked = !!e.reading || !hasKanji(word); }
             if (ctx) e.context = ctx;
@@ -2695,7 +2695,7 @@
                 if (!w) return '';
                 return '<div class="home-word" id="home-word" data-id="' + w.id + '" role="button" tabindex="0" aria-label="単語帳で「' + escapeHtml(w.word) + '」を見る">' +
                     '<span class="home-word-label">今日の単語<span class="home-word-go">単語帳へ ›</span></span><span class="home-word-text">' + entryWordHtml(w) + '</span>' +
-                    '<span class="home-word-meaning">' + (w.meaning ? escapeHtml(w.meaning) : '（意味・メモなし）') + '</span><button class="home-word-hint" id="home-word-reveal">意味を見る</button></div>';
+                    '<span class="home-word-meaning">' + (meaningText(w) ? escapeHtml(meaningText(w)) : '（意味・メモなし）') + '</span><button class="home-word-hint" id="home-word-reveal">意味を見る</button></div>';
             })() +
             '';
 
@@ -3535,6 +3535,7 @@
         });
         a.meaning = parts.join(' ／ ');
         if (!a.dictForm && b.dictForm) a.dictForm = b.dictForm;
+        if (b.ko && !a.ko) { a.ko = b.ko; delete a.noKo; }
         if (!(a.readingChecked && a.reading) && (b.reading || b.furigana)) { a.furigana = b.furigana || ''; a.reading = b.reading || ''; a.readingChecked = !!b.readingChecked; }
         var places = [], seen = {};
         wordPlaces(a).concat(wordPlaces(b)).forEach(function(p) {
@@ -3597,7 +3598,7 @@
             F.set.forEach(function(r) {
                 var e = byId[r[0]];
                 if (!e || normWord(e.word) !== normWord(r[1])) return;
-                e.word = r[2]; e.reading = r[3]; e.furigana = r[4]; e.readingChecked = true; e.meaning = r[5]; e.dictFor = r[2];
+                e.word = r[2]; e.reading = r[3]; e.furigana = r[4]; e.readingChecked = true; e.meaning = r[5]; delete e.ko; if (r[6]) e.dictFor = r[2]; else delete e.dictFor;
                 if (r[6]) { e.dictForm = r[6]; if (e.meaning.indexOf(r[6] + '\n') === 0) e.meaning = e.meaning.slice(r[6].length + 1); } else delete e.dictForm;
                 if (!r[7]) { delete e.dictAlts; delete e.dictChecked; }
                 n++;
@@ -3717,6 +3718,7 @@
         '情けない', '頼りない', '果てしない', '申し訳ない', '物足りない', '何気ない', '素っ気ない', '呆気ない', '仕方ない', '仕方がない', '切ない', '少ない', '危ない',
         'やむを得ない', '止むを得ない', '勿体ない', '味気ない', '心ない', 'だらしない', 'みっともない', 'とんでもない', '途方もない', '他ならない', '堪らない', '詰まらない', '下らない', '構わない', '済まない'];
     // Play the voice: a play mark whose sound goes out in two brush strokes. Drawn for Mogi; every button that reads something aloud has it (.vp)
+    var PEN_ICON = '<svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.1 14.9 13.7 6.3l4 4-8.6 8.6-4.9.9zM15.7 4.3l.9-.9c.7-.7 1.7-.7 2.4 0l1.6 1.6c.7.7.7 1.7 0 2.4l-.9.9z" stroke-width="1.6"/><path d="M12.6 20.9c2.9-.9 5.6-1 8.6-.2-2.9 1-5.6 1.1-8.6.2z" stroke-width=".9"/></svg>';          // change something: a pencil and the stroke it has drawn
     var VP_ICON = '<svg class="vp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 6.6v10.8L12.4 12z" stroke-width="2.8"/><path d="M15.4 7.4a5 5 0 0 1 0 9.2 9 9 0 0 0 0-9.2zM18.2 4.4a8.87 8.87 0 0 1 0 15.2 13 13 0 0 0 0-15.2z" stroke-width=".9"/></svg>';
     // ---------- 辞書形・読み・意味を自動で ----------
     // A word is saved as it stands in its sentence (引き返した). What goes with it by itself: its 辞書形 (引き返す), kept in a field of its own
@@ -3821,26 +3823,27 @@
     }
     // The meaning of a word from what the app has, the surest first: the question's own note; Mogi's dictionary, for the word as it stands and
     // then for its 辞書形; the 解説 of the question it was missed in; what the 解説 say about it as a choice; the same word written in かな or in
-    // 漢字; a word book (in Korean).
-    // { t: the meaning, f: the 辞書形 }
+    // 漢字. The Korean is the one that stands beside that meaning, else a word book's.
+    // { t: the meaning in Japanese, f: the 辞書形, k: the meaning in Korean }
     function wordNote(word, q) {
         word = String(word || '').trim();
-        var d = dictionaryForm(word), f = d && (d.sure || hasKanji(word)) ? d.form : '', sure = !!(d && d.sure), t = '', named = false;
-        var use = function(x) {
-            x = String(x || '').trim(); if (t || !x || /｜ 部首/.test(x) || hasKanji(word) && toHiragana(x) === toHiragana(localReading(word))) return;
+        var d = dictionaryForm(word), f = d && (d.sure || hasKanji(word)) ? d.form : '', sure = !!(d && d.sure), t = '', kr = '', named = false;
+        var use = function(x, xk) {          // (xk: the Korean that goes with x)
+            x = String(x || '').trim(); if (isKorean(x)) { if (!kr) kr = x; return; }          // a word book's meaning
+            if (t || !x || /｜ 部首/.test(x) || hasKanji(word) && toHiragana(x) === toHiragana(localReading(word))) return;
             var nf = noteForm(word, x); if (nf && nf[0]) { f = plainForm(nf[0]); named = sure = true; }
             // only the usual writing (さとり: 「悟り」, とぼしい: 乏しい): that word's meaning
             var m = !nf && !hasKanji(word) && /^「?([^「」、。・／\s]{1,8})」?$/.exec(x), k = m && hasKanji(m[1]) && (!f || m[1].slice(-1) === f.slice(-1)) && toHiragana(sureReadings(m[1], true)[0] || '') === toHiragana(f || word) ? m[1] : '';
-            if (k && k !== word) { f = k; sure = true; if (wordDefinitions.hasOwnProperty(k)) return use(wordDefinitions[k].jp); if (posGloss.hasOwnProperty(k)) { t = posGloss[k]; return; } }
-            t = nf ? nf[1] : x;
+            if (k && k !== word) { f = k; sure = true; if (wordDefinitions.hasOwnProperty(k)) return dict(k); if (posGloss.hasOwnProperty(k)) return use(posGloss[k]); }
+            t = nf ? nf[1] : x; if (xk && !kr) kr = xk;
         };
-        var N = q && q.notes, dict = function(w) { if (w && wordDefinitions.hasOwnProperty(w)) use(wordDefinitions[w].jp); };
+        var N = q && q.notes, dict = function(w) { if (w && wordDefinitions.hasOwnProperty(w)) use(wordDefinitions[w].jp, wordDefinitions[w].kr); };
         if (N) for (var k in N) if (k === word || k.replace(/[なするだ]$/, '') === word) use(N[k]);
         dict(word);
         if (t && !named && /[うくぐすつぬぶむる]$/.test(word)) f = '';          // いれる has a meaning of its own: it is no form of いる
-        if (f && /[てでただ]$/.test(noteTail(t, f).split('\n')[0]) && wordDefinitions.hasOwnProperty(f)) t = '';          // 落ち込んで is there as 気分が沈んで（落ち込む）: 落ち込む's own meaning reads better
+        if (f && /[てでただ]$/.test(noteTail(t, f).split('\n')[0]) && wordDefinitions.hasOwnProperty(f)) t = kr = '';          // 落ち込んで is there as 気分が沈んで（落ち込む）: 落ち込む's own meaning reads better
         [f, f && f + 'な', f && f + 'だ', f && /.する$/.test(f) && f.slice(0, -2)].forEach(dict);
-        if (!t && q) { var ex = explainFor(q), tg = tutorVTarget(q, ''), xm = String(ex && ex.meaning || ''); if (xm && tg && tg.word === word && word.length > 1 && (!/^（?「/.test(xm) || noteForm(word, xm))) use(xm.replace(/。$/, '')); }          // (not of another word in it, nor of the compound a kanji makes: 銀 in 銀世界)
+        if (!t && q) { var ex = explainFor(q), tg = tutorVTarget(q, ''), xm = String(ex && ex.meaning || ''); if (xm && tg && tg.word === word && word.length > 1 && (!/^（?「/.test(xm) || noteForm(word, xm))) use(xm.replace(/。$/, ''), ex.kr); }          // (not of another word in it, nor of the compound a kanji makes: 銀 in 銀世界)
         // what a book says of it under a passage or in its list of words
         [word, f, f && f + 'な', f && /.する$/.test(f) && f.slice(0, -2)].forEach(function(w) { if (w && bookNotes().jp.hasOwnProperty(w)) use(bookNotes().jp[w]); });
         // what the 解説 say of it: the first sentence, where that is about the word and not about the question it stood in
@@ -3856,18 +3859,29 @@
         if (!t) [word, f].forEach(function(w) {
             dict(twin(w)); var r = w && hasKanji(w) ? sureReadings(w)[0] : ''; if (r && r.length > 2 && (posKana[r] || []).length < 2) dict(r);
         });
-        if (!t) [word, f].forEach(function(w) { var k = twin(w); if (w && !posGloss.hasOwnProperty(w) && /.する$/.test(w)) w = w.slice(0, -2); if (w) use(posGloss.hasOwnProperty(w) ? posGloss[w] : k ? posGloss[k] : bookNotes().ko.hasOwnProperty(w) ? bookNotes().ko[w] : ''); });
-        if (!named && ownForm(word, t) && !naStem(word)) f = '';
+        // the Korean, where the meaning came without one
+        [word, f, f && f + 'な', f && /.する$/.test(f) && f.slice(0, -2)].forEach(function(w) { if (!kr && w && wordDefinitions.hasOwnProperty(w)) kr = wordDefinitions[w].kr || ''; });
+        [word, f].forEach(function(w) { if (t && kr) return; var k = t ? '' : twin(w); if (w && !posGloss.hasOwnProperty(w) && /.する$/.test(w)) w = w.slice(0, -2); if (w) use(posGloss.hasOwnProperty(w) ? posGloss[w] : k ? posGloss[k] : bookNotes().ko.hasOwnProperty(w) ? bookNotes().ko[w] : ''); });
+        if (!named && ownForm(word, t || kr) && !naStem(word)) f = '';
         if (f === word) f = '';
-        return { t: noteTail(t, f), f: sure ? f : '' };
+        return { t: noteTail(t, f), f: sure ? f : '', k: kr };
     }
+    // text in Korean: 권하다, 권유하다; 떼 (群れ) — not a Japanese sentence with a Korean word in it
+    function isKorean(x) { return /[가-힣]/.test(x) && !/[ぁ-ゖ]{2}/.test(String(x).replace(/[(（][^()（）]*[)）]/g, '')); }
+    // the Korean lines at the end of a meaning, as notes were written until the Korean had its field: [the rest, the Korean]
+    function koSplit(m) {
+        var L = String(m || '').split('\n'), k = []; while (L.length && isKorean(L[L.length - 1])) k.unshift(L.pop().trim());
+        return [L.join('\n').trim(), k.join('; ')];
+    }
+    // a saved word's meaning as it is shown: the Japanese, and the Korean under it (設定 › 単語の韓国語訳)
+    function meaningText(e) { return [e.meaning, getSetting('showKorean', true) ? e.ko : ''].filter(Boolean).join('\n'); }
     // The 辞書形 goes into its field once per spelling of the word; one you typed or cleared yourself stays.
     function fillDictForm(e) {
         if (!e || !e.word || e.dictFor === e.word) return;
         e.dictFor = e.word; delete e.dictForm; delete e.dictAlts; delete e.dictChecked;
         var d = dictionaryForm(e.word), nf = noteForm(e.word, String(e.meaning || ''));
         if (nf && nf[0]) { e.dictForm = plainForm(nf[0]); return; }
-        if (!d || ownForm(e.word, e.meaning) && !naStem(e.word)) return;
+        if (!d || ownForm(e.word, e.meaning || e.ko) && !naStem(e.word)) return;
         if (d.sure) e.dictForm = d.form; else e.dictAlts = d.alts;          // (not a word the app knows: checkDictForms asks)
     }
     // A 辞書形 worked out by rule that the app doesn't know: ask Wiktionary which of the ways back is a real word (once, in the background)
@@ -3901,7 +3915,7 @@
     var WORD_TIDY = '2026-12-24';
     function ownWordsPass(waited) {
         if (!window.MogiSeg && (waited || 0) < 5) { segLoad(); setTimeout(function() { ownWordsPass((waited || 0) + 1); }, 3000); return; }
-        var list = myWords(), n = { r: 0, m: 0, d: 0 }, old = [], first = false, before = JSON.stringify(list);
+        var list = myWords(), n = { r: 0, m: 0, d: 0, k: 0 }, old = [], first = false, before = JSON.stringify(list);
         try { first = localStorage.getItem('jlptWordTidy') !== WORD_TIDY; } catch (er) {}
         list.forEach(function(e) {
             if (!e || !e.word) return;
@@ -3911,6 +3925,7 @@
                     delete e.dictFor;          // (worked out again: 充てる had got 充る)
                     if (/た$/.test(e.word) && String(e.context || '').indexOf(e.word + 'い') > -1 && !wordKnown((dictionaryForm(e.word) || {}).form || '') && (dictionaryForm(e.word + 'い') || {}).sure) { e.word += 'い'; e.reading = ''; e.furigana = ''; }          // cut short when it was picked: 補い|た|い
                 }
+                if (e.ko === undefined) { var ks = koSplit(m); m = ks[0]; e.ko = ks[1]; }          // the Korean into its field
                 // the 辞書形 out of the meaning
                 if (was.dictForm && m.split('\n')[0].trim() === was.dictForm) m = m.split('\n').slice(1).join('\n').trim();
                 var nf = noteForm(e.word, m), form0 = e.dictForm;
@@ -3923,7 +3938,11 @@
                 if (e.dictForm && m.split('\n')[0].trim() === e.dictForm) m = m.split('\n').slice(1).join('\n').trim();          // (迫られる: 迫る)
                 m = noteTail(m, e.dictForm);
                 if (m !== String(was.meaning || '').trim()) e.meaning = m;
-                if (!e.meaning && !e.noNote) { var wn = wordNote(e.word, e.qid ? findQuestion(e.qid) : null); if (wn.t) { e.meaning = wn.t; n.m++; if (!e.dictForm && wn.f) e.dictForm = wn.f; } }
+                if (!e.meaning && !e.noNote || !e.ko && !e.noKo) {
+                    var wn = wordNote(e.word, e.qid ? findQuestion(e.qid) : null);
+                    if (!e.meaning && !e.noNote && wn.t) { e.meaning = wn.t; n.m++; if (!e.dictForm && wn.f) e.dictForm = wn.f; }
+                    if (!e.ko && !e.noKo && wn.k) { e.ko = wn.k; n.k++; }
+                }
                 if (hasKanji(e.word)) {
                     var sure = !e.reading || first ? sureReadings(e.word) : [], rd = toHiragana(e.reading || '');
                     if (!sure.length && !e.reading && e.dictForm) sure = sureReadings(e.dictForm).map(function(r) { return readingFrom(e.word, e.dictForm, r); }).filter(Boolean);
@@ -3943,7 +3962,7 @@
         if (JSON.stringify(list) !== before) {
             saveMyWords();
             if (!activeDeck && wordlistView && wordlistView.style.display === 'block') renderWordListItems();
-            var got = [n.r && '読み' + n.r + '語', n.m && '意味' + n.m + '語', n.d && '辞書形' + n.d + '語'].filter(Boolean);
+            var got = [n.r && '読み' + n.r + '語', n.m && '意味' + n.m + '語', n.k && '韓国語' + n.k + '語', n.d && '辞書形' + n.d + '語'].filter(Boolean);
             if (got.length && typeof showToast === 'function') showToast('単語帳に入れました：' + got.join('・'), 3500);
         }
         setTimeout(checkDictForms, 1500); setTimeout(fillMissingReadings, 0);
@@ -4465,17 +4484,21 @@
         var el = function(id) { return document.getElementById(id); }, ed = !!st.editId && !st.headOpen, wr = sheetWordAndReading();
         el('word-sheet').classList.toggle('ws-ed', ed);
         el('ws-hw').hidden = !ed; el('word-sheet-title').hidden = ed;
-        if (ed) el('ws-hw-word').innerHTML = '<span>' + (wr.furigana ? bracketFuriganaHtml(wr.furigana) : escapeHtml(wr.word)) + '</span><i aria-hidden="true">✎</i>';
+        if (ed) el('ws-hw-word').innerHTML = '<span>' + (wr.furigana ? bracketFuriganaHtml(wr.furigana) : escapeHtml(wr.word)) + '</span>' + PEN_ICON;
         var dict = !!el('word-sheet-dict').value.trim() || st.dictOpen, def = !!el('word-sheet-def').value.trim() || st.defOpen;
         el('ws-dict').hidden = !dict;
         el('ws-def-row').hidden = el('word-sheet-def').hidden = !def;
+        el('ws-ko').hidden = !el('word-sheet-ko').value.trim() && (!!activeDeck || !getSetting('showKorean', true));          // (a word book's own meaning is Korean)
         var B = el('ws-more').querySelectorAll('button'); B[0].hidden = dict || !!activeDeck; B[1].hidden = def;
         el('ws-more').hidden = B[0].hidden && B[1].hidden;
         wsGrow();
     }
     function wsGrow() {
-        var t = document.getElementById('word-sheet-meaning'); t.rows = wordSheetState && wordSheetState.editId ? 1 : 2; t.style.height = 'auto';
-        t.style.height = Math.min(t.scrollHeight + 2, Math.round(window.innerHeight * 0.34)) + 'px';
+        var ed = wordSheetState && wordSheetState.editId;
+        [['word-sheet-meaning', ed ? 1 : 2], ['word-sheet-ko', 1]].forEach(function(x) {
+            var t = document.getElementById(x[0]); t.rows = x[1]; t.style.height = 'auto';
+            t.style.height = Math.min(t.scrollHeight + 2, Math.round(window.innerHeight * 0.34)) + 'px';
+        });
     }
 
     // Desktop-site mode on a phone shows the page shrunk (e.g. 40%). Show the sheet at normal phone size over what you're
@@ -4523,6 +4546,7 @@
         var note = existing && existing.meaning ? null : sheetNote((parseBracketFurigana(word) || { word: word }).word);
         meaningEl.value = note ? note.t : existing.meaning;
         dictEl.value = existing ? existing.dictForm || '' : note.f;
+        var koEl = document.getElementById('word-sheet-ko'); koEl.value = existing ? existing.ko || '' : note.k; delete koEl.dataset.edited;
         document.getElementById('ws-dict').hidden = !!activeDeck && !dictEl.value;          // (a word book's words are in their 辞書形)
         delete meaningEl.dataset.edited; delete dictEl.dataset.edited;
         document.getElementById('word-sheet-def').value = existing && existing.writeDef ? existing.writeDef : '';
@@ -4530,7 +4554,7 @@
         state.origInput = document.getElementById('word-sheet-word').value;
         state.origReading = document.getElementById('word-sheet-reading').value;
         state.origMeaning = meaningEl.value;
-        state.origDict = dictEl.value;
+        state.origDict = dictEl.value; state.origKo = koEl.value;
         state.origDef = document.getElementById('word-sheet-def').value;
         definitionPopup.classList.remove('active');
         blankPopup.classList.remove('active');
@@ -4733,7 +4757,7 @@
         var field = function(s) { return String(s || '').replace(/\r?\n+/g, ' / ').replace(/;/g, '；').trim(); };
         // 単語;意味;単語[ふりがな] — the third field is always filled: the word itself when it has no kanji
         var def = function(e) {
-            if (e.meaning) return e.meaning;
+            if (e.meaning || e.ko) return [e.meaning, e.ko].filter(Boolean).join('\n');
             if (e.writeDef) return e.writeDef;
             var d = wordDefinitions[e.word] || (e.dictForm && wordDefinitions[e.dictForm]);
             return d ? d.jp + (d.kr ? ' / ' + d.kr : '') : '';
@@ -5619,9 +5643,9 @@
         if (!text) { showToast('クリップボードにテキストがありません'); return; }
         var sheetOpen = document.getElementById('word-sheet').classList.contains('active');
         if ((dictTarget === 'sheet' || !dictTarget) && sheetOpen) {
-            var area = document.getElementById('word-sheet-meaning');
+            var ko = isKorean(text) && !document.getElementById('ws-ko').hidden, area = document.getElementById(ko ? 'word-sheet-ko' : 'word-sheet-meaning');          // copied Korean goes to the Korean field
             var cur = area.value.trim();
-            var lookedUp = lookUpMeaning(sheetWordAndReading().word);
+            var lookedUp = sheetNote(sheetWordAndReading().word)[ko ? 'k' : 't'];
             area.value = (!cur || (cur === lookedUp && !area.dataset.edited)) ? text : cur + '\n' + text;
             area.dataset.edited = '1'; wsGrow();
             showToast(wordSheetState && wordSheetState.editId ? 'メモに貼りました' : 'メモに貼りました（「' + document.getElementById('word-sheet-save').textContent + '」で保存）');
@@ -5676,6 +5700,7 @@
             document.getElementById('word-sheet-reading').value !== (st.origReading || '') ||
             document.getElementById('word-sheet-meaning').value !== st.origMeaning ||
             document.getElementById('word-sheet-dict').value !== (st.origDict || '') ||
+            document.getElementById('word-sheet-ko').value !== (st.origKo || '') ||
             document.getElementById('word-sheet-def').value !== (st.origDef || '');
     }
     // Closing the sheet (✕, 閉じる, Back) while editing a 単語帳 entry keeps the changes
@@ -5725,6 +5750,7 @@
         var ent = findWordEntry(word), note = sheetNote(word), dictEl = document.getElementById('word-sheet-dict');
         if (!meaningEl.dataset.edited) meaningEl.value = (ent || {}).meaning || note.t;
         if (!dictEl.dataset.edited) dictEl.value = ent ? ent.dictForm || '' : note.f;
+        var koEl = document.getElementById('word-sheet-ko'); if (!koEl.dataset.edited) koEl.value = ent ? ent.ko || '' : note.k;
         renderWordSheet(); wsLayout();
     }
 
@@ -5747,6 +5773,8 @@
         entry.word = word;
         if (entry.meaning && !meaning) entry.noNote = 1; else if (meaning) delete entry.noNote;          // a meaning you cleared is not put back
         entry.meaning = meaning;
+        var ko = document.getElementById('word-sheet-ko').value.trim();
+        if (!activeDeck || ko) { if (ko) delete entry.noKo; else if (entry.ko) entry.noKo = 1; entry.ko = ko; }          // (nor is a Korean one you cleared)
         // the 辞書形: as the field has it; worked out again when only the word was changed
         var dictEl = document.getElementById('word-sheet-dict'), dv = dictEl.value.trim();
         if (dictEl.dataset.edited || oldWord === word || isNew && st.origInput === document.getElementById('word-sheet-word').value) {
@@ -5921,6 +5949,7 @@
         wordSheetState[b.dataset.f + 'Open'] = true; wsLayout(); document.getElementById('word-sheet-' + b.dataset.f).focus();
     });
     document.getElementById('word-sheet-dict').addEventListener('input', function(e) { e.target.dataset.edited = '1'; });
+    document.getElementById('word-sheet-ko').addEventListener('input', function(e) { e.target.dataset.edited = '1'; wsGrow(); });
     document.getElementById('ws-reading-edit').addEventListener('click', function() {
         var box = document.getElementById('word-sheet-reading');
         box.hidden = false; this.hidden = true; box.focus(); box.select();
@@ -6316,7 +6345,7 @@
             (flash.revealed ?
                 '<hr class="fc-answer">' +
                 dictFormHtml(e, 'flash-dict') +
-                '<div class="flash-meaning' + (e.meaning ? '' : ' empty') + '">' + (e.meaning ? escapeHtml(e.meaning) : '（意味・メモなし）') + '</div>' +
+                '<div class="flash-meaning' + (meaningText(e) ? '' : ' empty') + '">' + (meaningText(e) ? escapeHtml(meaningText(e)) : '（意味・メモなし）') + '</div>' +
                 (e.context ? '<div class="flash-context">' + highlightIn(e.context, e.word) + '</div>' : '') +
                 '<button class="flash-speak" aria-label="読み上げ">' + VP_ICON + '</button>'
                 : '<div class="flash-hint">読みと意味を思い出したら、カードをタップしてめくる</div>') +
@@ -6498,7 +6527,7 @@
             '<div class="write-compare">' +
                 '<div class="write-box mine"><small>あなたの答え</small><div' + (mine ? '>' + escapeHtml(mine) : ' class="empty">（空欄）') + '</div></div>' +
                 '<div class="write-box"><small>' + writeDefLabel(e) + '</small><div>' + escapeHtml(writeDefOf(e)) + '</div></div>' +
-                (e.meaning && e.meaning !== writeDefOf(e) ? '<div class="write-box"><small>単語帳の意味</small><div>' + escapeHtml(e.meaning) + '</div></div>' : '') +
+                (meaningText(e) && meaningText(e) !== writeDefOf(e) ? '<div class="write-box"><small>単語帳の意味</small><div>' + escapeHtml(meaningText(e)) + '</div></div>' : '') +
                 (e[lastKey] && e[lastKey] !== mine ? '<div class="write-box"><small>前回の答え</small><div>' + escapeHtml(e[lastKey]) + '</div></div>' : '') +
             '</div>' +
             (e.context ? '<div class="flash-context">' + highlightIn(e.context, e.word) + '</div>' : '') +
@@ -6578,7 +6607,7 @@
     var wq = null;
     function wqMeaning(e) {
         if (e.writeDef) return e.writeDef;
-        var lines = String(e.meaning || '').split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
+        var lines = meaningText(e).split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
         if (e.dictForm && lines[0] === e.dictForm) lines.shift();
         // a note you wrote yourself may start with the 辞書形 (おとろえて → 衰える): it gives the answer away
         else if (lines.length > 1 && (e.dictForm || /(?:[てでただずば]|ない|ます|れる|せる|たら|よう|ろ)$/.test(e.word)) && /^[^\s、,，/／;；]{1,10}$/.test(lines[0]) && /[うくぐすつぬぶむるい]$/.test(lines[0])) lines.shift();
@@ -6667,7 +6696,7 @@
     function wordPos(e) {
         if (!posIds) posLoad();
         if (posIds[e.id]) return posIds[e.id];
-        var w = String(e.word || '').trim(), lines = String(e.meaning || '').split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
+        var w = String(e.word || '').trim(), lines = String(e.meaning || e.ko || '').split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
         var dict = e.dictForm || (lines.length > 1 && /^[^\s、,，/／;；]{1,10}$/.test(lines[0]) && /[うくぐすつぬぶむるい]$/.test(lines[0]) ? lines[0] : '');
         // a note that names the 辞書形: 「歯向かう」：…, …（ふくれる）
         var note0 = lines[0] || (wordDefinitions[w] || {}).jp || '', nm = /^「([^」]{2,10}[うくぐすつぬぶむるい])」：/.exec(note0) || /（([^（）]{1,9}[うくぐすつぬぶむる])）/.exec(note0);
@@ -8136,7 +8165,7 @@
             if (wlWeek === 'none' ? !!q : (!q || (q.lib === DEFAULT_LIB ? '' : q.lib + '~') + q.week !== wlWeek)) return false;
         }
         if (wlSearch) {
-            var hay = [e.word, e.reading || '', toHiragana(e.reading || ''), e.dictForm || '', e.meaning || ''].join(' ').toLowerCase();
+            var hay = [e.word, e.reading || '', toHiragana(e.reading || ''), e.dictForm || '', e.meaning || '', e.ko || ''].join(' ').toLowerCase();
             var needle = wlSearch.toLowerCase();
             if (hay.indexOf(needle) === -1 && hay.indexOf(toHiragana(needle)) === -1) return false;
         }
@@ -8228,8 +8257,8 @@
             return '<div class="word-item" data-id="' + e.id + '">' +
                 '<div class="word-item-word"><span class="word-item-no" aria-hidden="true">' + (i + 1) + '</span>' + entryWordHtml(e) + wordTypeHtml(e) + '<button class="word-item-speak" aria-label="「' + escapeHtml(e.word) + '」を読み上げ" title="読み上げ">' + VP_ICON + '</button>' + (isLearned(e) ? '<span class="word-learned" title="カードで3回続けて覚えた">覚えた</span>' : '') + '</div>' +
                 dictFormHtml(e, 'word-item-dict') +
-                '<div class="word-item-meaning' + (e.meaning ? '' : ' empty') + '">' + (e.meaning ? escapeHtml(e.meaning) : 'タップして意味・メモを追加') + '</div>' +
-                '<div class="word-item-def' + (e.writeDef ? '' : ' empty') + '">' + (e.writeDef ? '<b>書く練習</b>' + escapeHtml(e.writeDef) : '✎ タップして書く練習の定義を追加') + '</div>' +
+                '<div class="word-item-meaning' + (meaningText(e) ? '' : ' empty') + '">' + (meaningText(e) ? escapeHtml(meaningText(e)) : 'タップして意味・メモを追加') + '</div>' +
+                '<div class="word-item-def' + (e.writeDef ? '' : ' empty') + '">' + (e.writeDef ? '<b>書く練習</b>' + escapeHtml(e.writeDef) : PEN_ICON + 'タップして書く練習の定義を追加') + '</div>' +
                 (e.context ? '<div class="word-item-context">' + highlightIn(e.context, e.word) + (e.ctxTr ? '<div class="word-item-tr">' + escapeHtml(e.ctxTr) + '</div>' : '') + '</div>' : '') +
                 '<div class="word-item-meta"><span>' + (textbookLabel(e.qid) ? '<b class="word-item-qnum">' + escapeHtml(textbookLabel(e.qid)) + '</b>' : escapeHtml(e.source || '')) + (e.qid || e.source ? '・' : '') + d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() + '</span>' +
                 (e.qid && findQuestion(e.qid) ? '<button class="word-item-open" data-qid="' + e.qid + '">問題を見る</button>' : '') + '</div>' +
@@ -13687,8 +13716,8 @@
                 var ctx = sentenceAround(passage, w[0]) || (stem.length > 0 && sentenceAround(passage, stem)) || '';
                 openWordSheet({ word: w[0], context: ctx || '', qid: null, source: arSource() });
                 var m = document.getElementById('word-sheet-meaning');
-                if (!findWordEntry(w[0])) m.value = w[2];
-                wordSheetState.origMeaning = m.value;
+                if (!findWordEntry(w[0])) { if (isKorean(w[2])) document.getElementById('word-sheet-ko').value = w[2]; else m.value = w[2]; }          // the book's own meaning
+                wordSheetState.origMeaning = m.value; wordSheetState.origKo = document.getElementById('word-sheet-ko').value; wsLayout();
             });
         });
     }
@@ -15378,7 +15407,7 @@
                 wgo.addEventListener('click', function() {
                     var W = words(); if (!W.length) return;
                     var d = deckById(dk.value);
-                    go('単語帳・' + (d ? d.title + '・' + d.days[+dy.value - 1] : 'マイ単語帳'), [], { w: W.map(function(e) { return { word: e.word, reading: e.reading || '', meaning: e.meaning || '', qid: e.qid || 0 }; }) });
+                    go('単語帳・' + (d ? d.title + '・' + d.days[+dy.value - 1] : 'マイ単語帳'), [], { w: W.map(function(e) { return { word: e.word, reading: e.reading || '', meaning: meaningText(e), qid: e.qid || 0 }; }) });
                 });
             },
             gx: function() {
