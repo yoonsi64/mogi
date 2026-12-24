@@ -2777,6 +2777,7 @@
         pickClose();
         var s = document.createElement('div'), name = btn.dataset.name || '';
         s.className = 'pk-sheet';
+        var at0 = btn.closest('[lang]'); if (at0) s.lang = at0.lang;
         s.innerHTML = '<div class="pk-dim"></div><div class="pk-box"><div class="pk-top">' + name + '</div><div class="pk-menu" role="menu"' + (name ? ' aria-label="' + name + '"' : '') + '>' + items.map(function(x, i) {
             return (x.head ? '<div class="pk-grp">' + x.head + '</div>' : '') + '<button role="menuitemradio" data-i="' + i + '" aria-checked="' + !!x.on + '" class="' + (x.on ? 'on' : '') + (x.line ? ' line' : '') + '"><span>' + x.t + '</span>' +
                 (x.n !== undefined ? '<small>' + x.n + '</small>' : '') + PK_TICK + '</button>';
@@ -10794,7 +10795,8 @@
             noteSame: '{c}도 訓音이 「{h}」이므로 正答으로 處理했습니다(出題 漢字는 {a}).',
             noteWord: '{c}: 소리가 같은 다른 單語입니다.',
             strokeUnit: '劃', orderAria: '「{c}」 筆順 ({n}劃)',
-            list: '{lv} 漢字 目錄 ({n}字)', listHint: '漢字를 누르면 筆順이 나옵니다.', toList: '目錄',
+            kindN: '種類', cumN: '範圍', missB: '틀린 것만 ({n}問題)', about: '이 練習에 대하여',
+            list: '{lv} 漢字 目錄 ({n}字)', listB: '漢字 目錄', lvN: '級', sortN: '順序', listHint: '漢字를 누르면 筆順이 나옵니다.', toList: '目錄',
             sortBase: '基本順', sortRad: '部首順', rad: '部首',
             all: '全體', sortSnd: '長短音順', snd: ['長音 ː', '長·短音 ‣', '短音'],
             nm: '名', nmFull: '人名·地名用 漢字', nmHint: '名: 人名·地名用 漢字 (2級 {n}字)'
@@ -10822,14 +10824,18 @@
             try { window[d.rec].init(); } catch (e) {}
             done(true);
         };
-        if (window[d.data]) { after(); return; }
-        var s = document.createElement('script');
+        hjDataLoad(function(ok) { if (ok) setTimeout(after, 30); else done(false); });
+    }
+    // only the deck's data file: cb(true) at once when it is here already
+    function hjDataLoad(cb) {
+        var d = HJ;
+        if (window[d.data]) { cb(true); return; }
+        if (d.dataWait) { d.dataWait.push(cb); return; }
+        d.dataWait = [cb];
+        var s = document.createElement('script'), end = function(ok) { var w = d.dataWait; d.dataWait = null; w.forEach(function(f) { f(ok); }); };
         s.src = d.src;
-        s.onload = function() { setTimeout(after, 30); };
-        s.onerror = function() {
-            if (s.parentNode) s.parentNode.removeChild(s);
-            done(false);
-        };
+        s.onload = function() { end(!!window[d.data]); };
+        s.onerror = function() { if (s.parentNode) s.parentNode.removeChild(s); end(false); };
         document.head.appendChild(s);
     }
     // A deck with d.font (one file per level) shows 筆順 from the font: the file for a question's level is fetched while the
@@ -10902,24 +10908,11 @@
     function hjHun(s) { return HJ.hun ? HJ.hun(s) : s.split('|').join(' · '); }
     function hjLvName(lv, cum) { return HJ.lv[lv] + (cum ? HJ.t.upTo : ''); }
 
-    // the card (学ぶ › 教材 › 漢検)
+    // the card (学ぶ › 教材 › 漢検): the levels with how far each is, the chosen level's own page (hjWall), what to practise, and the start
+    function hjPct() { var all = hjCounts(HJ.lv.length - 1, hjOpt().kind, true); return all.n ? Math.round(all.ok / all.n * 100) : 0; }
     function hjCardHtml() {
-        var t = HJ.t, op = hjOpt(), open = !!libOpenNow[HJ.id], unit = op.kind === 'c' ? t.chars : op.kind === 'w' ? t.words : t.items;
-        var all = hjCounts(HJ.lv.length - 1, op.kind, true), pct = all.n ? Math.round(all.ok / all.n * 100) : 0;
+        var t = HJ.t, open = !!libOpenNow[HJ.id], pct = hjPct();
         var nc = HJ.total.c.reduce(function(a, b) { return a + b; }, 0), nw = HJ.total.w.reduce(function(a, b) { return a + b; }, 0);
-        var seg = function(name, val, list) {
-            return '<div class="hj-seg" role="group" data-k="' + name + '">' + list.map(function(x) {
-                return '<button type="button" data-v="' + x[0] + '" aria-pressed="' + (String(val) === x[0]) + '">' + x[1] + '</button>';
-            }).join('') + '</div>';
-        };
-        var cells = HJ.lv.map(function(name, i) {
-            var c = hjCounts(i, op.kind, op.cum), p = c.n ? Math.round(c.ok / c.n * 100) : 0;
-            return '<button type="button" class="hj-lv' + (i === op.lv ? ' on' : '') + '" data-lv="' + i + '" aria-pressed="' + (i === op.lv) + '">' +
-                '<span class="hj-lv-name">' + name + '</span><span class="hj-lv-n">' + c.n + unit + '</span>' +
-                '<span class="hj-lv-st"><span class="ok">' + HJ_ST_IC.ok + c.ok + '</span>' + (c.tr ? '<span class="tri">' + HJ_ST_IC.tri + c.tr + '</span>' : '') + '<span class="ng">' + HJ_ST_IC.ng + (c.ng - c.tr) + '</span></span>' +
-                '<span class="day-bar"><i style="width:' + p + '%"></i></span></button>';
-        }).join('');
-        var cur = hjCounts(op.lv, op.kind, op.cum);
         return '<section class="lib-card hj-card' + (open ? ' open' : '') + '" data-lib="' + HJ.id + '" lang="' + HJ.lang + '" style="--lib-color:' + HJ.color + '">' +
             '<button class="lib-head" aria-expanded="' + open + '">' +
                 (HJ.cover || HJ.pattern || libCoverPat(HJ.id) ? libCoverHtml(HJ, '') : '<span class="lib-cover" aria-hidden="true"><span>' + HJ.badge + '</span></span>') +
@@ -10928,41 +10921,115 @@
                     '<span class="lib-progress"><span class="lib-progress-track"><i style="width:' + pct + '%"></i></span><span class="lib-progress-num">' + pct + '%</span></span></span>' +
                 '<span class="lib-chevron" aria-hidden="true">›</span>' +
             '</button>' +
-            '<div class="lib-body">' +
-                '<div class="hj-opts">' + seg('kind', op.kind, [['c', t.kindC], ['w', t.kindW], ['b', t.kindB]]) +
-                    seg('cum', op.cum ? '1' : '0', [['0', t.own], ['1', t.cum]]) + (HJ.segs ? HJ.segs(op, seg) : '') + '</div>' +
-                '<div class="hj-levels">' + cells + '</div>' +
-                '<div class="hj-go-row"><button type="button" class="home-all-btn hj-go" data-miss="0">' + hjGoLabel(hjFmt(t.go, { lv: hjLvName(op.lv, op.cum), n: Math.min(HJ.size, cur.n) })) + '</button>' +
-                    '<button type="button" class="home-all-btn hj-go hj-go-miss" data-miss="1"' + (cur.ng ? '' : ' disabled') + '>' + hjGoLabel(hjFmt(t.miss, { n: cur.ng })) + '</button></div>' +
-                (t.list ? '<button type="button" class="home-all-btn hj-list-btn">' + hjGoLabel(hjFmt(t.list, { lv: HJ.lv[op.lv], n: HJ.total.c[op.lv] })) + '</button>' : '') +
-                '<div class="lib-info">' + t.info + '<br><span class="lib-notice">' + t.credit + '</span></div>' +
-            '</div></section>';
+            '<div class="lib-body">' + hjCardBody() + '</div></section>';
+    }
+    // what can be chosen under the page: [option, its menu's title, [[value, words] …]]
+    function hjChoices() {
+        var t = HJ.t;
+        return [['kind', t.kindN, [['c', t.kindC], ['w', t.kindW], ['b', t.kindB]]], ['cum', t.cumN, [[false, t.own], [true, t.cum]]]].concat(HJ.choices || []);
+    }
+    function hjCardBody() {
+        var t = HJ.t, op = hjOpt(), unit = op.kind === 'c' ? t.chars : op.kind === 'w' ? t.words : t.items, cur = hjCounts(op.lv, op.kind, op.cum), ab = !!(HJ.about);
+        var rail = HJ.lv.map(function(name, i) {
+            var c = hjCounts(i, op.kind, false), on = i === op.lv;
+            return '<button type="button" class="hj-lv' + (on ? ' on' : '') + '" data-lv="' + i + '" aria-pressed="' + on + '" aria-label="' + name + ' ' + c.ok + ' / ' + c.n + unit + '">' +
+                '<span>' + name.replace('級', '').replace(/[準Ⅱ]/g, '<i>$&</i>') + '</span><b><b style="width:' + (c.n ? c.ok / c.n * 100 : 0).toFixed(1) + '%"></b></b></button>';
+        }).join('');
+        return '<div class="hj-rail" role="group">' + rail + '</div>' +
+            '<div class="hj-top"><h3>' + hjLvName(op.lv, op.cum) + '</h3><small>' + cur.n.toLocaleString() + unit + '</small>' +
+                '<span class="hj-lv-st"><span class="ok">' + HJ_ST_IC.ok + cur.ok + '</span>' + (cur.tr ? '<span class="tri">' + HJ_ST_IC.tri + cur.tr + '</span>' : '') + '<span class="ng">' + HJ_ST_IC.ng + (cur.ng - cur.tr) + '</span></span></div>' +
+            '<div class="hj-wall"></div>' +
+            '<div class="hj-ch">' + hjChoices().map(function(c) { return pkBtn('hj-' + c[0] + '-' + HJ.id, c[2].filter(function(x) { return x[0] === op[c[0]]; })[0][1], c[1]); }).join('') +
+                (t.list ? '<button type="button" class="pg-act hj-list-btn" aria-label="' + hjFmt(t.list, { lv: HJ.lv[op.lv], n: HJ.total.c[op.lv] }) + '">' + t.listB + '</button>' : '') + '</div>' +
+            '<div class="hj-go-row"><button type="button" class="hj-go" data-miss="0">' + hjGoLabel(hjFmt(t.go, { lv: hjLvName(op.lv, op.cum), n: Math.min(HJ.size, cur.n) })) + '</button>' +
+                (cur.ng ? '<button type="button" class="hj-go hj-go-miss" data-miss="1" aria-label="' + hjFmt(t.miss, { n: cur.ng }) + '">' + hjGoLabel(hjFmt(t.missB, { n: cur.ng })) + '</button>' : '') + '</div>' +
+            '<button type="button" class="hj-about" aria-expanded="' + ab + '">' + t.about + '</button>' +
+            '<div class="lib-info"' + (ab ? '' : ' hidden') + '>' + t.info + '<br><span class="lib-notice">' + t.credit + '</span></div>';
+    }
+    // The page of the level: every character (and word) of the range in the data's order, pale until it is written, in ink once the
+    // last answer was ○, in red (△: its own colour) when it was ×. An SVG, so that it is about the same size with 50 characters
+    // or with 2,000. w: the width it has, in px
+    function hjWallSvg(w) {
+        var op = hjOpt(), all = hjItems(), parts = [], n = 0, GAP = 0.6;
+        ['c', 'w'].forEach(function(k) {
+            if (op.kind !== 'b' && op.kind !== k) return;
+            var l = all[k].filter(function(x) { return hjInRange(x.l, op.lv, op.cum); }).map(function(x) {
+                var s = hjStore[k][x.id], u = Array.from(x.a);
+                n += u.length + (k === 'w' ? GAP : 0);
+                return [u, !s || (s.s !== 1 && s.s !== 0) ? '' : s.s === 1 ? 'y' : s.tri ? 't' : 'n'];
+            });
+            if (l.length) parts.push([k, l]);
+        });
+        if (!n) return '';
+        var cols = Math.max(8, Math.round(w / Math.min(36, Math.sqrt(w * 300 / n)))), y = 0, out = '';
+        // one line: [[characters, class, x of the first] …], a new <tspan> where the colour changes
+        var line = function(row) {
+            var h = '', run = null, end = function() { if (run) h += '<tspan' + (run.c ? ' class="' + run.c + '"' : '') + ' x="' + run.x.join(' ') + '">' + run.t + '</tspan>'; run = null; };
+            row.forEach(function(it) {
+                it[0].forEach(function(ch, j) {
+                    if (run && (run.c !== it[1] || ch.length > 1 || run.solo)) end();
+                    if (!run) run = { c: it[1], x: [], t: '', solo: ch.length > 1 };
+                    run.x.push(+((it[2] + j + 0.5) * 10).toFixed(1)); run.t += escapeHtml(ch);
+                });
+            });
+            end();
+            out += '<text y="' + (y * 10 + 8.2).toFixed(1) + '">' + h + '</text>'; y++;
+        };
+        parts.forEach(function(p, pi) {
+            var i, row = [], x = 0;
+            if (pi) y += 0.7;
+            if (p[0] === 'c') { for (i = 0; i < p[1].length; i += cols) line(p[1].slice(i, i + cols).map(function(it, j) { return [it[0], it[1], j]; })); return; }
+            p[1].forEach(function(it) {          // words: whole, and the line's spare room goes between them
+                var len = it[0].length;
+                if (row.length && x + len > cols) {
+                    var add = (cols - x + GAP) / Math.max(1, row.length - 1);
+                    line(row.map(function(o, j) { return [o[0], o[1], o[2] + add * j]; })); row = []; x = 0;
+                }
+                row.push([it[0], it[1], x]); x += len + GAP;
+            });
+            if (row.length) line(row);
+        });
+        var c = hjCounts(op.lv, op.kind, op.cum);
+        return '<svg viewBox="0 0 ' + cols * 10 + ' ' + (y * 10).toFixed(1) + '" role="img" aria-label="' + hjLvName(op.lv, op.cum) + ' ○' + c.ok + ' ×' + c.ng + ' / ' + c.n + '">' + out + '</svg>';
+    }
+    // drawn when the card is open and on the screen (the deck's data comes then), and again when its width changes
+    function hjWall(box, deck) {
+        var w = box.clientWidth, cur = HJ;
+        if (!w || !box.isConnected || +box.dataset.w === w) return;
+        hjUse(deck);
+        if (hjData()) { box.dataset.w = w; box.innerHTML = hjWallSvg(w); box.style.minHeight = ''; }
+        else {
+            if (!box.style.minHeight) box.style.minHeight = '180px';
+            hjDataLoad(function(ok) { if (ok) hjWall(box, deck); else box.style.minHeight = ''; });
+        }
+        hjUse(cur);
     }
     function hjBindCard() {
         var card = document.querySelector('.hj-card[data-lib="' + HJ.id + '"]'), deck = HJ;
         if (!card) return;
-        var redraw = function() {
-            var y = window.scrollY, tmp = document.createElement('div');
-            tmp.innerHTML = hjCardHtml();
-            card.parentNode.replaceChild(tmp.firstChild, card);
-            hjBindCard();
-            window.scrollTo(0, y);
-        };
-        card.querySelectorAll('.hj-seg button').forEach(function(b) {
-            b.addEventListener('click', function() {
-                hjUse(deck);
-                var k = b.parentNode.dataset.k;
-                hjSetOpt(k, k === 'cum' ? b.dataset.v === '1' : b.dataset.v); redraw();
+        var body = card.querySelector('.lib-body'), seen = null;
+        var on = function(sel, fn) { body.querySelectorAll(sel).forEach(function(b) { b.addEventListener('click', function() { hjUse(deck); fn(b); }); }); };
+        var bind = function() {
+            var box = body.querySelector('.hj-wall');
+            on('.hj-lv', function(b) { hjSetOpt('lv', +b.dataset.lv); redraw('.hj-lv.on'); });
+            on('.hj-go', function(b) { openHanja(b.dataset.miss === '1'); });
+            on('.hj-list-btn', function() { openHanjaList(); });
+            on('.hj-about', function(b) { HJ.about = !HJ.about; b.setAttribute('aria-expanded', HJ.about); body.querySelector('.lib-info').hidden = !HJ.about; });
+            hjChoices().forEach(function(c) {
+                var id = 'hj-' + c[0] + '-' + HJ.id;
+                pickBind(id, function() { return c[2]; }, function() { hjUse(deck); return hjOpt()[c[0]]; }, function(v) { hjUse(deck); hjSetOpt(c[0], v); redraw('#' + id); });
             });
-        });
-        card.querySelectorAll('.hj-lv').forEach(function(b) {
-            b.addEventListener('click', function() { hjUse(deck); hjSetOpt('lv', +b.dataset.lv); redraw(); });
-        });
-        card.querySelectorAll('.hj-go').forEach(function(b) {
-            b.addEventListener('click', function() { hjUse(deck); openHanja(b.dataset.miss === '1'); });
-        });
-        var lb = card.querySelector('.hj-list-btn');
-        if (lb) lb.addEventListener('click', function() { hjUse(deck); openHanjaList(); });
+            if (seen) seen.disconnect();
+            seen = new ResizeObserver(function() { hjWall(box, deck); });
+            seen.observe(box); hjWall(box, deck);
+        };
+        var redraw = function(sel) {
+            var pct = hjPct(), b;
+            body.innerHTML = hjCardBody(); bind();
+            card.querySelector('.lib-progress-track i').style.width = pct + '%'; card.querySelector('.lib-progress-num').textContent = pct + '%';
+            if ((b = body.querySelector(sel))) b.focus({ preventScroll: true });
+        };
+        bind();
     }
 
     // ---------- the practice ----------
@@ -11078,7 +11145,18 @@
         if (hj) hj.cache = { key: key, list: list };
         return list;
     }
-    function hjListRender() {
+    // a character's sounds, each with its meanings: '오를 우ː|오른(쪽) 우ː' → [['우ː', ['오를', '오른(쪽)']]]
+    function hjSounds(hun) {
+        var o = [];
+        hun.split('|').forEach(function(s) {
+            var k = s.lastIndexOf(' '), snd = s.slice(k + 1), m = s.slice(0, Math.max(0, k)), e = o.filter(function(x) { return x[0] === snd; })[0];
+            if (!e) o.push(e = [snd, []]);
+            if (m) e[1].push(m);
+        });
+        return o;
+    }
+    // like a dictionary, in two columns: the character, its sound, and under it the meaning (several sounds: a line each)
+    function hjListRender(focus) {
         var t = HJ.t, v = document.getElementById('hj-view'), body = v.querySelector('.hj-body'), list = hjListChars(hj.lv), D = hjData(), sort = hjListSort();
         var grouped = sort !== 'b' || hj.lv < 0, sorts = [['b', t.sortBase]];
         var names = !!(D.nm && t.nm) && list.some(function(o) { return hjIsName(o.x.a); });
@@ -11090,32 +11168,24 @@
         };
         hj.sel = null;
         body.className = 'rp-body hj-body hj-list';
-        v.querySelector('.hj-status').textContent = hjListLvName() + ' · ' + list.length.toLocaleString() + t.chars;
+        v.querySelector('.hj-status').textContent = '';          // (how many: beside the level)
         v.querySelector('.hj-foot').innerHTML = '';
-        body.innerHTML = '<div class="hj-ls-lv" role="group">' + (t.all ? '<button type="button" data-lv="-1" aria-pressed="' + (hj.lv < 0) + '">' + t.all + '</button>' : '') +
-            HJ.lv.map(function(n, i) {
-                return '<button type="button" data-lv="' + i + '" aria-pressed="' + (i === hj.lv) + '">' + n + '</button>';
-            }).join('') + '</div>' +
-            '<div class="hj-ls-bar"><p class="hj-ls-hint">' + t.listHint + (names && t.nmHint ? '<br><span class="hj-ls-nmk">' + hjFmt(t.nmHint, { n: Array.from(D.nm).length }) + '</span>' : '') + '</p>' +
-                (sorts.length > 1 ? '<div class="hj-seg hj-ls-sort" role="group">' + sorts.map(function(o) {
-                    return '<button type="button" data-v="' + o[0] + '" aria-pressed="' + (sort === o[0]) + '">' + o[1] + '</button>';
-                }).join('') + '</div>' : '') + '</div>' +
-            '<div class="hj-ls-all' + (sort === 'r' ? ' rad' : grouped ? ' grp' : '') + '">' + (grouped ? '' : '<div class="hj-ls-grid">') + list.map(function(o, i) {
+        body.innerHTML = pgHead(pkBtn('hj-ls-lv', hjListLvName(), t.lvN), list.length.toLocaleString() + t.chars, sorts.length > 1 ? pkBtn('hj-ls-by', sorts.filter(function(o) { return o[0] === sort; })[0][1], t.sortN) : '') +
+            '<p class="hj-ls-hint">' + t.listHint + (names && t.nmHint ? '<br>' + hjFmt(t.nmHint, { n: Array.from(D.nm).length }) : '') + '</p>' +
+            '<div class="hj-ls-all' + (sort === 'r' ? ' rad' : '') + '">' + (grouped ? '' : '<div class="hj-ls-g"><div class="hj-ls-grid">') + list.map(function(o, i) {
                 var head = '';
                 if (grouped && (!i || list[i - 1].g !== o.g)) {
                     var k = 0; while (i + k < list.length && list[i + k].g === o.g) k++;
-                    head = (i ? '</div></div>' : '') + '<div class="hj-ls-g"><h4 class="hj-ls-rad">' + headOf(o, k) + '</h4><div class="hj-ls-grid">';
+                    head = (i ? '</div></div>' : '') + '<div class="hj-ls-g' + (k === 1 ? ' one' : '') + '"><h4 class="hj-ls-rad">' + headOf(o, k) + '</h4><div class="hj-ls-grid">';
                 }
-                var nm = names && hjIsName(o.x.a);
-                return head + '<button type="button" class="hj-ls-c' + (nm ? ' nm' : '') + '" data-i="' + i + '">' + (nm ? '<i class="hj-ls-nm" title="' + t.nmFull + '">' + t.nm + '</i>' : '') +
-                    '<b class="hj-han">' + escapeHtml(o.x.a) + '</b><span>' + escapeHtml(hjHun(o.x.hun)) + '</span></button>';
-            }).join('') + (grouped && list.length ? '</div></div></div>' : '</div></div>');
-        body.querySelectorAll('.hj-ls-sort button').forEach(function(b) {
-            b.addEventListener('click', function() { setSetting('hanjaListSort', b.dataset.v); hj.top = 0; hjListRender(); });
-        });
-        body.querySelectorAll('.hj-ls-lv button').forEach(function(b) {
-            b.addEventListener('click', function() { hj.lv = +b.dataset.lv; hj.top = 0; hjListRender(); });
-        });
+                var snd = hjSounds(o.x.hun);
+                return head + '<button type="button" class="hj-ls-c" data-i="' + i + '"><b class="hj-han">' + escapeHtml(o.x.a) + '</b><span class="hj-ls-t' + (snd.length > 1 ? ' many' : '') + '">' +
+                    snd.map(function(s) { return '<span><b>' + escapeHtml(s[0]) + '</b> <span>' + escapeHtml(s[1].join(' · ')) + '</span></span>'; }).join('') + '</span>' +
+                    (names && hjIsName(o.x.a) ? '<i class="hj-ls-nm" title="' + t.nmFull + '">' + t.nm + '</i>' : '') + '</button>';
+            }).join('') + (list.length || !grouped ? '</div></div></div>' : '</div>');
+        pickBind('hj-ls-lv', function() { return (t.all ? [[-1, t.all, HJ.total.c.reduce(function(a, b) { return a + b; }, 0).toLocaleString() + t.chars]] : []).concat(HJ.lv.map(function(n, i) { return [i, n, HJ.total.c[i] + t.chars]; })); },
+            function() { return hj.lv; }, function(l) { hj.lv = l; hj.top = 0; hjListRender('hj-ls-lv'); });
+        pickBind('hj-ls-by', function() { return sorts; }, function() { return sort; }, function(s) { setSetting('hanjaListSort', s); hj.top = 0; hjListRender('hj-ls-by'); });
         body.querySelector('.hj-ls-all').addEventListener('click', function(e) {
             var b = e.target.closest ? e.target.closest('.hj-ls-c') : null;
             if (!b) return;
@@ -11123,9 +11193,8 @@
             hjListShow(+b.dataset.i);
         });
         body.scrollTop = hj.top;
+        if (typeof focus === 'string') document.getElementById(focus).focus({ preventScroll: true });
         if (hj.lv >= 0) hjFontNeed(list.map(function(o) { return o.x.a; }));      // one level: its 楷書 file now; 全體: when a character is opened
-        var on = body.querySelector('.hj-ls-lv button[aria-pressed="true"]'), bar = body.querySelector('.hj-ls-lv');
-        if (on && bar) bar.scrollLeft = Math.max(0, on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2);
     }
     function hjListShow(i) {
         var t = HJ.t, v = document.getElementById('hj-view'), body = v.querySelector('.hj-body'), foot = v.querySelector('.hj-foot'), list = hjListChars(hj.lv);
@@ -11525,7 +11594,7 @@
         t: {
             title: '漢検 書き取り練習', sub: '日本漢字能力検定', range: '10級〜2級',
             chars: '字', words: '語', items: '問', kindC: '漢字', kindW: '単語', kindB: '両方', own: 'この級だけ', cum: '下の級も',
-            pCtx: '例文', pYomi: '音・訓',
+            kindN: '種類', cumN: '範囲', missB: '×だけ（{n}問）', about: 'この練習について',
             upTo: 'まで', go: '{lv}を練習（{n}問）', miss: '×だけ練習（{n}問）',
             info: '日本漢字能力検定（漢検）10級〜2級の配当漢字（2020年度からの配当）と、その字で書ける単語。例文の――線のカタカナか、音・訓の読みを見て、新字体で書きます。例文がない字・語は読みで出します。',
             credit: '級: hoffmannjp/kanken-json (MIT) · 読み: KANJIDIC2・Kanjium (CC BY-SA 4.0) · 単語: JMdict・JmdictFurigana (CC BY-SA 4.0) · 例文: <a href="https://tatoeba.org/ja/" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR) · 筆順: KanjiVG (CC BY-SA 3.0)',
@@ -11546,7 +11615,7 @@
             strokeUnit: '画', orderAria: '「{c}」の筆順（{n}画）'
         },
         // the third choice on the card: the prompt style
-        segs: function(op, seg) { return seg('p', op.p === 'y' ? 'y' : 'c', [['c', HJ_KK.t.pCtx], ['y', HJ_KK.t.pYomi]]); },
+        choices: [['p', '出し方', [['c', '例文を見て書く'], ['y', '音・訓を見て書く']]]],
         // readings as text: 音 in katakana, 訓 with its okurigana after '-', 「テン・あめ／あま」
         hun: function(s) {
             var on = [], kun = [];

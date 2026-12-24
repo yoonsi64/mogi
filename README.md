@@ -83,4 +83,5 @@ Where a book's questions came from a different printing than the user's own copy
 - A choice (the shelf, the order, a filter) is a word with ▾ that opens a menu: `pkBtn` makes the button (its name is the menu's title), `pickBind` or `pickOpen` the menu, `pkSay` changes what it says. A filter in force is blue. Every menu is a sheet at the bottom of the screen (`.pk-sheet`): rows of 52px, how many there are on the right, a tick at the one in force; it closes with a choice, a tap above it, a pull downwards, Escape or the phone's Back.
 - Something to do there (編集, クイズ, 書き出す, すべて開く) is a blue word: `pg-act`. A switch (覚えた語を隠す) is `pg-tog`.
 - No grey boxes, no pills; cards, search boxes and buttons have the same corners (8–10px), and cards stand 8px apart.
+- The cards of 漢検 書き取り練習 and 漢字 쓰기 練習 show the level's own page (`hjWall`): every character of it, pale until written, black after ○, red after ×. The 漢字 目錄 is set like a dictionary, in two columns (`hjListRender`).
 - 한글 anywhere on the page is marked as Korean by itself (`koText`), so that it is set in one typeface.
