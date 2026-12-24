@@ -3628,9 +3628,10 @@
     var currentWordSort = 'new';
 
     function saveWordList() {
-        wordList.forEach(function(e) { if (!activeDeck) fillDictForm(e); autoBracketFurigana(e); });
-        if (!activeDeck) setTimeout(checkDictForms, 500);
-        localStorage.setItem(activeDeck ? deckStoreKey(activeDeck) : 'jlptWordList', JSON.stringify(wordList));
+        if (activeDeck) { deckSave(); return; }          // a word book: only what you changed in it
+        wordList.forEach(function(e) { fillDictForm(e); autoBracketFurigana(e); });
+        setTimeout(checkDictForms, 500);
+        localStorage.setItem('jlptWordList', JSON.stringify(wordList));
     }
     // ---------- 辞書形: 関わっている → 関わる, 勧められた → 勧める, 高かった → 高い ----------
     // Rule-based: every way back to a dictionary form is collected; words the app already knows come first.
@@ -4001,24 +4002,83 @@
 
     // ===== 単語帳: 厳選デッキ (curated decks). Picking one swaps the cards shown and studied; each deck keeps its own
     // progress (覚え具合・次に出る日・メモ) in localStorage under jlptDeck_<id>. Leaving the 単語帳 goes back to マイ単語帳.
+    // Kept there is only what you changed: the cards that differ from the book, each with its id and the fields that differ
+    // ([{ id, srs, due, lastReviewed }, { id, meaning }]). The rest is read from the book every time, so a card corrected in
+    // the book is correct here too. Until 2026-12-24 the first card studied saved the whole book (0.5 to 1 million characters
+    // of the 5 million or so a browser keeps). Such a save (also one from an old backup or another device) is still read,
+    // and deckTidy writes it anew as the changes only.
     var activeDeck = null, myWordList = null;
     function myWords() { return activeDeck ? (myWordList || []) : wordList; }
     function deckById(id) { return WORD_DECKS.filter(function(d) { return d.id === id; })[0] || null; }
     function deckStoreKey(id) { return 'jlptDeck_' + id; }
-    function loadDeckWords(d) {
-        var saved = loadJSON(deckStoreKey(d.id), []), byId = {};
-        if (Array.isArray(saved)) saved.forEach(function(e) { if (e && e.id) byId[e.id] = e; });
+    // always the book's own, never kept (a book's words are in their 辞書形)
+    var DECK_BOOK = { id: 1, qid: 1, added: 1, source: 1, context: 1, ctxTr: 1, others: 1, deckDay: 1, wtype: 1, dictForm: 1, dictFor: 1, dictAlts: 1, dictChecked: 1 };
+    // the fields of card e that are yours and not the book's (w). whole: e comes from a save of the whole book, where the
+    // book's text of that day looks like a change: the 辞書形 once written above a meaning and the (する)/(な) once written
+    // after it, readings without their 〜, furigana placed by the app, and the former texts of cards corrected since
+    // (WORD_DECK_WAS in words.*.js)
+    function deckOwn(w, e, whole) {
+        var own = {}, was = whole && WORD_DECK_WAS[w.id] || [];
+        var sameRd = function() { var a = toHiragana(e.reading || ''), b = toHiragana(w.reading || ''); return a === b || '〜' + a === b || was.indexOf(e.reading) >= 0; };
+        Object.keys(e).forEach(function(k) {
+            var v = e[k];
+            if (DECK_BOOK[k] || v === w[k] || v === undefined || v === null || (v === '' && w[k] === undefined)) return;
+            if (k === 'reading' && sameRd()) return;
+            if (k === 'furigana') {
+                var c = { word: e.word || w.word, reading: e.reading }; autoBracketFurigana(c);
+                if ((whole && sameRd()) || v === (c.furigana || '')) return;
+            }
+            if (whole && k === 'meaning') {
+                if (e.dictForm && v.indexOf(e.dictForm + '\n') === 0) v = v.slice(e.dictForm.length + 1);
+                if (v === w.meaning || (w.wtype && v === w.meaning + '\u3000（' + w.wtype + '）')) return;
+            }
+            if (was.length && (k === 'word' || k === 'reading' || k === 'meaning') && was.indexOf(v) >= 0) return;
+            own[k] = v;
+        });
+        return own;
+    }
+    function deckSaved(d) { var l = loadJSON(deckStoreKey(d.id), []); return Array.isArray(l) ? l : []; }
+    function deckIsWhole(e) { return !!e && e.context !== undefined; }          // (the changes alone never have the book's sentence)
+    // the book's cards with what was kept put in
+    function deckCards(d, saved) {
+        var byId = {};
+        saved.forEach(function(e) { if (e && e.id) byId[e.id] = e; });
         return d.words.map(function(w) {
-            if (!byId[w.id]) return JSON.parse(JSON.stringify(w));
-            var e = Object.assign(JSON.parse(JSON.stringify(w)), byId[w.id], { context: w.context, ctxTr: w.ctxTr, others: w.others, source: w.source, deckDay: w.deckDay });
-            if (e.dictForm && String(e.meaning || '').indexOf(e.dictForm + '\n') === 0) e.meaning = e.meaning.slice(e.dictForm.length + 1);          // until 2026-12-24 a 辞書形 worked out by rule was written above a book's meaning, often a wrong one (励ます: 励る); a book's words are in their 辞書形
-            delete e.dictForm; delete e.dictFor; delete e.dictAlts; delete e.dictChecked;
-            if (w.wtype) { e.wtype = w.wtype; if (e.meaning === w.meaning + '\u3000（' + w.wtype + '）') e.meaning = w.meaning; } else delete e.wtype;   // the book's (する)/(な), once kept at the end of the meaning, is a badge now
-            if (/^[〜～]/.test(w.reading || '') && '〜' + e.reading === w.reading) e.reading = w.reading;   // saved before 〜 readings kept their 〜 (のすえ → 〜のすえ); a reading the user changed stays
-            if (!w.furigana && e.furigana && toHiragana(e.reading || '') === toHiragana(w.reading || '')) e.furigana = '';   // placed again with the current furigana rules (the deck's reading, unchanged by the user)
-            return e;
+            var e = JSON.parse(JSON.stringify(w)), k = byId[w.id];
+            return k ? Object.assign(e, deckIsWhole(k) ? deckOwn(w, k, true) : k) : e;
         });
     }
+    // what is to be kept of these cards
+    function deckPack(d, cards) {
+        var byId = {}, out = [];
+        d.words.forEach(function(w) { byId[w.id] = w; });
+        cards.forEach(function(e) {
+            var own = byId[e.id] ? deckOwn(byId[e.id], e) : {};
+            if (Object.keys(own).length) out.push(Object.assign({ id: e.id }, own));
+        });
+        return out;
+    }
+    function deckSave() { var d = deckById(activeDeck); if (d) localStorage.setItem(deckStoreKey(d.id), JSON.stringify(deckPack(d, wordList))); }
+    function loadDeckWords(d) { return deckCards(d, deckSaved(d)); }
+    // Saves of whole books become the changes only, once after start. With オンライン保存 on it waits until the online copy has been
+    // looked at: a write counts as made now, and would win over newer studying on another device. A save is replaced only
+    // when what is written gives back the very same cards.
+    var deckTidied = false;
+    function deckTidy() {
+        var st = (window.mogiCloud || {}).state || 'off';
+        if (deckTidied || isResettingAll || (st !== 'off' && st !== 'on')) return;
+        deckTidied = true;
+        WORD_DECKS.forEach(function(d) {
+            var saved = deckSaved(d);
+            if (!saved.some(deckIsWhole)) return;
+            if (activeDeck === d.id) { try { deckSave(); } catch (e) {} return; }
+            var cards = deckCards(d, saved), pack = deckPack(d, cards);
+            if (JSON.stringify(deckCards(d, pack)) !== JSON.stringify(cards)) return;
+            try { localStorage.setItem(deckStoreKey(d.id), JSON.stringify(pack)); } catch (e) {}
+        });
+    }
+    setTimeout(deckTidy, 1500);
+    document.addEventListener('mogi-cloud', function() { setTimeout(deckTidy, 1000); });
     function switchDeck(id) {
         id = id || null;
         if (id === activeDeck) return;
@@ -4073,7 +4133,7 @@
         return deckSortBy;
     }
     function deckSortSet(v) { deckSortBy = v; try { localStorage.setItem('jlptDeckSort', v); } catch (e) {} }
-    function deckSavedList(d) { return activeDeck === d.id ? wordList : loadJSON(deckStoreKey(d.id), []); }
+    function deckSavedList(d) { return activeDeck === d.id ? wordList : deckSaved(d); }          // (reviews only: a save has no cards you have not touched)
     function deckLastStudied(list) {
         var t = 0;
         (Array.isArray(list) ? list : []).forEach(function(e) {
@@ -5810,7 +5870,7 @@
         }
         if (!isNew && !st.editId) addWordPlace(entry, st.qid, (st.qid && findQuestion(st.qid)) ? qWhere(findQuestion(st.qid), '') + '・' + qTypeName(findQuestion(st.qid)) : (st.source || ''), st.context);
         else if (st.context && (isNew || !entry.context)) entry.context = st.context;
-        var twin = wordList.find(function(e) { return e !== entry && normWord(e.word) === normWord(entry.word); });
+        var twin = activeDeck ? null : wordList.find(function(e) { return e !== entry && normWord(e.word) === normWord(entry.word); });          // (a book has two cards for some words: 縁 えん and 縁 ふち)
         var mergedNote = false;
         if (twin) {                       // changed into a word that already has a card: one card for both
             mergeWordInto(entry, twin);
@@ -17820,10 +17880,7 @@
     // every word entry: マイ単語帳 and each book deck (from its saved progress; the open deck from memory)
     function badgeWordEntries() {
         var deck = [];
-        WORD_DECKS.forEach(function(d) {
-            var list = activeDeck === d.id ? wordList : loadJSON(deckStoreKey(d.id), []);
-            if (Array.isArray(list)) deck = deck.concat(list);
-        });
+        WORD_DECKS.forEach(function(d) { deck = deck.concat(deckSavedList(d)); });
         return { mine: myWords(), deck: deck };
     }
     // studied at least once in カード or 書いて覚える
