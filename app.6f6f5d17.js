@@ -2347,6 +2347,8 @@
             ];
         } else if (tab === 'records') {
             items = [['stats', '統計'], ['dashboard', '成績表'], ['collection', 'コレクション']];
+        } else if (tab === 'words') {
+            items = [['decks', '単語帳'], ['quiz', '文字・語彙クイズ']];
         }
         if (!items) { subnav.classList.remove('show'); subnav.innerHTML = ''; return; }
         subnav.innerHTML = items.map(function(it) {
@@ -2368,7 +2370,7 @@
             else if (sub === 'grammar') showGrammarIndex();
             else showLibrary();
         } else if (tab === 'words') {
-            showWordList();
+            if (sub === 'quiz') vqSetup(); else showWordList();
         } else if (tab === 'records') {
             currentRecordsSub = sub;
             if (sub === 'dashboard') showDashboard(); else showStats();
@@ -4164,9 +4166,9 @@
     }
     function deckSortHtml() {
         var cur = deckSortGet();
-        return '<div class="sort-controls lib-sort wl-deck-sort" role="group" aria-label="単語帳の並び替え"><span class="lib-sort-label" aria-hidden="true">並び替え</span><span class="seg sort-seg">' +
-            DECK_SORTS.map(function(x) { var on = x[0] === cur && !deckEditing; return '<button data-sort="' + x[0] + '" class="' + (on ? 'active' : '') + '" aria-pressed="' + on + '">' + x[1] + '</button>'; }).join('') + '</span>' +
-            '<button class="lib-edit-btn' + (deckEditing ? ' active' : '') + '" aria-pressed="' + deckEditing + '">' + (deckEditing ? '完了' : '編集') + '</button></div>' +
+        return '<div class="wl-deck-sort" role="group" aria-label="単語帳の並び替え">' +
+            DECK_SORTS.map(function(x) { var on = x[0] === cur && !deckEditing; return '<button data-sort="' + x[0] + '" class="' + (on ? 'active' : '') + '" aria-pressed="' + on + '">' + x[1] + '</button>'; }).join('') +
+            '<button class="wl-deck-edit" aria-pressed="' + deckEditing + '">' + (deckEditing ? '完了' : '編集') + '</button></div>' +
             (deckEditing ? '<div class="lib-edit-note">≡ をドラッグして単語帳の並びを変えると、それが「標準」の順になります。</div>' : '');
     }
     function deckSaveOrder(sh) {
@@ -4197,8 +4199,7 @@
             var meta = escapeHtml((bk.publisher ? bk.publisher + '・' : '') + (bk.schedule && bk.schedule.length ? bk.schedule.length + (bk.unit || '日分') + '・' : '') + d.words.length + '語');
             html += card(d.id, deckTitleHtml(d.title), meta, cover, bk.color || DECK_INK[i % DECK_INK.length], saved, d.words.length, !!(bk.schedule && bk.schedule.length));
         });
-        box.innerHTML = vqEntryHtml() + '<div class="wl-modes-label">単語帳を選ぶ</div>' + (WORD_DECKS.length > 1 ? deckSortHtml() : '') + '<div class="wl-shelf-list">' + html + '</div>';
-        document.getElementById('vq-open').addEventListener('click', vqSetup);
+        box.innerHTML = (WORD_DECKS.length > 1 ? deckSortHtml() : '') + '<div class="wl-shelf-list">' + html + '</div>';
         box.querySelectorAll('.wl-shelf-head').forEach(function(h) { h.addEventListener('click', function() {
             var id = h.parentNode.dataset.deck, d = deckById(id);
             if (deckEditing && id) return;
@@ -4217,10 +4218,10 @@
             deckEditing = false; deckSortSet(b.dataset.sort); deckShownOrder = null; deckRedraw();
             var nb = box.querySelector('.wl-deck-sort button[data-sort="' + b.dataset.sort + '"]'); if (nb) nb.focus({ preventScroll: true });
         }); });
-        var deb = box.querySelector('.wl-deck-sort .lib-edit-btn');
+        var deb = box.querySelector('.wl-deck-edit');
         if (deb) deb.addEventListener('click', function() {
             deckEditing = !deckEditing; if (deckEditing) deckSortSet('std'); deckShownOrder = null; deckRedraw();
-            var nb = box.querySelector('.wl-deck-sort .lib-edit-btn'); if (nb) nb.focus({ preventScroll: true });
+            var nb = box.querySelector('.wl-deck-edit'); if (nb) nb.focus({ preventScroll: true });
         });
         // 編集: a ≡ on each book (drag it, or ↑ ↓ keys); letting go saves the order as 標準
         var books = box.querySelector('.wl-books');
@@ -8332,7 +8333,7 @@
 
     function showWordList() {
         setAnswerMode(false);
-        setNav('words');
+        setNav('words', 'decks');
         if (vqDeck) { var was = vqDeck; vqDeck = null; switchDeck(was[0]); wlWeek = was[1]; syncDaySelect(); }          // back from the 文字・語彙クイズ: the book that was open
         quizView.style.display = 'none'; dashboardView.style.display = 'none'; statsView.style.display = 'none'; bookmarksView.style.display = 'none'; mistakesView.style.display = 'none'; settingsView.style.display = 'none';
         wordlistView.style.display = 'block';
@@ -20165,7 +20166,7 @@
     }
 
     // ===== 文字・語彙クイズ: questions about the words of the word books, asked as the test asks them =====
-    // Opened from the top of the 単語 page. It is played on the 文型クイズ's screens: the frame, 解答履歴, 正しい文, the setup page's
+    // The second tab of the 単語 page. It is played on the 文型クイズ's screens: the frame, 解答履歴, 正しい文, the setup page's
     // look and the rules by which a question rests and comes back are the same functions; gidxQuiz with w: 1 is a quiz of
     // this kind ({ w: 1, items: [{ t, k }], … }), and what differs is here. The questions are in wordbank.*.js (its head says
     // how a row is laid out), written for the app: none is a question of a book. A row names a word-book card, and the
@@ -20174,7 +20175,7 @@
     //   b  文脈規定: the word is taken out of its sentence, choose it among four of the same form
     // What is kept: VQ_REST_KEY, laid out as GIDX_REST_KEY, by the question's kind and card id (y:spd1-101-034); it is not
     // part of the 統計. 苦手 = words missed in the 文字・語彙 questions of the 教材, and words whose last answer here was wrong.
-    var VQ_SRC = 'wordbank.afeea30a.js', VQ_N = 4000, vqBank = null, vqLoading = false, vqWaiters = [];          // VQ_N: how many there are, for the 単語 page (check-data compares it)
+    var VQ_SRC = 'wordbank.afeea30a.js', vqBank = null, vqLoading = false, vqWaiters = [];
     var VQ_KINDS = [['y', '漢字読み', '下線の読み方を選ぶ'], ['b', '文脈規定', '（　）の言葉を選ぶ']];
     var VQ_IDS = VQ_KINDS.map(function(t) { return t[0]; });
     var VQ_DIR = { y: '＿＿＿の言葉の読み方として最もよいものを、1・2・3・4から一つ選びなさい。', b: '（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。' };
@@ -20246,19 +20247,12 @@
         if ([0, 3, 4].indexOf(S.d) < 0) S.d = 0;
         return S;
     }
-    // the card at the top of the 単語 page
-    function vqEntryHtml() {
-        var R = loadJSON(VQ_RESUME_KEY, null), on = R && Array.isArray(R.items) && R.pos >= 0 && R.pos < R.items.length;
-        return '<div class="wl-modes-label">クイズ</div><section class="lib-card vq-entry"><button class="lib-head" id="vq-open"><span class="lib-cover vq-cover" aria-hidden="true"><span>語彙</span></span>' +
-            '<span class="lib-head-text"><span class="lib-title">文字・語彙クイズ</span><span class="lib-meta">漢字読み・文脈規定　' + VQ_N.toLocaleString() + '問</span>' +
-            (on ? '<span class="lib-meta vq-left">前回のつづき：' + R.items.length + '問中 ' + (R.pos + 1) + '問目から</span>' : '') + '</span><span class="lib-chevron" aria-hidden="true">›</span></button></section>';
-    }
     function vqOnScreen() { return navActiveTab() === 'words' && grammarView.style.display === 'block'; }
     // the setup page (the 文型クイズ's, with this quiz's kinds and ranges)
     function vqSetup() {
         if (activeDeck) { vqDeck = [activeDeck, wlWeek]; switchDeck(null); }
         setAnswerMode(false);
-        setNav('words');
+        setNav('words', 'quiz');
         quizView.style.display = 'none'; dashboardView.style.display = 'none'; statsView.style.display = 'none'; bookmarksView.style.display = 'none'; mistakesView.style.display = 'none'; wordlistView.style.display = 'none'; settingsView.style.display = 'none'; grammarView.style.display = 'block'; closePopup();
         gidxQuizOff();
         if (!vqBank) {
@@ -20271,7 +20265,7 @@
         }
         var S = vqFixSet(), left = vqSaved();
         if (!S.types.length) S.types = VQ_IDS.slice();          // nothing pressed last time: start from both
-        grammarContent.innerHTML = '<div class="gx-qs vq-qs"><div class="gx-title"><h2>文字・語彙クイズ</h2><button class="vq-back">‹ 単語帳</button></div>' +
+        grammarContent.innerHTML = '<div class="gx-qs vq-qs">' +
             (left ? '<div class="gx-qs-resume" id="gx-qs-resume"><div class="gx-qs-resume-t"><b>前回のつづき</b><span><span>' + left.items.length + '問中 ' + (left.log.length + 1) + '問目から</span> <span>' +
                 left.log.filter(function(l) { return l.ok; }).length + ' / ' + left.log.length + ' 正解</span></span></div>' +
                 '<button class="gx-qs-resume-go">つづける</button><button class="gx-qs-resume-x" aria-label="前回のクイズを消す">×</button></div>' : '') +
@@ -20315,7 +20309,6 @@
             sync();
         }); });
         all('.gx-qs-chip', function(b) { b.addEventListener('click', function() { var c = chip(b); S[c[0]] = c[1]; sync(); }); });
-        grammarContent.querySelector('.vq-back').addEventListener('click', function() { showWordList(); });
         var rs = document.getElementById('gx-qs-resume');
         if (rs) {
             rs.querySelector('.gx-qs-resume-go').addEventListener('click', function() { if (!vqResume()) { vqForget(); vqSetup(); } });

@@ -12,7 +12,7 @@ The page loads these scripts in order (index.html); every `name.<hash>.js` is fi
 | `readings.*.js` | `READING_BOOKS` and every `READINGS[...]` (読解 books) |
 | `model3d-*.js` | a 3D model for a reading's figure (`figs[n].model`: file, key, cap, credit; `full`: a full-detail file offered as フル in the viewer), loaded only when opened |
 | `gramconn.*.js` | the 接続 questions of the 文型クイズ, loaded with the 文型さくいん. Made from the index's examples by `node tools/gramconn.js --write`, where the patterns, the verbs and the forms offered as wrong are decided by hand; a new pattern, verb or example is left out until it is added there |
-| `wordbank.*.js` | the questions of the 文字・語彙クイズ (漢字読み and 文脈規定 about words of the word books), loaded when that quiz is opened. A row names a card of `WORD_DECKS` by its `id` and adds the wrong choices, the ポイント and the notes; the sentence, readings and Korean are the card's. Its head says how a row is laid out; `VQ_N` in `app.*.js` is the number of questions |
+| `wordbank.*.js` | the questions of the 文字・語彙クイズ (漢字読み and 文脈規定 about words of the word books), loaded when that quiz is opened. A row names a card of `WORD_DECKS` by its `id` and adds the wrong choices, the ポイント and the notes; the sentence, readings and Korean are the card's. Its head says how a row is laid out |
 | `app.*.js` | all the code; runs last and uses the globals above |
 
 The data files are plain globals and run before app.js, so they must not call functions defined in app.js while loading. After editing, re-fingerprint and update the names in index.html and sw.js.

@@ -1919,8 +1919,14 @@
         .wl-shelf.lib-card { margin-bottom: 8px; --bk-red: var(--lib-color); --bk-yel: var(--lib-color); }
         .wl-shelf .lib-head { padding: 10px 12px; }
         .wl-shelf.on { border-color: var(--active-blue); box-shadow: 0 0 0 1px var(--active-blue), var(--shadow); }
-        .wl-shelf-on { display: inline-block; margin-left: 7px; padding: 1px 8px; border-radius: 999px; background: var(--active-blue); color: #fff; font-size: 0.66rem; font-weight: bold; vertical-align: 2px; letter-spacing: .04em; }
-        html.dark .wl-shelf-on { color: #0d1117; }
+        .wl-shelf-on { margin-left: 8px; color: var(--active-blue); font-size: 0.74rem; font-weight: bold; vertical-align: 1px; white-space: nowrap; }
+        /* the ways to sort the books, and 編集: plain words on one line under the tabs */
+        .wl-deck-sort { display: flex; align-items: center; margin: -12px 0 8px; }
+        .wl-deck-sort button { border: 0; background: none; font: inherit; font-size: 0.84rem; color: var(--text-sub); min-height: 40px; padding: 4px 8px; white-space: nowrap; cursor: pointer; }
+        .wl-deck-sort button:first-child { margin-left: -8px; }
+        .wl-deck-sort button.active { color: var(--text-main); font-weight: bold; }
+        .wl-deck-sort .wl-deck-edit { margin: 0 -8px 0 auto; color: var(--active-blue); font-weight: bold; }
+        @media (max-width: 380px) { .wl-deck-sort button { font-size: 0.78rem; padding: 4px 6px; } .wl-deck-sort button:first-child { margin-left: -6px; } .wl-deck-sort .wl-deck-edit { margin-right: -6px; } }
         .wl-shelf-lv { display: inline-block; background: #E60012; color: #fff; padding: 0 5px; border-radius: 3px; margin-left: 5px; font-size: 0.76rem; vertical-align: 1px; }
 .wl-shelf-lv.n2 { background: #1565C0; }
         .wl-shelf-check { flex-shrink: 0; color: var(--active-blue); font-weight: bold; font-size: 1.15rem; line-height: 1; }
@@ -4305,13 +4311,8 @@ button.gx-simrow { cursor: pointer; }
 .gx-qs-chip.on::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 3px; background: var(--active-blue); border-radius: 3px 3px 0 0; }
 @media (max-width: 380px) { .gx-qs-chip.on::after { left: 3px; right: 3px; } }
 html.dark .gx-qs-resume-go { color: #0d1117; }
-/* 文字・語彙クイズ: its card on the 単語 page, the way back, the reading beside a word */
-.vq-entry { --lib-color: var(--text-main); margin-bottom: 14px; }
-.vq-entry .lib-head { padding: 10px 12px; }
-html.dark .vq-cover span { color: var(--bg-paper); }
-.vq-left { color: var(--active-blue); font-weight: bold; }
-.vq-qs .gx-title h2 { margin: 0; }
-.vq-back { flex: none; min-height: 40px; padding: 6px 0 6px 12px; border: 0; background: none; color: var(--active-blue); font: inherit; font-size: 0.85rem; font-weight: bold; cursor: pointer; }
+/* 文字・語彙クイズ: the setup page under its tab, the reading beside a word */
+.vq-qs > :first-child { margin-top: 0; }
 .vq-qs .gx-qs-resume-go { border-radius: 8px; }
 .vq-rd { font-weight: normal; font-size: 0.85em; color: var(--text-sub); margin-left: 8px; }
 .gx-qz.vq .mx-head .gx-lv { margin-left: 8px; }

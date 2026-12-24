@@ -91,11 +91,9 @@ Object.keys(WD).forEach(w => {
   if (W) {
     const card = {}; decks.forEach(d => d.words.forEach(w => { card[w.id] = w; }));
     const hira = x => String(x || '').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
-    let n = 0;
     ['y', 'b'].forEach(t => {
       const seen = new Set();
       W[t].forEach((r, k) => {
-        n++;
         const at = 'wordbank ' + t + ' ' + (k + 1) + ' (' + r[2] + ' ' + r[3] + '): ', y = t === 'y', bad = m => out.push(at + m);
         if (r.length !== (y ? 9 : 8)) { bad('has ' + r.length + ' fields'); return; }
         const c = card[r[2]], opts = y ? [r[4]].concat(r[5]) : [r[3]].concat(r[4]), pt = r[y ? 6 : 5], why = r[y ? 7 : 6];
@@ -112,8 +110,6 @@ Object.keys(WD).forEach(w => {
         if (/選択肢|も合う|も正しい|[1-4１-４]番/.test([pt].concat(why).join())) bad('a note names the choices by place, or calls a wrong one right');
       });
     });
-    const N = +((/var VQ_SRC = [^;]*?VQ_N = (\d+)/.exec(fs.readFileSync(file('app'), 'utf8')) || [])[1] || 0);
-    if (N !== n) out.push('wordbank.*.js has ' + n + ' questions: VQ_N in app.*.js says ' + N);
   }
 }
 // (the files that hold spoken text, as text: what stands before each 君 that has no furigana of its own)
