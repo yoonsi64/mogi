@@ -110,6 +110,35 @@ Object.keys(WD).forEach(w => {
         if (/選択肢|も合う|も正しい|[1-4１-４]番/.test([pt].concat(why).join())) bad('a note names the choices by place, or calls a wrong one right');
       });
     });
+    // 言い換え類義 (i) and 用法 (u)
+    ['i', 'u'].forEach(t => {
+      const seen = new Set();
+      (W[t] || []).forEach((r, k) => {
+        const at = 'wordbank ' + t + ' ' + (k + 1) + ' (' + r[2] + ' ' + r[3] + '): ', bad = m => out.push(at + m), c = card[r[2]], u = t === 'u', jp = String(r[u ? 6 : 8] || '');
+        if (r.length !== (u ? 7 : 9)) { bad('has ' + r.length + ' fields'); return; }
+        if (!c) { bad('no word book has this card'); return; }
+        if (seen.has(r[2])) bad('this card is asked twice'); seen.add(r[2]);
+        if (![1, 2, 3, 4, 5].includes(r[0]) || ![1, 2].includes(r[1])) bad('the difficulty is 1-5 and the level 1 or 2');
+        if (String(c.context || '').split(r[3]).length !== 2) bad('the word must stand in the card\'s sentence exactly once, as written here (was the card corrected?)');
+        if (!c.ctxTr || !c.meaning) bad('the card has no Korean for its sentence or its word');
+        if (!jp.trim() || /[가-힣]/.test(jp)) bad('needs its meaning in Japanese');
+        if (u) {
+          if (!Array.isArray(r[4]) || r[4].length !== 3 || new Set(r[4].map(s => s[1])).size !== 3) { bad('needs three wrong sentences, each with its own proper word'); return; }
+          r[4].forEach(s => {
+            const m = /^[^【】]*【([^【】]+)】[^【】]*$/.exec(s[0]);
+            if (!m || !/[。？！」]$/.test(s[0])) bad('a wrong sentence has its word once between 【 】 and ends with 。: ' + s[0]);
+            else if (s[1] === m[1]) bad('the proper word is the word itself: ' + s[0]);
+            if (/[一-鿿]/.test(s[1]) && !/^[ぁ-ゖァ-ヺー]+$/.test(s[2] || '')) bad('the proper word needs its reading: ' + s[1]);
+          });
+        } else {
+          const o = [r[4]].concat(r[5]);
+          if (o.length !== 4 || o.some(x => !String(x).trim()) || new Set(o).size !== 4) bad('four different choices are needed');
+          if (!Array.isArray(r[7]) || r[7].length !== 3 || r[7].some(x => !/^[^（）]+(?:（[ぁ-ゖァ-ヺー]+）)?$/.test(x))) bad('each wrong choice needs the word it paraphrases, written word（reading）');
+          else if (r[7].some((x, n) => x.replace(/（.*/, '') === r[5][n] || x.replace(/（.*/, '') === c.word)) bad('the word noted with a choice is the choice or the asked word itself');
+          else if (r[7].some(x => /[一-鿿]/.test(x.replace(/（.*/, '')) && !/（/.test(x))) bad('a noted word needs its reading: ' + r[7].join('、'));
+        }
+      });
+    });
   }
 }
 // (the files that hold spoken text, as text: what stands before each 君 that has no furigana of its own)

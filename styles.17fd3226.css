@@ -4322,6 +4322,8 @@ button.gx-simrow { cursor: pointer; }
 html.dark .gx-qs-resume-go { color: #0d1117; }
 /* 文字・語彙クイズ: the setup page under its tab, the reading beside a word */
 .vq-qs > :first-child { margin-top: 0; }
+.vq-fix { margin-top: 2px; color: var(--text-sub); }
+.vq-fix b { color: var(--text-main); }
 .vq-rd { font-weight: normal; font-size: 0.85em; color: var(--text-sub); margin-left: 8px; }
 .gx-qs-resume-t span span { display: inline-block; margin-right: 8px; }
 .gx-qs-how { margin-top: 12px; font-size: 0.78rem; color: var(--text-sub); }

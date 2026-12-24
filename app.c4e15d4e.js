@@ -20468,10 +20468,11 @@
     //   b  文脈規定: the word is taken out of its sentence, choose it among four of the same form
     // What is kept: VQ_REST_KEY, laid out as GIDX_REST_KEY, by the question's kind and card id (y:spd1-101-034); it is not
     // part of the 統計. 苦手 = words missed in the 文字・語彙 questions of the 教材, and words whose last answer here was wrong.
-    var VQ_SRC = 'wordbank.afeea30a.js', vqBank = null, vqLoading = false, vqWaiters = [];
-    var VQ_KINDS = [['y', '漢字読み', '下線の読み方を選ぶ'], ['b', '文脈規定', '（　）の言葉を選ぶ']];
+    var VQ_SRC = 'wordbank.088ae4aa.js', vqBank = null, vqLoading = false, vqWaiters = [];
+    var VQ_KINDS = [['y', '漢字読み', '下線の読み方を選ぶ'], ['b', '文脈規定', '（　）の言葉を選ぶ'], ['i', '言い換え類義', '近い意味を選ぶ'], ['u', '用法', '正しい使い方を選ぶ']];
     var VQ_IDS = VQ_KINDS.map(function(t) { return t[0]; });
-    var VQ_DIR = { y: '＿＿＿の言葉の読み方として最もよいものを、1・2・3・4から一つ選びなさい。', b: '（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。' };
+    var VQ_DIR = { y: '＿＿＿の言葉の読み方として最もよいものを、1・2・3・4から一つ選びなさい。', b: '（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。',
+        i: '＿＿＿の言葉に意味が最も近いものを、1・2・3・4から一つ選びなさい。', u: '次の言葉の使い方として最もよいものを、1・2・3・4から一つ選びなさい。' };
     var VQ_REST_KEY = 'jlptWordQuizRest', VQ_SET_KEY = 'jlptWordQuizSet', VQ_RESUME_KEY = 'jlptWordQuizResume';
     var vqSeen = (function() { var r = loadJSON(VQ_REST_KEY, null); return r && r.q && typeof r.q === 'object' && r.n >= 0 ? r : { v: 1, n: 0, q: {} }; })();
     var vqSet = loadJSON(VQ_SET_KEY, null) || {};
@@ -20488,9 +20489,11 @@
                 var card = {}, B = window.MogiWordBank, by = {}, list = [];
                 WORD_DECKS.forEach(function(d) { d.words.forEach(function(w) { card[w.id] = w; }); });
                 VQ_IDS.forEach(function(t) { (B[t] || []).forEach(function(a) {
-                    var c = card[a[2]], y = t === 'y', x; if (!c) return;
-                    x = { t: t, k: t + ':' + a[2], d: a[0], lv: a[1], c: c, f: a[3], opts: y ? [a[4]].concat(a[5]) : [a[3]].concat(a[4]), pt: a[y ? 6 : 5], why: a[y ? 7 : 6], jp: a[y ? 8 : 7] };
-                    x.rd = y ? a[4] : c.word === a[3] ? c.reading : readingFrom(a[3], c.word, c.reading || '');          // the reading of the word as it stands in the sentence
+                    var c = card[a[2]], y = t === 'y' || t === 'i', x; if (!c) return;
+                    // 用法: the choices are whole sentences, the word between 【 】 (the right one is the card's)
+                    if (t === 'u') x = { t: t, k: t + ':' + a[2], d: a[0], lv: a[1], c: c, f: a[3], opts: [c.context.replace(a[3], '【' + a[3] + '】')].concat(a[4].map(function(s) { return s[0]; })), pt: a[5], why: a[4], jp: a[6] };
+                    else x = { t: t, k: t + ':' + a[2], d: a[0], lv: a[1], c: c, f: a[3], opts: y ? [a[4]].concat(a[5]) : [a[3]].concat(a[4]), pt: a[y ? 6 : 5], why: a[y ? 7 : 6], jp: a[y ? 8 : 7] };
+                    x.rd = t === 'y' ? a[4] : c.word === a[3] ? c.reading : readingFrom(a[3], c.word, c.reading || '');          // the reading of the word as it stands in the sentence
                     by[x.k] = x; list.push(x);
                 }); });
                 vqBank = { by: by, list: list };
@@ -20534,7 +20537,8 @@
     }
     function vqFixSet() {
         var S = vqSet;
-        S.types = VQ_IDS.filter(function(t) { return !Array.isArray(S.types) || S.types.indexOf(t) >= 0; });
+        S.types = VQ_IDS.filter(function(t, k) { return !Array.isArray(S.types) || S.types.indexOf(t) >= 0 || (k > 1 && !S.v); });          // (S.v: 言い換え類義 and 用法 came later; a setting saved before that has them pressed too)
+        S.v = 2;
         if (['all', '1', '2', 'weak'].indexOf(S.range) < 0) S.range = 'all';
         if ([10, 20, 30].indexOf(S.n) < 0) S.n = 10;
         if ([0, 3, 4].indexOf(S.d) < 0) S.d = 0;
@@ -20613,8 +20617,8 @@
     }
     // Which questions a quiz asks: every one answered wrong and due; up to a fifth of the quiz ones answered right whose rest is
     // over; then 苦手 words not asked yet (with these the first half at most, unless 範囲 is 苦手); then others not asked yet.
-    // The kinds pressed get equal shares, and no two 漢字読み of a quiz have a kanji in common (the 解説 of one would tell the
-    // other). Only when that is not enough are these two rules dropped, and last of all come the questions still resting.
+    // The kinds pressed get equal shares, no word is asked twice, and no two 漢字読み of a quiz have a kanji in common (the 解説 of
+    // one would tell the other). Only when that is not enough are these two rules dropped, and last of all come the questions still resting.
     // only: the keys to ask again (まちがえた問題をもう一度)
     function vqStart(only) {
         gidxRetry = !!only;
@@ -20625,14 +20629,14 @@
         if (only) out = shuffleInPlace(only.map(function(k) { return vqBank.by[k]; }).filter(Boolean));
         else {
             gidxQuizCount(vqSeen, VQ_REST_KEY);
-            var by = [[], [], [], [], []], cap = Math.ceil(S.n / Math.max(1, S.types.length)), got = {}, kanji = {}, inn = {};
+            var by = [[], [], [], [], []], cap = Math.ceil(S.n / Math.max(1, S.types.length)), got = {}, kanji = {}, inn = {}, word = {};
             shuffleInPlace(vqPool(S, S.range)).forEach(function(x) { var r = gidxQRank(x.k, vqSeen); by[r[0]].push([x, r[1]]); });
             [3, 4].forEach(function(r) { by[r].sort(function(a, b) { return b[1] - a[1]; }); });
             var take = function(list, n, loose) {
                 for (var i = 0; i < list.length && n > 0 && out.length < S.n; i++) {
                     var x = list[i][0], ks = x.t === 'y' ? Array.from(x.f).filter(function(c) { return GIDX_KANJI.test(c); }) : [];
-                    if (inn[x.k] || (!loose && ((got[x.t] || 0) >= cap || ks.some(function(c) { return kanji[c]; })))) continue;
-                    ks.forEach(function(c) { kanji[c] = 1; }); inn[x.k] = 1; got[x.t] = (got[x.t] || 0) + 1;
+                    if (inn[x.k] || word[vqStem(x.c.word)] || (!loose && ((got[x.t] || 0) >= cap || ks.some(function(c) { return kanji[c]; })))) continue;
+                    ks.forEach(function(c) { kanji[c] = 1; }); inn[x.k] = 1; word[vqStem(x.c.word)] = 1; got[x.t] = (got[x.t] || 0) + 1;
                     out.push(x); n--;
                 }
             };
@@ -20677,10 +20681,13 @@
         window.scrollTo(0, 0);
         return true;
     }
-    // the sentence with the word underlined (漢字読み) or taken out (文脈規定; answered: the word in its place)
+    // a choice as shown: 用法 has its word underlined
+    function vqOpt(x, o) { return escapeHtml(x.opts[o]).replace(/【([^【】]*)】/, '<u>$1</u>'); }
+    // the sentence with the word underlined (漢字読み, 言い換え類義) or taken out (文脈規定; answered: the word in its place); 用法: the word alone
     function vqSentence(x, answered) {
+        if (x.t === 'u') return '<span class="gx-ext"><u>' + escapeHtml(x.c.word) + '</u></span>';
         var s = x.c.context, i = s.indexOf(x.f), a = escapeHtml(s.slice(0, i)), z = escapeHtml(s.slice(i + x.f.length));
-        return '<span class="gx-ext">' + (x.t === 'y' ? a + '<u>' + escapeHtml(x.f) + '</u>' + z
+        return '<span class="gx-ext">' + (x.t === 'y' || x.t === 'i' ? a + '<u>' + escapeHtml(x.f) + '</u>' + z
             : boxMarks(a + '\u0001' + z, '\\u0001', function() { return answered ? '<span class="context-fill">' + escapeHtml(x.f) + '</span>' : BLANK_HTML; })) + '</span>';
     }
     // the 解説: the sentence whole (its word with its reading; 読む, 한국어), the word in its 辞書形 with its reading and level, its
@@ -20690,7 +20697,11 @@
         var full = escapeHtml(c.context.slice(0, i)) + '<b>' + fu + '</b>' + escapeHtml(c.context.slice(i + x.f.length));
         var list = q.ord.map(function(o, k) {
             if (o === 0) return '';
-            var why = x.why[o - 1], w = x.opts[o], m = x.t === 'b' && /^([^（＝]+)(?:（([^）]*)）)?＝([\s\S]*)$/.exec(why), mine = k === pick;
+            var why = x.why[o - 1], w = x.opts[o], own = k === pick ? '<span class="explain-tag">あなたの答え</span>' : '', li = '<li' + (k === pick ? ' class="explain-mine"' : '') + '>' + CIRCLED[k] + ' <span class="gx-ext">';
+            // 用法: the word that belongs in that sentence; 言い換え類義: the word this choice says the same as
+            if (x.t === 'u') return li + vqOpt(x, o) + '</span><div class="vq-fix">「<b>' + escapeHtml(why[1]) + '</b>」' + (why[2] ? '（' + escapeHtml(why[2]) + '）' : '') + 'が合う' + own + '</div></li>';
+            if (x.t === 'i') { var g = /^([^（]+)(（[^）]*）)?$/.exec(why); return li + '「' + escapeHtml(w) + '」</span> 「' + escapeHtml(g[1]) + '」' + (g[2] || '') + 'の言い換え' + own + '</li>'; }
+            var m = x.t === 'b' && /^([^（＝]+)(?:（([^）]*)）)?＝([\s\S]*)$/.exec(why), mine = k === pick;
             // 文脈規定: the word's reading and meaning; a word that stands in another form in the choice is named in its own
             var tail = !m ? ' ' + escapeHtml(why) : (m[1] === w ? (m[2] ? '（' + escapeHtml(m[2]) + '）' : '') + ' ' : ' ' + escapeHtml(m[1]) + (m[2] ? '（' + escapeHtml(m[2]) + '）' : '') + '：') + escapeHtml(m[3]);
             return '<li' + (mine ? ' class="explain-mine"' : '') + '>' + CIRCLED[k] + ' <span class="gx-ext">「' + escapeHtml(w) + '」</span>' + tail + (mine ? '<span class="explain-tag">あなたの答え</span>' : '') + '</li>';
@@ -20698,7 +20709,7 @@
         return ['<div class="explain-card mx"><div class="explain-title">解説</div><div class="explain-sub gx-full-h">正しい文 <button class="speak-btn gx-say-all">' + VP_ICON + ' 読む</button>' +
             (c.ctxTr ? '<button class="gx-ko-btn" aria-expanded="false">한국어</button>' : '') + '</div><div class="mx-ex gx-ext gx-full">' + full + '</div>' + (c.ctxTr ? '<div class="gx-ko" lang="ko" hidden>' + escapeHtml(c.ctxTr) + '</div>' : '') +
             '<div class="mx-head"><b>' + escapeHtml(c.word) + '</b>' + (hasKanji(c.word) && c.reading ? '<span class="vq-rd">' + escapeHtml(c.reading) + '</span>' : '') + gidxLv(x) + '</div>' +
-            '<div class="mx-mean"><span class="mx-k">意味</span>' + escapeHtml(x.jp || '') + ko + '</div>' + (hasKanji(c.word) ? '' : gairaiRow(c.word)) +
+            '<div class="mx-mean"><span class="mx-k">意味</span>' + escapeHtml(x.jp || '') + ko + '</div>' + (x.t === 'i' ? '<div class="mx-mean"><span class="mx-k">言い換え</span>≒ ' + escapeHtml(x.opts[0]) + '</div>' : '') + (hasKanji(c.word) ? '' : gairaiRow(c.word)) +
             (x.pt ? '<div class="mx-point">' + escapeHtml(x.pt) + '</div>' : '') + '<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts gx-why">' + list + '</ul></div>',
             full.replace(/<\/?b>/g, '')];
     }
@@ -20709,7 +20720,7 @@
         var q = was ? was.q : Q.cur || (Q.cur = { w: 1, t: it.t, k: it.k, ord: shuffleInPlace([0, 1, 2, 3]) });          // ord[shown place] = which choice (0 is the right one)
         if (!was) { Q.answered = false; vqSave(); }
         grammarContent.innerHTML = gidxQzFrame(' vq', it.t, x.d, '<div class="sentence"><span class="sentence-text" id="gx-qz-sent">' + vqSentence(x, false) + '</span></div><div class="options">' + q.ord.map(function(o, k) {
-            return '<button class="option-btn" data-k="' + k + '"><span class="option-prefix">' + CIRCLED[k] + '</span><span class="option-text">' + escapeHtml(x.opts[o]) + '</span></button>';
+            return '<button class="option-btn" data-k="' + k + '"><span class="option-prefix">' + CIRCLED[k] + '</span><span class="option-text">' + vqOpt(x, o) + '</span></button>';
         }).join('') + '</div><div class="feedback" id="gx-qz-fb"></div><div id="gx-qz-ex"></div>');
         var done = false, next = gidxQzBind(function() { return done; }), btns = grammarContent.querySelectorAll('.options .option-btn');
         var show = function(k) {
@@ -20719,7 +20730,7 @@
             if (!ok) btns[k].classList.add('incorrect');
             document.getElementById('gx-qz-sent').innerHTML = vqSentence(x, true);
             fb.className = 'feedback ' + (ok ? 'correct' : 'incorrect');
-            fb.innerHTML = ok ? '正解！' : '不正解… 正解は「' + escapeHtml(x.opts[0]) + '」です。';
+            fb.innerHTML = ok ? '正解！' : x.t === 'u' ? '不正解… 正しい使い方は' + CIRCLED[q.ord.indexOf(0)] + 'です。' : '不正解… 正解は「' + escapeHtml(x.opts[0]) + '」です。';
             box.innerHTML = ex[0];
             gidxFullBind(box, ex[1]);
             gidxWordCtx(q);
