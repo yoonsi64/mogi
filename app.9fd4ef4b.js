@@ -6275,9 +6275,7 @@
             '<filter id="wq-hanko-round" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">' +
             '<feTurbulence type="fractalNoise" baseFrequency="0.3" numOctaves="1" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="0.9" xChannelSelector="R" yChannelSelector="G" result="r"/>' +
             '<feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="11" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.6 2.95" result="sp"/><feComposite in="r" in2="sp" operator="in" result="s"/>' +
-            '<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="17" result="p"/><feColorMatrix in="p" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.4 0.3" result="pr"/><feComposite in="s" in2="pr" operator="in"/></filter>' +
-            '<filter id="wq-hanko-solid" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">' +          // 満点: the ink covers; only its edge is rough
-            '<feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="1" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="1.1" xChannelSelector="R" yChannelSelector="G"/></filter></svg>' +
+            '<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="17" result="p"/><feColorMatrix in="p" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.4 0.3" result="pr"/><feComposite in="s" in2="pr" operator="in"/></filter></svg>' +
             '<div class="flash-head"><button class="flash-close" aria-label="閉じる">✕</button>' +
             '<span class="flash-names"><span class="flash-title">カードで復習</span><span class="flash-scope"><span class="fs-deck"></span><b class="fs-unit"></b></span></span><button class="flash-undo" hidden aria-label="ひとつ前の採点をやり直す">↶ やり直す</button><span class="flash-progress"></span></div>' +
             '<div class="flash-body"></div>';
@@ -7425,7 +7423,7 @@
             '<div class="wq-ring"><svg viewBox="0 0 128 128" aria-hidden="true"><circle class="wq-ring-bg" cx="64" cy="64" r="54"/>' +
                 '<circle class="wq-ring-fg" cx="64" cy="64" r="54" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + C.toFixed(1) + '"/></svg>' +
                 '<div class="wq-ring-num"><b id="wq-count">' + (r.big != null ? r.big : 0) + '</b><small>' + escapeHtml(r.bigLabel || '%') + '</small></div>' +
-                (pct === 100 ? '<div class="wq-stamp"><b>満点</b></div>' : '') + '</div>' +
+                (pct === 100 ? '<div class="wq-stamp">満点</div>' : '') + '</div>' +
             '<div class="wq-grade">' + grade[0] + '</div>' +
             (r.best ? '<div class="wq-best">' + r.best + '</div>' : '') +
             '<div class="wq-chips">' + (r.chips || []).map(function(c) { return '<div class="wq-chip"><small>' + c[0] + '</small><b>' + c[1] + '</b></div>'; }).join('') + '</div>' +
