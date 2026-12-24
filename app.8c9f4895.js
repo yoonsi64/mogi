@@ -390,9 +390,10 @@
         var e = list.find(function(x) { return normWord(x.word) === k; });
         if (e) { addWordPlace(e, q.id, place, ctx); }
         else {
-            var meaning = (q.notes && q.notes[word]) || (wordDefinitions[word] ? wordDefinitions[word].jp : '') || hint;
+            var note = wordNote(word, q);
             e = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), added: Date.now(), qid: q.id, source: place,
-                  word: word, meaning: meaning, furigana: '', fromMiss: 1 };
+                  word: word, meaning: note.t || hint, furigana: '', fromMiss: 1, dictFor: word };
+            if (note.f) e.dictForm = note.f;
             if (reading && hasKanji(word)) { e.reading = reading; e.readingChecked = true; }
             else { e.reading = localReading(word); e.readingChecked = !!e.reading || !hasKanji(word); }
             if (ctx) e.context = ctx;
@@ -3533,6 +3534,7 @@
             String(m || '').split(/\s*／\s*/).forEach(function(x) { x = x.trim(); if (x && parts.map(normWord).indexOf(normWord(x)) === -1) parts.push(x); });
         });
         a.meaning = parts.join(' ／ ');
+        if (!a.dictForm && b.dictForm) a.dictForm = b.dictForm;
         if (!(a.readingChecked && a.reading) && (b.reading || b.furigana)) { a.furigana = b.furigana || ''; a.reading = b.reading || ''; a.readingChecked = !!b.readingChecked; }
         var places = [], seen = {};
         wordPlaces(a).concat(wordPlaces(b)).forEach(function(p) {
@@ -3571,8 +3573,8 @@
         return merged;
     }
     var wordDupesMerged = tidyWordList();
-    // one pass over saved words: automatic readings into [ ] form
-    setTimeout(function() { try { var before = JSON.stringify(wordList); wordList.forEach(function(e) { addDictionaryLine(e); autoBracketFurigana(e); }); setTimeout(checkDictForms, 3000); if (JSON.stringify(wordList) !== before) localStorage.setItem('jlptWordList', JSON.stringify(wordList)); } catch (e) {} }, 0);     // once everything it uses is defined
+    // saved words are looked through once everything they need is in: the 辞書形, readings and meanings that are missing (ownWordsPass)
+    setTimeout(ownWordsPass, 6000);
     if (wordDupesMerged) {
         try { localStorage.setItem('jlptWordList', JSON.stringify(wordList)); } catch (e) {}
         setTimeout(function() { if (typeof showToast === 'function') showToast('単語帳の重複を' + wordDupesMerged + '件まとめました'); }, 3000);
@@ -3596,7 +3598,7 @@
                 var e = byId[r[0]];
                 if (!e || normWord(e.word) !== normWord(r[1])) return;
                 e.word = r[2]; e.reading = r[3]; e.furigana = r[4]; e.readingChecked = true; e.meaning = r[5]; e.dictFor = r[2];
-                if (r[6]) e.dictForm = r[6]; else delete e.dictForm;
+                if (r[6]) { e.dictForm = r[6]; if (e.meaning.indexOf(r[6] + '\n') === 0) e.meaning = e.meaning.slice(r[6].length + 1); } else delete e.dictForm;
                 if (!r[7]) { delete e.dictAlts; delete e.dictChecked; }
                 n++;
             });
@@ -3625,8 +3627,8 @@
     var currentWordSort = 'new';
 
     function saveWordList() {
-        wordList.forEach(function(e) { addDictionaryLine(e); autoBracketFurigana(e); });
-        setTimeout(checkDictForms, 500);
+        wordList.forEach(function(e) { if (!activeDeck) fillDictForm(e); autoBracketFurigana(e); });
+        if (!activeDeck) setTimeout(checkDictForms, 500);
         localStorage.setItem(activeDeck ? deckStoreKey(activeDeck) : 'jlptWordList', JSON.stringify(wordList));
     }
     // ---------- 辞書形: 関わっている → 関わる, 勧められた → 勧める, 高かった → 高い ----------
@@ -3714,56 +3716,235 @@
     var NOT_CONJUGATED = ['いざ知らず', '相変わらず', '思わず', '絶えず', '少なからず', '知らず知らず', '我知らず', '必ず', '取りあえず', '取り敢えず',
         '情けない', '頼りない', '果てしない', '申し訳ない', '物足りない', '何気ない', '素っ気ない', '呆気ない', '仕方ない', '仕方がない', '切ない', '少ない', '危ない',
         'やむを得ない', '止むを得ない', '勿体ない', '味気ない', '心ない', 'だらしない', 'みっともない', 'とんでもない', '途方もない', '他ならない', '堪らない', '詰まらない', '下らない', '構わない', '済まない'];
+    // ---------- 辞書形・読み・意味を自動で ----------
+    // A word is saved as it stands in its sentence (引き返した). What goes with it by itself: its 辞書形 (引き返す), kept in a field of its own
+    // (e.dictForm) and not in the meaning, its reading (localReading) and its meaning (wordNote). Each is taken from where the app has it
+    // written down; an ending is worked out by rule only when that leads to a word the app knows.
+    var LEXICAL_ERU = ['付ける', '傷つける', '入れる', '分かれる', '建てる', '弛める', '役立てる', '折れる', '揺れる', '片づける', '空ける', '立てる', '続ける', '育てる',
+        '開ける', '間違える', '知らせる', '合わせる', '売れる', '知れる', '取れる', '泣ける', '否める', '振り向ける', '押し込める', '伺える'];          // not 〜できる forms of 付く, 傷つく …
+    // adverbs that look like a て form
+    NOT_CONJUGATED = NOT_CONJUGATED.concat(['敢えて', '強いて', '総じて', '概して', '果たして', '改めて', '至って', '極めて', '決して', '初めて', '却って', '努めて', '重ねて', '追って', '延いて', '挙って', '断じて', '押しなべて']);
+    // 2: a word of a word book; 1: a word of the app's own text (its analyser's 辞書形), of its dictionary, or the かな of a word book's word
+    function wordKnown(w) {
+        if (!posIds) posLoad();
+        if (posWords.hasOwnProperty(w)) return 2;
+        segLemma(w);          // (makes mogiSeg)
+        if (mogiSeg && mogiSeg.has(w) || wordDefinitions.hasOwnProperty(w) || posKana.hasOwnProperty(w) || bookNotes().rd.hasOwnProperty(w) || bookNotes().jp.hasOwnProperty(w)) return 1;
+        return /..する$/.test(w) && wordKnown(w.slice(0, -2)) ? 1 : 0;          // 自負する
+    }
+    // Words the books themselves explain: the notes under a passage, and the 語句 notes, expressions and word lists of the 読解 books.
+    // jp / ko: the meaning in Japanese / Korean; rd: the reading in the word list
+    var bookNoteIdx = null;
+    function bookNotes() {
+        if (bookNoteIdx) return bookNoteIdx;
+        var B = bookNoteIdx = { jp: {}, ko: {}, rd: {} };
+        var clean = function(s) { return String(s || '').replace(/\{r\|([^|{}]*)\|[^{}]*\}/g, '$1').replace(/<rt>[^<]*<\/rt>/g, '').replace(/<[^>]*>/g, '').trim(); };
+        var add = function(w, x) {
+            w = clean(w); x = clean(x); if (!w || !x || w.length > 14 || /[～〜…、。！？\s（）「」・]/.test(w) || /ここでは|誤植|原本|Claude|^▼/.test(x)) return;          // (「ここでは、…」 explains one passage)
+            var T = /[가-힣]/.test(x) ? B.ko : B.jp, m = /^「([^「」…]{2,14})」：/.exec(x); [w, m && m[1]].forEach(function(k) { if (k && !T.hasOwnProperty(k)) T[k] = x; });          // 「弄する」：… under 弄しよう
+        };
+        if (typeof READINGS !== 'undefined') Object.keys(READINGS).forEach(function(id) {
+            var r = READINGS[id];
+            Object.keys(r.goku || {}).forEach(function(k) { add(k, r.goku[k]); });
+            (r.bunkei || []).forEach(function(x) { if (x.exJa) add(x.p, x.ex); });
+            Object.keys(r.notes || {}).forEach(function(k) { add(r.notes[k].word, r.notes[k].text); });
+            (r.words || []).forEach(function(s) { (s.list || []).forEach(function(x) { add(x[0], x[2]); var w = clean(x[0]); if (x[1] && hasKanji(w) && !hasKanji(x[1]) && !/[～〜]/.test(w) && !B.rd.hasOwnProperty(w)) B.rd[w] = toHiragana(x[1]).replace(/[^ぁ-ゖー]/g, ''); }); });
+        });
+        quizData.forEach(function(q) { if (q.notes) Object.keys(q.notes).forEach(function(k) { add(k, q.notes[k]); }); });
+        return B;
+    }
+    // 気まま of 気ままな, 端的 of 端的に
+    function naStem(word) {
+        var m = /^(.+)([なにでだ])$/.exec(word), st = m && m[1]; if (!st) return '';
+        if (/.的$/.test(st)) return st;
+        if (!posIds) posLoad();
+        var a = posWords[st] && posWords[st].a || posWords[st + 'な'] && posWords[st + 'な'].a || st.length > 1 && !/[んいっ]$/.test(st) && (wordDefinitions.hasOwnProperty(st + 'な') || wordDefinitions.hasOwnProperty(st + 'だ'));
+        if (st.length < 2) return a && m[2] === 'な' && st !== '主' ? st : '';          // 楽な, but 実に
+        if (m[2] === 'な') return !/^(?:大き|小さ|色ん|主|みん|どん|こん|そん|あん|いろん)$/.test(st) && (a || hasKanji(st) || /^[ァ-ヺー]+$/.test(st) && wordKnown(st)) ? st : '';
+        return a ? st : '';
+    }
+    // { form, alts, sure } or null when the word is its own 辞書形 (or nothing is known about it)
     function dictionaryForm(word) {
         word = String(word || '').trim();
-        if (!word || !hasKanji(word) || NOT_CONJUGATED.indexOf(word) !== -1) return null;
-        var c = dictCandidates(word);
+        if (word.length < 2 || !/[ぁ-ゖ]$/.test(word) || NOT_CONJUGATED.indexOf(word) !== -1) return null;
+        if (!posIds) posLoad();
+        var inBooks = posWords.hasOwnProperty(word), st = inBooks && !/な$/.test(word) ? '' : naStem(word); if (st) return { form: st, alts: [st], sure: true };
+        if (inBooks && !/[^ぁ-ゖ].*く$/.test(word) || !hasKanji(word) && posKana.hasOwnProperty(word)) return null;          // 断じて, 後ろめたい, 営み; さとう: a word book has it as it stands
+        var c = [], seen = {}, sg = segLemma(word), put = function(w, p) { if (w && w.length > 1 && w !== word && !seen[w]) { seen[w] = 1; c.push({ w: w, p: p, i: c.length, k: wordKnown(w) }); } };
+        if (sg) put(sg, -1);
+        else if (/[うくぐすつぬぶむるい]$/.test(word) && mogiSeg && mogiSeg.has(word)) return null;          // 駆り立てる
+        dictCandidates(word).forEach(function(x) { put(x.w, x.p); });
+        if (/く$/.test(word) && wordKnown(word.slice(0, -1) + 'い')) put(word.slice(0, -1) + 'い', 0);
+        if (inBooks) c = c.filter(function(x) { return /い$/.test(x.w); });          // 空しく: 空しい
         if (!c.length) return null;
-        var map = readingMap();
-        var known = function(w) { return !!(wordDefinitions[w] || map[w] || readingCache[w] || wordList.some(function(e) { return e.word === w; })); };
-        c.forEach(function(x, i) { x.i = i; });
-        c.sort(function(a, b) { return (known(b.w) - known(a.w)) || (a.p - b.p) || (a.i - b.i); });
-        return { form: c[0].w, alts: c.map(function(x) { return x.w; }) };
+        c.sort(function(a, b) { return (b.w === sg) - (a.w === sg) || b.k - a.k || a.p - b.p || a.i - b.i; });
+        var b = c[0], again = !b.k && /[てで]いる$/.test(b.w) ? dictionaryForm(b.w) : null; if (again) return again;          // 立ちはだかっていれば → 立ちはだかっている → 立ちはだかる
+        if (!b.k && (!hasKanji(word) || inBooks || /[うくぐすつぬぶむる]$/.test(word))) return null;          // only a guess
+        if (/^[一-鿿々]す$/.test(b.w) && !posWords.hasOwnProperty(b.w) && !wordDefinitions.hasOwnProperty(b.w) && wordKnown(b.w + 'る')) return { form: b.w + 'る', alts: [b.w + 'る'], sure: true };          // 察した: 察する, not 察す
+        // 測れる → 測る: what one can do is not a word of its own
+        var m = hasKanji(b.w) && /^(.+)([えけげせてねべめれ])る$/.exec(b.w), base = m && m[1] + GODAN_E[m[2]];
+        if (base && !posWords.hasOwnProperty(b.w) && LEXICAL_ERU.indexOf(b.w) < 0 && wordKnown(base) && hasKanji(m[1].slice(-1))) return { form: base, alts: [base], sure: true };
+        return { form: b.w, alts: c.map(function(x) { return x.w; }), sure: !!b.k || /^(?:[おご].+|.*[一-鿿々]{2})する$/.test(b.w) };          // (お連れする, 触発する)
     }
-    // The first line of a word's メモ is its dictionary form, when the saved word is conjugated.
-    // Done once per spelling of the word (deleting the line keeps it deleted).
-    function addDictionaryLine(e) {
+    // A note may name the 辞書形 itself: 「引き返す」：進んできた道を戻る, （強いて）無理に。 → ['引き返す', '進んできた道を戻る'], or null
+    function noteForm(word, note) {
+        var m = /^「([^「」]{1,14})」[：:]\s*([\s\S]+)$/.exec(note) || /^（([^（）「」]{1,14})）\s*([\s\S]+)$/.exec(note); if (!m) return null;
+        var x = m[1].trim(), w = String(word).trim(), kj = x.match(/[一-鿿々]/g) || [], bare = x.replace(/[だ]$/, '');
+        if (/[〜～…、。\s]|[がをにで]$|否定|打ち消し|打消|接頭|接尾|名詞|動詞|後に|あとに/.test(x)) return null;
+        if (x === w || x === w + 'だ') return ['', m[2]];
+        var tail = x.indexOf(w) === 0 ? x.slice(w.length) : '', okuri = /^[^をがにのでともは][ぁ-ゖ]{0,2}$/.test(tail) && !hasKanji(tail) && /[うくぐすつぬぶむるい]$/.test(tail);          // 乗り越え: 乗り越える, 扱: 扱う
+        if (x.length > w.length && x.indexOf(w) > -1 && !okuri) return null;          // 頭角: 「頭角を現す」…, a phrase it is used in
+        if (hasKanji(w) && !kj.length && toHiragana(x) === toHiragana(localReading(w))) return ['', m[2]];          // 脆い: （もろい）, its reading
+        var ok = w.indexOf(bare) === 0 || kj.some(function(k) { return w.indexOf(k) > -1; }) || !hasKanji(w) && kj.length > 0;
+        if (!ok && !kj.length && !hasKanji(w)) ok = toHiragana(x).slice(0, 2) === toHiragana(w).slice(0, 2);
+        return ok ? [/[なにでだ]$/.test(w) ? bare : x, m[2]] : null;
+    }
+    // 基準や手本に従って（則る）: the form at the end of a note, once it has its field
+    function noteTail(note, form) {
+        var m = form && /^([\s\S]*[^\s（])（([^（）]{2,12})）(\n[\s\S]*)?$/.exec(note); if (!m) return note;
+        return m[2] === form || toHiragana(m[2]) === (hasKanji(form) ? sureReadings(form)[0] : toHiragana(form)) ? m[1] + (m[3] || '') : note;
+    }
+    // the form a note names, as it goes into the field: 追い込まれる → 追い込む
+    function plainForm(x) {
+        if (!x || wordKnown(x) === 2) return x;
+        var m = /^(.+)([わかがさたなばまら])れる$/.exec(x), b = m && m[1] + GODAN_A[m[2]];
+        return b && LEXICAL_RERU.indexOf(x) < 0 && wordKnown(b) ? b : x;
+    }
+    // a noun made of a verb (営み, ねらい) and an adverb in て (きわめて) are their own 辞書形, though the analyser may have met the verb
+    // (静まり、…): the meaning tells
+    function ownForm(word, note) {
+        var g = String(note || '').split('\n')[0].replace(/（[^（）]*）/g, '').split(/[。／/]/)[0].trim(); if (!g) return false;
+        if (/て$/.test(word)) return !(/[가-힣]/.test(g) ? /[다고서]$/ : /[うくぐすつぬぶむるいてでただ]$/).test(g);
+        return /[いきぎしちにびみりえけげせねべめれ]$/.test(word) && !/ない$/.test(word) && (/[가-힣]/.test(g) ? !/다$/.test(g) : !/[うくぐすつぬぶむる]$/.test(g));
+    }
+    // The meaning of a word from what the app has, the surest first: the question's own note; Mogi's dictionary, for the word as it stands and
+    // then for its 辞書形; the 解説 of the question it was missed in; what the 解説 say about it as a choice; the same word written in かな or in
+    // 漢字; a word book (in Korean).
+    // { t: the meaning, f: the 辞書形 }
+    function wordNote(word, q) {
+        word = String(word || '').trim();
+        var d = dictionaryForm(word), f = d && (d.sure || hasKanji(word)) ? d.form : '', sure = !!(d && d.sure), t = '', named = false;
+        var use = function(x) {
+            x = String(x || '').trim(); if (t || !x || /｜ 部首/.test(x) || hasKanji(word) && toHiragana(x) === toHiragana(localReading(word))) return;
+            var nf = noteForm(word, x); if (nf && nf[0]) { f = plainForm(nf[0]); named = sure = true; }
+            // only the usual writing (さとり: 「悟り」, とぼしい: 乏しい): that word's meaning
+            var m = !nf && !hasKanji(word) && /^「?([^「」、。・／\s]{1,8})」?$/.exec(x), k = m && hasKanji(m[1]) && (!f || m[1].slice(-1) === f.slice(-1)) && toHiragana(sureReadings(m[1], true)[0] || '') === toHiragana(f || word) ? m[1] : '';
+            if (k && k !== word) { f = k; sure = true; if (wordDefinitions.hasOwnProperty(k)) return use(wordDefinitions[k].jp); if (posGloss.hasOwnProperty(k)) { t = posGloss[k]; return; } }
+            t = nf ? nf[1] : x;
+        };
+        var N = q && q.notes, dict = function(w) { if (w && wordDefinitions.hasOwnProperty(w)) use(wordDefinitions[w].jp); };
+        if (N) for (var k in N) if (k === word || k.replace(/[なするだ]$/, '') === word) use(N[k]);
+        dict(word);
+        if (t && !named && /[うくぐすつぬぶむる]$/.test(word)) f = '';          // いれる has a meaning of its own: it is no form of いる
+        if (f && /[てでただ]$/.test(noteTail(t, f).split('\n')[0]) && wordDefinitions.hasOwnProperty(f)) t = '';          // 落ち込んで is there as 気分が沈んで（落ち込む）: 落ち込む's own meaning reads better
+        [f, f && f + 'な', f && f + 'だ', f && /.する$/.test(f) && f.slice(0, -2)].forEach(dict);
+        if (!t && q) { var ex = explainFor(q), tg = tutorVTarget(q, ''), xm = String(ex && ex.meaning || ''); if (xm && tg && tg.word === word && word.length > 1 && (!/^（?「/.test(xm) || noteForm(word, xm))) use(xm.replace(/。$/, '')); }          // (not of another word in it, nor of the compound a kanji makes: 銀 in 銀世界)
+        // what a book says of it under a passage or in its list of words
+        [word, f, f && f + 'な', f && /.する$/.test(f) && f.slice(0, -2)].forEach(function(w) { if (w && bookNotes().jp.hasOwnProperty(w)) use(bookNotes().jp[w]); });
+        // what the 解説 say of it: the first sentence, where that is about the word and not about the question it stood in
+        if (!t) [word, f].forEach(function(w) {
+            var x = w ? String(tutorNotes()[w] || '').split('。')[0] : ''; if (!x || /読み|言わない|使わない|合わない|つながらない|ではない|反対の意味|文意|文脈|ここでは|「〜|～|の字$/.test(x)) return;
+            if (hasKanji(w) || /^[ァ-ヺー]{2,}$/.test(w) || w === word && !f && /^「[^「」]{1,8}」$/.test(x)) use(x);
+        });
+        // ねたんで: 妬む, 煌めく: きらめく, when a word book has only one word read so
+        var twin = function(w) {
+            if (!w || hasKanji(w) || w.length < 3 || /^(?:くれる|もらう|しまう|できる|なれる|いえる|いける|やれる|あげる|かかる|かける|つける|とれる|きれる|いれる|だせる|みえる|きける|おける|いただく|くださる)$/.test(w)) return '';
+            var ks = (posKana[toHiragana(w)] || []).filter(function(k) { return !f || /[ぁ-ゖ]$/.test(k) && k.slice(-1) === w.slice(-1); }); return ks.length === 1 ? ks[0] : '';
+        };
+        if (!t) [word, f].forEach(function(w) {
+            dict(twin(w)); var r = w && hasKanji(w) ? sureReadings(w)[0] : ''; if (r && r.length > 2 && (posKana[r] || []).length < 2) dict(r);
+        });
+        if (!t) [word, f].forEach(function(w) { var k = twin(w); if (w && !posGloss.hasOwnProperty(w) && /.する$/.test(w)) w = w.slice(0, -2); if (w) use(posGloss.hasOwnProperty(w) ? posGloss[w] : k ? posGloss[k] : bookNotes().ko.hasOwnProperty(w) ? bookNotes().ko[w] : ''); });
+        if (!named && ownForm(word, t) && !naStem(word)) f = '';
+        if (f === word) f = '';
+        return { t: noteTail(t, f), f: sure ? f : '' };
+    }
+    // The 辞書形 goes into its field once per spelling of the word; one you typed or cleared yourself stays.
+    function fillDictForm(e) {
         if (!e || !e.word || e.dictFor === e.word) return;
-        e.dictFor = e.word;
-        var d = dictionaryForm(e.word);
-        if (!d) { delete e.dictForm; return; }
-        e.dictForm = d.form;
-        if (d.alts.length > 1) e.dictAlts = d.alts; else delete e.dictAlts;
-        var m = String(e.meaning || '');
-        if (m.split('\n')[0].trim() !== d.form) e.meaning = d.form + (m ? '\n' + m : '');
+        e.dictFor = e.word; delete e.dictForm; delete e.dictAlts; delete e.dictChecked;
+        var d = dictionaryForm(e.word), nf = noteForm(e.word, String(e.meaning || ''));
+        if (nf && nf[0]) { e.dictForm = plainForm(nf[0]); return; }
+        if (!d || ownForm(e.word, e.meaning) && !naStem(e.word)) return;
+        if (d.sure) e.dictForm = d.form; else e.dictAlts = d.alts;          // (not a word the app knows: checkDictForms asks)
     }
-    // When there was more than one way back, ask Wiktionary which of them is a real word (once, in the background)
+    // A 辞書形 worked out by rule that the app doesn't know: ask Wiktionary which of the ways back is a real word (once, in the background)
     var checkingDictForms = false;
     function checkDictForms() {
         if (checkingDictForms || navigator.onLine === false) return;
-        var todo = wordList.filter(function(e) { return e.dictAlts && !e.dictChecked; });
+        var todo = myWords().filter(function(e) { return e.dictAlts && !e.dictChecked && !e.dictForm; });
         if (!todo.length) return;
         checkingDictForms = true;
         var changed = false;
         (function next() {
             var e = todo.shift();
-            if (!e) { checkingDictForms = false; if (changed) saveWordList(); return; }
+            if (!e) { checkingDictForms = false; if (changed) saveMyWords(); return; }
             var alts = e.dictAlts.slice(0, 4), i = 0;
             (function tryOne() {
                 if (i >= alts.length) { e.dictChecked = true; changed = true; next(); return; }
                 var w = alts[i++];
                 lookUpReadingOnline(w).then(function(r) {
                     if (!r) { if (Object.prototype.hasOwnProperty.call(readingCache, w)) tryOne(); else { next(); } return; }
-                    if (w !== e.dictForm) {
-                        var lines = String(e.meaning || '').split('\n');
-                        if (lines[0].trim() === e.dictForm) { lines[0] = w; e.meaning = lines.join('\n'); }
-                        e.dictForm = w;
-                        if (typeof renderWordListItems === 'function' && wordlistView && wordlistView.style.display !== 'none') renderWordListItems();
-                    }
+                    e.dictForm = w; delete e.dictAlts;
+                    if (!activeDeck && wordlistView && wordlistView.style.display !== 'none') renderWordListItems();
                     e.dictChecked = true; changed = true; next();
                 });
             })();
         })();
+    }
+    function saveMyWords() { try { localStorage.setItem('jlptWordList', JSON.stringify(myWords())); } catch (e) {} }
+    // The learner's own words, looked through a few seconds after every start: the 辞書形 a note still starts with (as it was written until
+    // 2026-12-24) goes into its field, and a word without a reading or a meaning gets one as soon as the app knows it. Once
+    // (jlptWordTidy), readings that the app itself had pieced together wrongly (押収 as おおさ) are put right; what they were is kept.
+    var WORD_TIDY = '2026-12-24';
+    function ownWordsPass(waited) {
+        if (!window.MogiSeg && (waited || 0) < 5) { segLoad(); setTimeout(function() { ownWordsPass((waited || 0) + 1); }, 3000); return; }
+        var list = myWords(), n = { r: 0, m: 0, d: 0 }, old = [], first = false, before = JSON.stringify(list);
+        try { first = localStorage.getItem('jlptWordTidy') !== WORD_TIDY; } catch (er) {}
+        list.forEach(function(e) {
+            if (!e || !e.word) return;
+            try {
+                var was = { id: e.id, word: e.word, reading: e.reading, furigana: e.furigana, meaning: e.meaning, dictForm: e.dictForm }, m = String(e.meaning || '').trim(), had = !!e.dictForm;
+                if (first) {
+                    delete e.dictFor;          // (worked out again: 充てる had got 充る)
+                    if (/た$/.test(e.word) && String(e.context || '').indexOf(e.word + 'い') > -1 && !wordKnown((dictionaryForm(e.word) || {}).form || '') && (dictionaryForm(e.word + 'い') || {}).sure) { e.word += 'い'; e.reading = ''; e.furigana = ''; }          // cut short when it was picked: 補い|た|い
+                }
+                // the 辞書形 out of the meaning
+                if (was.dictForm && m.split('\n')[0].trim() === was.dictForm) m = m.split('\n').slice(1).join('\n').trim();
+                var nf = noteForm(e.word, m), form0 = e.dictForm;
+                if (nf) m = nf[1];
+                if (e.dictFor !== e.word) {
+                    e.meaning = m; fillDictForm(e);
+                    if (nf && nf[0]) { e.dictForm = plainForm(nf[0]); delete e.dictAlts; }
+                    else if (first && form0 && !e.dictForm && (wordKnown(form0) || e.dictAlts && e.dictAlts.indexOf(form0) > -1 && was.meaning.split('\n').length > 1)) { e.dictForm = form0; delete e.dictAlts; }
+                }
+                if (e.dictForm && m.split('\n')[0].trim() === e.dictForm) m = m.split('\n').slice(1).join('\n').trim();          // (迫られる: 迫る)
+                m = noteTail(m, e.dictForm);
+                if (m !== String(was.meaning || '').trim()) e.meaning = m;
+                if (!e.meaning && !e.noNote) { var wn = wordNote(e.word, e.qid ? findQuestion(e.qid) : null); if (wn.t) { e.meaning = wn.t; n.m++; if (!e.dictForm && wn.f) e.dictForm = wn.f; } }
+                if (hasKanji(e.word)) {
+                    var sure = !e.reading || first ? sureReadings(e.word) : [], rd = toHiragana(e.reading || '');
+                    if (!sure.length && !e.reading && e.dictForm) sure = sureReadings(e.dictForm).map(function(r) { return readingFrom(e.word, e.dictForm, r); }).filter(Boolean);
+                    if (!e.reading ? sure[0] || localReading(e.word) : sure.length && sure.indexOf(rd) < 0 && (e.word.length < 2 || !wordReadsAs(e.word, rd))) {
+                        e.reading = sure[0] || localReading(e.word); e.furigana = ''; e.readingChecked = true; n.r++;
+                    }
+                }
+                if (e.dictForm === e.word) delete e.dictForm;
+                if (e.dictForm && !had) n.d++;
+                autoBracketFurigana(e);
+                if (first && (e.word !== was.word || e.reading !== was.reading || e.meaning !== was.meaning || (e.dictForm || '') !== (was.dictForm || ''))) old.push(was);
+            } catch (er) {}
+        });
+        try {
+            if (first) { localStorage.setItem('jlptWordTidy', WORD_TIDY); if (old.length) localStorage.setItem('jlptWordTidyOld', JSON.stringify(old)); }
+        } catch (er) {}
+        if (JSON.stringify(list) !== before) {
+            saveMyWords();
+            if (!activeDeck && wordlistView && wordlistView.style.display === 'block') renderWordListItems();
+            var got = [n.r && '読み' + n.r + '語', n.m && '意味' + n.m + '語', n.d && '辞書形' + n.d + '語'].filter(Boolean);
+            if (got.length && typeof showToast === 'function') showToast('単語帳に入れました：' + got.join('・'), 3500);
+        }
+        setTimeout(checkDictForms, 1500); setTimeout(fillMissingReadings, 0);
     }
     // An automatic reading is written into the word in [ ] form (例文 + れいぶん → 例[れい]文[ぶん]), so it shows,
     // edits and exports the same way as furigana you typed yourself. Only when it reads back as the same word.
@@ -3794,6 +3975,8 @@
         return d.words.map(function(w) {
             if (!byId[w.id]) return JSON.parse(JSON.stringify(w));
             var e = Object.assign(JSON.parse(JSON.stringify(w)), byId[w.id], { context: w.context, ctxTr: w.ctxTr, others: w.others, source: w.source, deckDay: w.deckDay });
+            if (e.dictForm && String(e.meaning || '').indexOf(e.dictForm + '\n') === 0) e.meaning = e.meaning.slice(e.dictForm.length + 1);          // until 2026-12-24 a 辞書形 worked out by rule was written above a book's meaning, often a wrong one (励ます: 励る); a book's words are in their 辞書形
+            delete e.dictForm; delete e.dictFor; delete e.dictAlts; delete e.dictChecked;
             if (w.wtype) { e.wtype = w.wtype; if (e.meaning === w.meaning + '\u3000（' + w.wtype + '）') e.meaning = w.meaning; } else delete e.wtype;   // the book's (する)/(な), once kept at the end of the meaning, is a badge now
             if (/^[〜～]/.test(w.reading || '') && '〜' + e.reading === w.reading) e.reading = w.reading;   // saved before 〜 readings kept their 〜 (のすえ → 〜のすえ); a reading the user changed stays
             if (!w.furigana && e.furigana && toHiragana(e.reading || '') === toHiragana(w.reading || '')) e.furigana = '';   // placed again with the current furigana rules (the deck's reading, unchanged by the user)
@@ -4120,7 +4303,8 @@
             out.reverse();
             return { w: out, known: out.map(function(w) { return LEX.has(w); }) };
         }
-        return { cut: cut, size: LEX.size, lemma: function(w) { return LEM.get(w) || null; } };
+        var LEMS = new Set(LEM.values());
+        return { cut: cut, size: LEX.size, lemma: function(w) { return LEM.get(w) || null; }, has: function(w) { return LEMS.has(w) || LEX.has(w); } };
     }
     // the listed word at idx: { start, end, lone: a single kanji beside another kanji }, or null when the data is not in
     // yet or the character is in no listed word (a word the app's text never uses)
@@ -4248,13 +4432,10 @@
         return wordList.find(function(e) { return normWord(e.word) === k; });
     }
 
-    function lookUpMeaning(word) {
+    function lookUpMeaning(word) { return sheetNote(word).t; }
+    function sheetNote(word) {          // the meaning and 辞書形 the sheet puts in by itself
         var qid = wordSheetState && (wordSheetState.qid || null);
-        var q = qid ? findQuestion(qid) : null;
-        if (q && q.notes) {
-            for (var k in q.notes) if (k === word || k.replace(/[なするだ]$/, '') === word) return q.notes[k];
-        }
-        return wordDefinitions[word] ? wordDefinitions[word].jp : '';
+        return wordNote(word, qid ? findQuestion(qid) : null);
     }
 
     function renderWordSheet() {
@@ -4316,19 +4497,18 @@
         rdBox.hidden = true; document.getElementById('ws-reading-edit').hidden = false;
         document.getElementById('word-sheet-word').value = word;
         var existing = state.editId ? wordList.find(function(e) { return e.id === state.editId; }) : findWordEntry(word);
-        var meaningEl = document.getElementById('word-sheet-meaning');
-        meaningEl.value = existing && existing.meaning ? existing.meaning : lookUpMeaning(word);
-        if (!existing) {
-            var plain = (parseBracketFurigana(word) || { word: word }).word, lem = segLemma(plain), dForm = lem ? { form: lem } : dictionaryForm(plain);
-            if (dForm) meaningEl.value = dForm.form + '\n' + (meaningEl.value || lookUpMeaning(dForm.form));
-            meaningEl.value = meaningEl.value.replace(/\n$/, '');
-        }
-        delete meaningEl.dataset.edited;
+        var meaningEl = document.getElementById('word-sheet-meaning'), dictEl = document.getElementById('word-sheet-dict');
+        var note = existing && existing.meaning ? null : sheetNote((parseBracketFurigana(word) || { word: word }).word);
+        meaningEl.value = note ? note.t : existing.meaning;
+        dictEl.value = existing ? existing.dictForm || '' : note.f;
+        document.getElementById('ws-dict').hidden = !!activeDeck && !dictEl.value;          // (a word book's words are in their 辞書形)
+        delete meaningEl.dataset.edited; delete dictEl.dataset.edited;
         document.getElementById('word-sheet-def').value = existing && existing.writeDef ? existing.writeDef : '';
         renderWordSheet();
         state.origInput = document.getElementById('word-sheet-word').value;
         state.origReading = document.getElementById('word-sheet-reading').value;
         state.origMeaning = meaningEl.value;
+        state.origDict = dictEl.value;
         state.origDef = document.getElementById('word-sheet-def').value;
         definitionPopup.classList.remove('active');
         blankPopup.classList.remove('active');
@@ -4459,6 +4639,7 @@
     // the book's word type (する, な: JLPT N1 단기 합격) as a small badge after the word
     var WORD_TYPE_TITLE = { 'する': '「する」を付けて動詞としても使う', 'な': '「な」を付けて名詞を修飾する（な形容詞）' };
     function wordTypeHtml(e) { return e && e.wtype ? '<span class="word-type" title="' + escapeHtml(WORD_TYPE_TITLE[e.wtype] || e.wtype) + '">' + escapeHtml(e.wtype) + '</span>' : ''; }
+    function dictFormHtml(e, cls) { return e.dictForm && e.dictForm !== e.word ? '<div class="' + cls + '"><b>辞書形</b>' + escapeHtml(e.dictForm) + '</div>' : ''; }
     function entryWordHtml(e) {
         return e.furigana ? bracketFuriganaHtml(e.furigana) : furiganaHtml(e.word, e.reading);
     }
@@ -4534,7 +4715,8 @@
             var d = wordDefinitions[e.word] || (e.dictForm && wordDefinitions[e.dictForm]);
             return d ? d.jp + (d.kr ? ' / ' + d.kr : '') : '';
         };
-        return items.map(function(e) { return field(e.word) + ';' + field(def(e)) + ';' + field(bracketReadingFor(e) || e.word); }).join('\n') + '\n';
+        // (the 辞書形 comes before the meaning, as it always has in this file)
+        return items.map(function(e) { return field(e.word) + ';' + field((e.dictForm && e.dictForm !== e.word ? e.dictForm + '\n' : '') + def(e)) + ';' + field(bracketReadingFor(e) || e.word); }).join('\n') + '\n';
     }
     function exportWordList() {
         if (!wordList.length) { showToast('単語帳は空です'); return; }
@@ -4575,14 +4757,56 @@
         });
         return READING_MAP;
     }
+    // the furigana over a single kanji is its reading in that place (好 ず in 好き嫌い), so it counts as a word's only where the kanji stands alone
+    var readingAlone = null;
+    function readsAlone(k) {
+        if (!readingAlone) {
+            readingAlone = {};
+            var all = JSON.stringify(quizData).replace(/\\\//g, '/'), re = /(^|[^々一-鿿])(<u>)?<ruby>([一-鿿])<rt>([^<]+?)<\/rt><\/ruby>(<\/u>)?(?=[をがはにのでもと、。」）])/g, m;
+            while ((m = re.exec(all))) if (!/<\/ruby>$/.test(all.slice(Math.max(0, m.index - 6), m.index + m[1].length))) { var A = readingAlone[m[3]] || (readingAlone[m[3]] = {}); A[m[4]] = (A[m[4]] || 0) + 1; }
+        }
+        var L = readingAlone[k] || {}; return Object.keys(L).sort(function(a, b) { return L[b] - L[a]; });
+    }
+    // the reading of a word as it stands in a sentence, from its 辞書形 or the word it is made of: 引き返した ← 引き返す（ひきかえす）
+    function readingFrom(w, base, rd) {
+        var p = 0; while (p < w.length && p < base.length && w[p] === base[p]) p++;
+        var bt = base.slice(p), wt = w.slice(p); if (!hasKanji(w.slice(0, p)) || hasKanji(bt) || hasKanji(wt) || /来る$/.test(base)) return '';
+        rd = toHiragana(rd); bt = toHiragana(bt);
+        return bt && rd.slice(-bt.length) !== bt ? '' : rd.slice(0, rd.length - bt.length) + toHiragana(wt);
+    }
+    var WORD_TAIL = /^(?:する|して|した|し|している|していた|しない|しなかった|します|しました|すれば|しよう|され(?:る|て|た|ている)|させ(?:る|て|た)|できる|な|に|だ|で|だった|の|と|さ|まで|から|も|は|が|を.+|に.+|が.+|の.+)$/;
+    // The readings the app is sure of, the usual one first: a word book's, the dictionary's (r), a 漢字読み answer or furigana over the whole
+    // word; else that of its 辞書形, or of the word at its front (前後 + している, 底 + をつく). Never pieced together kanji by kanji.
+    function sureReadings(word, inner) {
+        word = String(word || '').trim(); if (!hasKanji(word)) return [];
+        if (!posIds) posLoad();
+        var out = [], add = function(r) { r = toHiragana(r); if (r && !hasKanji(r) && out.indexOf(r) < 0) out.push(r); };
+        (posRead[word] || []).forEach(add);
+        if (wordDefinitions.hasOwnProperty(word)) add(wordDefinitions[word].r);
+        if (!out.length && bookNotes().rd.hasOwnProperty(word)) add(bookNotes().rd[word]);
+        if (word.length > 1) add(readingMap()[word]); else if (!out.length) readsAlone(word).forEach(add);
+        if (out.length || inner) return out;
+        var d = dictionaryForm(word);
+        if (d) sureReadings(d.form, true).forEach(function(r) { add(readingFrom(word, d.form, r)); });
+        for (var n = word.length - 1; n > 0 && !out.length; n--) {
+            var a = word.slice(0, n), z = word.slice(n); if (!WORD_TAIL.test(z) || !hasKanji(a) || a.length < 2 && !/^[をがにの]/.test(z)) continue;
+            var rz = hasKanji(z) ? sureReadings(z.slice(1), true)[0] : toHiragana(z); if (!rz) continue;
+            if (hasKanji(z)) rz = toHiragana(z[0]) + rz;
+            sureReadings(a, true).forEach(function(r) { add(r + rz); });
+        }
+        return out;
+    }
+    // a second reading that is right too (QUIZ_ALSO and the word books)
+    function wordReadsAs(word, rd) { if (!quizBits) quizBitsLoad(); var d = dictionaryForm(word); return [word].concat(d ? d.alts : []).some(function(w) { var A = quizBits.also[w]; return !!A && Object.keys(A).some(function(r) { return w === word ? r === rd : readingFrom(word, w, r) === rd; }); }); }
     // Reading from what the app knows, or '' if some kanji are still unknown
     function localReading(word) {
         word = String(word || '').trim();
         if (!hasKanji(word)) return '';
         var known = wordList.find(function(e) { return e.word === word && e.reading; });
         if (known) return known.reading;
+        var sure = sureReadings(word)[0]; if (sure) return sure;
+        if (word.length < 2) return '';
         var map = readingMap();
-        if (map[word]) return map[word];
         // pieced together only from words of two characters or more: a single kanji's reading in the books' furigana is the one
         // it had in that word (動 うご in 動く), not its reading in another (動向 is not うご＋…), so a lone kanji leaves it unknown
         var bases = Object.keys(map).filter(function(b) { return hasKanji(b) && b.length >= 2; }).sort(function(a, b) { return b.length - a.length; });
@@ -5247,7 +5471,7 @@
     var fillingReadings = false;
     function fillMissingReadings() {
         if (fillingReadings) return;
-        var todo = wordList.filter(function(e) { return hasKanji(e.word) && !e.reading && !e.readingChecked; });
+        var todo = wordList.filter(function(e) { return hasKanji(e.word) && !e.reading && (!e.readingChecked || localReading(e.word)); });
         if (!todo.length) return;
         fillingReadings = true;
         var changed = false;
@@ -5428,6 +5652,7 @@
         return document.getElementById('word-sheet-word').value !== st.origInput ||
             document.getElementById('word-sheet-reading').value !== (st.origReading || '') ||
             document.getElementById('word-sheet-meaning').value !== st.origMeaning ||
+            document.getElementById('word-sheet-dict').value !== (st.origDict || '') ||
             document.getElementById('word-sheet-def').value !== (st.origDef || '');
     }
     // Closing the sheet (✕, 閉じる, Back) while editing a 単語帳 entry keeps the changes
@@ -5474,7 +5699,9 @@
         if (which === 'grow-right' && st.end < st.text.length && charKind(st.text[st.end]) !== 'other') st.end++;
         var word = st.text.slice(st.start, st.end);
         var meaningEl = document.getElementById('word-sheet-meaning');
-        if (!meaningEl.dataset.edited) meaningEl.value = (findWordEntry(word) || {}).meaning || lookUpMeaning(word);
+        var ent = findWordEntry(word), note = sheetNote(word), dictEl = document.getElementById('word-sheet-dict');
+        if (!meaningEl.dataset.edited) meaningEl.value = (ent || {}).meaning || note.t;
+        if (!dictEl.dataset.edited) dictEl.value = ent ? ent.dictForm || '' : note.f;
         renderWordSheet();
     }
 
@@ -5495,7 +5722,14 @@
             wordList.push(entry);
         }
         entry.word = word;
+        if (entry.meaning && !meaning) entry.noNote = 1; else if (meaning) delete entry.noNote;          // a meaning you cleared is not put back
         entry.meaning = meaning;
+        // the 辞書形: as the field has it; worked out again when only the word was changed
+        var dictEl = document.getElementById('word-sheet-dict'), dv = dictEl.value.trim();
+        if (dictEl.dataset.edited || oldWord === word || isNew && st.origInput === document.getElementById('word-sheet-word').value) {
+            entry.dictFor = word; delete entry.dictAlts; delete entry.dictChecked;
+            if (dv && dv !== word) entry.dictForm = dv; else delete entry.dictForm;
+        } else delete entry.dictFor;
         var wdef = document.getElementById('word-sheet-def').value.trim();
         if (wdef) entry.writeDef = wdef; else delete entry.writeDef;
         if (parsed.furigana) {                       // your own furigana
@@ -5657,6 +5891,7 @@
         if (wordSheetState) { wordSheetState.text = null; renderWordSheet(); }
     });
     document.getElementById('word-sheet-meaning').addEventListener('input', function(e) { e.target.dataset.edited = '1'; });
+    document.getElementById('word-sheet-dict').addEventListener('input', function(e) { e.target.dataset.edited = '1'; });
     document.getElementById('ws-reading-edit').addEventListener('click', function() {
         var box = document.getElementById('word-sheet-reading');
         box.hidden = false; this.hidden = true; box.focus(); box.select();
@@ -5664,14 +5899,11 @@
     document.getElementById('word-sheet-reading').addEventListener('input', function() {
         if (wordSheetState) { wordSheetState.readingEdited = true; wsReadingRender(); }
     });
-    // 意味から入れる: start the write-practice definition from the meaning (without its 辞書形 line)
+    // 意味から入れる: start the write-practice definition from the meaning
     document.getElementById('word-sheet-def-copy').addEventListener('click', function() {
         var lines = document.getElementById('word-sheet-meaning').value.split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
-        var plain = (parseBracketFurigana(document.getElementById('word-sheet-word').value) || { word: document.getElementById('word-sheet-word').value.trim() }).word;
-        var d = dictionaryForm(plain);
-        if (d && lines[0] === d.form) lines.shift();
         var t = lines.join('、');
-        if (!t) { var dd = wordDefinitions[plain] || (d && wordDefinitions[d.form]); if (dd) t = dd.jp; }
+        if (!t) t = lookUpMeaning((parseBracketFurigana(document.getElementById('word-sheet-word').value) || { word: document.getElementById('word-sheet-word').value.trim() }).word);
         var box = document.getElementById('word-sheet-def');
         if (t) { box.value = t; box.focus(); } else showToast('意味がまだありません');
     });
@@ -6041,6 +6273,7 @@
             '<div class="flash-word">' + (flash.revealed ? entryWordHtml(e) + wordTypeHtml(e) : escapeHtml(e.word)) + '</div>' +
             (flash.revealed ?
                 '<hr class="fc-answer">' +
+                dictFormHtml(e, 'flash-dict') +
                 '<div class="flash-meaning' + (e.meaning ? '' : ' empty') + '">' + (e.meaning ? escapeHtml(e.meaning) : '（意味・メモなし）') + '</div>' +
                 (e.context ? '<div class="flash-context">' + highlightIn(e.context, e.word) + '</div>' : '') +
                 '<button class="flash-speak" aria-label="読み上げ">🔊</button>'
@@ -6219,7 +6452,7 @@
         body.innerHTML = '<div class="flash-card write-card revealed">' +
             (label ? '<div class="flash-source">' + escapeHtml(label) + '</div>' : '') + srsKindHtml(e) +
             (toWord ? '<div class="write-mark ' + (right ? 'ok">◯ 正解' : 'ng">✕') + '</div>' : '') +
-            '<div class="flash-word">' + entryWordHtml(e) + '</div>' +
+            '<div class="flash-word">' + entryWordHtml(e) + '</div>' + dictFormHtml(e, 'flash-dict') +
             '<div class="write-compare">' +
                 '<div class="write-box mine"><small>あなたの答え</small><div' + (mine ? '>' + escapeHtml(mine) : ' class="empty">（空欄）') + '</div></div>' +
                 '<div class="write-box"><small>' + writeDefLabel(e) + '</small><div>' + escapeHtml(writeDefOf(e)) + '</div></div>' +
@@ -6299,14 +6532,14 @@
     }
     // ---------- 単語帳: 四択クイズ and マッチング ----------
     // Practice only (the card schedules are not touched). They use the words that have a meaning: the 単語帳 note
-    // (without its 辞書形 line) or else Mogi's own dictionary. The search and book filters above the list apply.
+    // or else Mogi's own dictionary. The search and book filters above the list apply.
     var wq = null;
     function wqMeaning(e) {
         if (e.writeDef) return e.writeDef;
         var lines = String(e.meaning || '').split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
         if (e.dictForm && lines[0] === e.dictForm) lines.shift();
-        // a conjugated word's first line is usually its 辞書形 (maybe in kanji, e.g. おとろえて → 衰える): it gives the answer away
-        else if (lines.length > 1 && (e.dictForm || dictionaryForm(e.word) || /(?:[てでただずば]|ない|ます|れる|せる|たら|よう|ろ)$/.test(e.word)) && /^[^\s、,，/／;；]{1,10}$/.test(lines[0]) && /[うくぐすつぬぶむるい]$/.test(lines[0])) lines.shift();
+        // a note you wrote yourself may start with the 辞書形 (おとろえて → 衰える): it gives the answer away
+        else if (lines.length > 1 && (e.dictForm || /(?:[てでただずば]|ない|ます|れる|せる|たら|よう|ろ)$/.test(e.word)) && /^[^\s、,，/／;；]{1,10}$/.test(lines[0]) && /[うくぐすつぬぶむるい]$/.test(lines[0])) lines.shift();
         var t = lines.join(' / ');
         if (!t) { var d = wordDefinitions[e.word] || (e.dictForm && wordDefinitions[e.dictForm]); if (d) t = d.jp + (d.kr && getSetting('showKorean', true) ? ' / ' + d.kr : ''); }
         return t;
@@ -6367,12 +6600,16 @@
     // ---------- 品詞: what kind of word a card is, so that every wrong choice is the same kind as the answer ----------
     // Each word book has one letter per card, in the order of its words (d.pos in words.*.js; tools/word-types.js makes them):
     //   n 名詞  v 動詞  i い形容詞  a な形容詞  d 副詞  r 連体詞  c 接続詞  f 接頭語  b 接尾語  p 慣用句  s あいさつ  g 文型  k 漢字
-    var posIds = null, posWords = null, posGloss = null;
+    var posIds = null, posWords = null, posGloss = null, posRead = null, posKana = null;          // (posRead: the readings of a word; posKana: the words of a reading)
     function posLoad() {
-        posIds = {}; posWords = {}; posGloss = {};
+        posIds = {}; posWords = {}; posGloss = {}; posRead = {}; posKana = {};
         WORD_DECKS.forEach(function(d) {
             d.words.forEach(function(w, i) {
                 if (!posGloss.hasOwnProperty(w.word)) posGloss[w.word] = w.meaning;
+                if (w.reading && /^[ぁ-ゖァ-ヺー〜～・、。]+$/.test(w.reading)) {
+                    var h = toHiragana(w.reading), L = posRead.hasOwnProperty(w.word) ? posRead[w.word] : (posRead[w.word] = []); if (L.indexOf(h) < 0) L.push(h);
+                    if (hasKanji(w.word)) { L = posKana.hasOwnProperty(h) ? posKana[h] : (posKana[h] = []); if (L.indexOf(w.word) < 0) L.push(w.word); }
+                }
                 var p = (d.pos || '').charAt(i); if (!p) return;
                 posIds[w.id] = p;
                 var m = posWords[w.word] || (posWords[w.word] = {}); m[p] = (m[p] || 0) + 1;
@@ -6433,7 +6670,7 @@
     }
     // Words with a second reading that is right as well, which must never stand among the wrong ones. Those that the word books give both
     // ways (避ける さける・よける) are found by themselves.
-    var QUIZ_ALSO = '描く かく|抱く だく いだく|懐く いだく|止める やめる とどめる とめる|止まる とどまる やまる|留まる とまる とどまる|注ぐ つぐ そそぐ|退く ひく のく どく|退ける のける どける|除ける のける よける|尽く つく|吐く つく|貫く ぬく|築く つく|開く あく ひらく|開ける ひらける あける|空く すく あく|入る いる はいる|入り はいり いり|被る かぶる こうむる|擦る する こする さする かする|摩る する さする|得る うる える|鈍る なまる にぶる|鈍い のろい にぶい|詰る つまる なじる|捲る まくる めくる|潜る くぐる もぐる|弄る まさぐる いじる|汚す けがす よごす|汚れる けがれる よごれる|汚れ けがれ よごれ|逃す にがす のがす|下す おろす くだす|帰す かえす きす|熟す じゅくす こなす|記す きす しるす|装う よそう よそおう|包む くるむ つつむ|染める しめる そめる|認める したためる みとめる|堪える こたえる たえる こらえる|称える となえる たたえる|栄える はえる さかえる|擦れる こすれる かすれる すれる|戯れる じゃれる ざれる たわむれる|嗄れる しゃがれる しわがれる かれる|拗れる ねじれる こじれる|捩れる よじれる ねじれる|捩る よじる もじる ねじる|捻る ひねる ねじる よじる|逸れる はぐれる それる|触れる さわれる ふれる|託ける ことづける かこつける|難い にくい がたい かたい|強い こわい つよい|尊い たっとい とうとい|貴い たっとい とうとい|貴ぶ たっとぶ とうとぶ|拙い まずい つたない|臭い におい くさい|寂しい さみしい さびしい|淋しい さみしい さびしい|厳しい いかめしい きびしい|喧しい かしましい かまびすしい やかましい|芳しい かぐわしい かんばしい|良い いい よい|善い いい よい|温い ぬくい ぬるい|酷い むごい ひどい|直に じきに じかに|未だ まだ いまだ|何か なんか なにか|何で なにで なんで|瞬き またたき まばたき|空き すき あき|辺り ほとり あたり|粋な すいな いきな|細やかな ささやかな こまやかな|和やか にこやか なごやか|和やかな にこやかな なごやかな|埋まる うずまる うまる|埋もれる うずもれる うもれる|行く ゆく いく|逝く ゆく いく|滑る ぬめる すべる|解す かいす ほぐす|解れる ほつれる ほぐれる|集る あつまる たかる|廻る まわる めぐる|訪う おとなう とう|歪む いがむ|素振り そぶり すぶり|剃る する|凝る しこる|彫る える|盛る さかる|巡る まわる|捌く はく|妬む そねむ|萎える しなえる|破れる われる|親しい ちかしい|接ぐ はぐ|濯ぐ そそぐ|束ねる つかねる|怒り おこり いかり|正しく ただしく まさしく|早急に さっきゅうに そうきゅうに|早急な さっきゅうな そうきゅうな|実に げに じつに|角 かど すみ かく つの|端 はし はた はな は たん|縁 えん ふち へり ゆかり えにし|側 がわ そば かわ|傍 そば はた かたわら|床 とこ ゆか|丈 じょう たけ|値 ね あたい|価 あたい|音 おと ね おん|空 そら から くう|生 なま せい き|間 あいだ ま かん|中 なか うち|上 うえ かみ|下 した しも もと|後 あと のち うしろ ご|先 さき せん|家 いえ うち や|私 わたし わたくし あたし|夜 よる よ|背 せ せい|骨 ほね こつ|筋 すじ きん|紅 くれない べに|術 すべ じゅつ|訳 わけ やく|性 せい さが しょう|金 かね きん|泡 あわ あぶく|要 かなめ よう|証 あかし しょう|兆 きざし ちょう|頭 あたま かしら ず とう こうべ|幹 みき かん|束 たば つか そく|滴 しずく したたり てき|業 わざ ごう ぎょう|敵 てき かたき|情 じょう なさけ|餌 えさ え|獣 けもの けだもの|暇 ひま いとま|品 しな ひん|例 れい ためし|他 ほか た|街 まち がい|際 きわ さい|元 もと げん|原 はら げん|旨 むね うま|畔 ほとり あぜ くろ|辺 へん あたり ほとり|印 しるし いん|粉 こな こ ふん|実 み じつ まこと|真 しん まこと ま|理 り ことわり|徒 と あだ いたずら|風 かぜ ふう|雷 かみなり いかずち らい|札 ふだ さつ|表 おもて ひょう|色 いろ しょく|名 な めい|身 み しん|罰 ばつ ばち|判 はん ばん|宿 やど しゅく|股 また もも|唾 つば つばき|我 われ わ が|糞 くそ ふん|様 さま よう ざま|気 き け|体 からだ てい たい|近 きん ちか|好 こう ず|張 ちょう はり は|無 む ぶ|形 かたち かた なり|型 かた けい|数 かず すう|量 りょう かさ|首 くび こうべ|腹 はら おなか|丸 まる たま|場 ば じょう|対 つい たい|喪 も そう|世 よ せい|相 そう あい|輩 はい やから ともがら|主 おも ぬし あるじ しゅ|面 めん つら おもて おも|柄 がら え つか|炎 ほのお ほむら|刃 は やいば|艶 つや えん|詞 し ことば|都 みやこ と|乙 おつ きのと|甲 こう きのえ|市 いち し|拳 こぶし けん|斑 むら まだら ぶち|宙 ちゅう そら|兵 へい つわもの|群 ぐん むれ|雄 おす お|雌 めす め|技 わざ ぎ|器 うつわ き|公 おおやけ こう|露 つゆ ろ|潮 しお うしお|雛 ひな ひよこ|極 ごく きわみ|命 いのち めい|羽 はね は わ|境 さかい きょう|軒 のき けん|瓶 びん かめ|逆 ぎゃく さか|棟 とう むね|便 べん びん たより|的 まと てき|国 くに こく|人気 にんき ひとけ|明日 あした あす みょうにち|昨日 きのう さくじつ|今日 きょう こんにち|今年 ことし こんねん|昨夜 さくや ゆうべ|生物 せいぶつ なまもの|工場 こうじょう こうば|牧場 ぼくじょう まきば|寒気 さむけ かんき|末期 まっき まつご|最中 さいちゅう さなか もなか|風車 ふうしゃ かざぐるま|足跡 あしあと そくせき|故郷 こきょう ふるさと|他人 たにん ひと|玩具 がんぐ おもちゃ|目処 めど もくと|目途 めど もくと|代替 だいたい だいがえ|重複 ちょうふく じゅうふく|施工 せこう しこう|発足 ほっそく はっそく|奥義 おくぎ おうぎ|固執 こしつ こしゅう|出生 しゅっしょう しゅっせい|遺言 ゆいごん いごん|一途 いちず いっと|白髪 しらが はくはつ|変化 へんか へんげ|利益 りえき りやく|兄妹 けいまい きょうだい|夫婦 ふうふ めおと|老舗 しにせ ろうほ|手数 てすう てかず|十分 じゅうぶん じっぷん|人事 じんじ ひとごと|一目 いちもく ひとめ|一見 いっけん いちげん|一言 ひとこと いちごん|父母 ふぼ ちちはは|博士 はかせ はくし|礼拝 れいはい らいはい|紅葉 もみじ こうよう|競売 きょうばい けいばい|茶道 さどう ちゃどう|二重 にじゅう ふたえ|一方 いっぽう ひとかた|音色 ねいろ おんしょく|生地 きじ せいち|情緒 じょうちょ じょうしょ|日中 にっちゅう ひなか|夜半 やはん よわ|直筆 じきひつ ちょくひつ|初日 しょにち はつひ|細々 こまごま ほそぼそ|何時 いつ なんじ|家主 やぬし いえぬし|上方 かみがた じょうほう|下手 へた したて しもて|上手 じょうず うわて かみて|色紙 いろがみ しきし|気骨 きこつ きぼね|見物 けんぶつ みもの|一角 いっかく ひとかど|一行 いっこう いちぎょう|一時 いちじ ひととき いっとき|一月 ひとつき いちがつ|一日 いちにち ついたち いちじつ|一人 ひとり いちにん|身代 しんだい みのしろ|大勢 おおぜい たいせい|梅雨 つゆ ばいう|眼鏡 めがね がんきょう|今朝 けさ こんちょう|相殺 そうさい そうさつ|貼付 ちょうふ てんぷ|追従 ついじゅう ついしょう|逆手 さかて ぎゃくて|強力 きょうりょく ごうりき|人間 にんげん じんかん|後生 こうせい ごしょう|本性 ほんしょう ほんせい|年月 としつき ねんげつ|月日 つきひ がっぴ|日本 にほん にっぽん|夜中 よなか やちゅう|端緒 たんしょ たんちょ|悪口 わるくち わるぐち あっこう|他所 よそ たしょ|余所 よそ たしょ|何処 どこ いずこ|言質 げんち げんしつ|続柄 つづきがら ぞくがら|上下 じょうげ うえした|行方 ゆくえ|心地 ここち しんち|頭数 あたまかず とうすう|人数 にんずう にんず|面目 めんぼく めんもく|早々 そうそう はやばや|方々 かたがた ほうぼう|国境 こっきょう くにざかい|大分 だいぶ だいぶん|通夜 つや つうや|万人 ばんにん ばんじん まんにん|気質 きしつ かたぎ|流行 りゅうこう はやり|花弁 はなびら かべん|草原 そうげん くさはら|永久 えいきゅう とわ|微笑 びしょう ほほえみ|細目 さいもく ほそめ|造作 ぞうさ ぞうさく|文書 ぶんしょ もんじょ|自然 しぜん じねん|発疹 はっしん ほっしん|消耗 しょうもう しょうこう|憧憬 しょうけい どうけい|甲板 かんぱん こうはん|既存 きそん きぞん|現存 げんそん げんぞん|残存 ざんそん ざんぞん|順応 じゅんのう じゅんおう|寄贈 きぞう きそう|世帯 せたい しょたい|愛着 あいちゃく あいじゃく|執着 しゅうちゃく しゅうじゃく|口腔 こうくう こうこう|荘厳 そうごん しょうごん|因縁 いんねん いんえん|安穏 あんのん あんおん|堪能 たんのう かんのう|出所 しゅっしょ でどころ|有無 うむ ゆうむ|一分 いっぷん いちぶ いちぶん|五分 ごふん ごぶ|半月 はんつき はんげつ|半日 はんにち はんじつ|何人 なんにん なにじん なんぴと|何分 なにぶん なんぷん|生花 せいか いけばな|身体 しんたい からだ|年中 ねんじゅう ねんちゅう|連中 れんちゅう れんじゅう|大人 おとな たいじん|素地 そじ きじ|木目 もくめ きめ|形相 ぎょうそう けいそう|工夫 くふう こうふ|地味 じみ ちみ|兄弟 きょうだい けいてい|清水 しみず せいすい|白衣 はくい びゃくえ|黄金 おうごん こがね|疾風 しっぷう はやて|微風 びふう そよかぜ|理由 りゆう わけ|明朝 みょうちょう みんちょう|明後日 あさって みょうごにち|一段落 いちだんらく ひとだんらく|十八番 おはこ じゅうはちばん|他人事 ひとごと たにんごと';
+    var QUIZ_ALSO = '味気ない あじきない あじけない|入り込む いりこむ はいりこむ|描く かく|抱く だく いだく|懐く いだく|止める やめる とどめる とめる|止まる とどまる やまる|留まる とまる とどまる|注ぐ つぐ そそぐ|退く ひく のく どく|退ける のける どける|除ける のける よける|尽く つく|吐く つく|貫く ぬく|築く つく|開く あく ひらく|開ける ひらける あける|空く すく あく|入る いる はいる|入り はいり いり|被る かぶる こうむる|擦る する こする さする かする|摩る する さする|得る うる える|鈍る なまる にぶる|鈍い のろい にぶい|詰る つまる なじる|捲る まくる めくる|潜る くぐる もぐる|弄る まさぐる いじる|汚す けがす よごす|汚れる けがれる よごれる|汚れ けがれ よごれ|逃す にがす のがす|下す おろす くだす|帰す かえす きす|熟す じゅくす こなす|記す きす しるす|装う よそう よそおう|包む くるむ つつむ|染める しめる そめる|認める したためる みとめる|堪える こたえる たえる こらえる|称える となえる たたえる|栄える はえる さかえる|擦れる こすれる かすれる すれる|戯れる じゃれる ざれる たわむれる|嗄れる しゃがれる しわがれる かれる|拗れる ねじれる こじれる|捩れる よじれる ねじれる|捩る よじる もじる ねじる|捻る ひねる ねじる よじる|逸れる はぐれる それる|触れる さわれる ふれる|託ける ことづける かこつける|難い にくい がたい かたい|強い こわい つよい|尊い たっとい とうとい|貴い たっとい とうとい|貴ぶ たっとぶ とうとぶ|拙い まずい つたない|臭い におい くさい|寂しい さみしい さびしい|淋しい さみしい さびしい|厳しい いかめしい きびしい|喧しい かしましい かまびすしい やかましい|芳しい かぐわしい かんばしい|良い いい よい|善い いい よい|温い ぬくい ぬるい|酷い むごい ひどい|直に じきに じかに|未だ まだ いまだ|何か なんか なにか|何で なにで なんで|瞬き またたき まばたき|空き すき あき|辺り ほとり あたり|粋な すいな いきな|細やかな ささやかな こまやかな|和やか にこやか なごやか|和やかな にこやかな なごやかな|埋まる うずまる うまる|埋もれる うずもれる うもれる|行く ゆく いく|逝く ゆく いく|滑る ぬめる すべる|解す かいす ほぐす|解れる ほつれる ほぐれる|集る あつまる たかる|廻る まわる めぐる|訪う おとなう とう|歪む いがむ|素振り そぶり すぶり|剃る する|凝る しこる|彫る える|盛る さかる|巡る まわる|捌く はく|妬む そねむ|萎える しなえる|破れる われる|親しい ちかしい|接ぐ はぐ|濯ぐ そそぐ|束ねる つかねる|怒り おこり いかり|正しく ただしく まさしく|早急に さっきゅうに そうきゅうに|早急な さっきゅうな そうきゅうな|実に げに じつに|角 かど すみ かく つの|端 はし はた はな は たん|縁 えん ふち へり ゆかり えにし|側 がわ そば かわ|傍 そば はた かたわら|床 とこ ゆか|丈 じょう たけ|値 ね あたい|価 あたい|音 おと ね おん|空 そら から くう|生 なま せい き|間 あいだ ま かん|中 なか うち|上 うえ かみ|下 した しも もと|後 あと のち うしろ ご|先 さき せん|家 いえ うち や|私 わたし わたくし あたし|夜 よる よ|背 せ せい|骨 ほね こつ|筋 すじ きん|紅 くれない べに|術 すべ じゅつ|訳 わけ やく|性 せい さが しょう|金 かね きん|泡 あわ あぶく|要 かなめ よう|証 あかし しょう|兆 きざし ちょう|頭 あたま かしら ず とう こうべ|幹 みき かん|束 たば つか そく|滴 しずく したたり てき|業 わざ ごう ぎょう|敵 てき かたき|情 じょう なさけ|餌 えさ え|獣 けもの けだもの|暇 ひま いとま|品 しな ひん|例 れい ためし|他 ほか た|街 まち がい|際 きわ さい|元 もと げん|原 はら げん|旨 むね うま|畔 ほとり あぜ くろ|辺 へん あたり ほとり|印 しるし いん|粉 こな こ ふん|実 み じつ まこと|真 しん まこと ま|理 り ことわり|徒 と あだ いたずら|風 かぜ ふう|雷 かみなり いかずち らい|札 ふだ さつ|表 おもて ひょう|色 いろ しょく|名 な めい|身 み しん|罰 ばつ ばち|判 はん ばん|宿 やど しゅく|股 また もも|唾 つば つばき|我 われ わ が|糞 くそ ふん|様 さま よう ざま|気 き け|体 からだ てい たい|近 きん ちか|好 こう ず|張 ちょう はり は|無 む ぶ|形 かたち かた なり|型 かた けい|数 かず すう|量 りょう かさ|首 くび こうべ|腹 はら おなか|丸 まる たま|場 ば じょう|対 つい たい|喪 も そう|世 よ せい|相 そう あい|輩 はい やから ともがら|主 おも ぬし あるじ しゅ|面 めん つら おもて おも|柄 がら え つか|炎 ほのお ほむら|刃 は やいば|艶 つや えん|詞 し ことば|都 みやこ と|乙 おつ きのと|甲 こう きのえ|市 いち し|拳 こぶし けん|斑 むら まだら ぶち|宙 ちゅう そら|兵 へい つわもの|群 ぐん むれ|雄 おす お|雌 めす め|技 わざ ぎ|器 うつわ き|公 おおやけ こう|露 つゆ ろ|潮 しお うしお|雛 ひな ひよこ|極 ごく きわみ|命 いのち めい|羽 はね は わ|境 さかい きょう|軒 のき けん|瓶 びん かめ|逆 ぎゃく さか|棟 とう むね|便 べん びん たより|的 まと てき|国 くに こく|人気 にんき ひとけ|明日 あした あす みょうにち|昨日 きのう さくじつ|今日 きょう こんにち|今年 ことし こんねん|昨夜 さくや ゆうべ|生物 せいぶつ なまもの|工場 こうじょう こうば|牧場 ぼくじょう まきば|寒気 さむけ かんき|末期 まっき まつご|最中 さいちゅう さなか もなか|風車 ふうしゃ かざぐるま|足跡 あしあと そくせき|故郷 こきょう ふるさと|他人 たにん ひと|玩具 がんぐ おもちゃ|目処 めど もくと|目途 めど もくと|代替 だいたい だいがえ|重複 ちょうふく じゅうふく|施工 せこう しこう|発足 ほっそく はっそく|奥義 おくぎ おうぎ|固執 こしつ こしゅう|出生 しゅっしょう しゅっせい|遺言 ゆいごん いごん|一途 いちず いっと|白髪 しらが はくはつ|変化 へんか へんげ|利益 りえき りやく|兄妹 けいまい きょうだい|夫婦 ふうふ めおと|老舗 しにせ ろうほ|手数 てすう てかず|十分 じゅうぶん じっぷん|人事 じんじ ひとごと|一目 いちもく ひとめ|一見 いっけん いちげん|一言 ひとこと いちごん|父母 ふぼ ちちはは|博士 はかせ はくし|礼拝 れいはい らいはい|紅葉 もみじ こうよう|競売 きょうばい けいばい|茶道 さどう ちゃどう|二重 にじゅう ふたえ|一方 いっぽう ひとかた|音色 ねいろ おんしょく|生地 きじ せいち|情緒 じょうちょ じょうしょ|日中 にっちゅう ひなか|夜半 やはん よわ|直筆 じきひつ ちょくひつ|初日 しょにち はつひ|細々 こまごま ほそぼそ|何時 いつ なんじ|家主 やぬし いえぬし|上方 かみがた じょうほう|下手 へた したて しもて|上手 じょうず うわて かみて|色紙 いろがみ しきし|気骨 きこつ きぼね|見物 けんぶつ みもの|一角 いっかく ひとかど|一行 いっこう いちぎょう|一時 いちじ ひととき いっとき|一月 ひとつき いちがつ|一日 いちにち ついたち いちじつ|一人 ひとり いちにん|身代 しんだい みのしろ|大勢 おおぜい たいせい|梅雨 つゆ ばいう|眼鏡 めがね がんきょう|今朝 けさ こんちょう|相殺 そうさい そうさつ|貼付 ちょうふ てんぷ|追従 ついじゅう ついしょう|逆手 さかて ぎゃくて|強力 きょうりょく ごうりき|人間 にんげん じんかん|後生 こうせい ごしょう|本性 ほんしょう ほんせい|年月 としつき ねんげつ|月日 つきひ がっぴ|日本 にほん にっぽん|夜中 よなか やちゅう|端緒 たんしょ たんちょ|悪口 わるくち わるぐち あっこう|他所 よそ たしょ|余所 よそ たしょ|何処 どこ いずこ|言質 げんち げんしつ|続柄 つづきがら ぞくがら|上下 じょうげ うえした|行方 ゆくえ|心地 ここち しんち|頭数 あたまかず とうすう|人数 にんずう にんず|面目 めんぼく めんもく|早々 そうそう はやばや|方々 かたがた ほうぼう|国境 こっきょう くにざかい|大分 だいぶ だいぶん|通夜 つや つうや|万人 ばんにん ばんじん まんにん|気質 きしつ かたぎ|流行 りゅうこう はやり|花弁 はなびら かべん|草原 そうげん くさはら|永久 えいきゅう とわ|微笑 びしょう ほほえみ|細目 さいもく ほそめ|造作 ぞうさ ぞうさく|文書 ぶんしょ もんじょ|自然 しぜん じねん|発疹 はっしん ほっしん|消耗 しょうもう しょうこう|憧憬 しょうけい どうけい|甲板 かんぱん こうはん|既存 きそん きぞん|現存 げんそん げんぞん|残存 ざんそん ざんぞん|順応 じゅんのう じゅんおう|寄贈 きぞう きそう|世帯 せたい しょたい|愛着 あいちゃく あいじゃく|執着 しゅうちゃく しゅうじゃく|口腔 こうくう こうこう|荘厳 そうごん しょうごん|因縁 いんねん いんえん|安穏 あんのん あんおん|堪能 たんのう かんのう|出所 しゅっしょ でどころ|有無 うむ ゆうむ|一分 いっぷん いちぶ いちぶん|五分 ごふん ごぶ|半月 はんつき はんげつ|半日 はんにち はんじつ|何人 なんにん なにじん なんぴと|何分 なにぶん なんぷん|生花 せいか いけばな|身体 しんたい からだ|年中 ねんじゅう ねんちゅう|連中 れんちゅう れんじゅう|大人 おとな たいじん|素地 そじ きじ|木目 もくめ きめ|形相 ぎょうそう けいそう|工夫 くふう こうふ|地味 じみ ちみ|兄弟 きょうだい けいてい|清水 しみず せいすい|白衣 はくい びゃくえ|黄金 おうごん こがね|疾風 しっぷう はやて|微風 びふう そよかぜ|理由 りゆう わけ|明朝 みょうちょう みんちょう|明後日 あさって みょうごにち|一段落 いちだんらく ひとだんらく|十八番 おはこ じゅうはちばん|他人事 ひとごと たにんごと';
     var quizBits = null;          // by: the readings of kanji, by how many they are and what follows; of: all readings of one; also: of a word
     function quizSplit(w, rd) {          // 受け入れる・うけいれる → [['受', 'う', 'け'], 'け', ['入', 'い', 'れ'], 'れる'], or null when they do not fit
         w = toHiragana(String(w).replace(/[ヶヵ]/g, '箇')); rd = toHiragana(rd);
@@ -7849,7 +8086,7 @@
             if (wlWeek === 'none' ? !!q : (!q || (q.lib === DEFAULT_LIB ? '' : q.lib + '~') + q.week !== wlWeek)) return false;
         }
         if (wlSearch) {
-            var hay = [e.word, e.reading || '', toHiragana(e.reading || ''), e.meaning || ''].join(' ').toLowerCase();
+            var hay = [e.word, e.reading || '', toHiragana(e.reading || ''), e.dictForm || '', e.meaning || ''].join(' ').toLowerCase();
             var needle = wlSearch.toLowerCase();
             if (hay.indexOf(needle) === -1 && hay.indexOf(toHiragana(needle)) === -1) return false;
         }
@@ -7940,6 +8177,7 @@
             var d = new Date(e.added);
             return '<div class="word-item" data-id="' + e.id + '">' +
                 '<div class="word-item-word"><span class="word-item-no" aria-hidden="true">' + (i + 1) + '</span>' + entryWordHtml(e) + wordTypeHtml(e) + '<button class="word-item-speak" aria-label="「' + escapeHtml(e.word) + '」を読み上げ" title="読み上げ">🔊</button>' + (isLearned(e) ? '<span class="word-learned" title="カードで3回続けて覚えた">覚えた</span>' : '') + '</div>' +
+                dictFormHtml(e, 'word-item-dict') +
                 '<div class="word-item-meaning' + (e.meaning ? '' : ' empty') + '">' + (e.meaning ? escapeHtml(e.meaning) : 'タップして意味・メモを追加') + '</div>' +
                 '<div class="word-item-def' + (e.writeDef ? '' : ' empty') + '">' + (e.writeDef ? '<b>書く練習</b>' + escapeHtml(e.writeDef) : '✎ タップして書く練習の定義を追加') + '</div>' +
                 (e.context ? '<div class="word-item-context">' + highlightIn(e.context, e.word) + (e.ctxTr ? '<div class="word-item-tr">' + escapeHtml(e.ctxTr) + '</div>' : '') + '</div>' : '') +

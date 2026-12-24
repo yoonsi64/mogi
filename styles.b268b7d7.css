@@ -1408,6 +1408,10 @@
         .ws-reading-k { font-family: system-ui, sans-serif; font-size: 0.72rem; color: var(--text-sub); margin-right: 6px; }
         .ws-reading-auto { font-size: 0.78rem; color: var(--text-sub); }
         .ws-reading-edit { margin-left: auto; padding: 2px 4px; border: none; background: none; color: var(--active-blue); font: inherit; font-size: 0.78rem; text-decoration: underline; cursor: pointer; }
+        .ws-dict { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 0.78rem; font-weight: bold; color: var(--text-sub); }
+        .ws-dict[hidden] { display: none; }
+        .ws-dict label { flex: none; }
+        .ws-dict-input { flex: 1; min-width: 0; padding: 7px 8px; border: 1px solid var(--border-light); background: var(--bg-paper); color: var(--text-main); font-family: var(--reading-font); font-size: max(16px, 0.95rem); }
         .ws-reading-input { flex: 1 1 100%; padding: 8px 10px; border: 1px solid var(--active-blue); border-radius: 8px; background: var(--surface); color: var(--text-main); font-family: var(--reading-font); font-size: 1rem; }
         .word-sheet-input { flex: 1; min-width: 0; font-size: 1.3rem; font-weight: bold; padding: 8px; border: 1px solid var(--border-dark); text-align: center; }
         .word-adjust { flex-shrink: 0; padding: 8px 6px; border: 1px solid var(--border-light); background: #fff; font-size: 0.75rem; font-weight: bold; color: var(--text-sub); }
@@ -1776,6 +1780,10 @@
         @keyframes wordPulse { 0% { box-shadow: 0 0 0 0 rgba(255, 196, 0, 0.7); } 100% { box-shadow: 0 0 0 8px rgba(255, 196, 0, 0); } }
         @media (prefers-reduced-motion: reduce) { mark.word-highlight { animation: none; } }
         .word-item-meaning { white-space: pre-line; }
+        .word-item-dict, .flash-dict { font-family: var(--reading-font); font-size: 0.95rem; line-height: 1.6; color: var(--text-main); }
+        .word-item-dict b, .flash-dict b { margin-right: 8px; font-family: var(--gothic); font-size: 0.72rem; color: var(--text-sub); }
+        .word-item-dict { margin-bottom: 2px; }
+        .flash-dict { margin-bottom: 8px; font-size: 1.05rem; text-align: center; }
         .word-item-dicts .dict-btn { padding: 5px 10px; min-height: 30px; font-size: 0.75rem; }
         .word-sheet [hidden] { display: none !important; }
         /* Tap anywhere outside the word sheet to close it (edits from the 単語帳 are kept) */

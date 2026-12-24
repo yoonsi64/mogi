@@ -13,6 +13,7 @@
 //     `node tools/format.js --write` rewrites what a rule can; a missing underline or slot is added by hand
 //   - every card of a word book (WORD_DECKS in words.*.js) has its letter in the book's pos string: what kind of word it is
 //     (tools/word-types.js fills in the missing ones)
+//   - an entry of wordDefinitions has a Japanese meaning (jp), and its reading (r), where it has one, in ひらがな
 // 漢検 questions (types starting with "Kanken") carry their explanation in q.note and are left out.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const R = path.join(__dirname, '..');
@@ -56,6 +57,12 @@ const types = require('./word-types.js'), decks = types.load(fs.readFileSync(pat
 decks.forEach(d => {
   const p = d.pos || '';
   if (p.length !== d.words.length || [...p].some(c => !types.KINDS.includes(c))) out.push(d.title + ' (words.*.js): pos has ' + p.length + ' letters for ' + d.words.length + ' cards → node tools/word-types.js --write');
+});
+const WD = get('wordDefinitions') || {};
+Object.keys(WD).forEach(w => {
+  const d = WD[w] || {};
+  if (!String(d.jp || '').trim()) out.push('wordDefinitions["' + w + '"] has no meaning (jp)');
+  if (d.r !== undefined && !/^[ぁ-ゖー]+$/.test(d.r)) out.push('wordDefinitions["' + w + '"]: r is not in ひらがな: ' + d.r);
 });
 if (out.length) { console.log(out.length + ' problem(s):\n' + out.join('\n') + (offStandard ? '\n→ node tools/format.js --write rewrites the ' + offStandard + ' string(s) off the standard' : '')); process.exit(1); }
 console.log('OK — ' + Q.length + ' questions checked');
