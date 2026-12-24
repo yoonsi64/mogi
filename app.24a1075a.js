@@ -6275,7 +6275,9 @@
             '<filter id="wq-hanko-round" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">' +
             '<feTurbulence type="fractalNoise" baseFrequency="0.3" numOctaves="1" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="0.9" xChannelSelector="R" yChannelSelector="G" result="r"/>' +
             '<feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="11" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.6 2.95" result="sp"/><feComposite in="r" in2="sp" operator="in" result="s"/>' +
-            '<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="17" result="p"/><feColorMatrix in="p" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.4 0.3" result="pr"/><feComposite in="s" in2="pr" operator="in"/></filter></svg>' +
+            '<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="17" result="p"/><feColorMatrix in="p" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.4 0.3" result="pr"/><feComposite in="s" in2="pr" operator="in"/></filter>' +
+            '<filter id="wq-hanko-solid" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">' +          // 満点: the ink covers; only its edge is rough
+            '<feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="1" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="1.1" xChannelSelector="R" yChannelSelector="G"/></filter></svg>' +
             '<div class="flash-head"><button class="flash-close" aria-label="閉じる">✕</button>' +
             '<span class="flash-names"><span class="flash-title">カードで復習</span><span class="flash-scope"><span class="fs-deck"></span><b class="fs-unit"></b></span></span><button class="flash-undo" hidden aria-label="ひとつ前の採点をやり直す">↶ やり直す</button><span class="flash-progress"></span></div>' +
             '<div class="flash-body"></div>';
@@ -6368,6 +6370,8 @@
             '</div>' +
             '<div class="flash-actions">' + (flash.revealed ? srsButtonsHtml(e) : '<button class="flash-reveal">答えを見る</button>') + '</div>';
         var card = body.querySelector('.flash-card');
+        if (!flash.revealed) body.querySelector('.flash-word')._later = entryWordHtml(e) + wordTypeHtml(e);
+        fitWords();
         if (flash.revealed) {
             body.querySelectorAll('.srs-btn').forEach(function(b) { b.addEventListener('click', function() { gradeCard(+b.dataset.g); }); });
             body.querySelector('.flash-speak').addEventListener('click', function(ev) { ev.stopPropagation(); speakText(escapeHtml(ttsWord(e.word, e.reading))); });
@@ -6523,6 +6527,7 @@
                 '<div class="flash-hint">' + (toWord ? '書いたら「答え合わせ」。自動で採点します' : '書いたら「答え合わせ」。わからなければ空のままで大丈夫です') + '</div>' +
                 '</div>' +
                 '<div class="flash-actions"><button class="flash-reveal" id="write-check">答え合わせ</button></div>';
+            fitWords();
             var ta = body.querySelector('#write-input');
             ta.value = flash.typed || '';
             ta.addEventListener('input', function() { flash.typed = ta.value; });
@@ -6549,6 +6554,7 @@
             '</div>' +
             '<div class="flash-actions">' + srsButtonsHtml(e, right ? [2, 3, 4] : null) + '</div>' +
             (toWord && !right ? '<div class="write-override">合っていたなら「難しい」〜「簡単」を選んでください</div>' : '');
+        fitWords();
         body.querySelectorAll('.srs-btn').forEach(function(b) { b.addEventListener('click', function() { gradeCard(+b.dataset.g); }); });
         body.querySelector('.flash-speak').addEventListener('click', function() { speakText(escapeHtml(ttsWord(e.word, e.reading))); });
     }
@@ -6901,6 +6907,35 @@
         var all = shuffleInPlace([{ e: e, t: ask === 'word' ? e.word : ask === 'reading' ? toHiragana(e.reading) : quizNote(e) }].concat(quizOthers(e, ask, n - 1, G)));
         return { opts: all.map(function(x) { return x.e; }), txt: all.map(function(x) { return x.t; }) };
     }
+    // Words in the games and on the cards stand on one line: a long one is set smaller until it fits, down to `min` px. What is longer still
+    // (a whole sentence: ご贔屓いただきありがとうございます。) goes on two lines. el._later: the word as it will stand there next (the back of
+    // the card, with its furigana), so that turning the card does not change its size.
+    function fitWord(el, min) {
+        var pads = function(x) { var c = getComputedStyle(x); return parseFloat(c.paddingLeft) + parseFloat(c.paddingRight); };
+        var pads2 = function(x) { var c = getComputedStyle(x); return parseFloat(c.paddingTop) + parseFloat(c.paddingBottom); };
+        var room = el.parentNode.clientWidth - pads(el.parentNode) - pads(el); if (room < 40) return;
+        var st = el.style, wide = function() { return el.scrollWidth - pads(el); };
+        st.fontSize = st.letterSpacing = st.textWrap = ''; st.whiteSpace = 'nowrap';          // (in this order: text-wrap is part of white-space)
+        var base = parseFloat(getComputedStyle(el).fontSize), need = function() {
+            st.fontSize = st.letterSpacing = ''; if (wide() <= room) return base;
+            st.letterSpacing = '0'; var z = base; for (var i = 0; i < 5 && wide() > room; i++) { z = Math.floor(z * room / wide() * 10) / 10; st.fontSize = z + 'px'; }
+            return z;
+        }, z = need(), now;
+        if (el._later) { now = el.innerHTML; el.innerHTML = el._later; z = Math.min(z, need()); el.innerHTML = now; }
+        st.fontSize = st.letterSpacing = ''; if (z >= base) return;
+        st.letterSpacing = '0';
+        if (z < min) {
+            var two = function() { st.fontSize = z.toFixed(1) + 'px'; return el.offsetHeight - pads2(el) < parseFloat(getComputedStyle(el).lineHeight) * 2.4; };
+            st.whiteSpace = ''; st.textWrap = 'balance'; z = Math.max(min, Math.min(base, z * 1.95)); while (!two() && z > min) z = Math.max(min, z * 0.95);
+        }
+        st.fontSize = z.toFixed(1) + 'px';
+    }
+    function fitWords() {
+        [['.wq-tile.word span, .wq-match.reading .wq-tile span', 10], ['.mem-w, .mem-r', 11], ['.wq-prompt.word', 18], ['.flash-word', 22]].forEach(function(x) {
+            document.querySelectorAll(x[0].replace(/(^|, )/g, '$1#flash-view ')).forEach(function(el) { fitWord(el, x[1]); });
+        });
+    }
+    window.addEventListener('resize', function() { var v = document.getElementById('flash-view'); if (v && v.classList.contains('active')) fitWords(); });
     function wqOpen(title) {
         buildFlashView();
         document.querySelector('#flash-view .flash-title').textContent = title;
@@ -7390,7 +7425,7 @@
             '<div class="wq-ring"><svg viewBox="0 0 128 128" aria-hidden="true"><circle class="wq-ring-bg" cx="64" cy="64" r="54"/>' +
                 '<circle class="wq-ring-fg" cx="64" cy="64" r="54" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + C.toFixed(1) + '"/></svg>' +
                 '<div class="wq-ring-num"><b id="wq-count">' + (r.big != null ? r.big : 0) + '</b><small>' + escapeHtml(r.bigLabel || '%') + '</small></div>' +
-                (pct === 100 ? '<div class="wq-stamp">満点</div>' : '') + '</div>' +
+                (pct === 100 ? '<div class="wq-stamp"><b>満点</b></div>' : '') + '</div>' +
             '<div class="wq-grade">' + grade[0] + '</div>' +
             (r.best ? '<div class="wq-best">' + r.best + '</div>' : '') +
             '<div class="wq-chips">' + (r.chips || []).map(function(c) { return '<div class="wq-chip"><small>' + c[0] + '</small><b>' + c[1] + '</b></div>'; }).join('') + '</div>' +
@@ -7517,6 +7552,7 @@
             '<div class="wq-opts">' + opts + '</div>' +
             (done ? wqAfterHtml(e) : '') +
             '</div>' + (done ? '<div class="flash-actions"><button class="flash-know" id="wq-next">' + (wq.pos + 1 < wq.items.length ? '次へ' : '結果を見る') + '</button></div>' : '');
+        fitWords();
         if (done) { wqSayBind(body, e); document.getElementById('wq-next').addEventListener('click', function() { wq.pos++; wq.answered = -1; renderWordMC(); }); return; }
         body.querySelectorAll('.wq-opt').forEach(function(b) {
             b.addEventListener('click', function() {
@@ -7701,6 +7737,7 @@
             '</div><div class="wq-hud">' + (wq.ta ? '<span class="ta-score">スコア <b>' + wq.score + '</b></span>' : '') + '<span>まちがい <b>' + wq.miss + '</b></span><span>コンボ <b>' + wq.combo + '</b></span>' +
             (wq.ta ? (function() { var left = wq.deadline - Date.now(); return '<span>⏳ <b id="wq-clock"' + (left <= 10000 ? ' class="low"' : '') + '>' + taClock(left) + '</b></span>'; })()
                 : '<span>⏱ <b id="wq-clock">' + wqClock(Date.now() - wq.start) + '</b></span>') + '</div></div>';
+        fitWords();
         body.querySelectorAll('.wq-tile').forEach(function(b) {
             b.addEventListener('click', function() {
                 if (!wq || wq.kind !== 'match' || wq.over) return;
@@ -7837,6 +7874,7 @@
                 '<span>コンボ <b id="mem-combo">' + wq.combo + '</b></span>' +
                 (wq.ta ? '<span>⏳ <b id="wq-clock"' + (memLeft() <= 10000 ? ' class="low"' : '') + '>' + taClock(memLeft()) + '</b></span>' : '<span>⏱ <b id="wq-clock">0:00</b></span>') + '</div>' +
             (o.peek ? '<div class="wq-note" id="mem-peek">よく見て覚えてください…</div>' : '') + '</div>';
+        fitWords();
         var els = body.querySelectorAll('.mem-card');
         var go = function() {
             if (!wq || wq.kind !== 'memory' || wq.over) return;

@@ -1605,7 +1605,7 @@
         html.dark .flash-view { --wq-ink: #9db8e6; --wq-shu: #e2766d; --wq-rule: color-mix(in srgb, var(--text-main) 22%, transparent); --wq-card: var(--surface); }
         .wq-tile { position: relative; height: 76px; overflow: hidden; display: flex; align-items: center; justify-content: flex-start; padding: 8px 14px; border: 1px solid color-mix(in srgb, var(--text-main) 22%, transparent); border-radius: 5px; background: var(--wq-card); color: var(--text-main); font: inherit; font-size: 0.84rem; line-height: 1.5; text-align: left;
             box-shadow: inset 0 0 0 3px var(--wq-card), inset 0 0 0 4px var(--wq-rule), 0 1px 0 rgba(30, 20, 5, 0.05), 0 3px 10px rgba(30, 20, 5, 0.10); transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, color 0.18s ease; -webkit-tap-highlight-color: transparent; }
-        .wq-tile.word { font-family: var(--mincho, var(--reading-font)); font-size: 1.14rem; font-weight: 700; letter-spacing: 0.04em; text-align: center; justify-content: center; }
+        .wq-tile.word { font-family: var(--mincho, var(--reading-font)); font-size: 1.14rem; font-weight: 700; letter-spacing: 0.04em; text-align: center; justify-content: center; padding-left: 9px; padding-right: 9px; }
         .wq-tile span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; word-break: break-word; }
         .wq-tile.sel { color: var(--wq-ink); background: color-mix(in srgb, var(--wq-ink) 9%, var(--wq-card)); border-color: var(--wq-ink); transform: translateY(-2px); z-index: 1;
             box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--wq-ink) 9%, var(--wq-card)), inset 0 0 0 4.5px var(--wq-ink), 0 6px 16px rgba(30, 20, 5, 0.16); }
@@ -1734,7 +1734,7 @@
             padding: 8px; border-radius: 6px; background: color-mix(in srgb, #fbf7ee 93%, transparent); box-shadow: 0 8px 26px rgba(20, 12, 4, 0.35), 0 0 0 1px rgba(20, 12, 4, 0.08); animation: wqSlam 0.42s cubic-bezier(.3, 1.4, .5, 1) both; }
         .wq-timeup > div { padding: 12px 22px 10px; color: #c8372d; border: 5px solid #c8372d; border-radius: 4px; box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 5px #c8372d;
             font-family: var(--mincho); font-weight: 900; mix-blend-mode: multiply; filter: url(#wq-hanko); }
-        html.dark .wq-timeup > div, html.dark .wq-clear > span, html.dark .wq-stamp { mix-blend-mode: normal; }
+        html.dark .wq-timeup > div, html.dark .wq-clear > span { mix-blend-mode: normal; }
         .wq-timeup b { display: block; font-size: clamp(2rem, 10vw, 2.6rem); line-height: 1.1; letter-spacing: 0.06em; }
         .wq-timeup small { display: block; margin-top: 4px; padding-top: 4px; border-top: 2px solid #c8372d; font-size: 0.78rem; letter-spacing: 0.6em; text-indent: 0.6em; }
         @keyframes wqSlam { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-22deg) scale(3.2); filter: blur(6px); } 60% { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg) scale(0.92); filter: blur(0); } 100% { opacity: 1; transform: translate(-50%, -50%) rotate(-9deg) scale(1); } }
@@ -1796,8 +1796,10 @@
         .wq-ring-num { position: absolute; inset: 0; display: flex; align-items: baseline; justify-content: center; padding-top: 52px; gap: 3px; }
         .wq-ring-num b { font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
         .wq-ring-num small { font-size: 0.9rem; color: var(--text-sub); font-weight: bold; }
-        .wq-stamp { position: absolute; right: -20px; bottom: -8px; width: 64px; height: 64px; box-sizing: border-box; border: 3.5px solid #c8372d; border-radius: 50%; color: #c8372d; font-family: var(--mincho); font-weight: 900; font-size: 1.02rem; letter-spacing: 0.02em; display: flex; align-items: center; justify-content: center; transform: rotate(-14deg); mix-blend-mode: multiply; filter: url(#wq-hanko-round); animation: wqStamp2 0.45s 0.9s cubic-bezier(.2, .9, .3, 1.3) both; }
-        .wq-stamp::before { content: ''; position: absolute; inset: 3px; border: 1.4px solid #c8372d; border-radius: 50%; }   /* the thin inner ring of a round seal */
+        /* 満点: a solid round seal with its characters left white; the paper under it keeps it clear of the ring and of the print behind */
+        .wq-stamp { position: absolute; right: -38px; bottom: -18px; width: 82px; height: 82px; box-sizing: border-box; padding: 4px; border-radius: 50%; background: #fdf8ee; box-shadow: 0 2px 10px rgba(20, 12, 4, 0.38); transform: rotate(-14deg); animation: wqStamp2 0.45s 0.9s cubic-bezier(.2, .9, .3, 1.3) both; }
+        .wq-stamp b { position: relative; width: 100%; height: 100%; border-radius: 50%; background: #c22d24; color: #fdf8ee; font-family: var(--mincho); font-weight: 900; font-size: 1.36rem; line-height: 1; letter-spacing: 0.04em; text-indent: 0.04em; display: flex; align-items: center; justify-content: center; filter: url(#wq-hanko-solid); }
+        .wq-stamp b::before { content: ''; position: absolute; inset: 4px; border: 1.5px solid #fdf8ee; border-radius: 50%; }   /* the thin inner ring of a round seal */
         @keyframes wqStamp2 { from { opacity: 0; transform: rotate(-14deg) scale(2.4); } to { opacity: 1; transform: rotate(-14deg) scale(1); } }
         .wq-grade { font-family: var(--reading-font); font-size: 1.7rem; font-weight: 800; animation: wqIn 0.5s 0.5s both; }
         .wq-result.perfect .wq-grade { color: #b8312f; } .wq-result.great .wq-grade { color: var(--correct-color); }
