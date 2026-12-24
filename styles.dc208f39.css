@@ -1957,8 +1957,6 @@
         .pk-grp { padding: 16px 0 2px; border-top: 1px solid var(--border-light); font-size: 0.8rem; line-height: 1.5; color: var(--text-sub); }
         @media (prefers-reduced-motion: reduce) { .pk-dim, .pk-box { transition: none; } }
         ko-t { pointer-events: none; word-break: keep-all; overflow-wrap: anywhere; }          /* 한글 inside Japanese text: see koText */
-        .wl-shelf-lv { display: inline-block; background: #E60012; color: #fff; padding: 0 5px; border-radius: 3px; margin-left: 5px; font-size: 0.76rem; vertical-align: 1px; }
-.wl-shelf-lv.n2 { background: #1565C0; }
         .wl-shelf-check { flex-shrink: 0; color: var(--active-blue); font-weight: bold; font-size: 1.15rem; line-height: 1; }
         .wl-shelf .lib-body { padding: 8px 10px 10px; }
         .wl-shelf .wl-sched { padding: 0; }
@@ -4250,10 +4248,6 @@ html.dark .unsure-btn[aria-pressed="true"] { color: #f0b860; }
 .gx-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .gx-top { display: block; }
 .gx-name { font-size: 1rem; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
-.gx-lv { display: inline-block; color: #fff; padding: 0 5px; border-radius: 3px; margin-left: 7px; font-size: 0.7rem; font-weight: bold; line-height: 1.55; vertical-align: 2px; letter-spacing: 0; }
-.gx-lv.l1 { background: #E60012; }
-.gx-lv.l2 { background: #1565C0; }
-.gx-lv.l3 { background: #17803A; }
 .gx-kd { display: inline-block; margin-left: 6px; font-size: 0.68rem; color: var(--text-sub); border: 1px solid var(--border-light); border-radius: 3px; padding: 0 4px; line-height: 1.55; vertical-align: 2px; }
 .gx-jp { font-size: 0.82rem; line-height: 1.5; overflow-wrap: anywhere; }
 .gx-kr { font-size: 0.8rem; line-height: 1.5; color: var(--text-sub); word-break: keep-all; overflow-wrap: anywhere; }
@@ -4329,7 +4323,6 @@ html.dark .gx-qs-resume-go { color: #0d1117; }
 /* 文字・語彙クイズ: the setup page under its tab, the reading beside a word */
 .vq-qs > :first-child { margin-top: 0; }
 .vq-rd { font-weight: normal; font-size: 0.85em; color: var(--text-sub); margin-left: 8px; }
-.gx-qz.vq .mx-head .gx-lv { margin-left: 8px; }
 .gx-qs-resume-t span span { display: inline-block; margin-right: 8px; }
 .gx-qs-how { margin-top: 12px; font-size: 0.78rem; color: var(--text-sub); }
 .gx-qs-how summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; list-style: none; cursor: pointer; }
@@ -4831,3 +4824,11 @@ html.dark #backup-card { --save-green: #6fd39a; }
 #settings-view #gist-status:empty, #settings-view #gist-msg:empty { display: none; }
 #settings-view .set-acts button.quiet { font-weight: normal; color: var(--text-sub); }
 #settings-view .set-acts button.quiet[data-sure] { font-weight: bold; color: var(--incorrect-color); }
+/* The level mark (N1 red, N2 blue, N3 green): one picture wherever a level stands beside a name (lvMark in app.*.js). The letters
+   are shapes, not text (the outlines of Inter ExtraBold, SIL Open Font License 1.1, in a box of 52 × 32 with corners of 6), so no
+   typeface of the page or of the phone changes it; and it has one size. */
+.lv-mark { display: inline-block; flex: none; width: 1.66rem; height: 1.02rem; margin-left: 6px; vertical-align: -0.15rem; background: center / 100% 100% no-repeat; }
+.tt-head .lv-mark { align-self: center; margin-left: 0; }          /* (beside the tutor's large word, in a row with its own gap) */
+.lv-mark.l1 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 32'%3E%3Crect width='52' height='32' rx='6' fill='%23E60012'/%3E%3Cpath fill='%23fff' d='M13.1 24.6H17.2V17.5C17.2 16.4 17.1 14.5 17 12.5C18 14.5 18.6 15.8 19.6 17.5L24 24.6H28.5V7.4H24.3V14.7C24.3 15.9 24.4 17.9 24.6 19.6C23.8 17.7 23.1 16.4 22.4 15.2L17.6 7.4H13.1ZM38.9 7.4H34.7L30.9 10V13.6L34.8 10.9H34.9V24.6H38.9Z'/%3E%3C/svg%3E"); }
+.lv-mark.l2 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 32'%3E%3Crect width='52' height='32' rx='6' fill='%231565C0'/%3E%3Cpath fill='%23fff' d='M10.6 24.6H14.8V17.5C14.8 16.4 14.7 14.5 14.6 12.5C15.5 14.5 16.2 15.8 17.2 17.5L21.6 24.6H26.1V7.4H21.9V14.7C21.9 15.9 22 17.9 22.1 19.6C21.4 17.7 20.7 16.4 19.9 15.2L15.1 7.4H10.6ZM28.7 24.6H41.4V21.3H34.3V21.2L36.5 19.2C40.2 16 41.1 14.3 41.1 12.4C41.1 9.3 38.6 7.2 34.8 7.2C31 7.2 28.5 9.4 28.5 12.8H32.3C32.3 11.3 33.3 10.4 34.7 10.4C36.2 10.4 37.2 11.2 37.2 12.7C37.2 14 36.4 14.9 34.9 16.2L28.7 21.7Z'/%3E%3C/svg%3E"); }
+.lv-mark.l3 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 32'%3E%3Crect width='52' height='32' rx='6' fill='%2317803A'/%3E%3Cpath fill='%23fff' d='M10.3 24.6H14.5V17.5C14.5 16.4 14.4 14.5 14.3 12.5C15.2 14.5 15.9 15.8 16.9 17.5L21.3 24.6H25.8V7.4H21.6V14.7C21.6 15.9 21.7 17.9 21.8 19.6C21.1 17.7 20.4 16.4 19.6 15.2L14.8 7.4H10.3ZM34.8 24.8C38.8 24.8 41.7 22.7 41.7 19.7C41.7 17.6 40.3 16.1 37.7 15.8V15.6C39.6 15.3 41 14 41 12.1C41 9.3 38.5 7.2 34.9 7.2C31.2 7.2 28.5 9.3 28.4 12.4H32.4C32.4 11.2 33.5 10.4 34.9 10.4C36.2 10.4 37.1 11.2 37.1 12.3C37.1 13.6 36 14.4 34.5 14.4H32.8V17.3H34.5C36.3 17.3 37.4 18.2 37.4 19.4C37.4 20.7 36.4 21.5 34.9 21.5C33.4 21.5 32.2 20.7 32.2 19.6H28.1C28.1 22.7 30.9 24.8 34.8 24.8Z'/%3E%3C/svg%3E"); }

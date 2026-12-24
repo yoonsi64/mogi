@@ -4298,7 +4298,11 @@
         });
         return { seen: seen, due: due };
     }
-    function deckTitleHtml(t) { var m = / (N[12])$/.exec(t); return m ? escapeHtml(t.slice(0, m.index)) + '<b class="wl-shelf-lv' + (m[1] === 'N2' ? ' n2' : '') + '">' + m[1] + '</b>' : escapeHtml(t); }
+    function deckTitleHtml(t) { var m = / N([12])$/.exec(t); return m ? escapeHtml(t.slice(0, m.index)) + lvMark(+m[1]) : escapeHtml(t); }
+    // The level mark (N1 red, N2 blue, N3 green): one picture wherever a level stands beside a name: the 単語帳 shelf, 文型さくいん, the
+    // cards of 文型クイズ, 文字・語彙クイズ and the tutor. It is a picture and not text (.lv-mark in the styles), so the typeface of a
+    // card or of the phone does not change it, and it has one size.
+    function lvMark(n) { return n >= 1 && n <= 3 ? '<span class="lv-mark l' + n + '" role="img" aria-label="N' + n + '"></span>' : ''; }
     function deckSchedHtml(d) {
         var bk = d.book, cnt = {}, sel = deckDaySel();
         d.words.forEach(function(w) { cnt[w.deckDay] = (cnt[w.deckDay] || 0) + 1; });
@@ -19193,7 +19197,7 @@
             koBtn.setAttribute('aria-expanded', ko.hidden ? 'false' : 'true'); koBtn.classList.toggle('on', !ko.hidden);
         });
     }
-    function gidxLv(e) { return '<span class="gx-lv l' + e.lv + '">N' + e.lv + '</span>'; }
+    function gidxLv(e) { return lvMark(e.lv); }
     // an entry's name, level, meaning and gloss, as a row of the list and the sheet show them (withKind: its 敬語 kind too)
     function gidxTagsHtml(e) {
         return e.tg.split('').map(function(t) { return gidxFtName[t] ? '<span class="gx-tg t-' + t + '">' + gidxFtName[t] + '</span>' : ''; }).join('');
