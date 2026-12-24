@@ -5895,7 +5895,7 @@
         var place = { qid: null, source: '', context: contextAround(text, start, end) };
         if (block.closest('#ar-view')) place.source = arSource();
         else if (block.closest('.gx-qz') || (block.closest('#blank-popup') && blankPopup.getAttribute('data-gx'))) {
-            var q = typeof gidxQuiz !== 'undefined' && gidxQuiz && gidxQuiz.cur;
+            var q = typeof gidxQuiz !== 'undefined' && gidxQuiz && (gidxQuiz.view != null ? gidxQuiz.past[gidxQuiz.view].q : gidxQuiz.cur);
             place.source = '文型クイズ' + (q && q.e ? '・' + q.e.n : q && q.t === 'pass' ? '・文章の文法' : '');
             var fullEl = document.querySelector('#gx-qz-ex .mx-ex.gx-ext');
             if (fullEl && !block.closest('#gx-qz-ex')) {
@@ -18826,7 +18826,7 @@
     var gidxState = { q: '', missed: false, lv: 0, open: -1, tag: '', by: 'kana', gopen: {} };          // kept while the app is open: the search, the filters, the open entry, the open groups
     try { if (localStorage.getItem(GIDX_BY_KEY) === 'fn') gidxState.by = 'fn'; } catch (e) {}
     var gidxFG = [], gidxFT = [], gidxFgName = {}, gidxFtName = {};
-    var gidxQuiz = null;          // 文型クイズ in progress: { items: [{ i, t }], pos, log, cur }
+    var gidxQuiz = null;          // 文型クイズ in progress: { items: [{ i, t }], pos, log, cur, past, view } (past, view: see gidxQzHist)
     var GIDX_ROWS = ['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ', 'まみむめも', 'やゆよ', 'らりるれろ', 'わをん'];
     var GIDX_SMALL = { 'ぁ': 'あ', 'ぃ': 'い', 'ぅ': 'う', 'ぇ': 'え', 'ぉ': 'お', 'っ': 'つ', 'ゃ': 'や', 'ゅ': 'ゆ', 'ょ': 'よ', 'ゎ': 'わ' };
     var GIDX_KINDS = ['尊敬語', '謙譲語', '丁寧語', '依頼'];
@@ -19456,7 +19456,7 @@
     // a passage counts as its blanks: how many questions a quiz has, and which of them are on the screen
     function gidxQzN(it) { return it.t === 'pass' ? (gidxPass && gidxPass[it.b] ? gidxPass[it.b].bl.length : 5) : 1; }
     function gidxQzTotal(items) { return items.reduce(function(sum, it) { return sum + gidxQzN(it); }, 0); }
-    function gidxQzAt(Q) { var from = gidxQzTotal(Q.items.slice(0, Q.pos)); return { from: from + 1, to: from + gidxQzN(Q.items[Q.pos]), total: gidxQzTotal(Q.items) }; }
+    function gidxQzAt(Q, p) { var from = gidxQzTotal(Q.items.slice(0, p)); return { from: from + 1, to: from + gidxQzN(Q.items[p]), total: gidxQzTotal(Q.items) }; }
     function gidxQzPool(range, cnt) {
         return gidxE.filter(function(e) {
             return range === 'weak' ? gidxWeak(e, cnt) : range === 'keigo' ? !!e.kd : range === '1' || range === '2' || range === '3' ? e.lv === +range : true;
@@ -19472,11 +19472,12 @@
         var pos = Q.pos + (Q.answered ? 1 : 0);
         try {
             if (pos >= Q.items.length) { localStorage.removeItem(GIDX_QZ_RESUME_KEY); return; }
-            var cur = null;          // the question on screen, as made (its choices and their order), so that the very same one comes back
-            if (!Q.answered && Q.cur) { cur = {}; Object.keys(Q.cur).forEach(function(k) { if (k !== 'e') cur[k] = Q.cur[k]; }); }
+            var bare = function(q) { var o = {}; Object.keys(q).forEach(function(k) { if (k !== 'e') o[k] = q[k]; }); return o; };
+            var cur = !Q.answered && Q.cur ? bare(Q.cur) : null;          // the question on screen, as made (its choices and their order), so that the very same one comes back
             localStorage.setItem(GIDX_QZ_RESUME_KEY, JSON.stringify({ v: 1, at: Date.now(), pos: pos, cur: cur, retry: Q.retry ? 1 : 0,
                 items: Q.items.map(function(it) { return [it.t === 'pass' ? '' : gidxE[it.i].n, it.t, it.b == null ? -1 : it.b]; }),
-                log: Q.log.map(function(l) { return l.t === 'pass' ? ['', 'pass', l.ok ? 1 : 0, l.b, l.k] : [gidxE[l.i].n, l.t, l.ok ? 1 : 0]; }) }));
+                log: Q.log.map(function(l) { return l.t === 'pass' ? ['', 'pass', l.ok ? 1 : 0, l.b, l.k] : [gidxE[l.i].n, l.t, l.ok ? 1 : 0]; }),
+                past: Q.past.map(function(w) { return w ? Object.assign({}, w, { q: bare(w.q) }) : 0; }) }));
         } catch (e) {}
     }
     function gidxQzForget() { try { localStorage.removeItem(GIDX_QZ_RESUME_KEY); } catch (e) {} }
@@ -19490,11 +19491,17 @@
         var bad = function(x) { return x.t === 'pass' ? !(gidxPass && gidxPass[x.b]) : x.i === undefined || kinds.indexOf(x.t) < 0; };
         if (items.some(bad) || log.some(bad) || !(R.pos >= 0 && R.pos < items.length) || log.length > gidxQzTotal(items.slice(0, R.pos))) return null;
         var cur = R.cur && R.cur.t === items[R.pos].t && (Array.isArray(R.cur.opts) || Array.isArray(R.cur.frags) || Array.isArray(R.cur.ord)) ? R.cur : null;
-        return { items: items, pos: R.pos, log: log, cur: cur, retry: !!R.retry };
+        var past = items.slice(0, R.pos).map(function(it, p) {          // (a quiz left before 2026-12-24 has none)
+            var w = Array.isArray(R.past) ? R.past[p] : null;
+            if (!w || !w.q || w.q.t !== it.t && !(it.t !== 'pass' && w.q.t === 'm2p')) return undefined;
+            if (it.i >= 0) w.q.e = gidxE[it.i];
+            return w;
+        });
+        return { items: items, pos: R.pos, log: log, cur: cur, retry: !!R.retry, past: past };
     }
     function gidxQuizResume() {
         var R = gidxQzSaved(); if (!R) return false;
-        gidxQuiz = { items: R.items, pos: R.pos, log: R.log, cur: null, retry: R.retry };
+        gidxQuiz = { items: R.items, pos: R.pos, log: R.log, cur: null, retry: R.retry, past: R.past, view: null };
         if (R.cur) { R.cur.e = gidxE[R.items[R.pos].i]; gidxQuiz.cur = R.cur; }
         document.body.classList.add('gx-quiz-on');
         gidxQuizRender();
@@ -19677,7 +19684,7 @@
             if (c && c.b != null && c.b >= 0) it.b = c.b;
             delete it.can; delete it.rs;
         });
-        gidxQuiz = { items: items.concat(passItems), pos: 0, log: [], cur: null, retry: !!only };
+        gidxQuiz = { items: items.concat(passItems), pos: 0, log: [], cur: null, retry: !!only, past: [], view: null };
         document.body.classList.add('gx-quiz-on');
         gidxQuizRender();
     }
@@ -19759,7 +19766,7 @@
     // it covers: 6–10 / 10), the kind, the difficulty of a 問題集 problem (d), the direction; body (the question, and the
     // places for the feedback and the 解説), and 次の問題へ fixed at the bottom
     function gidxQzFrame(cls, kind, d, body) {
-        var Q = gidxQuiz, at = gidxQzAt(Q);
+        var Q = gidxQuiz, at = gidxQzAt(Q, Q.view != null ? Q.view : Q.pos);
         return '<div class="gx-qz' + cls + '">' + gidxQuizTop() + '<div class="question-card">' +
             '<div class="question-header"><div class="q-progress-row">' +
             '<div class="q-progress" role="progressbar" aria-valuemin="1" aria-valuemax="' + at.total + '" aria-valuenow="' + at.to + '"><div class="q-progress-fill" style="width:' + Math.round(at.to / at.total * 100) + '%"></div></div>' +
@@ -19767,13 +19774,71 @@
             '<div style="display: flex; justify-content: space-between; align-items: center; width: 100%;"><span class="question-type">文型さくいん - ' + gidxKindName(kind) + '</span>' +
             (d ? '<span class="gx-qz-diff" style="--lv:' + DIFF_COLORS[d - 1] + '">' + DIFF_NAMES[d - 1] + '</span>' : '') + '</div>' +
             '<div class="direction-box">' + dirHtml(GIDX_QZ_DIR[kind]) + '</div></div>' + body + '</div>' +
-            '<footer class="gx-qz-footer"><button class="gx-next" disabled>' + (Q.pos + 1 >= Q.items.length ? '結果を見る' : '次の問題へ') + '</button></footer></div>';
+            '<footer class="gx-qz-footer"><button class="gx-next" disabled>' + (Q.view != null ? '現在の問題に戻る' : Q.pos + 1 >= Q.items.length ? '結果を見る' : '次の問題へ') + '</button></footer>' +
+            '<div class="gx-qz-hist"><button class="history-title history-toggle">解答履歴 <span class="gx-qz-hn"></span><span class="history-chevron">▸</span></button><div class="history-list"></div></div></div>';
+    }
+    // 解答履歴 under 次の問題へ, as on the other question screens (their look, and one open / closed setting for all): how many
+    // are right so far, and every answer in order, 第n問 ○ or ×. A tap shows that question again as it was answered, and
+    // 次の問題へ is then 現在の問題に戻る. Q.past[place] = { q (the question as made), pick / slots (what was chosen), ok },
+    // Q.view = the place of the question looked at again (null: the one to be answered now), Q.viewK = its blank, for a passage.
+    // Looking back records nothing.
+    function gidxQzHist() {
+        var Q = gidxQuiz, out = [], at = 0;
+        Q.items.some(function(it, p) {
+            var n = gidxQzN(it), now = p === Q.pos && !Q.past[p] && Q.cur && Q.cur.t === 'pass' ? Q.cur : null;          // now: a passage with some blanks answered
+            for (var k = 0; k < n; k++) {
+                var l = Q.log[at + k], ok = l ? l.ok : now && now.picks[k] >= 0 ? now.ord[k][now.picks[k]] === 0 : null;
+                if (ok !== null) out.push({ n: at + k + 1, p: p, k: k, ok: ok });
+            }
+            at += n;
+            return p >= Q.pos;
+        });
+        return out;
+    }
+    function gidxQzHistDraw() {
+        var Q = gidxQuiz, box = grammarContent.querySelector('.gx-qz-hist'); if (!Q || !box) return;
+        var list = gidxQzHist(), on = Q.view != null ? Q.view : Q.pos, open = historyContainer.classList.contains('open'), row = box.querySelector('.history-list');
+        box.classList.toggle('open', open);
+        box.querySelector('.history-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+        box.querySelector('.gx-qz-hn').textContent = list.length ? '（' + list.filter(function(h) { return h.ok; }).length + ' / ' + list.length + ' 正解）' : '';
+        row.innerHTML = list.map(function(h) {
+            return '<span class="history-item ' + (h.ok ? 'correct' : 'incorrect') + (h.p === on ? ' active-history' : '') + (h.p === Q.pos ? ' active-point' : '') + '" role="button" tabindex="0" data-p="' + h.p + '" data-k="' + h.k + '">第' + h.n + '問 ' + (h.ok ? '○' : '×') + '</span>';
+        }).join('');
+        var seen = Q.view != null ? row.querySelector('.active-history') : null;          // the newest in sight; looking back, the one looked at
+        row.scrollLeft = seen ? seen.offsetLeft - row.offsetLeft - (row.clientWidth - seen.offsetWidth) / 2 : row.scrollWidth;
+    }
+    function gidxQzHistBind() {
+        var Q = gidxQuiz, box = grammarContent.querySelector('.gx-qz-hist');
+        box.querySelector('.history-toggle').addEventListener('click', function() {
+            var open = !historyContainer.classList.contains('open');
+            applyHistoryOpen(open);
+            gidxStore('jlptHistoryOpen', open ? '1' : '0');
+            gidxQzHistDraw();
+        });
+        var go = function(ev) {
+            var h = ev.target.closest ? ev.target.closest('.history-item') : null; if (!h || gidxQuiz !== Q) return;
+            var p = +h.getAttribute('data-p'); if (!Q.past[p] && !(p === Q.pos && Q.view != null)) return;          // (the passage being answered; a quiz left before these were kept)
+            blankPopup.classList.remove('active');
+            Q.view = p === Q.pos ? null : p; Q.viewK = +h.getAttribute('data-k');
+            gidxQuizRender(); window.scrollTo(0, 0);
+        };
+        var row = box.querySelector('.history-list');
+        row.addEventListener('click', go);
+        row.addEventListener('keydown', function(ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(ev); } });
+        gidxQzHistDraw();
     }
     // its × (back to the index) and 次の問題へ (to the next question once answered() says so); returns 次の問題へ
     function gidxQzBind(answered) {
         var Q = gidxQuiz, next = grammarContent.querySelector('.gx-next');
         grammarContent.querySelector('.gx-qz-quit').addEventListener('click', function() { blankPopup.classList.remove('active'); showGrammarIndex(); });
-        next.addEventListener('click', function() { if (!answered()) return; blankPopup.classList.remove('active'); Q.pos++; Q.cur = null; gidxQuizRender(); window.scrollTo(0, 0); });
+        next.addEventListener('click', function() {
+            if (!answered()) return;
+            blankPopup.classList.remove('active');
+            if (Q.view != null) Q.view = null; else { Q.pos++; Q.cur = null; }
+            Q.viewK = null;
+            gidxQuizRender(); window.scrollTo(0, 0);
+        });
+        gidxQzHistBind();
         return next;
     }
     // Words put in the 単語帳 before the question was answered were kept with the question as it stood (a gap in the
@@ -19802,10 +19867,12 @@
 
     function gidxQuizRender() {
         var Q = gidxQuiz; if (!Q) return;
+        if (!Q.past) Q.past = [];
         if (Q.pos >= Q.items.length) { gidxQzForget(); gidxQuizResult(); return; }
-        if (Q.items[Q.pos].t === 'pass') { gidxPassRender(); return; }
-        var q = Q.cur || (Q.cur = gidxQuizMake(Q.items[Q.pos])), e = q.e, comp = q.t === 'comp';
-        Q.answered = false; gidxQzSave();
+        var at = Q.view != null ? Q.view : Q.pos, was = Q.past[at];          // was: the question already answered, shown again (see gidxQzHist)
+        if (Q.items[at].t === 'pass') { gidxPassRender(); return; }
+        var q = was ? was.q : Q.cur || (Q.cur = gidxQuizMake(Q.items[Q.pos])), e = q.e, comp = q.t === 'comp';
+        if (!was) { Q.answered = false; gidxQzSave(); }
         var slot = 0, body = !comp
             ? '<div class="sentence"><span class="sentence-text" id="gx-qz-sent">' + gidxQuizSentence(q, false) + '</span></div>' +
               '<div class="options">' + q.opts.map(function(o, k) {
@@ -19821,15 +19888,20 @@
         var done = false, next = gidxQzBind(function() { return done; });
         // the answer is in: record it, say 正解／不正解, show the 解説. The page stays where it is: 次の問題へ is fixed at the bottom.
         var finish = function(ok, fbHtml, pickK) {
-            done = true;
             vibrateFor(ok);          // as the problem sets do (off when バイブ is off in 設定)
             Q.log.push({ i: e.i, t: q.t, ok: ok });
+            Q.past[Q.pos] = comp ? { q: q, slots: slots.slice(), ok: ok } : { q: q, pick: pickK, ok: ok };
             Q.answered = true; gidxQzSave();
             gidxBadgeAnswer([ok], gidxQzLog[e.n], e.n, null);          // (before the pattern's record takes this answer)
             var l = gidxQzLog[e.n] || [0, 0, 1];
             l[ok ? 0 : 1]++; l[2] = ok ? 1 : 0; gidxQzLog[e.n] = l;
             gidxStore(GIDX_QZ_KEY, gidxQzLog);
             gidxQMark(q.key || gidxQKey(e, q.t, ''), ok);
+            show(ok, fbHtml, pickK);
+            gidxQzHistDraw();
+        };
+        var show = function(ok, fbHtml, pickK) {
+            done = true;
             var fb = document.getElementById('gx-qz-fb');
             fb.className = 'feedback ' + (ok ? 'correct' : 'incorrect');
             fb.innerHTML = fbHtml;
@@ -19850,15 +19922,16 @@
         if (!comp) {
             var btns = grammarContent.querySelectorAll('.options .option-btn');
             btns.forEach(function(b) {
-                b.addEventListener('click', function() {
-                    if (done) return;
-                    var pick = q.opts[+b.getAttribute('data-k')], ok = !!pick.ok, right = q.opts.filter(function(o) { return o.ok; })[0];
-                    btns.forEach(function(x) { x.disabled = true; if (q.opts[+x.getAttribute('data-k')].ok) x.classList.add('correct'); });
-                    if (!ok) b.classList.add('incorrect');
-                    if (q.t === 'cloze') document.getElementById('gx-qz-sent').innerHTML = gidxQuizSentence(q, true);
-                    finish(ok, ok ? '正解！' : '不正解… 正解は「' + right.html.replace(/<span class="gx-qz-okr"[\s\S]*$/, '') + '」です。', +b.getAttribute('data-k'));
-                });
+                b.addEventListener('click', function() { if (!done) answer(+b.getAttribute('data-k'), finish); });
             });
+            var answer = function(k, then) {          // choice k taken: marked, and then recorded (finish) or only shown (show)
+                var ok = !!q.opts[k].ok, right = q.opts.filter(function(o) { return o.ok; })[0];
+                btns.forEach(function(x) { x.disabled = true; if (q.opts[+x.getAttribute('data-k')].ok) x.classList.add('correct'); });
+                if (!ok) btns[k].classList.add('incorrect');
+                if (q.t === 'cloze') document.getElementById('gx-qz-sent').innerHTML = gidxQuizSentence(q, true);
+                then(ok, ok ? '正解！' : '不正解… 正解は「' + right.html.replace(/<span class="gx-qz-okr"[\s\S]*$/, '') + '」です。', k);
+            };
+            if (was) answer(was.pick, show);
             return;
         }
         // 文の組み立て: tap a word, then the blank it goes in; a word in a blank goes back when tapped. Marked on the ★ blank, as on the question screen.
@@ -19890,12 +19963,14 @@
         reset.addEventListener('click', function() { if (done) return; slots = [-1, -1, -1, -1]; sel = -1; draw(); });
         check.addEventListener('click', function() {
             if (done || slots.indexOf(-1) >= 0) return;
-            var ok = q.order[slots[q.star]] === q.star;
-            finish(ok, ok ? '正解' : '不正解');
+            over(q.order[slots[q.star]] === q.star, finish);
+        });
+        var over = function(ok, then) {
+            then(ok, ok ? '正解' : '不正解');
             draw();
             [pool, hint, check.parentNode].forEach(function(el) { if (el && el.parentNode) el.parentNode.removeChild(el); });          // answered: only the sentence stays, as on the question screen
-        });
-        draw();
+        };
+        if (was) { slots = was.slots.slice(); over(was.ok, show); } else draw();
     }
     // ----- 文章の文法: one passage with five blanks, set and answered like the 文章の文法 questions of the problem sets.
     // Tap a numbered blank, choose in the sheet that comes up, and that blank is marked at once (your choice with ○ or ×)
@@ -19921,14 +19996,14 @@
             }).join('') + '</ul>';
     }
     function gidxPassRender() {
-        var Q = gidxQuiz, item = Q.items[Q.pos], p = gidxPass[item.b], nb = p.bl.length;
-        var q = Q.cur && Q.cur.t === 'pass' && Q.cur.b === item.b && Array.isArray(Q.cur.ord) && Q.cur.ord.length === nb ? Q.cur : (Q.cur = gidxPassMake(item));
+        var Q = gidxQuiz, at = Q.view != null ? Q.view : Q.pos, was = Q.past[at], item = Q.items[at], p = gidxPass[item.b], nb = p.bl.length;          // was: already answered, shown again
+        var q = was ? was.q : Q.cur && Q.cur.t === 'pass' && Q.cur.b === item.b && Array.isArray(Q.cur.ord) && Q.cur.ord.length === nb ? Q.cur : (Q.cur = gidxPassMake(item));
         if (!Array.isArray(q.picks) || q.picks.length !== nb || q.picks.some(function(j) { return !(j >= -1 && j <= 3); })) q.picks = p.bl.map(function() { return -1; });
-        Q.answered = false; gidxQzSave();
+        if (!was) { Q.answered = false; gidxQzSave(); }
         blankPopup.classList.remove('active');
         grammarContent.innerHTML = gidxQzFrame(' gx-pz', 'pass', p.d, '<div class="sentence-text passage-text passage-lined gx-pass" id="gx-pass"></div><div id="gx-qz-fb"></div><div id="gx-qz-ex"></div>');
         var passEl = document.getElementById('gx-pass'), fbEl = document.getElementById('gx-qz-fb'), box = document.getElementById('gx-qz-ex');
-        var done = false, last = -1, fresh = false, next = gidxQzBind(function() { return done; });          // last: the blank just answered
+        var done = !!was, last = was ? Q.viewK || 0 : -1, fresh = false, next = gidxQzBind(function() { return done; });          // last: the blank just answered (or tapped in 解答履歴)
         var okAt = function(k) { return q.ord[k][q.picks[k]] === 0; };
         var left = function() { return q.picks.filter(function(j) { return j < 0; }).length; };
         var draw = function() {
@@ -19961,7 +20036,7 @@
         };
         // the sheet of choices for blank k (the one the problem sets use); for an answered blank it only shows, with the 解説
         var sheet = function(k) {
-            if (gidxQuiz !== Q || Q.cur !== q) return;
+            if (gidxQuiz !== Q || !was && Q.cur !== q) return;
             var bl = p.bl[k], j0 = q.picks[k], ro = j0 >= 0;
             var html = ro ? '<div class="popup-notice">解答済みのため、選択肢は変更できません。</div>' : '';
             q.ord[k].forEach(function(o, x) {
@@ -19986,11 +20061,13 @@
                         var oks = q.picks.map(function(j, x) { return okAt(x); }), all = oks.every(function(x) { return x; });
                         oks.forEach(function(ok, x) { Q.log.push({ i: -1, t: 'pass', ok: ok, b: item.b, k: x }); });
                         gidxBadgeAnswer(oks, null, null, gidxPass[item.b] && gidxPass[item.b].title);
+                        Q.past[Q.pos] = { q: q, ok: all };
                         Q.answered = true;
                         gidxQMark(q.key, all);
                     }
                     gidxQzSave();
                     draw(); fresh = false;
+                    gidxQzHistDraw();
                     if (done) { gidxWordCtx(q); next.disabled = false; }
                 });
             });
@@ -19999,6 +20076,7 @@
         passEl.addEventListener('click', open);
         passEl.addEventListener('keydown', function(ev) { if (ev.key === 'Enter' || ev.key === ' ') { var el = ev.target.closest('.blank-number, .inline-slot'); if (el) { ev.preventDefault(); open(ev); } } });
         draw();
+        if (was) next.disabled = false;
     }
     function gidxQuizResult() {
         var Q = gidxQuiz; if (!Q) return;
