@@ -18803,14 +18803,14 @@
     //   c: { name: [[difficulty, before, piece ×4 in order, after, ★ place, Korean, readings]] } }
     // (two blanks: the choices are pairs, "a／b"; readings: see gidxFuri). Difficulty is on the app's scale (3 N1標準,
     // 4 むずかしい). 穴うめ and 組み立て are asked only from here: a pattern with none is asked only for its meaning.
-    var GBANK_SRC = 'grambank.ea3029a6.js';
+    var GBANK_SRC = 'grambank.cf737ab6.js';
     // 文章の文法 (grampass): passages of about 750 characters with five blanks each, as in JLPT 問題7, written for the quiz:
     // { p: [[difficulty, title, text (¶ between paragraphs, 【1】…【5】 at the blanks), [[right, wrong, wrong, wrong, note] ×5],
     //        Korean translation, [readings of each paragraph]]] }
     var GPASS_SRC = 'grampass.9336000a.js', gidxPass = null;
     // why each wrong choice is wrong (gramwhy): loaded after the index, in the background; until it is there the 解説 lists
     // the other choices without reasons. { f: { 問題集 key: [reason ×3] }, p: [passage][blank] = [reason ×3] }
-    var GWHY_SRC = 'gramwhy.a4d6130e.js', gidxWhy = null, gidxWhyAsked = false;
+    var GWHY_SRC = 'gramwhy.4e582093.js', gidxWhy = null, gidxWhyAsked = false;
     function gidxWhyLoad() {
         if (gidxWhy || gidxWhyAsked) return;
         gidxWhyAsked = true;
@@ -18938,6 +18938,12 @@
                 // asked no more: their records are dropped, so they are not counted as resting or due
                 var drop = 0;
                 gidxE.forEach(function(e) { ['cloze', 'comp'].forEach(function(t) { var k = gidxQKey(e, t, ''); if (gidxSeen.q[k]) { delete gidxSeen.q[k]; drop++; } }); });
+                // a problem that has gone to another pattern names the one it stood under before (its last field): its record goes with it
+                gidxE.forEach(function(e) { [['f', e.bf, 8], ['c', e.bc, 10]].forEach(function(b) { (b[1] || []).forEach(function(x) {
+                    if (!x[b[2]]) return;
+                    var k = gidxBankKey({ n: x[b[2]] }, b[0], x), r = gidxSeen.q[k]; if (!r) return;
+                    gidxSeen.q[gidxBankKey(e, b[0], x)] = r; delete gidxSeen.q[k]; drop++;
+                }); }); });
                 if (drop) gidxStore(GIDX_REST_KEY, gidxSeen);
             }
             if (!failed) gidxWhyLoad();
