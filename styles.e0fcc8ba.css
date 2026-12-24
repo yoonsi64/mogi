@@ -4808,3 +4808,10 @@ html.dark .gx-tg.t-p { color: #5fce87; }
 .confirm-box { display: flex; flex-direction: column; max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); }
 .confirm-title, .confirm-actions { flex: none; }
 .confirm-message { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; overflow-wrap: anywhere; }
+/* 設定 › 開発者メニュー: gold (the frame, the title and its arrow, the words one presses), so that it is told apart from the settings at a glance */
+#settings-view .dev-card { --dev-gold: #8f6a00; --dev-gold-line: #cfa93a; --dev-gold-bg: #fdf7e3; border-color: var(--dev-gold-line); background: var(--dev-gold-bg); }
+html.dark #settings-view .dev-card { --dev-gold: #e8c766; --dev-gold-line: #8d742b; --dev-gold-bg: #26221a; }
+#settings-view .dev-card .stat-card-title b { color: var(--dev-gold); }
+#settings-view .dev-card .stat-card-title[role=button]::after { border-color: var(--dev-gold); }
+#settings-view .dev-card .stat-card-title, #settings-view .dev-card .setting-row { border-bottom-color: color-mix(in srgb, var(--dev-gold-line) 45%, transparent); }
+#settings-view .dev-card .dev-btn, #settings-view .dev-card .opening-preview { color: var(--dev-gold); }
