@@ -1567,8 +1567,15 @@
         .wq-prompt.word { font-family: var(--reading-font); font-size: 1.8rem; font-weight: bold; line-height: 1.5; }
         .wq-prompt.meaning { font-size: 1.2rem; line-height: 1.7; }
         .wq-opts { display: flex; flex-direction: column; gap: 8px; }
-        .wq-opt { text-align: left; padding: 12px 14px; border: 1px solid var(--border-light); border-radius: 12px; background: var(--bg-paper); color: var(--text-main); font: inherit; font-size: 1.05rem; line-height: 1.5; }
+        .wq-opt { display: flex; align-items: flex-start; gap: 12px; text-align: left; padding: 12px 14px; border: 1px solid var(--border-light); border-radius: 12px; background: var(--bg-paper); color: var(--text-main); font: inherit; font-size: 1.05rem; line-height: 1.5; }
         .wq-opt.word { font-family: var(--reading-font); font-weight: bold; }
+        .wq-opt > span:last-child { flex: 1; min-width: 0; }
+        .wq-no { flex: none; width: 24px; height: 24px; margin: 1px 0 0 -2px; border-radius: 7px; background: color-mix(in srgb, var(--text-main) 9%, transparent); color: var(--text-sub); font-family: system-ui, sans-serif; font-size: 0.82rem; font-weight: bold; line-height: 24px; text-align: center; }
+        .wq-opt.correct .wq-no { background: var(--correct-color); color: var(--bg-paper); }
+        .wq-opt.wrong .wq-no { background: var(--incorrect-color, #c0392b); color: var(--bg-paper); }
+        .wq-word { display: flex; align-items: center; gap: 6px; }
+        .wq-say { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: none; background: none; font-size: 1.05rem; cursor: pointer; }
+        .cloze-sentence .wq-say { width: 34px; height: 1.6em; margin-left: 4px; vertical-align: middle; }
         .wq-opt.correct { border-color: var(--correct-color); background: color-mix(in srgb, var(--correct-color) 14%, var(--bg-paper)); }
         .wq-opt.wrong { border-color: var(--incorrect-color, #c0392b); background: color-mix(in srgb, var(--incorrect-color, #c0392b) 12%, var(--bg-paper)); }
         .wq-opt:disabled { color: var(--text-main); opacity: 1; }

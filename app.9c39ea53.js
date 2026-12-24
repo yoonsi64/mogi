@@ -7429,6 +7429,13 @@
         };
         draw();
     }
+    // a choice's number: a badge beside the text, so that it can't be taken for the ①② inside a definition (柄: ① 무늬　② 몸집)
+    function wqNo(i) { return '<span class="wq-no" aria-hidden="true">' + (i + 1) + '</span>'; }
+    // under an answered question: the word with its reading, a button to hear it again, and its meaning
+    function wqAfterHtml(e) { return '<div class="wq-after"><div class="wq-word"><b>' + entryWordHtml(e) + '</b><button class="wq-say" aria-label="もう一度聞く">' + VP_ICON + '</button></div>' + escapeHtml(wqMeaning(e) || '') + '</div>'; }
+    function wqSayBind(body, e, sentence) {
+        body.querySelectorAll('.wq-say').forEach(function(b) { b.addEventListener('click', function() { var w = ttsWord(e.word, e.reading); speakText(escapeHtml(b.dataset.s ? String(sentence || '').replace(e.word, w) : w)); }); });
+    }
     function runWordMC(o) {
         var pools = mcPools(o.kind);
         if (!pools.pick.length) return;
@@ -7459,15 +7466,15 @@
             var cls = 'wq-opt' + (it.toWord || it.ask === 'reading' ? ' word' : '');
             if (done && o.id === e.id) cls += ' correct';
             else if (done && i === wq.answered) cls += ' wrong';
-            return '<button class="' + cls + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '>' + CIRCLED[i] + ' ' + escapeHtml(it.ask === 'meaning' ? wqClip(it.txt[i], 70) : it.txt[i]) + '</button>';
+            return '<button class="' + cls + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '>' + wqNo(i) + '<span>' + escapeHtml(it.ask === 'meaning' ? wqClip(it.txt[i], 70) : it.txt[i]) + '</span></button>';
         }).join('');
         body.innerHTML = '<div class="wq-card">' +
             '<div class="wq-dir">' + (it.toWord ? 'この意味の言葉は？' : it.ask === 'reading' ? 'この言葉の読み方は？' : 'この言葉の意味は？') + '</div>' +
             '<div class="wq-prompt ' + (it.toWord ? 'meaning' : 'word') + '">' + escapeHtml(it.toWord ? wqClip(quizNote(e), 120) : e.word) + '</div>' +
             '<div class="wq-opts">' + opts + '</div>' +
-            (done ? '<div class="wq-after"><b>' + entryWordHtml(e) + '</b><br>' + escapeHtml(wqMeaning(e)) + '</div>' : '') +
+            (done ? wqAfterHtml(e) : '') +
             '</div>' + (done ? '<div class="flash-actions"><button class="flash-know" id="wq-next">' + (wq.pos + 1 < wq.items.length ? '次へ' : '結果を見る') + '</button></div>' : '');
-        if (done) { document.getElementById('wq-next').addEventListener('click', function() { wq.pos++; wq.answered = -1; renderWordMC(); }); return; }
+        if (done) { wqSayBind(body, e); document.getElementById('wq-next').addEventListener('click', function() { wq.pos++; wq.answered = -1; renderWordMC(); }); return; }
         body.querySelectorAll('.wq-opt').forEach(function(b) {
             b.addEventListener('click', function() {
                 var i = +b.dataset.i, right = it.opts[i].id === e.id;
@@ -8037,13 +8044,13 @@
         var label = textbookLabel(e.qid) || e.source || '';
         var html = '<div class="wq-card cloze-card">' +
             (label ? '<div class="wq-dir">' + escapeHtml(label) + '</div>' : '') +
-            '<div class="cloze-sentence">' + clozeSentence(it, done, done && a.right) + '</div>' +
+            '<div class="cloze-sentence">' + clozeSentence(it, done, done && a.right) + (done ? '<button class="wq-say" data-s="1" aria-label="文を聞く">' + VP_ICON + '</button>' : '') + '</div>' +
             (!done && hint === 'meaning' && quizNote(e) ? '<div class="cloze-hint"><small>意味</small>' + escapeHtml(wqClip(quizNote(e), 90)) + '</div>' : '');
         if (it.opts) {
             html += '<div class="wq-opts">' + it.opts.map(function(x, i) {
                 var cls = 'wq-opt word';
                 if (done && x.id === e.id) cls += ' correct'; else if (done && a.pick === i) cls += ' wrong';
-                return '<button class="' + cls + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '>' + CIRCLED[i] + ' ' + escapeHtml(x.word) + '</button>';
+                return '<button class="' + cls + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '>' + wqNo(i) + '<span>' + escapeHtml(x.word) + '</span></button>';
             }).join('') + '</div>';
         } else if (it.bank) {
             // 語群: the answers of this block of 10, in a fixed shuffled order; words already placed are crossed out
@@ -8061,7 +8068,7 @@
             html += '<div class="write-mark ' + (a.right ? 'ok">◯ 正解' : 'ng">✕') + '</div>' +
                 '<div class="write-box mine"><small>あなたの答え</small><div' + (a.typed ? '>' + escapeHtml(a.typed) : ' class="empty">（空欄）') + '</div></div>';
         }
-        if (done) html += '<div class="wq-after"><b>' + entryWordHtml(e) + '</b><br>' + escapeHtml(wqMeaning(e) || '') + '</div>';
+        if (done) html += wqAfterHtml(e);
         html += '</div><div class="flash-actions">' + (done ? (!a.right && !it.opts && !it.bank ? '<button class="flash-again" id="cloze-ok">実は合っていた</button>' : '') + '<button class="flash-know" id="wq-next">' + (wq.pos + 1 < wq.items.length ? '次へ' : '結果を見る') + '</button>'
             : it.opts || it.bank ? '' : '<button class="flash-reveal" id="cloze-check">答え合わせ</button>') + '</div>';
         body.innerHTML = html;
@@ -8074,6 +8081,7 @@
             if (right) { var m = document.querySelector('.cloze-fill'); if (m) wqBurst(m, ['#2e9e5b', '#7fd39b', '#f6c94c'], 12); }
         };
         if (done) {
+            wqSayBind(body, e, it.ctx);
             document.getElementById('wq-next').addEventListener('click', function() { wq.pos++; wq.answered = null; renderWordCloze(); });
             var fix = document.getElementById('cloze-ok');
             if (fix) fix.addEventListener('click', function() {
