@@ -2327,7 +2327,7 @@
         if (homeReturn && !(homeReturn.tab === tab && homeReturn.sub === sub)) homeReturn = null;
         navTab = tab;
         if (grammarView) grammarView.style.display = 'none';          // 文型さくいん: every other page hides it on the way in
-        gidxSheetClose(); gidxQuizOff();
+        gidxSheetClose(); gidxQuizOff(); pickClose();
         document.body.classList.remove('in-quiz');
         bottomNav.style.display = 'flex';
         bottomNav.querySelectorAll('button').forEach(function(b) { b.classList.toggle('active', b.dataset.tab === (tab === 'settings' ? settingsFrom.tab : tab)); });
@@ -2380,7 +2380,7 @@
     function enterQuizMode(title) {
         tutorInHub = false; document.body.classList.remove('tt-on');
         reviewRound = false; inReview = false;          // startReviewPractice sets them again for its rounds
-        document.body.classList.add('in-quiz');
+        document.body.classList.add('in-quiz'); pickClose();
         if (grammarView) grammarView.style.display = 'none';
         subnav.classList.remove('show');
         document.getElementById('quiz-title').textContent = title || '';
@@ -2752,6 +2752,57 @@
     // history; a 読解 book: the last time one of its readings was opened), 進んでいる順 (the % on the card), 名前順 (the title).
     // One choice for every shelf, kept in jlptLibSort (and in memory, so it still works when storage is full or blocked).
     // Books that tie (never studied, the same %) keep the 標準 order.
+    // ===== The line at the top of a list page: what is listed and how many, and on the right what can be chosen there =====
+    // The same on 教材, 誤答ノート, ブックマーク, 文型, 単語 and 記録. A choice is a word with ▾ that opens a menu (pkBtn, pickOpen);
+    // something to do is a blue word (pg-act: 編集, クイズ). No boxes, no pills. (README › How a list page looks.)
+    function pgHead(title, n, right, cls) { return '<div class="pg-head' + (cls ? ' ' + cls : '') + '"><h2>' + title + (n ? '<small>' + n + '</small>' : '') + '</h2>' + (right || '') + '</div>'; }
+    function pkBtn(id, label, name) { return '<button class="pk" id="' + id + '" aria-haspopup="menu" aria-expanded="false"' + (name ? ' aria-label="' + name + '：' + label + '"' : '') + '>' + label + '</button>'; }
+    // what a menu's button says now; on: something is filtered by it, so it stands out
+    function pkSay(b, label, name, on) { b.textContent = label; if (name) b.setAttribute('aria-label', name + '：' + label); b.classList.toggle('set', !!on); }
+    var pickNow = null;
+    function pickClose(back) {
+        if (!pickNow) return;
+        var P = pickNow; pickNow = null;
+        P.m.remove(); P.btn.setAttribute('aria-expanded', 'false');
+        document.removeEventListener('pointerdown', P.out, true); document.removeEventListener('keydown', P.key, true); window.removeEventListener('resize', P.gone);
+        if (back) P.btn.focus({ preventScroll: true });
+    }
+    // items: [{ v: value, t: words, n: how many, on: chosen now, line: a rule above it }]; fn(v) when one is tapped
+    function pickOpen(btn, items, fn) {
+        if (pickNow && pickNow.btn === btn) { pickClose(true); return; }
+        pickClose();
+        var m = document.createElement('div');
+        m.className = 'pk-menu'; m.setAttribute('role', 'menu');
+        m.innerHTML = items.map(function(x, i) {
+            return (x.line ? '<hr>' : '') + '<button role="menuitemradio" data-i="' + i + '" aria-checked="' + !!x.on + '"' + (x.on ? ' class="on"' : '') + '><span>' + x.t + '</span>' + (x.n !== undefined ? '<small>' + x.n + '</small>' : '') + '</button>';
+        }).join('');
+        document.body.appendChild(m);
+        var r = btn.getBoundingClientRect(), W = document.documentElement.clientWidth, bar = bottomNav.style.display === 'none' ? 0 : bottomNav.offsetHeight, room = window.innerHeight - bar - 8;
+        m.style.left = Math.max(12, Math.min(r.left - 16, W - 12 - m.offsetWidth)) + 'px';
+        var down = room - r.bottom, up = r.top - 8, below = m.offsetHeight <= down || down >= up;
+        m.style.maxHeight = Math.max(140, below ? down : up) + 'px';
+        m.style.top = window.scrollY + (below ? r.bottom : r.top - m.offsetHeight) + 'px';
+        btn.setAttribute('aria-expanded', 'true');
+        var list = [].slice.call(m.querySelectorAll('button'));
+        m.addEventListener('click', function(e) { var b = e.target.closest('button'); if (!b) return; pickClose(true); fn(items[+b.dataset.i].v); });
+        pickNow = { btn: btn, m: m, gone: function() { pickClose(); },
+            out: function(e) { if (!m.contains(e.target) && !btn.contains(e.target)) pickClose(); },
+            key: function(e) {
+                var at = list.indexOf(document.activeElement), k = e.key;
+                if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); pickClose(true); }
+                else if (k === 'Tab') pickClose();
+                else if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); list[(at + (k === 'ArrowDown' ? 1 : list.length - 1)) % list.length].focus(); }
+            } };
+        document.addEventListener('pointerdown', pickNow.out, true); document.addEventListener('keydown', pickNow.key, true); window.addEventListener('resize', pickNow.gone);
+        (list.filter(function(b) { return b.classList.contains('on'); })[0] || list[0]).focus({ preventScroll: true });
+    }
+    // a menu of [value, words] with cur() chosen, on the button with this id
+    function pickBind(id, opts, cur, fn) {
+        var b = document.getElementById(id);
+        if (b) b.addEventListener('click', function() { var c = cur(); pickOpen(b, opts().map(function(o) { return { v: o[0], t: o[1], n: o[2], on: o[0] === c }; }), fn); });
+    }
+    function sortWords(list, v) { var x = list.filter(function(o) { return o[0] === v; })[0] || list[0]; return x[0] === 'std' ? '標準の順' : x[1]; }
+
     var LIB_SORTS = [['std', '標準'], ['recent', '最近使った順'], ['progress', '進んでいる順'], ['name', '名前順']];
     var libSortBy = null;
     // 標準 is the learner's own order, per shelf: { shelf: [book ids] } in jlptLibOrder (編集 › ▲ ▼); books not in it follow
@@ -2785,10 +2836,11 @@
         libSortBy = v;
         try { localStorage.setItem('jlptLibSort', v); } catch (e) {}
     }
-    function libSortHtml(cur) {
-        return '<div class="sort-controls lib-sort" role="group" aria-label="並び替え"><span class="lib-sort-label" aria-hidden="true">並び替え</span><span class="seg sort-seg">' +
-            LIB_SORTS.map(function(s) { return '<button data-sort="' + s[0] + '" class="' + (s[0] === cur && !libEditing ? 'active' : '') + '" aria-pressed="' + (s[0] === cur && !libEditing) + '">' + s[1] + '</button>'; }).join('') + '</span>' +
-            '<button class="lib-edit-btn' + (libEditing ? ' active' : '') + '" aria-pressed="' + libEditing + '">' + (libEditing ? '完了' : '編集') + '</button></div>' +
+    // the shelf shown and how many books it has, their order, 編集
+    function libHeadHtml(shelves, shelf, cur) {
+        var sh = shelves.filter(function(x) { return x[0] === shelf; })[0];
+        return pgHead(shelves.length > 1 ? pkBtn('lib-shelf', sh[1], '教材の種類') : sh[1], sh[2], pkBtn('lib-order', sortWords(LIB_SORTS, cur), '並び替え') +
+            '<button class="pg-act" id="lib-edit" aria-pressed="' + libEditing + '">' + (libEditing ? '完了' : '編集') + '</button>') +
             (libEditing ? '<div class="lib-edit-note">≡ をドラッグして本の並びを変えると、それが「標準」の順になります。表紙のない本は「表紙」で柄を選べます。</div>' : '');
     }
     function eachReading(b, fn) { b.toc.forEach(function(sec) { sec.chapters.forEach(function(ch) { ch.items.forEach(function(it) { if (it.id && READINGS[it.id]) fn(it.id); }); }); }); }
@@ -3007,12 +3059,8 @@
         var ordered = function(list) { return keepOrder ? libKeepShownOrder(list) : libSorted(list, sortBy); };
         jlptLibs = ordered(jlptLibs); kankenLibs = ordered(kankenLibs);
         var readBooks = ordered(READING_BOOKS);
-        if (shelfIds.length > 1) html += '<div class="home-shelf-tabs" role="tablist">' +
-            '<button role="tab" data-shelf="jlpt" aria-selected="' + (shelf === 'jlpt') + '">JLPT 教材<small>' + jlptLibs.length + '冊</small></button>' +
-            (kankenLibs.length ? '<button role="tab" data-shelf="kanken" aria-selected="' + (shelf === 'kanken') + '">漢検<small>' + kankenLibs.length + '冊</small></button>' : '') +
-            (READING_BOOKS.length ? '<button role="tab" data-shelf="read" aria-selected="' + (shelf === 'read') + '">読解<small>' + READING_BOOKS.length + '冊</small></button>' : '') + '</div>';
-        else html += '<div class="home-section"><span>JLPT 教材</span><span>' + jlptLibs.length + '冊</span></div>';
-        html += libSortHtml(sortBy);
+        var shelves = [['jlpt', 'JLPT 教材', jlptLibs.length + '冊'], ['kanken', '漢検', kankenLibs.length + '冊'], ['read', '読解', READING_BOOKS.length + '冊']].filter(function(x) { return shelfIds.indexOf(x[0]) >= 0; });
+        html += libHeadHtml(shelves, shelf, sortBy);
         html += '<div class="home-shelf" data-shelf="jlpt"' + (shelf === 'jlpt' ? '' : ' hidden') + '>';
         jlptLibs.forEach(function(lib) { html += libCardHtml(lib, last, dueMap); });
         html += '</div><div class="home-shelf" data-shelf="kanken"' + (shelf === 'kanken' ? '' : ' hidden') + '>';
@@ -3054,33 +3102,18 @@
                 libOpenNow[card.dataset.lib] = open;
             });
         });
-        quizContainer.querySelectorAll('.home-shelf-tabs button').forEach(function(t) {
-            t.addEventListener('click', function() {
-                setSetting('homeShelf', t.dataset.shelf);
-                quizContainer.querySelectorAll('.home-shelf-tabs button').forEach(function(x) { x.setAttribute('aria-selected', String(x === t)); });
-                quizContainer.querySelectorAll('.home-shelf').forEach(function(sh) { sh.hidden = sh.dataset.shelf !== t.dataset.shelf; });
-            });
+        // another shelf: shown in place (all are on the page), so an open book stays open
+        pickBind('lib-shelf', function() { return shelves; }, function() { return shelf; }, function(v) {
+            shelf = v; setSetting('homeShelf', v);
+            var sh = shelves.filter(function(x) { return x[0] === v; })[0], b = document.getElementById('lib-shelf');
+            pkSay(b, sh[1], '教材の種類'); b.parentNode.querySelector('small').textContent = sh[2];
+            quizContainer.querySelectorAll('.home-shelf').forEach(function(x) { x.hidden = x.dataset.shelf !== v; });
         });
-        // 並び替え: re-sorted in place, so the row stays under the finger and an open book stays open (libOpenNow);
-        // tapping the chosen order again sorts the books again (after coming back from a day they are left as they were)
-        var eb = quizContainer.querySelector('.lib-edit-btn');
-        if (eb) eb.addEventListener('click', function() {
-            var y = window.scrollY;
-            libEditing = !libEditing;
-            if (libEditing) libSortSet('std');
-            showLibrary(); window.scrollTo(0, y);
-        });
-        quizContainer.querySelectorAll('.lib-sort button[data-sort]').forEach(function(b) {
-            b.addEventListener('click', function() {
-                var y = window.scrollY, by = b.dataset.sort;
-                libEditing = false;
-                libSortSet(by);
-                showLibrary();
-                window.scrollTo(0, y);
-                var nb = quizContainer.querySelector('.lib-sort button[data-sort="' + by + '"]');
-                if (nb) nb.focus({ preventScroll: true });
-            });
-        });
+        // 並び替え: re-sorted in place, an open book stays open (libOpenNow); choosing the same order again sorts the books
+        // again (after coming back from a day they are left as they were)
+        var redraw = function(id) { var y = window.scrollY; showLibrary(); window.scrollTo(0, y); var b = document.getElementById(id); if (b) b.focus({ preventScroll: true }); };
+        document.getElementById('lib-edit').addEventListener('click', function() { libEditing = !libEditing; if (libEditing) libSortSet('std'); redraw('lib-edit'); });
+        pickBind('lib-order', function() { return LIB_SORTS; }, function() { return libEditing ? 'std' : libSortGet(); }, function(v) { libEditing = false; libSortSet(v); redraw('lib-order'); });
         hjBindCards();
         stopQuoteRotation();
     }
@@ -4166,9 +4199,8 @@
     }
     function deckSortHtml() {
         var cur = deckSortGet();
-        return '<div class="wl-deck-sort" role="group" aria-label="単語帳の並び替え">' +
-            DECK_SORTS.map(function(x) { var on = x[0] === cur && !deckEditing; return '<button data-sort="' + x[0] + '" class="' + (on ? 'active' : '') + '" aria-pressed="' + on + '">' + x[1] + '</button>'; }).join('') +
-            '<button class="wl-deck-edit" aria-pressed="' + deckEditing + '">' + (deckEditing ? '完了' : '編集') + '</button></div>' +
+        return pgHead('単語帳', WORD_DECKS.length + '冊', pkBtn('wl-order', sortWords(DECK_SORTS, deckEditing ? 'std' : cur), '並び替え') +
+            '<button class="pg-act" id="wl-edit" aria-pressed="' + deckEditing + '">' + (deckEditing ? '完了' : '編集') + '</button>') +
             (deckEditing ? '<div class="lib-edit-note">≡ をドラッグして単語帳の並びを変えると、それが「標準」の順になります。</div>' : '');
     }
     function deckSaveOrder(sh) {
@@ -4214,14 +4246,14 @@
             wlWeek = cur.join(','); syncDaySelect(); renderWordListItems(); renderDeckPicker();
         }); });
         var clr = box.querySelector('.wl-sd-clear'); if (clr) clr.addEventListener('click', function() { wlWeek = ''; syncDaySelect(); renderWordListItems(); renderDeckPicker(); });
-        box.querySelectorAll('.wl-deck-sort button[data-sort]').forEach(function(b) { b.addEventListener('click', function() {
-            deckEditing = false; deckSortSet(b.dataset.sort); deckShownOrder = null; deckRedraw();
-            var nb = box.querySelector('.wl-deck-sort button[data-sort="' + b.dataset.sort + '"]'); if (nb) nb.focus({ preventScroll: true });
-        }); });
-        var deb = box.querySelector('.wl-deck-edit');
+        pickBind('wl-order', function() { return DECK_SORTS; }, function() { return deckEditing ? 'std' : deckSortGet(); }, function(v) {
+            deckEditing = false; deckSortSet(v); deckShownOrder = null; deckRedraw();
+            document.getElementById('wl-order').focus({ preventScroll: true });
+        });
+        var deb = document.getElementById('wl-edit');
         if (deb) deb.addEventListener('click', function() {
             deckEditing = !deckEditing; if (deckEditing) deckSortSet('std'); deckShownOrder = null; deckRedraw();
-            var nb = box.querySelector('.wl-deck-edit'); if (nb) nb.focus({ preventScroll: true });
+            document.getElementById('wl-edit').focus({ preventScroll: true });
         });
         // 編集: a ≡ on each book (drag it, or ↑ ↓ keys); letting go saves the order as 標準
         var books = box.querySelector('.wl-books');
@@ -4242,7 +4274,7 @@
             libDrag(books, card, g, deckSaveOrder);
         });
         document.getElementById('wordlist-view').classList.toggle('deck-on', !!activeDeck);
-        var nb = document.querySelector('#wordlist-sort-controls button[data-sort="new"]'); if (nb) nb.textContent = activeDeck ? '本の順' : '新しい順';
+        wlOrderSay();
     }
     function wordSnap() { var m = {}; wordList.forEach(function(e, i) { m[e.id] = { j: JSON.stringify(e), i: i }; }); return m; }
     function wordBegin() { return wordSnap(); }
@@ -5532,14 +5564,43 @@
             list.forEach(function(el) { try { srcFit(el); } catch (err) { /* left as it was */ } });
         });
     }
+    // ---------- Korean words in the page's Japanese (a book's title, a meaning) ----------
+    // A phone picks the font for 한글 by the language of the text: inside Japanese it may take a serif one. So every run of
+    // 한글 that is not marked as Korean yet is put in <ko-t lang="ko"> as it comes onto the page (an element of its own, so no
+    // rule for span touches it; a tap goes to what it stands in).
+    var KO = /[ㄱ-ㆎ가-힣]/, KO_RUN = /[ㄱ-ㆎ가-힣]+(?:[ ,.·~!?()\/-]+[ㄱ-ㆎ가-힣]+)*/g;
+    function koText(t) {
+        var e = t.parentElement;
+        if (!e || !t.isConnected || e.closest('[lang^="ko"], script, style, title, textarea, option, svg, ruby, [contenteditable="true"]')) return;
+        var f = document.createDocumentFragment(), d = t.data, at = 0;
+        d.replace(KO_RUN, function(run, i) {
+            if (i > at) f.appendChild(document.createTextNode(d.slice(at, i)));
+            var k = document.createElement('ko-t'); k.lang = 'ko'; k.textContent = run; f.appendChild(k);
+            at = i + run.length;
+        });
+        if (at < d.length) f.appendChild(document.createTextNode(d.slice(at)));
+        if (f.childNodes.length > 1 && /flex|grid/.test(getComputedStyle(e).display)) { var w = document.createElement('ko-w'); w.appendChild(f); f = w; }          // (in a row of boxes the text stays one box)
+        t.parentNode.replaceChild(f, t);
+    }
+    function koBatch(roots) {
+        var found = [];
+        roots.forEach(function(r) {
+            if (r.nodeType === 3) { if (KO.test(r.data)) found.push(r); return; }
+            if (r.nodeType !== 1 || r.nodeName === 'KO-T' || !KO.test(r.textContent)) return;
+            var w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT), t;
+            while ((t = w.nextNode())) if (KO.test(t.data)) found.push(t);
+        });
+        found.forEach(koText);
+    }
     if (typeof MutationObserver !== 'undefined') {
         new MutationObserver(function(muts) {
-            var roots = [];
-            muts.forEach(function(m) { Array.prototype.forEach.call(m.addedNodes, function(n) { if (n.nodeType === 1) roots.push(n); }); });
+            var roots = [], texts = [];
+            muts.forEach(function(m) { Array.prototype.forEach.call(m.addedNodes, function(n) { if (n.nodeType === 1) roots.push(n); else if (n.nodeType === 3 && KO.test(n.data)) texts.push(n); }); });
             if (roots.length) { rubyBatch(roots); srcBatch(roots); }
+            if (roots.length || texts.length) koBatch(roots.concat(texts));
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
-    if (document.body) splitGroupRubyIn(document.body);          // and those already on the page
+    if (document.body) { splitGroupRubyIn(document.body); koBatch([document.body]); }          // and those already on the page
     function rubySegHtml(base, r) {
         var split = base.length > 1 ? rubySplitFor(base, r) : null;
         return '<ruby>' + (split ? split.map(function(x) { return escapeHtml(x[0]) + '<rt>' + escapeHtml(x[1]) + '</rt>'; }).join('')
@@ -8475,14 +8536,9 @@
         else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); wordRedoStep(); }
     });
     document.getElementById('back-to-quiz-from-wordlist').addEventListener('click', returnHome);
-    document.querySelectorAll('#wordlist-sort-controls button[data-sort]').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            document.querySelectorAll('#wordlist-sort-controls button[data-sort]').forEach(function(b) { b.classList.remove('active'); });
-            btn.classList.add('active');
-            currentWordSort = btn.dataset.sort;
-            showWordList();
-        });
-    });
+    function wlOrders() { return [['new', activeDeck ? '本の順' : '新しい順'], ['kana', '五十音順']]; }
+    function wlOrderSay() { pkSay(document.getElementById('wordlist-order'), sortWords(wlOrders(), currentWordSort), '並び替え'); }
+    pickBind('wordlist-order', wlOrders, function() { return currentWordSort; }, function(v) { currentWordSort = v; wlOrderSay(); renderWordListItems(); });
 
     // ===================== Backup & restore =====================
     var BACKUP_REMIND_DAYS = 7;
@@ -17215,7 +17271,7 @@
                 '<div class="score-summary">' + (isMultiLib() ? 'この教材の成績: ' : '総合成績: ') + grandEarned + ' / ' + grandMax + '点 (' + grandPct + '%)' +
                 '<div style="font-size: 0.8rem; color: var(--text-sub); margin-top: 6px; font-weight: normal;">解答済み ' + grandAnswered + ' / ' + grandMax + '</div></div></div></div>';
         });
-        dashboardContent.innerHTML = (overview ? '<div class="stat-card dash-overview"><div class="stat-card-title">教材ごとの成績</div>' + overview +
+        dashboardContent.innerHTML = (overview ? pgHead('成績表', overview.split('class="dash-ov-row"').length - 1 + '冊') + '<div class="stat-card dash-overview"><div class="stat-card-title">教材ごとの成績</div>' + overview +
             '<div class="stat-sub dash-ov-note">教材をタップすると、日ごとの成績が開きます。</div></div>' : '') + html;
         var setOpen = function(id, open) {
             var rep = document.getElementById('dash-' + id);
@@ -17437,8 +17493,7 @@
         var b = document.querySelector('.stats-foldall'), sc = document.getElementById('stats-content');
         if (!b || !sc) return;
         var folded = !!sc.querySelector('.stat-card.collapsed:not(.stats-off)');
-        b.textContent = folded ? '▾ すべて開く' : '▴ すべてたたむ';
-        b.classList.toggle('open-all', folded);
+        b.textContent = folded ? 'すべて開く' : 'すべてたたむ';
     }
     function computeStreaks() {
         var d = new Date();
@@ -17820,6 +17875,7 @@
             Object.keys(lg).forEach(function(k) { if (/^(pace|fastread|measure)(#|$)/.test(k)) delete lg[k]; });
             localStorage.setItem('jlptBadgeLog', JSON.stringify(lg)); } catch (e) {}
     })();
+    var BADGE_SORTS = [['cat', '種類別'], ['date', '獲得順']];
     var BADGE_CATS = [['habit', '習慣'], ['garden', '学びの庭'], ['skill', '実力'], ['gram', '文型クイズ'], ['qtype', '問題の種類'], ['qdiff', '難易度'], ['review', '誤答と復習'], ['speed', '読む速さ'], ['words', '単語'], ['write', '書き取り'], ['adv', '読解'], ['mock', '模擬試験'], ['book', '教材'], ['collect', 'コレクション']];
     var TIER_NAMES = ['銅', '銀', '金', 'プラチナ', 'ダイヤ'];
     var TIER_COLORS = ['#b0703a', '#8a95a1', '#c4960f', '#4f8f8c', '#2f7fd6'];
@@ -19130,14 +19186,14 @@
         st.open = i;
         if (row) gidxScrollTo(row);
     }
+    // the menus under the search: the level (and まちがえた文型だけ, which goes with any level), the nuance, the order
+    var GIDX_BY = [['kana', '五十音順'], ['fn', '意味別']];
     function gidxSyncChips() {
-        var st = gidxState;
-        document.querySelectorAll('#grammar-content .gx-f').forEach(function(b) {
-            gidxPressed(b, b.hasAttribute('data-lv') ? +b.getAttribute('data-lv') === st.lv : b.hasAttribute('data-tg') ? b.getAttribute('data-tg') === st.tag : st.missed);
-        });
-        document.querySelectorAll('#grammar-content .gx-by button').forEach(function(b) {
-            var on = b.getAttribute('data-by') === st.by; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
-        });
+        var st = gidxState, lv = document.getElementById('gx-lv'), tg = document.getElementById('gx-tg'), by = document.getElementById('gx-by');
+        if (!lv) return;
+        pkSay(lv, st.missed ? (st.lv ? 'N' + st.lv + '・ミス' : 'まちがえた文型') : st.lv ? 'N' + st.lv : '全レベル', 'レベル', st.lv || st.missed);
+        if (tg) pkSay(tg, st.tag ? gidxFtName[st.tag] : 'ニュアンス', 'ニュアンス', st.tag);
+        pkSay(by, sortWords(GIDX_BY, st.by), '並び方');
     }
     function gidxSetBy(by) {
         var st = gidxState; if (st.by === by) return;
@@ -19261,15 +19317,9 @@
         sayLoad();
         var st = gidxState, focus = -1;
         if (focusPat !== undefined && gidxByPat && gidxByPat[focusPat] !== undefined) { focus = gidxByPat[focusPat]; st.q = ''; st.missed = false; st.lv = 0; st.tag = ''; st.open = focus; st.gopen[gidxE[focus].fg] = 1; }
-        grammarContent.innerHTML = '<div class="gx-title"><h2>文型さくいん</h2><span id="gx-count"></span><button id="gx-quiz" class="gx-quizbtn">クイズ</button></div>' +
-            '<div class="gx-tools"><input type="search" id="gx-search" class="gx-search" placeholder="検索（文型・読み・意味・한국어）" aria-label="文型を検索（文型・読み・意味・韓国語）" autocomplete="off" lang="ja"></div>' +
-            '<div class="gx-chips">' + [[0, 'すべて'], [1, 'N1'], [2, 'N2'], [3, 'N3']].map(function(l) {
-                return '<button class="toggle-chip gx-f" data-lv="' + l[0] + '">' + l[1] + '</button>';
-            }).join('') + '<button id="gx-missed" class="toggle-chip gx-f">まちがえた文型だけ</button></div>' +
-            (gidxFT.length ? '<div class="gx-chips gx-tgs" role="group" aria-label="ニュアンスでしぼる">' + gidxFT.map(function(t) {
-                return '<button class="toggle-chip gx-f" data-tg="' + t[0] + '">' + t[1] + '</button>';
-            }).join('') + '</div>' : '') +
-            '<div class="seg gx-by" role="group" aria-label="並び方"><button data-by="kana">五十音順</button><button data-by="fn">意味別</button></div>' +
+        grammarContent.innerHTML = '<div class="pg-head"><h2>文型さくいん<small id="gx-count"></small></h2><button class="pg-act" id="gx-quiz">クイズ</button></div>' +
+            '<div class="gx-tools"><input type="search" id="gx-search" class="gx-search" placeholder="検索（文型・読み・意味・韓国語）" aria-label="文型を検索（文型・読み・意味・韓国語）" autocomplete="off" lang="ja"></div>' +
+            '<div class="pg-bar">' + pkBtn('gx-lv', '全レベル') + (gidxFT.length ? pkBtn('gx-tg', 'ニュアンス') : '') + pkBtn('gx-by', '五十音順') + '</div>' +
             '<div class="gx-jump" id="gx-jump">' + GIDX_ROWS.map(function(r, i) { return '<button data-r="' + i + '" aria-label="' + r.charAt(0) + '行へ">' + r.charAt(0) + '</button>'; }).join('') +
             '<button data-r="k" class="gx-jk" aria-label="敬語へ">敬語</button></div>' +
             '<div id="gx-list"></div>';
@@ -19277,21 +19327,22 @@
         var input = document.getElementById('gx-search');
         input.value = st.q;
         input.addEventListener('input', function() { st.q = input.value; st.open = -1; gidxRenderList(); });
-        grammarContent.querySelectorAll('.gx-f').forEach(function(b) {
-            b.addEventListener('click', function() {
-                if (b.hasAttribute('data-lv')) st.lv = +b.getAttribute('data-lv');
-                else if (b.hasAttribute('data-tg')) st.tag = st.tag === b.getAttribute('data-tg') ? '' : b.getAttribute('data-tg');
-                else st.missed = !st.missed;
-                st.open = -1; gidxSyncChips(); gidxRenderList();
-            });
+        var again = function() { st.open = -1; gidxSyncChips(); gidxRenderList(); };
+        var lvB = document.getElementById('gx-lv'), tgB = document.getElementById('gx-tg');
+        lvB.addEventListener('click', function() {
+            pickOpen(lvB, [[0, 'すべて'], [1, 'N1'], [2, 'N2'], [3, 'N3']].map(function(l) { return { v: l[0], t: l[1], on: st.lv === l[0] }; }).concat([{ v: 'missed', t: 'まちがえた文型だけ', on: st.missed, line: true }]),
+                function(v) { if (v === 'missed') st.missed = !st.missed; else st.lv = v; again(); });
         });
+        if (tgB) tgB.addEventListener('click', function() {
+            pickOpen(tgB, [{ v: '', t: 'すべて', on: !st.tag }].concat(gidxFT.map(function(t) { return { v: t[0], t: t[1], on: st.tag === t[0] }; })), function(v) { st.tag = v; again(); });
+        });
+        pickBind('gx-by', function() { return GIDX_BY; }, function() { return st.by; }, function(v) { st.open = -1; gidxSetBy(v); });
         document.getElementById('gx-jump').querySelectorAll('button').forEach(function(b) {
             b.addEventListener('click', function() {
                 var k = b.getAttribute('data-k'), el = b.getAttribute('data-r') === 'k' ? document.getElementById('gx-k-keigo') : k ? document.getElementById('gx-k-' + k.charCodeAt(0)) : null;
                 if (el) gidxScrollTo(el);
             });
         });
-        grammarContent.querySelectorAll('.gx-by button').forEach(function(b) { b.addEventListener('click', function() { st.open = -1; gidxSetBy(b.getAttribute('data-by')); }); });
         document.getElementById('gx-quiz').addEventListener('click', gidxQuizSetup);
         gidxRenderList();
         if (focus >= 0) { var row = grammarContent.querySelector('.gx-row[data-i="' + focus + '"]'); if (row) gidxScrollTo(row); }
@@ -19544,7 +19595,7 @@
         if ([0, 3, 4].indexOf(S.d) < 0) S.d = 0;
         var ranges = [['all', 'すべて'], ['1', 'N1'], ['2', 'N2'], ['3', 'N3'], ['keigo', '敬語'], ['weak', '苦手']];
         var left = gidxQzSaved();
-        grammarContent.innerHTML = '<div class="gx-qs"><div class="gx-title"><h2>文型クイズ</h2><span></span><button class="gx-quizbtn gx-qs-back">さくいんにもどる</button></div>' +
+        grammarContent.innerHTML = '<div class="gx-qs"><div class="pg-head"><h2>文型クイズ</h2><button class="pg-act gx-qs-back">さくいんにもどる</button></div>' +
             (left ? '<div class="gx-qs-resume" id="gx-qs-resume"><div class="gx-qs-resume-t"><b>前回のつづき</b><span><span>' + gidxQzTotal(left.items) + '問中 ' + (left.log.length + 1) + '問目から</span> <span>' +
                 left.log.filter(function(l) { return l.ok; }).length + ' / ' + left.log.length + ' 正解</span></span></div>' +
                 '<button class="gx-qs-resume-go">つづける</button><button class="gx-qs-resume-x" aria-label="前回のクイズを消す">×</button></div>' : '') +
@@ -20871,7 +20922,7 @@
         var earned = badges.filter(function(bg) { return badgeLevel(bg) > 0; }).length, bSort = getSetting('badgeSort', 'cat');
         html += '<div class="stat-card" id="badge-card">' +
             '<div class="stat-card-title">達成バッジ（' + earned + ' / ' + badges.length + '）</div>' + (!collTab ? '</div>' : weeklyCardHtml() + badgeSoonHtml(badges) +          // (its 1,000+ tiles only on コレクション, where it shows)
-            '<div class="badge-sort"><span class="seg" id="badge-sort"><button data-v="cat"' + (bSort !== 'date' ? ' class="active"' : '') + '>種類別</button><button data-v="date"' + (bSort === 'date' ? ' class="active"' : '') + '>獲得順</button></span></div>' +
+            '<div class="badge-sort">' + pkBtn('badge-sort', sortWords(BADGE_SORTS, bSort), '並び方') + '</div>' +
             '<div class="badge-by-date"' + (bSort === 'date' ? '' : ' hidden') + '>' + badgeLogHtml(badges) + '</div>' +
             '<div class="badge-by-cat"' + (bSort === 'date' ? ' hidden' : '') + '>' + BADGE_CATS.map(function(c) {
                 var list = badges.filter(function(bg) { return bg.cat === c[0]; });
@@ -20909,11 +20960,8 @@
             t.addEventListener('click', toggle);
             t.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
         });
-        var bsEl = document.getElementById('badge-sort');
-        if (bsEl) bsEl.addEventListener('click', function(e) {
-            var bt = e.target.closest('button'); if (!bt) return;
-            var v = bt.dataset.v; setSetting('badgeSort', v);
-            bsEl.querySelectorAll('button').forEach(function(x) { x.classList.toggle('active', x === bt); });
+        pickBind('badge-sort', function() { return BADGE_SORTS; }, function() { return getSetting('badgeSort', 'cat'); }, function(v) {
+            setSetting('badgeSort', v); pkSay(document.getElementById('badge-sort'), sortWords(BADGE_SORTS, v), '並び方');
             var card = document.getElementById('badge-card');
             card.querySelector('.badge-by-date').hidden = v !== 'date';
             card.querySelector('.badge-by-cat').hidden = v === 'date';
@@ -20931,11 +20979,12 @@
             bEl.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tell(); } });
         });
         var cards = statsContent.querySelectorAll('.stat-card');
-        var jump = document.createElement('div');
-        jump.className = 'stats-jump';
-        // first in the row: open every folded card at once (or, when none is folded, fold them all)
-        var foldAll = document.createElement('button');
-        foldAll.className = 'stats-foldall';
+        // the head: the page, a menu that goes to a group of cards (今日と習慣・実力・スピード), and すべて開く: every folded card
+        // opened at once (or, when none is folded, all folded)
+        var groups = [].slice.call(statsContent.querySelectorAll('.stats-group-head:not(.stats-off)'));
+        statsContent.insertAdjacentHTML('afterbegin', pgHead(collTab ? 'コレクション' : '統計', '', (groups.length > 1 ? pkBtn('stats-go', '項目') : '') + '<button class="pg-act stats-foldall"></button>'));
+        pickBind('stats-go', function() { return groups.map(function(h, i) { return [i, h.textContent]; }); }, function() { return -1; }, function(i) { groups[i].scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+        var foldAll = statsContent.querySelector('.stats-foldall');
         foldAll.addEventListener('click', function() {
             var anyFolded = statsContent.querySelector('.stat-card.collapsed:not(.stats-off)'), c = getSetting('statsCollapsed', {});
             statsContent.querySelectorAll('.stat-card:not(.stats-off)').forEach(function(card) {
@@ -20946,15 +20995,6 @@
             });
             setSetting('statsCollapsed', c); refreshFoldAll();
         });
-        jump.appendChild(foldAll);
-        // then one button per group (今日と習慣・実力・スピード・コレクション)
-        statsContent.querySelectorAll('.stats-group-head:not(.stats-off)').forEach(function(head) {
-            var b = document.createElement('button');
-            b.textContent = head.textContent;
-            b.addEventListener('click', function() { head.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-            jump.appendChild(b);
-        });
-        statsContent.insertBefore(jump, statsContent.firstChild);
         refreshFoldAll();
 
         // ---------- interactions ----------
@@ -21015,7 +21055,7 @@
             bookmarksContent.innerHTML = '<div class="empty-bookmarks">ブックマークした問題はありません。<br>問題の星をタップして追加してください。</div>';
             return;
         }
-        var html = '';
+        var html = pgHead('ブックマーク', bookmarkedQuestions.length + '問');
         bookmarkedQuestions.forEach(function(id) {
             var q = findQuestion(id);
             if (!q) return;
@@ -21047,14 +21087,7 @@
         });
     }
 
-    document.querySelectorAll('#mistake-sort-controls button').forEach(function(btn) {
-        btn.addEventListener('click', function(e) {
-            document.querySelectorAll('#mistake-sort-controls button').forEach(function(b) { b.classList.remove('active'); });
-            e.target.classList.add('active');
-            currentMistakeSort = e.target.dataset.sort;
-            showMistakes();
-        });
-    });
+    var MX_SORTS = [['time', '時間順'], ['type', '種類順'], ['weekday', '週/日順']];
 
     function getMistakeQuestions() {
         var list = [];
@@ -21153,6 +21186,7 @@
         var entries = mxEntries();
 
         if (entries.length === 0) {
+            document.getElementById('mistakes-head').innerHTML = '';
             mistakesContent.innerHTML = '<div class="empty-mistakes">誤答はありません。<br>間違えた問題がここに表示されます。</div>';
             return;
         }
@@ -21175,7 +21209,6 @@
                 '<button class="mx-drill" data-type="' + c + '">解き直す</button></div>';
         };
         var deckHtml = '<div class="mx-decks" role="group" aria-label="問題の種類">' +
-            '<button class="mx-deck mx-all' + (currentMistakeType === 'all' ? ' on' : '') + '" data-type="all" aria-pressed="' + (currentMistakeType === 'all') + '"><span class="mx-dname">すべて</span><span class="mx-dn">' + entries.length + '<small>問</small></span></button>' +
             MX_GROUPS.map(function(g) {
                 var here = g[1].filter(function(c) { return decks[c]; });
                 if (!here.length) return '';
@@ -21183,6 +21216,11 @@
                 return '<div class="mx-ghead">' + g[0] + '<small>' + n + '問</small></div>' + here.map(deckCard).join('');
             }).join('') + '</div>';
         if (currentMistakeType !== 'all') entries = decks[currentMistakeType].slice();
+        // the head: what is listed below the decks (one kind once its deck is tapped, with すべて表示 to go back) and its order
+        document.getElementById('mistakes-head').innerHTML = pgHead(currentMistakeType === 'all' ? 'まちがえた問題' : statCatName(currentMistakeType), entries.length + '問',
+            (currentMistakeType === 'all' ? '' : '<button class="pg-act" id="mx-all">すべて表示</button>') + pkBtn('mx-order', sortWords(MX_SORTS, currentMistakeSort), '並び替え'));
+        pickBind('mx-order', function() { return MX_SORTS; }, function() { return currentMistakeSort; }, function(v) { currentMistakeSort = v; showMistakes(); document.getElementById('mx-order').focus({ preventScroll: true }); });
+        var mxAll = document.getElementById('mx-all'); if (mxAll) mxAll.addEventListener('click', function() { currentMistakeType = 'all'; showMistakes(); });
         if (currentMistakeSort === 'time') {
             entries.sort(function(a, b) { return b.time - a.time; });
         } else if (currentMistakeSort === 'type') {
@@ -21230,7 +21268,7 @@
         };
         mistakesContent.innerHTML = deckHtml + '<div class="mx-items">' + entries.slice(0, mxShownN).map(itemHtml).join('') + '</div>' + moreHtml();
         var shownIds = function(source) { return entries.filter(function(en) { return en.source === source; }).map(function(en) { return en.q.id; }); };
-        mistakesContent.querySelectorAll('.mx-all, .mx-dpick').forEach(function(b) {
+        mistakesContent.querySelectorAll('.mx-dpick').forEach(function(b) {
             b.addEventListener('click', function() {
                 currentMistakeType = currentMistakeType === b.dataset.type ? 'all' : b.dataset.type;
                 showMistakes();

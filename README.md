@@ -75,3 +75,12 @@ Answers are saved as the text of the chosen choice. When a choice is respelled (
 A book's lesson can carry its word table: `sheet: { t: title, g: [{ h: group heading, r: [[word HTML, meaning], ...], n: note }] }` on the part in `LIBRARIES` (`units[].parts[]`). It is shown above that lesson's questions, open on the first one (see `partSheetHtml` in `app.*.js`; ドリル&模試 テーマ別ミニ特訓講座 uses it).
 
 Where a book's questions came from a different printing than the user's own copy, the ids are listed in `tools/sources/` (for 20日で合格 N1: `20nichi-n1-watermark.json`), so those questions can be checked or replaced when the user's pages arrive. A day tag may hold `|` to break a long saying onto two lines in its day box (`'三つ子の|魂百まで'`); the `|` is removed everywhere else.
+
+## How a list page looks
+
+教材, 誤答ノート, ブックマーク, 文型, 単語 and 記録 begin the same way, under the tabs: one line (`pgHead` in `app.*.js`) with what is listed and how many on the left, and on the right what can be chosen there.
+
+- A choice (the shelf, the order, a filter) is a word with ▾ that opens a menu: `pkBtn` makes the button, `pickBind` or `pickOpen` the menu, `pkSay` changes what it says. A filter in force is blue.
+- Something to do there (編集, クイズ, 書き出す, すべて開く) is a blue word: `pg-act`. A switch (覚えた語を隠す) is `pg-tog`.
+- No grey boxes, no pills; cards, search boxes and buttons have the same corners (8–10px), and cards stand 8px apart.
+- 한글 anywhere on the page is marked as Korean by itself (`koText`), so that it is set in one typeface.
