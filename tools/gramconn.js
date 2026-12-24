@@ -56,7 +56,7 @@ const FIX = { '〜でもしたら|0': { dict: 'なくす', cls: 'v5', surf: 'な
 // ---- the verbs whose forms have been read (辞書形 / class) ----
 const VERBS = new Set(('くる/kuru 来る/kuru する/suru 確認する/suru 感謝する/suru 感心する/suru 研究する/suru 後悔する/suru 交代する/suru 合意する/suru 合格する/suru 合併する/suru 失敗する/suru ' +
   '出場する/suru 信頼する/suru 心配する/suru 説明する/suru 想像する/suru 相談する/suru 遅刻する/suru 挑戦する/suru 徹夜する/suru 入院する/suru 拝見する/suru 判断する/suru 勉強する/suru ' +
-  '魅了する/suru 明言する/suru 優勝する/suru 用意する/suru 理解する/suru 留学する/suru 旅行する/suru 和解する/suru ' +
+  '魅了する/suru 明言する/suru 優勝する/suru 用意する/suru 理解する/suru 留学する/suru 旅行する/suru 連絡する/suru 和解する/suru ' +
   'あきらめる/v1 くれる/v1 できる/v1 みる/v1 やめる/v1 回復させる/v1 悔やまれる/v1 覚える/v1 起きる/v1 見る/v1 考える/v1 始める/v1 辞める/v1 失われる/v1 受ける/v1 出かける/v1 出る/v1 ' +
   '上げられる/v1 上げる/v1 触れる/v1 食べる/v1 寝る/v1 尋ねる/v1 生まれる/v1 騒がれる/v1 続ける/v1 待たされる/v1 調べる/v1 伝える/v1 読める/v1 納得させる/v1 評価される/v1 負ける/v1 ' +
   '聞かせる/v1 片づける/v1 信じる/v1 ' +
@@ -182,7 +182,9 @@ const note = (why, key, more) => left.push(why + ': ' + key + (more ? '  ' + mor
 E.forEach(a => {
   const name = a[0], P = PATTERNS[name]; if (!P) return;
   (a[11] || []).forEach((tag, k) => {
-    const x = a[4][k]; if (!tag || !x) return;
+    let x = a[4][k]; if (!tag || !x) return;
+    // a pattern that opens with its own adverb (たとえ〜ても) has the adverb marked too: the form asked is the one before the last mark
+    if (!/^〜/.test(name) && (x.match(/<b>/g) || []).length === 2) x = x.replace(/<b>([\s\S]*?)<\/b>/, '$1');
     const at = x.indexOf('<b>'); if (at < 0 || x.indexOf('<b>', at + 1) >= 0) return;
     const head = tag.split('|')[0].split(':').slice(0, 2).join(':'), bold = /<b>([\s\S]*?)<\/b>/.exec(x)[1];
     let f = { Vd: 'd', 'X:た': 't', Vm: 'm' }[head], inb = '';

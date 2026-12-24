@@ -18864,19 +18864,19 @@
     //   c: { name: [[difficulty, before, piece ×4 in order, after, ★ place, Korean, readings]] } }
     // (two blanks: the choices are pairs, "a／b"; readings: see gidxFuri). Difficulty is on the app's scale (3 N1標準,
     // 4 むずかしい). 穴うめ and 組み立て are asked only from here: a pattern with none is asked only for its meaning.
-    var GBANK_SRC = 'grambank.cf737ab6.js';
+    var GBANK_SRC = 'grambank.41075513.js';
     // 文章の文法 (grampass): passages of about 750 characters with five blanks each, as in JLPT 問題7, written for the quiz:
     // { p: [[difficulty, title, text (¶ between paragraphs, 【1】…【5】 at the blanks), [[right, wrong, wrong, wrong, note] ×5],
     //        Korean translation, [readings of each paragraph]]] }
-    var GPASS_SRC = 'grampass.9336000a.js', gidxPass = null;
+    var GPASS_SRC = 'grampass.b170a329.js', gidxPass = null;
     // 接続 (gramconn, made by tools/gramconn.js from the index's examples): the verb before the pattern is taken out and
     // four of its forms are offered. { s: { name: [[0, sentence with （　　）, right, wrong ×3, Korean, readings,
     // the forms of the four choices (d 辞書形, t た形, m ます形, e て形, n ない形)]] } } — laid out as a 穴うめ problem, so
     // it is shown and answered the same way. No difficulty: 難易度 does not touch it.
-    var GCONN_SRC = 'gramconn.45de594b.js', GIDX_FORM = { d: '辞書形', t: 'た形', m: 'ます形', e: 'て形', n: 'ない形' };
+    var GCONN_SRC = 'gramconn.3fe4bba0.js', GIDX_FORM = { d: '辞書形', t: 'た形', m: 'ます形', e: 'て形', n: 'ない形' };
     // why each wrong choice is wrong (gramwhy): loaded after the index, in the background; until it is there the 解説 lists
     // the other choices without reasons. { f: { 問題集 key: [reason ×3] }, p: [passage][blank] = [reason ×3] }
-    var GWHY_SRC = 'gramwhy.4e582093.js', gidxWhy = null, gidxWhyAsked = false;
+    var GWHY_SRC = 'gramwhy.0afc9ac6.js', gidxWhy = null, gidxWhyAsked = false;
     function gidxWhyLoad() {
         if (gidxWhy || gidxWhyAsked) return;
         gidxWhyAsked = true;
@@ -18886,7 +18886,7 @@
         sc.onerror = function() { gidxWhyAsked = false; if (sc.parentNode) sc.parentNode.removeChild(sc); };
         document.head.appendChild(sc);
     }
-    var GIDX_SRC = 'gramidx.17072b2b.js', gidxLoading = false, gidxWaiters = [], gidxByPat = null, gidxE = null, gidxSim = {};
+    var GIDX_SRC = 'gramidx.0bdf11ee.js', gidxLoading = false, gidxWaiters = [], gidxByPat = null, gidxE = null, gidxSim = {};
     var grammarView = document.getElementById('grammar-view'), grammarContent = document.getElementById('grammar-content');
     var GIDX_BY_KEY = 'jlptGramIdxBy';          // the list's order: 'kana' (あいうえお) or 'fn' (意味別: the groups, each opened by a tap)
     var gidxState = { q: '', missed: false, lv: 0, open: -1, tag: '', by: 'kana', gopen: {} };          // kept while the app is open: the search, the filters, the open entry, the open groups
@@ -20598,7 +20598,7 @@
     var GRAM_PILL = {
         '〜からというもの': ['〜てからというもの'], '〜ばそれまで': ['〜ばそれまでだ'], '〜といったところ': ['〜といったところだ'], '〜始末': ['〜始末だ'],
         '〜あるまじき': ['〜（として）あるまじき'], '〜にあたらない': ['〜にはあたらない'], '〜てしかるべき': ['〜てしかるべきだ'],
-        '〜からいる': ['〜からある／〜からする／〜からの'], '〜ながら': ['〜ながらに（して）／〜ながらの'], '〜ところ': ['〜ところを'],
+        '〜からいる': ['〜からある／〜からする／〜からの'], '〜ながら': ['〜ながらに（して）／〜ながらの'], '〜ところ': ['〜ところ（を）'],
         '〜あがる': ['あがる'], '〜召す': ['お年を召す／お気に召す', 'お召しになる', '召し上がる'], 'お越しになる': ['お見えになる／お越しになる']
     };
     function gidxByName(n) { for (var k = 0; k < gidxE.length; k++) if (gidxE[k].n === n) return k; return -1; }
