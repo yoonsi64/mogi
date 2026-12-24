@@ -3719,7 +3719,7 @@
         'やむを得ない', '止むを得ない', '勿体ない', '味気ない', '心ない', 'だらしない', 'みっともない', 'とんでもない', '途方もない', '他ならない', '堪らない', '詰まらない', '下らない', '構わない', '済まない'];
     // Play the voice: a play mark whose sound goes out in two brush strokes. Drawn for Mogi; every button that reads something aloud has it (.vp)
     var PEN_ICON = '<svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.1 14.9 13.7 6.3l4 4-8.6 8.6-4.9.9zM15.7 4.3l.9-.9c.7-.7 1.7-.7 2.4 0l1.6 1.6c.7.7.7 1.7 0 2.4l-.9.9z" stroke-width="1.6"/><path d="M12.6 20.9c2.9-.9 5.6-1 8.6-.2-2.9 1-5.6 1.1-8.6.2z" stroke-width=".9"/></svg>';          // change something: a pencil and the stroke it has drawn
-    var VP_ICON = '<svg class="vp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 6.6v10.8L12.4 12z" stroke-width="2.8"/><path d="M15.4 7.4a5 5 0 0 1 0 9.2 9 9 0 0 0 0-9.2zM18.2 4.4a8.87 8.87 0 0 1 0 15.2 13 13 0 0 0 0-15.2z" stroke-width=".9"/></svg>';
+    var VP_ICON = '<svg class="vp" viewBox="0 0 24 24" aria-hidden="true"><circle class="vp-d" cx="13" cy="12" r="18"/><path d="M4.6 6.6v10.8L12.4 12z" stroke-width="2.8"/><path class="vp-a" d="M15.4 7.4a5 5 0 0 1 0 9.2 9 9 0 0 0 0-9.2z" stroke-width=".9"/><path class="vp-b" d="M18.2 4.4a8.87 8.87 0 0 1 0 15.2 13 13 0 0 0 0-15.2z" stroke-width=".9"/></svg>';
     // ---------- 辞書形・読み・意味を自動で ----------
     // A word is saved as it stands in its sentence (引き返した). What goes with it by itself: its 辞書形 (引き返す), kept in a field of its own
     // (e.dictForm) and not in the meaning, its reading (localReading) and its meaning (wordNote). Each is taken from where the app has it
@@ -10317,6 +10317,23 @@
         var v = jaVoice();
         if (v) { try { u.voice = v; } catch (e) {} u.lang = v.lang; }
     }
+    var ttsOn = 0;          // the reading that is still being spoken (its speechSession), 0 when it is done
+    // A voice button that is pressed shows it, at once and for as long as the voice speaks (.vp-on, styles at .vp): the icon springs back
+    // over a soft spot of its own colour and its two strokes go out one after the other. With 設定 › 振動 on, a light tick goes with it.
+    var vpBtn = null, vpTimer = 0;
+    function vpOff() { clearInterval(vpTimer); vpTimer = 0; if (vpBtn) vpBtn.classList.remove('vp-on'); vpBtn = null; }
+    function vpPress(b) {
+        vpOff(); void b.offsetWidth;          // pressed again while it speaks: from the start
+        vpBtn = b; b.classList.add('vp-on');
+        if (navigator.vibrate && getSetting('vibrate', true)) { try { navigator.vibrate(10); } catch (e) {} }
+        var t0 = Date.now(), heard = t0, cd = b.classList.contains('kw-say') ? document.querySelector('.kw-player audio') : null;
+        vpTimer = setInterval(function() {
+            var now = Date.now(), ss = window.speechSynthesis; if (ss && (ss.speaking || ss.pending)) heard = now;
+            var on = cd ? !cd.paused : ttsOn && ttsOn === speechSession && now - heard < 1500;          // (an engine that never answers: not for ever)
+            if (!b.isConnected || !on && now - t0 >= 950) vpOff();
+        }, 80);
+    }
+    document.addEventListener('click', function(ev) { var b = ev.target.closest && ev.target.closest('button'); if (b && b.querySelector('.vp')) vpPress(b); }, true);
     var ttsDiag = [];          // what the speech engine did with the last reading (shown by the 設定 test)
     function speakText(htmlText) {
         ttsDiag = [];
@@ -10324,11 +10341,13 @@
         ss.cancel();
         try { ss.resume(); } catch (e) {}          // Chrome on Android can be left paused, and then says nothing until resumed
         var session = ++speechSession;
+        ttsOn = session;
         var chunks = buildSpeechChunks(htmlText);
         var i = 0;
 
         function next() {
-            if (session !== speechSession || i >= chunks.length) return;
+            if (session !== speechSession) return;
+            if (i >= chunks.length) { ttsOn = 0; return; }          // all of it has been said
             var chunk = chunks[i++];
             var utterance = new SpeechSynthesisUtterance(chunk.text);
             utterance.lang = 'ja-JP';

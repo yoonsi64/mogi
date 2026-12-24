@@ -326,7 +326,20 @@
         .tappable-word:active { background-color: #e6f0fa; }
         .speak-btn { background: #f0f0f0; border: 1px solid var(--border-dark); color: var(--text-main); border-radius: 0; padding: 8px 12px; font-size: 0.85rem; font-weight: bold; align-self: flex-start; transition: background-color 0.2s, color 0.2s; user-select: none; }
         /* the voice icon (VP_ICON), as tall as the text beside it and in the colour of what can be tapped */
-        .vp { display: inline-block; flex: none; width: 1.3em; height: 1.3em; vertical-align: -0.3em; color: var(--active-blue); fill: currentColor; stroke: currentColor; stroke-linejoin: round; }
+        .vp { display: inline-block; flex: none; width: 1.3em; height: 1.3em; vertical-align: -0.3em; color: var(--active-blue); fill: currentColor; stroke: currentColor; stroke-linejoin: round; overflow: visible; transition: transform 0.12s; }
+        /* pressed (vpPress): it gives way under the finger, springs back over a soft spot, and its strokes go out while the voice speaks */
+        .vp-d { stroke: none; opacity: 0; transform: scale(0.5); transform-origin: 13px 12px; transition: opacity 0.25s, transform 0.25s; }
+        button:active > .vp { transform: scale(0.82); }
+        .vp-on > .vp { animation: vpPop 0.34s ease-out; }
+        .vp-on > .vp .vp-d { opacity: 0.14; transform: none; }
+        .vp-on > .vp .vp-a, .kw-now .kw-say .vp-a { animation: vpOutA 0.95s linear infinite; }
+        .vp-on > .vp .vp-b, .kw-now .kw-say .vp-b { animation: vpOutB 0.95s linear infinite; }
+        .speak-btn .vp-d { display: none; }
+        .speak-btn.vp-on, html.dark .speak-btn.vp-on { border-color: var(--active-blue); background-color: var(--accent-soft); }
+        @keyframes vpPop { from { transform: scale(0.82); } 50% { transform: scale(1.2); } to { transform: none; } }
+        @keyframes vpOutA { 0%, 12% { opacity: 0; } 30%, 100% { opacity: 1; } }
+        @keyframes vpOutB { 0%, 38% { opacity: 0; } 56%, 100% { opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) { .vp, .vp-d { transition: none; } .vp-on > .vp, .vp .vp-a, .vp .vp-b { animation: none !important; } }
         .flash-speak, .word-item-speak, .ws-hw-say, .gx-say, .kj-say, .kw-say { display: inline-flex; align-items: center; justify-content: center; }
         .speak-btn:active .vp { color: inherit; }
         .speak-btn:active { background: var(--border-dark); color: var(--bg-paper); }
@@ -1459,8 +1472,7 @@
         .word-sheet-meaning { width: 100%; font-size: max(16px, 0.95rem);   /* 16px+: phones don't zoom in when you tap it */ padding: 8px; border: 1px solid var(--border-light); resize: none; line-height: 1.6; }
         .word-item-word ruby rt, .home-word-text ruby rt { font-size: 0.5em; font-weight: normal; color: var(--text-sub); }
         .word-item-word { line-height: 1.5; margin-bottom: 6px; }
-        .word-item-speak { vertical-align: middle; margin-left: 6px; width: 34px; height: 34px; border: 1px solid var(--border-light); border-radius: 50%; background: var(--surface); font-size: 0.9rem; line-height: 1; padding: 0; }
-        .word-item-speak:active { background: var(--accent-soft); }
+        .word-item-speak { vertical-align: middle; width: 44px; height: 34px; border: none; background: none; font-size: 1.05rem; line-height: 1; padding: 0; cursor: pointer; }
         /* 単語帳: furigana below the word */
         .word-item-word ruby, .home-word-text ruby { ruby-position: under; -webkit-ruby-position: after; }
         .wordlist-export { margin-left: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; line-height: 1; }
