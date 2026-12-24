@@ -10908,7 +10908,7 @@
     function hjHun(s) { return HJ.hun ? HJ.hun(s) : s.split('|').join(' · '); }
     function hjLvName(lv, cum) { return HJ.lv[lv] + (cum ? HJ.t.upTo : ''); }
 
-    // the card (学ぶ › 教材 › 漢検): the levels with how far each is, the chosen level's own page (hjWall), what to practise, and the start
+    // the card (学ぶ › 教材 › 漢検): the levels with how far each is, the chosen level's own page of characters (hjWall), what to practise, and the start
     function hjPct() { var all = hjCounts(HJ.lv.length - 1, hjOpt().kind, true); return all.n ? Math.round(all.ok / all.n * 100) : 0; }
     function hjCardHtml() {
         var t = HJ.t, open = !!libOpenNow[HJ.id], pct = hjPct();
@@ -10929,16 +10929,17 @@
         return [['kind', t.kindN, [['c', t.kindC], ['w', t.kindW], ['b', t.kindB]]], ['cum', t.cumN, [[false, t.own], [true, t.cum]]]].concat(HJ.choices || []);
     }
     function hjCardBody() {
-        var t = HJ.t, op = hjOpt(), unit = op.kind === 'c' ? t.chars : op.kind === 'w' ? t.words : t.items, cur = hjCounts(op.lv, op.kind, op.cum), ab = !!(HJ.about);
+        var t = HJ.t, op = hjOpt(), cur = hjCounts(op.lv, op.kind, op.cum), ch = hjCounts(op.lv, 'c', op.cum), wd = op.kind === 'c' ? null : hjCounts(op.lv, 'w', op.cum), ab = !!(HJ.about);
+        var tally = function(c) { return '<span class="hj-lv-st"><span class="ok">' + HJ_ST_IC.ok + c.ok + '</span>' + (c.tr ? '<span class="tri">' + HJ_ST_IC.tri + c.tr + '</span>' : '') + '<span class="ng">' + HJ_ST_IC.ng + (c.ng - c.tr) + '</span></span>'; };
         var rail = HJ.lv.map(function(name, i) {
-            var c = hjCounts(i, op.kind, false), on = i === op.lv;
-            return '<button type="button" class="hj-lv' + (on ? ' on' : '') + '" data-lv="' + i + '" aria-pressed="' + on + '" aria-label="' + name + ' ' + c.ok + ' / ' + c.n + unit + '">' +
+            var c = hjCounts(i, 'c', false), on = i === op.lv;
+            return '<button type="button" class="hj-lv' + (on ? ' on' : '') + '" data-lv="' + i + '" aria-pressed="' + on + '" aria-label="' + name + ' ' + c.ok + ' / ' + c.n + t.chars + '">' +
                 '<span>' + name.replace('級', '').replace(/[準Ⅱ]/g, '<i>$&</i>') + '</span><b><b style="width:' + (c.n ? c.ok / c.n * 100 : 0).toFixed(1) + '%"></b></b></button>';
         }).join('');
         return '<div class="hj-rail" role="group">' + rail + '</div>' +
-            '<div class="hj-top"><h3>' + hjLvName(op.lv, op.cum) + '</h3><small>' + cur.n.toLocaleString() + unit + '</small>' +
-                '<span class="hj-lv-st"><span class="ok">' + HJ_ST_IC.ok + cur.ok + '</span>' + (cur.tr ? '<span class="tri">' + HJ_ST_IC.tri + cur.tr + '</span>' : '') + '<span class="ng">' + HJ_ST_IC.ng + (cur.ng - cur.tr) + '</span></span></div>' +
+            '<div class="hj-top"><h3>' + hjLvName(op.lv, op.cum) + '</h3><small>' + ch.n.toLocaleString() + t.chars + '</small>' + tally(ch) + '</div>' +
             '<div class="hj-wall"></div>' +
+            (wd ? '<div class="hj-top hj-topw"><small>' + t.kindW + ' ' + wd.n.toLocaleString() + t.words.replace(t.kindW, '') + '</small>' + tally(wd) + '</div>' : '') +          // practising words: only how they stand
             '<div class="hj-ch">' + hjChoices().map(function(c) { return pkBtn('hj-' + c[0] + '-' + HJ.id, c[2].filter(function(x) { return x[0] === op[c[0]]; })[0][1], c[1]); }).join('') +
                 (t.list ? '<button type="button" class="pg-act hj-list-btn" aria-label="' + hjFmt(t.list, { lv: HJ.lv[op.lv], n: HJ.total.c[op.lv] }) + '">' + t.listB + '</button>' : '') + '</div>' +
             '<div class="hj-go-row"><button type="button" class="hj-go" data-miss="0">' + hjGoLabel(hjFmt(t.go, { lv: hjLvName(op.lv, op.cum), n: Math.min(HJ.size, cur.n) })) + '</button>' +
@@ -10946,51 +10947,26 @@
             '<button type="button" class="hj-about" aria-expanded="' + ab + '">' + t.about + '</button>' +
             '<div class="lib-info"' + (ab ? '' : ' hidden') + '>' + t.info + '<br><span class="lib-notice">' + t.credit + '</span></div>';
     }
-    // The page of the level: every character (and word) of the range in the data's order, pale until it is written, in ink once the
-    // last answer was ○, in red (△: its own colour) when it was ×. An SVG, so that it is about the same size with 50 characters
-    // or with 2,000. w: the width it has, in px
+    // The page of the level: every character of the range in the data's order, pale until it is written, in ink once the last answer
+    // was ○, in red (△: its own colour) when it was ×. Characters only, also when words are practised. An SVG, so that it is about
+    // the same size with 50 characters or with 2,000. w: the width it has, in px
     function hjWallSvg(w) {
-        var op = hjOpt(), all = hjItems(), parts = [], n = 0, GAP = 0.6;
-        ['c', 'w'].forEach(function(k) {
-            if (op.kind !== 'b' && op.kind !== k) return;
-            var l = all[k].filter(function(x) { return hjInRange(x.l, op.lv, op.cum); }).map(function(x) {
-                var s = hjStore[k][x.id], u = Array.from(x.a);
-                n += u.length + (k === 'w' ? GAP : 0);
-                return [u, !s || (s.s !== 1 && s.s !== 0) ? '' : s.s === 1 ? 'y' : s.tri ? 't' : 'n'];
-            });
-            if (l.length) parts.push([k, l]);
-        });
-        if (!n) return '';
-        var cols = Math.max(8, Math.round(w / Math.min(36, Math.sqrt(w * 300 / n)))), y = 0, out = '';
-        // one line: [[characters, class, x of the first] …], a new <tspan> where the colour changes
-        var line = function(row) {
+        var op = hjOpt(), list = hjItems().c.filter(function(x) { return hjInRange(x.l, op.lv, op.cum); }), out = '', y = 0, c = hjCounts(op.lv, 'c', op.cum);
+        if (!list.length) return '';
+        var cols = Math.max(8, Math.round(w / Math.min(36, Math.sqrt(w * 300 / list.length))));
+        for (; y * cols < list.length; y++) {
+            // one line; a new <tspan> where the colour changes (a character of two units stands in its own)
             var h = '', run = null, end = function() { if (run) h += '<tspan' + (run.c ? ' class="' + run.c + '"' : '') + ' x="' + run.x.join(' ') + '">' + run.t + '</tspan>'; run = null; };
-            row.forEach(function(it) {
-                it[0].forEach(function(ch, j) {
-                    if (run && (run.c !== it[1] || ch.length > 1 || run.solo)) end();
-                    if (!run) run = { c: it[1], x: [], t: '', solo: ch.length > 1 };
-                    run.x.push(+((it[2] + j + 0.5) * 10).toFixed(1)); run.t += escapeHtml(ch);
-                });
+            list.slice(y * cols, (y + 1) * cols).forEach(function(x, j) {
+                var s = hjStore.c[x.id], k = !s || (s.s !== 1 && s.s !== 0) ? '' : s.s === 1 ? 'y' : s.tri ? 't' : 'n';
+                if (run && (run.c !== k || x.a.length > 1 || run.solo)) end();
+                if (!run) run = { c: k, x: [], t: '', solo: x.a.length > 1 };
+                run.x.push(j * 10 + 5); run.t += escapeHtml(x.a);
             });
             end();
-            out += '<text y="' + (y * 10 + 8.2).toFixed(1) + '">' + h + '</text>'; y++;
-        };
-        parts.forEach(function(p, pi) {
-            var i, row = [], x = 0;
-            if (pi) y += 0.7;
-            if (p[0] === 'c') { for (i = 0; i < p[1].length; i += cols) line(p[1].slice(i, i + cols).map(function(it, j) { return [it[0], it[1], j]; })); return; }
-            p[1].forEach(function(it) {          // words: whole, and the line's spare room goes between them
-                var len = it[0].length;
-                if (row.length && x + len > cols) {
-                    var add = (cols - x + GAP) / Math.max(1, row.length - 1);
-                    line(row.map(function(o, j) { return [o[0], o[1], o[2] + add * j]; })); row = []; x = 0;
-                }
-                row.push([it[0], it[1], x]); x += len + GAP;
-            });
-            if (row.length) line(row);
-        });
-        var c = hjCounts(op.lv, op.kind, op.cum);
-        return '<svg viewBox="0 0 ' + cols * 10 + ' ' + (y * 10).toFixed(1) + '" role="img" aria-label="' + hjLvName(op.lv, op.cum) + ' ○' + c.ok + ' ×' + c.ng + ' / ' + c.n + '">' + out + '</svg>';
+            out += '<text y="' + (y * 10 + 8.2).toFixed(1) + '">' + h + '</text>';
+        }
+        return '<svg viewBox="0 0 ' + cols * 10 + ' ' + y * 10 + '" role="img" aria-label="' + hjLvName(op.lv, op.cum) + ' ○' + c.ok + ' ×' + c.ng + ' / ' + c.n + '">' + out + '</svg>';
     }
     // drawn when the card is open and on the screen (the deck's data comes then), and again when its width changes
     function hjWall(box, deck) {
