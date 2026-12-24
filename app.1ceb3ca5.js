@@ -3210,7 +3210,7 @@
         'set-g-display': function(v) { return ['文字 ' + v.seg('set-size'), v.seg('set-font'), 'ふりがな ' + v.seg('set-furigana'), 'テーマ ' + v.seg('set-theme')]; },
         'set-g-fun': function(v) { return ['起動画面 ' + v.seg('set-opening-onoff'), '効果音 ' + v.seg('set-omikuji-sound'), '背景 ' + v.seg('set-game-scene')]; },
         'set-g-you': function(v) { var n = document.getElementById('set-nickname').value.trim(), k = v.seg('set-honorific'); return ['呼び名 ' + (n ? n + (k === 'なし' ? '' : k) : '未設定')]; },
-        'backup-card': function() { return [document.getElementById('backup-status').textContent.trim()]; },
+        'backup-card': function() { return [backupSummary()]; },
         'set-g-reset': function() { return ['成績表・全データ']; },
         'set-g-credits': function() { return ['KanjiVG・AnimCJK・kuromoji.js ほか']; },
         'dev-card': function() { return ['起動画面・画廊・庭と町・難易度・解説']; }
@@ -8763,13 +8763,29 @@
         var last = parseInt(localStorage.getItem('jlptLastBackup'), 10);
         var hasData = attemptLog.length > 0 || Object.keys(reportAnswers).length > 0 || myWords().length > 0;
         if (!last) {
-            el.innerHTML = '前回のバックアップ：<b>なし</b>' + (hasData ? '　<span class="backup-warning">まだ一度も保存していません</span>' : '');
+            el.innerHTML = hasData ? '<span class="backup-warning">まだ一度も保存していません</span>' : 'まだ保存していません';
             return;
         }
-        var d = new Date(last);
         var days = Math.floor((Date.now() - last) / 86400000);
-        el.innerHTML = '前回のバックアップ：<b>' + d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() + '</b>（' + (days === 0 ? '今日' : days + '日前') + '）' +
+        el.innerHTML = '前回 ' + backupDay(last) +
             (days >= BACKUP_REMIND_DAYS && hasData ? '　<span class="backup-warning">そろそろ保存しましょう</span>' : '');
+    }
+    // 12/23（1日前）: the day of a save (with the year when it is not this year) and how long ago
+    function backupDay(t) {
+        var d = new Date(t), days = Math.floor((Date.now() - t) / 86400000);
+        return (d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '/' : '') + (d.getMonth() + 1) + '/' + d.getDate() + '（' + (days === 0 ? '今日' : days + '日前') + '）';
+    }
+    // 設定: what the folded データ（バックアップ） says: the online save when there is one, else the last file
+    function backupSummary() {
+        var c = window.mogiCloud, on = window.mogiGist && window.mogiGist.connected();
+        if (on && c) {
+            if (c.state === 'error') return 'オンライン保存できていません';
+            if (c.state === 'connecting') return 'GitHubに接続中…';
+            var d = c.savedAt ? new Date(c.savedAt) : null;
+            return 'GitHubに保存' + (c.state === 'saving' ? '中…' : '済み') + (d ? '・' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '');
+        }
+        var last = parseInt(localStorage.getItem('jlptLastBackup'), 10);
+        return '前回のバックアップ ' + (last ? backupDay(last) : 'なし');
     }
 
     function showTextDialog(title, message, text, okLabel, onOk, readOnly) {

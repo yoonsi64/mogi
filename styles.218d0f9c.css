@@ -4815,3 +4815,19 @@ html.dark #settings-view .dev-card { --dev-gold: #e8c766; --dev-gold-line: #8d74
 #settings-view .dev-card .stat-card-title[role=button]::after { border-color: var(--dev-gold); }
 #settings-view .dev-card .stat-card-title, #settings-view .dev-card .setting-row { border-bottom-color: color-mix(in srgb, var(--dev-gold-line) 45%, transparent); }
 #settings-view .dev-card .dev-btn, #settings-view .dev-card .opening-preview { color: var(--dev-gold); }
+/* 設定 › データ（バックアップ）: オンライン保存 is a row that says 保存済み in green with a tick (grey while off or at work, red when a save
+   failed); when a way of saving was last used stands under its name */
+#backup-card { --save-green: #18794a; }
+html.dark #backup-card { --save-green: #6fd39a; }
+#settings-view .setting-row.two { min-height: 62px; }
+#settings-view .setting-row > span:first-child small { display: block; margin-top: 2px; font-size: 0.76rem; font-weight: normal; line-height: 1.5; color: var(--text-sub); }
+#settings-view .gist-state { display: inline-flex; align-items: center; gap: 5px; flex: none; margin-left: auto; font-size: 0.9rem; font-weight: normal; color: var(--text-sub); white-space: nowrap; }
+#settings-view .gist-state.ok { font-weight: bold; color: var(--save-green); }
+#settings-view .gist-state.err { font-weight: bold; color: var(--incorrect-color); }
+#settings-view .gist-state svg { width: 17px; height: 17px; }
+#settings-view #gist-on .setting-row:last-child { border-bottom: 0; }
+#settings-view #gist-off > .stat-sub:first-child { margin: 10px 0 10px; }
+#settings-view #gist-status { margin: 10px 0 0; }
+#settings-view #gist-status:empty, #settings-view #gist-msg:empty { display: none; }
+#settings-view .set-acts button.quiet { font-weight: normal; color: var(--text-sub); }
+#settings-view .set-acts button.quiet[data-sure] { font-weight: bold; color: var(--incorrect-color); }
