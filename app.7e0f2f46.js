@@ -10305,6 +10305,25 @@
             return ttsRubySay(base, rd);
         });
     }
+    // 君 after a name is くん (山田君). A voice often says きみ there, most of all when it was given the name in kana (やまだ君), so
+    // after these it is given くん: a family name of the list, a given name of the list or by its last kanji (健太, 直樹 …), a
+    // name of one kanji (林君), a name in katakana, a letter (K君), 〇〇君. Anywhere else 君 stays as written (きみ, 諸君, 君主); with
+    // furigana it is said as the furigana says. tools/check-data.js names a word before 君 that is not here: add it.
+    var KUN_NAME = /(?:佐藤|鈴木|高橋|田中|伊藤|渡辺|渡邊|渡部|山本|中村|小林|加藤|吉田|山田|佐々木|山口|松本|井上|木村|斎藤|斉藤|齋藤|齊藤|清水|山崎|池田|橋本|阿部|安部|安倍|石川|山下|中島|石井|小川|前田|岡田|長谷川|藤田|後藤|近藤|村上|遠藤|青木|坂本|福田|太田|大田|西村|藤井|金子|岡本|藤原|三浦|中野|中川|原田|松田|竹内|小野|田村|中山|和田|石田|森田|上田|内田|柴田|酒井|宮崎|横山|高木|安藤|宮本|大野|小島|工藤|谷口|今井|高田|丸山|増田|杉山|村田|大塚|新井|小山|平野|藤本|河野|上野|野口|武田|松井|千葉|菅原|岩崎|久保|木下|佐野|野村|松尾|市川|菊地|菊池|杉本|古川|大西|島田|水野|桜井|高野|吉川|山内|西田|飯田|西川|小松|北村|安田|五十嵐|川口|平田|中田|久保田|服部|岩田|土屋|川崎|福島|本田|樋口|秋山|田口|永井|山中|中西|吉村|川上|上川|大橋|石原|松岡|馬場|浜田|森本|星野|矢野|浅野|大島|松下|吉岡|小池|野田|荒木|大谷|松浦|熊谷|黒田|尾崎|永田|川村|望月|松村|田辺|荒井|平井|大久保|早川|菅野|西山|広瀬|岩本|片山|内藤|栗原|松原|横田|宮田|黒木|吉野|関口|富田|石橋|須藤|江川|江口|本間|風間|佐久間|落合|河合|川合|緒方|岡部|磯部|成田|津田|堀内|宮下|竹下|森下|坂井|坂口|堀江|寺田|沢田|滝沢|宮沢|小沢|大沢|黒沢|金沢|小泉|今泉|古田|吉井|白井|白石|向井|平山|桑原|榎本|根本|塚本|柳田|飯島|長島|福井|福本|大川|小西|小原|大原|北川|北野|西野|三宅|二宮|神田|神谷|高山|高島|高梨|高井|高瀬|武藤|江藤|川島|河村|河原|児玉|水谷|水島|相田|相川|青山|秋元|朝倉|浅井|浅田|天野|有田|安西|飯塚|石塚|井口|岩井|植田|植木|梅田|大石|大木|大城|大竹|大村|岡崎|岡村|奥田|奥村|小倉|小田|笠原|片岡|金井|金田|亀井|川井|川田|川端|木内|北原|倉田|黒川|小坂|小谷|小森|近江|坂田|佐久|笹川|志村|島崎|島村|下田|庄司|新田|杉浦|杉田|関根|園田|高松|竹田|竹中|武井|多田|田代|辰巳|田原|玉木|千田|土井|戸田|富永|豊田|中井|中尾|中沢|中谷|永野|長野|長田|西尾|西岡|西沢|西本|野崎|野中|萩原|橋口|長谷部|畑中|浜口|早坂|林田|原口|東山|平川|深田|福岡|福永|藤川|藤沢|藤村|古谷|細川|堀田|堀口|本多|前川|牧野|増井|松永|松山|三上|三木|水口|溝口|宮川|宮原|宮部|村井|村山|村松|森岡|森川|森山|諸星|八木|柳沢|矢島|安井|山岸|山根|山村|湯川|横井|横尾|吉崎|吉原|米田|若林|若松|渡瀬|石黒|安達|池上|池内|石垣|石津|石野|石丸|石山|磯田|磯野|板垣|板倉|市村|伊東|稲垣|稲田|稲葉|井原|今村|今野|岩佐|岩下|岩瀬|岩永|上原|上村|臼井|内海|内山|梅原|梅村|浦田|海老原|遠山|及川|大井|大内|大倉|大崎|大澤|大杉|大関|大平|大森|大山|岡野|岡山|沖田|荻野|荻原|奥山|小野寺|小野田|小畑|角田|影山|笠井|梶原|春日|片桐|勝田|勝又|加納|鎌田|上条|神野|亀田|河内|河上|川野|川辺|川本|神崎|岸田|岸本|北山|北島|木原|木戸|清原|桐生|草野|久野|窪田|倉持|栗田|黒澤|桑田|桑名|毛利|小出|古賀|小菅|小杉|小平|児島|小玉|小橋|小堀|小宮|小室|小柳|坂上|坂下|坂元|桜田|佐川|真田|沢村|澤田|椎名|塩田|塩谷|重松|篠崎|篠原|柴崎|島本|清野|新谷|新藤|進藤|菅沼|杉原|杉村|杉野|関谷|仙道|曽我|高岡|高須|高畑|高谷|高柳|滝本|滝川|滝口|竹本|竹村|竹原|立花|立川|立石|田崎|田島|田沼|田畑|玉城|玉置|田宮|塚田|塚原|辻井|辻本|津村|寺島|寺本|寺岡|寺井|東郷|徳田|徳永|富岡|富山|外山|鳥居|中岡|中里|中嶋|中条|永瀬|長尾|長岡|長崎|長瀬|長友|長沢|中原|中林|中本|中森|夏目|成瀬|難波|西島|西原|西谷|丹羽|沼田|根岸|野上|野沢|野島|野原|野間|野本|橋爪|花岡|花田|浜野|浜崎|早瀬|早見|原島|日野|平岡|平沢|平松|平林|広田|深沢|深井|福沢|福原|福山|藤岡|藤崎|藤島|藤野|藤巻|藤森|藤山|船橋|古沢|古屋|星川|細井|細田|細野|堀川|堀越|堀井|本庄|前原|前島|前野|牧田|牧村|松坂|松崎|松沢|松島|松野|松平|松元|丸田|三沢|三島|水上|水田|水沼|水原|三田|三谷|三井|南野|宮内|宮城|宮坂|宮里|宮野|宮村|宮脇|村岡|村木|村越|村瀬|村中|村本|室井|元木|本山|百瀬|森井|森内|森口|森沢|森島|森永|森脇|安岡|安川|安永|柳原|柳川|八代|山形|山川|山岡|山城|山野|山辺|山室|山脇|結城|湯浅|横川|横溝|吉沢|吉永|吉松|吉見|吉本|米山|米沢|若井|若杉|鷲尾|渡会|健一|浩一|誠一|慎一|雄一|真一|純一|修一|洋一|裕一|陽一|光一|良一|幸一|恵一|祐一|健二|浩二|雄二|真二|誠二|祐二|慎二|賢二|健三|雄三|康平|航平|純平|洋平|恭平|良平|周平|亮平|修平|哲平|直人|健人|隼人|勇人|和人|拓人|明人|雅人|正人|義人|悠人|真人|和夫|正夫|秀夫|義夫|幸夫|明夫|敏夫|芳夫|恒夫|哲夫|信夫|文夫|良夫|春夫|康夫|武夫|道夫|利夫|和男|正男|幸男|義男|秀雄|和雄|正雄|幸雄|哲雄|拓真|悠真|浩司|賢司|健司|誠司|裕司|健治|賢治|武志|貴志|剛志|[一-鿿々](?:郎|太|介|輔|樹|也|彦|斗|吾|翔|輝)|(?:^|[^一-鿿々ァ-ヶーお])[林森原堀関辻岡谷畑菅金李王陳張劉朴崔孫楊黄呉周趙徐郭宋鄭洪健誠翔蓮隆浩亮淳聡徹剛稔茂豪駿]|(?:^|[^ぁ-ん])(?:たけし|ひろし|たかし|さとし|さとる|まさる|けんじ|けんた|たろう|じろう|いちろう|あきら|まさお|はやぶさ)|[ァ-ヶー]{2}|(?:^|[^A-Za-zＡ-Ｚａ-ｚ])[A-ZＡ-Ｚ]|[〇○◯△□×]{2})$/;
+    function ttsIsKun(before, after) { return KUN_NAME.test(before.slice(-12)) && !(/[ァ-ヶー]$/.test(before) && /^[主臨臣侯]/.test(after || '')); }          // (not ヨーロッパ君主)
+    function ttsKun(html) {
+        html = String(html);
+        if (html.indexOf('君') < 0) return html;
+        var seen = '';          // the text so far, without furigana and tags
+        return html.split(/(<ruby\b[^>]*>[\s\S]*?<\/ruby>|<(?:"[^"]*"|'[^']*'|[^>"'])*>)/i).map(function(p, i) {
+            if (i % 2) {
+                if (/^<ruby/i.test(p)) seen += p.replace(/<rt\b[\s\S]*?<\/rt>|<rp\b[\s\S]*?<\/rp>|<[^>]*>/gi, '');
+                else if (/^<\/?(?:br|p|div|li|tr|td|th|h\d)\b/i.test(p)) seen += '\n';
+                return p;
+            }
+            return p.replace(/[^君]+|君/g, function(x, at) { var kun = x === '君' && ttsIsKun(seen, p.slice(at + 1)); seen += x; return kun ? 'くん' : x; });
+        }).join('');
+    }
     function ttsKanaAll(t) {
         Object.keys(TTS_KANA_ALL).forEach(function(k) { if (t.indexOf(k) > -1) t = t.split(k).join(TTS_KANA_ALL[k]); });
         // 年 after a number is always ねん (10年がたった): some voices read it とし
@@ -10323,7 +10342,7 @@
         var t = htmlText;
         // Markers: ⟦S⟧ speaker, ⟦P⟧ paragraph, ⟦E⟧ sentence end; ⟦C⟧ after a conjunction and ⟦G⟧ after a grammar point (commas, below)
         sayLoad();
-        t = ttsRubyHtml(t);          // a word with furigana is read as its furigana says (see ttsRubySay)
+        t = ttsRubyHtml(ttsKun(t));          // a word with furigana is read as its furigana says (see ttsRubySay)
         t = t.replace(/<rt>.*?<\/rt>|<rp>.*?<\/rp>/gi, '');   // read the kanji, not the furigana twice
         // Bold is a speaker's name or a label (a pause follows) when 「 or ： comes after it, or when it opens a line;
         // anywhere else it is only emphasis inside a sentence, which is read straight through
@@ -12529,6 +12548,7 @@
     // the reading's own fixes for words the speech voice gets wrong (柄 read as がら instead of え, …): spoken in kana
     function arTtsKana(t) {
         var m = ar && ar.r && ar.r.ttsKana;
+        t = ttsKun(t);
         if (m) Object.keys(m).sort(function(a, b) { return b.length - a.length; }).forEach(function(k) { t = t.split(k).join(m[k]); });
         return ttsKanaAll(t);
     }
@@ -12584,6 +12604,7 @@
             for (var i = t.indexOf(k, from); i > -1 && i + k.length <= to; i = t.indexOf(k, i + k.length)) if (free(i, i + k.length)) fix.push([i, i + k.length, m[k]]);
         });
         (list.runs || []).forEach(function(r) { if (r.s >= from && r.e <= to && free(r.s, r.e)) fix.push([r.s, r.e, ttsRubySay(t.slice(r.s, r.e), r.rd)]); });
+        for (var k = t.indexOf('君', from); k > -1 && k < to; k = t.indexOf('君', k + 1)) if (free(k, k + 1) && ttsIsKun(t.slice(Math.max(0, k - 20), k).replace(/\s/g, ''), t.charAt(k + 1))) fix.push([k, k + 1, 'くん']);
         fix.sort(function(a, b) { return a[0] - b[0]; });
         var out = '', at = from;
         fix.forEach(function(f) { out += t.slice(at, f[0]) + f[2]; at = f[1]; });

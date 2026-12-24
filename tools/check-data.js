@@ -14,6 +14,8 @@
 //   - every card of a word book (WORD_DECKS in words.*.js) has its letter in the book's pos string: what kind of word it is
 //     (tools/word-types.js fills in the missing ones)
 //   - an entry of wordDefinitions has a Japanese meaning (jp), and its reading (r), where it has one, in ひらがな
+//   - 君 without furigana after a word in kanji: a name must be in KUN_NAME (app.*.js), or the voice may say きみ for くん;
+//     any other word (主君, 今日君に) goes into KUN_NOT below
 // 漢検 questions (types starting with "Kanken") carry their explanation in q.note and are left out.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const R = path.join(__dirname, '..');
@@ -64,5 +66,17 @@ Object.keys(WD).forEach(w => {
   if (!String(d.jp || '').trim()) out.push('wordDefinitions["' + w + '"] has no meaning (jp)');
   if (d.r !== undefined && !/^[ぁ-ゖー]+$/.test(d.r)) out.push('wordDefinitions["' + w + '"]: r is not in ひらがな: ' + d.r);
 });
+// (the files that hold spoken text, as text: what stands before each 君 that has no furigana of its own)
+const KUN_NAME = vm.runInNewContext((/var KUN_NAME = (\/.*\/);/.exec(fs.readFileSync(file('app'), 'utf8')) || [])[1] || '/^/');
+const KUN_NOT = /(?:^|[^一-鿿々])[主細姫父母若貴暴名大今皆私僕俺彼誰何時前後間度人]$|(?:諸|今日|昨日|明日|先日|今度|今回|大体|結局|当時|以前|今後|実際|正直|本当|将来|最近|最後|最初|全部|全然|絶対|当然|自分|彼女)$/, kunSeen = new Set();
+for (const p of ['quiz', 'words', 'readings', 'gramidx', 'grambank', 'applybank']) {
+  const t = fs.readFileSync(file(p), 'utf8');
+  for (let i = t.indexOf('君'); i >= 0; i = t.indexOf('君', i + 1)) {
+    if (/^[^<>{}|]*(?:<rt|\|)/.test(t.slice(i + 1, i + 20))) continue;
+    const b = t.slice(Math.max(0, i - 160), i).replace(/<rt>.*?<\/rt>/g, '').replace(/\{(?:r\|)?([^{}|]*)\|[^{}]*\}/g, '$1').replace(/<[^>]*>/g, '').slice(-12), w = (/[一-鿿々]+$/.exec(b) || [])[0];
+    if (!w || KUN_NAME.test(b) || KUN_NOT.test(b) || kunSeen.has(w)) continue;
+    kunSeen.add(w); out.push(p + '.*.js: 「' + b + '君' + t.slice(i + 1, i + 6) + '」: is ' + w + ' a name? → KUN_NAME in app.*.js (the voice then says くん); no name → KUN_NOT in tools/check-data.js');
+  }
+}
 if (out.length) { console.log(out.length + ' problem(s):\n' + out.join('\n') + (offStandard ? '\n→ node tools/format.js --write rewrites the ' + offStandard + ' string(s) off the standard' : '')); process.exit(1); }
 console.log('OK — ' + Q.length + ' questions checked');
