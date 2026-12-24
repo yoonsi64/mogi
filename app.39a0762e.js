@@ -2756,45 +2756,68 @@
     // The same on 教材, 誤答ノート, ブックマーク, 文型, 単語 and 記録. A choice is a word with ▾ that opens a menu (pkBtn, pickOpen);
     // something to do is a blue word (pg-act: 編集, クイズ). No boxes, no pills. (README › How a list page looks.)
     function pgHead(title, n, right, cls) { return '<div class="pg-head' + (cls ? ' ' + cls : '') + '"><h2>' + title + (n ? '<small>' + n + '</small>' : '') + '</h2>' + (right || '') + '</div>'; }
-    function pkBtn(id, label, name) { return '<button class="pk" id="' + id + '" aria-haspopup="menu" aria-expanded="false"' + (name ? ' aria-label="' + name + '：' + label + '"' : '') + '>' + label + '</button>'; }
+    function pkBtn(id, label, name) { return '<button class="pk" id="' + id + '" aria-haspopup="menu" aria-expanded="false"' + (name ? ' data-name="' + name + '" aria-label="' + name + '：' + label + '"' : '') + '>' + label + '</button>'; }
     // what a menu's button says now; on: something is filtered by it, so it stands out
-    function pkSay(b, label, name, on) { b.textContent = label; if (name) b.setAttribute('aria-label', name + '：' + label); b.classList.toggle('set', !!on); }
-    var pickNow = null;
+    function pkSay(b, label, name, on) { b.textContent = label; if (name) { b.dataset.name = name; b.setAttribute('aria-label', name + '：' + label); } b.classList.toggle('set', !!on); }
+    var pickNow = null, PK_TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     function pickClose(back) {
         if (!pickNow) return;
         var P = pickNow; pickNow = null;
-        P.m.remove(); P.btn.setAttribute('aria-expanded', 'false');
-        document.removeEventListener('pointerdown', P.out, true); document.removeEventListener('keydown', P.key, true); window.removeEventListener('resize', P.gone);
+        P.btn.setAttribute('aria-expanded', 'false');
+        document.removeEventListener('keydown', P.key, true);
+        P.box.style.transition = P.box.style.transform = '';
+        P.sheet.classList.remove('in'); P.sheet.setAttribute('inert', '');
+        setTimeout(function() { P.sheet.remove(); }, 240);
         if (back) P.btn.focus({ preventScroll: true });
     }
-    // items: [{ v: value, t: words, n: how many, on: chosen now, line: a rule above it }]; fn(v) when one is tapped
+    // The menu is a sheet at the bottom of the screen, over the bar, with the button's name (data-name) as its title. It closes with a
+    // choice, a tap above it, a pull downwards, Escape or the phone's Back (navDepth, navBackOneLevel).
+    // items: [{ v: value, t: words, n: how many, on: chosen now, line: a rule above it, head: a heading above it }]; fn(v) when one is tapped
     function pickOpen(btn, items, fn) {
-        if (pickNow && pickNow.btn === btn) { pickClose(true); return; }
         pickClose();
-        var m = document.createElement('div');
-        m.className = 'pk-menu'; m.setAttribute('role', 'menu');
-        m.innerHTML = items.map(function(x, i) {
-            return (x.line ? '<hr>' : '') + '<button role="menuitemradio" data-i="' + i + '" aria-checked="' + !!x.on + '"' + (x.on ? ' class="on"' : '') + '><span>' + x.t + '</span>' + (x.n !== undefined ? '<small>' + x.n + '</small>' : '') + '</button>';
-        }).join('');
-        document.body.appendChild(m);
-        var r = btn.getBoundingClientRect(), W = document.documentElement.clientWidth, bar = bottomNav.style.display === 'none' ? 0 : bottomNav.offsetHeight, room = window.innerHeight - bar - 8;
-        m.style.left = Math.max(12, Math.min(r.left - 16, W - 12 - m.offsetWidth)) + 'px';
-        var down = room - r.bottom, up = r.top - 8, below = m.offsetHeight <= down || down >= up;
-        m.style.maxHeight = Math.max(140, below ? down : up) + 'px';
-        m.style.top = window.scrollY + (below ? r.bottom : r.top - m.offsetHeight) + 'px';
-        btn.setAttribute('aria-expanded', 'true');
-        var list = [].slice.call(m.querySelectorAll('button'));
+        var s = document.createElement('div'), name = btn.dataset.name || '';
+        s.className = 'pk-sheet';
+        s.innerHTML = '<div class="pk-dim"></div><div class="pk-box"><div class="pk-top">' + name + '</div><div class="pk-menu" role="menu"' + (name ? ' aria-label="' + name + '"' : '') + '>' + items.map(function(x, i) {
+            return (x.head ? '<div class="pk-grp">' + x.head + '</div>' : '') + '<button role="menuitemradio" data-i="' + i + '" aria-checked="' + !!x.on + '" class="' + (x.on ? 'on' : '') + (x.line ? ' line' : '') + '"><span>' + x.t + '</span>' +
+                (x.n !== undefined ? '<small>' + x.n + '</small>' : '') + PK_TICK + '</button>';
+        }).join('') + '</div></div>';
+        document.body.appendChild(s);
+        var dim = s.firstChild, box = s.lastChild, m = box.lastChild, list = [].slice.call(m.querySelectorAll('button')), cur = list.filter(function(b) { return b.classList.contains('on'); })[0];
+        var long = m.scrollHeight > m.clientHeight + 1;
+        if (long) { m.classList.add('long'); if (cur) m.scrollTop = cur.offsetTop - m.offsetTop - (m.clientHeight - cur.offsetHeight) / 2; }
+        dim.addEventListener('click', function() { pickClose(true); });
+        // (a tap right after a slide gives no click in Chrome, so a touch is judged by itself; no click then reaches the page behind)
+        var dx0 = 0, dy0 = 0;
+        dim.addEventListener('touchstart', function(e) { dx0 = e.touches[0].clientX; dy0 = e.touches[0].clientY; }, { passive: true });
+        dim.addEventListener('touchend', function(e) { var c = e.changedTouches[0]; if (Math.hypot(c.clientX - dx0, c.clientY - dy0) > 10) return; if (e.cancelable) e.preventDefault(); pickClose(true); });
+        dim.addEventListener('wheel', function(e) { e.preventDefault(); }, { passive: false });
         m.addEventListener('click', function(e) { var b = e.target.closest('button'); if (!b) return; pickClose(true); fn(items[+b.dataset.i].v); });
-        pickNow = { btn: btn, m: m, gone: function() { pickClose(); },
-            out: function(e) { if (!m.contains(e.target) && !btn.contains(e.target)) pickClose(); },
+        // pulled down: it follows the finger, and closes when let go far enough or fast enough
+        var y0 = 0, dy = 0, t0 = 0, pull = 0;
+        box.addEventListener('touchstart', function(e) { y0 = e.touches[0].clientY; dy = pull = 0; t0 = Date.now(); }, { passive: true });
+        box.addEventListener('touchmove', function(e) {
+            dy = e.touches[0].clientY - y0;
+            if (!pull && dy) pull = dy > 0 && !(long && m.contains(e.target) && m.scrollTop > 0) ? 1 : 2;          // 2: the list itself is being scrolled
+            if (pull !== 1) return;
+            if (e.cancelable) e.preventDefault();
+            box.style.transition = 'none'; box.style.transform = 'translateY(' + Math.max(0, dy) + 'px)';
+        }, { passive: false });
+        var let_ = function() {
+            if (pull !== 1) return;
+            pull = 0;
+            if (dy > 90 || (dy > 24 && dy / (Date.now() - t0) > 0.5)) pickClose(true); else box.style.transition = box.style.transform = '';
+        };
+        box.addEventListener('touchend', let_); box.addEventListener('touchcancel', let_);
+        pickNow = { btn: btn, sheet: s, box: box,
             key: function(e) {
                 var at = list.indexOf(document.activeElement), k = e.key;
                 if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); pickClose(true); }
-                else if (k === 'Tab') pickClose();
-                else if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); list[(at + (k === 'ArrowDown' ? 1 : list.length - 1)) % list.length].focus(); }
+                else if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'Tab') { e.preventDefault(); list[(at + (k === 'ArrowDown' || (k === 'Tab' && !e.shiftKey) ? 1 : list.length - 1)) % list.length].focus(); }
             } };
-        document.addEventListener('pointerdown', pickNow.out, true); document.addEventListener('keydown', pickNow.key, true); window.addEventListener('resize', pickNow.gone);
-        (list.filter(function(b) { return b.classList.contains('on'); })[0] || list[0]).focus({ preventScroll: true });
+        document.addEventListener('keydown', pickNow.key, true);
+        btn.setAttribute('aria-expanded', 'true');
+        void box.offsetWidth; s.classList.add('in');
+        (cur || list[0]).focus({ preventScroll: true });
     }
     // a menu of [value, words] with cur() chosen, on the button with this id
     function pickBind(id, opts, cur, fn) {
@@ -6371,7 +6394,7 @@
         var sel = document.getElementById('wordlist-week'); if (!sel) return;
         sel.querySelectorAll('option[data-multi]').forEach(function(o) { o.remove(); });
         if (deckDaySel().length > 1) { var o = document.createElement('option'); o.value = wlWeek; o.dataset.multi = '1'; o.textContent = daySelLabel(); sel.appendChild(o); }
-        sel.value = wlWeek;
+        sel.value = wlWeek; wlWeekSay();
     }
     // In a book deck every word can be practised straight away: without its own 書く練習の定義 it uses the book's meaning
     function writeDefOf(e) { return e.writeDef || (activeDeck ? String(e.meaning || '').trim() : ''); }
@@ -8377,7 +8400,7 @@
     // Week filter options: one group per book once there is more than one book
     function buildWordListWeekOptions() {
         var sel = document.getElementById('wordlist-week');
-        if (activeDeck) { var dk = deckById(activeDeck); sel.innerHTML = '<option value="">すべて</option>' + dk.days.map(function(t, i) { return '<option value="' + (i + 1) + '">' + escapeHtml(t) + '</option>'; }).join(''); return; }
+        if (activeDeck) { var dk = deckById(activeDeck); sel.innerHTML = '<option value="">すべて</option>' + dk.days.map(function(t, i) { return '<option value="' + (i + 1) + '">' + escapeHtml(t) + '</option>'; }).join(''); wlWeekSay(); return; }
         var weekOpts = function(lib) {
             var o = '';
             for (var w = 1; w <= lib.weeks; w++) if (daysIn(lib, w)) o += '<option value="' + (lib.id === DEFAULT_LIB ? '' : lib.id + '~') + w + '">' + escapeHtml(lib.units ? unitTitle(lib, w) : w + '週') + '</option>';
@@ -8386,8 +8409,20 @@
         var html = '<option value="">すべて</option>';
         if (isMultiLib()) LIBRARIES.forEach(function(lib) { html += '<optgroup label="' + escapeHtml(lib.title) + '">' + weekOpts(lib) + '</optgroup>'; });
         else html += weekOpts(LIBRARIES[0]);
-        sel.innerHTML = html + '<option value="none">手入力</option>';
+        sel.innerHTML = html + '<option value="none">手入力</option>'; wlWeekSay();
     }
+    // The days (or weeks) are chosen in the same sheet as every other menu; the hidden <select> keeps the list and the choice
+    function wlWeekSay() {
+        var sel = document.getElementById('wordlist-week'), o = sel.options[sel.selectedIndex], b = document.getElementById('wordlist-week-btn'), t = o ? o.textContent : 'すべて';
+        b.firstChild.textContent = t; b.setAttribute('aria-label', '範囲：' + t); b.classList.toggle('set', !!sel.value);
+    }
+    document.getElementById('wordlist-week-btn').addEventListener('click', function() {
+        var sel = document.getElementById('wordlist-week'), was = null;
+        pickOpen(this, [].map.call(sel.options, function(o) {
+            var g = o.parentNode.label || '', head = g && g !== was ? escapeHtml(g) : ''; was = g;
+            return { v: o.value, t: escapeHtml(o.textContent), on: o.selected, head: head, line: !g && !!o.previousElementSibling && o.previousElementSibling.tagName === 'OPTGROUP' };
+        }), function(v) { sel.value = v; sel.dispatchEvent(new Event('change')); wlWeekSay(); });
+    });
     buildWordListWeekOptions();
     document.getElementById('wordlist-hide-learned').addEventListener('click', function() { setSetting('wlHideLearned', !getSetting('wlHideLearned', false)); renderWordListItems(); });
     document.getElementById('wordlist-hide-furigana').addEventListener('click', function() { setSetting('wlHideFurigana', !getSetting('wlHideFurigana', false)); renderWordListItems(); });
@@ -16196,6 +16231,7 @@
         if (navActiveTab() === 'settings' && settingsFrom.tab !== 'home') d++;          // 設定 opened from 学ぶ・単語・記録 sits one step above that tab
         if (document.body.classList.contains('in-quiz')) d++;
         if (navOverlayOpen()) d++;
+        if (pickNow) d++;
         if (typeof dictPanelOpen === 'function' && dictPanelOpen()) d++;
         if (typeof flashOpen === 'function' && flashOpen()) d++;
         if (typeof galleryOpen === 'function' && galleryOpen()) d++;
@@ -16230,6 +16266,7 @@
         }
     }
     function navBackOneLevel() {
+        if (pickNow) { pickClose(true); return; }
         if (zukanOpen()) { closeZukan(); return; }
         if (fullOpen()) { closeFullView(); return; }
         if (focusOpen()) { closeFocus(); return; }
@@ -19319,7 +19356,7 @@
         if (focusPat !== undefined && gidxByPat && gidxByPat[focusPat] !== undefined) { focus = gidxByPat[focusPat]; st.q = ''; st.missed = false; st.lv = 0; st.tag = ''; st.open = focus; st.gopen[gidxE[focus].fg] = 1; }
         grammarContent.innerHTML = '<div class="pg-head"><h2>文型さくいん<small id="gx-count"></small></h2><button class="pg-act" id="gx-quiz">クイズ</button></div>' +
             '<div class="gx-tools"><input type="search" id="gx-search" class="gx-search" placeholder="検索（文型・読み・意味・韓国語）" aria-label="文型を検索（文型・読み・意味・韓国語）" autocomplete="off" lang="ja"></div>' +
-            '<div class="pg-bar">' + pkBtn('gx-lv', '全レベル') + (gidxFT.length ? pkBtn('gx-tg', 'ニュアンス') : '') + pkBtn('gx-by', '五十音順') + '</div>' +
+            '<div class="pg-bar">' + pkBtn('gx-lv', '全レベル', 'レベル') + (gidxFT.length ? pkBtn('gx-tg', 'ニュアンス', 'ニュアンス') : '') + pkBtn('gx-by', '五十音順', '並び方') + '</div>' +
             '<div class="gx-jump" id="gx-jump">' + GIDX_ROWS.map(function(r, i) { return '<button data-r="' + i + '" aria-label="' + r.charAt(0) + '行へ">' + r.charAt(0) + '</button>'; }).join('') +
             '<button data-r="k" class="gx-jk" aria-label="敬語へ">敬語</button></div>' +
             '<div id="gx-list"></div>';
@@ -20982,7 +21019,7 @@
         // the head: the page, a menu that goes to a group of cards (今日と習慣・実力・スピード), and すべて開く: every folded card
         // opened at once (or, when none is folded, all folded)
         var groups = [].slice.call(statsContent.querySelectorAll('.stats-group-head:not(.stats-off)'));
-        statsContent.insertAdjacentHTML('afterbegin', pgHead(collTab ? 'コレクション' : '統計', '', (groups.length > 1 ? pkBtn('stats-go', '項目') : '') + '<button class="pg-act stats-foldall"></button>'));
+        statsContent.insertAdjacentHTML('afterbegin', pgHead(collTab ? 'コレクション' : '統計', '', (groups.length > 1 ? pkBtn('stats-go', '項目', '項目へ移動') : '') + '<button class="pg-act stats-foldall"></button>'));
         pickBind('stats-go', function() { return groups.map(function(h, i) { return [i, h.textContent]; }); }, function() { return -1; }, function(i) { groups[i].scrollIntoView({ behavior: 'smooth', block: 'start' }); });
         var foldAll = statsContent.querySelector('.stats-foldall');
         foldAll.addEventListener('click', function() {

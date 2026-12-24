@@ -80,7 +80,7 @@ Where a book's questions came from a different printing than the user's own copy
 
 教材, 誤答ノート, ブックマーク, 文型, 単語 and 記録 begin the same way, under the tabs: one line (`pgHead` in `app.*.js`) with what is listed and how many on the left, and on the right what can be chosen there.
 
-- A choice (the shelf, the order, a filter) is a word with ▾ that opens a menu: `pkBtn` makes the button, `pickBind` or `pickOpen` the menu, `pkSay` changes what it says. A filter in force is blue.
+- A choice (the shelf, the order, a filter) is a word with ▾ that opens a menu: `pkBtn` makes the button (its name is the menu's title), `pickBind` or `pickOpen` the menu, `pkSay` changes what it says. A filter in force is blue. Every menu is a sheet at the bottom of the screen (`.pk-sheet`): rows of 52px, how many there are on the right, a tick at the one in force; it closes with a choice, a tap above it, a pull downwards, Escape or the phone's Back.
 - Something to do there (編集, クイズ, 書き出す, すべて開く) is a blue word: `pg-act`. A switch (覚えた語を隠す) is `pg-tog`.
 - No grey boxes, no pills; cards, search boxes and buttons have the same corners (8–10px), and cards stand 8px apart.
 - 한글 anywhere on the page is marked as Korean by itself (`koText`), so that it is set in one typeface.
