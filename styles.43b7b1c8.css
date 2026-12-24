@@ -4296,6 +4296,7 @@ button.gx-simrow { cursor: pointer; }
 .gx-qs-set .gx-qs-h { margin: 0; line-height: 44px; }
 .gx-qs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--border-light); }
 .gx-qs-grid[aria-labelledby="gx-qs-lr"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }          /* 範囲: all six side by side, how many under each */
+.vq-qs .gx-qs-grid[aria-labelledby="gx-qs-lr"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }          /* 文字・語彙クイズ: four ranges */
 .gx-qs-grid.off { opacity: 0.45; }
 .gx-qs-chip { position: relative; min-height: 44px; padding: 4px 0; border: 0; background: none; color: var(--text-sub); font: inherit; font-size: clamp(0.78rem, 3.9vw, 0.88rem); font-weight: bold; line-height: 1.4; white-space: nowrap; cursor: pointer; }          /* (a set line-height: with "normal" N1 stood higher than すべて, its letters being of another font) */
 .gx-qs-chip:focus-visible { outline-offset: -3px; }
@@ -4304,6 +4305,16 @@ button.gx-simrow { cursor: pointer; }
 .gx-qs-chip.on::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 3px; background: var(--active-blue); border-radius: 3px 3px 0 0; }
 @media (max-width: 380px) { .gx-qs-chip.on::after { left: 3px; right: 3px; } }
 html.dark .gx-qs-resume-go { color: #0d1117; }
+/* 文字・語彙クイズ: its card on the 単語 page, the way back, the reading beside a word */
+.vq-entry { --lib-color: var(--text-main); margin-bottom: 14px; }
+.vq-entry .lib-head { padding: 10px 12px; }
+html.dark .vq-cover span { color: var(--bg-paper); }
+.vq-left { color: var(--active-blue); font-weight: bold; }
+.vq-qs .gx-title h2 { margin: 0; }
+.vq-back { flex: none; min-height: 40px; padding: 6px 0 6px 12px; border: 0; background: none; color: var(--active-blue); font: inherit; font-size: 0.85rem; font-weight: bold; cursor: pointer; }
+.vq-qs .gx-qs-resume-go { border-radius: 8px; }
+.vq-rd { font-weight: normal; font-size: 0.85em; color: var(--text-sub); margin-left: 8px; }
+.gx-qz.vq .mx-head .gx-lv { margin-left: 8px; }
 .gx-qs-resume-t span span { display: inline-block; margin-right: 8px; }
 .gx-qs-how { margin-top: 12px; font-size: 0.78rem; color: var(--text-sub); }
 .gx-qs-how summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; list-style: none; cursor: pointer; }

@@ -14,6 +14,7 @@
 //   - every card of a word book (WORD_DECKS in words.*.js) has its letter in the book's pos string: what kind of word it is
 //     (tools/word-types.js fills in the missing ones)
 //   - an entry of wordDefinitions has a Japanese meaning (jp), and its reading (r), where it has one, in ひらがな
+//   - every question of the 文字・語彙クイズ (wordbank.*.js) rests on a card of a word book and has all the app shows for it
 //   - 君 without furigana after a word in kanji: a name must be in KUN_NAME (app.*.js), or the voice may say きみ for くん;
 //     any other word (主君, 今日君に) goes into KUN_NOT below
 // 漢検 questions (types starting with "Kanken") carry their explanation in q.note and are left out.
@@ -84,10 +85,41 @@ Object.keys(WD).forEach(w => {
     });
   }
 }
+// 文字・語彙クイズ (wordbank.*.js; its head says how a row is laid out): every question rests on a card of a word book and is whole
+{
+  let W = null; try { const g = { window: {} }; vm.createContext(g); vm.runInContext(fs.readFileSync(file('wordbank'), 'utf8'), g); W = g.window.MogiWordBank; } catch (e) { out.push('wordbank.*.js does not load: ' + e.message); }
+  if (W) {
+    const card = {}; decks.forEach(d => d.words.forEach(w => { card[w.id] = w; }));
+    const hira = x => String(x || '').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+    let n = 0;
+    ['y', 'b'].forEach(t => {
+      const seen = new Set();
+      W[t].forEach((r, k) => {
+        n++;
+        const at = 'wordbank ' + t + ' ' + (k + 1) + ' (' + r[2] + ' ' + r[3] + '): ', y = t === 'y', bad = m => out.push(at + m);
+        if (r.length !== (y ? 9 : 8)) { bad('has ' + r.length + ' fields'); return; }
+        const c = card[r[2]], opts = y ? [r[4]].concat(r[5]) : [r[3]].concat(r[4]), pt = r[y ? 6 : 5], why = r[y ? 7 : 6];
+        if (!c) { bad('no word book has this card'); return; }
+        if (seen.has(r[2])) bad('this card is asked twice'); seen.add(r[2]);
+        if (![1, 2, 3, 4, 5].includes(r[0]) || ![1, 2].includes(r[1])) bad('the difficulty is 1-5 and the level 1 or 2');
+        if (String(c.context || '').split(r[3]).length !== 2) bad('the word must stand in the card\'s sentence exactly once, as written here (was the card corrected?)');
+        if (!c.ctxTr || !c.meaning) bad('the card has no Korean for its sentence or its word');
+        if (opts.length !== 4 || opts.some(o => !String(o).trim()) || new Set(opts).size !== 4) bad('four different choices are needed');
+        if (y && opts.some(o => !/^[ぁ-ゖー]+$/.test(o))) bad('readings are in ひらがな');
+        if (y && c.word === r[3] && hira(c.reading) !== r[4]) bad('the card reads it ' + c.reading);
+        if ((y && !pt) || !String(r[y ? 8 : 7]).trim() || /[가-힣]/.test(r[y ? 8 : 7]) || !Array.isArray(why) || why.length !== 3 || why.some(x => !String(x).trim())) bad('needs its meaning in Japanese, a note on each wrong choice and (漢字読み) its ポイント');
+        if (!y && why.some(x => !/^[^（＝]+(?:（[^）]*）)?＝./.test(x))) bad('the notes are written word（reading）＝meaning');
+        if (/選択肢|も合う|も正しい|[1-4１-４]番/.test([pt].concat(why).join())) bad('a note names the choices by place, or calls a wrong one right');
+      });
+    });
+    const N = +((/var VQ_SRC = [^;]*?VQ_N = (\d+)/.exec(fs.readFileSync(file('app'), 'utf8')) || [])[1] || 0);
+    if (N !== n) out.push('wordbank.*.js has ' + n + ' questions: VQ_N in app.*.js says ' + N);
+  }
+}
 // (the files that hold spoken text, as text: what stands before each 君 that has no furigana of its own)
 const KUN_NAME = vm.runInNewContext((/var KUN_NAME = (\/.*\/);/.exec(fs.readFileSync(file('app'), 'utf8')) || [])[1] || '/^/');
 const KUN_NOT = /(?:^|[^一-鿿々])[主細姫父母若貴暴名大今皆私僕俺彼誰何時前後間度人]$|(?:諸|今日|昨日|明日|先日|今度|今回|大体|結局|当時|以前|今後|実際|正直|本当|将来|最近|最後|最初|全部|全然|絶対|当然|自分|彼女)$/, kunSeen = new Set();
-for (const p of ['quiz', 'words', 'readings', 'gramidx', 'grambank', 'applybank']) {
+for (const p of ['quiz', 'words', 'readings', 'gramidx', 'grambank', 'applybank', 'wordbank']) {
   const t = fs.readFileSync(file(p), 'utf8');
   for (let i = t.indexOf('君'); i >= 0; i = t.indexOf('君', i + 1)) {
     if (/^[^<>{}|]*(?:<rt|\|)/.test(t.slice(i + 1, i + 20))) continue;

@@ -553,7 +553,7 @@
         var b = document.body;
         if (typeof focusCounting === 'function' && focusCounting()) return 'focus';
         if (b.classList.contains('in-quiz') || b.classList.contains('mock-open')) return 'quiz';
-        if (b.classList.contains('gx-quiz-on')) return 'quiz';            // 文型クイズ
+        if (b.classList.contains('gx-quiz-on')) return 'quiz';            // 文型クイズ, 文字・語彙クイズ
         var ar = document.getElementById('ar-view');
         if (ar && ar.classList.contains('active')) return 'read';
         var fv = document.getElementById('flash-view');
@@ -1360,7 +1360,7 @@
         ws.hidden = !window.MogiTown || !window.MogiGarden;
         ws.querySelectorAll('button').forEach(function(b) { b.classList.toggle('active', b.dataset.w === (dev ? gdViewWorld() : worldActive())); });
         GD.view.querySelector('.gd-info').innerHTML = gdInfoHtml(s, shown, dev) +
-            (dev ? '' : '<div class="gd-today">今日 ' + gdFmt(s.today) + '　問題・読解・模試・単語帳のゲーム・文型クイズを開いて手を動かしている時間だけを数えます。' +
+            (dev ? '' : '<div class="gd-today">今日 ' + gdFmt(s.today) + '　問題・読解・模試・単語帳のゲーム・文型や文字・語彙のクイズを開いて手を動かしている時間だけを数えます。' +
             (window.MogiTown ? '育つのは選んでいる方だけです（上の「庭・町」で切り替え。もう一方はそのまま残ります）。' : '') + '</div>');
         GD.view.querySelector('.gd-back').hidden = dev || GD.preview == null;
         // only what has been reached is shown; the stages still to come are ？？？ with the time they need
@@ -2323,6 +2323,7 @@
     function setNav(tab, sub) {
         if (tab === 'review') { if (sub === 'words') { tab = 'words'; sub = undefined; } else tab = 'learn'; }     // the old 復習 tab
         if (activeDeck && tab !== 'words') switchDeck(null);
+        if (tab !== 'words') vqDeck = null;
         if (homeReturn && !(homeReturn.tab === tab && homeReturn.sub === sub)) homeReturn = null;
         navTab = tab;
         if (grammarView) grammarView.style.display = 'none';          // 文型さくいん: every other page hides it on the way in
@@ -4196,7 +4197,8 @@
             var meta = escapeHtml((bk.publisher ? bk.publisher + '・' : '') + (bk.schedule && bk.schedule.length ? bk.schedule.length + (bk.unit || '日分') + '・' : '') + d.words.length + '語');
             html += card(d.id, deckTitleHtml(d.title), meta, cover, bk.color || DECK_INK[i % DECK_INK.length], saved, d.words.length, !!(bk.schedule && bk.schedule.length));
         });
-        box.innerHTML = '<div class="wl-modes-label">単語帳を選ぶ</div>' + (WORD_DECKS.length > 1 ? deckSortHtml() : '') + '<div class="wl-shelf-list">' + html + '</div>';
+        box.innerHTML = vqEntryHtml() + '<div class="wl-modes-label">単語帳を選ぶ</div>' + (WORD_DECKS.length > 1 ? deckSortHtml() : '') + '<div class="wl-shelf-list">' + html + '</div>';
+        document.getElementById('vq-open').addEventListener('click', vqSetup);
         box.querySelectorAll('.wl-shelf-head').forEach(function(h) { h.addEventListener('click', function() {
             var id = h.parentNode.dataset.deck, d = deckById(id);
             if (deckEditing && id) return;
@@ -5888,7 +5890,8 @@
         if (wordlistView.style.display !== 'none') renderWordListItems();
     }
 
-    // Where a picked word was found: a question (its id), the 上級読解 text (book・title) or the 文型クイズ (the pattern asked).
+    // Where a picked word was found: a question (its id), the 上級読解 text (book・title), the 文型クイズ (the pattern asked) or the
+    // 文字・語彙クイズ.
     // In the 文型クイズ, once the question is answered the sentence kept with the word is the 正しい文 (the question's own
     // still has its gap, or the pieces in the order you put them); before that it is what is on the screen.
     function pressPlace(block, text, start, end) {
@@ -5896,7 +5899,7 @@
         if (block.closest('#ar-view')) place.source = arSource();
         else if (block.closest('.gx-qz') || (block.closest('#blank-popup') && blankPopup.getAttribute('data-gx'))) {
             var q = typeof gidxQuiz !== 'undefined' && gidxQuiz && (gidxQuiz.view != null ? gidxQuiz.past[gidxQuiz.view].q : gidxQuiz.cur);
-            place.source = '文型クイズ' + (q && q.e ? '・' + q.e.n : q && q.t === 'pass' ? '・文章の文法' : '');
+            place.source = q && q.w ? '文字・語彙クイズ' : '文型クイズ' + (q && q.e ? '・' + q.e.n : q && q.t === 'pass' ? '・文章の文法' : '');
             var fullEl = document.querySelector('#gx-qz-ex .mx-ex.gx-ext');
             if (fullEl && !block.closest('#gx-qz-ex')) {
                 var full = collectText(fullEl).text, at = full.indexOf(text.slice(start, end));
@@ -8330,6 +8333,7 @@
     function showWordList() {
         setAnswerMode(false);
         setNav('words');
+        if (vqDeck) { var was = vqDeck; vqDeck = null; switchDeck(was[0]); wlWeek = was[1]; syncDaySelect(); }          // back from the 文字・語彙クイズ: the book that was open
         quizView.style.display = 'none'; dashboardView.style.display = 'none'; statsView.style.display = 'none'; bookmarksView.style.display = 'none'; mistakesView.style.display = 'none'; settingsView.style.display = 'none';
         wordlistView.style.display = 'block';
         closePopup();
@@ -18831,7 +18835,7 @@
     var gidxState = { q: '', missed: false, lv: 0, open: -1, tag: '', by: 'kana', gopen: {} };          // kept while the app is open: the search, the filters, the open entry, the open groups
     try { if (localStorage.getItem(GIDX_BY_KEY) === 'fn') gidxState.by = 'fn'; } catch (e) {}
     var gidxFG = [], gidxFT = [], gidxFgName = {}, gidxFtName = {};
-    var gidxQuiz = null;          // 文型クイズ in progress: { items: [{ i, t }], pos, log, cur, past, view } (past, view: see gidxQzHist)
+    var gidxQuiz = null;          // 文型クイズ in progress: { items: [{ i, t }], pos, log, cur, past, view } (past, view: see gidxQzHist); with w: 1 a 文字・語彙クイズ (see vqSetup)
     var GIDX_ROWS = ['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ', 'まみむめも', 'やゆよ', 'らりるれろ', 'わをん'];
     var GIDX_SMALL = { 'ぁ': 'あ', 'ぃ': 'い', 'ぅ': 'う', 'ぇ': 'え', 'ぉ': 'お', 'っ': 'つ', 'ゃ': 'や', 'ゅ': 'ゆ', 'ょ': 'よ', 'ゎ': 'わ' };
     var GIDX_KINDS = ['尊敬語', '謙譲語', '丁寧語', '依頼'];
@@ -19369,17 +19373,19 @@
     var GIDX_WRONG_WITHIN = 3, gidxRetry = false;      // gidxRetry: まちがえた文型だけ もう一度 is being drawn, so a wrong answer is due now
     // [0 answered wrong and due · 1 never asked · 2 rested long enough · 3 still resting · 4 answered wrong, its quiz
     //  not yet come; questions answered since]
-    function gidxQRank(key) {
-        var r = gidxSeen.q[key]; if (!r) return [1, 0];
-        var age = gidxSeen.n - r[0];
-        if (!(r[1] > 0)) return [r[2] > (gidxSeen.z || 0) && !gidxRetry ? 4 : 0, age];
+    // (S: the record to look in — gidxSeen, or the 文字・語彙クイズ's)
+    function gidxQRank(key, S) {
+        S = S || gidxSeen;
+        var r = S.q[key]; if (!r) return [1, 0];
+        var age = S.n - r[0];
+        if (!(r[1] > 0)) return [r[2] > (S.z || 0) && !gidxRetry ? 4 : 0, age];
         return [age >= GIDX_REST[Math.min(r[1], GIDX_REST.length) - 1] ? 2 : 3, age];
     }
     // the order questions are taken in by rank: one answered wrong and due, never asked, rested long enough, then (when
     // all are resting) one answered wrong whose quiz has not come before one still resting
     function gidxQOrd(rank) { return rank === 4 ? 2.5 : rank; }
     // how many questions have a rank in ranks
-    function gidxRankN(ranks) { return Object.keys(gidxSeen.q).filter(function(k) { return ranks.indexOf(gidxQRank(k)[0]) >= 0; }).length; }
+    function gidxRankN(ranks, S) { return Object.keys((S || gidxSeen).q).filter(function(k) { return ranks.indexOf(gidxQRank(k, S)[0]) >= 0; }).length; }
     // ----- 文型クイズ badges: what the quiz itself does not keep (jlptGramBadge) -----
     // { n: questions answered (each blank of a passage counts), run / best: right answers in a row (the longest),
     //   perfect: quizzes of 10 or more all right, p30: one of 30 all right, fix: { pattern: 1 } answered wrong and later
@@ -19417,15 +19423,16 @@
         return { n: g.n || 0, best: g.best || 0, perfect: g.perfect || 0, p30: !!g.p30, fixed: Object.keys(g.fix).length, pass: Object.keys(g.pass).length, passTotal: passTotal,
                  learned: names.filter(function(k) { return log[k][0] >= 2; }).length, met: Math.min(total, names.length), total: total };
     }
-    function gidxQMark(key, ok) {
+    function gidxQMark(key, ok, S, store) {          // S, store: the 文字・語彙クイズ's record and where it is kept
         if (!key) return;
-        var r = gidxSeen.q[key];
-        gidxSeen.n++;
-        gidxSeen.q[key] = ok ? [gidxSeen.n, (r && r[1] > 0 ? r[1] : 0) + 1] : [gidxSeen.n, 0, (gidxSeen.z || 0) + 1 + Math.floor(Math.random() * GIDX_WRONG_WITHIN)];
-        gidxStore(GIDX_REST_KEY, gidxSeen);
+        S = S || gidxSeen;
+        var r = S.q[key];
+        S.n++;
+        S.q[key] = ok ? [S.n, (r && r[1] > 0 ? r[1] : 0) + 1] : [S.n, 0, (S.z || 0) + 1 + Math.floor(Math.random() * GIDX_WRONG_WITHIN)];
+        gidxStore(store || GIDX_REST_KEY, S);
     }
     // a new quiz begins (not a quiz taken up again, and not まちがえた文型だけ もう一度)
-    function gidxQuizCount() { gidxSeen.z = (gidxSeen.z || 0) + 1; gidxStore(GIDX_REST_KEY, gidxSeen); }
+    function gidxQuizCount(S, store) { S = S || gidxSeen; S.z = (S.z || 0) + 1; gidxStore(store || GIDX_REST_KEY, S); }
     // every question pattern e has in kind t (under the 難易度 chosen): [{ b: its place in the 問題集 list, key }]
     function gidxQCands(e, t) {
         if (!gidxCanAsk(e, t)) return [];
@@ -19482,6 +19489,7 @@
     var GIDX_QZ_RESUME_KEY = 'jlptGramQuizResume';
     function gidxQzSave() {
         var Q = gidxQuiz; if (!Q) return;
+        if (Q.w) { vqSave(); return; }
         var pos = Q.pos + (Q.answered ? 1 : 0);
         try {
             if (pos >= Q.items.length) { localStorage.removeItem(GIDX_QZ_RESUME_KEY); return; }
@@ -19799,7 +19807,7 @@
             return answered ? '<span class="context-fill">' + gidxRuby(p) + '</span>' : BLANK_HTML;
         }) + '</span>';
     }
-    function gidxQuizTop() { return '<div class="quiz-topbar"><button class="quiz-close gx-qz-quit" aria-label="終了して戻る">×</button><span class="quiz-title">文型クイズ</span></div>'; }
+    function gidxQuizTop() { return '<div class="quiz-topbar"><button class="quiz-close gx-qz-quit" aria-label="終了して戻る">×</button><span class="quiz-title">' + (gidxQuiz && gidxQuiz.w ? '文字・語彙クイズ' : '文型クイズ') + '</span></div>'; }
     // a question screen of the quiz, laid out as the app's question screen: top bar, progress (a passage shows the questions
     // it covers: 6–10 / 10), the kind, the difficulty of a 問題集 problem (d), the direction; body (the question, and the
     // places for the feedback and the 解説), and 次の問題へ fixed at the bottom
@@ -19809,10 +19817,10 @@
             '<div class="question-header"><div class="q-progress-row">' +
             '<div class="q-progress" role="progressbar" aria-valuemin="1" aria-valuemax="' + at.total + '" aria-valuenow="' + at.to + '"><div class="q-progress-fill" style="width:' + Math.round(at.to / at.total * 100) + '%"></div></div>' +
             '<span class="q-progress-label">' + (at.from < at.to ? at.from + '–' : '') + at.to + ' / ' + at.total + '</span></div>' +
-            '<div style="display: flex; justify-content: space-between; align-items: center; width: 100%;"><span class="question-type">文型さくいん - ' + gidxKindName(kind) + '</span>' +
+            '<div style="display: flex; justify-content: space-between; align-items: center; width: 100%;"><span class="question-type">' + (Q.w ? '文字・語彙 - ' + vqKindName(kind) : '文型さくいん - ' + gidxKindName(kind)) + '</span>' +
             (d ? '<span class="gx-qz-diff" style="--lv:' + DIFF_COLORS[d - 1] + '">' + DIFF_NAMES[d - 1] + '</span>' : '') + '</div>' +
-            '<div class="direction-box">' + dirHtml(GIDX_QZ_DIR[kind]) + '</div></div>' + body + '</div>' +
-            '<footer class="gx-qz-footer"><button class="gx-next" disabled>' + (Q.view != null ? '現在の問題に戻る' : Q.pos + 1 >= Q.items.length ? '結果を見る' : '次の問題へ') + '</button></footer>' +
+            '<div class="direction-box">' + dirHtml((Q.w ? VQ_DIR : GIDX_QZ_DIR)[kind]) + '</div></div>' + body + '</div>' +
+            '<footer class="gx-qz-footer"><button class="gx-next" disabled>' + (Q.view != null ? (Q.pos >= Q.items.length ? '結果に戻る' : '現在の問題に戻る') : Q.pos + 1 >= Q.items.length ? '結果を見る' : '次の問題へ') + '</button></footer>' +
             '<div class="gx-qz-hist"><button class="history-title history-toggle">解答履歴 <span class="gx-qz-hn"></span><span class="history-chevron">▸</span></button><div class="history-list"></div></div></div>';
     }
     // 解答履歴 under 次の問題へ, as on the other question screens (their look, and one open / closed setting for all): how many
@@ -19868,7 +19876,7 @@
     // its × (back to the index) and 次の問題へ (to the next question once answered() says so); returns 次の問題へ
     function gidxQzBind(answered) {
         var Q = gidxQuiz, next = grammarContent.querySelector('.gx-next');
-        grammarContent.querySelector('.gx-qz-quit').addEventListener('click', function() { blankPopup.classList.remove('active'); showGrammarIndex(); });
+        grammarContent.querySelector('.gx-qz-quit').addEventListener('click', function() { blankPopup.classList.remove('active'); if (Q.w) vqSetup(); else showGrammarIndex(); });
         next.addEventListener('click', function() {
             if (!answered()) return;
             blankPopup.classList.remove('active');
@@ -19888,7 +19896,7 @@
         myWords().forEach(function(e) {
             var places = [e].concat(e.others || []), seen = {};
             places.forEach(function(p) {
-                if (!p.context || p.qid || q.wctx.indexOf(p.context) < 0 || String(p.source || '').indexOf('文型クイズ') !== 0) return;
+                if (!p.context || p.qid || q.wctx.indexOf(p.context) < 0 || !/^(?:文型|文字・語彙)クイズ/.test(p.source || '')) return;
                 var at = full.indexOf(e.word);
                 p.context = at >= 0 ? contextAround(full, at, at + e.word.length) : contextAround(full, 0, 1); changed = true;
             });
@@ -19906,6 +19914,7 @@
     function gidxQuizRender() {
         var Q = gidxQuiz; if (!Q) return;
         if (!Q.past) Q.past = [];
+        if (Q.w) { vqRender(); return; }
         if (Q.pos >= Q.items.length) { gidxQzForget(); gidxQuizResult(); return; }
         var at = Q.view != null ? Q.view : Q.pos, was = Q.past[at];          // was: the question already answered, shown again (see gidxQzHist)
         if (Q.items[at].t === 'pass') { gidxPassRender(); return; }
@@ -20153,6 +20162,319 @@
         grammarContent.querySelector('.gx-qz-again').addEventListener('click', function() { gidxQuizStart(); window.scrollTo(0, 0); });
         grammarContent.querySelector('.gx-qz-set').addEventListener('click', function() { gidxQuizSetup(); });
         grammarContent.querySelector('.gx-qz-back').addEventListener('click', function() { showGrammarIndex(); });
+    }
+
+    // ===== 文字・語彙クイズ: questions about the words of the word books, asked as the test asks them =====
+    // Opened from the top of the 単語 page. It is played on the 文型クイズ's screens: the frame, 解答履歴, 正しい文, the setup page's
+    // look and the rules by which a question rests and comes back are the same functions; gidxQuiz with w: 1 is a quiz of
+    // this kind ({ w: 1, items: [{ t, k }], … }), and what differs is here. The questions are in wordbank.*.js (its head says
+    // how a row is laid out), written for the app: none is a question of a book. A row names a word-book card, and the
+    // sentence, its Korean, the word, its reading and its Korean meaning are that card's.
+    //   y  漢字読み: the word is underlined in its sentence, choose its reading
+    //   b  文脈規定: the word is taken out of its sentence, choose it among four of the same form
+    // What is kept: VQ_REST_KEY, laid out as GIDX_REST_KEY, by the question's kind and card id (y:spd1-101-034); it is not
+    // part of the 統計. 苦手 = words missed in the 文字・語彙 questions of the 教材, and words whose last answer here was wrong.
+    var VQ_SRC = 'wordbank.afeea30a.js', VQ_N = 4000, vqBank = null, vqLoading = false, vqWaiters = [];          // VQ_N: how many there are, for the 単語 page (check-data compares it)
+    var VQ_KINDS = [['y', '漢字読み', '下線の読み方を選ぶ'], ['b', '文脈規定', '（　）の言葉を選ぶ']];
+    var VQ_IDS = VQ_KINDS.map(function(t) { return t[0]; });
+    var VQ_DIR = { y: '＿＿＿の言葉の読み方として最もよいものを、1・2・3・4から一つ選びなさい。', b: '（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。' };
+    var VQ_REST_KEY = 'jlptWordQuizRest', VQ_SET_KEY = 'jlptWordQuizSet', VQ_RESUME_KEY = 'jlptWordQuizResume';
+    var vqSeen = (function() { var r = loadJSON(VQ_REST_KEY, null); return r && r.q && typeof r.q === 'object' && r.n >= 0 ? r : { v: 1, n: 0, q: {} }; })();
+    var vqSet = loadJSON(VQ_SET_KEY, null) || {};
+    var vqDeck = null;          // the word book that was open when the quiz was opened, and its days: open again on the way back (words picked in the quiz go to マイ単語帳)
+    function vqKindName(t) { return VQ_KINDS[VQ_IDS.indexOf(t)][1]; }
+    function vqLoad(cb) {
+        if (vqBank) { cb(); return; }
+        vqWaiters.push(cb);
+        if (vqLoading) return;
+        vqLoading = true;
+        var sc = document.createElement('script'), done = function(failed) {
+            vqLoading = false;
+            if (!failed && window.MogiWordBank) {
+                var card = {}, B = window.MogiWordBank, by = {}, list = [];
+                WORD_DECKS.forEach(function(d) { d.words.forEach(function(w) { card[w.id] = w; }); });
+                VQ_IDS.forEach(function(t) { (B[t] || []).forEach(function(a) {
+                    var c = card[a[2]], y = t === 'y', x; if (!c) return;
+                    x = { t: t, k: t + ':' + a[2], d: a[0], lv: a[1], c: c, f: a[3], opts: y ? [a[4]].concat(a[5]) : [a[3]].concat(a[4]), pt: a[y ? 6 : 5], why: a[y ? 7 : 6], jp: a[y ? 8 : 7] };
+                    x.rd = y ? a[4] : c.word === a[3] ? c.reading : readingFrom(a[3], c.word, c.reading || '');          // the reading of the word as it stands in the sentence
+                    by[x.k] = x; list.push(x);
+                }); });
+                vqBank = { by: by, list: list };
+            }
+            if (sc.parentNode && failed) sc.parentNode.removeChild(sc);
+            var w = vqWaiters; vqWaiters = []; w.forEach(function(f) { try { f(!vqBank); } catch (e) {} });
+        };
+        sc.src = VQ_SRC;
+        sc.onload = function() { done(false); };
+        sc.onerror = function() { done(true); };
+        document.head.appendChild(sc);
+    }
+    // The words missed in the 文字・語彙 questions of the 教材, as asked and in their 辞書形; made again when more has been answered
+    var vqMiss = null, vqMissN = '';
+    function vqStem(w) { return String(w || '').replace(/^(..+?)(?:する|な|に|と|だ)$/, '$1'); }          // 把握する, 相応な, 未然に: the word without what it takes
+    function vqMissed() {
+        var now = attemptLog.length + '|' + Object.keys(userAnswers).length;
+        if (vqMiss && vqMissN === now) return vqMiss;
+        var ids = {}, set = {};
+        attemptLog.forEach(function(a) { if (!a.ok) ids[a.id] = 1; });
+        getMistakeQuestions().forEach(function(q) { ids[q.id] = 1; });
+        Object.keys(ids).forEach(function(id) {
+            var q = findQuestion(id); if (!q || !/^(?:Kanji Reading|Orthography|Context|Paraphrases|Usage)$/.test(q.type)) return;
+            var u = (/<u>([\s\S]*?)<\/u>/.exec(q.sentence || '') || [])[1], w = q.type === 'Context' || q.type === 'Orthography' ? (q.options || [])[q.correct] : u;
+            w = String(w || '').replace(/<rt>[\s\S]*?<\/rt>/g, '').replace(/<[^>]*>/g, '').replace(/\{(?:r\|)?([^{}|]*)\|[^{}]*\}/g, '$1').trim();
+            if (!w || w.length > 12) return;
+            set[vqStem(w)] = 1;
+            var d = dictionaryForm(w); if (d && d.form) set[vqStem(d.form)] = 1;
+        });
+        vqMissN = now;
+        return vqMiss = set;
+    }
+    function vqWeak(x, m) { var r = vqSeen.q[x.k]; return !!(m[vqStem(x.c.word)] || m[vqStem(x.f)] || (r && r[1] === 0)); }
+    // (m: vqMissed(), taken once for a whole list)
+    // the questions of the kinds pressed, in that range (all, 1, 2, weak) and under the 難易度 chosen
+    function vqPool(S, range) {
+        var m = range === 'weak' ? vqMissed() : null;
+        return vqBank.list.filter(function(x) {
+            return S.types.indexOf(x.t) >= 0 && (!S.d || (S.d >= 4 ? x.d >= 4 : x.d === S.d)) && (range === 'all' || (range === 'weak' ? vqWeak(x, m) : x.lv === +range));
+        });
+    }
+    function vqFixSet() {
+        var S = vqSet;
+        S.types = VQ_IDS.filter(function(t) { return !Array.isArray(S.types) || S.types.indexOf(t) >= 0; });
+        if (['all', '1', '2', 'weak'].indexOf(S.range) < 0) S.range = 'all';
+        if ([10, 20, 30].indexOf(S.n) < 0) S.n = 10;
+        if ([0, 3, 4].indexOf(S.d) < 0) S.d = 0;
+        return S;
+    }
+    // the card at the top of the 単語 page
+    function vqEntryHtml() {
+        var R = loadJSON(VQ_RESUME_KEY, null), on = R && Array.isArray(R.items) && R.pos >= 0 && R.pos < R.items.length;
+        return '<div class="wl-modes-label">クイズ</div><section class="lib-card vq-entry"><button class="lib-head" id="vq-open"><span class="lib-cover vq-cover" aria-hidden="true"><span>語彙</span></span>' +
+            '<span class="lib-head-text"><span class="lib-title">文字・語彙クイズ</span><span class="lib-meta">漢字読み・文脈規定　' + VQ_N.toLocaleString() + '問</span>' +
+            (on ? '<span class="lib-meta vq-left">前回のつづき：' + R.items.length + '問中 ' + (R.pos + 1) + '問目から</span>' : '') + '</span><span class="lib-chevron" aria-hidden="true">›</span></button></section>';
+    }
+    function vqOnScreen() { return navActiveTab() === 'words' && grammarView.style.display === 'block'; }
+    // the setup page (the 文型クイズ's, with this quiz's kinds and ranges)
+    function vqSetup() {
+        if (activeDeck) { vqDeck = [activeDeck, wlWeek]; switchDeck(null); }
+        setAnswerMode(false);
+        setNav('words');
+        quizView.style.display = 'none'; dashboardView.style.display = 'none'; statsView.style.display = 'none'; bookmarksView.style.display = 'none'; mistakesView.style.display = 'none'; wordlistView.style.display = 'none'; settingsView.style.display = 'none'; grammarView.style.display = 'block'; closePopup();
+        gidxQuizOff();
+        if (!vqBank) {
+            grammarContent.innerHTML = '<div class="empty-bookmarks">読み込み中…</div>';
+            vqLoad(function(failed) {
+                if (!vqOnScreen()) return;
+                if (failed) grammarContent.innerHTML = '<div class="empty-bookmarks">問題を読み込めませんでした。通信できるときにもう一度開いてください。</div>'; else vqSetup();
+            });
+            return;
+        }
+        var S = vqFixSet(), left = vqSaved();
+        if (!S.types.length) S.types = VQ_IDS.slice();          // nothing pressed last time: start from both
+        grammarContent.innerHTML = '<div class="gx-qs vq-qs"><div class="gx-title"><h2>文字・語彙クイズ</h2><button class="vq-back">‹ 単語帳</button></div>' +
+            (left ? '<div class="gx-qs-resume" id="gx-qs-resume"><div class="gx-qs-resume-t"><b>前回のつづき</b><span><span>' + left.items.length + '問中 ' + (left.log.length + 1) + '問目から</span> <span>' +
+                left.log.filter(function(l) { return l.ok; }).length + ' / ' + left.log.length + ' 正解</span></span></div>' +
+                '<button class="gx-qs-resume-go">つづける</button><button class="gx-qs-resume-x" aria-label="前回のクイズを消す">×</button></div>' : '') +
+            '<div class="gx-qs-h">出題形式<span>押した形式がまざって出ます</span></div><div class="gx-qs-types">' + VQ_KINDS.map(function(t) {
+                return '<button class="gx-qs-type" data-t="' + t[0] + '" aria-pressed="false"><b>' + t[1] + '</b><span>' + t[2] + '</span></button>';
+            }).join('') + '</div>' +
+            '<div class="gx-qs-set">' + [['範囲', 'r', [['all', 'すべて'], ['1', 'N1'], ['2', 'N2'], ['weak', '苦手']]], ['難易度', 'd', [[0, 'すべて'], [3, 'N1標準'], [4, 'むずかしい']]], ['問題数', 'n', [[10, '10問'], [20, '20問'], [30, '30問']]]].map(function(g) {
+                return '<div class="gx-qs-h" id="gx-qs-l' + g[1] + '">' + g[0] + '</div><div class="gx-qs-grid" role="group" aria-labelledby="gx-qs-l' + g[1] + '">' + g[2].map(function(o) {
+                    return '<button class="gx-qs-chip" data-' + g[1] + '="' + o[0] + '" aria-pressed="false">' + o[1] + (g[1] === 'r' ? '<i></i>' : '') + '</button>';
+                }).join('') + '</div>';
+            }).join('') + '</div>' +
+            '<details class="gx-qs-how"><summary><span id="gx-qs-rest"></span><span class="gx-qs-how-t">しくみ</span></summary><ul>' + [
+                '<b>問題</b>は、単語帳の言葉と例文から作ったこのアプリの問題です。教材や模試の問題は出ません。',
+                '<b>正解した問題</b>はしばらく休みます。次に出るのは' + GIDX_REST[0] + '問よりあと（2回つづけて正解なら' + GIDX_REST[1] + '問、3回からは' + GIDX_REST[2].toLocaleString() + '問よりあと）です。',
+                '<b>まちがえた問題</b>は、このあと' + GIDX_WRONG_WITHIN + '回のクイズのうちにまた出ます。',
+                '<b>範囲</b>の数字は、選んだ形式と難易度の問題の数です。<b>苦手</b>は、教材の文字・語彙の問題でまちがえた言葉と、このクイズで最後にまちがえた言葉です。苦手な言葉は、ほかの範囲でも多めに出ます。',
+                '問題・選択肢・例文の<b>言葉を長押し</b>すると、単語帳に追加できます（マウスならドラッグかダブルクリック）。'
+            ].map(function(x) { return '<li>' + x + '</li>'; }).join('') + '</ul></details>' +
+            '<div class="gx-qs-bar"><div class="gx-qs-note" id="gx-qs-note" hidden></div><button class="practice-btn gx-qs-go">はじめる</button></div></div>';
+        var all = function(sel, f) { grammarContent.querySelectorAll(sel).forEach(f); };
+        var chip = function(b) { return b.hasAttribute('data-r') ? ['range', b.getAttribute('data-r')] : b.hasAttribute('data-d') ? ['d', +b.getAttribute('data-d')] : ['n', +b.getAttribute('data-n')]; };
+        var sync = function() {
+            all('.gx-qs-type', function(b) { gidxPressed(b, S.types.indexOf(b.getAttribute('data-t')) >= 0); });
+            all('.gx-qs-chip', function(b) { var c = chip(b); gidxPressed(b, S[c[0]] === c[1]); });
+            all('.gx-qs-chip[data-r]', function(b) { b.querySelector('i').textContent = vqPool(S, b.getAttribute('data-r')).length.toLocaleString(); });
+            var pool = vqPool(S, S.range), total = Math.min(pool.length, S.n), go = grammarContent.querySelector('.gx-qs-go'), nt = document.getElementById('gx-qs-note');
+            var free = pool.filter(function(x) { return gidxQRank(x.k, vqSeen)[0] < 3; }).length, restN = gidxRankN([3], vqSeen), wrongN = gidxRankN([0, 4], vqSeen);
+            go.disabled = !total;
+            go.textContent = total ? 'はじめる（' + total + '問）' : S.types.length ? 'はじめる' : '出題形式をえらんでください';
+            nt.textContent = !S.types.length ? ''
+                : !total && S.range === 'weak' ? '苦手な言葉はまだありません。教材の文字・語彙の問題やこのクイズでまちがえると、ここから出題できます。'
+                : !total ? 'この組み合わせで出せる問題はありません。'
+                : free < total ? 'この範囲で休んでいない問題は' + free + '問です。足りない' + (total - free) + '問は、いちばん長く休んでいる問題から出します。' : '';
+            nt.hidden = !nt.textContent;
+            document.getElementById('gx-qs-rest').innerHTML = (restN ? '<span>正解して休み中 <b>' + restN.toLocaleString() + '</b></span>' : '') + (wrongN ? '<span>まちがえて再出題待ち <b>' + wrongN.toLocaleString() + '</b></span>' : '') || '<span>くり返し出題について</span>';
+            gidxStore(VQ_SET_KEY, S);
+        };
+        all('.gx-qs-type', function(b) { b.addEventListener('click', function() {
+            var t = b.getAttribute('data-t'), at = S.types.indexOf(t);
+            if (at >= 0) S.types.splice(at, 1); else S.types.push(t);
+            sync();
+        }); });
+        all('.gx-qs-chip', function(b) { b.addEventListener('click', function() { var c = chip(b); S[c[0]] = c[1]; sync(); }); });
+        grammarContent.querySelector('.vq-back').addEventListener('click', function() { showWordList(); });
+        var rs = document.getElementById('gx-qs-resume');
+        if (rs) {
+            rs.querySelector('.gx-qs-resume-go').addEventListener('click', function() { if (!vqResume()) { vqForget(); vqSetup(); } });
+            rs.querySelector('.gx-qs-resume-x').addEventListener('click', function() { vqForget(); if (rs.parentNode) rs.parentNode.removeChild(rs); });
+        }
+        grammarContent.querySelector('.gx-qs-go').addEventListener('click', function() { vqStart(); });
+        sync();
+        window.scrollTo(0, 0);
+    }
+    // Which questions a quiz asks: every one answered wrong and due; up to a fifth of the quiz ones answered right whose rest is
+    // over; then 苦手 words not asked yet (with these the first half at most, unless 範囲 is 苦手); then others not asked yet.
+    // The kinds pressed get equal shares, and no two 漢字読み of a quiz have a kanji in common (the 解説 of one would tell the
+    // other). Only when that is not enough are these two rules dropped, and last of all come the questions still resting.
+    // only: the keys to ask again (まちがえた問題をもう一度)
+    function vqStart(only) {
+        gidxRetry = !!only;
+        try { vqDraw(only); } finally { gidxRetry = false; }
+    }
+    function vqDraw(only) {
+        var S = vqFixSet(), out = [];
+        if (only) out = shuffleInPlace(only.map(function(k) { return vqBank.by[k]; }).filter(Boolean));
+        else {
+            gidxQuizCount(vqSeen, VQ_REST_KEY);
+            var by = [[], [], [], [], []], cap = Math.ceil(S.n / Math.max(1, S.types.length)), got = {}, kanji = {}, inn = {};
+            shuffleInPlace(vqPool(S, S.range)).forEach(function(x) { var r = gidxQRank(x.k, vqSeen); by[r[0]].push([x, r[1]]); });
+            [3, 4].forEach(function(r) { by[r].sort(function(a, b) { return b[1] - a[1]; }); });
+            var take = function(list, n, loose) {
+                for (var i = 0; i < list.length && n > 0 && out.length < S.n; i++) {
+                    var x = list[i][0], ks = x.t === 'y' ? Array.from(x.f).filter(function(c) { return GIDX_KANJI.test(c); }) : [];
+                    if (inn[x.k] || (!loose && ((got[x.t] || 0) >= cap || ks.some(function(c) { return kanji[c]; })))) continue;
+                    ks.forEach(function(c) { kanji[c] = 1; }); inn[x.k] = 1; got[x.t] = (got[x.t] || 0) + 1;
+                    out.push(x); n--;
+                }
+            };
+            take(by[0], S.n, true);
+            take(by[2], Math.floor(S.n / 5));
+            var m = vqMissed();
+            if (S.range !== 'weak') take(by[1].filter(function(a) { return vqWeak(a[0], m); }), Math.floor(S.n / 2) - out.length);
+            [false, true].forEach(function(loose) { take(by[1], S.n, loose); take(by[2], S.n, loose); });
+            take(by[4], S.n, true); take(by[3], S.n, true);
+            shuffleInPlace(out);
+        }
+        if (!out.length) return;
+        gidxQuiz = { w: 1, items: out.map(function(x) { return { t: x.t, k: x.k }; }), pos: 0, log: [], cur: null, retry: !!only, past: [], view: null };
+        document.body.classList.add('gx-quiz-on');
+        gidxQuizRender();
+        window.scrollTo(0, 0);
+    }
+    // a quiz left midway, as in the 文型クイズ: written at every question and every answer, gone once the result is shown
+    function vqSave() {
+        var Q = gidxQuiz; if (!Q) return;
+        var pos = Q.pos + (Q.answered ? 1 : 0);
+        try {
+            if (pos >= Q.items.length) { vqForget(); return; }
+            localStorage.setItem(VQ_RESUME_KEY, JSON.stringify({ v: 1, at: Date.now(), pos: pos, cur: !Q.answered && Q.cur ? Q.cur : null, retry: Q.retry ? 1 : 0,
+                items: Q.items.map(function(it) { return it.k; }), log: Q.log.map(function(l) { return l.ok ? 1 : 0; }), past: Q.past.slice(0, pos) }));
+        } catch (e) {}
+    }
+    function vqForget() { try { localStorage.removeItem(VQ_RESUME_KEY); } catch (e) {} }
+    function vqSaved() {
+        var R = loadJSON(VQ_RESUME_KEY, null), okQ = function(q, k) { return q && q.k === k && Array.isArray(q.ord) && q.ord.slice().sort().join('') === '0123'; };
+        if (!R || !vqBank || !Array.isArray(R.items) || !Array.isArray(R.log) || !Array.isArray(R.past)) return null;
+        if (R.items.some(function(k) { return !vqBank.by[k]; }) || !(R.pos >= 0 && R.pos < R.items.length) || R.log.length !== R.pos || R.past.length !== R.pos) return null;
+        if (R.past.some(function(w, p) { return !w || !okQ(w.q, R.items[p]) || !(w.pick >= 0 && w.pick < 4); })) return null;
+        var items = R.items.map(function(k) { return { t: k.charAt(0), k: k }; });
+        return { items: items, pos: R.pos, log: R.log.map(function(ok, p) { return { t: items[p].t, k: items[p].k, ok: !!ok }; }), cur: okQ(R.cur, R.items[R.pos]) ? R.cur : null, retry: !!R.retry, past: R.past };
+    }
+    function vqResume() {
+        var R = vqSaved(); if (!R) return false;
+        gidxQuiz = { w: 1, items: R.items, pos: R.pos, log: R.log, cur: R.cur, retry: R.retry, past: R.past, view: null };
+        document.body.classList.add('gx-quiz-on');
+        gidxQuizRender();
+        window.scrollTo(0, 0);
+        return true;
+    }
+    // the sentence with the word underlined (漢字読み) or taken out (文脈規定; answered: the word in its place)
+    function vqSentence(x, answered) {
+        var s = x.c.context, i = s.indexOf(x.f), a = escapeHtml(s.slice(0, i)), z = escapeHtml(s.slice(i + x.f.length));
+        return '<span class="gx-ext">' + (x.t === 'y' ? a + '<u>' + escapeHtml(x.f) + '</u>' + z
+            : boxMarks(a + '\u0001' + z, '\\u0001', function() { return answered ? '<span class="context-fill">' + escapeHtml(x.f) + '</span>' : BLANK_HTML; })) + '</span>';
+    }
+    // the 解説: the sentence whole (its word with its reading; 読む, 한국어), the word in its 辞書形 with its reading and level, its
+    // meaning, ポイント, and what is wrong with each other choice, your answer marked
+    function vqExplain(x, q, pick) {
+        var c = x.c, i = c.context.indexOf(x.f), fu = furiganaHtml(x.f, x.rd), ko = !c.meaning ? '' : !x.jp ? '<span lang="ko">' + escapeHtml(c.meaning) + '</span>' : getSetting('showKorean', true) ? '<span class="explain-kr" lang="ko">' + escapeHtml(c.meaning) + '</span>' : '';
+        var full = escapeHtml(c.context.slice(0, i)) + '<b>' + fu + '</b>' + escapeHtml(c.context.slice(i + x.f.length));
+        var list = q.ord.map(function(o, k) {
+            if (o === 0) return '';
+            var why = x.why[o - 1], w = x.opts[o], m = x.t === 'b' && /^([^（＝]+)(?:（([^）]*)）)?＝([\s\S]*)$/.exec(why), mine = k === pick;
+            // 文脈規定: the word's reading and meaning; a word that stands in another form in the choice is named in its own
+            var tail = !m ? ' ' + escapeHtml(why) : (m[1] === w ? (m[2] ? '（' + escapeHtml(m[2]) + '）' : '') + ' ' : ' ' + escapeHtml(m[1]) + (m[2] ? '（' + escapeHtml(m[2]) + '）' : '') + '：') + escapeHtml(m[3]);
+            return '<li' + (mine ? ' class="explain-mine"' : '') + '>' + CIRCLED[k] + ' <span class="gx-ext">「' + escapeHtml(w) + '」</span>' + tail + (mine ? '<span class="explain-tag">あなたの答え</span>' : '') + '</li>';
+        }).join('');
+        return ['<div class="explain-card mx"><div class="explain-title">解説</div><div class="explain-sub gx-full-h">正しい文 <button class="speak-btn gx-say-all">' + VP_ICON + ' 読む</button>' +
+            (c.ctxTr ? '<button class="gx-ko-btn" aria-expanded="false">한국어</button>' : '') + '</div><div class="mx-ex gx-ext gx-full">' + full + '</div>' + (c.ctxTr ? '<div class="gx-ko" lang="ko" hidden>' + escapeHtml(c.ctxTr) + '</div>' : '') +
+            '<div class="mx-head"><b>' + escapeHtml(c.word) + '</b>' + (hasKanji(c.word) && c.reading ? '<span class="vq-rd">' + escapeHtml(c.reading) + '</span>' : '') + gidxLv(x) + '</div>' +
+            '<div class="mx-mean"><span class="mx-k">意味</span>' + escapeHtml(x.jp || '') + ko + '</div>' + (hasKanji(c.word) ? '' : gairaiRow(c.word)) +
+            (x.pt ? '<div class="mx-point">' + escapeHtml(x.pt) + '</div>' : '') + '<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts gx-why">' + list + '</ul></div>',
+            full.replace(/<\/?b>/g, '')];
+    }
+    function vqRender() {
+        var Q = gidxQuiz;
+        if (Q.view == null && Q.pos >= Q.items.length) { vqForget(); vqResult(); return; }
+        var at = Q.view != null ? Q.view : Q.pos, was = Q.past[at], it = Q.items[at], x = vqBank.by[it.k];          // was: already answered, looked at again
+        var q = was ? was.q : Q.cur || (Q.cur = { w: 1, t: it.t, k: it.k, ord: shuffleInPlace([0, 1, 2, 3]) });          // ord[shown place] = which choice (0 is the right one)
+        if (!was) { Q.answered = false; vqSave(); }
+        grammarContent.innerHTML = gidxQzFrame(' vq', it.t, x.d, '<div class="sentence"><span class="sentence-text" id="gx-qz-sent">' + vqSentence(x, false) + '</span></div><div class="options">' + q.ord.map(function(o, k) {
+            return '<button class="option-btn" data-k="' + k + '"><span class="option-prefix">' + CIRCLED[k] + '</span><span class="option-text">' + escapeHtml(x.opts[o]) + '</span></button>';
+        }).join('') + '</div><div class="feedback" id="gx-qz-fb"></div><div id="gx-qz-ex"></div>');
+        var done = false, next = gidxQzBind(function() { return done; }), btns = grammarContent.querySelectorAll('.options .option-btn');
+        var show = function(k) {
+            var ok = q.ord[k] === 0, fb = document.getElementById('gx-qz-fb'), box = document.getElementById('gx-qz-ex'), ex = vqExplain(x, q, k);
+            done = true;
+            btns.forEach(function(b, n) { b.disabled = true; if (q.ord[n] === 0) b.classList.add('correct'); });
+            if (!ok) btns[k].classList.add('incorrect');
+            document.getElementById('gx-qz-sent').innerHTML = vqSentence(x, true);
+            fb.className = 'feedback ' + (ok ? 'correct' : 'incorrect');
+            fb.innerHTML = ok ? '正解！' : '不正解… 正解は「' + escapeHtml(x.opts[0]) + '」です。';
+            box.innerHTML = ex[0];
+            gidxFullBind(box, ex[1]);
+            gidxWordCtx(q);
+            next.disabled = false;
+        };
+        btns.forEach(function(b) { b.addEventListener('click', function() {
+            if (done) return;
+            var k = +b.getAttribute('data-k'), ok = q.ord[k] === 0;
+            vibrateFor(ok);
+            Q.log.push({ t: q.t, k: q.k, ok: ok });
+            Q.past[Q.pos] = { q: q, pick: k, ok: ok };
+            Q.answered = true; vqSave();
+            gidxQMark(q.k, ok, vqSeen, VQ_REST_KEY);
+            show(k);
+            gidxQzHistDraw();
+        }); });
+        if (was) show(was.pick);
+    }
+    // the result; a question in the list opens again as it was answered, with its 解説
+    function vqResult() {
+        var Q = gidxQuiz, n = Q.log.length, right = Q.log.filter(function(l) { return l.ok; }).length, wrong = Q.log.filter(function(l) { return !l.ok; });
+        grammarContent.innerHTML = '<div class="gx-qz vq">' + gidxQuizTop() +
+            '<div class="gx-qz-score"><span>結果</span><b>' + right + '</b> / ' + n + '問正解<i>' + Math.round(right / n * 100) + '%</i></div>' +
+            '<div class="gx-qz-by">' + VQ_KINDS.map(function(t) {
+                var L = Q.log.filter(function(l) { return l.t === t[0]; });
+                return L.length ? '<span>' + t[1] + '　<b>' + L.filter(function(l) { return l.ok; }).length + '</b> / ' + L.length + '</span>' : '';
+            }).join('') + '</div><div class="gx-qz-list">' + Q.log.map(function(l, p) {
+                var x = vqBank.by[l.k], c = x.c;
+                return '<button class="gx-qz-item ' + (l.ok ? 'ok' : 'ng') + '" data-p="' + p + '"><i>' + (l.ok ? '○' : '✕') + '</i><span><b>' + escapeHtml(c.word) + (hasKanji(c.word) && c.reading ? '<span class="vq-rd">' + escapeHtml(c.reading) + '</span>' : '') + '</b>' +
+                    '<span' + (x.jp ? '' : ' lang="ko"') + '>' + escapeHtml(x.jp || c.meaning) + '</span></span></button>';
+            }).join('') + '</div>' +
+            (wrong.length ? '<button class="practice-btn gx-qz-redo">まちがえた' + wrong.length + '問をもう一度</button>' : '') +
+            '<button class="practice-btn' + (wrong.length ? ' sub' : '') + ' gx-qz-again">同じ設定でもう一度</button><button class="practice-btn sub gx-qz-set">設定を変える</button><button class="practice-btn sub gx-qz-back">単語帳にもどる</button></div>';
+        window.scrollTo(0, 0);
+        var on = function(sel, f) { var b = grammarContent.querySelector(sel); if (b) b.addEventListener('click', f); };
+        on('.gx-qz-quit', vqSetup);
+        grammarContent.querySelectorAll('.gx-qz-item').forEach(function(b) { b.addEventListener('click', function() { Q.view = +b.getAttribute('data-p'); gidxQuizRender(); window.scrollTo(0, 0); }); });
+        on('.gx-qz-redo', function() { vqStart(wrong.map(function(l) { return l.k; })); });
+        on('.gx-qz-again', function() { vqStart(); });
+        on('.gx-qz-set', vqSetup);
+        on('.gx-qz-back', function() { showWordList(); });
     }
 
     // ----- 解説 → 文型さくいん: under a 文法 question's 解説, a chip for each pattern it names that the index has (the pattern
