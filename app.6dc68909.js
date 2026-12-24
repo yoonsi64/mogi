@@ -3195,6 +3195,137 @@
         }
     })();
 
+    // ---------- 設定 as a list page (README › How a list page looks) ----------
+    // Each group is a card folded to one line that says what is set; pressed, it opens (all are folded again when 設定 is
+    // opened anew). Inside, a row shows only what is chosen: a word with ▾ that opens the choices as a sheet, or, for on
+    // and off, a word that is blue when on. The rows of buttons (.seg) and the lists (select) stay in the page, hidden:
+    // the word presses them, so all that listens to them works as before, and what they mark is what the word says.
+    var SET_GOALS = [5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 150, 200];
+    var SET_UNIT = { 'set-review-day': '問' };          // a bare number in a row of buttons is said with its unit
+    function setSegText(seg, b) { var t = b ? b.textContent : '—'; return /^\d+$/.test(t) ? t + (SET_UNIT[seg.id] || '') : t; }
+    var SET_SUMS = {
+        'set-g-goal': function(v) { var o = v.exam.options[v.exam.selectedIndex], d = o && o.value && o.value !== 'custom' ? o.textContent.replace(/\s*JLPT.*$/, '').replace(/^\d+年/, '') : '未設定'; return ['試験日 ' + d, '1日 ' + dailyGoal + '問', '復習 ' + v.seg('set-review-day') + '問']; },
+        'set-g-solve': function(v) { return ['自動で次へ ' + v.seg('set-autonext'), 'タイマー ' + v.seg('set-timer'), '読み上げ ' + v.seg('set-tts')]; },
+        'set-g-cards': function(v) { return ['新しいカード ' + v.seg('set-srs-new'), '復習 ' + v.seg('set-srs-rev'), '記憶率 ' + v.seg('set-srs-ret')]; },
+        'set-g-display': function(v) { return ['文字 ' + v.seg('set-size'), v.seg('set-font'), 'ふりがな ' + v.seg('set-furigana'), 'テーマ ' + v.seg('set-theme')]; },
+        'set-g-fun': function(v) { return ['起動画面 ' + v.seg('set-opening-onoff'), '効果音 ' + v.seg('set-omikuji-sound'), '背景 ' + v.seg('set-game-scene')]; },
+        'set-g-you': function(v) { var n = document.getElementById('set-nickname').value.trim(), k = v.seg('set-honorific'); return ['呼び名 ' + (n ? n + (k === 'なし' ? '' : k) : '未設定')]; },
+        'backup-card': function() { return [document.getElementById('backup-status').textContent.trim()]; },
+        'set-g-reset': function() { return ['成績表・全データ']; },
+        'set-g-credits': function() { return ['KanjiVG・AnimCJK・kuromoji.js ほか']; },
+        'dev-card': function() { return ['起動画面・画廊・庭と町・難易度・解説']; }
+    };
+    function setFaceSay() {
+        var say = function(el, t) { if (el.textContent !== t) el.textContent = t; };
+        settingsView.querySelectorAll('.set-face').forEach(function(f) {
+            var id = f.getAttribute('data-for'), el = document.getElementById(id); if (!el) return;
+            if (el.tagName === 'SELECT') { say(f, (el.options[el.selectedIndex] || { textContent: '' }).textContent.replace(/\s*JLPT（.*$/, '')); return; }
+            if (el.tagName === 'INPUT') { say(f, el.value || '—'); return; }
+            if (id === 'set-goal-value') { say(f, dailyGoal + '問'); return; }
+            var a = el.querySelector('button.active');
+            say(f, setSegText(el, a));
+            if (f.classList.contains('pg-tog')) { var on = !!a && a.dataset.v === 'on'; f.classList.toggle('on', on); f.setAttribute('aria-checked', String(on)); }
+        });
+        var v = { exam: document.getElementById('set-exam-date'), seg: function(id) { var a = document.querySelector('#' + id + ' button.active'); return a ? a.textContent : '—'; } };
+        Object.keys(SET_SUMS).forEach(function(id) {
+            var sm = document.querySelector('#' + id + ' .set-sum'); if (!sm) return;
+            var t = ''; try { t = SET_SUMS[id](v).filter(Boolean).join('・'); } catch (e) {}
+            say(sm, t);
+        });
+    }
+    function setFold(card, on) { card.classList.toggle('collapsed', on); var t = card.querySelector('.stat-card-title'); if (t) t.setAttribute('aria-expanded', String(!on)); }
+    function setCards() { return [].slice.call(settingsView.children).filter(function(el) { return el.classList.contains('stat-card') && el.style.display !== 'none'; }); }
+    function setFoldAllSay() { var b = document.getElementById('set-foldall'); if (b) b.textContent = setCards().some(function(k) { return !k.classList.contains('collapsed'); }) ? 'すべてたたむ' : 'すべて開く'; }
+    function setShowRow(el) {          // the row of a control: its group opens, the row comes into view and flashes
+        var row = el.closest('.setting-row'), card = el.closest('.stat-card');
+        if (card) { setFold(card, false); setFoldAllSay(); }
+        row.scrollIntoView({ block: 'center' });
+        row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
+        setTimeout(function() { row.classList.remove('flash'); }, 1600);          // (left on, it would flash again each time the group is opened)
+    }
+    // the words for the controls that have none yet (run again each time 設定 opens, so a row added later gets its word too)
+    function setFaceBuild() {
+        var label = function(row) { var l = row && row.firstElementChild; return l ? l.textContent.trim() : ''; };
+        var has = function(el) { var n = el.nextElementSibling; return !!n && n.classList.contains('set-face'); };
+        var face = function(cls, el, name) {
+            var f = document.createElement('button'); f.type = 'button'; f.className = cls + ' set-face'; f.setAttribute('data-for', el.id);
+            if (name !== undefined) { f.dataset.name = name; f.setAttribute('aria-haspopup', 'menu'); f.setAttribute('aria-expanded', 'false'); }
+            el.parentNode.insertBefore(f, el.nextSibling);
+            return f;
+        };
+        // a row of buttons: on and off become one word; anything else a word with ▾
+        settingsView.querySelectorAll('.seg').forEach(function(seg) {
+            if (!seg.id || has(seg)) return;
+            var btns = [].slice.call(seg.querySelectorAll('button')), row = seg.closest('.setting-row'), f;
+            if (btns.length === 2 && btns[0].dataset.v === 'on' && btns[1].dataset.v === 'off') {
+                f = face('pg-tog', seg); f.setAttribute('role', 'switch'); f.setAttribute('aria-label', label(row));
+                f.addEventListener('click', function() { (seg.querySelector('button.active') === btns[0] ? btns[1] : btns[0]).click(); });
+            } else {
+                f = face('pk', seg, label(row));
+                f.addEventListener('click', function() { pickOpen(f, btns.map(function(b, i) { return { t: setSegText(seg, b), v: i, on: b.classList.contains('active') }; }), function(i) { btns[i].click(); }); });
+            }
+        });
+        // a list: the same word with ▾ (the groups of the list are the headings of the sheet)
+        settingsView.querySelectorAll('select').forEach(function(sel) {
+            if (!sel.id || has(sel)) return;
+            var f = face('pk', sel, label(sel.closest('.setting-row')));
+            f.addEventListener('click', function() {
+                var items = [];
+                [].forEach.call(sel.children, function(n) {
+                    if (n.tagName !== 'OPTGROUP') { items.push({ t: n.textContent, v: n.value, on: n.value === sel.value }); return; }
+                    [].forEach.call(n.children, function(o, i) { items.push({ t: o.textContent, v: o.value, on: o.value === sel.value, head: i ? undefined : n.label }); });
+                });
+                pickOpen(f, items, function(val) { sel.value = val; sel.dispatchEvent(new Event('change', { bubbles: true })); });
+            });
+        });
+        // a time: the phone's own picker, under a word that looks like the others
+        settingsView.querySelectorAll('input[type=time]').forEach(function(inp) {
+            if (!inp.id || has(inp)) return;
+            var f = face('pk', inp); f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
+            inp.parentNode.classList.add('set-over');
+            inp.addEventListener('click', function() { try { if (inp.showPicker && window.matchMedia('(pointer: fine)').matches) inp.showPicker(); } catch (e) {} });
+        });
+        // 1日の目標: the numbers one would step to, as a sheet
+        var gv = document.getElementById('set-goal-value'), gc = gv.closest('.goal-controls');
+        if (!has(gc)) {
+            var gf = document.createElement('button'); gf.type = 'button'; gf.className = 'pk set-face'; gf.setAttribute('data-for', 'set-goal-value');
+            gf.dataset.name = '1日の目標'; gf.setAttribute('aria-haspopup', 'menu'); gf.setAttribute('aria-expanded', 'false');
+            gf.addEventListener('click', function() {
+                var list = SET_GOALS.indexOf(dailyGoal) < 0 ? SET_GOALS.concat([dailyGoal]).sort(function(a, b) { return a - b; }) : SET_GOALS;
+                pickOpen(gf, list.map(function(n) { return { t: n + '問', v: n, on: n === dailyGoal }; }), function(n) { setDailyGoal(n, true); gv.textContent = dailyGoal + '問'; setFaceSay(); });
+            });
+            gc.classList.add('set-under'); gc.parentNode.insertBefore(gf, gc.nextSibling);
+        }
+        // the groups: the title folds the card and, folded, says what is set
+        [].forEach.call(settingsView.children, function(card) {
+            var t = card.classList.contains('stat-card') && card.querySelector('.stat-card-title'); if (!t || t.getAttribute('role') === 'button') return;
+            t.innerHTML = '<span><b>' + t.innerHTML + '</b><small class="set-sum"></small></span>';
+            t.setAttribute('role', 'button'); t.tabIndex = 0;
+            var toggle = function() { setFold(card, !card.classList.contains('collapsed')); setFoldAllSay(); };
+            t.addEventListener('click', toggle);
+            t.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+            setFold(card, true);
+        });
+    }
+    function setFaceEnter(anew) {
+        setFaceBuild();
+        if (anew) [].forEach.call(settingsView.children, function(k) { if (k.classList.contains('stat-card')) setFold(k, true); });
+        setFaceSay(); setFoldAllSay();
+    }
+    (function() {
+        setFaceBuild();
+        document.getElementById('set-foldall').addEventListener('click', function() {
+            var open = setCards().some(function(k) { return !k.classList.contains('collapsed'); });
+            setCards().forEach(function(k) { setFold(k, open); }); setFoldAllSay();
+        });
+        settingsView.addEventListener('input', setFaceSay);
+        settingsView.addEventListener('change', setFaceSay);
+        // whatever marks a button, fills a list or writes a status: the words follow on the next frame
+        var due = 0;
+        new MutationObserver(function() { if (due) return; due = requestAnimationFrame(function() { due = 0; setFaceSay(); }); })
+            .observe(settingsView, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true, characterData: true });
+    })();
+
     function showSettings() {
         var from = navActiveTab();
         if (from !== 'settings') settingsFrom = { tab: document.body.classList.contains('in-quiz') ? 'home' : from, sub: from === 'learn' ? currentReviewSub : from === 'records' ? currentRecordsSub : undefined, y: window.scrollY };
@@ -3233,6 +3364,7 @@
         markSeg('set-honorific', getSetting('honorific', 'さん'));
         updateNicknamePreview();
         updateBackupStatus();
+        setFaceEnter(from !== 'settings');
     }
 
     document.getElementById('set-goal-minus').addEventListener('click', function() { setDailyGoal(dailyGoal - 5, true); document.getElementById('set-goal-value').textContent = dailyGoal + '問'; });
@@ -3370,6 +3502,7 @@
             var card = document.getElementById('dev-card'), was = getSetting('devMenu', false);
             setSetting('devMenu', true);
             card.style.display = '';
+            setFold(card, false); setFoldAllSay();
             showToast(was ? '開発者メニューはすでに表示されています' : '開発者メニューを表示しました');
             card.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
@@ -16976,9 +17109,7 @@
         var setup = document.getElementById('home-exam-setup');
         if (setup) setup.addEventListener('click', function() {
             showSettings();
-            var input = document.getElementById('set-exam-date');
-            input.scrollIntoView({ block: 'center' });
-            input.closest('.setting-row').classList.add('flash');
+            setShowRow(document.getElementById('set-exam-date'));
         });
         var rec = document.getElementById('exam-record');
         if (rec) rec.addEventListener('click', function(e) { e.stopPropagation(); openScores(); });
@@ -17566,13 +17697,6 @@
         sc.innerHTML = '';
         sc.appendChild(frag);
     }
-    // 設定: the row of buttons at the top jumps to each group
-    document.querySelectorAll('.settings-jump button').forEach(function(b) {
-        b.addEventListener('click', function() {
-            var el = document.getElementById(b.dataset.go);
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-    });
     function refreshFoldAll() {          // the 記録 page's すべて開く / すべてたたむ button follows the cards
         var b = document.querySelector('.stats-foldall'), sc = document.getElementById('stats-content');
         if (!b || !sc) return;

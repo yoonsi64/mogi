@@ -4753,3 +4753,52 @@ html.dark .gx-tg.t-p { color: #5fce87; }
 .pg-fail { margin: 4px 0 0; color: var(--text-sub); font-size: 0.92rem; line-height: 1.75; }
 .pg-fail + .pg-act { margin-top: 2px; }
 .rl-ic { width: 17px; height: 17px; vertical-align: -3px; margin-right: 5px; }
+/* ===== 設定: a list page like the others (README › How a list page looks). The groups are cards folded to one line that
+   says what is set; inside, a row shows what is chosen: a word with ▾ (the choices open as a sheet), or a word that
+   is blue when on. The rows of buttons and the lists are still in the page, hidden (setFaceBuild) ===== */
+#settings-view .stat-card { margin-bottom: 8px; padding: 0 16px; }
+#settings-view .dev-card { border-style: solid; }
+#settings-view .stat-card-title { display: flex; align-items: center; gap: 12px; min-height: 56px; margin: 0; padding: 6px 0; border-bottom: 1px solid var(--border-light); font-size: 0.95rem; letter-spacing: 0; }
+#settings-view .stat-card-title > span { min-width: 0; margin-right: auto; }
+#settings-view .stat-card-title b { display: block; }
+#settings-view .set-sum { display: none; margin-top: 3px; font-size: 0.78rem; font-weight: normal; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#settings-view .stat-card.collapsed .set-sum:not(:empty) { display: block; }
+#settings-view .stat-card.collapsed .stat-card-title { min-height: 64px; border-bottom: 0; }
+#settings-view .stat-card-title[role=button]::after { flex: none; margin: 5px 4px 0 0; transform: rotate(-135deg); }
+#settings-view .stat-card.collapsed .stat-card-title::after { margin-top: -4px; transform: rotate(45deg); }
+#settings-view .setting-row { min-height: 52px; padding: 4px 0; gap: 12px; font-size: 0.93rem; }
+#settings-view .setting-row.stack { flex-direction: row; align-items: center; }
+#settings-view .setting-row.set-two { flex-wrap: wrap; gap: 0 12px; padding-top: 14px; }
+#settings-view .setting-row.set-two > span:first-child { flex-basis: 100%; }
+#settings-view .seg, #settings-view select, #settings-view .set-under { display: none !important; }
+#settings-view .set-face { flex: none; margin-left: auto; font-size: 0.9rem; font-weight: normal; }
+#settings-view .set-face.pk { color: var(--text-main); }
+#settings-view .setting-row > .set-face.pk { max-width: 62%; white-space: normal; text-align: right; line-height: 1.4; }
+#settings-view .set-face.pg-tog.on { font-weight: bold; }
+#settings-view .exam-setting-controls, #settings-view .opening-controls { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px 16px; max-width: 72%; margin-left: auto; }
+#settings-view .rsgoal-controls { display: contents; }          /* (its word stands on the line of the name; the stepper, when there is one, goes under it) */
+#settings-view #rsgoal-stepper { margin: 0 0 8px auto !important; }
+#settings-view .set-over { position: relative; }
+#settings-view .set-over > input { position: absolute; top: 0; right: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+#settings-view .set-over > input:focus-visible + .set-face { outline: 2px solid var(--active-blue); outline-offset: 3px; border-radius: 4px; }
+#settings-view .setting-row > .pg-act, #settings-view .set-acts button, #settings-view .srs-reset button, #settings-view .dev-btn, #settings-view .opening-preview, #settings-view .gist-row button, #settings-view .set-danger {
+    flex: none; width: auto; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; font-size: 0.9rem; font-weight: bold; color: var(--active-blue); cursor: pointer; }
+#settings-view .set-acts, #settings-view .srs-reset { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 6px; margin: 0 0 0 auto; }
+#settings-view .set-acts button, #settings-view .srs-reset button { padding-left: 16px; }          /* (two short words side by side: each is wide enough for a finger) */
+#settings-view .srs-reset button.danger, #settings-view .set-danger { color: var(--incorrect-color); }
+#settings-view .setting-note, #settings-view .stat-card > .stat-sub { margin: 0; padding: 10px 0 12px; border-bottom: 1px solid var(--border-light); font-size: 0.78rem; line-height: 1.65; font-weight: normal; color: var(--text-sub); }
+#settings-view .stat-card > .stat-sub:empty { display: none; }
+#settings-view .stat-card > :last-child { border-bottom: 0; }
+#settings-view .setting-row .stat-sub { flex-basis: 100%; margin: -4px 0 0; padding: 0 0 8px; font-size: 0.78rem; line-height: 1.65; font-weight: normal; color: var(--text-sub); }
+#settings-view .exam-date-input { width: auto; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; font-size: 0.9rem; font-weight: normal; color: var(--text-main); text-align: right; }
+#settings-view .goal-controls { gap: 12px; font-size: 0.9rem; font-weight: normal; color: var(--text-main); }
+#settings-view .goal-controls button { width: 30px; height: 30px; padding: 0; border: 1px solid var(--border-dark); border-radius: 8px; background: none; color: var(--text-main); }
+#settings-view .nickname-input { width: 56%; min-height: 40px; padding: 0 12px; border: 1px solid var(--border-light); border-radius: 8px; background: var(--surface); font: inherit; font-size: 16px; font-weight: normal; color: var(--text-main); }
+#settings-view .font-preview { margin: 12px 0; border: 1px solid var(--border-light); border-radius: 8px; background: none; }
+#settings-view .gist-box { margin: 0; padding: 0; border: 0; border-bottom: 1px solid var(--border-light); border-radius: 0; background: none; }
+#settings-view .gist-title { display: flex; align-items: center; min-height: 44px; margin: 0; font-size: 0.93rem; font-weight: bold; }
+#settings-view .gist-box .stat-sub { margin: 0 0 8px; font-size: 0.78rem; line-height: 1.65; color: var(--text-sub); }
+#settings-view .gist-row { display: flex; align-items: center; gap: 20px; margin: 0 0 8px; }
+#settings-view .gist-row input { flex: 1; min-width: 0; min-height: 40px; padding: 0 12px; border: 1px solid var(--border-light); border-radius: 8px; background: var(--surface); font: inherit; font-size: 16px; color: var(--text-main); }
+#settings-view .dev-hide { display: block; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; font: inherit; font-size: 0.84rem; color: var(--text-sub); }
+#settings-view .credit-note { border-bottom: 0; padding-bottom: 0; }
