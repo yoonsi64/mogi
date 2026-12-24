@@ -3761,6 +3761,7 @@
     function naStem(word) {
         var m = /^(.+)([なにでだ])$/.exec(word), st = m && m[1]; if (!st) return '';
         if (/.的$/.test(st)) return st;
+        if (!hasKanji(word) && wordDefinitions.hasOwnProperty(word)) return '';          // (おおきな, からだ, ふりがな)
         if (!posIds) posLoad();
         var a = posWords[st] && posWords[st].a || posWords[st + 'な'] && posWords[st + 'な'].a || st.length > 1 && !/[んいっ]$/.test(st) && (wordDefinitions.hasOwnProperty(st + 'な') || wordDefinitions.hasOwnProperty(st + 'だ'));
         if (st.length < 2) return a && m[2] === 'な' && st !== '主' ? st : '';          // 楽な, but 実に
