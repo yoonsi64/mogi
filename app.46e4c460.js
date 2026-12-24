@@ -17119,6 +17119,17 @@
             var d = nextJlptDate();
             if (d) { setExamDate(ymd(d)); returnHome(); }
         });
+        // the window itself opens the record of results (JLPTの成績); the words of the day and the buttons in it keep their own taps
+        var card = document.getElementById('home-exam');
+        if (card && !card.dataset.toScores) {
+            card.dataset.toScores = '1';
+            card.addEventListener('click', function(e) { if (e.target.closest('#exam-quote, button, a')) return; openScores(); });
+            var head = card.querySelector('.exam-head');
+            if (head) {
+                head.setAttribute('role', 'button'); head.tabIndex = 0; head.setAttribute('aria-label', head.textContent.trim() + '：JLPTの成績を見る');
+                head.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openScores(); } });
+            }
+        }
         var q = document.getElementById('exam-quote');
         if (q) {
             var cycle = function() {

@@ -4802,3 +4802,5 @@ html.dark .gx-tg.t-p { color: #5fce87; }
 #settings-view .gist-row input { flex: 1; min-width: 0; min-height: 40px; padding: 0 12px; border: 1px solid var(--border-light); border-radius: 8px; background: var(--surface); font: inherit; font-size: 16px; color: var(--text-main); }
 #settings-view .dev-hide { display: block; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; font: inherit; font-size: 0.84rem; color: var(--text-sub); }
 #settings-view .credit-note { border-bottom: 0; padding-bottom: 0; }
+/* ホーム: the JLPT window opens JLPTの成績 when tapped (the words of the day in it still turn to the next) */
+.home-exam { cursor: pointer; -webkit-tap-highlight-color: transparent; }
