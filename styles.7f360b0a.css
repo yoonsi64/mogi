@@ -4804,3 +4804,7 @@ html.dark .gx-tg.t-p { color: #5fce87; }
 #settings-view .credit-note { border-bottom: 0; padding-bottom: 0; }
 /* ホーム: the JLPT window opens JLPTの成績 when tapped (the words of the day in it still turn to the next) */
 .home-exam { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* a dialog whose message is longer than the screen (問題データのチェック lists up to 30 lines): the box is never taller than the screen, and the message scrolls between the title and the buttons */
+.confirm-box { display: flex; flex-direction: column; max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); }
+.confirm-title, .confirm-actions { flex: none; }
+.confirm-message { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; overflow-wrap: anywhere; }
