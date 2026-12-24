@@ -66,6 +66,24 @@ Object.keys(WD).forEach(w => {
   if (!String(d.jp || '').trim()) out.push('wordDefinitions["' + w + '"] has no meaning (jp)');
   if (d.r !== undefined && !/^[ぁ-ゖー]+$/.test(d.r)) out.push('wordDefinitions["' + w + '"]: r is not in ひらがな: ' + d.r);
 });
+// 文型クイズ › 接続 (gramconn.*.js, made by tools/gramconn.js): every question belongs to a pattern of the index and is whole
+{
+  const load = p => { const g = { window: {} }; vm.createContext(g); vm.runInContext(fs.readFileSync(file(p), 'utf8'), g); return g.window; };
+  let conn = null; try { conn = load('gramconn').MogiGramConn; } catch (e) { out.push('gramconn.*.js does not load: ' + e.message); }
+  if (conn) {
+    const names = new Set(load('gramidx').MogiGramIdx.e.map(a => a[0]));
+    Object.keys(conn.s || {}).forEach(n => {
+      if (!names.has(n)) out.push('gramconn: 「' + n + '」 is not a pattern of the index (renamed? → node tools/gramconn.js --write)');
+      conn.s[n].forEach((r, k) => {
+        const at = 'gramconn 「' + n + '」 ' + (k + 1) + ': ';
+        if (!Array.isArray(r) || r.length !== 9) { out.push(at + 'not [0, sentence, right, wrong ×3, Korean, readings, forms]'); return; }
+        if (String(r[1]).split('（　　）').length !== 2) out.push(at + 'the sentence needs one （　　）');
+        if (new Set(r.slice(2, 6).map(String)).size !== 4 || r.slice(2, 6).some(c => !String(c).trim())) out.push(at + 'four different choices are needed');
+        if (!/^[dtmen]{4}$/.test(r[8]) || new Set(r[8]).size !== 4) out.push(at + 'forms must name the four choices, each a different one of d t m e n');
+      });
+    });
+  }
+}
 // (the files that hold spoken text, as text: what stands before each 君 that has no furigana of its own)
 const KUN_NAME = vm.runInNewContext((/var KUN_NAME = (\/.*\/);/.exec(fs.readFileSync(file('app'), 'utf8')) || [])[1] || '/^/');
 const KUN_NOT = /(?:^|[^一-鿿々])[主細姫父母若貴暴名大今皆私僕俺彼誰何時前後間度人]$|(?:諸|今日|昨日|明日|先日|今度|今回|大体|結局|当時|以前|今後|実際|正直|本当|将来|最近|最後|最初|全部|全然|絶対|当然|自分|彼女)$/, kunSeen = new Set();

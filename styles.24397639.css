@@ -4286,7 +4286,6 @@ button.gx-simrow { cursor: pointer; }
 .gx-qs-resume-x { flex: 0 0 auto; width: 36px; height: 36px; border: 1px solid var(--border-light); border-radius: 50%; background: var(--surface); color: var(--text-sub); font: inherit; font-size: 1rem; line-height: 1; cursor: pointer; }
 .gx-qs-types { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .gx-qs-type { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; padding: 9px 12px; border: 1px solid var(--border-light); border-radius: 10px; background: var(--surface); color: var(--text-main); font: inherit; cursor: pointer; }
-.gx-qs-type[data-t="pass"] { grid-column: 1 / -1; }
 .gx-qs-type b { font-size: 0.95rem; }
 .gx-qs-type span { font-size: 0.74rem; color: var(--text-sub); line-height: 1.4; }
 .gx-qs-type.on { border-color: var(--active-blue); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--active-blue); }

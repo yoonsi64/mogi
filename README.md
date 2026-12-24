@@ -11,6 +11,7 @@ The page loads these scripts in order (index.html); every `name.<hash>.js` is fi
 | `meta.*.js` | `Q_DIFF = /*DIFF*/`, `P_DIFF = /*PDIFF*/`, `MOCK_EX = /*MOCKEX*/` |
 | `readings.*.js` | `READING_BOOKS` and every `READINGS[...]` (読解 books) |
 | `model3d-*.js` | a 3D model for a reading's figure (`figs[n].model`: file, key, cap, credit; `full`: a full-detail file offered as フル in the viewer), loaded only when opened |
+| `gramconn.*.js` | the 接続 questions of the 文型クイズ, loaded with the 文型さくいん. Made from the index's examples by `node tools/gramconn.js --write`, where the patterns, the verbs and the forms offered as wrong are decided by hand; a new pattern, verb or example is left out until it is added there |
 | `app.*.js` | all the code; runs last and uses the globals above |
 
 The data files are plain globals and run before app.js, so they must not call functions defined in app.js while loading. After editing, re-fingerprint and update the names in index.html and sw.js.
