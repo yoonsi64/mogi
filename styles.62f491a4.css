@@ -1269,6 +1269,26 @@
         .rp-link { background: none; border: none; padding: 0; color: var(--active-blue); font-weight: bold; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
         .rp-random { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 12px; border: 1px solid; border-radius: var(--radius-sm, 8px); font-size: 1.05rem; font-weight: bold; cursor: pointer; margin-bottom: 12px; }
         .rp-random small { font-weight: normal; font-size: 0.75rem; opacity: 0.85; }
+        .rp-gauge { padding: 12px 14px 10px; border: 1px solid var(--border-light); border-radius: var(--radius-sm, 8px); background: var(--surface); }
+        .rp-gauge-head { display: flex; align-items: baseline; gap: 5px; margin-bottom: 10px; }
+        .rp-gauge-head b { font-size: 1.9rem; line-height: 1; font-variant-numeric: tabular-nums; }
+        .rp-gauge-head span { font-size: 0.8rem; color: var(--text-sub); }
+        .rp-gauge-head small { flex: 1; margin-left: 6px; font-size: 0.78rem; color: var(--text-sub); }
+        .rp-gauge-bar { position: relative; height: 8px; border-radius: 4px; background: var(--track); }
+        .rp-gauge-bar i { position: absolute; top: 0; bottom: 0; background: var(--correct-color); opacity: 0.45; }
+        .rp-gauge-bar em { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--active-blue); box-shadow: 0 0 0 2px var(--surface); }
+        .rp-gauge-ax { position: relative; display: flex; justify-content: space-between; margin-top: 6px; font-size: 0.7rem; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+        @media (max-width: 380px) { .rp-gauge-ax { font-size: 0.62rem; } }
+        .rp-foot .rp-random { margin: 0; flex-direction: row; justify-content: center; align-items: baseline; gap: 10px; }
+        .rp-books { margin-top: 12px; border: 1px solid var(--border-light); border-radius: var(--radius-sm, 8px); background: var(--surface); overflow: hidden; }
+        .rp-books .rp-book { margin: 0; border: none; border-radius: 0; }
+        .rp-books .rp-book + .rp-book { border-top: 1px solid var(--border-light); }
+        .rp-books .rp-book-head { display: flex; gap: 12px; padding: 9px 14px 9px 10px; min-height: 56px; }
+        .rp-book-cv { flex: none; width: 30px; height: 40px; object-fit: cover; border-radius: 3px; background: var(--track); }
+        .rp-book-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+        .rp-books .rp-book-title { font-size: 0.88rem; line-height: 1.4; }
+        .rp-foot .rp-random small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .rp-foot .rp-random span { flex: none; }
         .rp-filters { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 4px; }
         .rp-seg { display: flex; border: 1px solid var(--border-dark); border-radius: var(--radius-sm, 8px); overflow: hidden; background: var(--surface); }
         .rp-seg button { flex: 1 1 auto; min-width: 0; padding: 8px 4px; min-height: 38px; border: none; background: none; color: var(--text-sub); font-size: 0.8rem; font-weight: bold; font-family: inherit; cursor: pointer; white-space: nowrap; }
@@ -1408,6 +1428,18 @@
         .ws-reading-k { font-family: system-ui, sans-serif; font-size: 0.72rem; color: var(--text-sub); margin-right: 6px; }
         .ws-reading-auto { font-size: 0.78rem; color: var(--text-sub); }
         .ws-reading-edit { margin-left: auto; padding: 2px 4px; border: none; background: none; color: var(--active-blue); font: inherit; font-size: 0.78rem; text-decoration: underline; cursor: pointer; }
+        .ws-hw { display: flex; align-items: flex-end; gap: 6px; flex: 1; min-width: 0; }
+        .ws-hw[hidden] { display: none; }
+        .ws-hw-word { min-width: 0; padding: 2px 0; border: none; background: none; color: var(--text-main); font-family: var(--reading-font); font-size: 1.5rem; font-weight: bold; line-height: 1.35; text-align: left; cursor: pointer; }
+        .ws-hw-word ruby { ruby-position: over; }
+        .ws-hw-word rt { font-size: 0.45em; font-weight: normal; color: var(--text-sub); }
+        .ws-hw-word i { margin-left: 8px; font-size: 0.95rem; font-style: normal; font-weight: normal; color: var(--text-sub); }
+        .ws-hw-say { flex: none; width: 40px; height: 40px; padding: 0; border: none; border-radius: 50%; background: none; font-size: 1.1rem; cursor: pointer; }
+        .word-sheet.ws-ed .word-sheet-row, .word-sheet.ws-ed .ws-reading, .word-sheet.ws-ed .confirm-actions button { display: none; }
+        .word-sheet.ws-ed .confirm-actions { margin-top: 0; }
+        .word-sheet.ws-ed .word-sheet-autosave { text-align: center; }
+        .ws-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+        .ws-more button { padding: 6px 10px; border: 1px dashed var(--border-light); border-radius: var(--radius-sm); background: none; color: var(--text-sub); font-size: 0.8rem; font-weight: bold; cursor: pointer; }
         .ws-dict { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 0.78rem; font-weight: bold; color: var(--text-sub); }
         .ws-dict[hidden] { display: none; }
         .ws-dict label { flex: none; }
@@ -1415,7 +1447,7 @@
         .ws-reading-input { flex: 1 1 100%; padding: 8px 10px; border: 1px solid var(--active-blue); border-radius: 8px; background: var(--surface); color: var(--text-main); font-family: var(--reading-font); font-size: 1rem; }
         .word-sheet-input { flex: 1; min-width: 0; font-size: 1.3rem; font-weight: bold; padding: 8px; border: 1px solid var(--border-dark); text-align: center; }
         .word-adjust { flex-shrink: 0; padding: 8px 6px; border: 1px solid var(--border-light); background: #fff; font-size: 0.75rem; font-weight: bold; color: var(--text-sub); }
-        .word-sheet-meaning { width: 100%; font-size: max(16px, 0.95rem);   /* 16px+: phones don't zoom in when you tap it */ padding: 8px; border: 1px solid var(--border-light); resize: vertical; }
+        .word-sheet-meaning { width: 100%; font-size: max(16px, 0.95rem);   /* 16px+: phones don't zoom in when you tap it */ padding: 8px; border: 1px solid var(--border-light); resize: none; line-height: 1.6; }
         .word-item-word ruby rt, .home-word-text ruby rt { font-size: 0.5em; font-weight: normal; color: var(--text-sub); }
         .word-item-word { line-height: 1.5; margin-bottom: 6px; }
         .word-item-speak { vertical-align: middle; margin-left: 6px; width: 34px; height: 34px; border: 1px solid var(--border-light); border-radius: 50%; background: var(--surface); font-size: 0.9rem; line-height: 1; padding: 0; }

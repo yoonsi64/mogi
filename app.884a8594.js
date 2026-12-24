@@ -4456,6 +4456,26 @@
         });
     }
 
+    // Editing a saved word: the word with its reading is the sheet's heading (tap it to change them), 辞書形 and 書く練習の定義 are there when they
+    // hold something or were asked for with their ＋ button, and the meaning is as tall as its text.
+    function wsLayout() {
+        var st = wordSheetState; if (!st) return;
+        var el = function(id) { return document.getElementById(id); }, ed = !!st.editId && !st.headOpen, wr = sheetWordAndReading();
+        el('word-sheet').classList.toggle('ws-ed', ed);
+        el('ws-hw').hidden = !ed; el('word-sheet-title').hidden = ed;
+        if (ed) el('ws-hw-word').innerHTML = '<span>' + (wr.furigana ? bracketFuriganaHtml(wr.furigana) : escapeHtml(wr.word)) + '</span><i aria-hidden="true">✎</i>';
+        var dict = !!el('word-sheet-dict').value.trim() || st.dictOpen, def = !!el('word-sheet-def').value.trim() || st.defOpen;
+        el('ws-dict').hidden = !dict;
+        el('ws-def-row').hidden = el('word-sheet-def').hidden = !def;
+        var B = el('ws-more').querySelectorAll('button'); B[0].hidden = dict || !!activeDeck; B[1].hidden = def;
+        el('ws-more').hidden = B[0].hidden && B[1].hidden;
+        wsGrow();
+    }
+    function wsGrow() {
+        var t = document.getElementById('word-sheet-meaning'); t.rows = wordSheetState && wordSheetState.editId ? 1 : 2; t.style.height = 'auto';
+        t.style.height = Math.min(t.scrollHeight + 2, Math.round(window.innerHeight * 0.34)) + 'px';
+    }
+
     // Desktop-site mode on a phone shows the page shrunk (e.g. 40%). Show the sheet at normal phone size over what you're
     // looking at, so the browser doesn't zoom in on its small text box (and lose your place).
     function wsFitToScreen(sheet) {
@@ -4513,6 +4533,7 @@
         definitionPopup.classList.remove('active');
         blankPopup.classList.remove('active');
         document.getElementById('app-toast').classList.remove('show');   // don't cover the sheet's buttons
+        wsLayout(); setTimeout(wsGrow, 0);          // (again when the opener has put its own meaning in)
         document.getElementById('word-sheet').classList.add('active');
         document.getElementById('word-sheet-dim').classList.add('active');
     }
@@ -5600,7 +5621,7 @@
             var cur = area.value.trim();
             var lookedUp = lookUpMeaning(sheetWordAndReading().word);
             area.value = (!cur || (cur === lookedUp && !area.dataset.edited)) ? text : cur + '\n' + text;
-            area.dataset.edited = '1';
+            area.dataset.edited = '1'; wsGrow();
             showToast(wordSheetState && wordSheetState.editId ? 'メモに貼りました' : 'メモに貼りました（「' + document.getElementById('word-sheet-save').textContent + '」で保存）');
             return;
         }
@@ -5702,7 +5723,7 @@
         var ent = findWordEntry(word), note = sheetNote(word), dictEl = document.getElementById('word-sheet-dict');
         if (!meaningEl.dataset.edited) meaningEl.value = (ent || {}).meaning || note.t;
         if (!dictEl.dataset.edited) dictEl.value = ent ? ent.dictForm || '' : note.f;
-        renderWordSheet();
+        renderWordSheet(); wsLayout();
     }
 
     function saveWordSheet() {
@@ -5890,7 +5911,13 @@
     document.getElementById('word-sheet-word').addEventListener('input', function() {
         if (wordSheetState) { wordSheetState.text = null; renderWordSheet(); }
     });
-    document.getElementById('word-sheet-meaning').addEventListener('input', function(e) { e.target.dataset.edited = '1'; });
+    document.getElementById('word-sheet-meaning').addEventListener('input', function(e) { e.target.dataset.edited = '1'; wsGrow(); });
+    document.getElementById('ws-hw-word').addEventListener('click', function() { wordSheetState.headOpen = true; wsLayout(); document.getElementById('word-sheet-word').focus(); });
+    document.getElementById('ws-hw-say').addEventListener('click', function() { speakText(escapeHtml(ttsWord(document.getElementById('word-sheet-word').value.trim(), document.getElementById('word-sheet-reading').value.trim()))); });
+    document.getElementById('ws-more').addEventListener('click', function(e) {
+        var b = e.target.closest('button'); if (!b) return;
+        wordSheetState[b.dataset.f + 'Open'] = true; wsLayout(); document.getElementById('word-sheet-' + b.dataset.f).focus();
+    });
     document.getElementById('word-sheet-dict').addEventListener('input', function(e) { e.target.dataset.edited = '1'; });
     document.getElementById('ws-reading-edit').addEventListener('click', function() {
         var box = document.getElementById('word-sheet-reading');
@@ -13917,10 +13944,10 @@
         return passageChars(q) - marks;
     }
     function rpFindPassage(id) { var ps = rpPassages(); for (var i = 0; i < ps.length; i++) if (ps[i].q.id === id) return ps[i]; return null; }
-    function rpFilter() { var f = getSetting('rpFilter', {}); return { size: ['all','short','mid','long','compare','search'].includes(f.size) ? f.size : 'all', lib: f.lib === 'all' || LIBRARIES.some(function(l) { return l.id === f.lib; }) ? (f.lib || 'all') : 'all' }; }
+    function rpFilter() { var f = getSetting('rpFilter', {}); return { size: ['all','short','mid','long','compare','search'].includes(f.size) ? f.size : 'all' }; }
     function rpFiltered() {
         var f = rpFilter();
-        return rpPassages().filter(function(p) { return (f.size === 'all' || p.size === f.size) && (f.lib === 'all' || p.lib.id === f.lib); });
+        return rpPassages().filter(function(p) { return f.size === 'all' || p.size === f.size; });
     }
     function rpReadsOf(id) { return readOnlyEntries().filter(function(r) { return r.id === id; }); }
 
@@ -13941,7 +13968,7 @@
     function openReadingPractice() {
         rememberHomeSpot('#rp-home');
         buildRpView();
-        if (!rpFiltered().length && rpPassages().length) setSetting('rpFilter', {size:'all', lib:'all'});
+        if (!rpFiltered().length && rpPassages().length) setSetting('rpFilter', {size:'all'});
         rp = { state: 'list' };
         document.getElementById('rp-view').classList.add('active');
         renderRp();
@@ -13970,7 +13997,8 @@
 
     function rpStart(p) { rp = { state: 'ready', p: p, q: p.q }; renderRp(); }
     function rpRandom() {
-        var pool = rpFiltered();
+        var pool = rpFiltered(), open = pool.filter(function(p) { return rpOpenBooks && rpOpenBooks[p.lib.id]; });
+        if (open.length) pool = open;
         if (!pool.length) return;
         var read = {};
         readOnlyEntries().forEach(function(r) { read[r.id] = 1; });
@@ -14020,38 +14048,36 @@
             var f = rpFilter(), ents = readOnlyEntries(), pool = rpFiltered();
             var lastRead = {};
             ents.forEach(function(r) { lastRead[r.id] = r; });
-            if (ents.length) {
-                var avg = avgCpm(ents.slice(-10));
-                html += '<div class="rp-summary"><b class="big">' + avg + '</b><span class="rp-sum-text">字/分（直近' + Math.min(10, ents.length) + '回の平均）<br>日本人大学生の平均の約' + Math.round(avg / NATIVE_REF[0].cpm * 100) + '%</span>' +
-                    '<button class="rp-link" id="rp-to-stats">記録で見る ›</button></div>';
-            } else {
-                html += '<div class="rp-intro">問いなしで文章だけを読み、「読み終わった」を押すまでの時間から、1分に何字読めるかを測ります。母語話者の読む速さ（約650〜800字/分）とくらべられます。</div>';
-            }
-            var unreadN = pool.filter(function(p) { return !lastRead[p.q.id]; }).length;
-            html += '<button class="rp-random" id="rp-random"' + (pool.length ? '' : ' disabled') + '>🎲 おまかせで読む<small>' +
-                (unreadN ? 'まだ読んでいない文章（' + unreadN + '）から選びます' : '下の文章からランダムに選びます') + '</small></button>';
+            // your speed on a scale with the speed of native readers; before the first reading, what will be there
+            var avg = ents.length ? avgCpm(ents.slice(-10)) : 0, top = Math.max(1000, Math.ceil(avg / 100) * 100), pc = function(x) { return (x / top * 100).toFixed(1) + '%'; };
+            html += '<div class="rp-gauge"><div class="rp-gauge-head"><b>' + (avg || '―') + '</b><span>字/分</span><small>' + (avg ? '直近' + Math.min(10, ents.length) + '回の平均' : '1編読むと、ここにあなたの速さが出ます') + '</small>' +
+                (avg ? '<button class="rp-link" id="rp-to-stats">記録 ›</button>' : '') + '</div>' +
+                '<div class="rp-gauge-bar"><i style="left:' + pc(650) + ';width:' + pc(150) + '"></i>' + (avg ? '<em style="left:' + pc(avg) + '"></em>' : '') + '</div>' +
+                '<div class="rp-gauge-ax"><span>0</span><span style="position:absolute;left:' + pc(725) + ';transform:translateX(-50%);white-space:nowrap">母語話者 650〜800</span><span>' + top + '</span></div></div>';
+            // おまかせ is always in reach at the foot of the screen, like 読みはじめる on the next one; it picks from the kind chosen above
+            var opened = pool.filter(function(p) { return rpOpenBooks && rpOpenBooks[p.lib.id]; }), from = opened.length ? opened : pool, left = from.filter(function(p) { return !lastRead[p.q.id]; }).length;
+            foot.innerHTML = '<button class="primary rp-random" id="rp-random"' + (pool.length ? '' : ' disabled') + '><span>🎲 おまかせで読む</span><small>' +
+                (opened.length ? escapeHtml(opened[0].lib.short || opened[0].lib.title) + '・' : '') + (f.size === 'all' ? '' : readKindName(f.size) + '・') + (left ? '未読 ' + left + '編から' : from.length + '編から') + '</small></button>';
             // what to read: the kind as one bar of equal buttons, the book as a menu (with how many passages each has),
             // then each book as a section that opens and closes, its passages under the 回／週 they belong to
             var sizes = [['all', 'すべて'], ['short', '短文'], ['mid', '中文'], ['long', '長文'], ['compare', '統合理解'], ['search', '情報検索']];
             html += '<div class="rp-filters"><div class="rp-seg" id="rp-size" role="group" aria-label="文章の種類">' + sizes.map(function(x) {
                 return '<button data-v="' + x[0] + '" aria-pressed="' + (f.size === x[0]) + '"' + (f.size === x[0] ? ' class="active"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>';
-            if (isMultiLib()) {
-                var ofSize = rpPassages().filter(function(p) { return f.size === 'all' || p.size === f.size; });
-                html += '<label class="rp-libsel"><span>本</span><select id="rp-lib">' + [{ id: 'all', title: 'すべての本' }].concat(LIBRARIES.filter(function(l) { return rpPassages().some(function(x) { return x.lib === l; }); })).map(function(l) {
-                    var n = ofSize.filter(function(p) { return l.id === 'all' || p.lib === l; }).length;
-                    return '<option value="' + escapeHtml(l.id) + '"' + (f.lib === l.id ? ' selected' : '') + '>' + escapeHtml(l.title) + '（' + n + '）</option>'; }).join('') + '</select></label>';
-            }
             html += '</div>';
             if (!pool.length) html += '<div class="rp-empty">この条件の文章はありません。</div>';
             var books = [];
             pool.forEach(function(p) { var bk = books[books.length - 1]; if (!bk || bk.lib !== p.lib) books.push(bk = { lib: p.lib, list: [] }); bk.list.push(p); });
             if (!rpOpenBooks) rpOpenBooks = {};          // at first, with every book listed, all are closed: an overview of how far each has been read
+            books.forEach(function(bk, i) { bk.i = i; bk.read = bk.list.filter(function(p) { return lastRead[p.q.id]; }).length; });
+            books.sort(function(a, b) { return (b.read > 0) - (a.read > 0) || a.i - b.i; });          // the books you have begun come first
+            if (books.length) html += '<div class="rp-books">';
             books.forEach(function(bk) {
-                var open = books.length === 1 || !!rpOpenBooks[bk.lib.id], read = bk.list.filter(function(p) { return lastRead[p.q.id]; }).length;
+                var open = books.length === 1 || !!rpOpenBooks[bk.lib.id], read = bk.read;
                 html += '<section class="rp-book' + (open ? ' open' : '') + '" data-lib="' + escapeHtml(bk.lib.id) + '">' +
-                    '<button class="rp-book-head" aria-expanded="' + open + '"' + (books.length === 1 ? ' disabled' : '') + '><span class="rp-book-title">' + escapeHtml(bk.lib.title) + '</span>' +
-                    '<span class="rp-book-prog"><b>' + read + '</b> / ' + bk.list.length + '文</span>' + (books.length > 1 ? '<span class="rp-book-chev" aria-hidden="true">›</span>' : '') +
-                    '<span class="rp-book-bar" aria-hidden="true"><i style="width:' + Math.round(read / bk.list.length * 100) + '%"></i></span></button>';
+                    '<button class="rp-book-head" aria-expanded="' + open + '"' + (books.length === 1 ? ' disabled' : '') + '>' + (bk.lib.cover ? '<img class="rp-book-cv" src="' + bk.lib.cover + '" alt="">' : '<span class="rp-book-cv"></span>') +
+                    '<span class="rp-book-main"><span class="rp-book-title">' + escapeHtml(bk.lib.title) + '</span>' +
+                    (read ? '<span class="rp-book-bar" aria-hidden="true"><i style="width:' + Math.round(read / bk.list.length * 100) + '%"></i></span>' : '') + '</span>' +
+                    '<span class="rp-book-prog">' + (read ? '<b>' + read + '</b> / ' : '') + bk.list.length + '編</span>' + (books.length > 1 ? '<span class="rp-book-chev" aria-hidden="true">›</span>' : '') + '</button>';
                 if (open) {
                     var wk = null;
                     bk.list.forEach(function(p) {
@@ -14065,23 +14091,20 @@
                 }
                 html += '</section>';
             });
+            if (books.length) html += '</div>';
             body.innerHTML = html;
             body.querySelectorAll('.rp-item').forEach(function(b) { b.addEventListener('click', function() { rpStart(rpFindPassage(parseInt(b.dataset.id, 10))); }); });
             body.querySelectorAll('.rp-book-head').forEach(function(b) {
                 b.addEventListener('click', function() {
-                    var id = b.parentNode.getAttribute('data-lib'), y = body.scrollTop;
-                    if (rpOpenBooks[id]) delete rpOpenBooks[id]; else rpOpenBooks[id] = 1;
+                    // one book open at a time (おまかせ picks from it); the head you tapped stays where it is
+                    var id = b.parentNode.getAttribute('data-lib'), y = body.scrollTop, top = b.getBoundingClientRect().top, was = rpOpenBooks[id];
+                    rpOpenBooks = {}; if (!was) rpOpenBooks[id] = 1;
                     renderRp(); body.scrollTop = y;
+                    body.scrollTop += body.querySelector('.rp-book[data-lib="' + id + '"] .rp-book-head').getBoundingClientRect().top - top;
                 });
             });
             var rb = document.getElementById('rp-random');
             if (rb) rb.addEventListener('click', rpRandom);
-            var ls = document.getElementById('rp-lib');
-            if (ls) ls.addEventListener('change', function() {
-                var nf = rpFilter(); nf.lib = ls.value; setSetting('rpFilter', nf);
-                if (nf.lib !== 'all') rpOpenBooks[nf.lib] = 1;          // a book chosen is shown open
-                renderRp(); body.scrollTop = 0;
-            });
             ['size'].forEach(function(k) {
                 body.querySelectorAll('#rp-' + k + ' button').forEach(function(b) {
                     b.addEventListener('click', function() {
