@@ -19135,7 +19135,7 @@
     // 文章の文法 (grampass): passages of about 750 characters with five blanks each, as in JLPT 問題7, written for the quiz:
     // { p: [[difficulty, title, text (¶ between paragraphs, 【1】…【5】 at the blanks), [[right, wrong, wrong, wrong, note] ×5],
     //        Korean translation, [readings of each paragraph]]] }
-    var GPASS_SRC = 'grampass.b170a329.js', gidxPass = null;
+    var GPASS_SRC = 'grampass.7b4a27df.js', gidxPass = null;
     // 接続 (gramconn, made by tools/gramconn.js from the index's examples): the verb before the pattern is taken out and
     // four of its forms are offered. { s: { name: [[0, sentence with （　　）, right, wrong ×3, Korean, readings,
     // the forms of the four choices (d 辞書形, t た形, m ます形, e て形, n ない形)]] } } — laid out as a 穴うめ problem, so
@@ -19143,7 +19143,7 @@
     var GCONN_SRC = 'gramconn.3fe4bba0.js', GIDX_FORM = { d: '辞書形', t: 'た形', m: 'ます形', e: 'て形', n: 'ない形' };
     // why each wrong choice is wrong (gramwhy): loaded after the index, in the background; until it is there the 解説 lists
     // the other choices without reasons. { f: { 問題集 key: [reason ×3] }, p: [passage][blank] = [reason ×3] }
-    var GWHY_SRC = 'gramwhy.0afc9ac6.js', gidxWhy = null, gidxWhyAsked = false;
+    var GWHY_SRC = 'gramwhy.4eaa25b2.js', gidxWhy = null, gidxWhyAsked = false;
     function gidxWhyLoad() {
         if (gidxWhy || gidxWhyAsked) return;
         gidxWhyAsked = true;
