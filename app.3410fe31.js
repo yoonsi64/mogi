@@ -4557,7 +4557,7 @@
     // words beforehand with a Japanese analyser, an inflected word kept whole (築いた, 否めない, 洗って). The file holds the
     // words and, for the clauses the cutter below would cut differently, the right cut, so the app's text is cut exactly
     // as the analyser cut it; other text is cut from the same words. Loaded a few seconds after the app starts.
-    var SEG_SRC = 'wordseg.bd5ebcae.js', segLoading = false, mogiSeg = null;
+    var SEG_SRC = 'wordseg.aecbce52.js', segLoading = false, mogiSeg = null;
     function segLoad() {
         if (segLoading || window.MogiSeg) return;
         segLoading = true;
@@ -11933,7 +11933,7 @@
     // 読解 help: a reading question missed 3 times or more in 今日の復習 shows, once answered there again, the part(s) of the
     // passage the answer rests on (highlighted) and why the answer is right and the others are not. The notes are in
     // readex.*.js (READ_EX, written by Claude, not from the books), loaded the first time one is needed.
-    var READ_EX_SRC = 'readex.c20e30d4.js', readExLoading = false;
+    var READ_EX_SRC = 'readex.9d850200.js', readExLoading = false;
     function reviewMisses(id) { var n = 0; attemptLog.forEach(function(at) { if (at.id === id && at.rv && !at.ok) n++; }); return n; }
     function readExFor(q) {
         if (!inReview || q.type !== 'Comprehension' || reviewMisses(q.id) < 3) return null;
