@@ -14295,7 +14295,7 @@
                     n = +n; var v = st.kaiwa[n], cls = v ? (ok(n) ? ' ok' : ' ng') : '';
                     return '<button class="kw-blank' + cls + (act === n ? ' act' : '') + '" data-n="' + n + '"><i>' + '①②③④⑤⑥⑦⑧⑨⑩'.charAt(n - 1) + '</i>' + (v ? escapeHtml(v) : '') + '</button>';
                 });
-                return '<div class="kw-line"><span class="kw-who kw-' + l[0] + '">' + l[0] + '</span><span class="kw-text">' + html + '</span><button class="kw-say" data-l="' + li + '" aria-label="この行を聞く">' +
+                return '<div class="kw-line"><span class="kw-who kw-' + l[0] + '">' + l[0] + '</span><span class="kw-text"><span class="kw-tx">' + html + '</span></span><button class="kw-say" data-l="' + li + '" aria-label="この行を聞く">' +
                     '' + VP_ICON + '</button></div>';
             }).join('');
             var used = {};
@@ -14305,7 +14305,7 @@
             if (!ans.length) {
                 body.innerHTML = (kw.scene ? '<h3 class="kw-title">' + escapeHtml(kw.scene.replace(/^＜|＞$/g, '')) + '</h3>' : '') + '<div class="ar-intro">' + '本文に関連した会話です。' + (player && kw.segs ? '本のCDの音声で聞けます。' + VP_ICON + 'でその行だけをもう一度聞けます。' : '' + VP_ICON + 'で一行ずつ読み上げを聞けます（本ではCDの音声を聞きます）。') +
                     (kw.names ? '<br>' + Object.keys(kw.names).map(function(k) { return '<b class="kw-nm-' + escapeHtml(k) + '">' + escapeHtml(k) + '＝' + (k in kfn.names ? arKwFn('\uE000' + kfn.names[k] + '\uE001' + escapeHtml(kw.names[k]) + '\uE002') : escapeHtml(kw.names[k])) + '</b>'; }).join('　') : '') + '</div>' +
-                    '<div class="kw-dialog">' + lines + '</div>' + (kfn.rest.length ? '<div class="ar-intro">' + arMarkup(escapeHtml(kfn.rest.join('　'))) + '</div>' : '');
+                    '<div class="kw-dialog' + (player && kw.segs ? '' : ' kw-tts') + '">' + lines + '</div>' + (kfn.rest.length ? '<div class="ar-intro">' + arMarkup(escapeHtml(kfn.rest.join('　'))) + '</div>' : '');
                 arKwBindNotes(body, kw);
                 if (player) body.insertBefore(player, body.querySelector('.kw-dialog'));          // the book's recording, under the title and directions (still sticks to the top while you scroll)
                 body.querySelectorAll('.kw-say').forEach(function(b) {
@@ -14316,7 +14316,7 @@
             body.innerHTML = '<div class="kj-score"><span>正解 <b>' + right + '</b> / ' + ans.length + '</span><span><button class="ar-link" id="kw-show">答えを見る</button>　<button class="ar-link" id="kw-reset">やり直す</button></span></div>' +
                 '<div class="ar-intro">' + (player ? '本文に関連した会話です。音声を聞きながら（　）をタップして、下の語群から入る言葉を選びましょう。' + (kw.segs ? '' + VP_ICON + 'でその行だけをもう一度聞けます。' : '' + VP_ICON + 'は一行ずつの読み上げです。') + (kw.guess ? '答えは Claude が本文から推測したものです（本の解答が分かれば直します）。' : '答えは本の正答です。')
                     : '本文に関連した会話です。（　）をタップして、下の語群から入る言葉を選びましょう（本ではCDを聞きながら書き取ります。' + VP_ICON + 'で読み上げを聞けます）。' + (kw.guess ? '答えは Claude が本文から推測したものです（本の解答が分かれば直します）。' : '答えは本の正答です。')) + '</div>' +
-                '<div class="kw-dialog">' + lines + '</div>' +
+                '<div class="kw-dialog' + (player && kw.segs ? '' : ' kw-tts') + '">' + lines + '</div>' +
                 '<div class="kw-bank">' + (act ? '<div class="kw-bank-k">' + '①②③④⑤⑥⑦⑧⑨⑩'.charAt(act - 1) + ' に入る言葉</div>' : '<div class="kw-bank-k done">全部できました</div>') + '<div class="kw-chips">' + bank + '</div></div>';
             arKwBindNotes(body, kw);
             if (player) body.insertBefore(player, body.firstChild);          // a direct child of the scroller, so it stays at the top while you scroll
