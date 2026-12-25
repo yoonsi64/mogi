@@ -93,7 +93,6 @@ Object.keys(WD).forEach(w => {
     const hira = x => String(x || '').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
     // a row may bring its own sentence and its Korean (last field), in place of the card's
     const mine = (c, own, bad) => { if (!c || !own) return c; if (!Array.isArray(own) || own.length !== 2 || !/[。？！」]$/.test(own[0]) || !/[가-힣]/.test(own[1])) bad('its own sentence is written [sentence。, Korean]'); return Object.assign({}, c, { context: own[0], ctxTr: own[1] }); };
-    if (W.n) Object.keys(W.n).forEach(t => { if (!W[t] || !(W.n[t] >= 0 && W.n[t] <= W[t].length)) out.push('wordbank n.' + t + ' is not a number of rows'); });
     ['y', 'b'].forEach(t => {
       const seen = new Set();
       W[t].forEach((r, k) => {

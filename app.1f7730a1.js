@@ -20482,7 +20482,7 @@
     //   b  文脈規定: the word is taken out of its sentence, choose it among four of the same form
     // What is kept: VQ_REST_KEY, laid out as GIDX_REST_KEY, by the question's kind and card id (y:spd1-101-034); it is not
     // part of the 統計. 苦手 = words missed in the 文字・語彙 questions of the 教材, and words whose last answer here was wrong.
-    var VQ_SRC = 'wordbank.49d68247.js', vqBank = null, vqLoading = false, vqWaiters = [];
+    var VQ_SRC = 'wordbank.ec5c6d72.js', vqBank = null, vqLoading = false, vqWaiters = [];
     var VQ_KINDS = [['y', '漢字読み', '下線の読み方を選ぶ'], ['b', '文脈規定', '（　）の言葉を選ぶ'], ['i', '言い換え類義', '近い意味を選ぶ'], ['u', '用法', '正しい使い方を選ぶ']];
     var VQ_IDS = VQ_KINDS.map(function(t) { return t[0]; });
     var VQ_DIR = { y: '＿＿＿の言葉の読み方として最もよいものを、1・2・3・4から一つ選びなさい。', b: '（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。',
@@ -20502,14 +20502,13 @@
             if (!failed && window.MogiWordBank) {
                 var card = {}, B = window.MogiWordBank, by = {}, list = [];
                 WORD_DECKS.forEach(function(d) { d.words.forEach(function(w) { card[w.id] = w; }); });
-                VQ_IDS.forEach(function(t) { (B[t] || []).forEach(function(a, k) {
+                VQ_IDS.forEach(function(t) { (B[t] || []).forEach(function(a) {
                     var c = card[a[2]], y = t === 'y' || t === 'i', own = a[t === 'u' ? 7 : t === 'b' ? 8 : 9], x; if (!c) return;
                     if (own) c = Object.assign({}, c, { context: own[0], ctxTr: own[1] });          // a sentence written for the quiz, in place of the card's
                     // 用法: the choices are whole sentences, the word between 【 】 (the right one is the card's)
                     if (t === 'u') x = { t: t, k: t + ':' + a[2], d: a[0], lv: a[1], c: c, f: a[3], opts: [c.context.replace(a[3], '【' + a[3] + '】')].concat(a[4].map(function(s) { return s[0]; })), pt: a[5], why: a[4], jp: a[6] };
                     else x = { t: t, k: t + ':' + a[2], d: a[0], lv: a[1], c: c, f: a[3], opts: y ? [a[4]].concat(a[5]) : [a[3]].concat(a[4]), pt: a[y ? 6 : 5], why: a[y ? 7 : 6], jp: a[y ? 8 : 7] };
                     x.rd = t === 'y' ? a[4] : c.word === a[3] ? c.reading : readingFrom(a[3], c.word, c.reading || '');          // the reading of the word as it stands in the sentence
-                    x.old = k >= ((B.n || {})[t] || 0);          // not yet reworked to the level of the real test (they stand behind the others)
                     by[x.k] = x; list.push(x);
                 }); });
                 vqBank = { by: by, list: list };
@@ -20648,7 +20647,6 @@
             var by = [[], [], [], [], []], cap = Math.ceil(S.n / Math.max(1, S.types.length)), got = {}, kanji = {}, inn = {}, word = {};
             shuffleInPlace(vqPool(S, S.range)).forEach(function(x) { var r = gidxQRank(x.k, vqSeen); by[r[0]].push([x, r[1]]); });
             [3, 4].forEach(function(r) { by[r].sort(function(a, b) { return b[1] - a[1]; }); });
-            by[1] = by[1].filter(function(a) { return !a[0].old; }).concat(by[1].filter(function(a) { return a[0].old; }));          // the reworked ones first
             var take = function(list, n, loose) {
                 for (var i = 0; i < list.length && n > 0 && out.length < S.n; i++) {
                     var x = list[i][0], ks = x.t === 'y' ? Array.from(x.f).filter(function(c) { return GIDX_KANJI.test(c); }) : [];
@@ -20660,7 +20658,7 @@
             take(by[0], S.n, true);
             take(by[2], Math.floor(S.n / 5));
             var m = vqMissed();
-            if (S.range !== 'weak') take(by[1].filter(function(a) { return !a[0].old && vqWeak(a[0], m); }), Math.floor(S.n / 2) - out.length);
+            if (S.range !== 'weak') take(by[1].filter(function(a) { return vqWeak(a[0], m); }), Math.floor(S.n / 2) - out.length);
             [false, true].forEach(function(loose) { take(by[1], S.n, loose); take(by[2], S.n, loose); });
             take(by[4], S.n, true); take(by[3], S.n, true);
             shuffleInPlace(out);
