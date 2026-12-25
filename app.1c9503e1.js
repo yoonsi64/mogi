@@ -7802,7 +7802,7 @@
     // under an answered question: the word with its reading, a button to hear it again, and its meaning
     function wqAfterHtml(e) { return '<div class="wq-after"><div class="wq-word"><b>' + entryWordHtml(e) + '</b><button class="wq-say" aria-label="もう一度聞く">' + VP_ICON + '</button></div>' + escapeHtml(wqMeaning(e) || '') + '</div>'; }
     function wqSayBind(body, e, sentence) {
-        body.querySelectorAll('.wq-say').forEach(function(b) { b.addEventListener('click', function() { var w = ttsWord(e.word, e.reading); speakText(escapeHtml(b.dataset.s ? String(sentence || '').replace(e.word, w) : w)); }); });
+        body.querySelectorAll('.wq-say').forEach(function(b) { b.addEventListener('click', function() { var w = ttsWord(e.word, e.reading); speakText(escapeHtml(b.dataset.s ? String(sentence || '').replace(e.word, function(m, at, s) { return ttsAfterHa(s.slice(0, at), m, w); }) : w)); }); });
     }
     function runWordMC(o) {
         var pools = mcPools(o.kind);
@@ -10545,6 +10545,14 @@
         document.head.appendChild(sc);
     }
     setTimeout(sayLoad, 5000);
+    // After は or へ a reading in kana is taken with it: 主人は目が高い, given as 主人はめがたかい, was said はめ・が. So there a word of
+    // this list stays in its kanji (its usual reading, plain from the kana after it: 優しい, 優れる), and any other gets a comma before it.
+    var SAY_HA = {};
+    '目:め 手:て 気:き 口:くち 足:あし 頭:あたま 顔:かお 首:くび 胸:むね 耳:みみ 体:からだ 心:こころ 力:ちから 声:こえ 涙:なみだ 人:ひと 子:こ 親:おや 父:ちち 男:おとこ 女:おんな 友:とも 誰:だれ 私:わたし 今:いま 朝:あさ 夜:よる 雨:あめ 風:かぜ 水:みず 山:やま 海:うみ 町:まち 道:みち 店:みせ 車:くるま 犬:いぬ 猫:ねこ 馬:うま 牛:うし 味:あじ 色:いろ 字:じ 本:ほん 物:もの 夢:ゆめ 神:かみ 裏:うら 底:そこ 別:べつ 急:きゅう 単:たん 無:な 限:かぎ 言:い 思:おも 行:い 帰:かえ 出:で 向:む 戻:もど 見:み 聞:き 読:よ 書:か 話:はな 知:し 分:わ 考:かんが 覚:おぼ 忘:わす 教:おし 来:こ 来:き 来:く 会:あ 待:ま 持:も 取:と 使:つか 作:つく 置:お 切:き 引:ひ 打:う 振:ふ 食:た 飲:の 買:か 売:う 着:き 死:し 生:う 泣:な 笑:わら 走:はし 歩:ある 立:た 起:お 落:お 上:あ 下:さ 成:な 変:か 違:ちが 続:つづ 残:のこ 増:ふ 増:ま 減:へ 消:け 消:き 流:なが 浮:う 守:まも 受:う 勝:か 負:ま 急:いそ 疲:つか 騒:さわ 黙:だま 諦:あきら 語:かた 頼:たの 頼:たよ 冷:ひ 絶:た 多:おお 少:すこ 少:すく 大:おお 小:ちい 高:たか 低:ひく 安:やす 長:なが 短:みじか 早:はや 速:はや 遅:おそ 近:ちか 遠:とお 強:つよ 弱:よわ 広:ひろ 狭:せま 深:ふか 浅:あさ 新:あたら 古:ふる 若:わか 良:よ 悪:わる 暑:あつ 寒:さむ 暗:くら 明:あか 明:あき 薄:うす 太:ふと 細:こま 細:ほそ 難:むずか 易:やさ 優:やさ 優:すぐ 厳:きび 厳:おごそ 静:しず 忙:いそが 珍:めずら 正:ただ 美:うつく 楽:たの 苦:くる 嬉:うれ 悲:かな 寂:さび 好:す 好:この 嫌:きら 同:おな 決:けっ 全:まった'.split(' ').forEach(function(x) { SAY_HA[x] = 1; });
+    function ttsAfterHa(before, base, say, after) {
+        if (!/[はへ][\s　\u2063]*$/.test(before) || !/^[ぁ-ゖ]/.test(say) || !hasKanji(base)) return say;
+        return SAY_HA[base + ':' + say] && !/^[\u3400-\u9fff々]/.test(after || '') ? base : '、' + say;
+    }
     function ttsRubySay(base, rd) {
         base = String(base || ''); rd = String(rd || '').replace(/[\s　]/g, '');
         if (!rd || !/^[\u3040-\u30ffー]+$/.test(rd) || !/[\u3400-\u9fff々〆ヶ]/.test(base)) return base;      // no kana reading over kanji: as written
@@ -10554,10 +10562,12 @@
     }
     // <ruby>…</ruby> in a piece of HTML → what the voice is given for it
     function ttsRubyHtml(html) {
-        return String(html).replace(/<ruby\b[^>]*>([\s\S]*?)<\/ruby>/gi, function(m, inner) {
+        html = String(html);
+        var plain = function(x) { return x.replace(/<rt\b[^>]*>[\s\S]*?<\/rt>|<rp\b[^>]*>[\s\S]*?<\/rp>/gi, '').replace(/^[^<>]*>|<[^>]*>?/g, ''); };
+        return html.replace(/<ruby\b[^>]*>([\s\S]*?)<\/ruby>/gi, function(m, inner, at) {
             var rd = (inner.match(/<rt\b[^>]*>[\s\S]*?<\/rt>/gi) || []).map(function(x) { return x.replace(/<[^>]*>/g, ''); }).join('');
             var base = inner.replace(/<rt\b[^>]*>[\s\S]*?<\/rt>|<rp\b[^>]*>[\s\S]*?<\/rp>/gi, '').replace(/<[^>]*>/g, '');
-            return ttsRubySay(base, rd);
+            return ttsAfterHa(plain(html.slice(Math.max(0, at - 60), at)), base, ttsRubySay(base, rd), plain(html.slice(at + m.length, at + m.length + 60)));
         });
     }
     // 君 after a name is くん (山田君). A voice often says きみ there, most of all when it was given the name in kana (やまだ君), so
@@ -12913,9 +12923,9 @@
         var t = list.text || '', fix = [], m = ar && ar.r && ar.r.ttsKana;
         var free = function(s, e) { return !fix.some(function(f) { return s < f[1] && f[0] < e; }); };
         if (m) Object.keys(m).sort(function(a, b) { return b.length - a.length; }).forEach(function(k) {
-            for (var i = t.indexOf(k, from); i > -1 && i + k.length <= to; i = t.indexOf(k, i + k.length)) if (free(i, i + k.length)) fix.push([i, i + k.length, m[k]]);
+            for (var i = t.indexOf(k, from); i > -1 && i + k.length <= to; i = t.indexOf(k, i + k.length)) if (free(i, i + k.length)) fix.push([i, i + k.length, ttsAfterHa(t.slice(Math.max(from, i - 6), i), k, m[k])]);
         });
-        (list.runs || []).forEach(function(r) { if (r.s >= from && r.e <= to && free(r.s, r.e)) fix.push([r.s, r.e, ttsRubySay(t.slice(r.s, r.e), r.rd)]); });
+        (list.runs || []).forEach(function(r) { if (r.s >= from && r.e <= to && free(r.s, r.e)) fix.push([r.s, r.e, ttsAfterHa(t.slice(Math.max(from, r.s - 6), r.s), t.slice(r.s, r.e), ttsRubySay(t.slice(r.s, r.e), r.rd), t.slice(r.e, r.e + 6).replace(/^[\s　\u2063]+/, ''))]); });
         for (var k = t.indexOf('君', from); k > -1 && k < to; k = t.indexOf('君', k + 1)) if (free(k, k + 1) && ttsIsKun(t.slice(Math.max(0, k - 20), k).replace(/\s/g, ''), t.charAt(k + 1))) fix.push([k, k + 1, 'くん']);
         fix.sort(function(a, b) { return a[0] - b[0]; });
         var out = '', at = from;
