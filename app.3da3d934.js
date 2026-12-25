@@ -11956,7 +11956,7 @@
     // 読解 help: a reading question missed 3 times or more in 今日の復習 shows, once answered there again, the part(s) of the
     // passage the answer rests on (highlighted) and why the answer is right and the others are not. The notes are in
     // readex.*.js (READ_EX, written by Claude, not from the books), loaded the first time one is needed.
-    var READ_EX_SRC = 'readex.f9441996.js', readExLoading = false;
+    var READ_EX_SRC = 'readex.f2553c54.js', readExLoading = false;
     function reviewMisses(id) { var n = 0; attemptLog.forEach(function(at) { if (at.id === id && at.rv && !at.ok) n++; }); return n; }
     function readExFor(q) {
         if (!inReview || q.type !== 'Comprehension' || reviewMisses(q.id) < 3) return null;
@@ -19774,21 +19774,47 @@
     // ----- 文章の文法 (JLPT 問題7): a passage with five blanks. A passage does not belong to one pattern, so it stands
     // outside the draw by pattern: when the kind is pressed, the quiz closes with passages, each counting as five
     // questions. The texts are N1: asked when 範囲 is すべて or N1. A passage rests like any other question when all five
-    // are right, and comes back within three quizzes when one is wrong.
+    // are right, and is due again when one is wrong, but never before GPASS_GAP other passages (see gidxPassHeld).
     function gidxPassList() { return (gidxPass || []).filter(function(p) { return gidxDiffOk(p.d); }); }
     function gidxPassOn(S) { return S.types.indexOf('pass') >= 0 && (S.range === 'all' || S.range === '1') && gidxPassList().length > 0; }
     function gidxPassKey(p) { return gidxQKey({ n: '文章の文法' }, 'pass', p.title); }
+    // No passage comes again soon: one that has been on the screen stays away until GPASS_GAP other passages have been
+    // answered to the last blank, whether it was answered right, wrong or left halfway. (まちがえた問題をもう一度, pressed on
+    // the result page, asks for the same ones and gets them.) Kept in gidxSeen.pr: [key, 1 when answered to the last
+    // blank] of the passages in the order they were last shown or finished, the latest last.
+    var GPASS_GAP = 10;
+    function gidxPassLog() {
+        if (!Array.isArray(gidxSeen.pr))          // not kept before 2026-12-25: begun with the passages answered last
+            gidxSeen.pr = (gidxPass || []).map(gidxPassKey).filter(function(k) { return gidxSeen.q[k]; })
+                .sort(function(a, b) { return gidxSeen.q[a][0] - gidxSeen.q[b][0]; }).slice(-GPASS_GAP).map(function(k) { return [k, 1]; });
+        return gidxSeen.pr;
+    }
+    // full: its last blank was just answered (else it has just come on the screen)
+    function gidxPassMark(key, full) {
+        var L = gidxPassLog(), end = L[L.length - 1];
+        if (!full && end && end[0] === key && !end[1]) return;
+        L = L.filter(function(x) { return x[0] !== key; }); L.push([key, full ? 1 : 0]);
+        var n = 0, from = L.length;          // what lies further back than GPASS_GAP finished ones is free again
+        while (from > 0 && n < GPASS_GAP) if (L[--from][1]) n++;
+        gidxSeen.pr = L.slice(from).slice(-60);          // (many begun and none finished: the oldest are let go, so there is always one to ask)
+        gidxStore(GIDX_REST_KEY, gidxSeen);
+    }
+    function gidxPassHeld(key) {
+        for (var L = gidxPassLog(), n = 0, i = L.length - 1; i >= 0 && n < GPASS_GAP; i--) { if (L[i][0] === key) return true; if (L[i][1]) n++; }
+        return false;
+    }
+    function gidxPassFree() { return gidxPassList().filter(function(p) { return !gidxPassHeld(gidxPassKey(p)); }); }
     // how many passages a quiz of S.n questions takes: the kind's equal share, five questions each, at least one
     // (others: there are questions by pattern to share the quiz with)
     function gidxPassWant(S, others) {
         if (!gidxPassOn(S)) return 0;
         var kinds = S.types.filter(function(t) { return t !== 'pass'; }).length;
         var want = kinds && others ? Math.max(1, Math.round(S.n / (kinds + 1) / 5)) : Math.floor(S.n / 5);
-        return Math.min(gidxPassList().length, want);
+        return Math.min(gidxPassFree().length, want);
     }
     // the n passages to ask now, in the order of gidxQPick: answered wrong and due, never asked, rested longest
     function gidxPassPick(n) {
-        return gidxPassList().map(function(p) { var k = gidxQRank(gidxPassKey(p)); return { p: p, ord: gidxQOrd(k[0]), age: k[1], r: Math.random() }; })
+        return gidxPassFree().map(function(p) { var k = gidxQRank(gidxPassKey(p)); return { p: p, ord: gidxQOrd(k[0]), age: k[1], r: Math.random() }; })
             .sort(function(a, b) { return a.ord - b.ord || (a.ord >= 2 ? b.age - a.age : 0) || a.r - b.r; }).slice(0, n)
             .map(function(x) { return { i: -1, t: 'pass', b: x.p.b }; });
     }
@@ -19879,7 +19905,7 @@
                 '<b>まちがえた問題</b>は、このあと' + GIDX_WRONG_WITHIN + '回のクイズのうちにまた出ます。まちがえたことのある文型は、先に出ます。',
                 '<b>範囲</b>の数字は、選んだ形式で出題できる文型の数です。<b>苦手</b>は、文法の問題でまちがえた文型と、このクイズで最後にまちがえた文型です。',
                 '<b>難易度</b>は、例文の穴うめ・文の組み立て・文章の文法の問題にかかります。',
-                '<b>文章の文法</b>は、約750字のN1の文章1つにつき5問です。範囲が「すべて」か「N1」のときに、クイズの最後に出ます。',
+                '<b>文章の文法</b>は、約750字のN1の文章1つにつき5問です。範囲が「すべて」か「N1」のときに、クイズの最後に出ます。一度出た文章は、ほかの文章を' + GPASS_GAP + '編解きおえるまで出ません。',
                 '問題・選択肢・例文の<b>言葉を長押し</b>すると、単語帳に追加できます（マウスならドラッグかダブルクリック）。'
             ].map(function(x) { return '<li>' + x + '</li>'; }).join('') + '</ul></details>' +
             '<div class="gx-qs-bar"><div class="gx-qs-note" id="gx-qs-note" hidden></div><button class="practice-btn gx-qs-go">はじめる</button></div></div>';
@@ -20365,7 +20391,7 @@
         var Q = gidxQuiz, at = Q.view != null ? Q.view : Q.pos, was = Q.past[at], item = Q.items[at], p = gidxPass[item.b], nb = p.bl.length;          // was: already answered, shown again
         var q = was ? was.q : Q.cur && Q.cur.t === 'pass' && Q.cur.b === item.b && Array.isArray(Q.cur.ord) && Q.cur.ord.length === nb ? Q.cur : (Q.cur = gidxPassMake(item));
         if (!Array.isArray(q.picks) || q.picks.length !== nb || q.picks.some(function(j) { return !(j >= -1 && j <= 3); })) q.picks = p.bl.map(function() { return -1; });
-        if (!was) { Q.answered = false; gidxQzSave(); }
+        if (!was) { Q.answered = false; gidxPassMark(q.key, false); gidxQzSave(); }
         blankPopup.classList.remove('active');
         grammarContent.innerHTML = gidxQzFrame(' gx-pz', 'pass', p.d, '<div class="sentence-text passage-text passage-lined gx-pass" id="gx-pass"></div><div id="gx-qz-fb"></div><div id="gx-qz-ex"></div>');
         var passEl = document.getElementById('gx-pass'), fbEl = document.getElementById('gx-qz-fb'), box = document.getElementById('gx-qz-ex');
@@ -20430,6 +20456,7 @@
                         Q.past[Q.pos] = { q: q, ok: all };
                         Q.answered = true;
                         gidxQMark(q.key, all);
+                        gidxPassMark(q.key, true);
                     }
                     gidxQzSave();
                     draw(); fresh = false;
