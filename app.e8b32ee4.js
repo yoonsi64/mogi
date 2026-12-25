@@ -20468,7 +20468,7 @@
     //   b  文脈規定: the word is taken out of its sentence, choose it among four of the same form
     // What is kept: VQ_REST_KEY, laid out as GIDX_REST_KEY, by the question's kind and card id (y:spd1-101-034); it is not
     // part of the 統計. 苦手 = words missed in the 文字・語彙 questions of the 教材, and words whose last answer here was wrong.
-    var VQ_SRC = 'wordbank.ee5d943c.js', vqBank = null, vqLoading = false, vqWaiters = [];
+    var VQ_SRC = 'wordbank.49d68247.js', vqBank = null, vqLoading = false, vqWaiters = [];
     var VQ_KINDS = [['y', '漢字読み', '下線の読み方を選ぶ'], ['b', '文脈規定', '（　）の言葉を選ぶ'], ['i', '言い換え類義', '近い意味を選ぶ'], ['u', '用法', '正しい使い方を選ぶ']];
     var VQ_IDS = VQ_KINDS.map(function(t) { return t[0]; });
     var VQ_DIR = { y: '＿＿＿の言葉の読み方として最もよいものを、1・2・3・4から一つ選びなさい。', b: '（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。',
@@ -20488,12 +20488,14 @@
             if (!failed && window.MogiWordBank) {
                 var card = {}, B = window.MogiWordBank, by = {}, list = [];
                 WORD_DECKS.forEach(function(d) { d.words.forEach(function(w) { card[w.id] = w; }); });
-                VQ_IDS.forEach(function(t) { (B[t] || []).forEach(function(a) {
-                    var c = card[a[2]], y = t === 'y' || t === 'i', x; if (!c) return;
+                VQ_IDS.forEach(function(t) { (B[t] || []).forEach(function(a, k) {
+                    var c = card[a[2]], y = t === 'y' || t === 'i', own = a[t === 'u' ? 7 : t === 'b' ? 8 : 9], x; if (!c) return;
+                    if (own) c = Object.assign({}, c, { context: own[0], ctxTr: own[1] });          // a sentence written for the quiz, in place of the card's
                     // 用法: the choices are whole sentences, the word between 【 】 (the right one is the card's)
                     if (t === 'u') x = { t: t, k: t + ':' + a[2], d: a[0], lv: a[1], c: c, f: a[3], opts: [c.context.replace(a[3], '【' + a[3] + '】')].concat(a[4].map(function(s) { return s[0]; })), pt: a[5], why: a[4], jp: a[6] };
                     else x = { t: t, k: t + ':' + a[2], d: a[0], lv: a[1], c: c, f: a[3], opts: y ? [a[4]].concat(a[5]) : [a[3]].concat(a[4]), pt: a[y ? 6 : 5], why: a[y ? 7 : 6], jp: a[y ? 8 : 7] };
                     x.rd = t === 'y' ? a[4] : c.word === a[3] ? c.reading : readingFrom(a[3], c.word, c.reading || '');          // the reading of the word as it stands in the sentence
+                    x.old = k >= ((B.n || {})[t] || 0);          // not yet reworked to the level of the real test (they stand behind the others)
                     by[x.k] = x; list.push(x);
                 }); });
                 vqBank = { by: by, list: list };
@@ -20575,7 +20577,7 @@
                 }).join('') + '</div>';
             }).join('') + '</div>' +
             '<details class="gx-qs-how"><summary><span id="gx-qs-rest"></span><span class="gx-qs-how-t">しくみ</span></summary><ul>' + [
-                '<b>問題</b>は、単語帳の言葉と例文から作ったこのアプリの問題です。教材や模試の問題は出ません。',
+                '<b>問題</b>は、単語帳の言葉から作ったこのアプリの問題です。教材や模試の問題は出ません。',
                 '<b>正解した問題</b>はしばらく休みます。次に出るのは' + GIDX_REST[0] + '問よりあと（2回つづけて正解なら' + GIDX_REST[1] + '問、3回からは' + GIDX_REST[2].toLocaleString() + '問よりあと）です。',
                 '<b>まちがえた問題</b>は、このあと' + GIDX_WRONG_WITHIN + '回のクイズのうちにまた出ます。',
                 '<b>範囲</b>の数字は、選んだ形式と難易度の問題の数です。<b>苦手</b>は、教材の文字・語彙の問題でまちがえた言葉と、このクイズで最後にまちがえた言葉です。苦手な言葉は、ほかの範囲でも多めに出ます。',
@@ -20632,6 +20634,7 @@
             var by = [[], [], [], [], []], cap = Math.ceil(S.n / Math.max(1, S.types.length)), got = {}, kanji = {}, inn = {}, word = {};
             shuffleInPlace(vqPool(S, S.range)).forEach(function(x) { var r = gidxQRank(x.k, vqSeen); by[r[0]].push([x, r[1]]); });
             [3, 4].forEach(function(r) { by[r].sort(function(a, b) { return b[1] - a[1]; }); });
+            by[1] = by[1].filter(function(a) { return !a[0].old; }).concat(by[1].filter(function(a) { return a[0].old; }));          // the reworked ones first
             var take = function(list, n, loose) {
                 for (var i = 0; i < list.length && n > 0 && out.length < S.n; i++) {
                     var x = list[i][0], ks = x.t === 'y' ? Array.from(x.f).filter(function(c) { return GIDX_KANJI.test(c); }) : [];
@@ -20643,7 +20646,7 @@
             take(by[0], S.n, true);
             take(by[2], Math.floor(S.n / 5));
             var m = vqMissed();
-            if (S.range !== 'weak') take(by[1].filter(function(a) { return vqWeak(a[0], m); }), Math.floor(S.n / 2) - out.length);
+            if (S.range !== 'weak') take(by[1].filter(function(a) { return !a[0].old && vqWeak(a[0], m); }), Math.floor(S.n / 2) - out.length);
             [false, true].forEach(function(loose) { take(by[1], S.n, loose); take(by[2], S.n, loose); });
             take(by[4], S.n, true); take(by[3], S.n, true);
             shuffleInPlace(out);

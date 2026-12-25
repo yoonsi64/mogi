@@ -91,12 +91,16 @@ Object.keys(WD).forEach(w => {
   if (W) {
     const card = {}; decks.forEach(d => d.words.forEach(w => { card[w.id] = w; }));
     const hira = x => String(x || '').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+    // a row may bring its own sentence and its Korean (last field), in place of the card's
+    const mine = (c, own, bad) => { if (!c || !own) return c; if (!Array.isArray(own) || own.length !== 2 || !/[。？！」]$/.test(own[0]) || !/[가-힣]/.test(own[1])) bad('its own sentence is written [sentence。, Korean]'); return Object.assign({}, c, { context: own[0], ctxTr: own[1] }); };
+    if (W.n) Object.keys(W.n).forEach(t => { if (!W[t] || !(W.n[t] >= 0 && W.n[t] <= W[t].length)) out.push('wordbank n.' + t + ' is not a number of rows'); });
     ['y', 'b'].forEach(t => {
       const seen = new Set();
       W[t].forEach((r, k) => {
         const at = 'wordbank ' + t + ' ' + (k + 1) + ' (' + r[2] + ' ' + r[3] + '): ', y = t === 'y', bad = m => out.push(at + m);
-        if (r.length !== (y ? 9 : 8)) { bad('has ' + r.length + ' fields'); return; }
-        const c = card[r[2]], opts = y ? [r[4]].concat(r[5]) : [r[3]].concat(r[4]), pt = r[y ? 6 : 5], why = r[y ? 7 : 6];
+        const own = r[y ? 9 : 8];
+        if (r.length !== (y ? 9 : 8) + (own ? 1 : 0)) { bad('has ' + r.length + ' fields'); return; }
+        const c = mine(card[r[2]], own, bad), opts = y ? [r[4]].concat(r[5]) : [r[3]].concat(r[4]), pt = r[y ? 6 : 5], why = r[y ? 7 : 6];
         if (!c) { bad('no word book has this card'); return; }
         if (seen.has(r[2])) bad('this card is asked twice'); seen.add(r[2]);
         if (![1, 2, 3, 4, 5].includes(r[0]) || ![1, 2].includes(r[1])) bad('the difficulty is 1-5 and the level 1 or 2');
@@ -114,8 +118,8 @@ Object.keys(WD).forEach(w => {
     ['i', 'u'].forEach(t => {
       const seen = new Set();
       (W[t] || []).forEach((r, k) => {
-        const at = 'wordbank ' + t + ' ' + (k + 1) + ' (' + r[2] + ' ' + r[3] + '): ', bad = m => out.push(at + m), c = card[r[2]], u = t === 'u', jp = String(r[u ? 6 : 8] || '');
-        if (r.length !== (u ? 7 : 9)) { bad('has ' + r.length + ' fields'); return; }
+        const at = 'wordbank ' + t + ' ' + (k + 1) + ' (' + r[2] + ' ' + r[3] + '): ', bad = m => out.push(at + m), u = t === 'u', own = r[u ? 7 : 9], c = mine(card[r[2]], own, bad), jp = String(r[u ? 6 : 8] || '');
+        if (r.length !== (u ? 7 : 9) + (own ? 1 : 0)) { bad('has ' + r.length + ' fields'); return; }
         if (!c) { bad('no word book has this card'); return; }
         if (seen.has(r[2])) bad('this card is asked twice'); seen.add(r[2]);
         if (![1, 2, 3, 4, 5].includes(r[0]) || ![1, 2].includes(r[1])) bad('the difficulty is 1-5 and the level 1 or 2');
