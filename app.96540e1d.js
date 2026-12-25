@@ -19131,11 +19131,11 @@
     //   c: { name: [[difficulty, before, piece ×4 in order, after, ★ place, Korean, readings]] } }
     // (two blanks: the choices are pairs, "a／b"; readings: see gidxFuri). Difficulty is on the app's scale (3 N1標準,
     // 4 むずかしい). 穴うめ and 組み立て are asked only from here: a pattern with none is asked only for its meaning.
-    var GBANK_SRC = 'grambank.41075513.js';
+    var GBANK_SRC = 'grambank.e4fe4d46.js';
     // 文章の文法 (grampass): passages of about 750 characters with five blanks each, as in JLPT 問題7, written for the quiz:
     // { p: [[difficulty, title, text (¶ between paragraphs, 【1】…【5】 at the blanks), [[right, wrong, wrong, wrong, note] ×5],
     //        Korean translation, [readings of each paragraph]]] }
-    var GPASS_SRC = 'grampass.7b4a27df.js', gidxPass = null;
+    var GPASS_SRC = 'grampass.fccf68c0.js', gidxPass = null;
     // 接続 (gramconn, made by tools/gramconn.js from the index's examples): the verb before the pattern is taken out and
     // four of its forms are offered. { s: { name: [[0, sentence with （　　）, right, wrong ×3, Korean, readings,
     // the forms of the four choices (d 辞書形, t た形, m ます形, e て形, n ない形)]] } } — laid out as a 穴うめ problem, so
@@ -19143,7 +19143,7 @@
     var GCONN_SRC = 'gramconn.3fe4bba0.js', GIDX_FORM = { d: '辞書形', t: 'た形', m: 'ます形', e: 'て形', n: 'ない形' };
     // why each wrong choice is wrong (gramwhy): loaded after the index, in the background; until it is there the 解説 lists
     // the other choices without reasons. { f: { 問題集 key: [reason ×3] }, p: [passage][blank] = [reason ×3] }
-    var GWHY_SRC = 'gramwhy.4eaa25b2.js', gidxWhy = null, gidxWhyAsked = false;
+    var GWHY_SRC = 'gramwhy.1bb3ff95.js', gidxWhy = null, gidxWhyAsked = false;
     function gidxWhyLoad() {
         if (gidxWhy || gidxWhyAsked) return;
         gidxWhyAsked = true;
@@ -20493,7 +20493,7 @@
     //   b  文脈規定: the word is taken out of its sentence, choose it among four of the same form
     // What is kept: VQ_REST_KEY, laid out as GIDX_REST_KEY, by the question's kind and card id (y:spd1-101-034); it is not
     // part of the 統計. 苦手 = words missed in the 文字・語彙 questions of the 教材, and words whose last answer here was wrong.
-    var VQ_SRC = 'wordbank.ddb7d72e.js', vqBank = null, vqLoading = false, vqWaiters = [];
+    var VQ_SRC = 'wordbank.f52f5271.js', vqBank = null, vqLoading = false, vqWaiters = [];
     var VQ_KINDS = [['y', '漢字読み', '下線の読み方を選ぶ'], ['b', '文脈規定', '（　）の言葉を選ぶ'], ['i', '言い換え類義', '近い意味を選ぶ'], ['u', '用法', '正しい使い方を選ぶ']];
     var VQ_IDS = VQ_KINDS.map(function(t) { return t[0]; });
     var VQ_DIR = { y: '＿＿＿の言葉の読み方として最もよいものを、1・2・3・4から一つ選びなさい。', b: '（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。',
