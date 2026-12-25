@@ -19180,7 +19180,7 @@
     // 正しい文 in the 解説: its heading with the voice button 読む, ふりがな (when it has readings) and 한국어 (when it has a gloss), the
     // sentence or passage (html, readings in it already), and the gloss, closed (koHtml)
     function gidxFullHtml(html, koHtml, cls) {
-        return '<div class="explain-sub gx-full-h">正しい文 <button class="speak-btn gx-say-all">' + VP_ICON + ' 読む</button>' + (html.indexOf('<rt>') >= 0 ? gidxFuriBtn() : '') +
+        return '<div class="explain-sub gx-full-h"><span class="gx-full-l">正しい文</span> <button class="speak-btn gx-say-all">' + VP_ICON + ' 読む</button>' + (html.indexOf('<rt>') >= 0 ? gidxFuriBtn() : '') +
             (koHtml ? '<button class="gx-ko-btn" aria-expanded="false">한국어</button>' : '') + '</div>' +
             '<div class="mx-ex gx-ext' + (cls ? ' ' + cls : '') + ' gx-full' + (gidxFuriOn ? '' : ' gx-furi-off') + '">' + html + '</div>' + koHtml;
     }
@@ -20086,10 +20086,10 @@
                 : !x ? '' : q.t === 'm2p' ? '「' + x.n + '」は「' + x.j + '」という意味。'
                 : 'これは「' + x.n + '」の意味。';
             var label = q.t === 'p2m' ? o.html.replace(/<span class="gx-qz-okr"[\s\S]*$/, '') : o.html, mine = k === pickK;
-            return '<li' + (mine ? ' class="explain-mine"' : '') + '>' + CIRCLED[k] + ' <span class="gx-ext">「' + label + '」</span>' + (why ? ' ' + escapeHtml(why) : '') +
-                (mine ? '<span class="explain-tag">あなたの答え</span>' : '') + '</li>';
+            return '<li' + (mine ? ' class="explain-mine"' : '') + '><span class="eo-n">' + CIRCLED[k] + '</span><span class="eo-t"><b class="gx-ext eo-w">' + label + '</b>' + (why ? ' ' + escapeHtml(why) : '') +
+                (mine ? '<span class="explain-tag">あなたの答え</span>' : '') + '</span></li>';
         }).join('');
-        return (q.t === 'conn' ? gidxConnRight(q) : '') + (list ? '<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts gx-why">' + list + '</ul>' : '');
+        return (q.t === 'conn' ? gidxConnRight(q) : '') + (list ? '<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts gx-why eo">' + list + '</ul>' : '');
     }
     function gidxQuizSentence(q, answered) {
         var e = q.e;
@@ -20329,11 +20329,11 @@
         var bl = p.bl[k], j = q.picks[k], wrong = j >= 0 && q.ord[k][j] !== 0;
         return '<div class="mx-head">' + (titled ? '空欄' + (k + 1) + '　' : '') + '正解「<b class="gx-ext">' + escapeHtml(bl[0]) + '</b>」</div>' +
             (bl[4] ? '<div class="mx-point gx-ext">' + escapeHtml(bl[4]) + '</div>' : '') +
-            '<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts">' + q.ord[k].map(function(o, x) {
+            '<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts eo">' + q.ord[k].map(function(o, x) {
                 if (o === 0) return '';
                 var mine = wrong && x === j, why = gidxWhy && gidxWhy.p && gidxWhy.p[p.b] && gidxWhy.p[p.b][k] ? gidxWhy.p[p.b][k][o - 1] : '';
-                return '<li' + (mine ? ' class="explain-mine"' : '') + '>' + CIRCLED[x] + ' <span class="gx-ext">「' + escapeHtml(bl[o]) + '」</span>' + (why ? ' ' + escapeHtml(why) : '') +
-                    (mine ? '<span class="explain-tag">あなたの答え</span>' : '') + '</li>';
+                return '<li' + (mine ? ' class="explain-mine"' : '') + '><span class="eo-n">' + CIRCLED[x] + '</span><span class="eo-t"><b class="gx-ext eo-w">' + escapeHtml(bl[o]) + '</b>' + (why ? ' ' + escapeHtml(why) : '') +
+                    (mine ? '<span class="explain-tag">あなたの答え</span>' : '') + '</span></li>';
             }).join('') + '</ul>';
     }
     function gidxPassRender() {
@@ -20697,20 +20697,21 @@
         var full = escapeHtml(c.context.slice(0, i)) + '<b>' + fu + '</b>' + escapeHtml(c.context.slice(i + x.f.length));
         var list = q.ord.map(function(o, k) {
             if (o === 0) return '';
-            var why = x.why[o - 1], w = x.opts[o], own = k === pick ? '<span class="explain-tag">あなたの答え</span>' : '', li = '<li' + (k === pick ? ' class="explain-mine"' : '') + '>' + CIRCLED[k] + ' <span class="gx-ext">';
+            var why = x.why[o - 1], w = x.opts[o], own = k === pick ? '<span class="explain-tag">あなたの答え</span>' : '', li = '<li' + (k === pick ? ' class="explain-mine"' : '') + '><span class="eo-n">' + CIRCLED[k] + '</span><span class="eo-t">';
             // 用法: the word that belongs in that sentence; 言い換え類義: the word this choice says the same as
-            if (x.t === 'u') return li + vqOpt(x, o) + '</span><div class="vq-fix">「<b>' + escapeHtml(why[1]) + '</b>」' + (why[2] ? '（' + escapeHtml(why[2]) + '）' : '') + 'が合う' + own + '</div></li>';
-            if (x.t === 'i') { var g = /^([^（]+)(（[^）]*）)?$/.exec(why); return li + '「' + escapeHtml(w) + '」</span> 「' + escapeHtml(g[1]) + '」' + (g[2] || '') + 'の言い換え' + own + '</li>'; }
+            if (x.t === 'u') return li + '<span class="gx-ext">' + vqOpt(x, o) + '</span><div class="vq-fix">「<b>' + escapeHtml(why[1]) + '</b>」' + (why[2] ? '（' + escapeHtml(why[2]) + '）' : '') + 'が合う' + own + '</div></span></li>';
+            if (x.t === 'i') { var g = /^([^（]+)(（[^）]*）)?$/.exec(why); return li + '<b class="gx-ext eo-w">' + escapeHtml(w) + '</b> 「' + escapeHtml(g[1]) + '」' + (g[2] || '') + 'の言い換え' + own + '</span></li>'; }
             var m = x.t === 'b' && /^([^（＝]+)(?:（([^）]*)）)?＝([\s\S]*)$/.exec(why), mine = k === pick;
             // 文脈規定: the word's reading and meaning; a word that stands in another form in the choice is named in its own
-            var tail = !m ? ' ' + escapeHtml(why) : (m[1] === w ? (m[2] ? '（' + escapeHtml(m[2]) + '）' : '') + ' ' : ' ' + escapeHtml(m[1]) + (m[2] ? '（' + escapeHtml(m[2]) + '）' : '') + '：') + escapeHtml(m[3]);
-            return '<li' + (mine ? ' class="explain-mine"' : '') + '>' + CIRCLED[k] + ' <span class="gx-ext">「' + escapeHtml(w) + '」</span>' + tail + (mine ? '<span class="explain-tag">あなたの答え</span>' : '') + '</li>';
+            var tail = !m ? ' ' + escapeHtml(why) : m[1] === w ? (m[2] ? '<span class="eo-rd">' + escapeHtml(m[2]) + '</span>' : '') + ' ' + escapeHtml(m[3])
+                : ' ' + escapeHtml(m[1]) + (m[2] ? '（' + escapeHtml(m[2]) + '）' : '') + '：' + escapeHtml(m[3]);
+            return '<li' + (mine ? ' class="explain-mine"' : '') + '><span class="eo-n">' + CIRCLED[k] + '</span><span class="eo-t"><b class="gx-ext eo-w">' + escapeHtml(w) + '</b>' + tail + (mine ? '<span class="explain-tag">あなたの答え</span>' : '') + '</span></li>';
         }).join('');
-        return ['<div class="explain-card mx"><div class="explain-title">解説</div><div class="explain-sub gx-full-h">正しい文 <button class="speak-btn gx-say-all">' + VP_ICON + ' 読む</button>' +
+        return ['<div class="explain-card mx"><div class="explain-title">解説</div><div class="explain-sub gx-full-h"><span class="gx-full-l">正しい文</span> <button class="speak-btn gx-say-all">' + VP_ICON + ' 読む</button>' +
             (c.ctxTr ? '<button class="gx-ko-btn" aria-expanded="false">한국어</button>' : '') + '</div><div class="mx-ex gx-ext gx-full">' + full + '</div>' + (c.ctxTr ? '<div class="gx-ko" lang="ko" hidden>' + escapeHtml(c.ctxTr) + '</div>' : '') +
             '<div class="mx-head"><b>' + escapeHtml(c.word) + '</b>' + (hasKanji(c.word) && c.reading ? '<span class="vq-rd">' + escapeHtml(c.reading) + '</span>' : '') + gidxLv(x) + '</div>' +
             '<div class="mx-mean"><span class="mx-k">意味</span>' + escapeHtml(x.jp || '') + ko + '</div>' + (x.t === 'i' ? '<div class="mx-mean"><span class="mx-k">言い換え</span>≒ ' + escapeHtml(x.opts[0]) + '</div>' : '') + (hasKanji(c.word) ? '' : gairaiRow(c.word)) +
-            (x.pt ? '<div class="mx-point">' + escapeHtml(x.pt) + '</div>' : '') + '<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts gx-why">' + list + '</ul></div>',
+            (x.pt ? '<div class="mx-point">' + escapeHtml(x.pt) + '</div>' : '') + '<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts gx-why eo">' + list + '</ul></div>',
             full.replace(/<\/?b>/g, '')];
     }
     function vqRender() {
