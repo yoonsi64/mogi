@@ -9006,7 +9006,7 @@
             });
             return tgResult;
         }
-        if (!question.options) return Object.assign({}, question);
+        if (!question.options || (question.optPrefix && question.optPrefix[0] === '〇')) return Object.assign({}, question);     // 〇 and × each stand for one choice: their order stays
         var optionsWithCorrectFlag = question.options.map(function(opt, index) {
             return { text: opt, isCorrect: index === question.correct };
         });
@@ -11956,7 +11956,7 @@
     // 読解 help: a reading question missed 3 times or more in 今日の復習 shows, once answered there again, the part(s) of the
     // passage the answer rests on (highlighted) and why the answer is right and the others are not. The notes are in
     // readex.*.js (READ_EX, written by Claude, not from the books), loaded the first time one is needed.
-    var READ_EX_SRC = 'readex.9d850200.js', readExLoading = false;
+    var READ_EX_SRC = 'readex.f9441996.js', readExLoading = false;
     function reviewMisses(id) { var n = 0; attemptLog.forEach(function(at) { if (at.id === id && at.rv && !at.ok) n++; }); return n; }
     function readExFor(q) {
         if (!inReview || q.type !== 'Comprehension' || reviewMisses(q.id) < 3) return null;
@@ -11981,7 +11981,7 @@
             var k = orig.options.indexOf(o), note = k > -1 ? ex.opts[k] : '';
             if (i === q.correct || !note) return '';
             var mine = !isCorrect && plain(o) === picked;
-            return eoRow(mine, CIRCLED[i], '', escapeHtml(note));
+            return eoRow(mine, optLabel(q, i), '', escapeHtml(note));
         }).join('');
         return '<div class="explain-card rx-card"><div class="explain-title">解説<span class="rx-tag">何度もまちがえた問題</span></div>' +
             (ex.hl.length ? '<button type="button" class="rx-jump">本文の答えの場所を見る</button>' : '') +
