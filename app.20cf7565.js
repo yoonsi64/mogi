@@ -9479,7 +9479,7 @@
                 // 解説 off (設定): only the button that reads the correct sentence aloud stays
                 rationaleHtml = '<div class="rationale-box' + (explainOn() ? '' : ' no-explain') + '">' +
                     '<div class="rationale-title">' +
-                    '<span>' + (explainOn() ? '解説 ' : '') + '<button class="speak-btn" id="speak-comp-btn" style="padding: 4px 8px; font-size: 0.8rem; display:inline-block; margin-left: 10px; vertical-align: middle;">' + VP_ICON + ' 正解を読む</button></span>' +
+                    '<span>' + (explainOn() ? '解説 ' : '') + '<button class="speak-btn rat-say" id="speak-comp-btn">' + VP_ICON + ' 正解を読む</button></span>' +
                     (explainOn() ? '<button class="show-rationale-btn" id="toggle-rationale-btn">表示</button>' : '') + '</div>' +
                     (explainOn() ? '<div id="rat-' + q.id + '" class="rationale-content explain-card mx">' + buildCompExplanation(q, true) + '</div>' : '') +
                     '</div>';
@@ -11862,6 +11862,19 @@
     var CIRCLED = ['①', '②', '③', '④', '⑤', '⑥'];
     // a choice's label: the book's own (a・b・c in 新完全マスター文法's 練習, via q.optPrefix) or ①②③④, by position on screen
     function optLabel(q, i) { return (q && q.optPrefix && q.optPrefix[i]) || CIRCLED[i] || String(i + 1); }
+    // a row of ほかの選択肢 (ul.explain-opts.eo): its number, the choice in bold when it is named, what is said of it, and
+    // あなたの答え on the one that was chosen
+    function eoRow(mine, num, word, rest) {
+        return '<li' + (mine ? ' class="explain-mine"' : '') + '><span class="eo-n">' + num + '</span><span class="eo-t">' + (word ? '<b class="eo-w">' + word + '</b>' : '') + rest +
+            (mine ? '<span class="explain-tag">あなたの答え</span>' : '') + '</span></li>';
+    }
+    // a note that begins with the choice itself (「ふむきり：…」「本音＝…」): the choice is taken off it, to stand in bold before it.
+    // [the choice to show in bold or '', the rest of the note]; a note that runs on from the word without a mark is left whole
+    function eoSplit(word, note) {
+        if (note.indexOf(word) !== 0) return [word, note];
+        var m = /^\s*[：:＝=]\s*/.exec(note.slice(word.length));
+        return m ? [word, note.slice(word.length + m[0].length)] : ['', note];
+    }
 
     // ---------- Explanation card for every option question ----------
     function defLine(word) {
@@ -11920,11 +11933,11 @@
                 if (i === q.correct) return '';
                 var k = orig.options.indexOf(o), note = k > -1 ? ex.opts[k] : '', mine = !isCorrect && plain(o) === picked;
                 if (!note) return '';
-                var label = q.type === 'Usage' || note.indexOf(plain(o)) === 0 ? '' : '「' + plain(o) + '」';
+                var wn = q.type === 'Usage' ? ['', note] : eoSplit(plain(o), note);          // 用法: the choice is a whole sentence, so only its number
                 var og = q.type === 'Context' || q.type === 'Paraphrases' ? gairaiNote(plain(o)) : '';          // (a choice in katakana: where it comes from)
-                return '<li' + (mine ? ' class="explain-mine"' : '') + '>' + optLabel(q, i) + label + ' ' + escapeHtml(note) + (og ? '<span class="mx-gairai-in">語源：' + escapeHtml(og) + '</span>' : '') + (mine ? '<span class="explain-tag">あなたの答え</span>' : '') + '</li>';
+                return eoRow(mine, optLabel(q, i), wn[0], (wn[0] ? ' ' : '') + escapeHtml(wn[1]) + (og ? '<span class="mx-gairai-in">語源：' + escapeHtml(og) + '</span>' : ''));
             }).join('');
-            if (list) rows.push('<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts">' + list + '</ul>');
+            if (list) rows.push('<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts eo">' + list + '</ul>');
         }
         if (ex.ex) rows.push('<div class="explain-sub">例文</div><div class="mx-ex">' + String(ex.ex).replace(/<(?!\/?b>)[^>]*>/g, '') + '</div>');
         rows.push(gidxLinksHtml(orig));
@@ -11958,12 +11971,12 @@
             var k = orig.options.indexOf(o), note = k > -1 ? ex.opts[k] : '';
             if (i === q.correct || !note) return '';
             var mine = !isCorrect && plain(o) === picked;
-            return '<li' + (mine ? ' class="explain-mine"' : '') + '>' + CIRCLED[i] + ' ' + escapeHtml(note) + (mine ? '<span class="explain-tag">あなたの答え</span>' : '') + '</li>';
+            return eoRow(mine, CIRCLED[i], '', escapeHtml(note));
         }).join('');
         return '<div class="explain-card rx-card"><div class="explain-title">解説<span class="rx-tag">何度もまちがえた問題</span></div>' +
             (ex.hl.length ? '<button type="button" class="rx-jump">本文の答えの場所を見る</button>' : '') +
             '<div class="rx-why">' + escapeHtml(ex.why) + '</div>' +
-            (opts ? '<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts">' + opts + '</ul>' : '') + '</div>';
+            (opts ? '<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts eo">' + opts + '</ul>' : '') + '</div>';
     }
     // highlight the spans in the passage: matched on its text without furigana and spaces, so ruby, footnote words and
     // line breaks inside a span don't matter
@@ -12013,9 +12026,9 @@
             var list = q.options.map(function(o, i) {
                 if (i === q.correct) return '';
                 var w = plain(o), d = defLine(w), mine = !isCorrect && w === picked;
-                return '<li' + (mine ? ' class="explain-mine"' : '') + '>' + optLabel(q, i) + '「' + w + '」' + (d ? '：' + d : '') + (mine ? '<span class="explain-tag">あなたの答え</span>' : '') + '</li>';
+                return eoRow(mine, optLabel(q, i), w, d ? ' ' + d : '');
             }).join('');
-            return '<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts">' + list + '</ul>';
+            return '<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts eo">' + list + '</ul>';
         };
         if (q.type === 'Kanji Reading' && target) {
             rows.push('「<b>' + target + '</b>」の読み方は「<b>' + correct + '</b>」');
@@ -12037,9 +12050,9 @@
                 var why = q.options.map(function(o, i) {
                     if (i === q.correct || !whyFor(o)) return '';
                     var mine = !isCorrect && plain(o) === picked;
-                    return '<li' + (mine ? ' class="explain-mine"' : '') + '>' + optLabel(q, i) + ' ' + whyFor(o) + (mine ? '<span class="explain-tag">あなたの答え</span>' : '') + '</li>';
+                    return eoRow(mine, optLabel(q, i), '', whyFor(o));
                 }).join('');
-                rows.push('<div class="explain-sub">ほかの文はこう直すと自然</div><ul class="explain-opts">' + why + '</ul>');
+                rows.push('<div class="explain-sub">ほかの文はこう直すと自然</div><ul class="explain-opts eo">' + why + '</ul>');
             }
         } else if (q.type === 'Grammar' && q.meaning) {
             rows.push(q.meaning);
@@ -12078,10 +12091,10 @@
             var k = ob.options.indexOf(o), note = k > -1 && ex.opts ? ex.opts[k] : '';
             if (i === b.correct || !note) return '';
             var mine = wrong && o === picked;
-            var label = note.indexOf(plain(b.options[i])) === 0 ? '' : '「' + plain(b.options[i]) + '」';
-            return '<li' + (mine ? ' class="explain-mine"' : '') + '>' + CIRCLED[i] + label + ' ' + escapeHtml(note) + (mine ? '<span class="explain-tag">あなたの答え</span>' : '') + '</li>';
+            var wn = eoSplit(plain(b.options[i]), note);
+            return eoRow(mine, CIRCLED[i], wn[0], (wn[0] ? ' ' : '') + escapeHtml(wn[1]));
         }).join('');
-        if (list) rows.push('<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts">' + list + '</ul>');
+        if (list) rows.push('<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts eo">' + list + '</ul>');
         if (ex.ex) rows.push('<div class="explain-sub">例文</div><div class="mx-ex">' + String(ex.ex).replace(/<(?!\/?b>)[^>]*>/g, '') + '</div>');
         rows.push(gidxLinksHtml(q, bi));
         return rows.join('');
