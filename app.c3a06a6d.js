@@ -17269,11 +17269,13 @@
         return !!spec && scoreTotal(rec) >= spec.pass && spec.secs.every(function(s, i) { return (+rec.s[i] || 0) >= s[3]; });
     }
     function scoreSessionLabel(dateStr) { var d = parseYmd(dateStr); return d ? d.getFullYear() + '年' + (d.getMonth() + 1) + '月' : dateStr; }
-    // every JLPT day from 2010 (when the present levels began) up to today, newest first
+    // every JLPT day from 2010 (when the present levels began) up to today, newest first, without the one cancelled everywhere
+    // (July 2020, see the notes of the official statistics; in December 2020 and in 2021 only some cities had none, and Korea had them all)
+    var JLPT_CANCELLED = ['2020-07-05'];
     function pastJlptDays() {
         var today = new Date(), out = [];
         today.setHours(23, 59, 0, 0);
-        for (var y = today.getFullYear(); y >= 2010; y--) jlptDaysOf(y).reverse().forEach(function(d) { if (d <= today) out.push(d); });
+        for (var y = today.getFullYear(); y >= 2010; y--) jlptDaysOf(y).reverse().forEach(function(d) { if (d <= today && JLPT_CANCELLED.indexOf(ymd(d)) < 0) out.push(d); });
         return out;
     }
     function scoreKey(e) { if (e.key === 'Escape') closeScores(); }
