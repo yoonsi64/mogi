@@ -19131,11 +19131,11 @@
     //   c: { name: [[difficulty, before, piece ×4 in order, after, ★ place, Korean, readings]] } }
     // (two blanks: the choices are pairs, "a／b"; readings: see gidxFuri). Difficulty is on the app's scale (3 N1標準,
     // 4 むずかしい). 穴うめ and 組み立て are asked only from here: a pattern with none is asked only for its meaning.
-    var GBANK_SRC = 'grambank.e4fe4d46.js';
+    var GBANK_SRC = 'grambank.85e53dfc.js';
     // 文章の文法 (grampass): passages of about 750 characters with five blanks each, as in JLPT 問題7, written for the quiz:
     // { p: [[difficulty, title, text (¶ between paragraphs, 【1】…【5】 at the blanks), [[right, wrong, wrong, wrong, note] ×5],
     //        Korean translation, [readings of each paragraph]]] }
-    var GPASS_SRC = 'grampass.fccf68c0.js', gidxPass = null;
+    var GPASS_SRC = 'grampass.a9112bae.js', gidxPass = null;
     // 接続 (gramconn, made by tools/gramconn.js from the index's examples): the verb before the pattern is taken out and
     // four of its forms are offered. { s: { name: [[0, sentence with （　　）, right, wrong ×3, Korean, readings,
     // the forms of the four choices (d 辞書形, t た形, m ます形, e て形, n ない形)]] } } — laid out as a 穴うめ problem, so
