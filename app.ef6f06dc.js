@@ -14288,6 +14288,7 @@
             au.addEventListener('error', function() { player.classList.add('kw-noaudio'); player.querySelector('.kw-player-k').textContent = '音声を読み込めませんでした'; });
         }
         var draw = function() {
+            if (!firstOpen()) act = null;          // every blank is right: none to choose for, also when one of them is tapped
             var right = ans.filter(function(a, i) { return ok(i + 1); }).length;
             var kfn = arKwNotes(kw);
             var lines = kw.lines.map(function(l, li) {
@@ -14317,7 +14318,7 @@
                 '<div class="ar-intro">' + (player ? '本文に関連した会話です。音声を聞きながら（　）をタップして、下の語群から入る言葉を選びましょう。' + (kw.segs ? '' + VP_ICON + 'でその行だけをもう一度聞けます。' : '' + VP_ICON + 'は一行ずつの読み上げです。') + (kw.guess ? '答えは Claude が本文から推測したものです（本の解答が分かれば直します）。' : '答えは本の正答です。')
                     : '本文に関連した会話です。（　）をタップして、下の語群から入る言葉を選びましょう（本ではCDを聞きながら書き取ります。' + VP_ICON + 'で読み上げを聞けます）。' + (kw.guess ? '答えは Claude が本文から推測したものです（本の解答が分かれば直します）。' : '答えは本の正答です。')) + '</div>' +
                 '<div class="kw-dialog' + (player && kw.segs ? '' : ' kw-tts') + '">' + lines + '</div>' +
-                '<div class="kw-bank">' + (act ? '<div class="kw-bank-k">' + '①②③④⑤⑥⑦⑧⑨⑩'.charAt(act - 1) + ' に入る言葉</div>' : '<div class="kw-bank-k done">全部できました</div>') + '<div class="kw-chips">' + bank + '</div></div>';
+                '<div class="kw-bank">' + (act ? '<div class="kw-bank-k">' + '①②③④⑤⑥⑦⑧⑨⑩'.charAt(act - 1) + ' に入る言葉</div><div class="kw-chips">' + bank + '</div>' : '<div class="kw-bank-k done">全部できました</div>') + '</div>';          // (all done: the used words would only cover the dialogue)
             arKwBindNotes(body, kw);
             if (player) body.insertBefore(player, body.firstChild);          // a direct child of the scroller, so it stays at the top while you scroll
             body.querySelectorAll('.kw-blank').forEach(function(b) {
