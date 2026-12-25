@@ -19781,7 +19781,7 @@
     // No passage comes again soon: one that has been on the screen stays away until GPASS_GAP other passages have been
     // answered to the last blank, whether it was answered right, wrong or left halfway. (まちがえた問題をもう一度, pressed on
     // the result page, asks for the same ones and gets them.) Kept in gidxSeen.pr: [key, 1 when answered to the last
-    // blank] of the passages in the order they were last shown or finished, the latest last.
+    // blank, 1 when it had been asked before] of the passages in the order they were last shown or finished, the latest last.
     var GPASS_GAP = 10;
     function gidxPassLog() {
         if (!Array.isArray(gidxSeen.pr))          // not kept before 2026-12-25: begun with the passages answered last
@@ -19793,7 +19793,8 @@
     function gidxPassMark(key, full) {
         var L = gidxPassLog(), end = L[L.length - 1];
         if (!full && end && end[0] === key && !end[1]) return;
-        L = L.filter(function(x) { return x[0] !== key; }); L.push([key, full ? 1 : 0]);
+        var rep = full && end && end[0] === key ? end[2] || 0 : gidxSeen.q[key] ? 1 : 0;
+        L = L.filter(function(x) { return x[0] !== key; }); L.push([key, full ? 1 : 0, rep]);
         var n = 0, from = L.length;          // what lies further back than GPASS_GAP finished ones is free again
         while (from > 0 && n < GPASS_GAP) if (L[--from][1]) n++;
         gidxSeen.pr = L.slice(from).slice(-60);          // (many begun and none finished: the oldest are let go, so there is always one to ask)
@@ -19812,10 +19813,15 @@
         var want = kinds && others ? Math.max(1, Math.round(S.n / (kinds + 1) / 5)) : Math.floor(S.n / 5);
         return Math.min(gidxPassFree().length, want);
     }
-    // the n passages to ask now, in the order of gidxQPick: answered wrong and due, never asked, rested longest
+    // the n passages to ask now, in the order of gidxQPick: answered wrong and due (the longest ago first), never asked,
+    // rested longest. While there are passages never asked, those due take at most half of the quiz; a quiz with a single
+    // passage takes one due only when the last passage shown was a new one.
     function gidxPassPick(n) {
-        return gidxPassFree().map(function(p) { var k = gidxQRank(gidxPassKey(p)); return { p: p, ord: gidxQOrd(k[0]), age: k[1], r: Math.random() }; })
-            .sort(function(a, b) { return a.ord - b.ord || (a.ord >= 2 ? b.age - a.age : 0) || a.r - b.r; }).slice(0, n)
+        var all = gidxPassFree().map(function(p) { var k = gidxQRank(gidxPassKey(p)); return { p: p, ord: gidxQOrd(k[0]), age: k[1], r: Math.random() }; })
+            .sort(function(a, b) { return a.ord - b.ord || (a.ord !== 1 ? b.age - a.age : 0) || a.r - b.r; });
+        var due = all.filter(function(x) { return x.ord === 0; }), fresh = all.filter(function(x) { return x.ord === 1; }), end = gidxPassLog()[gidxPassLog().length - 1];
+        var most = n > 1 ? Math.floor(n / 2) : end && end[2] ? 0 : 1, old = due.slice(0, Math.max(most, n - fresh.length));
+        return old.concat(all.filter(function(x) { return old.indexOf(x) < 0 && x.ord !== 0; })).slice(0, n)
             .map(function(x) { return { i: -1, t: 'pass', b: x.p.b }; });
     }
     // a passage counts as its blanks: how many questions a quiz has, and which of them are on the screen
@@ -19905,7 +19911,7 @@
                 '<b>まちがえた問題</b>は、このあと' + GIDX_WRONG_WITHIN + '回のクイズのうちにまた出ます。まちがえたことのある文型は、先に出ます。',
                 '<b>範囲</b>の数字は、選んだ形式で出題できる文型の数です。<b>苦手</b>は、文法の問題でまちがえた文型と、このクイズで最後にまちがえた文型です。',
                 '<b>難易度</b>は、例文の穴うめ・文の組み立て・文章の文法の問題にかかります。',
-                '<b>文章の文法</b>は、約750字のN1の文章1つにつき5問です。範囲が「すべて」か「N1」のときに、クイズの最後に出ます。一度出た文章は、ほかの文章を' + GPASS_GAP + '編解きおえるまで出ません。',
+                '<b>文章の文法</b>は、約750字のN1の文章1つにつき5問です。範囲が「すべて」か「N1」のときに、クイズの最後に出ます。一度出た文章は、ほかの文章を' + GPASS_GAP + '編解きおえるまで出ません。まだ出ていない文章があるうちは、半分以上がはじめての文章です。',
                 '問題・選択肢・例文の<b>言葉を長押し</b>すると、単語帳に追加できます（マウスならドラッグかダブルクリック）。'
             ].map(function(x) { return '<li>' + x + '</li>'; }).join('') + '</ul></details>' +
             '<div class="gx-qs-bar"><div class="gx-qs-note" id="gx-qs-note" hidden></div><button class="practice-btn gx-qs-go">はじめる</button></div></div>';
