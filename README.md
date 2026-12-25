@@ -86,3 +86,14 @@ Where a book's questions came from a different printing than the user's own copy
 - The cards of 漢検 書き取り練習 and 漢字 쓰기 練習 show the level's own page (`hjWall`): every character of it, pale until written, black after ○, red after ×. The 漢字 目錄 is set like a dictionary, in two columns (`hjListRender`).
 - 한글 anywhere on the page is marked as Korean by itself (`koText`), so that it is set in one typeface.
 - 設定 is such a page too. Its groups are cards folded to one line that says what is set (`SET_SUMS`); a title opens its card, and all are folded again when 設定 is opened anew. In a row, what is chosen is a word with ▾ or, for on and off, a `pg-tog`. The row of buttons (`.seg`) or the `select` behind the word stays in the page, hidden, and the word presses it (`setFaceBuild`), so a new setting is still written as a `.seg` or a `select` with its own listener, and gets its word by itself. A row that another screen points at is shown with `setShowRow`, which opens its group.
+
+## How a card looks
+
+A box that explains or instructs looks the same wherever it is: 教材, the two クイズ, the チューター, 模擬試験, 文型さくいん.
+
+- The 解説 card and the instruction box (`.explain-card`, `.direction-box`, `.rationale-box`) are one frame: a thin box with 10px corners, the page's surface, and a 3px blue edge down the left. Nothing else has that edge.
+- Inside a card: a small grey title, then parts divided by hairlines, each under a small grey label (`.explain-sub`, `.gx-key`). No box inside the box, no dashed lines, no coloured fills: what was yours is said by a red label (`.tt-mine`) or the tag あなたの答え.
+- The other choices are rows (`eoRow`: `ul.explain-opts.eo`): the number, the word in bold, the note. A choice that is a whole sentence, or a note that begins with the word, has the number only.
+- A pattern's details (`gidxDetailHtml`) are written once and look the same in the index, its sheet and the チューター's card; a look-alike pattern is a row with ›.
+- The result is a line with a tick or a cross (`.feedback`). The main button is blue with 10px corners (`#next-btn`, `.practice-btn`, `.check-btn`); a second button beside it has a thin outline (`.practice-btn.sub`, `.reset-btn`, `.unsure-btn`).
+- The cards of 誤答ノート and ブックマーク follow the list page; your answer and the right one stand under a hairline, the right one in green.

@@ -16051,7 +16051,7 @@
             html = '<div class="tt-head tt-nofuri"><b class="tt-word">' + escapeHtml(t.word) + '</b>' + (rd && rd !== t.word ? '<span class="tt-read">' + escapeHtml(rd) + '</span>' : '') +
                 '<button class="speak-btn tt-say" data-say="' + escapeHtml(dc ? dc.w : t.word) + '">' + VP_ICON + '</button></div>' +
                 (dc ? '<div class="mx-mean tt-dict"><span class="mx-k">辞書形</span><b>' + escapeHtml(dc.w) + '</b>' + (dc.r ? '<span class="tt-read">' + escapeHtml(dc.r) + '</span>' : '') + '</div>' : '') +
-                (t.def ? '<div class="mx-mean"><span class="mx-k">意味</span>' + escapeHtml(t.def.jp) + (t.def.kr && tutorKr() ? '<span class="explain-kr" lang="ko">' + escapeHtml(t.def.kr) + '</span>' : '') + '</div>' : '') +
+                (t.def ? '<div class="mx-mean tt-m"><span class="mx-k">意味</span>' + escapeHtml(t.def.jp) + (t.def.kr && tutorKr() ? '<span class="explain-kr" lang="ko">' + escapeHtml(t.def.kr) + '</span>' : '') + '</div>' : '') +
                 gairaiRow(dc ? dc.w : t.word) +
                 (t.type === 'Paraphrases' ? '<div class="mx-mean"><span class="mx-k">言い換え</span>≒ ' + escapeHtml(t.ans) + '</div>' : '') +
                 (ex && ex.point ? '<div class="mx-point">' + escapeHtml(plainWord(ex.point)) + '</div>' : '');
@@ -16062,7 +16062,7 @@
             var e = t.e >= 0 ? gidxE[t.e] : null, info = e ? null : tutorInfo(t.p);
             html = '<div class="tt-head tt-nofuri"><b class="tt-word">' + escapeHtml(e ? e.n : info[0]) + '</b>' + (e ? gidxLv(e) : '') + '</div>' +
                 (!e && tutorInfo(t.p)[2] ? '<div class="mx-mean"><span class="mx-k">ポイント</span>' + escapeHtml(tutorInfo(t.p)[2]) + '</div>' : '') +
-                (e || t.gl ? '<div class="mx-mean"><span class="mx-k">意味</span>' + escapeHtml(e ? e.j : t.gl) + (e && tutorKr() ? '<span class="explain-kr" lang="ko">' + escapeHtml(e.k) + '</span>' : '') + '</div>' : '') +
+                (e || t.gl ? '<div class="mx-mean tt-m"><span class="mx-k">意味</span>' + escapeHtml(e ? e.j : t.gl) + (e && tutorKr() ? '<span class="explain-kr" lang="ko">' + escapeHtml(e.k) + '</span>' : '') + '</div>' : '') +
                 (ex && ex.point ? '<div class="mx-point">' + escapeHtml(plainWord(ex.point)) + '</div>' : '') +
                 (e ? gidxDetailHtml(e) : '');
         }
@@ -16257,7 +16257,7 @@
             else if (X.pair) {
                 var P3 = X.pair;
                 exh = '<div class="explain-sub">正しい文</div>' + P3.rows.map(function(r, k) { return '<div class="mx-ex gx-ext">' + CIRCLED[k] + ' ' + r.s.html + '</div>'; }).join('') +
-                    (P3.ea ? '<ul class="explain-opts"><li><b>' + escapeHtml(P3.ea.n) + '</b>：' + escapeHtml(P3.ea.j) + (P3.ea.sn ? '（' + escapeHtml(P3.ea.sn) + '）' : '') + '</li><li><b>' + escapeHtml(P3.eb.n) + '</b>：' + escapeHtml(P3.eb.j) + (P3.eb.sn ? '（' + escapeHtml(P3.eb.sn) + '）' : '') + '</li></ul>'
+                    (P3.ea ? '<ul class="explain-opts eo">' + [P3.ea, P3.eb].map(function(pe) { return eoRow(false, '', escapeHtml(pe.n), ' ' + escapeHtml(pe.j) + (pe.sn ? '（' + escapeHtml(pe.sn) + '）' : '')); }).join('') + '</ul>'
                         : [P3.a, P3.b].map(function(x) { var d = tutorDef(x); return d ? '<div class="mx-mean"><b>' + escapeHtml(x) + '</b>：' + escapeHtml(d.jp) + '</div>' : ''; }).join(''));
             }
             else if (X.err) {
@@ -16269,8 +16269,9 @@
                 if (X.full) exh += '<div class="explain-sub">正しい文 <button class="speak-btn tt-say tt-say-s" data-say="' + escapeHtml(plainWord(X.full)) + '" aria-label="正しい文を聞く">' + VP_ICON + ' 聞く</button></div><div class="mx-ex">' + X.full + '</div>';
                 if (X.g && X.g.t === 'cloze') { var kk = 0; exh += '<div class="explain-sub">正しい文</div><div class="mx-ex gx-ext">' + gidxFuri(gidxRuby(X.g.sent.replace(/\u0001/g, function() { return '<b>' + X.g.parts[kk++] + '</b>'; })), X.g.fu) + '</div>'; }
                 if (X.qex && X.qex.point) exh += '<div class="mx-point">' + escapeHtml(plainWord(X.qex.point)) + '</div>';
-                var others = X.opts.map(function(o, k) { if (o.ok || !o.note) return ''; return '<li' + (k === pickK ? ' class="explain-mine"' : '') + '>' + CIRCLED[k] + ' 「' + plainWord(o.html.replace(/<span class="gx-qz-okr"[\s\S]*$/, '')) + '」 ' + escapeHtml(o.note) + (k === pickK ? '<span class="explain-tag">あなたの答え</span>' : '') + '</li>'; }).join('');
-                if (others) exh += '<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts">' + others + '</ul>';
+                var others = X.opts.map(function(o, k) { if (o.ok || !o.note) return ''; var w = plainWord(o.html.replace(/<span class="gx-qz-okr"[\s\S]*$/, '')), wn = w.length > 14 || o.note.replace(/^「[〜～]?/, '「').indexOf('「' + w.replace(/^[〜～]/, '') + '」') === 0 ? ['', o.note] : eoSplit(w, o.note);          // (a sentence as a choice, or a note that starts with the word: the number only)
+                    return eoRow(k === pickK, CIRCLED[k], wn[0], (wn[0] ? ' ' : '') + escapeHtml(wn[1])); }).join('');
+                if (others) exh += '<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts eo">' + others + '</ul>';
             }
             var mean = t.kind === 'v' ? (t.def ? '<b>' + escapeHtml(t.word) + '</b>' + (t.dict ? '（辞書形 ' + escapeHtml(t.dict.w) + '）' : '') + '：' + escapeHtml(t.def.jp) + (t.def.kr && tutorKr() ? '<span class="explain-kr" lang="ko">' + escapeHtml(t.def.kr) + '</span>' : '') + (gairaiNote(t.word) ? '<span class="mx-gairai-in">語源：' + escapeHtml(gairaiNote(t.word)) + '</span>' : '') : '') : t.e >= 0 ? '<b>' + escapeHtml(gidxE[t.e].n) + '</b>：' + escapeHtml(gidxE[t.e].j) + (tutorKr() && gidxE[t.e].k ? '<span class="explain-kr" lang="ko">' + escapeHtml(gidxE[t.e].k) + '</span>' : '') : t.gl ? '<b>' + escapeHtml(tutorInfo(t.p)[0]) + '</b>：' + escapeHtml(t.gl) : '';
             if (cxPn) exh += tutorContrastHtml(t, cxPn);

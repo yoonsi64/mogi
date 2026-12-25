@@ -4922,3 +4922,49 @@ html.dark .gx-next:disabled { color: var(--text-sub); }
 html.dark #quiz-footer #next-btn { color: var(--bg-paper); }
 html.dark #quiz-footer #next-btn:disabled { color: var(--text-sub); }
 #quiz-footer .unsure-btn { border-width: 1px; border-radius: 10px; }
+
+/* ===== one look everywhere: the card with the blue edge, hairlines, plain grey labels, one main button ===== */
+/* the instruction box (教材, クイズ, チューター, 模擬試験): the same thin rounded box with the blue edge as the 解説 card */
+.direction-box, html.dark .direction-box { padding: 9px 14px 9px 12px; border: 1px solid var(--border-light); border-left: 3px solid var(--active-blue); border-radius: 10px; background: var(--surface); }
+/* the main button, wherever it is: blue, 10px corners; the second button beside it: a thin outline */
+.practice-btn, .check-btn { min-height: 48px; border-radius: 10px; background: var(--active-blue); color: #fff; }
+.practice-btn.sub { border: 1px solid var(--border-dark); background: transparent; color: var(--text-main); }
+.practice-btn:disabled, .check-btn:disabled { background: var(--border-light); color: var(--text-sub); }
+html.dark .practice-btn:disabled, html.dark .check-btn:disabled { color: var(--text-sub); }
+.reset-btn { border: 1px solid var(--border-dark); border-radius: 10px; background: var(--surface); }
+.reset-btn:disabled { border-color: var(--border-light); background: var(--surface); color: var(--text-sub); }
+.tutor .tt-go { min-height: 52px; font-size: 1rem; }
+.practice-btn:focus-visible, .check-btn:focus-visible { outline: 2px solid var(--active-blue); outline-offset: 2px; }
+/* チューター: the card of a word or a pattern */
+.tt-card .mx-mean.tt-m { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin: 0 0 4px; font-size: 1rem; }
+.tt-card .mx-mean.tt-m > .mx-k { display: none; }
+.tt-card .mx-mean.tt-m .explain-kr { font-size: 0.82rem; }
+.tt-card .tt-ex li { padding-left: 0; }          /* (under the label 例文: no 例 before each) */
+.tt-card .tt-ex li::before { display: none; }
+.tt-card .tt-ex li:first-child { border-top: 0; }
+.tt-mine { margin-top: 0; padding: 0; border-left: 0; background: none; }          /* (あなたの答え: a part of the card like the others, its label in red) */
+#quiz-container .tt-mine .explain-sub { color: var(--incorrect-color); }
+.tt-cx { gap: 0; margin: 8px 0 4px; }          /* (まちがえやすい: the two side by side, a hairline between them) */
+.tt-cxc, .tt-cxc.me { padding: 0 12px 0 0; border: 0; border-radius: 0; }
+.tt-cxc + .tt-cxc { padding: 0 0 0 12px; border-left: 1px solid var(--border-light); }
+.tt-cxc.me > b { color: var(--active-blue); }
+.tt-cxe { border-top: 1px solid var(--border-light); }
+.explain-opts.eo .eo-n:empty { display: none; }
+/* a pattern's details (文型さくいん, its sheet, the チューター's card): labels as plain grey words, hairlines, rows without boxes */
+.gx-key { min-width: 2.4em; margin-right: 10px; padding: 0; border: 0; border-radius: 0; font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; font-size: 0.74rem; font-weight: normal; }
+.gx-ex li { padding: 9px 0 9px 2.2em; border-top: 1px solid var(--border-light); }
+.gx-ex li::before { top: 13px; padding: 0; border: 0; border-radius: 0; font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; font-size: 0.74rem; font-weight: normal; }
+.gx-sim { margin-top: 0; padding-top: 12px; border-top: 1px solid var(--border-light); }
+.gx-sim > .gx-key { display: block; margin: 0 0 2px; }
+.gx-simrow { position: relative; margin-top: 0; padding: 9px 0; border: 0; border-top: 1px solid var(--border-light); border-radius: 0; background: none; }
+.gx-sim > .gx-key + .gx-simrow { border-top: 0; }
+button.gx-simrow { padding-right: 22px; cursor: pointer; }
+button.gx-simrow::after { content: '›'; position: absolute; right: 2px; top: 50%; transform: translateY(-50%); color: var(--text-sub); font-size: 1.15rem; line-height: 1; }
+.gx-simrow.me { border-color: var(--border-light); background: none; }
+.gx-simrow.me b { color: var(--active-blue); }
+/* 誤答ノート / ブックマーク: the card, and your answer and the right one under a hairline (no pink box) */
+.bookmark-item, .mistake-item { border: 1px solid var(--border-light); border-radius: 10px; }
+.mistake-explanation, html.dark .mistake-explanation { margin-top: 10px; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--border-light); background: none; }
+.mistake-explanation > div > span { color: var(--correct-color); }          /* (正解: in the colour of a right answer) */
+/* 解説リーダー (開発者メニュー): the same frame */
+.exr-a .explain-card { border: 1px solid var(--border-light); border-left: 3px solid var(--active-blue); border-radius: 10px; background: var(--surface); }
