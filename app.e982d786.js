@@ -18686,7 +18686,7 @@
     }
     // 今週のチャレンジ: this week's goal, how far along it is and how many days are left
     function weeklyCardHtml() {
-        var x = extraBadgeStats(), ch = x.now.ch, val = Math.min(x.now.val, ch.n), done = x.now.doneT || x.now.val >= ch.n;
+        var x = extraBadgeStats(), ch = x.now.ch, done = x.now.doneT || x.now.val >= ch.n, val = done ? ch.n : x.now.val;        // (once reached it stays full: in another time zone the week holds other answers)
         var p = x.now.wk.split('-'), mon = new Date(+p[0], +p[1] - 1, +p[2]), sun = addDays(mon, 6), today = new Date(); today.setHours(0, 0, 0, 0);
         var left = Math.round((sun - today) / 86400000), nWeeks = Object.keys(x.weeks).length;
         var md = function(d) { return (d.getMonth() + 1) + '/' + d.getDate(); };
