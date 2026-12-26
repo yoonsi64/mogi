@@ -18723,7 +18723,7 @@
     function badgeSoonHtml(badges) {
         var list = [];
         badges.forEach(function(b) {
-            if (!b.tiers || b.secret || typeof b.value !== 'number') return;
+            if (!b.tiers || b.secret || typeof b.value !== 'number' || b.cat === 'book') return;        // (not the 教材: how far a book is shows on its own badge)
             var lv = badgeLevel(b); if (lv >= b.tiers.length) return;
             var prev = lv ? b.tiers[lv - 1].n : 0, next = b.tiers[lv], f = (b.value - prev) / (next.n - prev);
             if (!(f > 0) || f >= 1) return;
