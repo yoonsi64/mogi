@@ -347,6 +347,16 @@
         });
         if (changed) { try { localStorage.setItem('jlptAttempts', JSON.stringify(attemptLog)); } catch (e) { /* storage full */ } }
     }
+    // attemptLog keeps the last MAX_ATTEMPTS answers. A right answer that drops out of it is noted here (jlptRightOnce: the question, or
+    // question_blank, as in unitKey), so that a question answered correctly once stays counted for the badges (問題の種類・難易度, ダイヤ of a book).
+    function rightOnce() { var r = loadJSON('jlptRightOnce', null); return r && typeof r.k === 'string' ? r.k.split(' ').filter(Boolean) : []; }
+    function rightOnceAdd(keys) {
+        if (!keys.length) return;
+        var have = {}, all = rightOnce(), n = all.length;
+        all.forEach(function(k) { have[k] = 1; });
+        keys.forEach(function(k) { k = String(k); if (!have[k]) { have[k] = 1; all.push(k); } });
+        if (all.length > n) try { localStorage.setItem('jlptRightOnce', JSON.stringify({ v: 1, k: all.join(' ') })); } catch (e) { /* storage full */ }
+    }
     function recordAttempt(q, blankIdx, isCorrect) {
         var now = Date.now();
         var ms = Math.max(0, Math.min(now - questionShownAt, 300000));
@@ -356,7 +366,7 @@
         if (inReview) at.rv = 1;               // answered in 今日の復習
         attemptLog.push(at);
         if (!isCorrect && blankIdx < 0) { try { missedWordToList(q); } catch (e) {} }
-        if (attemptLog.length > MAX_ATTEMPTS) attemptLog.splice(0, attemptLog.length - MAX_ATTEMPTS);
+        if (attemptLog.length > MAX_ATTEMPTS) rightOnceAdd(attemptLog.splice(0, attemptLog.length - MAX_ATTEMPTS).filter(function(a) { return a && a.ok; }).map(function(a) { return unitKey(a.id, a.b == null ? -1 : a.b); }));
         questionShownAt = now;
         var key = getTodayDateString();
         var day = dailyStats[key] || (dailyStats[key] = { answered: 0, correct: 0 });
@@ -17449,6 +17459,7 @@
             if (!item.note) delete item.note;
             all = all.filter(function(x) { return x.id !== item.id; }).concat([item]);
             saveScoreRecords(all);
+            setTimeout(function() { checkNewBadges(); }, 700);          // 合格・N1の得点
             showToast(scoreSessionLabel(item.date) + ' ' + item.level + ' の成績を保存しました');
             renderScoreList();
         };
@@ -18148,7 +18159,7 @@
             localStorage.setItem('jlptBadgeLog', JSON.stringify(lg)); } catch (e) {}
     })();
     var BADGE_SORTS = [['cat', '種類別'], ['date', '獲得順']];
-    var BADGE_CATS = [['habit', '習慣'], ['garden', '学びの庭'], ['skill', '実力'], ['gram', '文型クイズ'], ['qtype', '問題の種類'], ['qdiff', '難易度'], ['review', '誤答と復習'], ['speed', '読む速さ'], ['words', '単語'], ['write', '書き取り'], ['adv', '読解'], ['mock', '模擬試験'], ['book', '教材'], ['collect', 'コレクション']];
+    var BADGE_CATS = [['habit', '習慣'], ['garden', '学びの庭'], ['skill', '実力'], ['gram', '文型クイズ'], ['goi', '文字・語彙クイズ'], ['qtype', '問題の種類'], ['qdiff', '難易度'], ['review', '誤答と復習'], ['speed', '読む速さ'], ['words', '単語'], ['write', '書き取り'], ['adv', '読解'], ['mock', '模擬試験'], ['exam', '本試験'], ['book', '教材'], ['collect', 'コレクション']];
     var TIER_NAMES = ['銅', '銀', '金', 'プラチナ', 'ダイヤ'];
     var TIER_COLORS = ['#a14a26', '#8a95a1', '#cf9c00', '#078780', '#3b9ad9'];
     // every tiered badge has five levels: 銅・銀・金・プラチナ・ダイヤ
@@ -18271,6 +18282,9 @@
             if (q.type === 'Text Grammar') { var parts = a.split('|'); q.blanks.forEach(function(bl, bi) { var k = unitKey(q.id, bi); if (parts[bi] && parts[bi] === bl.options[bl.correct] && first[k] === undefined) first[k] = 0; }); }
             else { var k = unitKey(q.id, -1); if (first[k] === undefined && getEarnedPoints(q).earned > 0) first[k] = 0; }
         });
+        // right once, and no longer (or never) in the answer history
+        rightOnceAdd(Object.keys(first).filter(function(k) { return first[k] === 0; }));
+        rightOnce().forEach(function(k) { if (units[k] && first[k] === undefined) first[k] = 0; });
         var cat = {}, lv = {};
         var add = function(m, key, k) { var e = m[key] || (m[key] = { total: 0, times: [] }); e.total++; if (first[k] !== undefined) e.times.push(first[k]); };
         Object.keys(units).forEach(function(k) { add(cat, units[k].cat, k); if (units[k].lv) add(lv, units[k].lv, k); });
@@ -18305,6 +18319,21 @@
             lvDone[d.id] = perLv.filter(function(n, i) { return d.total.c[i] && n >= d.total.c[i]; }).length;
         });
         return { tries: tries, ok: okNow, fixed: fixed, days: Object.keys(days).length, perfect: wl.p.length, lvDone: lvDone, decks: decks };
+    }
+    // 2026-12: 本試験 (from the results entered in JLPTの成績), 合格への道 (days with everything done), 総問題数, 文字・語彙クイズ, and the first days of a year
+    var JLPT_UP = ['N5', 'N4', 'N3', 'N2', 'N1'];
+    function newYearDays(has) { var ys = {}; for (var y = 2025, to = new Date().getFullYear(); y <= to; y++) for (var d = 1; d <= 3; d++) { var k = y + '-01-0' + d; if (!ys[y] && has(k)) ys[y] = k; } return Object.keys(ys).sort().map(function(y) { return ys[y]; }); }
+    function moreBadgeStats() {
+        var recs = loadScoreRecords().filter(function(r) { return r && JLPT_SCORE_SPEC[r.level]; }), passed = recs.filter(scorePassed);
+        var plan = (loadJSON('jlptStudyPath', null) || {}).days || {}, quizDays = {};
+        ['jlptGramQuizHist', 'jlptWordQuizHist'].forEach(function(k) { ((loadJSON(k, null) || {}).s || []).forEach(function(q) { if (q && q.at) quizDays[dateKey(new Date(q.at))] = 1; }); });
+        var wl = writeLog();
+        return {
+            passed: passed, level: passed.reduce(function(m, r) { return Math.max(m, JLPT_UP.indexOf(r.level) + 1); }, 0),
+            n1: recs.filter(function(r) { return r.level === 'N1'; }), best: recs.reduce(function(m, r) { return r.level === 'N1' ? Math.max(m, scoreTotal(r)) : m; }, 0),
+            path: Object.keys(plan).filter(function(k) { var x = plan[k]; return x && Array.isArray(x.t) && x.t.length && x.k >= x.t.length; }).sort(),
+            solve: newYearDays(function(k) { return (dailyStats[k] && dailyStats[k].answered > 0) || quizDays[k]; }), write: newYearDays(function(k) { return wl.d[k] > 0; })
+        };
     }
     var BOOK_TIERS = [{ n: 25, label: '25%' }, { n: 50, label: '50%' }, { n: 75, label: '75%' }, { n: 100, label: '100%' }, { n: 200, label: '全問正解' }];       // up to 100: how much is answered; then 100 + how much was right at least once
     // ===== 全種目・本番さながら・週間チャレンジ (2026-12) =====
@@ -18485,7 +18514,7 @@
         var learnedCards = wordAll.mine.concat(wordAll.deck).filter(wordLearnedAny).length;
         var hourDays = function(h0, h1) { var d = {}; attemptLog.forEach(function(a) { var h = new Date(a.t).getHours(); if (h >= h0 && h < h1) d[dateKey(new Date(a.t))] = 1; }); return Object.keys(d).length; };
         var earlyDays = hourDays(5, 8);
-        var nb = newBadgeStats(), wb = writeBadgeStats(), qb = qBadgeStats(), gq = gidxBadgeStats(), xb = extraBadgeStats();
+        var nb = newBadgeStats(), wb = writeBadgeStats(), qb = qBadgeStats(), gq = gidxBadgeStats(), xb = extraBadgeStats(), vb = vqBadge(), mb = moreBadgeStats();
         // 読む速さ badges count only readings since they were last reset (the reading history itself is kept)
         var speedFrom = +(localStorage.getItem('jlptSpeedBadgeFrom') || 0), sinceReset = function(r) { return (r.t || 0) >= speedFrom; };
         var fastReads = readingLog.filter(function(r) { return sinceReset(r) && r.target && r.ms <= r.target; }).length;
@@ -18526,6 +18555,8 @@
             { id: 'weekend', cat: 'habit', icon: '⚔️', name: '週末戦士', value: nb.weekends.length, unit: '回', tiers: tiers([4, 12, 30, 52, 100], '回'), hint: '土曜と日曜の両方に学習した週末の数' },
             { id: 'readdaily', cat: 'habit', icon: '📖', name: '一日一文', value: nb.readBest, unit: '日', tiers: tiers([7, 14, 30, 60, 100], '日'), hint: '毎日1つ以上の文章（読解〈内容理解・統合理解・情報検索〉・文章の文法）を解き続けた日数（最長）' },
             { id: 'rush', cat: 'habit', icon: '🏁', name: '追い込み', value: nb.rush.length, unit: '日', tiers: tiers([10, 20, 25, 28, 30], '日'), hint: getSetting('examDate', '') ? '試験日までの30日間に学習した日の数（30日すべてで最高位）' : '試験日を設定すると、試験前の30日間に学習した日を数えます' },
+            { id: 'path', cat: 'habit', icon: '🛤️', name: '合格への道', value: mb.path.length, unit: '日', tiers: tiers([1, 7, 30, 60, 100], '日'), hint: '「合格への道」で、その日にやることをすべて終えた日数' },
+            { id: 'total', cat: 'habit', icon: '⛰️', name: '総問題数', value: answeredTotal(), unit: '問', tiers: tiers([1000, 3000, 5000, 10000, 20000], '問'), hint: 'これまでに解いた問題の数（教材・復習・模擬試験。同じ問題も解くたびに数えます）' },
             { id: 'weekly', cat: 'habit', icon: '📆', name: '週間チャレンジ', value: Object.keys(xb.weeks).length, unit: '週', tiers: tiers([1, 4, 12, 26, 52], '週'), hint: '「今週のチャレンジ」（毎週月曜に替わる目標）を達成した週の数' },
             // 学びの庭 (only once the garden is in the app)
             { id: 'gdhours', cat: gardenLive() ? 'garden' : 'off', icon: '🌱', name: '庭づくり', value: Math.floor(gdT.total / 3600), unit: '時間', tiers: tiers([1, 10, 50, 150, gdEndHours()], '時間'), hint: '問題・読解・模試・単語帳のゲーム・文型クイズ・書き取り練習で、手を動かして学習した時間の合計（' + gdEndHours() + '時間で庭が完成）' },
@@ -18551,6 +18582,7 @@
             { id: 'review', cat: 'skill', icon: '🔍', name: '復習', value: reviewCount, unit: '問', tiers: tiers([20, 100, 300, 600, 1000], '問'), hint: '「今日の復習」・苦手の練習・間違えた問題の解き直しで解いた問題の数' },
             { id: 'comeback', cat: 'skill', icon: '📈', name: 'リベンジ', value: comebacks, unit: '回', tiers: tiers([1, 5, 20, 50, 100], '回'), hint: '解き直して前回より点数を上げた回数' },
             { id: 'intime', cat: 'skill', icon: '⏱️', name: '時間内', value: beatTargets, unit: '回', tiers: tiers([1, 5, 20, 50, 100], '回'), hint: '目標解答時間がある日を、時間内に正答率75%以上で終えた回数' },
+            { id: 'shelf', cat: 'skill', icon: '📚', name: '本棚', value: 0, unit: '冊', tiers: tiers([1, 3, 5, 10, 20], '冊'), hint: '最後まで解いた教材の数（教材のバッジがプラチナ以上）' },
             // 文型クイズ (gidxBadge keeps what the quiz itself does not)
             { id: 'gqans', cat: 'gram', icon: '🗂️', name: '文型の問題', value: gq.n, unit: '問', tiers: tiers([50, 200, 500, 1000, 2000], '問'), hint: '文型クイズで答えた問題の数（文章の文法は空欄ごとに数えます）' },
             { id: 'gqlearn', cat: 'gram', icon: '🧠', name: '覚えた文型', value: gq.learned, unit: '文型', tiers: tiers([10, 50, 150, 300, 500], '文型'), hint: '文型クイズで2回以上正解した文型の数' },
@@ -18560,6 +18592,9 @@
             { id: 'gqperfect', cat: 'gram', icon: '🌟', name: 'クイズ満点', value: gq.perfect, unit: '回', tiers: tiers([1, 5, 20, 50, 100], '回'), hint: '10問以上の文型クイズを全問正解で終えた回数（「まちがえた文型だけ もう一度」は数えません）' },
             { id: 'gqpass', cat: 'gram', icon: '🖋️', name: '文章の文法', value: gq.pass, unit: '編', tiers: [{ n: 1, label: '1編' }, { n: 5, label: '5編' }, { n: 15, label: '15編' }, { n: 30, label: '30編' }, { n: gq.passTotal, label: 'すべて（' + gq.passTotal + '）' }], hint: '文型クイズの文章の文法で、5つの空欄をすべて正解した文章の数' },
             { id: 'gqfull', cat: 'gram', icon: '🏯', name: '完全制覇', secret: true, ok: !!gq.p30, hint: '30問の文型クイズを全問正解で終える' },
+            { id: 'vqans', cat: 'goi', icon: '🔤', name: '語彙の問題', value: vb.n, unit: '問', tiers: tiers([50, 200, 500, 1000, 2000], '問'), hint: '文字・語彙クイズで答えた問題の数' },
+            { id: 'vqrun', cat: 'goi', icon: '🚀', name: '語彙の連続正解', value: vb.best, unit: '問', tiers: tiers([10, 20, 30, 50, 100], '問'), hint: '文字・語彙クイズで続けて正解した数（いちばん長く続いたとき）' },
+            { id: 'vqperfect', cat: 'goi', icon: '🏆', name: '語彙クイズ満点', value: vb.perfect, unit: '回', tiers: tiers([1, 5, 20, 50, 100], '回'), hint: '10問以上の文字・語彙クイズを全問正解で終えた回数（「まちがえた問題をもう一度」は数えません）' },
             // 読む速さ
             { id: 'pace', cat: 'speed', icon: '⚡', name: '読む速さ', value: bestPace, unit: '字/分', tiers: tiers([400, 600, 800, 900, 1000], '字/分'), hint: '文章を1分あたり何字で読めたか（読解〈内容理解・統合理解・情報検索〉・「読む速さを測る」の最高。問いに正解した文章、または理解度「よく分かった」「だいたい」の文章だけを数えます。母語話者は約650〜800字/分）' },
             { id: 'fastread', cat: 'speed', icon: '👀', name: '目標ペース', value: fastReads, unit: '回', tiers: tiers([5, 20, 50, 100, 200], '回'), hint: '読解（内容理解・統合理解・情報検索）の文章を目標ペース内で読んだ回数' },
@@ -18631,6 +18666,10 @@
                 { id: 'mockperfect', cat: 'mock', icon: '👑', name: '完全無欠', ok: mkAll.some(function(h) { return h.n && h.ok === h.n; }), secret: true, hint: '模擬試験で全問正解する' }
             ]);
         }
+        // 本試験: from the results entered in JLPTの成績
+        badges.push(
+            { id: 'goukaku', cat: 'exam', icon: '🎓', name: '合格', value: mb.level, noRemain: true, tiers: JLPT_UP.map(function(l, i) { return { n: i + 1, label: l }; }), hint: '合格したいちばん上のレベル（「JLPTの成績」に入れた結果から）' },
+            { id: 'n1score', cat: 'exam', icon: '🏅', name: 'N1の得点', value: mb.best, unit: '点', tiers: tiers([100, 120, 140, 160, 180], '点'), hint: 'N1の総合得点（「JLPTの成績」に入れた結果のうち、いちばん高いもの）' });
         // 教材: one badge per book, filled unit by unit
         LIBRARIES.forEach(function(lib) {
             var units = 0, done = 0;
@@ -18666,6 +18705,8 @@
             { id: 'nagare', cat: 'collect', icon: '🌠', name: '流れ星', ok: !!seenOp.nagare, secret: true, hint: '七夕の夜空を横切るものを見る（「自動」のとき）' },
             { id: 'omikuji', cat: 'collect', icon: '⛩️', name: 'おみくじ', value: omikujiDrawDates().length, unit: '回', tiers: tiers([1, 10, 50, 100, 365], '回'), hint: '今日の目標を達成して、おみくじを引く' },
             { id: 'daikichi', cat: 'collect', icon: '🎊', name: '大吉', ok: omikujiDrawDates('大吉').length > 0, secret: true, hint: 'おみくじで大吉を引く' },
+            { id: 'tokizome', cat: 'collect', icon: '🎍', name: '解き初め', ok: mb.solve.length > 0, hint: '1月1日〜3日に問題を解く（クイズでも）' },
+            { id: 'kakizome', cat: 'collect', icon: '✒️', name: '書き初め', ok: mb.write.length > 0, hint: '1月1日〜3日に書き取り練習で漢字を書く' },
             { id: 'lucky', cat: 'collect', icon: '🍀', name: 'ラッキー問題', value: nb.lucky.length, unit: '回', tiers: tiers([1, 10, 30, 60, 100], '回'), hint: 'おみくじのラッキー問題を、その日のうちに正解した回数' },
             { id: 'musubi', cat: 'collect', icon: '🎀', name: '結び', value: nb.tied.length, unit: '枚', tiers: tiers([1, 10, 30, 50, 100], '枚'), hint: '凶のおみくじを結んだ数' },
             { id: 'omacollect', cat: 'collect', icon: '🧧', name: 'お守りコレクター', ok: nb.rare.length >= nb.rareTotal, progress: nb.rare.length + ' / ' + nb.rareTotal, hint: 'めずらしいお守りをすべて持ち帰る' }
@@ -18675,6 +18716,8 @@
             if (!bg.tiers) { if (kept[bg.id] !== undefined) bg.kept = 1; return; }
             for (var i = bg.tiers.length; i >= 1; i--) if (kept[bg.id + '#' + i] !== undefined) { bg.kept = i; break; }
         });
+        var shelf = badges.filter(function(bg) { return bg.id === 'shelf'; })[0];
+        if (shelf) shelf.value = badges.filter(function(bg) { return bg.cat === 'book' && badgeLevel(bg) >= 4; }).length;
         return badges.filter(function(bg) { return bg.cat !== 'off'; });
     }
     function badgeColor(b, lv) { return b.tiers ? TIER_COLORS[tierIdx(lv - 1, b.tiers.length)] : '#b8312f'; }
@@ -18797,7 +18840,7 @@
         mocks.sort(byT);
         var seenOp = loadJSON('jlptOpeningsSeen', {});
         var seenAt = function(k) { return typeof seenOp[k] === 'string' ? dayTs(seenOp[k]) : 0; };
-        var nbs = newBadgeStats(), qbs = qBadgeStats(), xbs = extraBadgeStats();
+        var nbs = newBadgeStats(), qbs = qBadgeStats(), xbs = extraBadgeStats(), mbs = moreBadgeStats(), blog = loadJSON('jlptBadgeLog', {});
         badges.forEach(function(b) {
             var lv = badgeLevel(b), tiers = b.tiers || [{ n: 1 }];
             for (var i = 1; i <= lv; i++) {
@@ -18878,6 +18921,13 @@
                             var alt = { shogatsu: 'hoo', tanabata: 'nagare', hanabi: 'ootama' }[k];
                             return [seenAt(k), alt ? seenAt(alt) : 0].filter(Boolean).sort()[0] || 0; }), n); break;
                     case 'jlptday': t = seenAt('jlpt'); break;
+                    case 'goukaku': t = nth(mbs.passed.filter(function(r) { return JLPT_UP.indexOf(r.level) + 1 >= n; }).map(function(r) { return dayTs(r.date); }), 1); break;
+                    case 'n1score': t = nth(mbs.n1.filter(function(r) { return scoreTotal(r) >= n; }).map(function(r) { return dayTs(r.date); }), 1); break;
+                    case 'total': var sum = 0; for (var si = 0; si < days.length && !t; si++) { sum += dailyStats[days[si]].answered; if (sum >= n) t = dayTs(days[si]); } break;
+                    case 'shelf': t = nth(badges.filter(function(x) { return x.cat === 'book'; }).map(function(x) { return blog[x.id + '#4'] || 0; }), n); break;
+                    case 'path': t = nth(mbs.path.map(dayTs), n); break;
+                    case 'tokizome': t = nth(mbs.solve.map(dayTs), 1); break;
+                    case 'kakizome': t = nth(mbs.write.map(dayTs), 1); break;
                     case 'fuji': case 'ootama': case 'hoo': case 'nagare': t = seenAt(b.id); break;
                     default:
                         if (b.cat === 'qtype' || b.cat === 'qdiff') {
@@ -18919,14 +18969,18 @@
             // 全種目・本番さながら・週間チャレンジ (2026-12): the same, once
             var migrate4 = !first && localStorage.getItem('jlptBadgeNew4') !== '1';
             var isNew4 = function(b) { return ['alltypes', 'honban', 'weekly'].indexOf(b.id) >= 0; };
+            // 本試験・文字・語彙クイズ・合格への道・総問題数・本棚・正月 (2026-12-26): the same, once
+            var migrate5 = !first && localStorage.getItem('jlptBadgeNew5') !== '1';
+            var isNew5 = function(b) { return b.cat === 'exam' || b.cat === 'goi' || ['path', 'total', 'shelf', 'tokizome', 'kakizome'].indexOf(b.id) >= 0; };
             var quiet = function(b) { return b.cat === 'book' || ['perfectday', 'nanakoro', 'comeback', 'mockagain', 'early', 'advkanji', 'advlisten', 'mastery', 'cards', 'wordlist', 'pace'].indexOf(b.id) >= 0; };
-            var fill = first || migrate || migrate3 || migrate4 || localStorage.getItem('jlptBadgeDatesFilled') !== '1', orig = fill ? badgeBackfill(badges) : {};
+            var fill = first || migrate || migrate3 || migrate4 || migrate5 || localStorage.getItem('jlptBadgeDatesFilled') !== '1', orig = fill ? badgeBackfill(badges) : {};
             badges.forEach(function(b) {
                 var lv = badgeLevel(b), top = 0;
                 for (var i = 1; i <= lv; i++) {
                     var k = b.tiers ? b.id + '#' + i : b.id;
                     if (log[k] === undefined && migrate3 && isNew3(b)) { log[k] = orig[k] || Date.now(); continue; }
                     if (log[k] === undefined && migrate4 && isNew4(b)) { log[k] = orig[k] || Date.now(); continue; }
+                    if (log[k] === undefined && migrate5 && isNew5(b)) { log[k] = orig[k] || Date.now(); continue; }
                     if (log[k] === undefined && migrate && b.tiers && quiet(b)) {
                         var old = log[b.id] && (b.cat === 'book' ? b.tiers[i - 1].n === 100 : i === 1) ? log[b.id] : 0;
                         log[k] = old || orig[k] || Date.now();
@@ -18948,6 +19002,7 @@
             if (migrate) localStorage.setItem('jlptBadgeTiers2', '1');
             if (migrate3) localStorage.setItem('jlptBadgeNew3', '1');
             if (migrate4 || first) localStorage.setItem('jlptBadgeNew4', '1');
+            if (migrate5 || first) localStorage.setItem('jlptBadgeNew5', '1');
             if (fresh.length) { badgeQueue = badgeQueue.concat(fresh); if (!badgeStamping) nextBadgeStamp(); }
         } catch (e) { /* badges are a bonus: never break the app */ }
     }
@@ -20568,6 +20623,21 @@
     var VQ_REST_KEY = 'jlptWordQuizRest', VQ_SET_KEY = 'jlptWordQuizSet', VQ_RESUME_KEY = 'jlptWordQuizResume';
     var vqSeen = (function() { var r = loadJSON(VQ_REST_KEY, null); return r && r.q && typeof r.q === 'object' && r.n >= 0 ? r : { v: 1, n: 0, q: {} }; })();
     var vqSet = loadJSON(VQ_SET_KEY, null) || {};
+    // its badges (jlptWordBadge), as gidxBadge for the 文型クイズ: { n: questions answered, run / best: right answers in a row (the longest),
+    // perfect: quizzes of 10 or more all right }. Started from the count kept before and the quizzes in 最近の結果 (jlptWordQuizHist).
+    var VQ_BADGE_KEY = 'jlptWordBadge';
+    function vqBadge() {
+        var g = loadJSON(VQ_BADGE_KEY, null);
+        if (g && g.n >= 0) return g;
+        g = { n: (vqSeen && vqSeen.n) || 0, run: 0, best: 0, perfect: 0 };
+        ((loadJSON('jlptWordQuizHist', null) || {}).s || []).forEach(function(q) {
+            var a = (q && q.a) || [], right = 0;
+            a.forEach(function(x) { var ok = Array.isArray(x) && String(x[1]).charAt(x[2]) === '0'; if (ok) right++; g.run = ok ? g.run + 1 : 0; g.best = Math.max(g.best, g.run); });
+            if (!q.r && a.length >= 10 && a.length === q.t && right === a.length) g.perfect++;
+        });
+        return g;
+    }
+    function vqBadgeAnswer(ok) { var g = vqBadge(); g.n++; g.run = ok ? g.run + 1 : 0; g.best = Math.max(g.best, g.run); gidxStore(VQ_BADGE_KEY, g); }
     var vqDeck = null;          // the word book that was open when the quiz was opened, and its days: open again on the way back (words picked in the quiz go to マイ単語帳)
     function vqKindName(t) { return VQ_KINDS[VQ_IDS.indexOf(t)][1]; }
     function vqLoad(cb) {
@@ -20835,6 +20905,7 @@
             if (done) return;
             var k = +b.getAttribute('data-k'), ok = q.ord[k] === 0;
             vibrateFor(ok);
+            vqBadgeAnswer(ok);          // (before 最近の結果 and the question's own record take this answer)
             Q.log.push({ t: q.t, k: q.k, ok: ok });
             Q.past[Q.pos] = { q: q, pick: k, ok: ok };
             if (window.MogiQuizHist) MogiQuizHist.log(Q);
@@ -20848,6 +20919,11 @@
     // the result; a question in the list opens again as it was answered, with its 解説
     function vqResult() {
         var Q = gidxQuiz, n = Q.log.length, right = Q.log.filter(function(l) { return l.ok; }).length, wrong = Q.log.filter(function(l) { return !l.ok; });
+        if (!Q.badged) {          // as in the 文型クイズ: a quiz of 10 or more all right, then any badge just earned is stamped
+            Q.badged = true;
+            if (n >= 10 && right === n && !Q.retry && !Q.hist) { var gb = vqBadge(); gb.perfect++; gidxStore(VQ_BADGE_KEY, gb); }
+            setTimeout(function() { checkNewBadges(); }, 600);
+        }
         grammarContent.innerHTML = '<div class="gx-qz vq">' + gidxQuizTop() +
             '<div class="gx-qz-score"><span>結果</span><b>' + right + '</b> / ' + n + '問正解<i>' + Math.round(right / n * 100) + '%</i></div>' +
             '<div class="gx-qz-by">' + VQ_KINDS.map(function(t) {
