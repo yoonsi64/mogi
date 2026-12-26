@@ -18150,7 +18150,7 @@
     var BADGE_SORTS = [['cat', '種類別'], ['date', '獲得順']];
     var BADGE_CATS = [['habit', '習慣'], ['garden', '学びの庭'], ['skill', '実力'], ['gram', '文型クイズ'], ['qtype', '問題の種類'], ['qdiff', '難易度'], ['review', '誤答と復習'], ['speed', '読む速さ'], ['words', '単語'], ['write', '書き取り'], ['adv', '読解'], ['mock', '模擬試験'], ['book', '教材'], ['collect', 'コレクション']];
     var TIER_NAMES = ['銅', '銀', '金', 'プラチナ', 'ダイヤ'];
-    var TIER_COLORS = ['#b0703a', '#8a95a1', '#c4960f', '#4f8f8c', '#3b9ad9'];
+    var TIER_COLORS = ['#a14a26', '#8a95a1', '#cf9c00', '#078780', '#3b9ad9'];
     // every tiered badge has five levels: 銅・銀・金・プラチナ・ダイヤ
     function tierIdx(i, max) { return i; }
     // (at least the highest level recorded in jlptBadgeLog — b.kept, set by computeBadges — so a badge once earned is never lost,

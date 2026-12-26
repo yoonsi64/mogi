@@ -2,11 +2,11 @@
 // <badge-medal e="emoji" k="1…5 | once | none" [ring n="next level" f="0…1"]> paints itself when it comes on screen, with the way to the
 // next level as a ring round it. Every emoji is measured first, so that all stand exactly in the middle and look equally large.
 (function() {
-    var SRC = 'art/medals-ea48f2f0.webp', Z = 300, ORDER = ['none', '1', '2', '3', '4', '5', 'once'], ready = null, sheet = null, seen = {};
+    var SRC = 'art/medals-f6e34305.webp', Z = 300, ORDER = ['none', '1', '2', '3', '4', '5', 'once'], ready = null, sheet = null, seen = {};
     // the ring towards a level: that level's colour, from light to deep
-    var RING = { 1: ['#c98d62', '#94582f'], 2: ['#b4bcc5', '#7b858f'], 3: ['#dcb04c', '#ab7d16'], 4: ['#63a5a2', '#2c6d6c'], 5: ['#9adbfa', '#3d9fe2'] };
+    var RING = { 1: ['#c9704a', '#8c3b1c'], 2: ['#b4bcc5', '#7b858f'], 3: ['#f6d23a', '#d29d06'], 4: ['#2fb8b0', '#0a7a76'], 5: ['#9adbfa', '#3d9fe2'] };
     // a fine line of the medal's own metal round the emoji, as round the enamel of a pin: lit from the upper left like the medal
-    var LINE = { 1: ['#f6d3b2', '#a5663a', '#5e3317'], 2: ['#ffffff', '#c3c7cc', '#6f757c'], 3: ['#fff3c0', '#d3ad4a', '#7c5a16'], 4: ['#ffffff', '#c6cccb', '#636b6b'], 5: ['#ffffff', '#dff3ff', '#7ec0ea'], once: ['#fff0b8', '#d2aa48', '#7a5514'], none: ['#f0f1f3', '#bfc3c8', '#84898f'] };
+    var LINE = { 1: ['#f3c3a4', '#9c4c2a', '#4f200f'], 2: ['#ffffff', '#c3c7cc', '#6f757c'], 3: ['#fff6bd', '#e2b93a', '#8a6410'], 4: ['#ffffff', '#c6cccb', '#636b6b'], 5: ['#ffffff', '#dff3ff', '#7ec0ea'], once: ['#fff0b8', '#d2aa48', '#7a5514'], none: ['#f0f1f3', '#bfc3c8', '#84898f'] };
     function load() {
         return ready || (ready = new Promise(function(ok, no) { var im = new Image(); im.onload = function() { sheet = im; ok(); }; im.onerror = function(e) { ready = null; no(e); }; im.src = SRC; }));
     }
@@ -50,19 +50,32 @@
         el.textContent = ''; el.appendChild(cv);
         if (box >= 50) gleam(el, k);
     }
-    // 金・プラチナ・ダイヤ gleam: every few seconds a soft band of light passes over the page, and each medal catches it as it goes by (one light for
-    // all, so they follow each other from the upper left). Only while on screen; not at all where the device asks for less motion.
+    // 金・プラチナ gleam: every few seconds a soft band of light passes over the page, and each medal catches it as it goes by (one light for
+    // all, so they follow each other from the upper left). ダイヤ sparkles instead: small points of light flash on its facets, never two at once on a medal.
+    // Only while on screen; not at all where the device asks for less motion.
     var EVERY = 7, calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var lit = 'IntersectionObserver' in window && new IntersectionObserver(function(es) {
         es.forEach(function(e) {
             var g = e.target; if (!g.isConnected) { lit.unobserve(g); return; }
-            if (e.isIntersecting) { var r = e.boundingClientRect; g.firstChild.style.animationDelay = (((r.left + scrollX) + (r.top + scrollY) * .6) / 620 % EVERY - performance.now() / 1000 % EVERY - EVERY).toFixed(2) + 's'; }
+            if (e.isIntersecting && g.className.indexOf('gleam') === 0) { var r = e.boundingClientRect; g.firstChild.style.animationDelay = (((r.left + scrollX) + (r.top + scrollY) * .6) / 620 % EVERY - performance.now() / 1000 % EVERY - EVERY).toFixed(2) + 's'; }
             g.classList.toggle('on', e.isIntersecting);
         });
     });
     function gleam(el, k) {
         if (calm || !lit || !(k >= 3)) return;
-        var g = document.createElement('span'); g.className = 'gleam'; g.appendChild(document.createElement('i')); (el.querySelector('.bb-f') || el).appendChild(g); lit.observe(g);
+        var g = document.createElement('span'), at = el.querySelector('.bb-f');
+        if (+k === 5) {
+            // where the light catches: on the ring of facets of a medal, on the edge of a book; every badge has its own places and times
+            var seed = 0; (el.getAttribute('c') || el.getAttribute('e') || '').split('').forEach(function(c) { seed = (seed * 31 + c.charCodeAt(0)) % 9973; });
+            var turn = seed % 360, start = seed % 60 / 10;
+            g.className = 'spark';
+            for (var j = 0; j < 3; j++) {
+                var a = (turn + j * 137) * Math.PI / 180, x = Math.cos(a), y = Math.sin(a), i = document.createElement('i'), m = Math.max(Math.abs(x), Math.abs(y)), q = at ? 49 / m : (el.hasAttribute('ring') ? 33 : 40);
+                i.style.cssText = 'left:' + (50 + x * q).toFixed(1) + '%;top:' + (50 + y * q).toFixed(1) + '%;animation-delay:' + (-start - j * 2).toFixed(1) + 's;--s:' + [1, .72, .86][j];
+                g.appendChild(i);
+            }
+        } else { g.className = 'gleam'; g.appendChild(document.createElement('i')); }
+        (at || el).appendChild(g); lit.observe(g);
     }
     // a few at a time, so that the page never stops for them
     var line = [], going = false;
