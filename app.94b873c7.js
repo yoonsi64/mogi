@@ -2745,6 +2745,7 @@
         bindExamCard();
         bindBackupReminder();
         stopQuoteRotation();
+        if (window.MogiStudyPath) MogiStudyPath.home();          // 合格への道 (studypath.*.js): with a plan, the 今日 card is the plan's day
     }
 
     // ===================== 学ぶ › 教材 =====================
@@ -16458,6 +16459,7 @@
         if (navActiveTab() !== 'home') d++;
         if (navActiveTab() === 'settings' && settingsFrom.tab !== 'home') d++;          // 設定 opened from 学ぶ・単語・記録 sits one step above that tab
         if (document.body.classList.contains('in-quiz')) d++;
+        if (window.MogiStudyPath && MogiStudyPath.isOpen()) d++;          // 合格への道, a page on ホーム
         if (navOverlayOpen()) d++;
         if (pickNow) d++;
         if (typeof dictPanelOpen === 'function' && dictPanelOpen()) d++;
@@ -16519,6 +16521,7 @@
         if (blankPopup.classList.contains('active')) { blankPopup.classList.remove('active'); return; }
         if (definitionPopup.classList.contains('active')) { closePopup(); return; }
         if (document.body.classList.contains('in-quiz')) { leaveQuiz(); return; }
+        if (window.MogiStudyPath && MogiStudyPath.isOpen()) { MogiStudyPath.close(); return; }
         if (navActiveTab() === 'settings') { leaveSettings(); return; }
         if (navActiveTab() !== 'home') { returnHome(); return; }
     }
