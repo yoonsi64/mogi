@@ -8988,13 +8988,24 @@
         for (var i = arr.length - 1; i > 0; i--) { var j = rnd(i + 1), t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
         return arr;
     }
+    // The order the pieces of a 文の組み立て are shown in: order[shown place] = its place in the sentence. right: the pieces in
+    // the right order (two can carry the same words). An even shuffle shows one question in 24 already solved and one in 8 with
+    // three pieces in a row as they stand in the sentence; those orders are drawn again. In the 20 that are left, two pieces stand
+    // side by side as in the sentence in 45 % of the questions, as on the real papers (44 %) — never would be a hint of its own.
+    function compOrder(right) {
+        var o = right.map(function(x, i) { return i; }), joins, n = 0;
+        do {
+            shuffleInPlace(o);
+            joins = o.filter(function(b, i) { return i > 0 && right.some(function(x, k) { return k > 0 && right[k - 1] === right[o[i - 1]] && x === right[b]; }); }).length;
+        } while (joins > 1 && ++n < 200);
+        return o;
+    }
     function shuffleOptions(question) {
         if (question.type === 'Composition') {
             var result = Object.assign({}, question);
-            var indexedFragments = result.fragments.map(function(text, index) {
-                return { text: text, originalIndex: index };
+            var indexedFragments = compOrder(question.correctOrder.map(function(i) { return question.fragments[i]; })).map(function(place) {
+                return { text: question.fragments[question.correctOrder[place]], originalIndex: question.correctOrder[place] };
             });
-            shuffleInPlace(indexedFragments);
             result.fragments = indexedFragments.map(function(item) { return item.text; });
             result.correctOrder = question.correctOrder.map(function(origIdx) {
                 return indexedFragments.findIndex(function(f) { return f.originalIndex === origIdx; });
@@ -16636,6 +16647,7 @@
         if (!p || p.length !== id.length) {
             p = id.slice();
             for (var i = p.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = p[i]; p[i] = p[j]; p[j] = t; }
+            if (it.q.type === 'Composition') p = compOrder(it.q.correctOrder.map(function(k) { return it.opts[k]; })).map(function(place) { return it.q.correctOrder[place]; });
             mk.s.perm[it.key] = p;
             saveMock();
         }
@@ -20182,12 +20194,10 @@
         if (x) item.b = all.indexOf(x);
         return x;
     }
-    // the order the four pieces of a 文の組み立て are shown in (order[shown place] = its place in the sentence), never the right one
-    function gidxCompOrder() { var o; do { o = shuffleInPlace([0, 1, 2, 3]); } while (o.join('') === '0123'); return o; }
     // one question: { e, t, opts: [{ html, ok }], key, d (difficulty), ko, fu (readings);
     //   cloze: sent (the sentence, \u0001 where the pattern is taken out), parts (what goes in each);
     //   conn: the same, with the verb taken out, and opts[k].fm the form of each choice (a letter of GIDX_FORM);
-    //   comp: tpl (the sentence, \u0001 at each piece), frags (the pieces in order), star, order (see gidxCompOrder), full (the sentence put together) }
+    //   comp: tpl (the sentence, \u0001 at each piece), frags (the pieces in order), star, order (see compOrder), full (the sentence put together) }
     function gidxQuizMake(item) {
         var e = gidxE[item.i], t = item.t, q = { e: e, t: t, opts: [] }, x;
         if (t === 'cloze' && (x = gidxBankRow(e, item, 'f'))) {
@@ -20201,7 +20211,7 @@
         if (t === 'comp' && (x = gidxBankRow(e, item, 'c'))) {
             q.d = x[0]; q.ko = x[8] || ''; q.fu = x[9] || ''; q.frags = x.slice(2, 6); q.star = x[7]; q.key = gidxBankKey(e, 'c', x);
             q.tpl = x[1] + '\u0001\u0001\u0001\u0001' + x[6]; q.full = x[1] + q.frags.join('') + x[6];
-            q.order = gidxCompOrder();
+            q.order = compOrder(q.frags);
             return q;
         }
         if (t === 'comp') t = q.t = 'm2p';
