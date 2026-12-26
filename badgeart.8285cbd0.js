@@ -1,5 +1,5 @@
 // The badges as medals: a blank in the metal of the level (art/medals-*.webp) with the badge's emoji in the middle.
-// <badge-medal e="emoji" k="1…5 | once | none" [ring n="next level" f="0…1"]> paints itself when it comes on screen, with the way to the
+// <badge-medal e="emoji" k="1…5 | once | none (an empty place)" [ring n="next level" f="0…1"]> paints itself when it comes on screen, with the way to the
 // next level as a ring round it. Every emoji is measured first, so that all stand exactly in the middle and look equally large.
 (function() {
     var SRC = 'art/medals-f6e34305.webp', Z = 300, ORDER = ['none', '1', '2', '3', '4', '5', 'once'], ready = null, sheet = null, seen = {};
@@ -34,18 +34,21 @@
             }
         }
         var w = S * (ring ? .80 : .94), o = (S - w) / 2, off = k === 'none';
-        if (off) x.globalAlpha = .5; else { x.shadowColor = 'rgba(18,24,34,.34)'; x.shadowBlur = S * .028; x.shadowOffsetY = S * .012; }
-        x.drawImage(sheet, ORDER.indexOf(k) * Z, 0, Z, Z, o, o, w, w);
+        if (!off) { x.shadowColor = 'rgba(18,24,34,.34)'; x.shadowBlur = S * .028; x.shadowOffsetY = S * .012; }
+        if (off) {
+            // not earned yet: no metal at all, only the empty place for it
+            x.beginPath(); x.arc(r, r, w * .485, 0, 7); x.fillStyle = 'rgba(128,140,154,.10)'; x.fill(); x.lineWidth = Math.max(1, S * .012); x.strokeStyle = 'rgba(128,140,154,.42)'; x.setLineDash([S * .034, S * .030]); x.stroke(); x.setLineDash([]);
+        } else x.drawImage(sheet, ORDER.indexOf(k) * Z, 0, Z, Z, o, o, w, w);
         x.shadowColor = 'transparent';
         // the emoji
-        var m = emoji(el.getAttribute('e')), z = w * .28 / m.size, P = m.cv.width * z, t = document.createElement('canvas'), q = t.getContext('2d'), T = t.width = t.height = Math.ceil(w), px = T / 2 - m.cx * z, py = T / 2 - m.cy * z, lineW = w * .014;
+        var m = emoji(el.getAttribute('e')), z = w * .28 / m.size, P = m.cv.width * z, t = document.createElement('canvas'), q = t.getContext('2d'), T = t.width = t.height = Math.ceil(w), px = T / 2 - m.cx * z, py = T / 2 - m.cy * z, lineW = off ? 0 : w * .014;
         q.imageSmoothingQuality = 'high';
-        {
+        if (lineW) {
             for (var a = 0; a < 20; a++) q.drawImage(m.cv, px + Math.cos(a * Math.PI / 10) * lineW, py + Math.sin(a * Math.PI / 10) * lineW, P, P);
             q.globalCompositeOperation = 'source-in'; var lg = q.createLinearGradient(T * .22, T * .18, T * .78, T * .82); LINE[k].forEach(function(c, i) { lg.addColorStop(i / 2, c); }); q.fillStyle = lg; q.fillRect(0, 0, T, T); q.globalCompositeOperation = 'source-over';
         }
         q.drawImage(m.cv, px, py, P, P);
-        if (off) { x.filter = 'grayscale(1)'; x.globalAlpha = .55; } else { x.shadowColor = 'rgba(10,10,14,.60)'; x.shadowBlur = w * .032; x.shadowOffsetX = w * .014; x.shadowOffsetY = w * .022; }
+        if (off) { x.filter = 'grayscale(1)'; x.globalAlpha = .38; } else { x.shadowColor = 'rgba(10,10,14,.60)'; x.shadowBlur = w * .032; x.shadowOffsetX = w * .014; x.shadowOffsetY = w * .022; }
         x.drawImage(t, (S - T) / 2, (S - T) / 2);
         el.textContent = ''; el.appendChild(cv);
         if (box >= 50) gleam(el, k);
