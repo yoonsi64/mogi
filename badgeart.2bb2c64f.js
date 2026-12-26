@@ -51,7 +51,8 @@
         if (box >= 50) gleam(el, k);
     }
     // 金・プラチナ gleam: every few seconds a soft band of light passes over the page, and each medal catches it as it goes by (one light for
-    // all, so they follow each other from the upper left). ダイヤ sparkles instead: small points of light flash on its facets, never two at once on a medal.
+    // all, so they follow each other from the upper left). ダイヤ sparkles as a cut stone does when the light moves:
+    // whole facets light up and go dark (the same stone, traced under five other lights, fading into each other), and the brightest one throws a glint.
     // Only while on screen; not at all where the device asks for less motion.
     var EVERY = 7, calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var lit = 'IntersectionObserver' in window && new IntersectionObserver(function(es) {
@@ -65,14 +66,16 @@
         if (calm || !lit || !(k >= 3)) return;
         var g = document.createElement('span'), at = el.querySelector('.bb-f');
         if (+k === 5) {
-            // where the light catches: on the ring of facets of a medal, on the edge of a book; every badge has its own places and times
+            // every badge starts at another moment, so that no two flash together
             var seed = 0; (el.getAttribute('c') || el.getAttribute('e') || '').split('').forEach(function(c) { seed = (seed * 31 + c.charCodeAt(0)) % 9973; });
-            var turn = seed % 360, start = seed % 60 / 10;
-            g.className = 'spark';
-            for (var j = 0; j < 3; j++) {
-                var a = (turn + j * 137) * Math.PI / 180, x = Math.cos(a), y = Math.sin(a), i = document.createElement('i'), m = Math.max(Math.abs(x), Math.abs(y)), q = at ? 49 / m : (el.hasAttribute('ring') ? 33 : 40);
-                i.style.cssText = 'left:' + (50 + x * q).toFixed(1) + '%;top:' + (50 + y * q).toFixed(1) + '%;animation-delay:' + (-start - j * 2).toFixed(1) + 's;--s:' + [1, .72, .86][j];
-                g.appendChild(i);
+            var start = seed % 90 / 10, order = [0, 3, 1, 4, 2];
+            g.className = 'stone' + (el.hasAttribute('ring') || at ? '' : ' big');
+            for (var j = 0; j < 5; j++) {
+                var i = document.createElement('i'), when = -start + j * 1.8;
+                i.style.cssText = 'background-image:url(' + (at ? 'art/bookspark-56e44599.webp' : 'art/sparkle-651f526b.webp') + ');background-position:' + order[j] * 25 + '% 0;animation-delay:' + (when - 9).toFixed(1) + 's'; g.appendChild(i);
+                if (j % 2) continue;
+                var b = document.createElement('b'), p = at ? [[99, 6 + seed % 23], , [1, 40 + seed % 37], , [20 + seed % 61, 99.5]][j] : [[87.8,77.0],[92.9,34.4],[16.3,82.0],[60.6,95.2],[67.3,6.8]][order[j]];
+                b.style.cssText = 'background-image:url(art/flare-c6b15776.webp);left:' + p[0] + '%;top:' + p[1] + '%;animation-delay:' + (when - 8.75).toFixed(1) + 's'; g.appendChild(b);
             }
         } else { g.className = 'gleam'; g.appendChild(document.createElement('i')); }
         (at || el).appendChild(g); lit.observe(g);
