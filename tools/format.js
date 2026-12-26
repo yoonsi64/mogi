@@ -91,6 +91,12 @@ function structure(q) {
   if (t === 'Usage') (q.options || []).forEach((o, i) => { if (count(o, /<u>/g) !== 1) out.push('用法 choice ' + (i + 1) + ': the word as it is used there is underlined once (<u>…</u>)'); });
   if ((t === 'Context' || t === 'Word Formation') && count(blankSpacing(s), /\[    \]/g) !== 1) out.push('one blank [    ] in the sentence: found ' + count(blankSpacing(s), /\[    \]/g));
   if (t === 'Composition' && (count(s, /\[[ \u3000]*\]/g) !== 3 || count(s, /\[★\]/g) !== 1 || (q.fragments || []).length !== 4)) out.push('文の組み立て is three [  ], one [★] and four fragments');
+  // 文章の文法: a blank with a second (third) place, [[5]] … [[5b]], has choices of as many parts, written a／b: each part is shown in its own place
+  if (t === 'Text Grammar') (q.blanks || []).forEach((b, i) => {
+    const places = count(s, new RegExp('\\[\\[' + (i + 1) + '[bc]?\\]\\]', 'g')); if (places < 2) return;
+    if (!b.ab) out.push('blank ' + (i + 1) + ' has ' + places + ' places: it needs ab: true');
+    (b.options || []).forEach((o, k) => { if (String(o).split('／').length !== places) out.push('blank ' + (i + 1) + ', choice ' + (k + 1) + ': ' + places + ' parts, written 「a／b」'); });
+  });
   return out;
 }
 const RULE_NAME = { blank: 'the blank is [    ] with no space beside it; （場面） full-width; speakers not bold', pair: 'a two-part choice is written 「a / b」',

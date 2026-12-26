@@ -62,7 +62,7 @@ Questions of one type are written the same way in every book, whatever the book'
 | 文脈規定・語形成 | one blank `[    ]` (four spaces), no space beside it: `…には[    ]、…`. A space stays only next to `⇔ → ≒ ＝` | four |
 | 文法形式 | the same blank; two blanks when the answer has two parts | a two-part choice is `といい / といい` (half-width slash, a space each side) |
 | 文の組み立て | three `[  ]` (two spaces) and one `[★]`, one space between slots and between words and a slot, none beside `、。`: `…ついに [  ] [★] [  ] [  ]。` | `fragments` ×4, `correctOrder`, `starIndex` |
-| 文章の文法 | paragraphs split by `\n` with no leading `　`; markers `[[1]]`, one space between words and a marker, none beside `、。`; the source last, in `<p class="reading-source">（…）</p>` | `blanks[i].options` |
+| 文章の文法 | paragraphs split by `\n` with no leading `　`; markers `[[1]]`, one space between words and a marker, none beside `、。`; the source last, in `<p class="reading-source">（…）</p>` | `blanks[i].options`; a blank with a second place, `[[5]]` … `[[5b]]`, has `ab: true` and choices written `a／b`, so that each part goes in its own place |
 | 読解 | `passage` (paragraphs as `<p>`), the question in `sentence` | four; all end with `。` or none does, unless they are different kinds of phrase. A 〇× statement has two, 合っている and 違っている, with `optPrefix: ['〇', '×']` (kept in this order on screen); a list the book letters a, b, c … has `optPrefix` too |
 
 The blank is `[    ]` in the data only: before it is answered the screen draws it as （　　）, the way the directions name it (`BLANK_HTML` in `app.*.js`; the question screen, the 文型クイズ and the 誤答ノート and ブックマーク lists).
