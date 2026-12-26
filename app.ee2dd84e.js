@@ -19866,7 +19866,7 @@
     // and the answers so far. It is written at every question and every answer, and removed when the result is shown.
     var GIDX_QZ_RESUME_KEY = 'jlptGramQuizResume';
     function gidxQzSave() {
-        var Q = gidxQuiz; if (!Q) return;
+        var Q = gidxQuiz; if (!Q || Q.hist) return;          // (hist: a question of the 履歴 looked at again, see quizhist.*.js)
         if (Q.w) { vqSave(); return; }
         var pos = Q.pos + (Q.answered ? 1 : 0);
         try {
@@ -19987,6 +19987,7 @@
             rs.querySelector('.gx-qs-resume-x').addEventListener('click', function() { gidxQzForget(); if (rs.parentNode) rs.parentNode.removeChild(rs); });
         }
         grammarContent.querySelector('.gx-qs-go').addEventListener('click', function() { gidxQuizStart(); });
+        if (window.MogiQuizHist) MogiQuizHist.setup(grammarContent.querySelector('.gx-qs'), false);          // 最近の結果・解いた問題 (quizhist.*.js)
         sync();
         window.scrollTo(0, 0);
     }
@@ -20185,7 +20186,7 @@
             return answered ? '<span class="context-fill">' + gidxRuby(p) + '</span>' : BLANK_HTML;
         }) + '</span>';
     }
-    function gidxQuizTop() { return '<div class="quiz-topbar"><button class="quiz-close gx-qz-quit" aria-label="終了して戻る">×</button><span class="quiz-title">' + (gidxQuiz && gidxQuiz.w ? '文字・語彙クイズ' : '文型クイズ') + '</span></div>'; }
+    function gidxQuizTop() { return '<div class="quiz-topbar"><button class="quiz-close gx-qz-quit" aria-label="終了して戻る">×</button><span class="quiz-title">' + (gidxQuiz && gidxQuiz.w ? '文字・語彙クイズ' : '文型クイズ') + (gidxQuiz && gidxQuiz.hist ? '<span class="qh-when">' + gidxQuiz.hist.when + '</span>' : '') + '</span></div>'; }
     // a question screen of the quiz, laid out as the app's question screen: top bar, progress (a passage shows the questions
     // it covers: 6–10 / 10), the kind, the difficulty of a 問題集 problem (d), the direction; body (the question, and the
     // places for the feedback and the 解説), and 次の問題へ fixed at the bottom
@@ -20198,7 +20199,7 @@
             '<div style="display: flex; justify-content: space-between; align-items: center; width: 100%;"><span class="question-type">' + (Q.w ? '文字・語彙 - ' + vqKindName(kind) : '文型さくいん - ' + gidxKindName(kind)) + '</span>' +
             (d ? diffMark(d) : '') + '</div>' +
             '<div class="direction-box">' + dirHtml((Q.w ? VQ_DIR : GIDX_QZ_DIR)[kind]) + '</div></div>' + body + '</div>' +
-            '<footer class="gx-qz-footer"><button class="gx-next" disabled>' + (Q.view != null ? (Q.pos >= Q.items.length ? '結果に戻る' : '現在の問題に戻る') : Q.pos + 1 >= Q.items.length ? '結果を見る' : '次の問題へ') + '</button></footer>' +
+            '<footer class="gx-qz-footer"><button class="gx-next" disabled>' + (Q.view != null ? (Q.hist ? 'もどる' : Q.pos >= Q.items.length ? '結果に戻る' : '現在の問題に戻る') : Q.pos + 1 >= Q.items.length ? '結果を見る' : '次の問題へ') + '</button></footer>' +
             '<div class="gx-qz-hist"><button class="history-title history-toggle">解答履歴 <span class="gx-qz-hn"></span><span class="history-chevron">▸</span></button><div class="history-list"></div></div></div>';
     }
     // 解答履歴 under 次の問題へ, as on the other question screens (their look, and one open / closed setting for all): how many
@@ -20254,7 +20255,7 @@
     // its × (back to the index) and 次の問題へ (to the next question once answered() says so); returns 次の問題へ
     function gidxQzBind(answered) {
         var Q = gidxQuiz, next = grammarContent.querySelector('.gx-next');
-        grammarContent.querySelector('.gx-qz-quit').addEventListener('click', function() { blankPopup.classList.remove('active'); if (Q.w) vqSetup(); else showGrammarIndex(); });
+        grammarContent.querySelector('.gx-qz-quit').addEventListener('click', function() { blankPopup.classList.remove('active'); if (Q.hist) MogiQuizHist.back(Q); else if (Q.w) vqSetup(); else showGrammarIndex(); });
         next.addEventListener('click', function() {
             if (!answered()) return;
             blankPopup.classList.remove('active');
@@ -20292,8 +20293,9 @@
     function gidxQuizRender() {
         var Q = gidxQuiz; if (!Q) return;
         if (!Q.past) Q.past = [];
+        if (Q.hist && Q.view == null) { MogiQuizHist.back(Q); return; }          // クイズの履歴 (quizhist.*.js): back to the list the question was opened from
         if (Q.w) { vqRender(); return; }
-        if (Q.pos >= Q.items.length) { gidxQzForget(); gidxQuizResult(); return; }
+        if (Q.pos >= Q.items.length && Q.view == null) { gidxQzForget(); gidxQuizResult(); return; }
         var at = Q.view != null ? Q.view : Q.pos, was = Q.past[at];          // was: the question already answered, shown again (see gidxQzHist)
         if (Q.items[at].t === 'pass') { gidxPassRender(); return; }
         var q = was ? was.q : Q.cur || (Q.cur = gidxQuizMake(Q.items[Q.pos])), e = q.e, comp = q.t === 'comp';
@@ -20316,6 +20318,7 @@
             vibrateFor(ok);          // as the problem sets do (off when バイブ is off in 設定)
             Q.log.push({ i: e.i, t: q.t, ok: ok });
             Q.past[Q.pos] = comp ? { q: q, slots: slots.slice(), ok: ok } : { q: q, pick: pickK, ok: ok };
+            if (window.MogiQuizHist) MogiQuizHist.log(Q);          // クイズの履歴
             Q.answered = true; gidxQzSave();
             gidxBadgeAnswer([ok], gidxQzLog[e.n], e.n, null);          // (before the pattern's record takes this answer)
             var l = gidxQzLog[e.n] || [0, 0, 1];
@@ -20487,6 +20490,7 @@
                         oks.forEach(function(ok, x) { Q.log.push({ i: -1, t: 'pass', ok: ok, b: item.b, k: x }); });
                         gidxBadgeAnswer(oks, null, null, gidxPass[item.b] && gidxPass[item.b].title);
                         Q.past[Q.pos] = { q: q, ok: all };
+                        if (window.MogiQuizHist) MogiQuizHist.log(Q);
                         Q.answered = true;
                         gidxQMark(q.key, all);
                         gidxPassMark(q.key, true);
@@ -20698,6 +20702,7 @@
             rs.querySelector('.gx-qs-resume-x').addEventListener('click', function() { vqForget(); if (rs.parentNode) rs.parentNode.removeChild(rs); });
         }
         grammarContent.querySelector('.gx-qs-go').addEventListener('click', function() { vqStart(); });
+        if (window.MogiQuizHist) MogiQuizHist.setup(grammarContent.querySelector('.gx-qs'), true);
         sync();
         window.scrollTo(0, 0);
     }
@@ -20829,6 +20834,7 @@
             vibrateFor(ok);
             Q.log.push({ t: q.t, k: q.k, ok: ok });
             Q.past[Q.pos] = { q: q, pick: k, ok: ok };
+            if (window.MogiQuizHist) MogiQuizHist.log(Q);
             Q.answered = true; vqSave();
             gidxQMark(q.k, ok, vqSeen, VQ_REST_KEY);
             show(k);
