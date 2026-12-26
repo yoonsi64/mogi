@@ -55,7 +55,7 @@
     }
     // 金・プラチナ gleam: every few seconds a soft band of light passes over the page, and each medal catches it as it goes by (one light for
     // all, so they follow each other from the upper left). On ダイヤ a soft point of light swells and
-    // fades instead, in two places in turn; the stone itself never changes.
+    // fades instead, in three places in turn; the stone itself never changes.
     // Only while on screen; not at all where the device asks for less motion.
     var EVERY = 7, calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var lit = 'IntersectionObserver' in window && new IntersectionObserver(function(es) {
@@ -71,9 +71,9 @@
         if (+k === 5) {
             // every badge starts at another moment, so that no two gleam together
             var seed = 0; (el.getAttribute('c') || el.getAttribute('e') || '').split('').forEach(function(c) { seed = (seed * 31 + c.charCodeAt(0)) % 9973; });
-            var start = seed % 80 / 10, spots = at ? [[98, 5 + seed % 20], [3, 60 + seed % 30]] : [[[83, 24], [11, 57]], [[80, 22], [30, 87]], [[14, 60], [68, 88]]][seed % 3];
+            var start = seed % 50 / 10, spots = at ? [[98, 5 + seed % 20], [3, 60 + seed % 30], [30 + seed % 45, 98]] : [[[83, 24], [11, 57], [68, 88]], [[80, 22], [30, 87], [12, 38]], [[14, 60], [88, 60], [34, 12]]][seed % 3];
             g.className = 'stone' + (el.hasAttribute('ring') || at ? '' : ' big');
-            spots.forEach(function(p, j) { var b = document.createElement('b'); b.style.cssText = 'background-image:url(art/flare-e8b7b969.webp);left:' + p[0] + '%;top:' + p[1] + '%;animation-delay:' + (j * 3.7 - start - 8).toFixed(1) + 's'; g.appendChild(b); });
+            spots.forEach(function(p, j) { var b = document.createElement('b'); b.style.cssText = 'background-image:url(art/flare-e8b7b969.webp);left:' + p[0] + '%;top:' + p[1] + '%;animation-delay:' + (j * 1.7 - start - 5).toFixed(1) + 's'; g.appendChild(b); });
         } else { g.className = 'gleam'; g.appendChild(document.createElement('i')); }
         (at || el).appendChild(g); lit.observe(g);
     }

@@ -1394,13 +1394,14 @@
         .gleam i { position: absolute; inset: -12% 0; background: linear-gradient(105deg, rgba(255,255,255,0) 32%, rgba(255,250,235,.16) 42%, rgba(255,255,255,.52) 50%, rgba(255,250,235,.16) 58%, rgba(255,255,255,0) 68%); transform: translateX(-110%); }
         .gleam.on i { animation: gleam 7s linear infinite; }
         .bb-f .gleam i { opacity: .72; }
+        @keyframes gleam { 0% { transform: translateX(-110%); } 15%, 100% { transform: translateX(110%); } }
         .stone { position: absolute; inset: 10%; z-index: 1; pointer-events: none; }
         .stone.big { inset: 3%; }
         .bb-f .stone { inset: 0; }
         .stone b { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; opacity: 0; background-size: 100% 100%; }
         .bs-seal .stone b { width: 76px; height: 76px; margin: -38px 0 0 -38px; }
-        .stone.on b { animation: glint 8s ease-in-out infinite; }
-        @keyframes glint { 0%, 17%, 100% { opacity: 0; transform: scale(.55); } 6% { opacity: .95; transform: scale(1); } }
+        .stone.on b { animation: glint 5s ease-in-out infinite; }
+        @keyframes glint { 0%, 25%, 100% { opacity: 0; transform: scale(.55); } 9% { opacity: .95; transform: scale(1); } }
         .badge { display: grid; grid-row: span 3; grid-template-rows: subgrid; justify-items: center; align-content: start; text-align: center; min-width: 0; color: var(--text-sub); }
         .badge badge-medal { width: 70px; height: 70px; font-size: 1.6rem; display: grid; place-items: center; }
         .badge-name { margin-top: 5px; font-size: 0.68rem; letter-spacing: -0.01em; font-weight: bold; line-height: 1.3; max-width: 100%; word-break: keep-all; overflow-wrap: break-word; text-wrap: balance; }
