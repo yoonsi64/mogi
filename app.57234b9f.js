@@ -18147,7 +18147,7 @@
     var BADGE_SORTS = [['cat', '種類別'], ['date', '獲得順']];
     var BADGE_CATS = [['habit', '習慣'], ['garden', '学びの庭'], ['skill', '実力'], ['gram', '文型クイズ'], ['qtype', '問題の種類'], ['qdiff', '難易度'], ['review', '誤答と復習'], ['speed', '読む速さ'], ['words', '単語'], ['write', '書き取り'], ['adv', '読解'], ['mock', '模擬試験'], ['book', '教材'], ['collect', 'コレクション']];
     var TIER_NAMES = ['銅', '銀', '金', 'プラチナ', 'ダイヤ'];
-    var TIER_COLORS = ['#b0703a', '#8a95a1', '#c4960f', '#4f8f8c', '#2f7fd6'];
+    var TIER_COLORS = ['#b0703a', '#8a95a1', '#c4960f', '#4f8f8c', '#3b9ad9'];
     // every tiered badge has five levels: 銅・銀・金・プラチナ・ダイヤ
     function tierIdx(i, max) { return i; }
     // (at least the highest level recorded in jlptBadgeLog — b.kept, set by computeBadges — so a badge once earned is never lost,
@@ -18271,7 +18271,7 @@
         var cat = {}, lv = {};
         var add = function(m, key, k) { var e = m[key] || (m[key] = { total: 0, times: [] }); e.total++; if (first[k] !== undefined) e.times.push(first[k]); };
         Object.keys(units).forEach(function(k) { add(cat, units[k].cat, k); if (units[k].lv) add(lv, units[k].lv, k); });
-        return { cat: cat, lv: lv };
+        return { cat: cat, lv: lv, first: first };
     }
     // 10% / 25% / 50% / 75% / 100% of a total, each step at least one more than the last
     function pctTiers(total) {
@@ -18303,7 +18303,7 @@
         });
         return { tries: tries, ok: okNow, fixed: fixed, days: Object.keys(days).length, perfect: wl.p.length, lvDone: lvDone, decks: decks };
     }
-    var BOOK_TIERS = [{ n: 25, label: '25%' }, { n: 50, label: '50%' }, { n: 75, label: '75%' }, { n: 100, label: '100%' }];
+    var BOOK_TIERS = [{ n: 25, label: '25%' }, { n: 50, label: '50%' }, { n: 75, label: '75%' }, { n: 100, label: '100%' }, { n: 200, label: '全問正解' }];       // up to 100: how much is answered; then 100 + how much was right at least once
     // ===== 全種目・本番さながら・週間チャレンジ (2026-12) =====
     // The seven question types of 言語知識 (文字・語彙・文法); a day with all seven answered counts for 全種目
     var ALL7_TYPES = ['Kanji Reading', 'Context', 'Paraphrases', 'Usage', 'Grammar', 'Composition', 'Text Grammar'];
@@ -18637,8 +18637,11 @@
                 units++;
                 if (qs.every(function(q) { return getEarnedPoints(q).answered === getMaxPoints(q); })) done++;
             }
-            if (units) badges.push({ id: 'book:' + lib.id, cat: 'book', icon: '🎓', name: lib.short || lib.title, value: Math.floor(done / units * 100), unit: '%', noRemain: true, tiers: BOOK_TIERS, progress: done + ' / ' + units,
-                hint: '「' + lib.title + '」の' + (lib.units ? '項目' : '週') + 'の問題をすべて解いた割合（' + done + ' / ' + units + '）' });
+            // ダイヤ: every question of the book right at least once, in any mode (a mistake put right later counts)
+            var all = 0, right = 0;
+            if (units) libQuestions(lib.id).forEach(function(q) { (q.type === 'Text Grammar' ? q.blanks.map(function(x, i) { return i; }) : [-1]).forEach(function(b) { all++; if (qb.first[unitKey(q.id, b)] !== undefined) right++; }); });
+            if (units) badges.push({ id: 'book:' + lib.id, cat: 'book', icon: '🎓', name: lib.short || lib.title, value: all && right === all ? 200 : done === units ? 100 + Math.floor(right / all * 100) : Math.floor(done / units * 100), unit: '%', noRemain: true, tiers: BOOK_TIERS, progress: done + ' / ' + units,
+                hint: '「' + lib.title + '」の' + (lib.units ? '項目' : '週') + 'の問題をすべて解いた割合（' + done + ' / ' + units + '）。全問正解でダイヤ（間違えた問題も、あとで正解すれば数えます。いま ' + right + ' / ' + all + '問）' });
         });
         // 読解の本も1冊ずつ: 追加済みの課・編をすべて終える
         READING_BOOKS.forEach(function(b) {
@@ -18646,7 +18649,7 @@
             b.toc.forEach(function(sec) { sec.chapters.forEach(function(ch) { ch.items.forEach(function(it) { if (it.id && READINGS[it.id]) ids.push(it.id); }); }); });
             if (!ids.length) return;
             var done = ids.filter(function(id) { return arProgress(id).pct === 100; }).length;
-            badges.push({ id: 'rbook:' + b.id, cat: 'book', icon: '📕', name: b.short || b.title, value: Math.floor(done / ids.length * 100), unit: '%', noRemain: true, tiers: BOOK_TIERS, progress: done + ' / ' + ids.length,
+            badges.push({ id: 'rbook:' + b.id, cat: 'book', icon: '📕', name: b.short || b.title, value: Math.floor(done / ids.length * 100), unit: '%', noRemain: true, tiers: BOOK_TIERS.slice(0, 4), progress: done + ' / ' + ids.length,
                 hint: '「' + b.title + '」の追加済みの' + (b.unit || '編') + 'を100%にした割合（' + done + ' / ' + ids.length + '）' });
         });
         // コレクション: the opening screens
@@ -18672,17 +18675,34 @@
         return badges.filter(function(bg) { return bg.cat !== 'off'; });
     }
     function badgeColor(b, lv) { return b.tiers ? TIER_COLORS[tierIdx(lv - 1, b.tiers.length)] : '#b8312f'; }
+    // A badge's medal (badgeart.*.js): its emoji on the metal of the level; with ring, the way to the next level runs round it.
+    function badgeMedal(b, lv, ring) {
+        var sec = b.secret && !lv, k = !lv ? 'none' : b.tiers ? tierIdx(lv - 1, b.tiers.length) + 1 : 'once', way = '';
+        if (ring) {
+            way = ' ring';
+            if (b.tiers && !sec) {
+                var next = b.tiers[lv], prev = lv ? b.tiers[lv - 1].n : 0;
+                way += ' n="' + (next ? tierIdx(lv, b.tiers.length) + 1 : k) + '" f="' + (next ? (typeof b.value === 'number' ? Math.max(0, Math.min(.985, (b.value - prev) / (next.n - prev))) : 0).toFixed(3) : 1) + '"';
+            }
+        }
+        var bk = /^r?book:(.*)$/.exec(b.id || '');
+        if (bk) return '<book-badge c="' + escapeHtml(bk[1]) + '" k="' + k + '"' + (ring ? ' ring f="' + bookShare(b, lv) / 100 + '"' : '') + ' aria-hidden="true"></book-badge>';
+        return '<badge-medal e="' + (sec ? '❔' : b.icon) + '" k="' + k + '"' + way + ' aria-hidden="true"></badge-medal>';
+    }
+    // how much of a book is done (a level once earned stays)
+    function bookShare(b, lv) { return Math.min(100, Math.max(b.value || 0, lv ? b.tiers[lv - 1].n : 0)); }
+    // a book's badge is its cover, as on the shelf
+    window.badgeCover = function(id) { var l = LIBRARIES.filter(function(x) { return x.id === id; })[0] || READING_BOOKS.filter(function(x) { return x.id === id; })[0]; return l ? libCoverHtml(l.cover ? l : Object.assign({}, l, { badge: (l.short || '').split(' ')[0] + ' ' + (l.badge || '') }), '') : ''; };        // (no photo: its name on the drawn cover)
+    function weeklyMedal(ch, done) { return badgeMedal({ icon: ch.icon }, done ? 1 : 0); }
+    // where a long name may break: before a （ or a number, after ・, between かな, カタカナ and 漢字; never inside ドリル&ドリル
+    function badgeNameHtml(n) { return escapeHtml(n).replace(/&amp;/g, '\u2060&amp;\u2060').replace(/([ァ-ー]{4,}|宝书|難易度\d・|\d回)(?=[一-龠\dぁ-んN])|([ぁ-ん])(?=[ァ-ヶ]{3})/g, '$&<wbr>').replace(/（/g, '<wbr>（'); }
     function badgeTileHtml(b) {
-        var lv = badgeLevel(b);
-        if (b.secret && !lv) return '<div class="badge mystery" role="button" tabindex="0" data-bid="' + escapeHtml(b.id) + '"><span class="badge-icon">❔</span>？？？</div>';
-        var sub = '';
-        if (b.tiers) {
-            var next = b.tiers[lv];
-            sub = '<span class="badge-pips">' + b.tiers.map(function(t, i) { return '<i' + (i < lv ? ' style="background:' + badgeColor(b, i + 1) + '"' : '') + '></i>'; }).join('') + '</span>' +
-                '<span class="badge-sub">' + escapeHtml(lv ? b.tiers[lv - 1].label : (next && b.unit && !b.noRemain ? 'あと' + (next.n - b.value) + b.unit : next.label)) + '</span>';
-        } else if (b.progress) sub = '<span class="badge-sub">' + escapeHtml(b.progress) + '</span>';
-        return '<div class="badge' + (lv ? ' earned' : '') + (b.tiers ? ' tiered' : '') + '" role="button" tabindex="0" data-bid="' + escapeHtml(b.id) + '"' +
-            (lv && b.tiers ? ' style="--tier:' + badgeColor(b, lv) + '"' : '') + '><span class="badge-icon">' + b.icon + (b.tiers && lv === b.tiers.length ? '<i class="badge-star" aria-label="最高位">★</i>' : '') + '</span><span class="badge-name">' + escapeHtml(b.name) + '</span>' + sub + '</div>';
+        var lv = badgeLevel(b), sec = b.secret && !lv, next = b.tiers && b.tiers[lv];
+        var sub = sec ? '' : b.cat === 'book' ? bookShare(b, lv) + '%' : b.tiers ? (lv ? b.tiers[lv - 1].label : (next && b.unit && !b.noRemain ? 'あと' + (next.n - b.value) + b.unit : next.label)) : b.progress && !lv ? b.progress : '';
+        if (b.cat === 'book') return '<div class="badge bk' + (lv ? ' earned' : '') + '" role="button" tabindex="0" data-bid="' + escapeHtml(b.id) + '" aria-label="' + escapeHtml(b.name + ' ' + sub) + '"' + (lv ? ' style="--tier:' + badgeColor(b, lv) + '"' : '') + '>' +
+            badgeMedal(b, lv, true) + '<span class="badge-sub">' + sub + '</span></div>';       // the name is on the cover
+        return '<div class="badge' + (lv ? ' earned' : '') + '" role="button" tabindex="0" data-bid="' + escapeHtml(b.id) + '"' + (lv && b.tiers ? ' style="--tier:' + badgeColor(b, lv) + '"' : '') + '>' +
+            badgeMedal(b, lv, true) + '<span class="badge-name">' + (sec ? '？？？' : badgeNameHtml(b.name)) + '</span><span class="badge-sub">' + escapeHtml(sub.replace(/（.*?）/g, '')) + '</span></div>';
     }
     // 今週のチャレンジ: this week's goal, how far along it is and how many days are left
     function weeklyCardHtml() {
@@ -18692,7 +18712,7 @@
         var md = function(d) { return (d.getMonth() + 1) + '/' + d.getDate(); };
         return '<div class="wk-chal' + (done ? ' done' : '') + '">' +
             '<div class="wk-head"><span>今週のチャレンジ</span><span>' + md(mon) + '〜' + md(sun) + '・' + (done ? '達成！' : left <= 0 ? '今日まで' : 'あと' + (left + 1) + '日') + '</span></div>' +
-            '<div class="wk-main"><span class="wk-icon">' + ch.icon + '</span><span class="wk-text">' + escapeHtml(ch.text) + '</span><span class="wk-num">' + val + ' / ' + ch.n + '</span></div>' +
+            '<div class="wk-main"><span class="wk-icon">' + weeklyMedal(ch, done) + '</span><span class="wk-text">' + escapeHtml(ch.text) + '</span><span class="wk-num">' + val + ' / ' + ch.n + '</span></div>' +
             '<div class="soon-bar"><i style="width:' + Math.round(val / ch.n * 100) + '%"></i></div>' +
             '<div class="wk-foot">月曜日に次の目標に替わります。' + (nWeeks ? 'これまでに' + nWeeks + '週達成。' : '') + '</div></div>';
     }
@@ -18710,7 +18730,7 @@
         if (!list.length) return '';
         return '<div class="badge-cat"><span>もうすぐ</span><span>次の段階まで</span></div><div class="soon-list">' + list.slice(0, 3).map(function(it) {
             var b = it.b, next = b.tiers[it.lv], col = TIER_COLORS[tierIdx(it.lv, b.tiers.length)];
-            return '<div class="soon-item" role="button" tabindex="0" data-bid="' + escapeHtml(b.id) + '"><span class="soon-icon">' + b.icon + '</span>' +
+            return '<div class="soon-item" role="button" tabindex="0" data-bid="' + escapeHtml(b.id) + '"><span class="soon-icon">' + badgeMedal(b, it.lv) + '</span>' +
                 '<span class="soon-body"><span class="soon-name">' + escapeHtml(b.name) + '<small style="color:' + col + '">' + TIER_NAMES[tierIdx(it.lv, b.tiers.length)] + '・' + escapeHtml(next.label.replace(/（.*?）/g, '')) + '</small></span>' +
                 '<span class="soon-bar"><i style="width:' + Math.max(3, Math.round(it.f * 100)) + '%;background:' + col + '"></i></span></span>' +
                 '<span class="soon-left">' + (b.unit && !b.noRemain ? 'あと' + it.left + escapeHtml(b.unit) : Math.round(it.f * 100) + '%') + '</span></div>';
@@ -18722,10 +18742,10 @@
         badges.forEach(function(b) { byId[b.id] = b; });
         Object.keys(log).forEach(function(k) {
             var t = log[k] || 0;
-            if (k.indexOf('wk:') === 0) { var ch = weeklyChallenge(k.slice(3)); rows.push({ t: t, k: k, icon: ch.icon, name: '週間チャレンジ', sub: ch.text, col: '#b8312f' }); return; }
+            if (k.indexOf('wk:') === 0) { var ch = weeklyChallenge(k.slice(3)); rows.push({ t: t, k: k, icon: weeklyMedal(ch, true), name: '週間チャレンジ', sub: ch.text, col: '#b8312f' }); return; }
             var m = /^(.*)#(\d+)$/.exec(k), id = m ? m[1] : k, lv = m ? +m[2] : 1, b = byId[id];
             if (!b || (m && !b.tiers) || (!m && b.tiers)) return;
-            rows.push({ t: t, k: k, bid: id, icon: b.icon, name: b.name, sub: b.tiers ? TIER_NAMES[tierIdx(lv - 1, b.tiers.length)] + '・' + b.tiers[lv - 1].label.replace(/（.*?）/g, '') : '', col: badgeColor(b, lv) });
+            rows.push({ t: t, k: k, bid: id, icon: badgeMedal(b, lv), name: b.name, sub: b.tiers ? TIER_NAMES[tierIdx(lv - 1, b.tiers.length)] + '・' + b.tiers[lv - 1].label.replace(/（.*?）/g, '') : '', col: badgeColor(b, lv) });
         });
         if (!rows.length) return '<div class="stat-sub" style="padding:6px 0;">まだバッジはありません。</div>';
         rows.sort(function(x, y) { return (y.t || 0) - (x.t || 0) || (x.k < y.k ? -1 : 1); });
@@ -18869,6 +18889,11 @@
                             t = libQuestions(libId).reduce(function(mx, q) { if (firstOk[q.id] === undefined) { missing = true; return mx; } return Math.max(mx, firstOk[q.id]); }, 0);
                             if (missing) t = 0;
                         }
+                        if (b.cat === 'book' && n === 200) {      // the date the last question was first answered correctly
+                            var gone = false;
+                            t = libQuestions(b.id.slice(5)).reduce(function(mx, q) { (q.type === 'Text Grammar' ? q.blanks.map(function(x, k) { return k; }) : [-1]).forEach(function(k) { var f = qbs.first[unitKey(q.id, k)]; if (!f) gone = true; else mx = Math.max(mx, f); }); return mx; }, 0);
+                            if (gone) t = 0;
+                        }
                 }
                 set(b, i, t);
             }
@@ -18900,7 +18925,7 @@
                     if (log[k] === undefined && migrate3 && isNew3(b)) { log[k] = orig[k] || Date.now(); continue; }
                     if (log[k] === undefined && migrate4 && isNew4(b)) { log[k] = orig[k] || Date.now(); continue; }
                     if (log[k] === undefined && migrate && b.tiers && quiet(b)) {
-                        var old = log[b.id] && (b.cat === 'book' ? i === b.tiers.length : i === 1) ? log[b.id] : 0;
+                        var old = log[b.id] && (b.cat === 'book' ? b.tiers[i - 1].n === 100 : i === 1) ? log[b.id] : 0;
                         log[k] = old || orig[k] || Date.now();
                         continue;
                     }
@@ -18913,7 +18938,7 @@
             Object.keys(xw.weeks).forEach(function(wk) {
                 if (log['wk:' + wk] !== undefined) return;
                 log['wk:' + wk] = xw.weeks[wk];
-                if (wk === nowWk && !first && !migrate4) { var ch = weeklyChallenge(wk); fresh.push({ b: { id: 'wk:' + wk, icon: ch.icon, name: '今週のチャレンジ達成' }, lv: 1, sub: ch.text }); }
+                if (wk === nowWk && !first && !migrate4) { var ch = weeklyChallenge(wk); fresh.push({ b: { id: 'wk:' + wk, medal: weeklyMedal(ch, true), icon: ch.icon, name: '今週のチャレンジ達成' }, lv: 1, sub: ch.text }); }
             });
             localStorage.setItem('jlptBadgeLog', JSON.stringify(log));
             if (fill) localStorage.setItem('jlptBadgeDatesFilled', '1');
@@ -18942,7 +18967,7 @@
             wrap.innerHTML = '<div class="badge-stamp multi" role="status" style="--seal:#b8312f"><div class="bs-kicker">バッジ獲得</div>' +
                 '<div class="bs-multi" style="--cols:' + cols + '">' + shown.map(function(it, k) {
                     return '<div class="bs-mi" style="--seal:' + badgeColor(it.b, it.lv) + '; --d:' + (0.12 + k * 0.22).toFixed(2) + 's">' +
-                        '<div class="bs-seal sm"><span>' + it.b.icon + '</span></div>' +
+                        '<div class="bs-seal sm"><span>' + (it.b.medal || badgeMedal(it.b, it.lv || 1)) + '</span></div>' +
                         '<div class="bs-mname">' + escapeHtml(it.b.name) + '</div>' +
                         (it.b.tiers || it.sub ? '<div class="bs-mtier">' + escapeHtml(it.sub || tierText(it).replace(/（.*?）/g, '')) + '</div>' : '') + '</div>';
                 }).join('') + '</div>' +
@@ -18950,7 +18975,7 @@
         } else {
             var item = badgeQueue.shift(), b = item.b;
             wrap.innerHTML = '<div class="badge-stamp" role="status" style="--seal:' + badgeColor(b, item.lv) + '"><div class="bs-kicker">バッジ獲得</div>' +
-                '<div class="bs-seal"><span>' + b.icon + '</span></div><div class="bs-name">' + escapeHtml(b.name) + '</div>' +
+                '<div class="bs-seal"><span>' + (b.medal || badgeMedal(b, item.lv || 1)) + '</span></div><div class="bs-name">' + escapeHtml(b.name) + '</div>' +
                 (b.tiers || item.sub ? '<div class="bs-tier">' + escapeHtml(item.sub || tierText(item)) + '</div>' : '') + '</div>';
         }
         document.body.appendChild(wrap);
@@ -21246,7 +21271,7 @@
                 return '<div class="badge-cat"><span>' + c[1] + '</span><span>' + got + ' / ' + list.length + '</span></div>' +
                     '<div class="badge-grid">' + list.map(badgeTileHtml).join('') + '</div>';
             }).join('') + '</div>' +
-            '<div class="stat-sub" style="margin-top:10px;">バッジをタップすると、条件と獲得した日が見られます。段階のあるバッジは 銅・銀・金・プラチナ・ダイヤ と上がります。</div></div>');
+            '<div class="stat-sub" style="margin-top:10px;">バッジをタップすると、条件と獲得した日が見られます。段階のあるバッジは 銅・銀・金・プラチナ・ダイヤ と上がります。教材は解いた割合でプラチナまで上がり、全問正解でダイヤになります。</div></div>');
 
         // ---------- 11. What's counted ----------
         html += '<div class="stat-sub" style="padding: 0 4px 8px;">' +

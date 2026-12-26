@@ -257,7 +257,7 @@
         html.dark .drag-item, html.dark .confirm-box, html.dark .backup-actions button, html.dark .goal-controls button, html.dark .word-adjust,
         html.dark .speak-btn, html.dark .reset-btn, html.dark .sort-controls button, html.dark .score-summary, html.dark .blank-number,
         html.dark .inline-slot, html.dark .word-item-open, html.dark #next-btn, html.dark input, html.dark textarea, html.dark .hm-cell,
-        html.dark .stat-metric-box, html.dark .badge, html.dark .rationale-box, html.dark .day-cell, html.dark .home-all-btn {
+        html.dark .stat-metric-box, html.dark .rationale-box, html.dark .day-cell, html.dark .home-all-btn {
             background-color: var(--surface); color: var(--text-main);
         }
         html.dark .drag-pool, html.dark .direction-box, html.dark .grammar-meaning, html.dark .heatmap-cell { background-color: var(--surface-2); }
@@ -269,7 +269,6 @@
         html.dark .selected-blank, html.dark .drag-item.selected, html.dark .inline-slot.drag-over, html.dark .inline-slot.slot-selected,
         html.dark .inline-slot.awaiting, html.dark .drag-pool.awaiting-return, html.dark .blank-number.filled, html.dark .tappable-word:active { background-color: var(--accent-soft) !important; }
         html.dark .inline-slot.star-zone { background-color: rgba(245, 204, 74, 0.08); }
-        html.dark .badge.earned { background: var(--accent-soft); }
         html.dark .word-mark { background: #5c4d0c; color: #fff; }
         html.dark .practice-btn, html.dark .confirm-actions .confirm-ok, html.dark .backup-actions button.primary, html.dark .check-btn { color: var(--bg-paper); }
         html.dark .confirm-actions .confirm-ok.danger, html.dark .seg button.active, html.dark .home-actions button.primary,
@@ -548,7 +547,7 @@
         .trend-svg { width: 100%; height: auto; max-height: 170px; display: block; margin-top: 8px; color: var(--text-main); }
         .record-list { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; font-size: 0.85rem; }
         .record-list .val { font-weight: bold; text-align: right; }
-        .badge-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }   /* every tile the same width, however long its name */
+        .badge-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 4px; }   /* every tile the same width, however long its name */
         .badge { cursor: pointer; }
         /* 目次-style headings in a chapter book */
         .toc-head { color: var(--text-sub); font-weight: bold; line-height: 1.4; }
@@ -1384,25 +1383,52 @@
         .rs-chart { position: relative; margin-top: 22px; }
         .rs-bars { display: block; width: 100%; height: 48px; }
         .rs-goal-label { position: absolute; right: 0; top: -19px; font-size: 0.68rem; font-weight: bold; color: var(--correct-color); line-height: 16px; white-space: nowrap; }
-        .badge { border: 1px solid var(--border-light); padding: 10px 4px; text-align: center; font-size: 0.7rem; color: #aaa; background: #fafafa; line-height: 1.35; }
-        .badge .badge-icon { font-size: 1.3rem; display: block; margin-bottom: 4px; filter: grayscale(1); opacity: 0.4; }
-        .badge.earned { border-color: var(--active-blue); color: var(--text-main); background: #f3f8fd; font-weight: bold; }
-        .badge.earned .badge-icon { filter: none; opacity: 1; }
-        .badge .badge-icon { position: relative; }
-        .badge-star { position: absolute; bottom: -3px; right: -8px; font-style: normal; font-size: 0.8rem; line-height: 1; color: #e0a800; text-shadow: 0 0 2px var(--surface, #fff), 0 0 2px var(--surface, #fff); }
-        .badge.mystery { border-style: dashed; letter-spacing: .1em; }
-        /* grouped badges; earned ones take their level's color (銅・銀・金・プラチナ・ダイヤ) */
-        .badge-cat { display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: bold; color: var(--text-sub); letter-spacing: 1px; margin: 14px 2px 6px; }
-        .badge-cat:first-of-type { margin-top: 4px; }
-        .badge { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px; border-radius: 8px; min-height: 78px; }
-        .badge-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; max-width: 100%; }
-        .badge { height: 108px; min-height: 0; justify-content: center; overflow: hidden; }   /* and the same height */
-        .badge-sub { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .badge.earned { border-color: var(--tier, var(--active-blue)); box-shadow: inset 0 0 0 1px var(--tier, var(--active-blue)); }
-        .badge-pips { display: flex; gap: 3px; justify-content: center; margin-top: 4px; }
-        .badge-pips i { width: 7px; height: 7px; border-radius: 50%; background: var(--border-light); }
-        .badge-sub { display: block; font-size: 0.62rem; font-weight: normal; color: var(--text-sub); margin-top: 2px; }
+        /* the badges: a medal (badgeart.*.js), four to a row; its name and the level's goal stand on the same lines right across the row */
+        badge-medal { display: block; flex: none; line-height: 1; }
+        badge-medal canvas { display: block; width: 100%; height: 100%; }
+        badge-medal { position: relative; }
+        /* the light that passes over 金・プラチナ・ダイヤ now and then */
+        .gleam { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+        badge-medal > .gleam { inset: 10.5%; border-radius: 50%; }
+        badge-medal:not([ring]) > .gleam { inset: 3.5%; }
+        .gleam i { position: absolute; inset: -12% 0; background: linear-gradient(105deg, rgba(255,255,255,0) 32%, rgba(255,250,235,.16) 42%, rgba(255,255,255,.52) 50%, rgba(255,250,235,.16) 58%, rgba(255,255,255,0) 68%); transform: translateX(-110%); }
+        .gleam.on i { animation: gleam 7s linear infinite; }
+        .bb-f .gleam i { opacity: .72; }
+        @keyframes gleam { 0% { transform: translateX(-110%); } 15%, 100% { transform: translateX(110%); } }
+        .badge { display: grid; grid-row: span 3; grid-template-rows: subgrid; justify-items: center; align-content: start; text-align: center; min-width: 0; color: var(--text-sub); }
+        .badge badge-medal { width: 70px; height: 70px; font-size: 1.6rem; display: grid; place-items: center; }
+        .badge-name { margin-top: 5px; font-size: 0.68rem; letter-spacing: -0.01em; font-weight: bold; line-height: 1.3; max-width: 100%; word-break: keep-all; overflow-wrap: break-word; text-wrap: balance; }
+        .badge-sub { font-size: 0.66rem; line-height: 1.35; margin: 1px 0 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .badge.earned .badge-name { color: var(--text-main); }
         .badge.earned .badge-sub { color: var(--tier, var(--text-sub)); font-weight: bold; }
+        .badge-cat { display: flex; align-items: baseline; justify-content: space-between; font-size: 0.74rem; font-weight: bold; color: var(--text-sub); letter-spacing: 1px; margin: 14px 2px 6px; }
+        .badge-cat:first-of-type { margin-top: 4px; }
+        .badge-by-cat .badge-cat { margin: 14px 2px 12px; }
+        /* a book's badge: the whole cover in a slim metal frame, a bar under it */
+        book-badge { display: block; position: relative; flex: none; width: var(--bw, 74px); --bar: #9aa3ad; }
+        .bb-f { display: block; position: relative; box-sizing: border-box; width: 100%; aspect-ratio: 74 / 102; border-radius: 1px; box-shadow: 0 1px 3px rgba(18,24,34,.34); }
+        .bb-f .lib-cover { display: block; width: 100%; height: 100%; margin: 0; border: 0; border-radius: 0; box-shadow: 0 0 0 .6px rgba(0,0,0,.35); overflow: hidden; }
+        .bb-f .lib-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .bb-bar { display: block; height: 4px; margin-top: 7px; border-radius: 2px; background: rgba(128,140,154,.26); overflow: hidden; }
+        .bb-bar i { display: block; height: 100%; border-radius: 2px; background: var(--bar); }
+        book-badge[k="1"] { --bar: #b0703a; } book-badge[k="2"] { --bar: #8a95a1; } book-badge[k="3"] { --bar: #c4960f; } book-badge[k="4"] { --bar: #4f8f8c; } book-badge[k="5"] { --bar: #3b9ad9; }
+        .bb-f { padding: 2.6%; }
+        book-badge[k="5"] .bb-f { padding: 3.2%; }
+        .bb-f::after { content: ''; position: absolute; inset: 0; background: url(art/bookframes-68091feb.webp) var(--at) 0 / 500% 100%; }
+        book-badge[k="1"] { --at: 0%; } book-badge[k="2"] { --at: 25%; } book-badge[k="3"] { --at: 50%; } book-badge[k="4"] { --at: 75%; } book-badge[k="5"] { --at: 100%; }
+        book-badge[k="none"] .bb-f::after { content: none; }
+        book-badge[k="none"] .bb-f { padding: 0; box-shadow: 0 1px 3px rgba(18,24,34,.30); }
+        .badge.bk { grid-row: span 2; }
+        .badge.bk .badge-sub { margin-top: 5px; }
+        .soon-icon book-badge, .blog-icon book-badge { --bw: 33px; }
+        .blog-icon book-badge { --bw: 26px; }
+        .soon-icon, .blog-icon { display: grid; place-items: center; width: 36px; flex: none; }
+        .blog-icon { width: 28px; }
+        .bs-seal book-badge { --bw: 104px; }
+        .bs-seal.sm book-badge { --bw: 58px; }
+        .soon-icon badge-medal { width: 36px; height: 36px; }
+        .wk-icon badge-medal { width: 40px; height: 40px; }
+        .blog-icon badge-medal { width: 28px; height: 28px; }
         /* the seal stamped when a badge (or a new level) is earned */
         .badge-stamp-wrap { position: fixed; inset: 0; z-index: 4050; display: flex; align-items: center; justify-content: center; pointer-events: none; padding: 24px; }
         .badge-stamp { pointer-events: auto; cursor: pointer; min-width: 220px; max-width: 300px; padding: 18px 26px 16px; text-align: center; background: var(--bg-paper); color: var(--text-main);
@@ -1412,6 +1438,12 @@
         .bs-seal { width: 88px; height: 88px; margin: 0 auto 10px; border-radius: 50%; border: 3px solid var(--seal); display: flex; align-items: center; justify-content: center;
             box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--seal) 18%, transparent); background: color-mix(in srgb, var(--seal) 7%, var(--bg-paper)); animation: bsSeal 0.6s 0.12s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
         .bs-seal span { font-size: 2.5rem; line-height: 1; }
+        .bs-seal { border: 0 !important; background: none !important; box-shadow: none !important; width: 112px !important; height: 112px !important; }
+        .bs-seal badge-medal { width: 112px; height: 112px; }
+        .bs-seal.sm { width: 68px !important; height: 68px !important; }
+        .bs-seal.sm badge-medal { width: 68px; height: 68px; }
+        .bs-seal:has(book-badge) { width: auto !important; height: 146px !important; border-radius: 0; margin-bottom: 14px; }
+        .bs-multi:has(book-badge) .bs-seal.sm { height: 82px !important; margin-bottom: 8px; }
         .bs-name { font-size: 1.15rem; font-weight: bold; }
         .bs-tier { font-size: 0.82rem; font-weight: bold; color: var(--seal); margin-top: 2px; }
         .badge-stamp.multi { max-width: min(330px, 92vw); padding: 16px 16px 14px; }
@@ -1422,8 +1454,8 @@
         .bs-mname { font-size: 0.8rem; font-weight: bold; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
         .bs-mtier { font-size: 0.66rem; font-weight: bold; line-height: 1.3; color: var(--seal); margin-top: 1px; }
         @keyframes bsIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-        @keyframes bsSeal { 0% { opacity: 0; transform: scale(1.9) rotate(-24deg); } 60% { opacity: 1; transform: scale(0.9) rotate(-8deg); } 100% { transform: scale(1) rotate(-8deg); } }
-        @media (prefers-reduced-motion: reduce) { .badge-stamp, .bs-seal { animation: none; } .bs-seal { transform: rotate(-8deg); } }
+        @keyframes bsSeal { 0% { opacity: 0; transform: scale(1.9) rotate(-24deg); } 60% { opacity: 1; transform: scale(0.9) rotate(-8deg); } 100% { transform: scale(1) rotate(0); } }
+        @media (prefers-reduced-motion: reduce) { .badge-stamp, .bs-seal { animation: none; } .bs-seal { transform: none; } }
         .backup-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
         .backup-actions button { padding: 12px 6px; border: 1px solid var(--border-dark); background: #fff; font-weight: bold; font-size: 0.85rem; }
         .backup-actions button.primary { background: var(--text-main); color: #fff; border-color: var(--text-main); }
@@ -3147,7 +3179,7 @@
         .day-due { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #e8833a; color: #fff; font-size: 0.65rem; font-weight: bold; display: flex; align-items: center; justify-content: center; }
 
         /* One card style: soft corners and a light shadow */
-        .stat-card, .reading-box, .bookmark-item, .mistake-item, .word-item, .home-today, .confirm-box, .score-summary, .rationale-box, .badge, .stat-metric-box {
+        .stat-card, .reading-box, .bookmark-item, .mistake-item, .word-item, .home-today, .confirm-box, .score-summary, .rationale-box, .stat-metric-box {
             border-radius: var(--radius); border-color: var(--border-light); box-shadow: var(--shadow);
         }
         .reading-box { border-color: var(--border-dark); }

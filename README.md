@@ -3,6 +3,7 @@
 ## Files
 
 The page loads these scripts in order (index.html); every `name.<hash>.js` is fingerprinted, so a change re-downloads only that file (sw.js keeps unchanged ones from the old cache).
+- `badgeart.*.js`, `art/medals-*.webp`, `art/bookframes-*.webp`: the badges. A medal is a blank of its level's metal with the badge's emoji drawn on it; a book's badge is its cover in a slim edge of that metal (a new book needs nothing more than its `cover`).
 
 | File | Holds |
 |---|---|
