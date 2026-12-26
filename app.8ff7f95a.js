@@ -18555,7 +18555,8 @@
             { id: 'weekend', cat: 'habit', icon: '⚔️', name: '週末戦士', value: nb.weekends.length, unit: '回', tiers: tiers([4, 12, 30, 52, 100], '回'), hint: '土曜と日曜の両方に学習した週末の数' },
             { id: 'readdaily', cat: 'habit', icon: '📖', name: '一日一文', value: nb.readBest, unit: '日', tiers: tiers([7, 14, 30, 60, 100], '日'), hint: '毎日1つ以上の文章（読解〈内容理解・統合理解・情報検索〉・文章の文法）を解き続けた日数（最長）' },
             { id: 'rush', cat: 'habit', icon: '🏁', name: '追い込み', value: nb.rush.length, unit: '日', tiers: tiers([10, 20, 25, 28, 30], '日'), hint: getSetting('examDate', '') ? '試験日までの30日間に学習した日の数（30日すべてで最高位）' : '試験日を設定すると、試験前の30日間に学習した日を数えます' },
-            { id: 'path', cat: 'habit', icon: '🛤️', name: '合格への道', value: mb.path.length, unit: '日', tiers: tiers([1, 7, 30, 60, 100], '日'), hint: '「合格への道」で、その日にやることをすべて終えた日数' },
+            // (合格への道 is still in beta: its badge is switched off; cat 'habit' brings it back)
+            { id: 'path', cat: 'off', icon: '🛤️', name: '合格への道', value: mb.path.length, unit: '日', tiers: tiers([1, 7, 30, 60, 100], '日'), hint: '「合格への道」で、その日にやることをすべて終えた日数' },
             { id: 'total', cat: 'habit', icon: '⛰️', name: '総問題数', value: answeredTotal(), unit: '問', tiers: tiers([1000, 3000, 5000, 10000, 20000], '問'), hint: 'これまでに解いた問題の数（教材・復習・模擬試験。同じ問題も解くたびに数えます）' },
             { id: 'weekly', cat: 'habit', icon: '📆', name: '週間チャレンジ', value: Object.keys(xb.weeks).length, unit: '週', tiers: tiers([1, 4, 12, 26, 52], '週'), hint: '「今週のチャレンジ」（毎週月曜に替わる目標）を達成した週の数' },
             // 学びの庭 (only once the garden is in the app)
