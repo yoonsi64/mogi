@@ -6618,6 +6618,7 @@
         flash = null; wq = null; sceneStop();
         var fx = document.querySelector('#flash-view .wq-fx'); if (fx) fx.innerHTML = '';
         if (wordlistView.style.display !== 'none') renderWordListItems();
+        if (window.MogiStudyPath) MogiStudyPath.left('cards');          // (opened from 合格への道: back to its list)
     }
     function renderFlash() {
         var v = document.getElementById('flash-view'), body = v.querySelector('.flash-body');
@@ -15978,6 +15979,7 @@
         var T = tutor; tutorSave(); tutor = null;
         document.body.classList.remove('tt-on');
         quizContainer.querySelectorAll('.tutor').forEach(function(t) { t.parentNode.removeChild(t); });
+        if (window.MogiStudyPath && MogiStudyPath.left('tutor')) return;          // (opened from 合格への道: back to its list)
         if (T && T.hub) { tutorHub(); return; }
         var res = quizContainer.querySelector('.results-screen'); if (res) res.hidden = false;
         window.scrollTo(0, 0);
@@ -20615,6 +20617,7 @@
             '<button class="practice-btn' + (wrong.length ? ' sub' : '') + ' gx-qz-again">同じ設定でもう一度</button>' +
             '<button class="practice-btn sub gx-qz-set">設定を変える</button>' +
             '<button class="practice-btn sub gx-qz-back">さくいんにもどる</button></div>';
+        if (window.MogiStudyPath) MogiStudyPath.result(grammarContent.querySelector('.gx-qz'));
         window.scrollTo(0, 0);
         grammarContent.querySelector('.gx-qz-quit').addEventListener('click', function() { showGrammarIndex(); });
         grammarContent.querySelectorAll('button.gx-qz-item').forEach(function(b) { b.addEventListener('click', function() { gidxSheet(+b.getAttribute('data-i')); }); });
@@ -20993,6 +20996,7 @@
             }).join('') + '</div>' +
             (wrong.length ? '<button class="practice-btn gx-qz-redo">まちがえた' + wrong.length + '問をもう一度</button>' : '') +
             '<button class="practice-btn' + (wrong.length ? ' sub' : '') + ' gx-qz-again">同じ設定でもう一度</button><button class="practice-btn sub gx-qz-set">設定を変える</button><button class="practice-btn sub gx-qz-back">単語帳にもどる</button></div>';
+        if (window.MogiStudyPath) MogiStudyPath.result(grammarContent.querySelector('.gx-qz'));
         window.scrollTo(0, 0);
         var on = function(sel, f) { var b = grammarContent.querySelector(sel); if (b) b.addEventListener('click', f); };
         on('.gx-qz-quit', vqSetup);
