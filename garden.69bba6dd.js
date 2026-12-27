@@ -11791,7 +11791,7 @@ items.forEach(function(it){
 var q=it.q,d=it.d,p0=P(q.x,0,q.z),k=p0.k*d.mag,b2=[p0.x-1.25*k,p0.y-2.0*k,p0.x+1.25*k,p0.y+0.35*k];
 bx=bx?[Math.min(bx[0],b2[0]),Math.min(bx[1],b2[1]),Math.max(bx[2],b2[2]),Math.max(bx[3],b2[3])]:b2;
 var ry=zRockY(g,q.x,q.z);
-zShadow(ctx,g,q.x,q.z,q.hx,1.3*d.mag,0.36*d.mag,1.1*d.mag,0.9,ry,(it.o.lift||0)*d.mag);
+zShadow(ctx,g,q.x,q.z,q.hx,1.3*d.mag,0.36*d.mag,1.1*d.mag,0.9,ry,(it.o.lift||0)*d.mag);if(ZCAST&&bx){var sx9=ZCAST.sl[0]*1.6*k,sy9=ZCAST.sl[1]*1.6*k;bx=[Math.min(bx[0],p0.x+sx9-0.9*k),Math.min(bx[1],p0.y+sy9-0.5*k),Math.max(bx[2],p0.x+sx9+0.9*k),Math.max(bx[3],p0.y+sy9+0.5*k)];}
 zrl(g,it.fc.dir);RL.lum=g.lum;zShade(g,q.x,q.z);ZF_TOW=it.fc.tow;ZF_LDY=it.fc.ldy;zPlace(ctx,q.x,ry,q.z,it.fc.dir,it.fc.fs,d.mag,it.fc.sh);
 if(AT.deer3){ctx.restore();it.o.stride=q.gait==='bound'?1.9:q.st||it.o.stride;AT.deer3(ctx,function(X,Y,Z){return P(X,Y,Z);},{x:q.x,y:ry+(it.o.lift||0)*d.mag,z:q.z,hx:q.hx,hz:q.hz,m:d.mag},it.o,{ls:LS,tint:RL.tint,night:RL.night,zc:ZCAST,lod:MODE==='m'});}   // (a solid deer)
 else{sikaPaint(ctx,it.o);ctx.restore();}
@@ -14155,7 +14155,8 @@ tk=tick();if(tk)await tk;
 }
 }finally{MODE=md;}
 var d=ax.getImageData(0,0,mw,mh).data,D=new Uint8Array(mw*mh),A=new Uint8Array(mw*mh);
-for(i=0;i<mw*mh;i++){A[i]=d[i*4+3];D[i]=A[i]?Math.round(d[i*4]*255/Math.max(1,A[i])):255;}
+for(i=0;i<mw*mh;i++){A[i]=d[i*4+3];D[i]=A[i]?d[i*4]:255;}
+for(i=mw+1;i<mw*mh-mw-1;i++)if(A[i]&&A[i]<128){var bA=A[i],bD=D[i];[i-1,i+1,i-mw,i+mw,i-mw-1,i-mw+1,i+mw-1,i+mw+1].forEach(function(j){if(A[j]>bA){bA=A[j];bD=d[j*4];}});D[i]=bD;}
 return{ms:ms,w:mw,h:mh,D:D,A:A,d0:dmin,d1:dmax};
 }finally{freeTmps();restoreState(st);}
 }
