@@ -3146,14 +3146,14 @@
         .hm-label #home-exam[role] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
         .hm-label p { margin: 0; }
         .hm-label .n { display: flex; align-items: baseline; gap: 5px; margin: 3px 0 5.5px; white-space: nowrap; }
-        .hm-label .n b { font-weight: normal; font-size: 3rem; line-height: 1; letter-spacing: -0.02em; }
+        .hm-label .n b { font-weight: normal; font-size: 3rem; line-height: 1; letter-spacing: -0.02em; color: var(--pen); }
         .hm-label .w { margin: 7px 0 6px; }
         .hm-label .w.big { font-size: 1.3rem; }
         .hm-label button { display: block; margin: 0; padding: 4px 0; border: 0; background: none; font: 0.9rem/1.4 var(--mincho); color: var(--ai); cursor: pointer; }
         .exam-quote { justify-self: end; cursor: pointer; font-size: 0.93rem; line-height: 1.75; -webkit-tap-highlight-color: transparent; }
         .exam-quote span { display: inline-block; }
         .exam-quote .who { text-align: right; font-size: 0.8rem; color: var(--text-sub); }
-        .hm-msg { margin: 0 0 13px; font: 0.88rem/1.55 var(--mincho); color: var(--text-sub); }
+        .hm-msg { margin: 0 0 13px; font: 0.84rem/1.6 var(--mincho); color: var(--active-blue); word-break: auto-phrase; }
         .home .home-backup { margin: 2px 0 14px; }
         .hm-line { display: flex; align-items: center; gap: 14px; box-sizing: border-box; width: 100%; min-height: 46px; margin: 0; padding: 10px 0; border: 0; border-top: 1px solid var(--kei); border-radius: 0; background: none; font: 0.9rem/1.5 var(--mincho); text-align: left; color: var(--text-main); -webkit-tap-highlight-color: transparent; }
         button.hm-line { cursor: pointer; }
@@ -3988,6 +3988,7 @@ html.dark { --omk-paper: #ece4d2; --omk-line: #cdbd9b; }
 .home-tile b, .home-tiles .omk-tile-main { font: bold 0.8rem/1.4 var(--mincho); white-space: nowrap; }
 .home-tile small, .home-tiles .omk-tile-sub { font-size: 0.66rem; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .home-tile-icon, .home-tiles .omk-home-icon { font-size: 1.45rem; line-height: 1.15; margin-bottom: 2px; }
+.home-tiles .omk-home-oma3d { display: flex; align-items: flex-end; height: 1.15em; }      /* (an お守り is taller than an emoji: it stands out at the top, so that the names stay level) */
 .home-tile.on b { color: var(--active-blue); }
 .home-tiles .home-tile, .home-tiles .omk-home { box-shadow: none; animation: none; }
 .home-tiles .omk-home-text { display: none; }

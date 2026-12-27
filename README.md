@@ -86,7 +86,7 @@ A book's lesson can carry its word table: `sheet: { t: title, g: [{ h: group hea
 Where a book's questions came from a different printing than the user's own copy, the ids are listed in `tools/sources/` (for 20日で合格 N1: `20nichi-n1-watermark.json`), so those questions can be checked or replaced when the user's pages arrive. A day tag may hold `|` to break a long saying onto two lines in its day box (`'三つ子の|魂百まで'`); the `|` is removed everywhere else.
 
 ## How ホーム looks
-The garden is a picture from margin to margin, and what is under it is its label: the days left on the left, the quote on the right, the line of advice, today as one line of dashes. 明朝, hairlines, no boxes, no pills, one dark number. In `EXAM_QUOTES` a `|` marks where a line may end (each phrase is a span that does not break); a new quote needs them.
+The garden is a picture from margin to margin, and what is under it is its label: the days left on the left, the quote on the right, the line of advice, today as one line of dashes. 明朝, hairlines, no boxes, no pills, one big number; the days left are red, the advice is blue. In `EXAM_QUOTES` a `|` marks where a line may end (each phrase is a span that does not break); a new quote needs them.
 
 ## How a list page looks
 
