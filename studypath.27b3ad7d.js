@@ -67,7 +67,7 @@ window.MogiStudyPath = (function() {
         '.sp-t span { display: block; font-size: 0.8rem; line-height: 1.45; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
         '.sp-row.done .sp-t b { font-weight: 600; color: var(--text-sub); }',
         '.sp-m { min-width: 34px; font-size: 0.8rem; color: var(--text-sub); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }',
-        '.sp-ch { font-size: 1.05rem; font-weight: bold; line-height: 1; color: var(--active-blue); }',
+        '.sp-ch { flex: none; width: 7px; height: 12px; background: var(--active-blue); -webkit-mask: var(--go) center / contain no-repeat; mask: var(--go) center / contain no-repeat; }',
         '.sp-row.done .sp-ch { visibility: hidden; }',
         '.sp-ev { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--border-light); font-size: 0.88rem; }',
         '.sp-ev:first-child { border-top: 0; padding-top: 2px; }',
@@ -191,7 +191,7 @@ window.MogiStudyPath = (function() {
         ".sr-lg { display: flex; justify-content: center; gap: 22px; margin-top: 6px; font-size: 0.78rem; color: var(--usu); } .sr-lg i { display: inline-block; width: 18px; height: 0; margin-right: 7px; border-top: 2px solid var(--ai); vertical-align: middle; } .sr-lg i.p { border-top: 1.5px dashed var(--shu); }",
         ".sr summary { display: flex; align-items: center; min-height: 44px; list-style: none; cursor: pointer; } .sr summary::-webkit-details-marker { display: none; }",
         ".sr-how summary { margin-top: 4px; gap: 6px; font-size: 0.84rem; font-weight: bold; color: var(--active-blue); }",
-        ".sr-ch { display: inline-block; font-style: normal; color: var(--active-blue); transition: transform 0.2s; } .sr details[open] > summary .sr-ch { transform: rotate(90deg); }",
+        ".sr-ch { display: inline-block; width: 5.5px; height: 10px; margin-left: 6px; background: var(--active-blue); -webkit-mask: var(--go) center / contain no-repeat; mask: var(--go) center / contain no-repeat; transition: transform 0.2s; } .sr details[open] > summary .sr-ch { transform: rotate(90deg); }",
         ".sr-tx { margin: 0 0 10px; font-size: 0.82rem; line-height: 1.75; color: var(--usu); }",
         ".sr-rows { margin-top: 8px; }",
         ".sr-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--kei); font-size: 0.92rem; }",
@@ -829,7 +829,7 @@ window.MogiStudyPath = (function() {
         if (!all.length) return '';
         all.sort(function(a, b) { return b.t - a.t; });
         var say = function(h) { return md(new Date(h.t)) + '　<b>' + Math.round(h.ok / h.n * 100) + '%</b>'; }, C = isAuto(P) && P.cal && P.cal.length ? P.cal[P.cal.length - 1] : null;
-        return '<details><summary class="sr-row"><span>前の模擬試験</span><span>' + say(all[0]) + '<i class="sr-ch" aria-hidden="true">›</i></span></summary>' +
+        return '<details><summary class="sr-row"><span>前の模擬試験</span><span>' + say(all[0]) + '<i class="sr-ch" aria-hidden="true"></i></span></summary>' +
             all.slice(1, 6).map(function(h, i) { return row(i ? '' : 'その前', say(h)); }).join('') +
             '<p class="sr-tx">合格の目安は' + PASS + '%（総合100点）です。聴解はふくみません。' + (C ? 'この前の模擬試験は、レベルからの予想が' + C.pred + '%、結果が' + C.real + '%でした。レベルと合格の目安は、この結果に合わせて直しました。' : '') + '</p></details>';
     }
@@ -923,7 +923,7 @@ window.MogiStudyPath = (function() {
             [10, 20, 30, 40, 50].map(function(v) { return poly('gr', [v, v, v, v]); }).join('') + '<path class="gr" d="M' + cx + ',' + (cy - r) + ' V' + (cy + r) + ' M' + (cx - r) + ',' + cy + ' H' + (cx + r) + '"/>' + poly('ar', V) + poly('pa', [LV_PASS, LV_PASS, LV_PASS, LV_PASS]) +
             V.map(function(v, i) { var q = pt(i, v); return '<circle class="dt" cx="' + q[0] + '" cy="' + q[1] + '" r="4"/>'; }).join('') + top(0, 30) + side(1, cx + r + 12, 'start') + top(2, cy + r - 2) + side(3, cx - r - 12, 'end') + '</svg>' +
             '<div class="sr-lg"><span><i></i>いま</span><span><i class="p"></i>合格の目安 ' + LV_PASS + '</span></div></div>' +
-            '<details class="sr-how"><summary>レベルの見かた<i class="sr-ch" aria-hidden="true">›</i></summary><p class="sr-tx">レベルは1から50までです。合格の目安（レベル' + LV_PASS + '）は、模擬試験で' + PASS + '%ほどになるレベルです。問題集・クイズ・模擬試験の答えで、毎日すこしずつ上がり下がりします。' + (P.lv0 ? 'はじめのレベルは' + lvAll(P.lv0) + 'でした。' : '') + '</p></details>';
+            '<details class="sr-how"><summary>レベルの見かた<i class="sr-ch" aria-hidden="true"></i></summary><p class="sr-tx">レベルは1から50までです。合格の目安（レベル' + LV_PASS + '）は、模擬試験で' + PASS + '%ほどになるレベルです。問題集・クイズ・模擬試験の答えで、毎日すこしずつ上がり下がりします。' + (P.lv0 ? 'はじめのレベルは' + lvAll(P.lv0) + 'でした。' : '') + '</p></details>';
     }
     // the four levels as bars out of 50, the pass mark on each (the result of the 実力チェック)
     function levelHtml(L) {
@@ -947,7 +947,7 @@ window.MogiStudyPath = (function() {
             (R.rest ? '<p class="sr-tx" style="margin-top:18px">今日は計画のない日です。</p><button class="practice-btn sub sp-anyway">それでもやる</button>'
                 : '<div class="sr-hd"><h3>今日やること</h3><span>' + (T.k ? T.k + ' / ' + T.n + '・' : '') + '約' + total + '分</span></div><div class="sr-list">' + T.list.map(function(s) {
                 return '<' + (s.done ? 'div' : 'button') + ' class="sp-row' + (s.done ? ' done' : '') + '" data-id="' + s.id + '"><span class="sp-st' + (s.done ? ' on' : '') + '">' + (s.done ? CHECK : '') + '</span>' +
-                    '<span class="sp-t"><b>' + escapeHtml(s.title) + '</b><span>' + escapeHtml(s.sub) + '</span></span><span class="sp-m">' + s.min + '分</span><span class="sp-ch" aria-hidden="true">›</span></' + (s.done ? 'div' : 'button') + '>';
+                    '<span class="sp-t"><b>' + escapeHtml(s.title) + '</b><span>' + escapeHtml(s.sub) + '</span></span><span class="sp-m">' + s.min + '分</span><span class="sp-ch" aria-hidden="true"></span></' + (s.done ? 'div' : 'button') + '>';
             }).join('') + '</div>') + '<button class="sr-act sp-edit">計画を変える</button></div>';
         show('<div class="pg-head"><h2>合格への道</h2><button class="pg-act sp-back">もどる</button></div>' +
             '<div class="sp-tabs" role="tablist">' + [['today', '今日'], ['all', '全体']].map(function(x) { return '<button role="tab" class="sp-tab' + (tab === x[0] ? ' on' : '') + '" data-tab="' + x[0] + '" aria-selected="' + (tab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
@@ -1187,7 +1187,7 @@ window.MogiStudyPath = (function() {
             '<div class="gx-qs-h sp-so" id="sp-lr">休む日</div><div class="gx-qs-grid n7 sp-so" role="group" aria-labelledby="sp-lr">' + chips('r', dows, function(d) { return WEEK.charAt(d); }) + '</div>' +
             (mockLibs().length ? '<div class="gx-qs-h sp-so" id="sp-lk">模擬試験の日</div><div class="gx-qs-grid n7 sp-so" role="group" aria-labelledby="sp-lk">' + chips('k', dows, function(d) { return WEEK.charAt(d); }) + '</div>' : '') +
             '<div class="gx-qs-h sp-dk" id="sp-ld">単語帳</div><div class="sp-dk"><select class="sp-deck" aria-labelledby="sp-ld">' + WORD_DECKS.map(function(d) { return '<option value="' + d.id + '">' + escapeHtml(d.title) + '（' + d.words.length.toLocaleString() + '語）</option>'; }).join('') + '</select></div>' +
-            '<div class="gx-qs-h sp-so" id="sp-lb">教材</div><div class="sp-so"><button class="sp-pick" aria-labelledby="sp-lb"><span>' + escapeHtml(booksLabel(F.books)) + '</span><i>えらぶ ›</i></button></div>' +
+            '<div class="gx-qs-h sp-so" id="sp-lb">教材</div><div class="sp-so"><button class="sp-pick" aria-labelledby="sp-lb"><span>' + escapeHtml(booksLabel(F.books)) + '</span><i>えらぶ<i class="go" aria-hidden="true"></i></i></button></div>' +
             '</div><div class="stats-group-head" style="margin-top:20px">この計画</div><div class="stat-card" id="sp-prev"></div>' +
             '<button class="practice-btn sp-save"></button><button class="practice-btn sub sp-retest" hidden>実力チェックをやりなおす</button>' +
             (hasOld ? '<button class="practice-btn sub sp-off">計画をやめる</button>' : ''));

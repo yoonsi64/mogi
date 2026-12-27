@@ -4992,3 +4992,132 @@ html.dark .bs-bk .wl-my-cover span { color: var(--bg-paper); }
 .bs-modes b { display: block; font-size: 0.96rem; line-height: 1.4; } .bs-modes span { display: block; margin-top: 1px; font-size: 0.78rem; color: var(--text-sub); }
 #wl-all b { color: var(--active-blue); } #wl-all i { margin-left: 5px; font-style: normal; }
 #wordlist-view.decks-all > :not(#wl-decks) { display: none !important; }
+
+/* ===== One look for the menus, ホーム's (README › How a list page looks): names in 明朝, hairlines in place of boxes, one thin blue line for
+   how far one is, one underline for what is chosen, one ×, one thin arrow. The questions, the 誤答ノート's colours, the badges, the おみくじ and the
+   garden keep their own. ===== */
+:root { --ai: #24507f; --kei: #dcdfe4;
+    --go: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 14'%3E%3Cpath d='M1.2 1.2L6.8 7l-5.6 5.8' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --batsu: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M1.4 1.4l11.2 11.2M12.6 1.4L1.4 12.6' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E"); }
+html.dark { --ai: #9dbfe3; --kei: #363b44; }
+
+/* names */
+.pg-head h2, .pg-head h2 .pk, .pg-head h2 small, .stats-group-head, .stat-card-title, .stat-card-title b, .rp-title, .gx-qs-h, #quiz-view:has(.tt-hub:not([hidden])) .quiz-title { font-family: var(--mincho); font-weight: normal; }
+.pg-head h2 { font-size: 1.2rem; }
+.rp-title, #quiz-view:has(.tt-hub:not([hidden])) .quiz-title { font-size: 1.1rem; }
+.stats-group-head { margin: 26px 0 8px; font-size: 0.9rem; letter-spacing: 0; }
+.pg-head + .stats-group-head { margin-top: 4px; }
+.gx-qs-h { font-size: 0.95rem; }
+#settings-view > .pg-head, .sp-page > .pg-head { margin-top: 0; }          /* (no tabs above them: as far under the line as the others are under their tabs) */
+
+/* lines, no boxes */
+.lib-card, .mock-card, .rp-books, .rp-gauge, #stats-view .stat-card, #dashboard-view .stat-card, #settings-view .stat-card, .tt-hub .stat-card, .sp-page .stat-card, html.dark .tt-hub .stat-card, html.dark .sp-page .stat-card, html.dark .rp-books, .rp-books .rp-book {
+    margin: 0; border: 0; border-radius: 0; box-shadow: none; background: none; }
+.lib-card, .home-shelf .lib-card, .wl-shelf.lib-card, .wl-shelf.on { margin: 0; border: 0; border-bottom: 1px solid var(--kei); box-shadow: none; }
+.pg-head + .lib-card, .pg-head + * > .lib-card:first-child { border-top: 1px solid var(--kei); }
+.lib-head, .home-shelf .lib-head, .wl-shelf .lib-head { padding: 14px 0; }
+.lib-head > .lib-cover:not(.small) { width: 44px; height: 62px; }          /* (a drawn cover as large as a photographed one: the names stand on one line) */
+.mock-row .lib-cover.small, .dash-ov-row .lib-cover.small { width: 24px; height: 34px; }
+.lib-body { padding: 2px 0 18px; border-top: 0; }
+.lib-progress-num { font-weight: normal; font-size: 0.76rem; }
+#stats-view .stat-card, #dashboard-view .stat-card, .tt-hub .stat-card, .sp-page .stat-card.stat-card { padding: 14px 0 18px; border-top: 1px solid var(--kei); }
+#stats-view .stat-card-title, .tt-hub .stat-card-title, .sp-page .stat-card-title { margin-bottom: 12px; padding: 0; border: 0; font-size: 1rem; letter-spacing: 0; }
+#stats-view .stat-card.collapsed { padding: 15px 0; }
+#stats-view .stat-card.collapsed .stat-card-title { margin: 0; }
+#dashboard-view .dash-overview { padding: 0; }
+.dash-ov-row { padding: 11px 0; border-bottom-color: var(--kei); }
+.dash-ov-score b { font-family: var(--mincho); font-weight: normal; font-size: 1.35rem; line-height: 1.3; color: var(--text-main); }
+#settings-view .stat-card { padding: 0; border-bottom: 1px solid var(--kei); }
+#settings-view .pg-head + .stat-card { border-top: 1px solid var(--kei); }
+#settings-view .stat-card-title b { font-size: 1.02rem; }
+#settings-view .dev-card { background: none; border-color: var(--kei); }
+.rp-gauge { padding: 2px 0 6px; }
+.rp-books .rp-book { border-bottom: 1px solid var(--kei); }
+.rp-books .rp-book + .rp-book { border-top: 0; }
+.rp-books .rp-book-head { padding-left: 0; padding-right: 0; }
+.mock-card { padding: 0; }
+.mock-row { padding: 12px 0; border-top-color: var(--kei); }
+.stat-metrics.three { gap: 0; }
+#stats-view .stat-metric-box { border: 0; border-radius: 0; box-shadow: none; background: none; padding: 2px 0; }
+#stats-view .stat-metric-box + .stat-metric-box { border-left: 1px solid var(--kei); }
+#stats-view .stat-metric-value { font-family: var(--mincho); font-weight: normal; font-size: 1.9rem; }
+#stats-view .stat-metric-label { font-weight: normal; }
+/* a number, what it is out of, and the line under it (統計 › 今日, 解答範囲) */
+.st-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 0 0 8px; font-size: 0.88rem; color: var(--text-sub); }
+.st-now, .st-now * { font-family: var(--mincho); }
+.st-now b { font-weight: normal; font-size: 2.4rem; line-height: 1.1; color: var(--text-main); }
+.st-now .r { margin-left: auto; }
+.st-line { display: block; height: 2px; margin: 0 0 16px; background: var(--kei); }
+.st-line i { display: block; height: 100%; background: var(--ai); }
+/* nothing to list */
+.empty-bookmarks, .empty-mistakes, html.dark .empty-bookmarks, html.dark .empty-mistakes { padding: 6px 0; border: 0; text-align: left; font-size: 0.9rem; line-height: 1.8; font-weight: normal; }
+#stats-view .stat-big { font-family: var(--mincho); font-weight: normal; font-size: 2.4rem; line-height: 1.1; }
+#stats-view .stat-big span { font-family: var(--mincho); font-weight: normal !important; }
+.mastery-bar { height: 6px; border: 0; background: var(--kei); }
+/* コレクション */
+.wk-chal, .wk-chal.done { margin: 0 0 4px; padding: 0 0 14px; border: 0; border-bottom: 1px solid var(--kei); border-radius: 0; box-shadow: none; background: none; }
+.wk-head { letter-spacing: 0; }
+.soon-list { gap: 0; }
+.soon-item { padding: 10px 0; border: 0; border-bottom: 1px solid var(--kei); border-radius: 0; background: none; }
+/* チューター: when the next review is, a line like those of ホーム */
+.tt-hub-line { margin: 0 0 6px; padding: 12px 0; border: 0; background: none; }
+
+/* how far: a thin line */
+.lib-progress-track, .dash-ov-text .progress-track, .progress-track, .category-track, .soon-bar, .mk-bar, .sc-bar, .rp-book-bar, .home-rv-track, .hj-lv > b {
+    height: 2px; border: 0; border-radius: 0; background: var(--kei); }
+.lib-progress-track i, .dash-ov-text .progress-fill, .progress-fill, .category-fill, .soon-bar i, .wk-chal.done .soon-bar i, .mk-bar i, .sc-bar i, .rp-book-bar i, .home-rv-track i, .hj-lv > b > b {
+    border-radius: 0; background: var(--ai); }
+html.dark .progress-track, html.dark .category-track { background: var(--kei); }
+html.dark .progress-fill, html.dark .category-fill { background: var(--ai); }
+.rp-gauge-bar { height: 4px; border-radius: 0; }
+
+/* what is chosen: the word is blue, with a line under it, as in the tabs */
+html .seg:not(.gd-world):not(.gfv-world), html .rp-seg, html .mset-seg, html .sc-levels, html.dark .seg:not(.gd-world):not(.gfv-world), html.dark .rp-seg, html.dark .mset-seg {
+    padding: 0; gap: 0; border: 0; border-bottom: 1px solid var(--kei); border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+html .seg:not(.gd-world):not(.gfv-world) button, html .rp-seg button, html .mset-seg button, html .sc-levels button {
+    position: relative; margin-bottom: -1px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text-sub); }
+html .seg:not(.gd-world):not(.gfv-world) button.active, html .rp-seg button.active, html .mset-seg button.on, html .sc-levels button.active,
+html.dark .seg:not(.gd-world):not(.gfv-world) button.active, html.dark .rp-seg button.active, html.dark .mset-seg button.on { background: none; box-shadow: none; color: var(--active-blue); }
+html .seg:not(.gd-world):not(.gfv-world) button.active::after, html .rp-seg button.active::after, html .mset-seg button.on::after, html .sc-levels button.active::after {
+    content: ''; position: absolute; left: 4px; right: 4px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--active-blue); }
+
+/* what to press in a row: blue words; the one big button of a page is blue */
+.mock-go, .mock-sub { min-height: 40px; padding: 0; border: 0; border-radius: 0; background: none; font-size: 0.86rem; font-weight: bold; text-align: right; color: var(--active-blue); }
+.mock-sub { min-height: 32px; font-weight: normal; color: var(--text-sub); }
+.mock-row-btns { gap: 0; }
+.unit-all-btn, html.dark .unit-all-btn { justify-content: flex-start; gap: 10px; min-height: 44px; margin-top: 2px; padding: 0; border-radius: 0; background: none; color: var(--active-blue); }
+.unit-all-btn .ua-sub { opacity: 1; color: var(--text-sub); }
+.unit-all-btn:active { filter: none; opacity: 0.6; }
+.sc-add, .sc-save { border-radius: 10px; background: var(--active-blue); color: #fff; }
+html.dark .sc-add, html.dark .sc-save { color: var(--bg-paper); }
+.home .home-backup { flex-direction: row; gap: 14px; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--kei); border-radius: 0; background: none; }
+.home-backup button { flex: none; min-height: 46px; padding: 0; border: 0; background: none; font-size: 0.86rem; color: var(--text-sub); cursor: pointer; }
+.home-backup button.primary { color: var(--active-blue); }
+
+/* × : on a page of its own in a box, on a sheet from below without one */
+.quiz-close, .flash-close, .mk-close, .tt-x { position: relative; flex: none; width: 40px; height: 40px; padding: 0; border: 1px solid var(--border-light); border-radius: 8px; font-size: 0; }
+.sc-x, .gx-sheet-x, .close-popup, .dict-panel-close { position: relative; display: block; flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: -6px -14px -6px 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--text-sub); font-size: 0; }
+.quiz-close::before, .flash-close::before, .mk-close::before, .tt-x::before, .sc-x::before, .gx-sheet-x::before, .close-popup::before, .dict-panel-close::before {
+    content: ''; position: absolute; inset: 0; margin: auto; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--batsu) center / contain no-repeat; mask: var(--batsu) center / contain no-repeat; }
+
+/* the arrow */
+.lib-chevron, .rp-book-chev, .history-chevron, .ar-item-go, .hm-line > u { flex: none; width: 7px; height: 12px; font-size: 0; background: var(--text-sub); -webkit-mask: var(--go) center / contain no-repeat; mask: var(--go) center / contain no-repeat; }
+.go { display: inline-block; font-style: normal; }
+.go, .gx-link::after, .tt-sess:not(.end) .tt-sess-sub em::after, .tt-pick > em::after, button.gx-simrow::after,
+.pk::after, .stat-card-title[role=button]::after, #settings-view .stat-card-title[role=button]::after, .gx-qs-how-t::after, .part-sheet > summary::after, .gx-caret, .ua-label::after, .mock-go::after {
+    content: ''; display: inline-block; flex: none; width: 7px; height: 12px; border: 0; background: currentColor; -webkit-mask: var(--go) center / contain no-repeat; mask: var(--go) center / contain no-repeat; }
+.pk::after { width: 5.5px; height: 10px; margin: 0 3px 0 9px; transform: rotate(90deg); vertical-align: -0.5px; }
+.pk[aria-expanded="true"]::after { transform: rotate(-90deg); }
+.stat-card-title[role=button]::after { margin: 0 4px 0 auto; background: var(--text-sub); transform: rotate(90deg); }
+.stat-card.collapsed .stat-card-title::after { transform: none; }
+#settings-view .stat-card-title[role=button]::after { margin: 0 4px 0 0; transform: rotate(-90deg); }
+#settings-view .stat-card.collapsed .stat-card-title::after { margin: 0 4px 0 0; transform: rotate(90deg); }
+#settings-view .dev-card .stat-card-title[role=button]::after { background: var(--dev-gold); }
+.gx-caret { margin: 0 6px 0 4px; background: var(--text-sub); transform: rotate(90deg); }
+.gx-head[aria-expanded="true"] .gx-caret, .gx-ghead[aria-expanded="true"] .gx-caret { margin-top: 0; transform: rotate(-90deg); }
+.go, .gx-link::after, .tt-sess:not(.end) .tt-sess-sub em::after, .tt-pick > em::after, .gx-qs-how-t::after, .ua-label::after, .mock-go::after { width: 5.5px; height: 10px; margin-left: 6px; vertical-align: -0.5px; }
+button.gx-simrow::after { background: var(--text-sub); }
+.lib-card.lib-card.lib-dragging { background: var(--bg-paper); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28); }
+.confirm-actions .confirm-ok:not(.danger) { background: var(--active-blue); border-color: var(--active-blue); color: #fff; }
+html.dark .confirm-actions .confirm-ok:not(.danger) { color: var(--bg-paper); }
+html.dark .rp-random { background: var(--active-blue); border-color: var(--active-blue); }

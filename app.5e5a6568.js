@@ -2637,7 +2637,7 @@
             weeksHtml += '<div class="week-row' + (tocTop ? ' toc-top' : '') + '"><div class="week-head">' + sh.title +
                 (weekMax ? '<span class="week-score">' + weekEarned + '/' + weekMax + '</span>' : '') + '</div>' + sh.line +
                 '<div class="day-grid" style="grid-template-columns:repeat(' + (lib.units ? 5 : lib.days) + ',1fr)">' + cells + '</div>' +
-                (lib.units && nDays > 1 ? '<button class="unit-all-btn" data-lib="' + lib.id + '" data-week="' + w + '" aria-label="' + escapeHtml((lib.units[w - 1].short || unitTitle(lib, w)).replace(/^(?:\d+회|第\d+回) /, '')) + 'をまとめて解く（' + nDays + '問・順番どおり）"><span class="ua-play" aria-hidden="true">▶</span><span class="ua-label">まとめて解く</span><span class="ua-sub">' + nDays + '問・順番どおり</span></button>' : '') +
+                (lib.units && nDays > 1 ? '<button class="unit-all-btn" data-lib="' + lib.id + '" data-week="' + w + '" aria-label="' + escapeHtml((lib.units[w - 1].short || unitTitle(lib, w)).replace(/^(?:\d+회|第\d+回) /, '')) + 'をまとめて解く（' + nDays + '問・順番どおり）"><span class="ua-label">まとめて解く</span><span class="ua-sub">' + nDays + '問・順番どおり</span></button>' : '') +
                 '</div>';
         }
         var open = libIsOpen(lib, last);
@@ -2709,7 +2709,7 @@
                 var w = todaysWord();
                 if (!w) return '';
                 return '<div class="home-word" id="home-word" data-id="' + w.id + '" role="button" tabindex="0" aria-label="単語帳で「' + escapeHtml(w.word) + '」を見る">' +
-                    '<span class="home-word-label">今日の単語<span class="home-word-go">単語帳へ ›</span></span><span class="home-word-text">' + entryWordHtml(w) + '</span>' +
+                    '<span class="home-word-label">今日の単語<span class="home-word-go">単語帳へ<i class="go" aria-hidden="true"></i></span></span><span class="home-word-text">' + entryWordHtml(w) + '</span>' +
                     (w.meaning ? '<span class="home-word-meaning">' + escapeHtml(w.meaning) + '</span>' : '') +
                     (w.ko && getSetting('showKorean', true) ? '<span class="home-word-meaning" lang="ko">' + escapeHtml(w.ko) + '</span>' : '') + '</div>';
             })() +
@@ -4495,7 +4495,7 @@
     function deckSortHtml() {
         var cur = deckSortGet();
         return pgHead('単語帳', WORD_DECKS.length + '冊', pkBtn('wl-order', sortWords(DECK_SORTS, deckEditing ? 'std' : cur), '並び替え') +
-            '<button class="pg-act" id="wl-edit" aria-pressed="' + deckEditing + '">' + (deckEditing ? '完了' : '編集') + '</button><button class="pg-act" id="wl-close">とじる</button>') +
+            '<button class="pg-act" id="wl-edit" aria-pressed="' + deckEditing + '">' + (deckEditing ? '完了' : '編集') + '</button><button class="pg-act" id="wl-close">もどる</button>') +
             (deckEditing ? '<div class="lib-edit-note">≡ をドラッグして単語帳の並びを変えると、それが「標準」の順になります。</div>' : '');
     }
     function deckSaveOrder(sh) {
@@ -4520,7 +4520,7 @@
         var box = document.querySelector('#wl-decks .bs-say'), d = id ? deckById(id) : null; if (!box) return;
         var on = id === (activeDeck || ''), list = d ? deckSavedList(d) : activeDeck ? (myWordList || []) : wordList, n = d ? d.words.length : list.length, seen = deckStudyStats(list).seen, sch = !!(d && d.book && d.book.schedule && d.book.schedule.length);
         var h = '<h3>' + (d ? escapeHtml(d.title) : 'マイ単語帳') + '</h3><p>' + (n ? '学んだ言葉 ' + seen.toLocaleString() + ' / ' + n.toLocaleString() : 'まだ言葉がありません') +
-            (sch ? '<button class="bs-range" aria-expanded="' + (on && deckRange) + '">範囲　' + (on && deckDaySel().length ? escapeHtml(daySelLabel()) : 'すべて') + '<i aria-hidden="true">›</i></button>' : '') + '</p>';
+            (sch ? '<button class="bs-range" aria-expanded="' + (on && deckRange) + '">範囲　' + (on && deckDaySel().length ? escapeHtml(daySelLabel()) : 'すべて') + '<i class="go" aria-hidden="true"></i></button>' : '') + '</p>';
         if (box.innerHTML !== h) box.innerHTML = h;
         var b = box.querySelector('.bs-range'); if (b) b.onclick = function() { if (!on) return; deckRange = !deckRange; shelfRange(); shelfSay(id); };
     }
@@ -6859,7 +6859,7 @@
                 '<div class="flash-done-title">' + (flash.practiceAll ? 'ひととおり復習しました' : '今日の復習はおわりです') + '</div>' +
                 '<div class="flash-done-stats">' + (flash.write ? '合っていた' : '覚えた') + ' <b>' + flash.known + '</b>　' + (flash.write ? '違った' : 'まだ') + ' <b>' + flash.again + '</b></div>' +
                 '<div class="flash-done-note">覚えた単語は 1日→2日→4日… と間隔をあけてまた出てきます。</div>' +
-                '<button class="flash-done-btn">単語帳に戻る</button></div>';
+                '<button class="flash-done-btn">単語帳にもどる</button></div>';
             body.querySelector('.flash-done-btn').addEventListener('click', closeFlashcards);
             return;
         }
@@ -7011,7 +7011,7 @@
             '<button id="wp-word"' + (n ? '' : ' disabled') + '><b>言葉を書く</b><span>定義を見て、日本語の言葉を書く（自動で採点）' + (n ? '・' + (dWord ? cnt(qW) : '今日の分は完了 ✓') : '') + '</span></button>' +
             (n ? '<div class="write-pick-note">' + (activeDeck ? '本の意味（または書く練習の定義）で ' + n + '語 を練習します' : '書く練習の定義がある ' + n + '語 で練習します') + '（カードと同じFSRS・それぞれ別のスケジュール）。単語帳の単語をタップすると、定義を追加・変更できます。</div>'
                : '<div class="write-pick-note">どちらも「書く練習の定義」がある単語で練習します。該当する単語はまだありません。<br>単語帳の単語をタップして、「書く練習の定義」に短い定義を入れてください（「意味から入れる」で今の意味を写せます）。</div>' +
-                 '<button id="wp-back"><b>単語帳に戻る</b></button>') +
+                 '<button id="wp-back"><b>単語帳にもどる</b></button>') +
             '</div>';
         v.classList.add('active');
         var on = function(id, fn) { var b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
@@ -7950,7 +7950,7 @@
             (r.missed && r.missed.length ? '<div class="wq-missed"><small>まちがえた語（タップで読み上げ）</small><div>' +
                 r.missed.map(function(e) { return '<button class="wq-miss" data-id="' + e.id + '">' + entryWordHtml(e) + '</button>'; }).join('') + '</div></div>' : '') +
             (r.note ? '<div class="flash-done-note">' + r.note + '</div>' : '') +
-            '<div class="wq-res-actions">' + (r.again ? '<button class="flash-done-btn wq-again">もう一度</button>' : '') + '<button class="flash-done-btn wq-back">単語帳に戻る</button></div>' +
+            '<div class="wq-res-actions">' + (r.again ? '<button class="flash-done-btn wq-again">もう一度</button>' : '') + '<button class="flash-done-btn wq-back">単語帳にもどる</button></div>' +
             '</div>';
         if (r.again) body.querySelector('.wq-again').addEventListener('click', r.again);
         body.querySelector('.wq-back').addEventListener('click', closeFlashcards);
@@ -8961,10 +8961,8 @@
         var last = parseInt(localStorage.getItem('jlptLastBackup'), 10);
         var days = last ? Math.floor((Date.now() - last) / 86400000) : null;
         if (last && days < BACKUP_REMIND_DAYS) return '';
-        return '<div class="home-backup" id="home-backup">' +
-            '<div class="home-backup-text"><b>' + (last ? '前回のバックアップから' + days + '日たちました' : 'バックアップをとりましょう') + '</b>' +
-            '単語帳' + (myWords().length ? '（' + myWords().length + '語）' : '') + '・成績・メモは、この端末のブラウザの中にだけ保存されています。</div>' +
-            '<div class="home-backup-actions"><button id="home-backup-later">あとで</button><button id="home-backup-save" class="primary">保存する</button></div></div>';
+        return '<div class="hm-line home-backup" id="home-backup"><b>バックアップ</b><span>' + (last ? days + '日前' : 'まだありません') + '</span>' +
+            '<button id="home-backup-later">あとで</button><button id="home-backup-save" class="primary">保存する</button></div>';
     }
     function bindBackupReminder() {
         var save = document.getElementById('home-backup-save');
@@ -14054,7 +14052,7 @@
         var st = advState(ar.id);
         return '<div class="ar-card" id="ar-c-' + key + '"><div class="ar-card-q">' + (num === '?' ? '<span class="ar-qno ar-qno-q" role="img" aria-label="問い"></span>' : '<span class="ar-qno">' + num + '</span>') + '<span>' + escapeHtml(text) + '</span></div>' +
             (opts.note ? '<div class="ar-card-note">' + escapeHtml(opts.note) + '</div>' : '') +
-            (opts.show ? '<button class="ar-link" data-show="' + escapeHtml(opts.show) + '">本文で見る ›</button>' : '') +
+            (opts.show ? '<button class="ar-link" data-show="' + escapeHtml(opts.show) + '">本文で見る<i class="go" aria-hidden="true"></i></button>' : '') +
             (opts.check ? '<label class="ar-check"><input type="checkbox" data-k="' + key + '"' + (st.done[key] ? ' checked' : '') + '> 通読した</label>'
                 : '<textarea class="ar-ans" data-k="' + key + '" rows="3" placeholder="自分の答え・考えを書く（自動で保存されます）">' + escapeHtml(st.ans[key] || '') + '</textarea>') +
             (opts.ex ? '<details class="ar-ex"><summary>' + (ar.r.exNote ? '解答を見る' : '解答例を見る') + '</summary><div>' + escapeHtml(opts.ex) + '</div><div class="ar-ex-note">' + escapeHtml(ar.r.exNote || 'Claude が作った解答例です（本の解答ではありません）。') + '</div></details>' : '') +
@@ -14819,7 +14817,7 @@
             // your speed on a scale with the speed of native readers; before the first reading, what will be there
             var avg = ents.length ? avgCpm(ents.slice(-10)) : 0, top = Math.max(1000, Math.ceil(avg / 100) * 100), pc = function(x) { return (x / top * 100).toFixed(1) + '%'; };
             html += '<div class="rp-gauge"><div class="rp-gauge-head"><b>' + (avg || '―') + '</b><span>字/分</span><small>' + (avg ? '直近' + Math.min(10, ents.length) + '回の平均' : '1編読むと、ここにあなたの速さが出ます') + '</small>' +
-                (avg ? '<button class="rp-link" id="rp-to-stats">記録 ›</button>' : '') + '</div>' +
+                (avg ? '<button class="rp-link" id="rp-to-stats">記録<i class="go" aria-hidden="true"></i></button>' : '') + '</div>' +
                 '<div class="rp-gauge-bar"><i style="left:' + pc(650) + ';width:' + pc(150) + '"></i>' + (avg ? '<em style="left:' + pc(avg) + '"></em>' : '') + '</div>' +
                 '<div class="rp-gauge-ax"><span>0</span><span style="position:absolute;left:' + pc(725) + ';transform:translateX(-50%);white-space:nowrap">母語話者 650〜800</span><span>' + top + '</span></div></div>';
             // おまかせ is always in reach at the foot of the screen, like 読みはじめる on the next one; it picks from the kind chosen above
@@ -17304,8 +17302,8 @@
             }
             return '<div class="mock-row">' + libCoverHtml(lib, 'small') +
                 '<div class="mock-row-text"><div class="mock-row-title">' + escapeHtml(mockTitle(lib)) + '</div>' +
-                '<div class="mock-row-sub">言語知識（文字・語彙・文法）・読解　' + n + '問・' + mins + '分</div>' +
-                '<div class="mock-row-status">' + status + '</div></div>' +
+                '<div class="mock-row-sub">言語知識（文字・語彙・文法）・読解</div>' +
+                '<div class="mock-row-status">' + n + '問・' + mins + '分' + (s && (!s.done || s.result) ? '<br>' : '　') + status + '</div></div>' +
                 '<div class="mock-row-btns">' + btns + '</div></div>';
         });
         return '<div class="home-section"><span>模擬試験</span><span>' + libs.length + '回分</span></div>' +
@@ -17437,10 +17435,10 @@
     // quote on the right, the line of advice under them.
     function examLabelHtml() {
         var n = examDaysLeft(), d = parseYmd(getSetting('examDate', '')), l, day = d ? '<small class="d">' + formatExamDate(d) + '</small>' : '';
-        if (n === null) l = '<small>JLPT N1 まで</small><p class="w"><button id="home-exam-setup">試験日を設定 ›</button></p>';
+        if (n === null) l = '<small>JLPT N1 まで</small><p class="w"><button id="home-exam-setup">試験日を設定<i class="go" aria-hidden="true"></i></button></p>';
         else if (n > 0) l = '<small>JLPT N1 まで</small><p class="n"><b>' + n + '</b>日</p>' + day;
         else if (n === 0) l = '<small>今日は試験日です</small><p class="w big">がんばって！</p>' + day;
-        else l = '<small>試験お疲れさまでした</small><p class="w"><button id="exam-record">成績を記録 ›</button><button id="exam-set-next">次の試験日を設定 ›</button></p>' + day;
+        else l = '<small>試験お疲れさまでした</small><p class="w"><button id="exam-record">成績を記録<i class="go" aria-hidden="true"></i></button><button id="exam-set-next">次の試験日を設定<i class="go" aria-hidden="true"></i></button></p>' + day;
         var msg = n === null ? '' : n > 0 ? examPaceMessage(n) : n === 0 ? '落ち着いて、いつもどおりに。自分を信じてください。' : '次の目標日を設定しましょう。';
         return '<div class="hm-label"><div id="home-exam"' + (n === null ? '' : ' role="button" tabindex="0" aria-label="' + (n > 0 ? 'JLPT N1 まであと' + n + '日' : 'JLPT') + '：JLPTの成績を見る"') + '>' + l + '</div>' + examQuoteHtml() + '</div>' +
             (msg ? '<p class="hm-msg">' + msg + '</p>' : '');
@@ -17836,7 +17834,7 @@
                 '<div class="score-summary">' + (isMultiLib() ? 'この教材の成績: ' : '総合成績: ') + grandEarned + ' / ' + grandMax + '点 (' + grandPct + '%)' +
                 '<div style="font-size: 0.8rem; color: var(--text-sub); margin-top: 6px; font-weight: normal;">解答済み ' + grandAnswered + ' / ' + grandMax + '</div></div></div></div>';
         });
-        dashboardContent.innerHTML = (overview ? pgHead('成績表', overview.split('class="dash-ov-row"').length - 1 + '冊') + '<div class="stat-card dash-overview"><div class="stat-card-title">教材ごとの成績</div>' + overview +
+        dashboardContent.innerHTML = (overview ? pgHead('成績表', overview.split('class="dash-ov-row"').length - 1 + '冊') + '<div class="stat-card dash-overview">' + overview +
             '<div class="stat-sub dash-ov-note">教材をタップすると、日ごとの成績が開きます。</div></div>' : '') + html;
         var setOpen = function(id, open) {
             var rep = document.getElementById('dash-' + id);
@@ -18358,17 +18356,6 @@
         return { answered: answered, correct: correct, acc: accAnswered ? Math.round(accCorrect / accAnswered * 100) : null, accN: accAnswered };
     }
 
-    function ringSvg(pct, size, label, sub) {
-        var r = size / 2 - 6, c = 2 * Math.PI * r;
-        var dash = Math.max(0, Math.min(1, pct / 100)) * c;
-        return '<svg class="ring-svg" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" role="img" aria-label="' + label + ' ' + sub + '">' +
-            '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="var(--track)" stroke-width="7"/>' +
-            '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="var(--active-blue)" stroke-width="7" stroke-linecap="round" ' +
-            'stroke-dasharray="' + dash + ' ' + c + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/>' +
-            '<text x="50%" y="47%" text-anchor="middle" font-size="' + (size * 0.22) + '" font-weight="bold" fill="currentColor">' + label + '</text>' +
-            '<text x="50%" y="67%" text-anchor="middle" font-size="' + (size * 0.12) + '" fill="currentColor" opacity="0.65">' + sub + '</text>' +
-            '</svg>';
-    }
 
     function showTip(el, text) {
         heatmapTooltip.textContent = text;
@@ -19062,7 +19049,7 @@
             var b = it.b, next = b.tiers[it.lv], col = TIER_COLORS[tierIdx(it.lv, b.tiers.length)];
             return '<div class="soon-item" role="button" tabindex="0" data-bid="' + escapeHtml(b.id) + '"><span class="soon-icon">' + badgeMedal(b, it.lv) + '</span>' +
                 '<span class="soon-body"><span class="soon-name">' + escapeHtml(b.name) + '<small style="color:' + col + '">' + TIER_NAMES[tierIdx(it.lv, b.tiers.length)] + '・' + escapeHtml(next.label.replace(/（.*?）/g, '')) + '</small></span>' +
-                '<span class="soon-bar"><i style="width:' + Math.max(3, Math.round(it.f * 100)) + '%;background:' + col + '"></i></span></span>' +
+                '<span class="soon-bar"><i style="width:' + Math.max(3, Math.round(it.f * 100)) + '%"></i></span></span>' +
                 '<span class="soon-left">' + (b.unit && !b.noRemain ? 'あと' + it.left + escapeHtml(b.unit) : Math.round(it.f * 100) + '%') + '</span></div>';
         }).join('') + '</div>';
     }
@@ -20268,7 +20255,7 @@
         if ([0, 3, 4].indexOf(S.d) < 0) S.d = 0;
         var ranges = [['all', 'すべて'], ['1', 'N1'], ['2', 'N2'], ['3', 'N3'], ['keigo', '敬語'], ['weak', '苦手']];
         var left = gidxQzSaved();
-        grammarContent.innerHTML = '<div class="gx-qs"><div class="pg-head"><h2>文型クイズ</h2><button class="pg-act gx-qs-back">さくいんにもどる</button></div>' +
+        grammarContent.innerHTML = '<div class="gx-qs"><div class="pg-head"><h2>文型クイズ</h2><button class="pg-act gx-qs-back">もどる</button></div>' +
             (left ? '<div class="gx-qs-resume" id="gx-qs-resume"><div class="gx-qs-resume-t"><b>前回のつづき</b><span><span>' + gidxQzTotal(left.items) + '問中 ' + (left.log.length + 1) + '問目から</span> <span>' +
                 left.log.filter(function(l) { return l.ok; }).length + ' / ' + left.log.length + ' 正解</span></span></div>' +
                 '<button class="gx-qs-resume-go">つづける</button><button class="gx-qs-resume-x" aria-label="前回のクイズを消す">×</button></div>' : '') +
@@ -20883,7 +20870,7 @@
             (wrong.length ? '<button class="practice-btn gx-qz-redo">まちがえた' + wrong.length + '問をもう一度</button>' : '') +
             '<button class="practice-btn' + (wrong.length ? ' sub' : '') + ' gx-qz-again">同じ設定でもう一度</button>' +
             '<button class="practice-btn sub gx-qz-set">設定を変える</button>' +
-            '<button class="practice-btn sub gx-qz-back">さくいんにもどる</button></div>';
+            '<button class="practice-btn sub gx-qz-back">もどる</button></div>';
         if (window.MogiStudyPath) MogiStudyPath.result(grammarContent.querySelector('.gx-qz'));
         window.scrollTo(0, 0);
         grammarContent.querySelector('.gx-qz-quit').addEventListener('click', function() { gidxQuizLeave(Q); });
@@ -21423,19 +21410,15 @@
         var todayAcc = today.answered ? Math.round(today.correct / today.answered * 100) + '%' : '—';
         var html = '<div class="stat-card">' +
             '<div class="stat-card-title">今日</div>' +
-            '<div class="stat-row">' + ringSvg(goalPct, 96, today.answered + '問', '目標 ' + dailyGoal) +
-            '<div class="stat-row-text">' +
-            '<div class="stat-sub">正答率 <b style="color:var(--text-main)">' + todayAcc + '</b></div>' +
-            '<div class="stat-sub">学習時間 <b style="color:var(--text-main)">' + formatDuration(timeSpent[todayKey]) + '</b></div>' +
-            '<div class="goal-controls">1日の目標 <button id="goal-minus" aria-label="目標を減らす">−</button><b style="color:var(--text-main); min-width:44px; text-align:center;">' + dailyGoal + '問</b><button id="goal-plus" aria-label="目標を増やす">＋</button></div>' +
-            '</div></div>' +
+            '<div class="st-now"><b>' + today.answered + '</b><span>問　／　目標 ' + dailyGoal + '</span><span class="r">正答率 ' + todayAcc + '　' + formatDuration(timeSpent[todayKey]) + '</span></div>' +
+            '<span class="st-line"><i style="width:' + goalPct + '%"></i></span>' +
             '<button class="practice-btn" id="review-btn" ' + (reviewIds.length ? '' : 'disabled') + '>' +
             (rvT.remaining.length ? '今日の復習を始める（あと' + rvT.remaining.length + '問／' + rvT.ids.length + '問）' : rvT.more ? '今日の分は完了・もう1回分復習する（' + Math.min(rvT.more, reviewPerDay()) + '問）' : '今日の復習はありません') +
             '</button></div>';
 
         // ---------- 2. Study days + calendar ----------
         // as many weeks as fit at a normal square size (16 on a phone, about 30 on a computer)
-        var statsInnerW = Math.max(280, (statsLastW || statsContent.clientWidth || 360) - 34);          // (the width kept from the last draw: reading it lays out the old page)
+        var statsInnerW = Math.max(280, (statsLastW || statsContent.clientWidth || 360));          // (the width kept from the last draw: reading it lays out the old page)
         var WEEKS = Math.max(16, Math.min(53, Math.floor((statsInnerW - 18 + 3) / 21)));
         var start = addDays(mondayOf(new Date()), -(WEEKS - 1) * 7);
         var cells = '';
@@ -21502,8 +21485,8 @@
         var covPct = covMax ? Math.round(covAnswered / covMax * 100) : 0;
         html += '<div class="stat-card">' +
             '<div class="stat-card-title">解答範囲</div>' +
-            '<div class="stat-row" style="margin-bottom:12px;">' + ringSvg(covPct, 80, covPct + '%', covAnswered + '/' + covMax) +
-            '<div class="stat-row-text stat-sub">週・日の練習で解答した問題の割合です（成績表と同じ集計）。</div></div>' +
+            '<div class="st-now"><b>' + covPct + '</b><span>%</span><span class="r">' + covAnswered.toLocaleString() + ' / ' + covMax.toLocaleString() + '問</span></div><span class="st-line"><i style="width:' + covPct + '%"></i></span>' +
+            '<div class="stat-sub" style="margin-bottom:12px;">週・日の練習で解答した問題の割合です（成績表と同じ集計）。</div>' +
             weekRows + '</div>';
 
         // ---------- 5. Weak points ----------
@@ -21549,7 +21532,7 @@
             var avg = data.msN ? data.msSum / data.msN / 1000 : 0;
             var wPct = maxAvg ? Math.round((avg * 1000) / maxAvg * 100) : 0;
             speedRows += '<div class="category-row"><div class="category-label">' + statCatName(c) + '</div>' +
-                '<div class="category-track"><div class="category-fill" style="width:' + wPct + '%; background:#7db3e0;"></div></div>' +
+                '<div class="category-track"><div class="category-fill" style="width:' + wPct + '%"></div></div>' +
                 '<div class="category-value">' + (data.msN ? avg.toFixed(1) + '秒' : '—') + '</div></div>';
         });
         html += '<div class="stat-card">' +
@@ -21586,7 +21569,7 @@
             '<div class="stat-metric-box"><div class="stat-metric-value" style="color: var(--correct-color);">' + rwCorrect + '</div><div class="stat-metric-label">初回正解</div></div>' +
             '<div class="stat-metric-box"><div class="stat-metric-value" style="color: var(--incorrect-color);">' + (rwTotal - rwCorrect) + '</div><div class="stat-metric-label">初回不正解</div></div>' +
             '</div>' +
-            '<div class="category-row" style="margin-bottom:0;"><div class="category-label">正答率</div><div class="category-track" style="height:20px;"><div class="category-fill" style="width:' + rwPct + '%; background: var(--correct-color);"></div></div><div class="category-value">' + rwPct + '%</div></div>' +
+            '<div class="category-row" style="margin-bottom:0;"><div class="category-label">正答率</div><div class="category-track"><div class="category-fill" style="width:' + rwPct + '%"></div></div><div class="category-value">' + rwPct + '%</div></div>' +
             '<div class="stat-sub" style="margin-top:8px;">各問題に週・日の練習で初めて答えたときの結果です。全範囲・ブックマーク・復習は含みません。成績表リセット後も残ります。</div>' +
             '</div>';
 
@@ -21751,8 +21734,6 @@
         refreshFoldAll();
 
         // ---------- interactions ----------
-        document.getElementById('goal-minus').addEventListener('click', function() { setDailyGoal(dailyGoal - 5); });
-        document.getElementById('goal-plus').addEventListener('click', function() { setDailyGoal(dailyGoal + 5); });
         var reviewBtn = document.getElementById('review-btn');
         if (reviewIds.length) reviewBtn.addEventListener('click', function() { pendingOrigin = 'records'; startReviewPractice(); });
         var weakBtn = document.getElementById('weak-btn');
@@ -21805,7 +21786,7 @@
         setNav('learn', 'bookmarks'); currentReviewSub = 'bookmarks';
         quizView.style.display = 'none'; dashboardView.style.display = 'none'; statsView.style.display = 'none'; mistakesView.style.display = 'none'; wordlistView.style.display = 'none'; settingsView.style.display = 'none'; bookmarksView.style.display = 'block'; closePopup();
         if (bookmarkedQuestions.length === 0) {
-            bookmarksContent.innerHTML = '<div class="empty-bookmarks">ブックマークした問題はありません。<br>問題の星をタップして追加してください。</div>';
+            bookmarksContent.innerHTML = pgHead('ブックマーク', '0問') + '<div class="empty-bookmarks">ブックマークした問題はありません。<br>問題の星をタップして追加してください。</div>';
             return;
         }
         var html = pgHead('ブックマーク', bookmarkedQuestions.length + '問');

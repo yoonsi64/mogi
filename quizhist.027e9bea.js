@@ -254,7 +254,7 @@ window.MogiQuizHist = (function() {
                       '<span class="qh-bar-s"><b>' + z.st.right + '</b> / ' + z.st.n + '</span><span class="qh-bar-t"><i style="height:' + Math.round(z.st.right / z.st.n * 100) + '%"></i></span><span class="qh-bar-d">' + dShort(z.S.at) + '</span></button>';
             }
             box.className = 'qh-recent';
-            box.innerHTML = '<div class="qh-head"><span class="gx-qs-h">最近の結果</span>' + (total ? '<button class="pg-act qh-all">解いた問題 ' + total.toLocaleString() + '問 ›</button>' : '') + '</div>' +
+            box.innerHTML = '<div class="qh-head"><span class="gx-qs-h">最近の結果</span>' + (total ? '<button class="pg-act qh-all">解いた問題 ' + total.toLocaleString() + '問<i class="go" aria-hidden="true"></i></button>' : '') + '</div>' +
                 (last.length ? '<div class="qh-bars">' + bars + '</div>' : '<p class="qh-none">クイズに答えると、ここに最近' + BARS + '回の結果が出ます。答えた問題は、あとから解説つきで見直せます。</p>');
             root.appendChild(box);
             box.addEventListener('click', function(ev) {
