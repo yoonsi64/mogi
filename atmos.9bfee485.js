@@ -3723,7 +3723,7 @@ BIRD3T.tobi={L:0.62,rx:0.19,ry:0.085,hr:0.056,crown:0.95,tail:0.42,bill:0.045,bi
 // A small creature drawn where it is: (x,y) on the picture, k the picture's units to a metre there, psi the way it faces as seen (0 to the right, a quarter
 // turn: away from us), el how far from above we look down, m its size, o its pose. With a key (its pose in words) it is painted once for each turn and size
 // and kept, since many of them are only a few pixels long and come again and again; large ones, near by, are always painted anew.
-var CRIT={frog:frog3,hopper:hopper3,mantis:mantis3,beetle:beetle3,cicada:cicada3,bee:bee3,butterfly:butterfly3,dragonfly:dragonfly3,strider:strider3,mino:minomushi3,bird:function(c,p,O,o,L){return(BIRD4[o.kind]?bird4:bird3)(c,p,O,o,L);},heron:heron4},CRITR={butterfly:1.2,hopper:1.9,beetle:1.15,strider:1.25,mino:1.75,mantis:1.1,dragonfly:1.0,bee:0.95,frog:1.3,cicada:1.1},CRITC={},CRITF={},CRITP=0,CRITT=0,CRITX=1e9;   // (CRITP: how many points of picture are kept; CRITT, CRITX: how long has been spent painting since the last frame began, and how long may be)
+var CRIT={frog:frog3,hopper:hopper3,mantis:mantis3,beetle:beetle3,cicada:cicada3,bee:bee3,butterfly:butterfly3,dragonfly:dragonfly3,strider:strider3,mino:minomushi3,bird:function(c,p,O,o,L){return(BIRD4[o.kind]?bird4:bird3)(c,p,O,o,L);},heron:heron4},CRITR={butterfly:1.2,hopper:1.9,beetle:1.15,strider:1.25,mino:1.75,mantis:1.1,dragonfly:1.0,bee:0.95,frog:1.3,cicada:1.1},CRITC={},CRITF={},CRITP=0,CRITT=0,CRITX=1e9,CRITO=0;   // (CRITP: how many points of picture are kept; CRITT, CRITX: how long has been spent painting since the last frame began, and how long may be)
 function critNow(){return typeof performance!=='undefined'?performance.now():0;}
 function crit(ctx,kind,x,y,k,psi,el,m,o,L,key,R){
 var q=kind.split(':'),fn=CRIT[q[0]],T=ctx.getTransform(),sc=Math.hypot(T.a,T.b)||1,oo={},kk,S=k*m*sc,sp=null;if(!fn||!(S>0.4))return;
@@ -3734,15 +3734,18 @@ function paint(c,ox,oy,s,ps,e){var ce=Math.cos(e),se=Math.sin(e);var r0=C3RAS;C3
 if(!key||S>200){ctx.save();paint(ctx,x,y,k*m,psi,el);ctx.restore();return;}
 var N=S<9?12:S<40?16:24,qp=((Math.round(psi/6.28319*N)%N)+N)%N,b=Math.round(Math.log(S)*4),s1=Math.exp(b/4)/(S/(k*m*sc)),qe=Math.round(el*4),tn=L.tint||[1,1,1];   // (s1: screen pixels to one of its units, in the picture that is kept)
 var id=kind+'|'+key+'|'+qp+'|'+b+'|'+qe+'|'+Math.round(tn[0]*16)+','+Math.round(tn[1]*16)+','+Math.round(tn[2]*16)+(L.night?'n':'')+(L.ls?Math.round(Math.atan2(L.ls[1],L.ls[0])*3):'')+(o.pitch?'p'+Math.round(o.pitch*8):''),C=CRITC[id],kf=kind+(L.night?'n':''),rr;
-if(!C&&CRITT>CRITX){if(critNow()-CRITB>60){CRITT=0;CRITB=critNow();}else if(CRITF[kf])C=CRITF[kf];}   // (enough painted for this moment: what was last seen of its kind will do until the next)
+if(!C&&CRITT>CRITX){   // (enough painted for this moment: the likest of those already kept will do until the next, if it is turned nearly so and as large; else it is painted all the same, two at most in a frame)
+if(critNow()-CRITB>60){CRITT=0;CRITO=0;CRITB=critNow();}
+else{var L6=CRITF[kf]||[],bs=null,bc=1e9,i6;for(i6=0;i6<L6.length;i6++){var Q=L6[i6],da=Math.abs(Q.ps-psi)%6.28319;if(da>3.14159)da=6.28319-da;var co=da*0.75+Math.abs(Math.log(Q.s1/s1))*2+(Q.ky===key?0:0.12)+Math.abs(Q.el-el)*0.4;if(co<bc){bc=co;bs=Q;}}
+if(bs&&(bc<0.5||CRITO>=2))C=bs;else CRITO++;}}
 if(!C){
 var t0=critNow();if(CRITP>9e6){CRITC={};CRITF={};CRITP=0;}rr=Math.ceil((R+(o.sh?0.45:0))*s1)+2;
-crit.made=(crit.made||0)+1;C=CRITC[id]=document.createElement('canvas');C.width=C.height=rr*2;CRITP+=rr*rr*4;var c=C.getContext('2d');paint(c,rr,rr,s1,qp/N*6.28319,qe/4);C.s1=s1;CRITT+=critNow()-t0;
+crit.made=(crit.made||0)+1;C=CRITC[id]=document.createElement('canvas');C.width=C.height=rr*2;CRITP+=rr*rr*4;var c=C.getContext('2d');paint(c,rr,rr,s1,qp/N*6.28319,qe/4);C.s1=s1;C.ps=qp/N*6.28319;C.el=qe/4;C.ky=key;CRITT+=critNow()-t0;var L7=CRITF[kf]||(CRITF[kf]=[]);L7.push(C);if(L7.length>48)L7.shift();
 }
-CRITF[kf]=C;var w=C.width/C.s1*k*m;ctx.drawImage(C,x-w/2,y-w/2,w,w);
+var w=C.width/C.s1*k*m;ctx.drawImage(C,x-w/2,y-w/2,w,w);
 }
 
-var CRITB=0;crit.begin=function(ms){CRITT=0;CRITX=ms;CRITB=critNow();};
+var CRITB=0;crit.begin=function(ms){CRITT=0;CRITO=0;CRITX=ms;CRITB=critNow();};
 var COMMON={frog3:frog3,hopper3:hopper3,mantis3:mantis3,beetle3:beetle3,cicada3:cicada3,bee3:bee3,butterfly3:butterfly3,dragonfly3:dragonfly3,strider3:strider3,minomushi3:minomushi3,crit:crit,c3Ras:c3Ras,rasTex:rasTex,rasN:rasN,toneGrade:toneGrade,fox3:fox3,heron3:heron3,tanuki3:tanuki3,cat3:cat3,dog3:dog3,deer3:deer3,hare3:hare3,bird3:bird3,TSUBAME3:TSUBAME3,BIRD3T:BIRD3T,koi3:koi3,shadeMap:shadeMap,shadeAt:shadeAt,skyBird:skyBird,grassBlades:grassBlades,waterLight:waterLight,CLOUD_NZ:CLOUD_NZ,FW_COLS:FW_COLS,FW_KEYS:FW_KEYS,LIGHT_BASE:LIGHT_BASE,LIGHT_TUNE:LIGHT_TUNE,SK:SK,SPR:SPR,WIND_SEASON:WIND_SEASON,WX_KINDS:WX_KINDS,WX_TABLE:WX_TABLE,afterRainAt:afterRainAt,calQuant:calQuant,calSteps:calSteps,calTag:calTag,cloudLayers:cloudLayers,cloudNoise:cloudNoise,ditherSky:ditherSky,drawFireworkPond:drawFireworkPond,drawFireworkReflections:drawFireworkReflections,drawFireworks:drawFireworks,drawLightning:drawLightning,drawLightningFlash:drawLightningFlash,drawRain:drawRain,fireworksAt:fireworksAt,fnv1a:fnv1a,fwBurst:fwBurst,fwFloor:fwFloor,fwLaunch:fwLaunch,fwStarPos:fwStarPos,knots:knots,leafAmt:leafAmt,lightFor:lightFor,lightName:lightName,lightningLevel:lightningLevel,lightsFor:lightsFor,makeBolt:makeBolt,makeFireworks:makeFireworks,makeRain:makeRain,moonCrisp:moonCrisp,newDrop:newDrop,paintCloudsS:paintCloudsS,paintDuskSun:paintDuskSun,paintFireworkHaze:paintFireworkHaze,paintFullMoon:paintFullMoon,paintRainbow:paintRainbow,paintSkyGradient:paintSkyGradient,paintStars:paintStars,paintSunGlow:paintSunGlow,rainSlant:rainSlant,rareBlock:rareBlock,rareDay:rareDay,sakuraCal:sakuraCal,seasonFor:seasonFor,seasonProgress:seasonProgress,sprite:sprite,stamp:stamp,stepFireworks:stepFireworks,stepRain:stepRain,tintedSprite:tintedSprite,toDate:toDate,weatherAt:weatherAt,windAt:windAt,windDayKey:windDayKey,windNoise:windNoise,wxBlock:wxBlock,wxFinal:wxFinal,wxRow:wxRow,wxSnowy:wxSnowy,wxWet:wxWet};
 function create(world,host){
 var V=WORLD[world](host),depth=0,api={world:world};
