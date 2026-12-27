@@ -960,13 +960,11 @@ window.MogiStudyPath = (function() {
                 '<p class="sr-tx" style="margin-top:14px">聴解はこのアプリにありません。別に時間をとってください。</p><button class="sr-act sp-edit">計画を変える</button></div>';
         } else body = '<div class="sr">' + dawnHtml(T) + weekHtml(P) +
             '<p class="sr-meta"><span>試験まで <b>' + left + '日</b></span><span>' + phaseName(ph) + '</span>' + (isAuto(P) ? '<span>レベル <b>' + lvAll(P.lv) + '</b></span>' : '') + '</p>' +
-            (T.next && !offer ? '<button class="practice-btn sp-go">' + (T.k ? 'つづける' : 'はじめる') + '：' + escapeHtml(T.next.short) + '</button>' : '') +
             (offer ? '<div class="sr-catch"><b>' + (R.miss === 1 ? 'きのうはお休みでした' : R.miss + '日あきました') + '</b><p class="sr-tx">今日は軽めにして、また流れにもどりませんか。単語のカードと復習、クイズだけにします。</p>' +
                 '<div class="sp-two"><button class="practice-btn sp-light">軽めにする</button><button class="practice-btn sub sp-full">いつもどおり</button></div></div>' : '') +
             (R.rest ? '<p class="sr-tx" style="margin-top:18px">今日は計画のない日です。</p><button class="practice-btn sub sp-anyway">それでもやる</button>'
                 : '<div class="sr-hd"><h3>今日やること</h3><span>' + (T.k ? T.k + ' / ' + T.n + '・' : '') + '約' + total + '分</span></div><div class="sr-list">' + T.list.map(function(s) {
-                var st = s.done ? 'on' : s === T.next ? 'next' : '';
-                return '<' + (s.done ? 'div' : 'button') + ' class="sp-row' + (s.done ? ' done' : '') + '" data-id="' + s.id + '"><span class="sp-st ' + st + '">' + (s.done ? CHECK : '') + '</span>' +
+                return '<' + (s.done ? 'div' : 'button') + ' class="sp-row' + (s.done ? ' done' : '') + '" data-id="' + s.id + '"><span class="sp-st' + (s.done ? ' on' : '') + '">' + (s.done ? CHECK : '') + '</span>' +
                     '<span class="sp-t"><b>' + escapeHtml(s.title) + '</b><span>' + escapeHtml(s.sub) + '</span></span><span class="sp-m">' + s.min + '分</span><span class="sp-ch" aria-hidden="true">›</span></' + (s.done ? 'div' : 'button') + '>';
             }).join('') + '</div>') + '<button class="sr-act sp-edit">計画を変える</button></div>';
         show('<div class="pg-head"><h2>合格への道</h2><button class="pg-act sp-back">もどる</button></div>' +
@@ -976,7 +974,6 @@ window.MogiStudyPath = (function() {
         on('.sp-back', function() { returnHome(); });
         quizContainer.querySelectorAll('.sp-tab').forEach(function(b) { b.addEventListener('click', function() { page(b.getAttribute('data-tab')); }); });
         on('.sp-edit', function() { form = null; setup(); });
-        on('.sp-go', function() { go(P, T.next.id); });
         var redo = function(f) { var Q = active(); if (!Q) return; var D = dayRec(Q); f(D); delete D.t; save(Q); page(); };
         on('.sp-light', function() { redo(function(D) { D.lc = 1; }); });
         on('.sp-full', function() { redo(function(D) { D.lc = 2; }); });
