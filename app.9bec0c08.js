@@ -366,6 +366,7 @@
         if (inReview) at.rv = 1;               // answered in 今日の復習
         attemptLog.push(at);
         if (!isCorrect && blankIdx < 0) { try { missedWordToList(q); } catch (e) {} }
+        setTimeout(function() { try { wordsAnswered(q); } catch (e) {} }, 0);          // (words saved from it: their sentence)
         if (attemptLog.length > MAX_ATTEMPTS) rightOnceAdd(attemptLog.splice(0, attemptLog.length - MAX_ATTEMPTS).filter(function(a) { return a && a.ok; }).map(function(a) { return unitKey(a.id, a.b == null ? -1 : a.b); }));
         questionShownAt = now;
         var key = getTodayDateString();
@@ -3727,9 +3728,10 @@
     // (e.others), the earliest date, a checked reading, and the review step that comes due first.
     function normWord(w) { return String(w || '').normalize('NFKC').replace(/[\s\u3000]/g, ''); }
     function wordPlaces(e) {
-        return [{ qid: e.qid || null, source: e.source || '', context: e.context || '', added: e.added }].concat(e.others || []);
+        var p = { qid: e.qid || null, source: e.source || '', context: e.context || '', added: e.added }; if (e.wait) p.wait = e.wait;
+        return [p].concat(e.others || []);
     }
-    function placeKey(p) { return (p.qid || '') + '|' + (p.context || '') + '|' + (p.qid ? '' : p.source || ''); }
+    function placeKey(p) { return (p.qid || '') + '|' + (p.context || '') + '|' + (p.qid ? '' : p.source || '') + (p.wait && !p.qid ? '|' + p.wait : ''); }
     function mergeWordInto(a, b) {
         var parts = [];
         [a.meaning, b.meaning].forEach(function(m) {
@@ -3747,7 +3749,8 @@
         places.sort(function(x, y) { return (x.added || 0) - (y.added || 0); });
         var first = places[0] || { qid: null, source: '', context: '' };
         a.qid = first.qid || null; a.source = first.source || ''; a.context = first.context || '';
-        a.others = places.slice(1).map(function(p) { return { qid: p.qid || null, source: p.source || '', context: p.context || '', added: p.added || a.added }; });
+        if (first.wait) a.wait = first.wait; else delete a.wait;
+        a.others = places.slice(1).map(function(p) { var o = { qid: p.qid || null, source: p.source || '', context: p.context || '', added: p.added || a.added }; if (p.wait) o.wait = p.wait; return o; });
         if (!a.others.length) delete a.others;
         a.added = Math.min(a.added || Date.now(), b.added || Date.now());
         // review progress: a copy never reviewed doesn't count; between two reviewed copies, the one due first, so nothing is skipped
@@ -3756,14 +3759,62 @@
         return a;
     }
     // a sentence (or source) this word was found in, added to its card if it is new
-    function addWordPlace(e, qid, source, context) {
-        var p = { qid: qid || null, source: source || '', context: context || '', added: Date.now() };
+    function addWordPlace(e, qid, source, context, wait) {
+        var p = { qid: qid || null, source: source || '', context: context || '', added: Date.now() }; if (wait) p.wait = wait;
         if (!p.qid && !p.source && !p.context) return;
         var k = placeKey(p);
         if (wordPlaces(e).some(function(x) { return placeKey(x) === k; })) return;
-        if (!e.qid && !e.source && !e.context) { e.qid = p.qid; e.source = p.source; e.context = p.context; return; }
+        if (!e.qid && !e.source && !e.context) { e.qid = p.qid; e.source = p.source; e.context = p.context; if (wait) e.wait = wait; return; }
         (e.others = e.others || []).push(p);
     }
+    // ---- a word pressed in a 文の組み立て question ----
+    // The pieces stand as you put them, so the sentence on the screen may be wrong. Its place in the card is kept without a sentence
+    // (wait) until the question is answered; then every card that waits for it gets the right sentence. The blank of the other questions
+    // is filled in at the same moment.
+    function compWhole(q) { var k = 0; return plainWord(String(q.sentence || '').replace(/\s*\[\s*★?\s*\]\s*/g, function() { return q.fragments[q.correctOrder[k++]] || ''; })); }
+    function sentenceOf(full, word) { var at = word ? full.indexOf(word) : -1; return at >= 0 ? contextAround(full, at, at + word.length) : full.length <= 120 ? full : contextAround(full, 0, 1); }
+    function eachPlace(fn) {          // fn(place, entry) → true when it changed the place; the same place twice becomes one
+        var ch = false;
+        myWords().forEach(function(e) {
+            if (!e) return; var n = 0;
+            [e].concat(e.others || []).forEach(function(p) { if (fn(p, e)) n++; });
+            if (!n) return; ch = true;
+            if (e.others) { var seen = {}; seen[placeKey(wordPlaces(e)[0])] = 1; e.others = e.others.filter(function(p) { var k = placeKey(p); if (seen[k]) return false; seen[k] = 1; return true; }); if (!e.others.length) delete e.others; }
+        });
+        if (ch) try { if (activeDeck) localStorage.setItem('jlptWordList', JSON.stringify(myWordList)); else saveWordList(); } catch (er) {}
+        return ch;
+    }
+    // wait: 'q' + the id of a 教材 question, or a key of its own and the sentence after it ('x…|sentence'), for a question that can't be looked up later
+    function placesGet(wait, full) { if (wait && full) eachPlace(function(p, e) { if (!p.wait || p.wait.split('|')[0] !== wait) return false; delete p.wait; p.context = sentenceOf(full, e.word); return true; }); }
+    // at the start: a quiz that was left for good asks its question no more, and a 教材 question may have been answered meanwhile
+    function placesLeft() {
+        var R = loadJSON(GIDX_QZ_RESUME_KEY, null) || {}, on = [R.cur && R.cur.wk, gidxQuiz && gidxQuiz.cur && gidxQuiz.cur.wk, compNow && compNow.wk];
+        eachPlace(function(p, e) {
+            var w = p.wait ? p.wait.split('|') : null, q = w && !w[1] ? findQuestion(+w[0].slice(1)) : null, full = w && (w[1] || (q && q.fragments && compAnswered(q) ? compWhole(q) : ''));
+            if (!full || on.indexOf(w[0]) >= 0) return false;
+            delete p.wait; p.context = sentenceOf(full, e.word); return true;
+        });
+    }
+    function compAnswered(q) { return reportAnswers[q.id] !== undefined || attemptLog.some(function(a) { return a && a.id === q.id; }); }
+    function wordsAnswered(q0) {          // a question of the 教材 has been answered
+        var q = findQuestion(q0.id); if (!q || !isQuestionAnswered(q0)) return;
+        if (q.fragments) { placesGet('q' + q.id, compWhole(q)); return; }
+        eachPlace(function(p) { if (p.qid !== q.id || !p.context) return false; var c = ctxWhole(p.context, q); if (c === p.context) return false; p.context = c; return true; });
+    }
+    // once: the places kept from such questions before 2026-12-27 (pieces with spaces between them, one piece on its own, an order not yet checked)
+    function compPlacesOnce() {
+        try { if (localStorage.getItem('jlptWordComp')) return; } catch (e) { return; }
+        var flat = function(x) { return String(x || '').replace(/[\s…]/g, ''); };
+        eachPlace(function(p, e) {
+            var q = p.qid ? findQuestion(p.qid) : null; if (!q || !q.fragments || !q.correctOrder || p.wait) return false;
+            var full = compWhole(q), c = String(p.context || '');
+            if (c && !/[ \u00a0]/.test(c) && flat(c).length > flat(e.word).length + 6 && flat(full).indexOf(flat(c)) > -1) return false;
+            if (compAnswered(q)) p.context = sentenceOf(full, e.word); else { p.context = ''; p.wait = 'q' + q.id; }
+            return true;
+        });
+        try { localStorage.setItem('jlptWordComp', '2026-12-27'); } catch (e) {}
+    }
+    setTimeout(function() { compPlacesOnce(); placesLeft(); }, 5200);
     function tidyWordList() {
         var byWord = {}, out = [], merged = 0;
         wordList.forEach(function(e) {
@@ -3834,7 +3885,7 @@
         var full = q.fragments || q.blanks ? questionTexts(q).join('\n').replace(/[ \u00a0]+/g, '') : '';
         if (/★/.test(c)) {                                       // 文の組み立て
             if (!q.fragments || !q.correctOrder) return c;
-            var k = 0; return plainWord(q.sentence.replace(/\s*\[\s*★?\s*\]\s*/g, function() { return q.fragments[q.correctOrder[k++]] || ''; }));
+            return compWhole(q);
         }
         if (q.options && q.correct != null) c = c.replace(CTX_BLANK, function() { return plainWord(answerParts(q.options[q.correct])[0]); });
         if (q.blanks) c = c.replace(/[ \u00a0]+/g, function(gap, at) {          // 文章の文法: only a space was left of the blank
@@ -4905,7 +4956,7 @@
         document.getElementById('word-sheet-save').textContent = st.editId ? '閉じる' : (existing ? '更新する' : '単語帳に追加');
         document.getElementById('word-sheet-cancel').hidden = !!st.editId;
         document.getElementById('word-sheet-autosave').hidden = !st.editId;
-        document.getElementById('word-sheet-context').innerHTML = st.context ? '例文：' + highlightIn(st.context, word) : '';
+        document.getElementById('word-sheet-context').innerHTML = st.context ? '例文：' + highlightIn(st.context, word) : st.wait ? '例文：解答すると、正しい文が入ります' : '';
         wsReadingRender();
         ['word-grow-left', 'word-trim-left', 'word-trim-right', 'word-grow-right'].forEach(function(id) {
             document.getElementById(id).style.display = st.text ? '' : 'none';
@@ -6232,6 +6283,7 @@
             var q = st.qid ? findQuestion(st.qid) : null;
             entry = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), added: Date.now(), qid: st.qid || null,
                       source: q ? qWhere(q, '') + '・' + qTypeName(q) : (st.source || '') };
+            if (st.wait) entry.wait = st.wait;
             wordList.push(entry);
         }
         entry.word = word;
@@ -6257,7 +6309,7 @@
             entry.reading = localReading(word);
             entry.readingChecked = !!entry.reading || !hasKanji(word);
         }
-        if (!isNew && !st.editId) addWordPlace(entry, st.qid, (st.qid && findQuestion(st.qid)) ? qWhere(findQuestion(st.qid), '') + '・' + qTypeName(findQuestion(st.qid)) : (st.source || ''), st.context);
+        if (!isNew && !st.editId) addWordPlace(entry, st.qid, (st.qid && findQuestion(st.qid)) ? qWhere(findQuestion(st.qid), '') + '・' + qTypeName(findQuestion(st.qid)) : (st.source || ''), st.context, st.wait);
         else if (st.context && (isNew || !entry.context)) entry.context = st.context;
         var twin = activeDeck ? null : wordList.find(function(e) { return e !== entry && normWord(e.word) === normWord(entry.word); });          // (a book has two cards for some words: 縁 えん and 縁 ふち)
         var mergedNote = false;
@@ -6282,7 +6334,8 @@
     // In the 文型クイズ, once the question is answered the sentence kept with the word is the 正しい文 (the question's own
     // still has its gap, or the pieces in the order you put them); before that it is what is on the screen.
     function pressPlace(block, text, start, end) {
-        var place = { qid: null, source: '', context: contextAround(text, start, end) };
+        var place = { qid: null, source: '', context: contextAround(text, start, end) }, word = text.slice(start, end);
+        var comp = block.closest('.comp-container');          // 文の組み立て: the order on the screen is yours (see wordsAnswered)
         if (block.closest('#ar-view')) place.source = arSource();
         else if (block.closest('.gx-qz') || (block.closest('#blank-popup') && blankPopup.getAttribute('data-gx'))) {
             var q = typeof gidxQuiz !== 'undefined' && gidxQuiz && (gidxQuiz.view != null ? gidxQuiz.past[gidxQuiz.view].q : gidxQuiz.cur);
@@ -6290,9 +6343,21 @@
             var fullEl = document.querySelector('#gx-qz-ex .mx-ex.gx-ext');
             if (fullEl && !block.closest('#gx-qz-ex')) {
                 var full = collectText(fullEl).text, at = full.indexOf(text.slice(start, end));
-                if (at >= 0) place.context = contextAround(full, at, at + (end - start));
-            } else if (!fullEl && q && place.context) { (q.wctx = q.wctx || []).push(place.context); gidxQzSave(); }      // see gidxWordCtx; saved so it survives 中断
-        } else place.qid = currentQuestionId();
+                if (at >= 0 || comp) place.context = sentenceOf(full, word);
+            } else if (!fullEl && q && comp) { q.wk = q.wk || 'x' + Date.now().toString(36); place.wait = q.wk + '|' + gidxPlain(q.full); place.context = ''; gidxQzSave(); }
+            else if (!fullEl && q && place.context) { (q.wctx = q.wctx || []).push(place.context); gidxQzSave(); }      // see gidxWordCtx; saved so it survives 中断
+        } else if (block.closest('.tutor') || block.closest('.sp-pt')) {          // チューター, 実力チェック: not the question of the 教材 that was open before
+            place.source = block.closest('.tutor') ? 'チューター' : '実力チェック';
+            if (compNow && (comp || block.closest('.sp-pt .options'))) { if (compNow.done) place.context = sentenceOf(compNow.full, word); else { place.context = ''; place.wait = compNow.wk + '|' + compNow.full; } }
+        } else if (mk && block.closest('#mock-view') && mk.items[mk.s.idx].q.fragments) {          // 模擬試験: the pieces are its choices
+            var mi = mk.items[mk.s.idx]; place.qid = mi.q.id;
+            if (mk.s.done || mk.s.lock[mi.key]) place.context = sentenceOf(compWhole(mi.q), word); else { place.context = ''; place.wait = 'q' + mi.q.id; }
+        } else {
+            place.qid = currentQuestionId();
+            var cq = comp && place.qid ? findQuestion(place.qid) : null;
+            if (cq && cq.fragments && isQuestionAnswered(cq)) place.context = sentenceOf(compWhole(cq), word);
+            else if (comp) { place.context = ''; if (cq) place.wait = 'q' + cq.id; }
+        }
         return place;
     }
 
@@ -6310,7 +6375,7 @@
         if (!bounds) return false;
         if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
         var place = pressPlace(block, collected.text, bounds.start, bounds.end);
-        openWordSheet({ text: collected.text, start: bounds.start, end: bounds.end, context: place.context, qid: place.qid, source: place.source });
+        openWordSheet({ text: collected.text, start: bounds.start, end: bounds.end, context: place.context, qid: place.qid, source: place.source, wait: place.wait });
         return true;
     }
 
@@ -6390,7 +6455,7 @@
         var place = pressPlace(block, collected.text, st, en);
         setTimeout(function() {
             sel.removeAllRanges();
-            openWordSheet({ text: collected.text, start: st, end: en, context: place.context, qid: place.qid, source: place.source });
+            openWordSheet({ text: collected.text, start: st, end: en, context: place.context, qid: place.qid, source: place.source, wait: place.wait });
         }, 0);
     }, true);
 
@@ -8800,7 +8865,7 @@
             el.addEventListener('click', function(ev) {
                 if (ev.target.closest('.word-item-delete, .word-item-open, .dict-row')) return;
                 var entry = wordList.find(function(w) { return w.id === el.dataset.id; });
-                if (entry) openWordSheet({ word: entry.furigana || entry.word, context: entry.context, qid: entry.qid, editId: entry.id });
+                if (entry) openWordSheet({ word: entry.furigana || entry.word, context: entry.context, qid: entry.qid, editId: entry.id, wait: entry.wait });
             });
         });
         root.querySelectorAll('.word-item-delete').forEach(function(btn) {
@@ -15101,6 +15166,7 @@
     };
     var TUTOR_APP_KIND = { next: ['後に続く文', '後に続くものとして最もよいものを選びなさい。'], para: ['意味の近い文', '次の文の意味に最も近いものを選びなさい。'], ctx: ['新しい文で', '（　）に入れるのに最もよいものを選びなさい。'], use: ['用法', '使い方として最もよいものを選びなさい。'] };
     var TUTOR_FMT = { cx: '見分ける', again: 'もう一度', app: '応用', mean: '意味から選ぶ', def: '意味を選ぶ', read: '読み方', cloze: '文に入れる', q: '別の問題で', m2p: '意味から選ぶ', p2m: '意味を選ぶ', comp: '文の組み立て', use: '用法', pair: '使い分け', err: '誤用を直す' };
+    var compNow = null;          // the 文の組み立て of the チューター or the 実力チェック on the screen: { full, wk, done }
     var tutor = null, tutorVIdx = null, tutorGIdx = null;
     // what a unit tests when the pattern list has nothing for it (a 接続詞, a 文の組み立て, a blank of 文章の文法 that turns on the
     // passage or a verb's form): a name and a short note of its meaning, from the book's note, the 解説 or the answer itself ('z:' items)
@@ -16395,6 +16461,7 @@
         t.used[X.fmt] = (t.used[X.fmt] || 0) + 1;
         var body, headF = function() { return '<div class="question-header"><div style="display:flex;justify-content:space-between;align-items:center;width:100%"><span class="question-type">' + (t.kind === 'v' ? '語彙' : '文法') + ' - ' + (X.kindName ? '応用・' + X.kindName : TUTOR_FMT[X.fmt]) + '</span></div>' +
             (X.dir || X.comp ? '<div class="direction-box">' + dirHtml(X.comp ? GIDX_QZ_DIR.comp : X.dir) + '</div>' : '') + '</div>'; };
+        compNow = X.comp ? { full: gidxPlain(X.comp.full), wk: 't' + Date.now().toString(36), done: false } : null;
         if (X.comp) {
             var g = X.comp, slot = 0;
             body = '<div class="comp-container"><div class="comp-sentence gx-ext">' + boxMarks(gidxRuby(g.tpl), '\\u0001', function() {
@@ -16429,6 +16496,7 @@
         var go = box.querySelector('.tt-go'), done = false;
         var finish = function(ok, pickK) {
             done = true; vibrateFor(ok);
+            if (compNow && X.comp) { compNow.done = true; placesGet(compNow.wk, compNow.full); }
             var cxPn = !ok && pickK >= 0 && X.opts && X.opts[pickK] ? tutorPickName(t, X, X.opts[pickK]) : '';
             if (cxPn) { tutorPairAdd(t.kind, tutorIdName(t), cxPn); if (t.fmts.indexOf('cx') < 0 && tutorCanCx(t)) t.fmts.push('cx'); }          // (taken for another: a pair to tell apart from now on)
             t.tries += ok ? 0 : 1; t.last = X.fmt;
@@ -16989,6 +17057,7 @@
         if (mockFeedbackEach()) mk.s.lock[it.key] = true;     // shown right away, so it can't be changed afterwards
         saveMock();
         renderMockItem(true);
+        if (mk.s.lock[it.key] && it.q.fragments) placesGet('q' + it.q.id, compWhole(it.q));
     }
     function mockGo(i) {
         if (!mk || i < 0 || i >= mk.items.length) return;
@@ -17040,6 +17109,7 @@
             ans: mockAnswered(), lim: mockLimitMs(mk.lib), secs: mk.s.result.secs, st: mk.s.start || 0 });      // ans/lim/secs: for the 模擬試験 badges
         saveMock();
         renderMockResult();
+        mk.items.forEach(function(it) { if (it.q.fragments) placesGet('q' + it.q.id, compWhole(it.q)); });          // (words saved from its 文の組み立て: see wordsAnswered)
         if (timeUp) showToast('試験時間が終了しました');
         setTimeout(function() { checkNewBadges(); }, 600);
     }
@@ -20550,6 +20620,7 @@
     // sentence, pieces not yet placed, or one choice on its own). Once the 正しい文 is on the screen they get that instead.
     function gidxWordCtx(q) {
         var fullEl = document.querySelector('#gx-qz-ex .mx-ex.gx-ext');
+        if (q.wk && q.full) { placesGet(q.wk, gidxPlain(q.full)); delete q.wk; }          // (文の組み立て)
         if (!q.wctx || !q.wctx.length || !fullEl) return;
         var full = collectText(fullEl).text, changed = false;
         myWords().forEach(function(e) {
