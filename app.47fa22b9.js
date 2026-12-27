@@ -3223,7 +3223,7 @@
         'backup-card': function() { return [backupSummary()]; },
         'set-g-reset': function() { return ['成績表・全データ']; },
         'set-g-credits': function() { return ['KanjiVG・AnimCJK・kuromoji.js ほか']; },
-        'dev-card': function() { return ['起動画面・画廊・庭と町・難易度・解説']; }
+        'dev-card': function() { return ['起動画面・画廊・庭と町・難易度・レベル・解説']; }
     };
     function setFaceSay() {
         var say = function(el, t) { if (el.textContent !== t) el.textContent = t; };
@@ -3518,6 +3518,7 @@
         });
         document.getElementById('dev-gallery').addEventListener('click', function() { openGallery(0); });
         document.getElementById('dev-diff').addEventListener('click', function() { openDiffView(); });
+        document.getElementById('dev-level').addEventListener('click', function() { if (window.MogiStudyPath) MogiStudyPath.levels(); });
         document.getElementById('dev-explain').addEventListener('click', function() { openExplainReader(); });
         document.getElementById('dev-world').addEventListener('click', function() { if (window.MogiGarden || window.MogiTown) openGarden(true); else showToast('庭の絵を読み込み中です'); });
         document.getElementById('dev-hide').addEventListener('click', function() {
@@ -16548,10 +16549,10 @@
             blankPopup.classList.contains('active') ||
             definitionPopup.classList.contains('active');
     }
-    // windows that lie over whatever is open (a reading, a question, a page): a statue in 3D, a picture made large, the 文型 sheet, 表紙の柄.
+    // windows that lie over whatever is open (a reading, a question, a page): a statue in 3D, a picture made large, the 文型 sheet, 表紙の柄, レベルのちがい.
     // Back closes the one on top, by its own × (the picture: by a tap), and what is under it stays.
-    function navWindows() { return document.querySelectorAll('.ar-3d, .ar-fig-full, #gx-sheet, #cover-sheet.active'); }
-    function navCloseWindow() { var w = navWindows(), v = w[w.length - 1]; (v.querySelector('.ar-3d-close, .gx-sheet-x, .cs-close') || v).click(); }
+    function navWindows() { return document.querySelectorAll('.ar-3d, .ar-fig-full, #gx-sheet, #cover-sheet.active, #lv-view.active'); }
+    function navCloseWindow() { var w = navWindows(), v = w[w.length - 1]; (v.querySelector('.ar-3d-close, .gx-sheet-x, .cs-close, .flash-close') || v).click(); }
     function navActiveTab() {
         return navTab || 'home';          // set by setNav: 'home' | 'learn' | 'words' | 'records' | 'settings' (設定 has no button in the bar)
     }

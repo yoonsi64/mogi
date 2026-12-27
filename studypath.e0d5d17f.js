@@ -1367,5 +1367,120 @@ window.MogiStudyPath = (function() {
         };
         metaLoad(function() { if (W) vqLoad(draw); else gramLoad(function() { gidxLoad(draw); }); });
     }
-    return { home: home, day: day, isOpen: isOpen, close: function() { returnHome(); }, left: left, result: result, devList: devList };
+    // ---------- 開発者メニュー › レベル: what each level from 1 to 50 means, from the same sums the plan is made with ----------
+    // A level is chosen with the line at the top (or by a tap on one of your own); everything under it follows: how often a question of each
+    // 難易度 is answered right (pOk), what the app's 模擬試験 would come out at, the round levels side by side, a question of each area at that
+    // level, what おまかせ changes and at which level, and how far one answer moves the level.
+    var lx = { th: 0, b: null, seed: {} }, LX_B = [14, 24, 34, 44, 54], LX_N = ['やさしい（N2程度）', 'ややかんたん', 'N1標準', 'むずかしい', 'とてもむずかしい'];
+    // [level, area, what comes from there on]
+    var LX_CH = [[16, 'g', '新しい文型と文型クイズが、N3中心からN2中心になる'], [22, 'v', 'すすめる単語帳が、N2からN1になる（まだ使っている単語帳がないとき）'], [26, 'g', '新しい文型と文型クイズが、N1中心になる'],
+        [28, 'r', '短い文章だけでなく、中くらいの文章も出る'], [36, 'r', '長い文章・統合理解・情報検索も出る'], [40, 'g', '文型クイズの穴うめと組み立てが、「むずかしい」以上だけになる']];
+    function lxMock(th) {          // the share of the questions of a 模擬試験 answered right at a level, in %: of the tests taken, else of all (as passLevel)
+        if (!lx.b || lx.m !== !!META) { lx.b = []; lx.m = !!META; var ids = Object.keys(mockHist).filter(function(id) { return Array.isArray(mockHist[id]) && mockHist[id].length > 0; }); (ids.length ? ids : mockLibs().map(function(l) { return l.id; })).forEach(function(id) { mockItems(id).forEach(function(it) { if (areaOf(it.q.type)) lx.b.push(lvQ(it.q, it.blank)); }); }); }
+        return Math.round(lx.b.reduce(function(n, b) { return n + pOk(th, b); }, 0) / (lx.b.length || 1) * 100);
+    }
+    function lxPct(th, b) { return Math.round(pOk(th, b) * 100); }
+    function lxStyle() {
+        if (document.getElementById('lx-style')) return;
+        var st = document.createElement('style'); st.id = 'lx-style';
+        st.textContent = '.lx,.lx *{font-variant-numeric:tabular-nums}.lx{--ai:#24507f;--shu:#c0392b;--kei:#dcdfe4;--mn:var(--mincho,serif);color:var(--text-main);font-size:.88rem;line-height:1.7}html.dark .lx{--ai:#8fb8e6;--shu:#ef8a7c;--kei:#363b44}' +
+            '#lv-view .rp-body{padding-top:0}.lx p{margin:0}.lx .u{color:var(--text-sub)}.lx h3{margin:0 0 8px;font:bold 1.02rem/1.5 var(--mn)}.lx section{padding:18px 0 16px;border-top:1px solid var(--kei)}' +
+            '.lx-top{position:sticky;top:0;z-index:2;padding:14px 0 10px;background:var(--bg-paper)}.lx-now{display:flex;align-items:baseline;justify-content:space-between}.lx-now span{font:.95rem var(--mn)}.lx-now b{margin:0 0 0 8px;font:3rem/1 var(--mn);letter-spacing:-.02em}.lx-now span:last-child b{margin:0 2px 0 8px;font-size:1.6rem}' +
+            '.lx input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:40px;margin:4px 0 0;padding:0;background:none;cursor:pointer}.lx input::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--ai) var(--at),var(--kei) var(--at))}.lx input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-9px;border:0;border-radius:50%;background:var(--ai)}.lx input::-moz-range-track{height:2px;background:var(--kei)}.lx input::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--ai)}' +
+            '.lx-tk{position:relative;height:18px;margin:-6px 10px 0;font-size:.72rem;color:var(--text-sub)}.lx-tk span{position:absolute;transform:translateX(-50%);white-space:nowrap}' +
+            '.lx button{margin:0;padding:6px 0;border:0;background:none;font:inherit;color:var(--ai);cursor:pointer;-webkit-tap-highlight-color:transparent}.lx-me{display:grid;grid-template-columns:repeat(5,1fr);padding:2px 0 10px}.lx-me small{grid-column:1/-1;font-size:.76rem;color:var(--text-sub)}.lx-me button{font-size:.8rem;line-height:1.5;text-align:center;color:var(--text-main)}.lx-me button b{display:block;font:1.35rem/1.2 var(--mn);color:var(--ai)}' +
+            '.lx-say{font:1rem/1.85 var(--mn)}.lx-say b{font:bold 1em var(--mn)}' +
+            '.lx-ba{display:grid;grid-template-columns:auto 1fr 3em;gap:0 12px;align-items:center}.lx-ba>span{padding:5px 0;white-space:nowrap}.lx-ba>span:nth-child(3n){text-align:right;font:1.05rem var(--mn)}.lx-ba>div{position:relative;height:6px;background:var(--kei)}.lx-ba i{display:block;height:100%;background:var(--ai);transition:width .18s}.lx-ba u{position:absolute;top:-4px;width:1.5px;height:14px;background:var(--shu);transition:left .18s}' +
+            '.lx-nt{margin-top:8px!important;font-size:.78rem;line-height:1.65;color:var(--text-sub)}.lx-nt i{display:inline-block;width:1.5px;height:11px;margin:0 6px 0 1px;background:var(--shu);vertical-align:-1px}' +
+            '.lx table{width:100%;border-collapse:collapse;font-size:.86rem}.lx th{padding:4px 0;font-weight:normal;font-size:.76rem;color:var(--text-sub);text-align:right}.lx th:first-child,.lx td:first-child{text-align:left}.lx td{padding:9px 0;border-top:1px solid var(--kei);text-align:right;font-family:var(--mn);font-size:1rem}.lx tr[data-v]{cursor:pointer}.lx tr.on td{color:var(--ai);font-weight:bold}.lx tr.ps td{color:var(--shu)}.lx td small{margin-left:8px;font-size:.74rem}' +
+            '.lx-q{padding:12px 0;border-top:1px solid var(--kei)}.lx-q:first-of-type{border-top:0;padding-top:2px}.lx-q .h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.78rem;color:var(--text-sub)}.lx-q .h span{text-align:right}.lx-q .h b{flex:none;font:bold .95rem var(--mn);color:var(--text-main)}.lx-q .s{margin:4px 0;font:1rem/1.9 var(--mn)}.lx-q .s *{font-family:var(--mn)}.lx-q .o{font-size:.84rem;line-height:1.8;color:var(--text-sub)}.lx-q .o b{color:var(--ai)}' +
+            '.lx-ch{display:grid;grid-template-columns:2.2em 2.6em 1fr;gap:0 8px;padding:8px 0;border-top:1px solid var(--kei);align-items:baseline;color:var(--text-sub);opacity:.62}.lx-ch.on{color:var(--text-main);opacity:1}.lx-ch b{font:1.15rem/1.4 var(--mn)}.lx-ch.on b{color:var(--ai)}.lx-ch span:nth-child(2){font-size:.78rem}';
+        document.head.appendChild(st);
+    }
+    // a question of an area whose level is nearest to th (one of the nearest twenty, another at every 別の問題)
+    function lxPick(list, th, a) {
+        var l = list.map(function(x) { return [Math.abs(x[0] - th), x]; }).sort(function(p, q) { return p[0] - q[0]; }).slice(0, 20);
+        return l.length ? l[(lx.seed[a] || 0) % l.length][1] : null;
+    }
+    function lxFair(lv, d, n) { return Math.abs(lv - lvOf(n || 1, d)) <= 6; }          // (its 難度 and its 難易度 say the same: an example that is not puzzling)
+    function lxPlain(h) { var t = document.createElement('div'); t.innerHTML = String(h || '').replace(/<rt>[\s\S]*?<\/rt>|<rp>[\s\S]*?<\/rp>/g, ''); return t.textContent.replace(/\s+/g, ' ').trim(); }
+    function lxOpts(right, others) { return '<p class="o"><b>' + escapeHtml(right) + '</b>　' + others.map(escapeHtml).join('　') + '</p>'; }
+    function lxQuestion(a, th) {
+        var hit, x;
+        if (a === 'k' || a === 'v') {
+            if (!vqBank) return null;
+            if (!lx['L' + a]) lx['L' + a] = vqBank.list.filter(function(c) { return a === 'k' ? c.t === 'y' : c.t === 'b' || c.t === 'i'; }).map(function(c) { return [lvWord(c), c]; }).filter(function(c) { return lxFair(c[0], c[1].d, c[1].lv); });
+            hit = lxPick(lx['L' + a], th, a); if (!hit) return null; x = hit[1];
+            return [hit[0], x.d, vqKindName(x.t), '<p class="s">' + vqSentence(x, false) + '</p>' + lxOpts(x.opts[0], x.opts.slice(1))];
+        }
+        if (a === 'g') {
+            if (!gidxE) return null;
+            if (!lx.Lg) { lx.Lg = []; gidxE.forEach(function(e) { (gidxBankAll(e, 'f') || []).forEach(function(s) { var b = lvSent(e, 'f', s[1], s[0]); if (lxFair(b, s[0], e.lv)) lx.Lg.push([b, s, e]); }); }); }
+            hit = lxPick(lx.Lg, th, a); if (!hit) return null; x = hit[1];
+            return [hit[0], x[0], gidxKindName('cloze') + '・' + hit[2].n, '<p class="s">' + escapeHtml(x[1]) + '</p>' + lxOpts(x[2], x.slice(3, 6))];
+        }
+        if (!lx.Lr) lx.Lr = readGroups().filter(function(g) { var d = diffOf(g.qs[0]); return g.plain && !g.no && g.kind !== 'search' && d && lxFair(g.lv, d[0]); }).map(function(g) { return [g.lv, g]; });
+        hit = lxPick(lx.Lr, th, a); if (!hit) return null; x = hit[1].qs[0];
+        var s = lxPlain(x.passage), d = diffOf(x);
+        return [hit[0], d ? d[0] : 3, qTypeName(x), '<p class="s">' + escapeHtml(s.slice(0, 90)) + (s.length > 90 ? '……' : '') + '</p><p class="o">' + escapeHtml(lxPlain(x.sentence).slice(0, 60)) + '</p><p class="o">' + escapeHtml(getLib(x.lib).title) + '・' + escapeHtml(placeLabel(getLib(x.lib), x.week, x.day)) + '・約' + s.length + '字</p>'];
+    }
+    function lxDraw() {
+        var v = document.getElementById('lv-view'), box = v && v.querySelector('.lx'); if (!box) return;
+        var th = lx.th, pass = passLevel(), P = active(), auto = P && isAuto(P), at = function(s) { return box.querySelector(s); }, m = lxMock(th), ten = function(b) { return Math.round(pOk(th, b) * 10); };
+        if (auto) pass = LV_PASS;
+        at('.lx-n').textContent = th; at('.lx-m').textContent = m + '%';
+        var r = at('input'); r.value = th; r.style.setProperty('--at', (th - 1) / 49 * 100 + '%'); r.setAttribute('aria-valuetext', 'レベル' + th);
+        at('.lx-say').innerHTML = 'N1標準の問題は10問のうち<b>' + ten(34) + '問</b>、むずかしい問題は<b>' + ten(44) + '問</b>ほど正解できる力です。模擬試験（文字・語彙・文法・読解）なら、およそ<b>' + m + '%</b>になります。' +
+            (th === pass ? 'ちょうど合格の目安です。' : th > pass ? '合格の目安（レベル' + pass + '）を' + (th - pass) + 'こえています。' : '合格の目安（レベル' + pass + '）まで、あと' + (pass - th) + 'です。');
+        at('.lx-ba').innerHTML = LX_B.map(function(b, i) { var p = lxPct(th, b); return '<span>' + LX_N[i] + '</span><div><i style="width:' + p + '%"></i>' + (th > 10 ? '<u style="left:' + lxPct(th - 10, b) + '%"></u>' : '') + '</div><span>' + p + '%</span>'; }).join('');
+        at('.lx-gh').style.display = th > 10 ? '' : 'none'; at('.lx-gh b').textContent = th - 10;
+        var rows = [10, 20, 30, 40, 50]; if (rows.indexOf(pass) < 0) rows.push(pass); rows.sort(function(x, y) { return x - y; });
+        at('tbody').innerHTML = rows.map(function(x) { return '<tr data-v="' + x + '" class="' + (x === th ? 'on' : '') + (x === pass ? ' ps' : '') + '"><td>' + x + (x === pass ? '<small>合格の目安</small>' : '') + '</td><td>' + lxPct(x, 34) + '%</td><td>' + lxPct(x, 44) + '%</td><td>' + lxMock(x) + '%</td></tr>'; }).join('');
+        at('.lx-cs').innerHTML = LX_CH.map(function(c) { return '<div class="lx-ch' + (th >= c[0] ? ' on' : '') + '"><b>' + c[0] + '</b><span>' + AREAS.filter(function(a) { return a[0] === c[1]; })[0][1] + '</span><span>' + c[2] + '</span></div>'; }).join('');
+        var mv = function(x) { return (Math.round(x * 10) / 10).toFixed(1); };
+        at('.lx-mv').innerHTML = [2, 3, 4].map(function(i) { var p = pOk(th, LX_B[i]); return '<tr><td>' + LX_N[i] + '</td><td>＋' + mv(th >= 50 ? 0 : LV_K * (1 - p)) + '</td><td>−' + mv(th <= 1 ? 0 : LV_K * p) + '</td></tr>'; }).join('');
+        clearTimeout(lx.t); lx.t = setTimeout(lxDrawQ, 160);
+    }
+    function lxDrawQ() {
+        var v = document.getElementById('lv-view'), box = v && v.querySelector('.lx-qs'); if (!box) return;
+        box.innerHTML = AREAS.map(function(a) {
+            var q = null; try { q = lxQuestion(a[0], lx.th); } catch (e) {}
+            return '<div class="lx-q"><p class="h"><b>' + a[1] + '</b>' + (q ? '<span>' + escapeHtml(q[2]) + '・難易度' + q[1] + '・レベル' + Math.round(q[0]) + '</span>' : '') + '</p>' + (q ? q[3] + '<button data-a="' + a[0] + '">別の問題 ›</button>' : '<p class="o">' + (lx.fail ? '読み込めませんでした。' : '読み込み中…') + '</p>') + '</div>';
+        }).join('');
+    }
+    function levels() {
+        var v = document.getElementById('lv-view'), P = active(), auto = P && isAuto(P);
+        lxStyle();
+        if (!v) {
+            v = document.createElement('div'); v.id = 'lv-view'; v.className = 'rp-view df-view'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'レベルのちがい');
+            v.innerHTML = '<div class="rp-head"><button class="flash-close" aria-label="閉じる">✕</button><span class="rp-title">レベルのちがい</span></div><div class="rp-body"></div>';
+            document.body.appendChild(v);
+            v.querySelector('.flash-close').addEventListener('click', function() { v.classList.remove('active'); });
+            v.addEventListener('input', function(e) { if (e.target.type === 'range') { lx.th = +e.target.value; lxDraw(); } });
+            v.addEventListener('click', function(e) {
+                var b = e.target.closest('[data-v],[data-a]'); if (!b) return;
+                if (b.dataset.a) { lx.seed[b.dataset.a] = (lx.seed[b.dataset.a] || 0) + 1; lxDrawQ(); } else { lx.th = +b.dataset.v; lxDraw(); }
+            });
+        }
+        if (!lx.th) lx.th = auto ? lvAll(P.lv) : passLevel();
+        var tick = function(n, c) { return '<span' + (c ? ' class="' + c + '"' : '') + ' style="left:' + (n - 1) / 49 * 100 + '%">' + n + '</span>'; };
+        v.querySelector('.rp-body').innerHTML = '<div class="lx"><div class="lx-top"><p class="lx-now"><span>レベル<b class="lx-n"></b></span><span>模擬試験で<b class="lx-m"></b></span></p>' +
+            '<input type="range" min="1" max="50" step="1" aria-label="レベル"><div class="lx-tk" aria-hidden="true">' + [1, 10, 20, 30, 40, 50].map(function(n) { return tick(n); }).join('') + '</div></div>' +
+            (auto ? '<p class="lx-me"><small>いまのレベル（タップでその説明）</small>' + [['', 'ぜんたい', lvAll(P.lv)]].concat(AREAS.map(function(a) { return [a[0], a[1], lvR(P, a[0])]; })).map(function(x) { return '<button data-v="' + x[2] + '"><b>' + x[2] + '</b>' + x[1] + '</button>'; }).join('') + '</p>' : '') +
+            '<section><p class="lx-say"></p></section>' +
+            '<section><h3>正解できる割合</h3><div class="lx-ba"></div><p class="lx-nt lx-gh"><i></i>10下のレベル（<b></b>）では、ここまで</p><p class="lx-nt">四択なので、まったく分からなくても25%は当たります。自分とちょうど同じレベルの問題は、10問のうち6問ほど正解できます。</p></section>' +
+            '<section><h3>くらべる</h3><table><thead><tr><th>レベル</th><th>N1標準</th><th>むずかしい</th><th>模擬試験</th></tr></thead><tbody></tbody></table><p class="lx-nt">合格の目安は、模擬試験で' + PASS + '%ほどになるレベルです。' + (Object.keys(mockHist).length ? '受けた模擬試験の問題から計算しています。' : '') + 'アプリの中の目安で、JLPTが決めたものではありません。聴解は入っていません。</p></section>' +
+            '<section><h3>このくらいの問題</h3><div class="lx-qs"></div></section>' +
+            '<section><h3>おまかせで変わること</h3><div class="lx-cs"></div><p class="lx-nt">漢字と語彙は、いつもレベルにいちばん近い問題から出ます。1日の時間は、合格の目安から遠い分野ほど多くなります。</p></section>' +
+            '<section><h3>1問でどれだけ動くか</h3><table><thead><tr><th>問題</th><th>正解</th><th>不正解</th></tr></thead><tbody class="lx-mv"></tbody></table><p class="lx-nt">はじめのレベルは実力チェックで決まります。そのあとは、文型クイズ、文字・語彙クイズ、教材と今日の復習の答えで動きます。模擬試験を受けると、その結果からもう一度計算します。単語帳のカードとチューターでは動きません。</p>' +
+            (auto && P.cal && P.cal.length ? '<p class="lx-nt">模擬試験の予想と結果：' + P.cal.map(function(c) { return md(new Date(c.t)) + '　予想' + c.pred + '%・結果' + c.real + '%'; }).join('、') + '</p>' : '') + '</section></div>';
+        v.classList.add('active'); v.querySelector('.rp-body').scrollTop = 0;
+        lx.fail = 0; lxDraw(); syncNavHistory();
+        var again = function() { if (v.classList.contains('active')) lxDraw(); };
+        metaLoad(function() { lx.Lk = lx.Lv = lx.Lg = lx.Lr = null; again(); });
+        vqLoad(function(f) { if (f) lx.fail = 1; again(); });
+        gramLoad(function() { gidxLoad(function(f) { if (f) lx.fail = 1; again(); }); });
+    }
+
+    return { home: home, day: day, levels: levels, isOpen: isOpen, close: function() { returnHome(); }, left: left, result: result, devList: devList };
 })();
