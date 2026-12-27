@@ -4993,7 +4993,7 @@ html.dark .bs-bk .wl-my-cover span { color: var(--bg-paper); }
 #wl-all b { color: var(--active-blue); } #wl-all i { margin-left: 5px; font-style: normal; }
 #wordlist-view.decks-all > :not(#wl-decks) { display: none !important; }
 
-/* ===== One look for the menus, ホーム's (README › How a list page looks): names in 明朝, hairlines in place of boxes, one thin blue line for
+/* ===== One look for the menus, ホーム's (README › How a list page looks): names in 明朝, hairlines in place of boxes, one blue line for
    how far one is, one underline for what is chosen, one ×, one thin arrow. The questions, the 誤答ノート's colours, the badges, the おみくじ and the
    garden keep their own. ===== */
 :root { --ai: #24507f; --kei: #dcdfe4;
@@ -5055,8 +5055,8 @@ html.dark { --ai: #9dbfe3; --kei: #363b44; }
 .st-goal button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--border-light); border-radius: 8px; background: none; font-size: 1.05rem; line-height: 1; color: var(--text-main); cursor: pointer; }
 .st-more { display: flex; gap: 18px; margin: -6px 0 16px; font-size: 0.8rem; color: var(--text-sub); }
 .st-more b { color: var(--text-main); }
-.st-line { display: block; height: 2px; margin: 0 0 16px; background: var(--kei); }
-.st-line i { display: block; height: 100%; background: var(--ai); }
+.st-line { display: block; margin: 0 0 16px; }
+.st-line i { display: block; height: 100%; }
 /* nothing to list */
 .empty-bookmarks, .empty-mistakes, html.dark .empty-bookmarks, html.dark .empty-mistakes { padding: 6px 0; border: 0; text-align: left; font-size: 0.9rem; line-height: 1.8; font-weight: normal; }
 #stats-view .stat-big { font-family: var(--mincho); font-weight: normal; font-size: 2.4rem; line-height: 1.1; }
@@ -5070,14 +5070,14 @@ html.dark { --ai: #9dbfe3; --kei: #363b44; }
 /* チューター: when the next review is, a line like those of ホーム */
 .tt-hub-line { margin: 0 0 6px; padding: 12px 0; border: 0; background: none; }
 
-/* how far: a thin line */
-.lib-progress-track, .dash-ov-text .progress-track, .progress-track, .category-track, .soon-bar, .mk-bar, .sc-bar, .rp-book-bar, .home-rv-track, .hj-lv > b {
-    height: 2px; border: 0; border-radius: 0; background: var(--kei); }
-.lib-progress-track i, .dash-ov-text .progress-fill, .progress-fill, .category-fill, .soon-bar i, .wk-chal.done .soon-bar i, .mk-bar i, .sc-bar i, .rp-book-bar i, .home-rv-track i, .hj-lv > b > b {
-    border-radius: 0; background: var(--ai); }
+/* how far: a line of 4px, so that it is not taken for a hairline between two things */
+.lib-progress-track, .dash-ov-text .progress-track, .progress-track, .category-track, .soon-bar, .mk-bar, .sc-bar, .rp-book-bar, .home-rv-track, .hj-lv > b, .st-line {
+    height: 4px; border: 0; border-radius: 2px; background: var(--kei); }
+.lib-progress-track i, .dash-ov-text .progress-fill, .progress-fill, .category-fill, .soon-bar i, .wk-chal.done .soon-bar i, .mk-bar i, .sc-bar i, .rp-book-bar i, .home-rv-track i, .hj-lv > b > b, .st-line i {
+    border-radius: 2px; background: var(--ai); }
 html.dark .progress-track, html.dark .category-track { background: var(--kei); }
 html.dark .progress-fill, html.dark .category-fill { background: var(--ai); }
-.rp-gauge-bar { height: 4px; border-radius: 0; }
+.rp-gauge-bar { height: 4px; border-radius: 2px; }
 
 /* what is chosen: the word is blue, with a line under it, as in the tabs */
 html .seg:not(.gd-world):not(.gfv-world), html .rp-seg, html .mset-seg, html .sc-levels, html.dark .seg:not(.gd-world):not(.gfv-world), html.dark .rp-seg, html.dark .mset-seg {
