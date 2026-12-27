@@ -5117,15 +5117,6 @@ html .mset-seg button.on::after { left: 0; right: 0; }
 .unit-all-btn:active { filter: none; opacity: 0.6; }
 .sc-add, .sc-save { border-radius: 10px; background: var(--active-blue); color: #fff; }
 html.dark .sc-add, html.dark .sc-save { color: var(--bg-paper); }
-.home .home-backup { flex-direction: row; gap: 14px; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--kei); border-radius: 0; background: none; }
-.home-backup button { flex: none; min-height: 46px; padding: 0; border: 0; background: none; font-size: 0.86rem; color: var(--text-sub); cursor: pointer; }
-.home-backup button, .home-backup small { font-family: var(--gothic); }
-.home-backup button.primary { min-height: 38px; margin: 6px 0; padding: 0 16px; border-radius: 8px; background: var(--active-blue); font-weight: bold; color: #fff; }
-html.dark .home-backup button.primary { color: var(--bg-paper); }
-.home .home-backup { column-gap: 10px; }
-.home-backup #home-backup-later { padding: 0 6px; }
-.home .home-backup { flex-wrap: wrap; row-gap: 0; }
-.home-backup small { flex: 0 0 100%; margin: -4px 0 12px; font-size: 0.76rem; line-height: 1.6; color: var(--text-sub); }
 
 /* × : on a page of its own in a box, on a sheet from below without one */
 .quiz-close, .flash-close, .mk-close, .tt-x { position: relative; flex: none; width: 40px; height: 40px; padding: 0; border: 1px solid var(--border-light); border-radius: 8px; font-size: 0; }

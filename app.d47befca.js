@@ -8961,9 +8961,10 @@
         var last = parseInt(localStorage.getItem('jlptLastBackup'), 10);
         var days = last ? Math.floor((Date.now() - last) / 86400000) : null;
         if (last && days < BACKUP_REMIND_DAYS) return '';
-        return '<div class="hm-line home-backup" id="home-backup"><b>バックアップ</b><span>' + (last ? days + '日前' : '未保存') + '</span>' +
-            '<button id="home-backup-later">あとで</button><button id="home-backup-save" class="primary">保存する</button>' +
-            '<small>学習データは、この端末の中にだけ保存されています。</small></div>';
+        return '<div class="home-backup" id="home-backup">' +
+            '<div class="home-backup-text"><b>' + (last ? '前回のバックアップから' + days + '日たちました' : 'バックアップをとりましょう') + '</b>' +
+            '単語帳' + (myWords().length ? '（' + myWords().length + '語）' : '') + '・成績・メモは、この端末のブラウザの中にだけ保存されています。</div>' +
+            '<div class="home-backup-actions"><button id="home-backup-later">あとで</button><button id="home-backup-save" class="primary">保存する</button></div></div>';
     }
     function bindBackupReminder() {
         var save = document.getElementById('home-backup-save');
