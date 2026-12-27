@@ -2980,7 +2980,7 @@ var q={open:1},k;for(k in o||{})q[k]=o[k];return M.loft(S,0,s3Col(col),q);}
 function s3Limb(M,P,R,col,o){   // a limb through the points P, its thickness R at each (or [across, up]); its ends rounded
 var S=P.map(function(p,i){var r=R[i];return{p:p,r:r.length?r:[r,r],v:i/(P.length-1)};}),n=S.length,mr=0;S.forEach(function(q){mr=Math.max(mr,q.r[0],q.r[1]);});
 if(M.dp*mr<2.1){var q9={min:0.42,tp:Math.max(0.35,Math.min(1,S[n-1].r[0]/(S[0].r[0]+1e-6)))},k9,md=P[n>>1];for(k9 in o||{})if(k9!=='bump')q9[k9]=o[k9];return M.line(P,(S[0].r[0]+S[n-1].r[0]),s3Col(col)(1,0.2,0.9,0.5,md[0],md[1],md[2]),q9);}   // (finer than a point or two: a thread will do)
-function en(a,b,v){var d=[a.p[0]-b.p[0],a.p[1]-b.p[1],a.p[2]-b.p[2]],l=Math.hypot(d[0],d[1],d[2])||1,r=Math.max(a.r[0],a.r[1]);function q(k,w){return{p:[a.p[0]+d[0]/l*r*k,a.p[1]+d[1]/l*r*k,a.p[2]+d[2]/l*r*k],r:[a.r[0]*w,a.r[1]*w],v:v};}return[q(0.45,0.86),q(0.78,0.56),q(0.93,0.18)];}
+function en(a,b,v){var d=[a.p[0]-b.p[0],a.p[1]-b.p[1],a.p[2]-b.p[2]],l=Math.hypot(d[0],d[1],d[2])||1,r=Math.max(a.r[0],a.r[1]);function q(k,w){return{p:[a.p[0]+d[0]/l*r*k,a.p[1]+d[1]/l*r*k,a.p[2]+d[2]/l*r*k],r:a.r.map(function(e){return e*w;}),v:v};}return[q(0.45,0.86),q(0.78,0.56),q(0.93,0.18)];}
 if(M.dp*Math.max(S[0].r[0],S[0].r[1])>1.6)S=en(S[0],S[1],0).reverse().concat(S);if(M.dp*Math.max(S[S.length-1].r[0],S[S.length-1].r[1])>1.6)S=S.concat(en(S[S.length-1],S[S.length-2],1));
 var q={open:1},k;for(k in o||{})q[k]=o[k];return M.loft(S,0,s3Col(col),q);}
 function s3Eye(M,c,r,n,fn,o){   // an eye: a ball whose colour is told by where on it we look: x forward, y up, z out along n
@@ -3212,14 +3212,36 @@ s3Limb(M,[N0,[0.03,h+0.07,sw*0.05],[0.13,h+0.155,sw*0.18],[0.22,h+0.23,sw*0.34],
 // the walking legs, long and thin
 [[0.0,0.16,0.31,0.6],[-0.075,-0.27,0.34,0.55]].forEach(function(q,qi){var sf=Math.sin(t*4*w0+qi*2+sd)*0.05*w0,a=[q[0],h+0.005,0.03*sd],f=[q[1]+sf,0.012,q[2]*sd],k2=[s3L(q[0],q[1],q[3])+sf*0.5,h+0.115,q[2]*0.62*sd],e=[f[0]+(qi?-0.035:0.04),0.006,f[2]+0.035*sd];
 s3Limb(M,[a,mix(a,k2,0.3),k2],[0.016,0.0145,0.0095],G,sk);s3Limb(M,[mix(a,k2,0.97),mix(a,k2,1.02)],[0.0125,0.0115],GD,sk);s3Limb(M,[k2,f],[0.0095,0.0068],mix(G,GD,0.35),sk);s3Limb(M,[f,mix(f,e,0.5),e],[0.0068,0.0072,0.005],GD,sk);});
-// the forelegs, folded as if in prayer: the hip, the thigh with its groove of spines, the shin that shuts into it like a clasp knife
-var a=mix(N0,th,0.86);a=[a[0],a[1]-0.015,a[2]+0.022*sd];var ty=th[1],cx=[s3L(a[0]+0.045,a[0]+0.17,st),s3L(ty-0.185,ty-0.09,st),th[2]+0.055*sd],el=[s3L(cx[0]+0.165,cx[0]+0.24,st),s3L(cx[1]+0.115,cx[1]+0.055,st),th[2]+0.075*sd],tp=[s3L(cx[0]+0.075,el[0]+0.17,st),s3L(cx[1]+0.03,el[1]-0.03,st),th[2]+0.06*sd];
-s3Limb(M,[a,mix(a,cx,0.4),cx],[0.018,0.022,0.017],function(k,sn,cs,v){return mix(G,GL,s3S(0.1,0.7,cs*sd)*0.0+0.15);},sk);
-s3Limb(M,[mix(cx,el,-0.06),mix(cx,el,0.15),mix(cx,el,0.45),mix(cx,el,0.8),mix(cx,el,1.04)],[[0.011,0.013],[0.015,0.023],[0.0165,0.027],[0.0125,0.018],[0.009,0.011]],function(k,sn,cs,v){var c=mix(G,GL,0.25);return mix(c,[238,226,120],s3S(0.05,0.0,Math.abs(v-0.45)-0.02)*s3S(0.2,-0.2,sn)*0.0);},sk);
-s3Limb(M,[mix(el,tp,-0.04),mix(el,tp,0.3),mix(el,tp,0.85),tp],[0.0105,0.0135,0.0095,0.003],mix(G,GD,0.35),sk);
-var fd=[tp[0]-0.015+st*0.09,tp[1]-0.055+st*0.05,tp[2]+0.012*sd];M.line([mix(el,tp,0.82),mix(mix(el,tp,0.9),fd,0.5),fd],0.007,GD,{min:0.4,tp:0.5});
-if(fine)for(i=0;i<7;i++){var u=0.16+i*0.115,q=mix(cx,el,u),nx=-(el[1]-cx[1]),ny=el[0]-cx[0],nl=Math.hypot(nx,ny),ln=(i%2?0.017:0.026);nx/=nl;ny/=nl;[1,-1].forEach(function(z){M.line([[q[0]+nx*0.02,q[1]+ny*0.02,q[2]+0.006*z],[q[0]+nx*(0.02+ln*0.8)+0.005,q[1]+ny*(0.02+ln*0.8),q[2]+0.009*z]],0.0062,[74,58,30],{min:0.35,tp:0.15});});}
-if(fine)for(i=0;i<8;i++){var q2=mix(el,tp,0.1+i*0.1);M.line([q2,[q2[0]+0.004,q2[1]-0.017,q2[2]]],0.0045,[74,58,30],{min:0.3,tp:0.2});}
+// the forelegs, folded as if in prayer: the hip reaches down and forward, the stout thigh stands up from it, and the shin shuts down along the thigh's
+// under side like a clasp knife, spines against spines, its end a strong hook. In the strike all of it is flung forward and the shin opens.
+var a=mix(N0,th,0.88),nd=Math.sin(t*1.1+(sd>0?0:0.9))*0.035+(sd>0?0.06:-0.05);a=[a[0]+0.012,a[1]-0.012,a[2]+0.02*sd];
+function dr(g){return[Math.cos(g),Math.sin(g)];}
+var g1=s3L(-1.08+nd*0.4,-0.22,st),g2=s3L(0.98+nd,0.06,st),ph=s3L(0.36+nd*0.5,2.75,st),c1=dr(g1),d=dr(g2),v=[d[1],-d[0]],Lc=0.185,Lf=0.255,Lt=0.15;
+function at(p,q,r,z){return[p[0]+q[0]*r,p[1]+q[1]*r,z];}
+var cx=at(a,c1,Lc,th[2]+0.05*sd),kn=at(cx,d,Lf,th[2]+0.062*sd),tz=th[2]+0.05*sd,tv=[-d[0]*Math.cos(ph)+v[0]*Math.sin(ph),-d[1]*Math.cos(ph)+v[1]*Math.sin(ph)],fv=[-(d[0]*Math.sin(ph)+v[0]*Math.cos(ph)),-(d[1]*Math.sin(ph)+v[1]*Math.cos(ph))];   // (d: along the thigh; v: out from its under side; tv: along the shin; fv: the side of the shin that shuts on the thigh)
+var sz=s3S(170,55,M.dp),bz=1+0.28*sz,arm=s3Mat(sk,{ref:[-v[0],-v[1],0]}),DKS=[66,44,24],TIP=[34,22,16];
+function lp(u){return Math.min(1,Math.max(0,u));}
+// the hip, three-edged, finely toothed in front
+s3Limb(M,[a,mix(a,cx,0.2),mix(a,cx,0.55),mix(a,cx,0.9),cx],[[0.015,0.019],[0.0175,0.023],[0.0155,0.02],[0.013,0.0155],0.0125],function(k,sn,cs,w){return mix(G,GL,s3S(0.3,0.9,cs*sd)*0.0+0.12+s3S(-0.2,-0.8,sn)*0.35);},s3Mat(sk,{ref:[-c1[1]*-1,c1[0]*-1,0]}));
+s3Ell(M,cx,[0.0155,0.0155,0.0135],mix(G,GD,0.25),sk);
+// the thigh: thick toward its root, its back straight, its under side full
+var FP=[[-0.02,0.0105,0.013,0.013],[0.07,0.0145,0.017,0.024],[0.22,0.018,0.019,0.034],[0.4,0.0185,0.019,0.036],[0.6,0.016,0.017,0.029],[0.8,0.0125,0.014,0.02],[0.95,0.0105,0.0125,0.0145],[1.01,0.0095,0.011,0.012]];
+M.loft(FP.map(function(q){var c=mix(cx,kn,q[0]);return{p:c,r:[q[1]*bz,q[2]*bz,q[3]*bz],v:q[0]};}),0,function(k,sn,cs,w,x,y,z){var c=mix(G,GL,0.18+s3S(0.0,-0.8,sn)*0.35);c=mix(c,GD,s3S(0.75,0.98,sn)*0.35);if(fine)c=mix(c,GD,(rasN(x*60,y*60,z*60)-0.5)*0.35);return c;},arm);
+s3Ell(M,kn,[0.0128,0.0128,0.0118],mix(G,GD,0.3),sk);
+// the shin: a little bowed, and the hook at its end
+var K0=at(kn,v,0.006,s3L(kn[2],tz,0.4)),SB=[[0,0,0.0098],[0.18,0.004,0.0118],[0.5,0.0075,0.0118],[0.8,0.004,0.0105],[1,-0.003,0.0098]].map(function(q){return{p:[K0[0]+tv[0]*Lt*q[0]-fv[0]*q[1],K0[1]+tv[1]*Lt*q[0]-fv[1]*q[1],s3L(K0[2],tz,q[0])],r:q[2]};});
+s3Limb(M,SB.map(function(q){return q.p;}),SB.map(function(q){return[q.r*0.82*bz,q.r*bz];}),function(k,sn,cs,w){return mix(mix(G,GL,0.15),GD,s3S(0.7,1,w)*0.45);},s3Mat(sk,{ref:[-fv[0],-fv[1],0]}));
+var E0=SB[4].p,HK=[[0,0,0.0098],[0.35,0.03,0.0088],[0.72,0.2,0.0066],[0.98,0.52,0.004],[1.08,0.86,0.0011]].map(function(q){return{p:[E0[0]+(tv[0]*q[0]+fv[0]*q[1])*0.05,E0[1]+(tv[1]*q[0]+fv[1]*q[1])*0.05,E0[2]],r:q[2]};});
+s3Limb(M,HK.map(function(q){return q.p;}),HK.map(function(q){return[q.r*0.8*(1+0.75*sz),q.r*(1+0.75*sz)];}),function(k,sn,cs,w){return mix(mix(GD,DKS,0.35+0.5*sz),TIP,s3S(0.25-0.2*sz,0.85-0.3*sz,w));},{sp:0.9,gl:0.7,env:0.5,wrap:0.15});
+// its foot, thin and jointed, set on just above the hook and held away from it
+var T0=mix(SB[3].p,SB[4].p,0.55),td=[tv[0]*0.62-fv[0]*0.78,tv[1]*0.62-fv[1]*0.78],TP=[0,0.3,0.52,0.7,0.85,1].map(function(u){return[T0[0]+td[0]*0.125*u+tv[0]*0.03*u*u,T0[1]+td[1]*0.125*u+tv[1]*0.03*u*u-0.012*u*u,T0[2]+0.012*sd*u];});
+for(i=0;i<5;i++)s3Limb(M,[TP[i],mix(TP[i],TP[i+1],0.93)],[0.0044,0.0056-i*0.0004],mix(G,GD,0.4),sk);
+[1,-1].forEach(function(c){M.line([TP[5],[TP[5][0]+td[0]*0.012,TP[5][1]+td[1]*0.012,TP[5][2]+0.007*c],[TP[5][0]+td[0]*0.018,TP[5][1]+td[1]*0.018-0.005,TP[5][2]+0.009*c]],0.0035,DKS,{min:0.35,tp:0.3});});
+// the spines: along the under side of the thigh in two rows, long and short by turns, and a finer row on the shin, all leaning in upon what they hold
+function spine(b,dx,dy,ln,z0,z1,r){r*=1+1.5*sz;ln*=1+0.3*sz;if(M.dp<130){M.line([[b[0],b[1],z0],[b[0]+dx*ln,b[1]+dy*ln,z1]],r*1.9,mix(DKS,TIP,0.5),{min:0.75,tp:0.35});return;}var e=[b[0]+dx*ln,b[1]+dy*ln,z1];s3Limb(M,[[b[0],b[1],z0],[(b[0]*0.45+e[0]*0.55),(b[1]*0.45+e[1]*0.55),(z0+z1)/2],e],[r,r*0.72,r*0.16],function(k,sn,cs,w){return mix(mix(GL,DKS,0.25),TIP,s3S(0.15,0.75,w));},{sp:0.7,gl:0.65,env:0.35,wrap:0.2});}
+if(M.dp>32){for(i=0;i<13;i++){if(M.dp<130&&i%2)continue;var u=0.2+i*0.058,q=mix(cx,kn,u),fi=0;while(fi<FP.length-2&&FP[fi+1][0]<u)fi++;var rb=s3L(FP[fi][3],FP[fi+1][3],(u-FP[fi][0])/(FP[fi+1][0]-FP[fi][0]))*0.93,lg=i%2?0.6:1,b=at(q,v,rb,0);spine(b,v[0]*0.93-d[0]*0.36,v[1]*0.93-d[1]*0.36,0.0235*lg*(1-0.35*Math.max(0,u-0.6)),q[2]-0.008*sd,q[2]-0.0135*sd,0.0038*(0.7+0.3*lg));
+if(i%3===0&&i<11)spine(at(q,v,rb*0.95,0),v[0]*0.95-d[0]*0.3,v[1]*0.95-d[1]*0.3,0.029,q[2]+0.009*sd,q[2]+0.017*sd,0.0045);}
+if(fine)for(i=0;i<9;i++){if(M.dp<130&&i%2)continue;var u2=0.2+i*0.088,k2=Math.min(3,Math.floor(u2*4)),q2=null,f0=0;while(f0<3&&[0,0.18,0.5,0.8,1][f0+1]<u2)f0++;var uu=[0,0.18,0.5,0.8,1];q2=mix(SB[f0].p,SB[f0+1].p,(u2-uu[f0])/(uu[f0+1]-uu[f0]));var b2=at(q2,fv,SB[f0].r*0.85,0);[1,-1].forEach(function(c){spine(b2,fv[0]*0.8+tv[0]*0.6,fv[1]*0.8+tv[1]*0.6,0.0115+0.0045*u2,q2[2]+0.0035*c,q2[2]+0.0065*c,0.0029);});}}
 });
 // the head, a wide triangle that turns to look, all eyes
 var yw=Math.sin(t*0.6)*0.6,cy=Math.cos(yw),sy=Math.sin(yw),H=[th[0]+0.035,th[1]+0.045,th[2]];function HP(a,b,c){return[H[0]+a*cy-c*sy,H[1]+b,H[2]+a*sy+c*cy];}
