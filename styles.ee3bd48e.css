@@ -3129,7 +3129,7 @@
         .word-item.word-item-focus { animation: wordItemFocus 1.8s ease-out; }
         @keyframes wordItemFocus { 0%, 35% { box-shadow: 0 0 0 3px var(--active-blue); background: var(--accent-soft); } 100% { box-shadow: var(--shadow); } }
         .home-word-meaning { grid-column: 1 / -1; font-size: 0.88rem; color: var(--text-sub); display: none; }
-        .home-word.revealed .home-word-meaning { display: block; }
+        .home-word.revealed .home-word-meaning { display: block; white-space: pre-line; }
         .home-word.revealed .home-word-hint { display: none; }
         .day-cell { position: relative; }
 
@@ -3138,19 +3138,23 @@
         html.dark .home { --ai: #9dbfe3; --kei: #363b44; }
         .home .home-hello { margin: 0 0 10px; font: 0.88rem/1.5 var(--mincho); color: var(--text-sub); }
         .home .gd-card#gd-card { margin: 0 0 15px; border: 0; border-radius: 0; }
-        .hm-label { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; padding-bottom: 13px; font-family: var(--mincho); color: var(--text-main); }
+        .hm-label { display: grid; grid-template-columns: minmax(116px, auto) minmax(0, 1fr); margin-bottom: 11px; border: 1px solid var(--k-ink); font-family: var(--mincho); color: var(--text-main); }      /* --k-…: crestSet */
+        html.dark .hm-label { border-color: var(--k-pale); }
         .hm-label *, .hm-line, .hm-line * { font-family: var(--mincho); }
-        .hm-label small { display: block; font-size: 0.86rem; line-height: 1.5; white-space: nowrap; }
-        .hm-label small.d { font-size: 0.78rem; color: var(--text-sub); }
-        .hm-label #home-exam { padding-top: 3px; }          /* (its first and last lines level with those of a quote of three lines) */
+        .hm-label small { display: block; font-size: 0.76rem; line-height: 1.5; white-space: nowrap; }
+        .hm-label small.d { font-size: 0.69rem; }
+        .hm-label #home-exam { display: flex; flex-direction: column; justify-content: center; padding: 8px 6px 7px; text-align: center; color: #fff;
+            background: radial-gradient(ellipse 66% 52% at 50% 50%, var(--k-clear) 48%, var(--k-none)), var(--k-pat) center / var(--k-size), var(--k-ink); }
+        .hm-label #home-exam > * { text-shadow: 0 0 2px var(--k-ink), 0 0 2px var(--k-ink), 0 0 3px var(--k-ink), 0 0 4px var(--k-ink), 0 0 5px var(--k-ink); }      /* (the pattern keeps clear of the letters) */
         .hm-label #home-exam[role] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
         .hm-label p { margin: 0; }
-        .hm-label .n { display: flex; align-items: baseline; gap: 5px; margin: 3px 0 5.5px; white-space: nowrap; }
-        .hm-label .n b { font-weight: normal; font-size: 3rem; line-height: 1; letter-spacing: -0.02em; color: var(--pen); }
+        .hm-label .n { display: flex; align-items: baseline; justify-content: center; gap: 5px; margin: 5px 0 8px; white-space: nowrap; }
+        .hm-label .n b { font-weight: normal; font-size: 2.85rem; line-height: 1; letter-spacing: -0.02em; }
         .hm-label .w { margin: 7px 0 6px; }
         .hm-label .w.big { font-size: 1.3rem; }
-        .hm-label button { display: block; margin: 0; padding: 4px 0; border: 0; background: none; font: 0.9rem/1.4 var(--mincho); color: var(--ai); cursor: pointer; }
-        .exam-quote { --k: 1; display: flex; flex-direction: column; contain: size; min-height: 6.22rem; cursor: pointer; font-size: calc(0.9rem * var(--k)); line-height: 1.75; -webkit-tap-highlight-color: transparent; }
+        .hm-label button { display: block; margin: 0; padding: 4px 0; border: 0; background: none; font: 0.86rem/1.4 var(--mincho); color: inherit; cursor: pointer; }
+        .hm-label #home-exam button { width: 100%; }
+        .exam-quote { --k: 1; display: flex; flex-direction: column; contain: size; box-sizing: border-box; min-height: 6.9rem; padding: 8px 12px 7px 14px; cursor: pointer; font-size: calc(0.9rem * var(--k)); line-height: 1.75; -webkit-tap-highlight-color: transparent; }
         .exam-quote span { display: inline-block; text-indent: 0; }
         .exam-quote.grow { contain: none; }          /* its height is that of the days and the date beside it, never its own (examQuoteFit) */
         .exam-quote.long { font-size: calc(0.82rem * var(--k)); line-height: 1.52; }
@@ -3159,7 +3163,7 @@
         .exam-quote.big > p:first-child { font-size: calc(1.32rem * var(--k)); line-height: 1.6; letter-spacing: 0.03em; }
         .exam-quote .gl { margin-top: 1px; font-size: calc(0.75rem * var(--k)); line-height: 1.58; color: var(--text-sub); }
         .exam-quote .gl.br { text-indent: -0.5em; }                     /* (a bracket is half blank: without the blank the edges are level) */
-        .exam-quote .who { margin-top: auto; text-align: right; font-size: 0.8rem; line-height: 1.46; color: var(--text-sub); }      /* level with the date */
+        .exam-quote .who { margin-top: auto; text-align: right; font-size: 0.76rem; line-height: 1.46; color: var(--text-sub); }      /* level with the date */
         .exam-quote .who.br { margin-right: -0.4em; }
         .hm-msg { margin: 0 0 13px; font: 0.84rem/1.35rem var(--mincho); text-align: center; color: var(--active-blue); white-space: nowrap; word-break: auto-phrase; }      /* one line: examMsgFit */
         .home .home-backup { margin: 2px 0 14px; }

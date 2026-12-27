@@ -2709,7 +2709,7 @@
                 if (!w) return '';
                 return '<div class="home-word" id="home-word" data-id="' + w.id + '" role="button" tabindex="0" aria-label="単語帳で「' + escapeHtml(w.word) + '」を見る">' +
                     '<span class="home-word-label">今日の単語<span class="home-word-go">単語帳へ ›</span></span><span class="home-word-text">' + entryWordHtml(w) + '</span>' +
-                    '<span class="home-word-meaning">' + (meaningText(w) ? escapeHtml(meaningText(w)) : '（意味・メモなし）') + '</span><button class="home-word-hint" id="home-word-reveal">意味を見る</button></div>';
+                    '<span class="home-word-meaning">' + escapeHtml(meaningText(w)) + '</span><button class="home-word-hint" id="home-word-reveal">意味を見る</button></div>';
             })() +
             '';
 
@@ -17265,6 +17265,33 @@
         return '<div class="exam-quote' + (g ? ' mean' + (n > 12 ? ' line' : '') : short ? ' big' : n > 36 ? ' long' : '') + '" id="exam-quote" role="button" tabindex="0" title="タップで次の言葉"><p>' + ph(q.text) + '</p>' +
             (g ? '<p class="gl' + (g[0] === '「' ? ' br' : '') + '">' + ph(g) + '</p>' : '') + '<p class="who' + (q.book ? ' br' : '') + '">' + q.who + (q.book || '') + '</p></div>';
     }
+    // The panel behind the days left: a 和柄 of the pattern book (WAGARA) in a colour of the season (the garden's: from the 1st of March,
+    // June, September and December). A new one every day, each pattern once before one comes again; a flower only in its own season.
+    var CREST_INKS = { winter: ['#22395c', '#982b38', '#2f5a45'], spring: ['#b0446a', '#55792f', '#69569a'],      // 紺・椿・松 / 今様・若緑・菫
+                       summer: ['#284a72', '#17708a', '#1d7058'], autumn: ['#b03a26', '#70375f', '#846012'] };    // 藍・浅葱・青竹 / 紅葉・葡萄・朽葉
+    var CREST_FLOWERS = { sakura: 'spring', ume: 'winter', baika: 'winter', kiku: 'autumn', kikuchirashi: 'autumn', kikumon: 'autumn' };
+    var CREST_SIZE = { ichimatsu: 0.52, kanoko: 0.78, hishi: 0.85, kuginuki: 0.78, kagome: 0.85, sakura: 0.52, ume: 0.52, kiku: 0.56, kikuchirashi: 0.42, sanshokuuroko: 0.24,
+                       seigaiha: 0.72, asanoha: 0.72, kikumon: 0.72, shippo: 0.68, uroko: 0.68, kikkohanabishi: 0.66 };       // of the tile; the others 0.6
+    var CREST_DEPTH = { sakura: 0.36, ume: 0.36, kiku: 0.36, kikuchirashi: 0.27, kikumon: 0.27 };                               // how light it is drawn; the others 0.2 (fill), 0.34 (line)
+    function crestOf(date) {
+        var m = date.getMonth(), y = date.getFullYear(), s = ['winter', 'spring', 'summer', 'autumn'][Math.floor((m + 1) % 12 / 3)];
+        var first = Date.UTC(m < 2 ? y - 1 : y, { winter: 11, spring: 2, summer: 5, autumn: 8 }[s], 1), k = Math.round((Date.UTC(y, m, date.getDate()) - first) / 864e5);
+        var pool = WAGARA.filter(function(w) { return !CREST_FLOWERS[w[0]] || CREST_FLOWERS[w[0]] === s; }), n = pool.length, tail = [], order;
+        for (var c = 0; c <= Math.floor(k / n); c++) {                // the pool shuffled anew for each round, the same on every device
+            var seed = (first / 864e5 * 31 + c * 7919) >>> 0; order = pool.slice();
+            for (var i = n - 1; i > 0; i--) { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; var j = Math.floor(seed / 4294967296 * (i + 1)), x = order[i]; order[i] = order[j]; order[j] = x; }
+            for (var h = 0; h < 5; h++) while (tail.indexOf(order[h]) > -1) order.push(order.splice(h, 1)[0]);       // (not one of the last five of the round before)
+            tail = order.slice(-5);
+        }
+        return { season: s, w: order[k % n], ink: CREST_INKS[s][(k + Math.floor(k / n)) % 3] };
+    }
+    function crestSet() {
+        var L = document.querySelector('.hm-label'); if (!L) return;
+        var c = crestOf(parseYmd(getTodayDateString())), w = c.w, k = CREST_SIZE[w[0]] || 0.6, fg = wgMix('#ffffff', c.ink, CREST_DEPTH[w[0]] || (w[4] === 'fill' ? 0.2 : 0.34));
+        L.style.setProperty('--k-ink', c.ink); L.style.setProperty('--k-clear', c.ink + 'e6'); L.style.setProperty('--k-none', c.ink + '00'); L.style.setProperty('--k-pale', wgMix(c.ink, '#ffffff', 0.72));
+        L.style.setProperty('--k-pat', 'url("data:image/svg+xml,' + encodeURIComponent(w[7].replace(/__F__/g, fg).replace(/__B__/g, c.ink)) + '")');
+        L.style.setProperty('--k-size', (w[5] * k).toFixed(2) + 'px ' + (w[6] * k).toFixed(2) + 'px');
+    }
     // Under the garden, like the label beside a picture: the days left on the left (a tap opens the record of results, JLPTの成績), the
     // quote on the right, the line of advice under them.
     function examLabelHtml() {
@@ -17298,11 +17325,11 @@
     function examQuoteFit() {
         var q = document.getElementById('exam-quote'); if (!q || !q.clientHeight) return;
         var p = q.firstChild, g = q.querySelector('.gl'), rows = function(e) { return Math.round(e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight)); };
-        q.classList.remove('grow');
+        q.classList.remove('grow'); var low = parseFloat(getComputedStyle(q).paddingBottom) - 1;
         // first, with a meaning, down to 88%: the quote on one line and the meaning on two; then whatever fits
         for (var pass = g ? 0 : 1; pass < 2; pass++) for (var k = 100; k >= (pass ? 60 : 88); k -= 2) {
             q.style.setProperty('--k', k / 100);
-            if (q.scrollHeight <= q.clientHeight && q.scrollWidth <= q.clientWidth + 8 &&       // (the bracket after a book's name stands half out)
+            if (q.lastChild.getBoundingClientRect().bottom <= q.getBoundingClientRect().bottom - low && q.scrollWidth <= q.clientWidth + 8 &&       // (the bracket after a book's name stands half out)
                 (pass || rows(p) < 2 && rows(g) < 3)) return;
         }
         q.classList.add('grow');
@@ -17311,7 +17338,7 @@
     window.addEventListener('resize', examFit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(examFit);
     function bindExamLabel() {
-        examMsgFit();
+        crestSet(); examMsgFit();
         var setup = document.getElementById('home-exam-setup'), rec = document.getElementById('exam-record'), next = document.getElementById('exam-set-next'), card = document.getElementById('home-exam');
         if (setup) setup.addEventListener('click', function() { showSettings(); setShowRow(document.getElementById('set-exam-date')); });
         if (rec) rec.addEventListener('click', openScores);
@@ -17598,10 +17625,12 @@
 
     // ---------- Home touches ----------
     function todaysWord() {
-        if (!wordList.length) return null;
+        var defined = function(k) { return wordList.filter(function(e) { return String(e[k] || '').trim(); }); };
+        var pool = defined('meaning'); if (!pool.length && getSetting('showKorean', true)) pool = defined('ko');          // only a word with a definition
+        if (!pool.length) return null;
         var key = getTodayDateString(), h = 0;
         for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
-        return wordList[h % wordList.length];
+        return pool[h % pool.length];
     }
     function dueByDay() {
         var map = {};
