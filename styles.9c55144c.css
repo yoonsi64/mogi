@@ -1616,14 +1616,6 @@
         .flash-done-stats { font-size: 1rem; }
         .flash-done-note { font-size: 0.8rem; color: var(--text-sub); max-width: 280px; line-height: 1.6; }
         .flash-done-btn { margin-top: 8px; padding: 12px 24px; border-radius: 10px; border: 1px solid var(--border-light); background: var(--surface); color: var(--text-main); font-weight: bold; }
-        .flash-start { width: 100%; display: flex; align-items: center; justify-content: space-between; margin: 4px 0 10px; padding: 12px 16px; border: none; border-radius: var(--radius); background: var(--active-blue); color: #fff; font-weight: bold; font-size: 1rem; }
-        .flash-start:disabled { opacity: 0.4; }
-        .flash-starts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 10px; }
-        .wl-modes { margin: 4px 0 10px; }
-        .wl-modes-label { font-size: 0.72rem; font-weight: bold; color: var(--text-sub); letter-spacing: 0.1em; margin: 8px 0 4px; }
-        .wl-modes .flash-starts { margin: 0; }
-        .flash-start.game { background: var(--surface); color: #b8312f; box-shadow: inset 0 0 0 2px #b8312f; }
-        html.dark .flash-start.game { color: #ff8a8a; box-shadow: inset 0 0 0 2px #ff8a8a; }
         .wq-card { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 18px 16px; border: 1px solid var(--border-light); border-radius: 16px; background: var(--surface); overflow-y: auto; position: relative; }
         .wq-dir { font-size: 0.75rem; font-weight: bold; color: var(--text-sub); }
         .wq-prompt { text-align: center; padding: 10px 4px 6px; }
@@ -1860,9 +1852,6 @@
         .wq-res-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
         @media (prefers-reduced-motion: reduce) { .wq-tile.done.pop::after { display: none; } .wq-tile.enter, .wq-tile.pop, .wq-tile.done.pop, .wq-grade, .wq-best, .wq-chip, .wq-stamp, .wq-clear, #wq-clock.low, #wq-clock.bump, .wq-timeup, .wq-card.wq-shake { animation: none; } .wq-ring-fg { transition: none; } }
         .wq-note { font-size: 0.78rem; color: var(--text-sub); text-align: center; }
-        .flash-starts .flash-start { flex: 1; min-width: 0; margin: 0; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 14px; }
-        .flash-start.write { background: var(--surface); color: var(--active-blue); box-shadow: inset 0 0 0 2px var(--active-blue); }
-        html.dark .flash-start.write { color: var(--active-blue); }
         .write-input { width: 100%; min-height: 96px; resize: vertical; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: 10px; background: var(--bg-paper); color: var(--text-main); font: inherit; font-size: 1rem; line-height: 1.6; }
         .write-input:focus { outline: 2px solid var(--active-blue); outline-offset: 1px; }
         .write-compare { width: 100%; display: flex; flex-direction: column; gap: 8px; text-align: left; }
@@ -1873,8 +1862,6 @@
         .write-box div { white-space: pre-line; line-height: 1.7; }
         .write-kr { color: var(--text-sub); font-size: 0.9rem; }
         .flash-card.write-card { justify-content: flex-start; overflow-y: auto; }
-        .flash-start-sub { font-size: 0.8rem; opacity: 0.9; }
-        html.dark .flash-start { color: #0d1117; }
         .wordlist-tools { display: flex; gap: 8px; margin-bottom: 8px; }
         .wordlist-tools input { flex: 1; min-width: 0; padding: 9px 10px; font-size: 0.9rem; border: 1px solid var(--border-light); background: var(--surface); color: var(--text-main); border-radius: 8px; }
         #wordlist-search { flex: 1.25; padding-left: 36px; border-radius: 8px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") no-repeat 12px 50% / 17px 17px; }
@@ -1960,7 +1947,6 @@
         .wl-sd .c { font-size: 0.62rem; color: var(--bk-red); }
         .wl-sd.empty { opacity: .4; cursor: default; }
         .wl-sd.on { border-color: var(--bk-red); box-shadow: inset 0 0 0 1px var(--bk-red); }
-        .wl-book.closed .wl-sched { display: none; }
         /* 単語帳を選ぶ as library cards */
         .wl-shelf-list { display: flex; flex-direction: column; }
         .wl-shelf.lib-card { margin-bottom: 8px; --bk-red: var(--lib-color); --bk-yel: var(--lib-color); }
@@ -2010,16 +1996,10 @@
         @media (prefers-reduced-motion: reduce) { .pk-dim, .pk-box { transition: none; } }
         ko-t { pointer-events: none; word-break: keep-all; overflow-wrap: anywhere; }          /* 한글 inside Japanese text: see koText */
         .wl-shelf-check { flex-shrink: 0; color: var(--active-blue); font-weight: bold; font-size: 1.15rem; line-height: 1; }
-        .wl-shelf .lib-body { padding: 8px 10px 10px; }
-        .wl-shelf .wl-sched { padding: 0; }
-        .wl-shelf .lib-info { margin-top: 10px; }
         /* the day line keeps one height whether days are chosen or not; the chosen days beside the 学習 label */
         .wl-sd-sel { height: 28px; min-height: 28px; }
         .wl-sd-sel span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .wl-sd-clear { padding: 2px 10px; line-height: 1.5; }
-        .wl-modes-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .wl-scope { margin-left: 8px; color: var(--active-blue); letter-spacing: 0.02em; }
-        .flash-starts .flash-start-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
         /* the review card as in Anki: the front where it was, a rule, the answer under it; solid grade buttons in one bar */
         .flash-card.anki { justify-content: flex-start; gap: 0; padding-top: clamp(44px, 11vh, 110px); }
         .flash-card.anki .flash-word { font-size: clamp(2.4rem, 11vw, 3.4rem); font-weight: 600; line-height: 1.45; }
@@ -5020,3 +5000,29 @@ button.gx-simrow::after { content: '›'; position: absolute; right: 2px; top: 5
 .mistake-explanation > div > span { color: var(--correct-color); }          /* (正解: in the colour of a right answer) */
 /* 解説リーダー (開発者メニュー): the same frame */
 .exr-a .explain-card { border: 1px solid var(--border-light); border-left: 3px solid var(--active-blue); border-radius: 10px; background: var(--surface); }
+/* ===== 単語 › 単語帳: the shelf (swiped; the book in the middle is the one in use), then studying, then the words ===== */
+.wl-decks { margin: 0; }
+.bs { margin: 0 -16px; border-bottom: 1.5px solid var(--text-main); overflow: hidden; }
+.bs-track { display: flex; align-items: flex-end; gap: 6px; height: 176px; padding: 0 calc(50% - 42px); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
+.bs-track::-webkit-scrollbar { display: none; }
+.bs-bk { flex: none; position: relative; width: 84px; padding: 0; border: 0; background: none; scroll-snap-align: center; }
+.bs-in { display: block; transform-origin: 50% 100%; will-change: transform; }
+.bs-bk .lib-cover { display: flex; width: 100%; height: auto; aspect-ratio: 3 / 4.2; margin: 0; border: 0; border-radius: 3px 3px 0 0; box-shadow: 0 0 0 0.5px rgba(20,30,45,0.25), 0 2px 10px rgba(20,30,45,0.18); overflow: hidden; }
+.bs-bk .wl-my-cover { align-items: center; padding: 0; background: linear-gradient(90deg, rgba(0,0,0,0.2) 5px, transparent 5px), var(--active-blue); }
+.bs-bk .wl-my-cover::before { display: none; } .bs-bk .wl-my-cover span { font-family: var(--mincho, serif); font-size: 1.05rem; line-height: 1.5; text-align: center; letter-spacing: 0.06em; }
+html.dark .bs-bk .wl-my-cover span { color: var(--bg-paper); }
+.bs-say { margin-top: 16px; text-align: center; }
+.bs-say h3 { margin: 0; font: bold 1.08rem/1.45 var(--mincho, serif); color: var(--text-main); }
+.bs-say p { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 18px; min-height: 44px; margin: 0; font-size: 0.82rem; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.bs-range { min-height: 44px; padding: 0; border: 0; background: none; color: var(--active-blue); font: inherit; font-weight: bold; } .bs-range i { display: inline-block; margin-left: 5px; font-style: normal; transition: transform 0.2s; } .bs-range[aria-expanded="true"] i { transform: rotate(90deg); }
+.bs-days { margin: 2px 0 14px; --bk-red: var(--active-blue); --lib-color: var(--active-blue); } .bs-days .wl-sched { padding: 0; } .bs-days .lib-info { margin-top: 10px; }
+.bs-days .wl-sd-sel { height: 40px; } .bs-days .wl-sd-clear { min-height: 40px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--active-blue); font-size: 0.8rem; font-weight: bold; }
+.wl-modes { margin: 6px 0 22px; }
+.wl-modes button { border: 0; background: none; color: var(--text-main); font: inherit; text-align: left; } .wl-modes button:disabled { opacity: 0.4; } .wl-modes button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#flash-start { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; min-height: 52px; padding: 8px 14px; border-radius: 10px; background: var(--active-blue); color: #fff; } html.dark #flash-start { color: var(--bg-paper); }
+#flash-start b { flex: none; font-size: 1rem; } #flash-start span { min-width: 0; font-size: 0.84rem; opacity: 0.92; font-variant-numeric: tabular-nums; }
+.bs-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 18px; border-top: 1px solid var(--border-light); }
+.bs-modes button { min-width: 0; min-height: 66px; padding: 12px 6px 12px 16px; border-bottom: 1px solid var(--border-light); } .bs-modes button:nth-child(odd) { padding-left: 2px; border-right: 1px solid var(--border-light); }
+.bs-modes b { display: block; font-size: 0.96rem; line-height: 1.4; } .bs-modes span { display: block; margin-top: 1px; font-size: 0.78rem; color: var(--text-sub); }
+#wl-all b { color: var(--active-blue); } #wl-all i { margin-left: 5px; font-style: normal; }
+#wordlist-view.decks-all > :not(#wl-decks) { display: none !important; }
