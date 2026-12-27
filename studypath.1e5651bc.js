@@ -343,7 +343,7 @@ window.MogiStudyPath = (function() {
     // where it stands inside its 難易度 (metascore.*.js; 35, 65 and 90 are the cuts between 難易度 2, 3, 4 and 5), and its level
     // runs across the ten levels of that 難易度 instead of sitting in their middle: 難度 35 → 29, 50 → 34, 65 → 39, 90 → 49.
     // A question that was not measured (the older half of the banks, all of 難易度 1 and 2, the 教材) stays in the middle.
-    var META_SRC = 'metascore.939ee0bf.js', META = null, metaWait = null, META0 = { w: {}, f: {}, c: {}, p: {}, q: {}, x: {} };          // (x: what the 実力チェック does not ask: { w, f, c, q } by the same keys)
+    var META_SRC = 'metascore.0a8d1a1a.js', META = null, metaWait = null, META0 = { w: {}, f: {}, c: {}, p: {}, q: {}, x: {} };          // (x: what the 実力チェック does not ask: { w, f, c, q } by the same keys)
     function metaLoad(cb) {
         if (META) { cb(); return; }
         if (metaWait) { metaWait.push(cb); return; }
