@@ -16559,6 +16559,7 @@
         if (window.MogiStudyPath && MogiStudyPath.isOpen()) d++;          // 合格への道, a page on ホーム
         if (navOverlayOpen()) d++;
         if (scoresOpen()) d += scoreFormOpen() ? 2 : 1;
+        if (typeof omkDepth === 'function') d += omkDepth();
         if (pickNow) d++;
         if (deckAllOpen()) d++;          // すべての単語帳, over the shelf
         if (typeof dictPanelOpen === 'function' && dictPanelOpen()) d++;
@@ -16615,6 +16616,7 @@
         if (confirmO.classList.contains('active')) { document.getElementById('confirm-cancel').click(); return; }
         var textO = document.getElementById('text-overlay');
         if (textO.classList.contains('active')) { document.getElementById('text-cancel').click(); return; }
+        if (typeof omkDepth === 'function' && omkDepth()) { omkBackOne(); return; }
         if (scoresOpen()) { if (scoreFormOpen()) renderScoreList(); else closeScores(); return; }
         if (mockOpen()) { if (mockGridOpen()) closeMockGrid(); else closeMock(); return; }
         if (document.getElementById('word-sheet').classList.contains('active')) { closeWordSheet(); return; }

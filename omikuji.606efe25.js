@@ -879,6 +879,10 @@
             }
         }
     }
+    // for the phone's Back (navDepth, navBackOneLevel): how many of its windows are open, and closing the one on top
+    function omkViewerOn() { return document.querySelector('#omk-viewer:not(.off)'); }
+    function omkDepth() { return (omkOverlay ? 1 : 0) + (omkViewerOn() ? 1 : 0) + (omk3dOpen ? 1 : 0); }
+    function omkBackOne() { var v = omkViewerOn(); if (omk3dOpen) omkClose3D(); else if (v) v.click(); else closeOmikuji(); }
     function homeIsShowing() { var h = document.getElementById('omk-home'); return !!(h && h.offsetParent && h.getClientRects().length); }
     function omkKey(e) { if (e.key === 'Escape') closeOmikuji(); }
     function openOmikuji(pastKey) {
