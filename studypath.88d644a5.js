@@ -35,7 +35,7 @@
 //                             g, w: the two quizzes' counts of questions answered when the day began, bn / rn: 教材 / 読解
 //                             questions asked for, nn: new patterns asked for, ge: the patterns chosen, wa: the weaker area,
 //                             bw: [[kind of question, % right]] for 苦手を練習, mr: the 模擬試験 to look back at,
-//                             miss: days before it with nothing done, lc: 1 a lighter day was taken / 2 not, go: studying on a day off,
+//                             tr: the チューター's reviews due when the day began, miss: days before it with nothing done, lc: 1 a lighter day was taken / 2 not, go: studying on a day off,
 //                             au: 1 a day of おまかせ, qg / qk / qv: questions of its 文法 / 漢字 / 語彙 quiz } } }
 // and, while a 実力チェック is being taken, in jlptStudyPathTest.
 // The test day is the app's own 試験日 (設定): making a plan sets it, and a change made there moves the plan.
@@ -175,6 +175,9 @@ window.MogiStudyPath = (function() {
         ".sr .sp-row:first-child { padding-top: 12px; } .sr .sp-row:last-child { padding-bottom: 12px; }",
         ".sr .sp-st { border: 1.4px solid var(--ai); background: var(--bg-paper); } .sr .sp-st.on { border-color: var(--ai); background: var(--ai); color: var(--bg-paper); }",
         ".sr .sp-t b { font-weight: bold; }",
+        ".sr .sp-row { grid-template-columns: 28px minmax(0, 1fr) 40px 10px; } .sr .sp-m { min-width: 0; }",          // (how far it is stands under each: a line, as everywhere, and the count at the end of it)
+        ".sp-pr { grid-column: 2; height: 4px; margin-top: 9px; border-radius: 2px; background: var(--kei); overflow: hidden; } .sp-pr i { display: block; height: 100%; border-radius: 2px; background: var(--ai); }",
+        ".sp-pn { grid-column: 3 / 5; margin-top: 9px; font-size: 0.8rem; line-height: 1; color: var(--usu); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }",
         ".sr-days { margin-top: 16px; } .sr-days svg { display: block; width: 100%; }",
         ".sr-days .n { font: 600 13px var(--mn); fill: var(--ai); } .sr-days .n.on { fill: var(--shu); }",
         ".sr-days .m { font: 500 9.5px 'Helvetica Neue', Arial, sans-serif; fill: var(--usu); }",
@@ -500,7 +503,7 @@ window.MogiStudyPath = (function() {
         var saved = loadJSON('jlptDeck_' + id, []), t = tday(), seen = 0, due = 0, did = 0;
         (Array.isArray(saved) ? saved : []).forEach(function(e) {
             var st = e && e.srs; if (!st || !st.state || st.state === 'new') return;
-            seen++; if (!e.due || e.due <= t) due++; if (st.last === t) did++;
+            seen++; if (!e.due || e.due <= t) due++; else if (st.last === t) did++;          // (did: gone through today, and not to come again today)
         });
         var lim = getSetting('srsNewPerDay', 20), rec = getSetting('srsNewDay_' + id, null), left = lim === 0 ? Infinity : Math.max(0, lim - (rec && rec.d === t ? rec.n : 0));
         return { title: d.title, total: d.words.length, seen: seen, fresh: Math.min(Math.max(0, d.words.length - seen), left), due: due, did: did };
@@ -517,71 +520,86 @@ window.MogiStudyPath = (function() {
     function partLabel(p) { return (p.lib.short || p.lib.title) + ' › ' + placeLabel(p.lib, p.w, p.d); }
     // a part of a few questions only (an 例題, one passage) is opened with the rest of its section, in order (まとめて解く)
     function openPart(p) { if (p.lib.units && p.d !== 'unit' && unitQuestions(p.lib.id, p.w, p.d).length < 5 && daysIn(p.lib, p.w) > 1) startDay(p.w, 'unit', p.lib.id); else startDay(p.w, p.d, p.lib.id); }
-    // one thing of today: { id, title, sub, min, short, done }. lite (ホーム): only what the card shows
+    // a チューター session, by its name: [patterns or questions learnt, how many], null before it is begun
+    function tutorPr(title) { var s = tutorStore().s.filter(function(x) { return x.t === title; })[0]; return s && s.n > 0 ? [s.end ? s.n : s.dn || 0, s.n] : null; }
+    // a 文字・語彙クイズ left in the middle (kq: the one of 漢字), as far as it has come
+    function vqPr(kq, n) {
+        var S = loadJSON(VQ_RESUME_KEY, null), it = S && Array.isArray(S.items) ? S.items : [];
+        return it.length && it.every(function(k) { return /^y/.test(k); }) === kq ? Math.min(n, S.pos || 0) : 0;
+    }
+    // the 模擬試験 begun and not finished: [questions answered, questions]
+    function mockPr() {
+        var id = Object.keys(mockStore).filter(function(k) { var s = mockStore[k]; return s && !s.done && s.a && Object.keys(s.a).length; })[0], lb = mockLibs()[0];
+        return id ? [Object.keys(mockStore[id].a).length, mockItems(id).length] : [0, lb ? mockItems(lb.id).length : 0];
+    }
+    // one thing of today: { id, title, sub, min, short, done, pr: how far it is, [done, of how many] }. lite (ホーム): only what the card shows
     function stateOf(P, R, id, rv, lite) {
         var key = tday(), s = { id: id, done: false, sub: '' }, ans, part, n;
         if (id === 'words') {
             var D = deckState(P.deck) || { title: '', fresh: 0, due: 0, did: 0 };
             s.done = D.fresh + D.due === 0;
-            s.title = (R.au ? '語彙　' : '単語　') + ([D.fresh ? '新しい語 ' + D.fresh : '', D.due ? '復習 ' + D.due : ''].filter(Boolean).join('・') || '今日のカード'); s.sub = D.title + ' › カードで復習'; s.min = 10; s.short = '単語のカード';
+            s.title = (R.au ? '語彙　' : '単語　') + ([D.fresh ? '新しい語 ' + D.fresh : '', D.due ? '復習 ' + D.due : ''].filter(Boolean).join('・') || '今日のカード'); s.sub = D.title + ' › カードで復習'; s.min = 10; s.short = '単語のカード'; s.pr = [D.did, D.did + D.fresh + D.due];
         } else if (id === 'tnew') {
             s.done = tutorEnded(tutorTitle(key)); n = R.ge ? R.ge.length : R.nn;
-            s.title = (R.au ? '文法　' : '文型　') + '新しい文型 ' + n + 'つ'; s.sub = R.ge ? R.ge.join('・') : R.au ? 'レベル' + lvR(P, 'g') + '・チューター' : 'チューター › 説明カードと確認'; s.min = n * 2; s.short = '文型 ' + n + 'つ（チューター）';
+            s.title = (R.au ? '文法　' : '文型　') + '新しい文型 ' + n + 'つ'; s.sub = R.ge ? R.ge.join('・') : R.au ? 'レベル' + lvR(P, 'g') + '・チューター' : 'チューター › 説明カードと確認'; s.min = n * 2; s.short = '文型 ' + n + 'つ（チューター）'; s.pr = tutorPr(tutorTitle(key)) || [0, n];
         } else if (id === 'trev') {
             var due = tutorDueKeys().length;
-            s.done = !due; s.title = '文型と言葉の復習' + (due ? '　' + due + '項目' : ''); s.sub = 'チューター › 復習'; s.min = 5; s.short = 'チューターの復習';
+            s.done = !due; s.title = '文型と言葉の復習' + (due ? '　' + due + '項目' : ''); s.sub = 'チューター › 復習'; s.min = 5; s.short = 'チューターの復習'; if (!(R.tr >= due)) R.tr = due; s.pr = [R.tr - due, R.tr];          // (R.tr: as many as there were when the day began)
         } else if (id === 'mrev') {
             s.done = tutorEnded(mrevTitle(R.mr.end)); if (s.done && P.mrev !== R.mr.end) { P.mrev = R.mr.end; save(P); }
-            s.title = '模擬試験の見直し　' + R.mr.m.length + '問'; s.sub = R.mr.n > R.mr.m.length ? 'チューター › まちがえた' + R.mr.n + '問のうち' : 'チューター › まちがえた語彙・文法'; s.min = Math.min(20, R.mr.m.length * 2); s.short = '模擬試験の見直し';
+            s.title = '模擬試験の見直し　' + R.mr.m.length + '問'; s.sub = R.mr.n > R.mr.m.length ? 'チューター › まちがえた' + R.mr.n + '問のうち' : 'チューター › まちがえた語彙・文法'; s.min = Math.min(20, R.mr.m.length * 2); s.short = '模擬試験の見直し'; s.pr = tutorPr(mrevTitle(R.mr.end)) || [0, R.mr.m.length];
         } else if (R.au && (id === 'gquiz' || id === 'wquiz' || id === 'kquiz')) {          // おまかせ: a quiz at the level of its area
             var ar = id === 'gquiz' ? 'g' : id === 'kquiz' ? 'k' : 'v', qn = (ar === 'g' ? R.qg : ar === 'k' ? R.qk : R.qv) || QUIZ_N;
             n = ar === 'g' ? Math.max(0, (gidxBadge().n || 0) - R.g) : 0;
             s.done = ar === 'g' && n >= qn;          // (the two 文字・語彙 quizzes are done when their result is shown: see result)
             s.title = (ar === 'g' ? '文法　' : ar === 'k' ? '漢字　読み方 ' : '語彙　') + qn + '問'; s.short = (ar === 'g' ? '文法 ' : ar === 'k' ? '漢字の読み方 ' : '語彙 ') + qn + '問';
-            s.sub = n ? 'きょう ' + Math.min(n, qn) + ' / ' + qn + '問' : 'レベル' + lvR(P, ar) + '・' + (ar === 'g' ? '文型クイズ' : ar === 'k' ? '文字・語彙クイズ' : '文脈規定・言い換え・用法');
+            s.pr = [ar === 'g' ? n : vqPr(ar === 'k', qn), qn];
+            s.sub = 'レベル' + lvR(P, ar) + '・' + (ar === 'g' ? '文型クイズ' : ar === 'k' ? '文字・語彙クイズ' : '文脈規定・言い換え・用法');
             s.min = Math.max(1, Math.round((ar === 'g' ? 8 : ar === 'k' ? 5 : 6) * qn / 10));
         } else if (id === 'rset') {
             n = answeredToday()[1];
             s.done = n >= R.rn; s.title = '読解　' + R.rn + '問'; s.short = '読解 ' + R.rn + '問'; s.min = R.rn * 4;
-            s.sub = n ? 'きょう ' + Math.min(n, R.rn) + ' / ' + R.rn + '問' : 'レベル' + lvR(P, 'r') + '・アプリがえらんだ文章';
+            s.sub = 'レベル' + lvR(P, 'r') + '・アプリがえらんだ文章'; s.pr = [n, R.rn];
         } else if (id === 'gquiz' || id === 'wquiz') {
             var g = id === 'gquiz'; n = Math.max(0, (g ? gidxBadge().n || 0 : vqSeen.n) - (g ? R.g : R.w));
-            s.done = n >= QUIZ_N; s.title = (g ? '文型クイズ' : '文字・語彙クイズ') + '　' + QUIZ_N + '問'; s.sub = n ? 'きょう ' + Math.min(n, QUIZ_N) + ' / ' + QUIZ_N + '問' : 'すぐに' + QUIZ_N + '問はじまります';
+            s.done = n >= QUIZ_N; s.title = (g ? '文型クイズ' : '文字・語彙クイズ') + '　' + QUIZ_N + '問'; s.sub = 'すぐに' + QUIZ_N + '問はじまります'; s.pr = [n, QUIZ_N];
             s.min = g ? 8 : 6; s.short = (g ? '文型クイズ' : '文字・語彙クイズ') + ' ' + QUIZ_N + '問';
         } else if (id === 'book') {
             ans = answeredToday(); n = R.t.indexOf('read') >= 0 ? ans[0] : ans[0] + ans[1];
-            s.done = n >= R.bn; s.min = Math.round(R.bn * 0.75);
-            if (R.bw) { s.title = '苦手を練習　' + R.bn + '問'; s.short = '苦手を練習 ' + R.bn + '問'; s.sub = (n ? 'きょう ' + Math.min(n, R.bn) + ' / ' + R.bn + '問・' : '') + R.bw.map(function(x) { return x[0] + ' ' + x[1] + '%'; }).join('・'); }
+            s.done = n >= R.bn; s.min = Math.round(R.bn * 0.75); s.pr = [n, R.bn];
+            if (R.bw) { s.title = '苦手を練習　' + R.bn + '問'; s.short = '苦手を練習 ' + R.bn + '問'; s.sub = R.bw.map(function(x) { return x[0] + ' ' + x[1] + '%'; }).join('・'); }
             else {
                 s.title = '教材　' + R.bn + '問'; s.short = '教材 ' + R.bn + '問';
-                if (!lite) { part = nextPart(P, 'b'); var last = part ? null : getLastSession(); if (!part && last) part = { lib: getLib(last.lib), w: last.week, d: last.day }; s.sub = (n ? 'きょう ' + Math.min(n, R.bn) + ' / ' + R.bn + '問' + (part ? '・' : '') : '') + (part ? partLabel(part) : n ? '' : '学ぶ › 教材からえらぶ'); }
+                if (!lite) { part = nextPart(P, 'b'); var last = part ? null : getLastSession(); if (!part && last) part = { lib: getLib(last.lib), w: last.week, d: last.day }; s.sub = part ? partLabel(part) : '学ぶ › 教材からえらぶ'; }
             }
         } else if (id === 'read') {
             n = answeredToday()[1];
-            s.done = n >= R.rn; s.title = '読解　' + R.rn + '問'; s.short = '読解 ' + R.rn + '問'; s.min = R.rn * 3;
-            if (!lite) { part = nextPart(P, 'r'); s.sub = (n ? 'きょう ' + Math.min(n, R.rn) + ' / ' + R.rn + '問' + (part ? '・' : '') : '') + (part ? partLabel(part) : ''); }
+            s.done = n >= R.rn; s.title = '読解　' + R.rn + '問'; s.short = '読解 ' + R.rn + '問'; s.min = R.rn * 3; s.pr = [n, R.rn];
+            if (!lite) { part = nextPart(P, 'r'); s.sub = part ? partLabel(part) : ''; }
         } else if (id === 'review') {
             s.done = rv.ids.length > 0 && !rv.remaining.length; s.title = '今日の復習　' + rv.ids.length + '問';
-            s.sub = rv.done && !s.done ? 'きょう ' + rv.done + ' / ' + rv.ids.length + '問' : 'まちがえた問題の解き直し'; s.min = Math.max(5, Math.round(rv.ids.length / 2)); s.short = '今日の復習';
+            s.sub = 'まちがえた問題の解き直し'; s.pr = [rv.done, rv.ids.length]; s.min = Math.max(5, Math.round(rv.ids.length / 2)); s.short = '今日の復習';
         } else if (id === 'mock') {
             var lb = mockLibs()[0];
-            s.done = mockToday(); s.title = '模擬試験　1回分'; s.sub = '言語知識・読解　' + ((lb && lb.mockMinutes) || 110) + '分'; s.min = (lb && lb.mockMinutes) || 110; s.short = '模擬試験';
+            s.done = mockToday(); s.title = '模擬試験　1回分'; s.sub = '言語知識・読解　' + ((lb && lb.mockMinutes) || 110) + '分'; s.min = (lb && lb.mockMinutes) || 110; s.short = '模擬試験'; if (!lite) s.pr = mockPr();
         }
         return s;
     }
     // today as it stands: { R, list, k (done), n, next }. A thing once done stays done for the day.
     function now(P, lite) {
-        var R = dayRec(P), rv = todaysReview(), changed = learn(P);
+        var R = dayRec(P), rv = todaysReview(), changed = learn(P), tr = R.tr;
         if (isAuto(P)) metaLoad(function() {});          // (the 難度 of the questions, there before a quiz of the day ends)
         partMemo = {};
         var list = R.t.map(function(id) {
             var s = stateOf(P, R, id, rv, lite);
             if (R.d[id]) s.done = true; else if (s.done) { R.d[id] = 1; changed = true; }
+            if (s.pr) s.pr = s.pr[1] > 0 ? [s.done ? s.pr[1] : Math.max(0, Math.min(s.pr[0], s.pr[1])), s.pr[1]] : null;
             return s;
         });
         partMemo = null;
         var k = list.filter(function(s) { return s.done; }).length;
         if (R.k !== k) { R.k = k; changed = true; }
+        if (R.tr !== tr) changed = true;
         if (changed) save(P);
         return { R: R, list: list, k: k, n: list.length, next: list.filter(function(s) { return !s.done; })[0] || null };
     }
@@ -948,7 +966,8 @@ window.MogiStudyPath = (function() {
             (R.rest ? '<p class="sr-tx" style="margin-top:18px">今日は計画のない日です。</p><button class="practice-btn sub sp-anyway">それでもやる</button>'
                 : '<div class="sr-hd"><h3>今日やること</h3><span>' + (T.k ? T.k + ' / ' + T.n + '・' : '') + '約' + total + '分</span></div><div class="sr-list">' + T.list.map(function(s) {
                 return '<' + (s.done ? 'div' : 'button') + ' class="sp-row' + (s.done ? ' done' : '') + '" data-id="' + s.id + '"><span class="sp-st' + (s.done ? ' on' : '') + '">' + (s.done ? CHECK : '') + '</span>' +
-                    '<span class="sp-t"><b>' + escapeHtml(s.title) + '</b><span>' + escapeHtml(s.sub) + '</span></span><span class="sp-m">' + s.min + '分</span><span class="sp-ch" aria-hidden="true"></span></' + (s.done ? 'div' : 'button') + '>';
+                    '<span class="sp-t"><b>' + escapeHtml(s.title) + '</b><span>' + escapeHtml(s.sub) + '</span></span><span class="sp-m">' + s.min + '分</span><span class="sp-ch" aria-hidden="true"></span>' +
+                    (s.pr ? '<span class="sp-pr" aria-hidden="true"><i style="width:' + Math.round(s.pr[0] / s.pr[1] * 1000) / 10 + '%"></i></span><span class="sp-pn">' + s.pr[0] + ' / ' + s.pr[1] + '</span>' : '') + '</' + (s.done ? 'div' : 'button') + '>';
             }).join('') + '</div>') + '<button class="sr-act sp-edit">計画を変える</button></div>';
         show('<div class="pg-head"><h2>合格への道</h2><button class="pg-act sp-back">もどる</button></div>' +
             '<div class="sp-tabs" role="tablist">' + [['today', '今日'], ['all', '全体']].map(function(x) { return '<button role="tab" class="sp-tab' + (tab === x[0] ? ' on' : '') + '" data-tab="' + x[0] + '" aria-selected="' + (tab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +

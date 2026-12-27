@@ -3222,6 +3222,32 @@
         'set-g-credits': function() { return ['KanjiVG・AnimCJK・kuromoji.js ほか']; },
         'dev-card': function() { return ['起動画面・画廊・庭と町・難易度・レベル・解説']; }
     };
+    // What each group and each row is, told at a glance: a small picture before its name (by the id of its control). Drawn by the styles
+    // (data-em), so that the name stays the name
+    var SET_EM = {
+        'set-g-goal': '🎯', 'set-exam-date': '📅', 'set-exam-start': '⏰', 'set-scores-open': '🏅', 'set-goal-value': '✅', 'set-review-day': '🔁', 'set-rsgoal': '📖',
+        'set-g-solve': '✏️', 'set-autonext': '⏩', 'set-timer': '⏱️', 'set-explain': '💡', 'set-tts': '🗣️', 'set-vibrate': '📳', 'set-rep-score': '💯',
+        'set-g-cards': '🗂️', 'set-srs-new': '🌱', 'set-srs-rev': '🌳', 'set-srs-ret': '🧠', 'set-srs-reset': '🧹',
+        'set-g-display': '👓', 'set-size': '🔠', 'set-font': '📄', 'set-option-font': '🔘', 'set-furigana': '🈂️', 'set-stroke-style': '🖌️', 'set-korean': '🇰🇷', 'set-theme': '🌗',
+        'set-g-fun': '🎆', 'set-opening-onoff': '🌸', 'set-omikuji-sound': '🔔', 'set-game-scene': '🗻',
+        'set-g-you': '🙂', 'set-nickname': '🏷️', 'set-honorific': '🎀',
+        'backup-card': '💾', 'gist-state': '☁️', 'backup-save': '📁', 'backup-copy': '📋', 'data-check-btn': '🔍',
+        'set-g-reset': '🗑️', 'reset-progress': '📊', 'reset-all-data': '⚠️',
+        'set-g-credits': '📚', 'dev-card': '🛠️', 'set-opening': '🎬', 'dev-gallery': '🖼️', 'dev-world': '🏡', 'dev-diff': '📶', 'dev-level': '🪜', 'dev-explain': '📝'
+    };
+    function setPictures() {
+        Object.keys(SET_EM).forEach(function(id) {
+            var el = document.getElementById(id), at = el && (el.classList.contains('stat-card') ? el.querySelector('.stat-card-title') : el.closest('.setting-row'));
+            if (at) at.setAttribute('data-em', SET_EM[id]);
+        });
+        // a note says what the row is for in its first sentence; the rest is there for who asks (くわしく)
+        settingsView.querySelectorAll('.setting-row .rsgoal-note:not([id]):not([data-more])').forEach(function(n) {
+            var t = n.innerHTML, m = /^((?:[^。（<]|（[^）]*）)*。)(.{12,})$/.exec(t); if (!m || n.querySelector('*')) return;
+            n.setAttribute('data-more', '1');
+            n.innerHTML = '<span>' + m[1] + '</span><span class="set-rest" hidden>' + m[2] + '</span><span class="set-gap"> </span><button type="button" class="set-more" aria-expanded="false">くわしく</button>';
+            n.querySelector('.set-more').addEventListener('click', function() { n.querySelector('.set-rest').hidden = false; this.previousSibling.remove(); this.remove(); });
+        });
+    }
     function setFaceSay() {
         var say = function(el, t) { if (el.textContent !== t) el.textContent = t; };
         settingsView.querySelectorAll('.set-face').forEach(function(f) {
@@ -3313,6 +3339,7 @@
             t.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
             setFold(card, true);
         });
+        setPictures();
     }
     function setFaceEnter(anew) {
         setFaceBuild();
@@ -7950,7 +7977,7 @@
             (r.missed && r.missed.length ? '<div class="wq-missed"><small>まちがえた語（タップで読み上げ）</small><div>' +
                 r.missed.map(function(e) { return '<button class="wq-miss" data-id="' + e.id + '">' + entryWordHtml(e) + '</button>'; }).join('') + '</div></div>' : '') +
             (r.note ? '<div class="flash-done-note">' + r.note + '</div>' : '') +
-            '<div class="wq-res-actions">' + (r.again ? '<button class="flash-done-btn wq-again">もう一度</button>' : '') + '<button class="flash-done-btn wq-back">単語帳にもどる</button></div>' +
+            '<div class="wq-res-actions">' + (r.again ? '<button class="flash-done-btn wq-again">もう一度</button>' : '') + '<button class="flash-done-btn wq-back">' + (window.MogiStudyPath && MogiStudyPath.opened('cards') ? '合格への道' : '単語帳') + 'にもどる</button></div>' +
             '</div>';
         if (r.again) body.querySelector('.wq-again').addEventListener('click', r.again);
         body.querySelector('.wq-back').addEventListener('click', closeFlashcards);

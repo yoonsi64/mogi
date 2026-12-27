@@ -5149,3 +5149,27 @@ html.dark .confirm-actions .confirm-ok:not(.danger) { color: var(--bg-paper); }
 html.dark .rp-random { background: var(--active-blue); border-color: var(--active-blue); }
 .flash-actions #mset-go { background: var(--active-blue); border-color: var(--active-blue); color: #fff; }
 html.dark .flash-actions #mset-go { color: var(--bg-paper); }
+/* 設定: what is for what, at a glance: four headings, a small picture before each name (data-em), the rows of an open group set in under its blue title, a note at its row */
+#settings-view .set-sec { margin: 24px 0 0; padding: 0 0 8px; font-size: 0.78rem; font-weight: bold; color: var(--text-sub); border-bottom: 1px solid var(--kei); }
+#settings-view .pg-head + .set-sec { margin-top: 4px; }
+#settings-view .stat-card-title[data-em]::before, #settings-view .setting-row[data-em]::before { content: attr(data-em); content: attr(data-em) / ""; flex: none; width: 30px; font-family: "Apple Color Emoji", "Samsung Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif; font-weight: normal; line-height: 1; text-align: center; -webkit-text-stroke: 0; }
+#settings-view .stat-card-title[data-em]::before { font-size: 1.4rem; }
+#settings-view .setting-row[data-em]::before { padding-top: 3px; font-size: 1.1rem; }
+#settings-view .stat-card-title > span { flex: 1; }
+#settings-view .stat-card:not(.collapsed) { padding-bottom: 14px; }
+#settings-view .stat-card:not(.collapsed) .stat-card-title { border-bottom: 2px solid var(--active-blue); }
+#settings-view .stat-card:not(.collapsed) .stat-card-title b { color: var(--active-blue); }
+#settings-view .dev-card:not(.collapsed) .stat-card-title { border-bottom-color: var(--dev-gold); }
+#settings-view .dev-card:not(.collapsed) .stat-card-title b { color: var(--dev-gold); }
+#settings-view .setting-row[data-em] { border-bottom: 0; background: linear-gradient(var(--kei), var(--kei)) right 100% / calc(100% - 42px) 1px no-repeat; }
+#settings-view .stat-card > .setting-row[data-em]:last-child, #settings-view .setting-row[data-em]:has(+ .setting-note) { background: none; }
+#settings-view .setting-row[data-em] > :nth-child(1) { margin-right: auto; }
+#settings-view .setting-row[data-em] > .stat-sub { margin-top: -6px; padding-left: 42px; }
+#settings-view .setting-row[data-em] + .setting-note { margin-top: -6px; padding: 0 0 12px 42px; border-bottom: 0; background: linear-gradient(var(--kei), var(--kei)) right 100% / calc(100% - 42px) 1px no-repeat; }
+#settings-view .stat-card > .setting-note:last-child { background: none; }
+#settings-view .set-more { display: inline-block; min-height: 32px; margin: -6px 0; padding: 0; border: 0; background: none; font: inherit; font-weight: bold; color: var(--active-blue); }
+#settings-view .setting-row.set-two[data-em] > span:first-child { flex: 1; }
+#settings-view .setting-row.set-two[data-em] > .srs-reset { flex-basis: 100%; }
+#settings-view .set-gap { word-spacing: 0.6em; }
+#settings-view #gist-off, #settings-view #gist-on { padding-left: 42px; }
+#settings-view #nickname-preview { padding-left: 42px; border-bottom: 0; }
