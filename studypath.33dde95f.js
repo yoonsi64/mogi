@@ -643,7 +643,7 @@ window.MogiStudyPath = (function() {
             openSub('learn', 'grammar');
             gramLoad(function() { gidxLoad(function(failed) {
                 if (failed || !gidxE || navActiveTab() !== 'learn') return;
-                if (gidxQzSaved()) { if (!gidxQuizResume()) gidxQuizSetup(); return; }
+                if (gidxQzSaved()) { if (gidxQuizResume()) mine(); else gidxQuizSetup(); return; }
                 var S = gidxQzSet, keep = { types: S.types, d: S.d }, L = P.lv.g, want = L < 16 ? 3 : L < 26 ? 2 : 1, cnt = gidxCounts();
                 S.types = GIDX_QZ_IDS.filter(function(t) { return t !== 'pass'; }); S.d = L >= 40 ? 4 : 0;
                 try {
@@ -655,13 +655,13 @@ window.MogiStudyPath = (function() {
                     var ids = gidxKinTake(pool, R.qg, {}).map(function(e) { return e.i; });
                     if (ids.length) { gidxQuizCount(); gidxQuizStart(ids); }
                 } finally { S.types = keep.types; S.d = keep.d; }
-                if (gidxQuiz) { gidxQuiz.retry = false; gidxQzSave(); window.scrollTo(0, 0); } else gidxQuizSetup();          // (a quiz of its own, not one asked again)
+                if (gidxQuiz) { gidxQuiz.retry = false; mine(); gidxQzSave(); window.scrollTo(0, 0); } else gidxQuizSetup();          // (a quiz of its own, not one asked again)
             }); });
         } else if (R.au && (id === 'kquiz' || id === 'wquiz')) {          // おまかせ: 漢字読み, or the three 語彙 kinds in equal parts: the questions nearest your level, one answered wrong and due first, one that is resting last
             openSub('words', 'quiz');
             metaLoad(function() { vqLoad(function(failed) {
                 if (failed || !vqBank || navActiveTab() !== 'words') return;
-                if (vqSaved()) { if (!vqResume()) vqSetup(); return; }
+                if (vqSaved()) { if (vqResume()) mine(); else vqSetup(); return; }
                 var kinds = id === 'kquiz' ? ['y'] : ['b', 'i', 'u'], L = P.lv[id === 'kquiz' ? 'k' : 'v'], N = id === 'kquiz' ? R.qk : R.qv, cap = Math.ceil(N / kinds.length), got = {}, seen = {}, keys = [];
                 var c = vqBank.list.filter(function(x) { return kinds.indexOf(x.t) >= 0; }).map(function(x) {
                     var r = gidxQRank(x.k, vqSeen)[0];
@@ -670,7 +670,7 @@ window.MogiStudyPath = (function() {
                 for (var i = 0; i < c.length && keys.length < N; i++) { var x = c[i][2], w = vqStem(x.c.word); if (seen[w] || (got[x.t] || 0) >= cap) continue; seen[w] = 1; got[x.t] = (got[x.t] || 0) + 1; keys.push(x.k); }
                 if (!keys.length) { vqSetup(); return; }
                 gidxQuizCount(vqSeen, VQ_REST_KEY); vqStart(keys);
-                if (gidxQuiz) { gidxQuiz.retry = false; vqSave(); } else vqSetup();
+                if (gidxQuiz) { gidxQuiz.retry = false; mine(); vqSave(); } else vqSetup();
             }); });
         } else if (id === 'rset') {
             var rs = readSet(P, R.rn);
@@ -682,25 +682,25 @@ window.MogiStudyPath = (function() {
             openSub('learn', 'grammar');
             gramLoad(function() { gidxLoad(function(failed) {
                 if (failed || !gidxE || navActiveTab() !== 'learn') return;
-                if (gidxQzSaved()) { if (!gidxQuizResume()) gidxQuizSetup(); return; }
+                if (gidxQzSaved()) { if (gidxQuizResume()) mine(); else gidxQuizSetup(); return; }
                 var S = gidxQzSet, keep = { n: S.n, range: S.range };
                 if (!gidxQzKinds(S).length) S.types = GIDX_QZ_IDS.slice();
                 S.n = QUIZ_N;
                 if (fromWeak(P, key) && gidxQzPool('weak', gidxCounts()).filter(function(e) { return gidxCanAskAny(e, S.types); }).length >= 5) S.range = 'weak';
                 try { gidxQuizStart(); } finally { S.n = keep.n; S.range = keep.range; }
-                if (gidxQuiz) window.scrollTo(0, 0); else gidxQuizSetup();
+                if (gidxQuiz) { mine(); window.scrollTo(0, 0); } else gidxQuizSetup();
             }); });
         } else if (id === 'wquiz') {
             openSub('words', 'quiz');
             vqLoad(function(failed) {
                 if (failed || !vqBank || navActiveTab() !== 'words') return;
-                if (vqSaved()) { if (!vqResume()) vqSetup(); return; }
+                if (vqSaved()) { if (vqResume()) mine(); else vqSetup(); return; }
                 var S = vqFixSet(), keep = { n: S.n, range: S.range };
                 if (!S.types.length) S.types = VQ_IDS.slice();
                 S.n = QUIZ_N;
                 if (fromWeak(P, key) && vqPool(S, 'weak').length >= 5) S.range = 'weak';
                 try { vqStart(); } finally { S.n = keep.n; S.range = keep.range; }
-                if (!gidxQuiz) vqSetup();
+                if (gidxQuiz) mine(); else vqSetup();
             });
         } else if (id === 'book') {
             if (R.bw && weakPractice(R.bn)) return;
@@ -713,11 +713,14 @@ window.MogiStudyPath = (function() {
             var panel = document.getElementById('home-mock-panel'); if (panel) setTimeout(function() { panel.scrollIntoView({ block: 'start' }); }, 60);
         }
     }
-    // a mode opened from the plan is left: back to the plan's page (the cards are closed, the チューター is closed). true when it takes over
+    // the quiz on the screen is the plan's (begun or taken up again by it, or asked again from its result): × goes back to the plan's page.
+    // A quiz begun elsewhere afterwards is another one, and is left as usual.
+    function mine() { if (pending) pending.q = gidxQuiz; }
+    // a mode opened from the plan is left: back to the plan's page (the cards, the チューター, a quiz are closed). true when it takes over
     function left(kind) {
         if (!pending || pending.back) return false;
         var id = pending.id;
-        if (!(kind === 'cards' ? id === 'words' : kind === 'tutor' ? id === 'tnew' || id === 'trev' || id === 'mrev' : false) || !active()) return false;
+        if (!(kind === 'cards' ? id === 'words' : kind === 'tutor' ? id === 'tnew' || id === 'trev' || id === 'mrev' : kind === 'quiz' ? !!pending.q && pending.q === gidxQuiz : false) || !active()) return false;
         pending.back = 1;
         setTimeout(function() { returnHome(); }, 0);
         return true;
@@ -743,6 +746,7 @@ window.MogiStudyPath = (function() {
             root.querySelectorAll('.practice-btn').forEach(function(x) { x.classList.add('sub'); });
             if (first) first.parentNode.insertBefore(b, first); else root.appendChild(b);
             b.addEventListener('click', function() { returnHome(); });
+            if (pending.q === Q) root.querySelectorAll('.gx-qz-again, .gx-qz-redo').forEach(function(x) { x.addEventListener('click', function() { setTimeout(mine, 0); }); });          // (once it has begun: the new quiz is the plan's too)
         } catch (e) {}
     }
 

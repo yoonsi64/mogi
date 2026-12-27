@@ -16558,6 +16558,7 @@
         if (document.body.classList.contains('in-quiz')) d++;
         if (window.MogiStudyPath && MogiStudyPath.isOpen()) d++;          // 合格への道, a page on ホーム
         if (navOverlayOpen()) d++;
+        if (scoresOpen()) d += scoreFormOpen() ? 2 : 1;
         if (pickNow) d++;
         if (deckAllOpen()) d++;          // すべての単語帳, over the shelf
         if (typeof dictPanelOpen === 'function' && dictPanelOpen()) d++;
@@ -16614,6 +16615,7 @@
         if (confirmO.classList.contains('active')) { document.getElementById('confirm-cancel').click(); return; }
         var textO = document.getElementById('text-overlay');
         if (textO.classList.contains('active')) { document.getElementById('text-cancel').click(); return; }
+        if (scoresOpen()) { if (scoreFormOpen()) renderScoreList(); else closeScores(); return; }
         if (mockOpen()) { if (mockGridOpen()) closeMockGrid(); else closeMock(); return; }
         if (document.getElementById('word-sheet').classList.contains('active')) { closeWordSheet(); return; }
         if (blankPopup.classList.contains('active')) { blankPopup.classList.remove('active'); return; }
@@ -17373,6 +17375,8 @@
         document.addEventListener('keydown', scoreKey);
         renderScoreList();
     }
+    function scoresOpen() { return document.getElementById('score-overlay').classList.contains('active'); }
+    function scoreFormOpen() { return !!document.getElementById('score-cancel'); }
     function closeScores() {
         document.getElementById('score-overlay').classList.remove('active');
         document.removeEventListener('keydown', scoreKey);
@@ -20377,10 +20381,15 @@
         row.addEventListener('keydown', function(ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(ev); } });
         gidxQzHistDraw();
     }
-    // its × (back to the index) and 次の問題へ (to the next question once answered() says so); returns 次の問題へ
+    // a quiz is left with ×: back to where it was begun (合格への道, its own page of settings, the 文型さくいん)
+    function gidxQuizLeave(Q) {
+        if (window.MogiStudyPath && MogiStudyPath.left('quiz')) return;
+        if (Q.w) vqSetup(); else showGrammarIndex();
+    }
+    // its × (gidxQuizLeave) and 次の問題へ (to the next question once answered() says so); returns 次の問題へ
     function gidxQzBind(answered) {
         var Q = gidxQuiz, next = grammarContent.querySelector('.gx-next');
-        grammarContent.querySelector('.gx-qz-quit').addEventListener('click', function() { blankPopup.classList.remove('active'); if (Q.hist) MogiQuizHist.back(Q); else if (Q.w) vqSetup(); else showGrammarIndex(); });
+        grammarContent.querySelector('.gx-qz-quit').addEventListener('click', function() { blankPopup.classList.remove('active'); if (Q.hist) MogiQuizHist.back(Q); else gidxQuizLeave(Q); });
         next.addEventListener('click', function() {
             if (!answered()) return;
             blankPopup.classList.remove('active');
@@ -20660,7 +20669,7 @@
             '<button class="practice-btn sub gx-qz-back">さくいんにもどる</button></div>';
         if (window.MogiStudyPath) MogiStudyPath.result(grammarContent.querySelector('.gx-qz'));
         window.scrollTo(0, 0);
-        grammarContent.querySelector('.gx-qz-quit').addEventListener('click', function() { showGrammarIndex(); });
+        grammarContent.querySelector('.gx-qz-quit').addEventListener('click', function() { gidxQuizLeave(Q); });
         grammarContent.querySelectorAll('button.gx-qz-item').forEach(function(b) { b.addEventListener('click', function() { gidxSheet(+b.getAttribute('data-i')); }); });
         var redo = grammarContent.querySelector('.gx-qz-redo');
         if (redo) redo.addEventListener('click', function() {
@@ -21040,7 +21049,7 @@
         if (window.MogiStudyPath) MogiStudyPath.result(grammarContent.querySelector('.gx-qz'));
         window.scrollTo(0, 0);
         var on = function(sel, f) { var b = grammarContent.querySelector(sel); if (b) b.addEventListener('click', f); };
-        on('.gx-qz-quit', vqSetup);
+        on('.gx-qz-quit', function() { gidxQuizLeave(Q); });
         grammarContent.querySelectorAll('.gx-qz-item').forEach(function(b) { b.addEventListener('click', function() { Q.view = +b.getAttribute('data-p'); gidxQuizRender(); window.scrollTo(0, 0); }); });
         on('.gx-qz-redo', function() { vqStart(wrong.map(function(l) { return l.k; })); });
         on('.gx-qz-again', function() { vqStart(); });
