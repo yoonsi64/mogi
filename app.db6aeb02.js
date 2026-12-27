@@ -14774,14 +14774,13 @@
     function readingSpeedHtml(q) {
         var r = lastReading(q.id);
         if (!r || inReview) return '';
-        var html = '<div class="reading-speed">' +
-            '<span class="rs-main">読む速さ <b>' + charsPerMin(r.chars, r.ms) + '</b>字/分</span>' +
-            '<span class="rs-sub">' + r.chars + '字・' + minSec(r.ms / 1000) + '</span>';
-        if (r.target) {
-            var fast = r.ms <= r.target;
-            html += '<span class="rs-pace ' + (fast ? 'ok' : 'slow') + '">目標 ' + charsPerMin(r.chars, r.target) + '字/分（' + minSec(r.target / 1000) + '）' + (fast ? ' ✓' : 'より ' + minSec((r.ms - r.target) / 1000) + ' 遅い') + '</span>';
-        }
-        return html + '</div>';
+        // two rows on the same columns: the reading (speed, time, length of the text), and the goal with how it compares
+        var row = function(cls, name, ms, last) {
+            return '<div class="rs-row ' + cls + '"><span>' + name + '</span><span class="rs-n"><b>' + charsPerMin(r.chars, ms) + '</b>字/分</span><span class="rs-n">' + minSec(ms / 1000) + '</span><span>' + last + '</span></div>';
+        };
+        var fast = r.ms <= r.target;
+        return '<div class="reading-speed">' + row('rs-main', '読む速さ', r.ms, r.chars + '字') +
+            (r.target ? row('rs-goal', '目標', r.target, '<span class="rs-pace ' + (fast ? 'ok">✓ 達成' : 'slow">' + minSec((r.ms - r.target) / 1000) + '遅い') + '</span>') : '') + '</div>';
     }
 
     // ---------- Results screen ----------

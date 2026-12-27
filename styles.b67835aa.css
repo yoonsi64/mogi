@@ -905,8 +905,14 @@
         .home-backup-actions { display: flex; justify-content: flex-end; gap: 8px; }
         .home-backup-actions button { padding: 8px 16px; border: 1px solid var(--border-light); background: var(--surface); color: var(--text-main); font-weight: bold; font-size: 0.85rem; border-radius: var(--radius-sm, 8px); }
         .home-backup-actions button.primary { background: var(--active-blue); border-color: var(--active-blue); color: #fff; }
-        .reading-speed { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: -4px 0 14px; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: var(--radius-sm, 8px); background: var(--surface-2); font-size: 0.82rem; color: var(--text-sub); }
-        .reading-speed .rs-main b { font-size: 1.15rem; color: var(--text-main); font-variant-numeric: tabular-nums; }
+        /* 読む速さ of an answered 読解 question: under the words of the result, the reading and the goal on the same columns */
+        .reading-speed { display: grid; grid-template-columns: repeat(3, max-content) minmax(0, 1fr); gap: 4px 16px; margin: 14px 0 0 30px; font-size: 0.82rem; line-height: 1.6; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+        .reading-speed .rs-row { display: contents; }
+        .reading-speed .rs-row > span { align-self: baseline; white-space: nowrap; }
+        .reading-speed .rs-row > span:last-child { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+        .reading-speed .rs-n { text-align: right; }
+        .reading-speed .rs-n b { margin-right: 1px; font-size: 1.05rem; font-weight: normal; }
+        .reading-speed .rs-main .rs-n b { font-weight: bold; color: var(--text-main); }
         /* 上級読解 (advanced reading): reader, questions, kanji */
         .ar-view { --ar-q-color: #6a63b8; --ar-badge: 11.3px;   /* fixed size: never grows with the text zoom */
             /* the 「?」 is drawn (not typed) so it is centered the same way on every phone, whatever its fonts */
