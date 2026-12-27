@@ -8961,7 +8961,7 @@
         var last = parseInt(localStorage.getItem('jlptLastBackup'), 10);
         var days = last ? Math.floor((Date.now() - last) / 86400000) : null;
         if (last && days < BACKUP_REMIND_DAYS) return '';
-        return '<div class="hm-line home-backup" id="home-backup"><b>バックアップ</b><span>' + (last ? days + '日前' : 'まだありません') + '</span>' +
+        return '<div class="hm-line home-backup" id="home-backup"><b>バックアップ</b><span>' + (last ? days + '日前' : '未保存') + '</span>' +
             '<button id="home-backup-later">あとで</button><button id="home-backup-save" class="primary">保存する</button>' +
             '<small>学習データは、この端末の中にだけ保存されています。</small></div>';
     }
@@ -17825,11 +17825,11 @@
                 libCoverHtml(lib, 'small') +
                 '<span class="dash-ov-text"><span class="dash-ov-title">' + escapeHtml(lib.short || lib.title) + '</span>' +
                 '<span class="progress-track"><span class="progress-fill" style="width:' + grandPct + '%"></span></span>' +
-                '<small>解答済み ' + grandAnswered + ' / ' + grandMax + '</small></span>' +
-                '<span class="dash-ov-score"><b>' + grandPct + '%</b><small>' + grandEarned + ' / ' + grandMax + '点</small></span></button>';
+                '<small>' + grandEarned + ' / ' + grandMax + '点<i>解答済み ' + grandAnswered + '問</i></small></span>' +
+                '<span class="dash-ov-score"><b>' + grandPct + '%</b></span></button>';
             html += '<div class="lib-report' + (isOpen ? '' : ' collapsed') + '" id="dash-' + lib.id + '" style="--lib-color:' + (lib.color || 'var(--active-blue)') + '">' +
                 '<button class="lib-report-title" aria-expanded="' + isOpen + '" data-lib="' + lib.id + '">' + libCoverHtml(lib, 'small') +
-                    '<span class="lib-report-name">' + escapeHtml(lib.title) + '</span><span class="lib-report-score">' + grandPct + '%</span><span class="lib-report-chev" aria-hidden="true">▾</span></button>' +
+                    '<span class="lib-report-name">' + escapeHtml(lib.title) + '</span><span class="lib-report-score">' + grandPct + '%</span><span class="lib-report-chev" aria-hidden="true"></span></button>' +
                 '<div class="lib-report-body">' + libHtml +
                 '<div class="score-summary">' + (isMultiLib() ? 'この教材の成績: ' : '総合成績: ') + grandEarned + ' / ' + grandMax + '点 (' + grandPct + '%)' +
                 '<div style="font-size: 0.8rem; color: var(--text-sub); margin-top: 6px; font-weight: normal;">解答済み ' + grandAnswered + ' / ' + grandMax + '</div></div></div></div>';
