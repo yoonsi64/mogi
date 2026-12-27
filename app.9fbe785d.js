@@ -17244,9 +17244,10 @@
         var today = new Date(); today.setHours(0, 0, 0, 0);
         return Math.round((d - today) / 86400000);
     }
+    // (at most 27 characters: it stands on one line)
     function examPaceMessage(n) {
         if (n > 100) return 'まだ時間は十分あります。毎日少しずつ積み重ねましょう。';
-        if (n > 30) return '自分のペースをつかむ時期です。苦手な分野を見つけておきましょう。';
+        if (n > 30) return 'ペースをつかむ時期です。苦手な分野を見つけましょう。';
         if (n > 7) return '仕上げの時期です。誤答ノートで弱点をつぶしましょう。';
         if (n > 1) return '新しいことより、間違えた問題の見直しを。体調も大切に。';
         if (n === 1) return 'いよいよ明日が本番です。今夜はよく休みましょう。';
@@ -17259,9 +17260,9 @@
         return (h + examQuoteOffset) % EXAM_QUOTES.length;
     }
     function examQuoteHtml() {
-        var q = EXAM_QUOTES[examQuoteIndex()], short = q.text.replace(/\|/g, '').length < 17, g = short && q.gloss;
+        var q = EXAM_QUOTES[examQuoteIndex()], n = q.text.replace(/\|/g, '').length, short = n < 17, g = short && q.gloss;
         var ph = function(t) { return t.split('|').map(function(x) { return '<span>' + x + '</span>'; }).join(''); };
-        return '<div class="exam-quote' + (g ? ' mean' : short ? ' big' : '') + '" id="exam-quote" role="button" tabindex="0" title="タップで次の言葉"><p>' + ph(q.text) + '</p>' +
+        return '<div class="exam-quote' + (g ? ' mean' + (n > 12 ? ' line' : '') : short ? ' big' : n > 36 ? ' long' : '') + '" id="exam-quote" role="button" tabindex="0" title="タップで次の言葉"><p>' + ph(q.text) + '</p>' +
             (g ? '<p class="gl' + (g[0] === '「' ? ' br' : '') + '">' + ph(g) + '</p>' : '') + '<p class="who' + (q.book ? ' br' : '') + '">' + q.who + (q.book || '') + '</p></div>';
     }
     // Under the garden, like the label beside a picture: the days left on the left (a tap opens the record of results, JLPTの成績), the
@@ -17272,7 +17273,7 @@
         else if (n > 0) l = '<small>JLPT N1 まで</small><p class="n"><b>' + n + '</b>日</p>' + day;
         else if (n === 0) l = '<small>今日は試験日です</small><p class="w big">がんばって！</p>' + day;
         else l = '<small>試験お疲れさまでした</small><p class="w"><button id="exam-record">成績を記録 ›</button><button id="exam-set-next">次の試験日を設定 ›</button></p>' + day;
-        var msg = n === null ? '' : n > 0 ? examPaceMessage(n) : n === 0 ? '落ち着いて、いつもどおりに。ここまで続けてきた自分を信じてください。' : '次の目標日を設定しましょう。';
+        var msg = n === null ? '' : n > 0 ? examPaceMessage(n) : n === 0 ? '落ち着いて、いつもどおりに。自分を信じてください。' : '次の目標日を設定しましょう。';
         return '<div class="hm-label"><div id="home-exam"' + (n === null ? '' : ' role="button" tabindex="0" aria-label="' + (n > 0 ? 'JLPT N1 まであと' + n + '日' : 'JLPT') + '：JLPTの成績を見る"') + '>' + l + '</div>' + examQuoteHtml() + '</div>' +
             (msg ? '<p class="hm-msg">' + msg + '</p>' : '');
     }
@@ -17281,8 +17282,36 @@
         var cycle = function() { examQuoteOffset++; q.outerHTML = examQuoteHtml(); bindExamQuote(); };
         q.addEventListener('click', cycle);
         q.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycle(); } });
+        examQuoteFit();
     }
+    // The advice on one line: smaller where the phone is narrow or its text is set larger (not under 9px: then it may take two)
+    function examMsgFit() {
+        var m = document.querySelector('.hm-msg'); if (!m) return;
+        m.style.fontSize = ''; m.style.whiteSpace = '';
+        for (var i = 0; i < 4 && m.clientWidth && m.scrollWidth > m.clientWidth; i++) {
+            var s = Math.floor(parseFloat(getComputedStyle(m).fontSize) * m.clientWidth / m.scrollWidth * 20 - 1) / 20;
+            if (s < 9) { m.style.fontSize = ''; m.style.whiteSpace = 'normal'; return; }
+            m.style.fontSize = s + 'px';
+        }
+    }
+    // Every quote in the same area (.exam-quote has one height, whatever is in it), so that nothing below moves: --k makes it smaller until it fits
+    function examQuoteFit() {
+        var q = document.getElementById('exam-quote'); if (!q || !q.clientHeight) return;
+        var p = q.firstChild, g = q.querySelector('.gl'), rows = function(e) { return Math.round(e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight)); };
+        q.classList.remove('grow');
+        // first, with a meaning, down to 88%: the quote on one line and the meaning on two; then whatever fits
+        for (var pass = g ? 0 : 1; pass < 2; pass++) for (var k = 100; k >= (pass ? 60 : 88); k -= 2) {
+            q.style.setProperty('--k', k / 100);
+            if (q.scrollHeight <= q.clientHeight && q.scrollWidth <= q.clientWidth + 8 &&       // (the bracket after a book's name stands half out)
+                (pass || rows(p) < 2 && rows(g) < 3)) return;
+        }
+        q.classList.add('grow');
+    }
+    function examFit() { examMsgFit(); examQuoteFit(); }
+    window.addEventListener('resize', examFit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(examFit);
     function bindExamLabel() {
+        examMsgFit();
         var setup = document.getElementById('home-exam-setup'), rec = document.getElementById('exam-record'), next = document.getElementById('exam-set-next'), card = document.getElementById('home-exam');
         if (setup) setup.addEventListener('click', function() { showSettings(); setShowRow(document.getElementById('set-exam-date')); });
         if (rec) rec.addEventListener('click', openScores);
