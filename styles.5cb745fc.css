@@ -4017,6 +4017,160 @@ html.dark { --omk-paper: #ece4d2; --omk-line: #cdbd9b; }
 .home-shelf .lib-head { padding: 10px 12px; }
 
 .mx-type { display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; color: var(--tc); background: color-mix(in srgb, var(--tc) 13%, transparent); border: 1px solid color-mix(in srgb, var(--tc) 45%, transparent); vertical-align: 1px; }
+/* ===== 出会い: めずらしい生き物 — the ring in the scene, the notice, the card's chips, the 出会い図鑑 ===== */
+/* the painter's ring and name over a visitor (MogiGarden / MogiTown highlight) */
+.mogi-hl-ring { }
+.mogi-hl-spark { width: calc(18px * var(--k, 1)); height: calc(18px * var(--k, 1)); margin: calc(-9px * var(--k, 1)) 0 0 calc(-9px * var(--k, 1)); background: radial-gradient(circle, #fffdf6 0 12%, rgba(255, 240, 200, 0.95) 18%, rgba(255, 214, 140, 0) 60%); clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); filter: drop-shadow(0 0 3px rgba(255, 220, 150, 0.9)); opacity: 0; transform: scale(0.3) rotate(0deg); animation: mogiSpark 1.9s ease-in-out infinite; }
+@keyframes mogiSpark { 0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); } 35% { opacity: 1; transform: scale(1) rotate(20deg); } 60% { opacity: 0.85; transform: scale(0.8) rotate(35deg); } }
+.mogi-hl-name { font-family: var(--mincho); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.08em; color: #fff8ec; background: rgba(28, 20, 10, 0.58); padding: 2px 11px; border-radius: 999px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.gd-card .mogi-hl-name { font-size: 0.7rem; padding: 1px 9px; }
+@media (prefers-reduced-motion: reduce) { .mogi-hl-spark { animation: none; opacity: 0.9; transform: none; } }
+/* はじめての出会い: a card at the top, until tapped or about 8 s */
+.gd-meet { position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top)); z-index: 4090; box-sizing: border-box; width: min(380px, calc(100% - 24px)); display: flex; align-items: center; gap: 12px; padding: 10px 12px 12px 10px; border-radius: 14px; overflow: hidden;
+    background: var(--surface, #fff); color: var(--text-main); border: 1px solid rgba(214, 140, 84, 0.55); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22); cursor: pointer;
+    opacity: 0; transform: translate(-50%, -16px); transition: opacity 0.35s ease, transform 0.35s ease; }
+.gd-meet.show { opacity: 1; transform: translate(-50%, 0); }
+.gd-meet-pic { flex-shrink: 0; width: 84px; height: 63px; border-radius: 10px; background: radial-gradient(ellipse at 50% 62%, #f3e6cf, #e3d2b4 75%); display: flex; align-items: center; justify-content: center; }
+.gd-meet-pic img { width: 100%; height: 100%; object-fit: contain; }
+.gd-meet-txt { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+.gd-meet-txt small { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.25em; color: #c0612e; }
+.gd-meet-txt b { font-family: var(--mincho); font-size: 1.2rem; line-height: 1.3; }
+.gd-meet-txt span { font-size: 0.72rem; color: var(--text-sub); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gd-meet-go { flex-shrink: 0; align-self: center; border: 1px solid rgba(214, 140, 84, 0.6); background: rgba(228, 138, 82, 0.12); color: #c0612e; border-radius: 999px; padding: 6px 12px; font-family: var(--mincho); font-weight: 700; font-size: 0.8rem; }
+.gd-meet-bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: linear-gradient(90deg, #e07a4a, #ffb27a); transform-origin: left; transform: scaleX(1); }
+.gd-meet.show .gd-meet-bar { transform: scaleX(0); transition: transform 8s linear; }
+html.dark .gd-meet-pic { background: radial-gradient(ellipse at 50% 62%, #3d362c, #26221c 75%); }
+html.dark .gd-meet-txt small, html.dark .gd-meet-go { color: #e9a072; }
+body.gd-on .gd-meet, .gd-full .gd-meet, .gd-focus .gd-meet { background: rgba(30, 26, 21, 0.95); color: #f5ecdb; border-color: rgba(233, 185, 143, 0.45); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5); }
+body.gd-on .gd-meet-pic, .gd-full .gd-meet-pic, .gd-focus .gd-meet-pic { background: radial-gradient(ellipse at 50% 62%, #3d362c, #26221c 75%); }
+body.gd-on .gd-meet-txt small, .gd-full .gd-meet-txt small, .gd-focus .gd-meet-txt small { color: #e9a072; }
+body.gd-on .gd-meet-txt span, .gd-full .gd-meet-txt span, .gd-focus .gd-meet-txt span { color: #b6ad9d; }
+@media (prefers-reduced-motion: reduce) { .gd-meet { transition: opacity 0.2s; transform: translate(-50%, 0); } }
+/* the home card: a dot for a meeting not yet looked at, and いま来ています */
+.gd-chips { position: absolute; z-index: 3; right: 8px; top: 8px; max-width: 64%; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; pointer-events: none; }
+.gd-chips:empty { display: none; }
+.gd-newdot { display: inline-flex; align-items: center; gap: 6px; font-size: 0.68rem; padding: 2px 9px 2px 7px; background: rgba(24, 18, 10, 0.42); color: #fff; border-radius: 999px; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.gd-newdot::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #ff9a5c; box-shadow: 0 0 0 2px rgba(255, 154, 92, 0.3); }
+.gd-here { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; font: inherit; font-size: 0.7rem; padding: 4px 11px 4px 8px; border: 1px solid rgba(255, 236, 200, 0.5); border-radius: 999px; background: rgba(24, 18, 10, 0.5); color: #fff8ec; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: gdHereIn 0.5s ease; }
+.gd-here::before { content: ''; flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: #ffd98a; animation: gdHerePulse 1.8s ease-in-out infinite; }
+@keyframes gdHereIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes gdHerePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 217, 138, 0.6); } 50% { box-shadow: 0 0 0 4px rgba(255, 217, 138, 0); } }
+/* the view's 出会い section: the way into the 図鑑 */
+.gd-zk-open { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(233, 185, 143, 0.45); background: rgba(228, 138, 82, 0.1); color: #f5ecdb; text-align: left; font-family: inherit; cursor: pointer; }
+.gd-zk-pics { display: flex; flex-shrink: 0; }
+.gd-zk-pics img { width: 48px; height: 36px; object-fit: contain; border-radius: 6px; background: radial-gradient(ellipse at 50% 62%, #3d362c, #26221c 75%); box-shadow: 0 0 0 2px #14120f; }
+.gd-zk-pics img + img { margin-left: -12px; }
+.gd-zk-txt { min-width: 0; display: flex; flex-direction: column; }
+.gd-zk-txt b { font-family: var(--mincho); font-size: 1rem; letter-spacing: 0.1em; }
+.gd-zk-txt small { font-size: 0.7rem; color: #a59c8c; line-height: 1.45; }
+.gd-zk-dot { position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: #ff9a5c; box-shadow: 0 0 0 3px rgba(255, 154, 92, 0.25); }
+.gd-zk-go { margin-left: auto; font-size: 1.4rem; line-height: 1; color: #e9b98f; }
+.gd-rare-box .gd-zk-open + .gd-rare { margin-top: 8px; }
+/* the 出会い図鑑 */
+.gd-zukan { position: fixed; inset: 0; z-index: 3990; background: #14120f; color: #efe7d8; display: none; flex-direction: column; }
+.gd-zukan.active { display: flex; animation: gdFullIn 0.25s ease; }
+.gd-zukan .zk-world[hidden] { display: none !important; }
+.zk-main { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; box-sizing: border-box; width: 100%; max-width: 760px; margin: 0 auto; padding: 4px 16px calc(28px + env(safe-area-inset-bottom)); }
+.zk-intro { font-size: 0.75rem; color: #a59c8c; line-height: 1.6; margin: 4px 0 12px; }
+.zk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 620px) { .zk-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.zk-card { position: relative; min-width: 0; padding: 8px 8px 11px; border-radius: 12px; border: 1px solid rgba(233, 185, 143, 0.35); background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)); }
+.zk-card .rare-pic { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 8px; background: radial-gradient(ellipse at 50% 62%, #3d362c, #24201a 75%); }
+.zk-card b { display: block; margin: 7px 2px 0; font-family: var(--mincho); font-size: 1rem; color: #f5ecdb; line-height: 1.35; }
+.zk-meta { display: block; margin: 1px 2px 0; font-size: 0.66rem; color: #e9b98f; }
+.zk-card small { display: block; margin: 4px 2px 0; font-size: 0.7rem; color: #a59c8c; line-height: 1.55; }
+.zk-card.locked { border-color: rgba(255, 255, 255, 0.07); background: rgba(255, 255, 255, 0.02); }
+.zk-card.locked .rare-pic { background: radial-gradient(ellipse at 50% 62%, #36302a, #201d18 75%); opacity: 0.85; }
+.zk-card.locked b { color: #8a8274; letter-spacing: 0.2em; }
+.zk-card.locked small { color: #8a8274; }
+.zk-card.new::after { content: '新'; position: absolute; top: 13px; right: 13px; padding: 1px 7px; border-radius: 999px; background: #e48a52; color: #fff; font-size: 0.66rem; font-weight: 700; }
+.zk-card.focus { animation: zkFocus 1.4s ease 2; }
+@keyframes zkFocus { 50% { box-shadow: 0 0 0 2px #e48a52, 0 0 22px rgba(228, 138, 82, 0.45); } }
+/* the view's side: the collections (出会い, 空の記録) above the long list of stages, where they are seen */
+.gd-side { display: flex; flex-direction: column; }
+.gd-side > .gd-list-title, .gd-side > .gd-list { order: 2; }
+.gd-zoom.zoomed .mogi-hl-name, .gfv-zoom.zoomed .mogi-hl-name { font-size: 0.55rem; padding: 1px 8px; }
+body.gd-on .gd-meet { top: calc(62px + env(safe-area-inset-top)); }
+.gd-full .gd-meet, .gd-focus .gd-meet { top: 56px; }
+/* 模擬試験: JLPT-style score report (目安) */
+.mk-rep { border: 1px solid var(--border-dark); border-radius: 10px; background: var(--surface); padding: 12px 12px 10px; margin: 4px 0 16px; }
+.mk-rep-head { font-weight: bold; font-size: 0.95rem; text-align: center; margin-bottom: 10px; }
+.mk-rep-tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; table-layout: fixed; }
+.mk-rep-tbl th, .mk-rep-tbl td { border: 1px solid var(--border-dark); padding: 9px 6px 6px; vertical-align: middle; line-height: 1.5; }
+.mk-rep-tbl rt { font-size: 0.55em; color: var(--text-sub); }
+.mk-rep-k { background: color-mix(in srgb, var(--active-blue) 9%, transparent); font-weight: normal; text-align: left; width: 31%; font-size: 0.8rem; }
+.mk-rep-k small { display: block; font-size: 0.72rem; color: var(--text-sub); }
+.mk-rep-n { text-align: center; width: 27%; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mk-rep-n b { font-size: 1.15rem; }
+.mk-rep-g { font-weight: bold; font-size: 1.05rem; }
+.mk-rep-na { color: var(--text-sub); font-size: 0.8rem; }
+.mk-rep-judge { font-size: 0.85rem; line-height: 1.7; margin: 10px 2px 6px; }
+.mk-rep-judge .ng { color: var(--incorrect-color); }
+.mk-rep-note { font-size: 0.72rem; color: var(--text-sub); line-height: 1.6; margin: 0 2px; }
+.mk-rep-wait { font-size: 0.8rem; color: var(--text-sub); background: var(--surface); border: 1px dashed var(--border-light); border-radius: 8px; padding: 8px 10px; margin: 0 0 14px; line-height: 1.6; }
+.mk-rep-head small { display: block; font-size: 0.78em; font-weight: 500; color: var(--text-sub); margin-top: 2px; }
+.results-screen .mk-rep, .results-screen .mk-rep-wait { margin: 0 0 14px; }
+/* モギの日付印 on the score report */
+.mk-rep { position: relative; }
+/* the score report printed on the JLPT certificate's lattice (cream and pale gold; a darker one in dark mode) */
+.mk-rep { background-color: #faf8f2; background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%23faf8f2%22/%3E%3Cpath d=%22M47.00 47.00 Q33.00 33.00 44.50 15.50 Q29.50 29.50 0.50 0.50 Q29.50 29.50 15.50 44.50 Q33.00 33.00 47.00 47.00Z M47.00 53.00 Q33.00 67.00 44.50 84.50 Q29.50 70.50 0.50 99.50 Q29.50 70.50 15.50 55.50 Q33.00 67.00 47.00 53.00Z M53.00 47.00 Q67.00 33.00 55.50 15.50 Q70.50 29.50 99.50 0.50 Q70.50 29.50 84.50 44.50 Q67.00 33.00 53.00 47.00Z M53.00 53.00 Q67.00 67.00 55.50 84.50 Q70.50 70.50 99.50 99.50 Q70.50 70.50 84.50 55.50 Q67.00 67.00 53.00 53.00Z%22 fill=%22%23e8dec2%22 stroke=%22%23e8dec2%22 stroke-width=%220%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M0 0 L50 -10.5 L100 0 L50 10.5 Z M0 100 L50 89.5 L100 100 L50 110.5 Z M0 0 L-10.5 50 L0 100 L10.5 50 Z M100 0 L89.5 50 L100 100 L110.5 50 Z%22 fill=%22none%22 stroke=%22%23eae2cb%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E"); background-size: 14px 14px; background-position: center top; }
+html.dark .mk-rep { background-color: #24211b; background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%2324211b%22/%3E%3Cpath d=%22M47.00 47.00 Q33.00 33.00 44.50 15.50 Q29.50 29.50 0.50 0.50 Q29.50 29.50 15.50 44.50 Q33.00 33.00 47.00 47.00Z M47.00 53.00 Q33.00 67.00 44.50 84.50 Q29.50 70.50 0.50 99.50 Q29.50 70.50 15.50 55.50 Q33.00 67.00 47.00 53.00Z M53.00 47.00 Q67.00 33.00 55.50 15.50 Q70.50 29.50 99.50 0.50 Q70.50 29.50 84.50 44.50 Q67.00 33.00 53.00 47.00Z M53.00 53.00 Q67.00 67.00 55.50 84.50 Q70.50 70.50 99.50 99.50 Q70.50 70.50 84.50 55.50 Q67.00 67.00 53.00 53.00Z%22 fill=%22%233d3627%22 stroke=%22%233d3627%22 stroke-width=%220%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M0 0 L50 -10.5 L100 0 L50 10.5 Z M0 100 L50 89.5 L100 100 L50 110.5 Z M0 0 L-10.5 50 L0 100 L10.5 50 Z M100 0 L89.5 50 L100 100 L110.5 50 Z%22 fill=%22none%22 stroke=%22%23342f24%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E"); }
+/* the report laid out like the JLPT 合否結果通知書 */
+.mk-rep.mr { padding: 14px 12px 12px; color: var(--text-main); }
+.mr-title { font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif; font-weight: 800; font-size: 1rem; line-height: 1.35; margin-bottom: 8px; }
+.mr-info { font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif; font-size: 0.8rem; line-height: 1.6; margin-bottom: 10px; }
+.mr-info div { display: flex; gap: 10px; }
+.mr-info span { flex: 0 0 5.6em; letter-spacing: 0.08em; color: var(--text-sub); }
+.mr-info b { font-family: inherit; font-weight: 600; min-width: 0; }
+.mr-tbl, .mr-ref { width: 100%; border-collapse: collapse; table-layout: fixed; background: transparent; }
+.mr-tbl { border: 2px solid var(--text-main); }
+.mr-tbl th, .mr-tbl td, .mr-ref th, .mr-ref td { border: 1px solid var(--text-main); text-align: center; vertical-align: middle; padding: 5px 3px 4px; font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif; font-weight: 600; font-size: 0.74rem; line-height: 1.3; }
+.mr-tbl .mr-tot { border-left: 3px double var(--text-main); }
+.mr-sub { display: block; font-size: 0.6rem; letter-spacing: 0; }
+.mr-nw { white-space: nowrap; }
+.mr-ref th { white-space: nowrap; font-size: 0.7rem; }
+.mr-sp { letter-spacing: 0.3em; }
+.mr .mr-num td { font-family: 'Helvetica Neue', Arial, sans-serif; font-weight: 500; font-size: 1.12rem; padding: 9px 2px 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mr .mr-num td small { display: block; font-size: 0.6rem; color: var(--text-sub); font-weight: normal; }
+.mr .mr-num td.mr-na { font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', serif; font-size: 0.78rem; color: var(--text-sub); }
+.mr-low { display: flex; gap: 10px; align-items: stretch; margin-top: 6px; }
+.mr-refw { flex: 0 0 40%; }
+.mr-arrow { width: 4px; height: 20px; margin: 0 auto 12px; background: var(--text-main); position: relative; }
+.mr-arrow::after { content: ''; position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 12px solid var(--text-main); }
+.mr-ref { border: 1.5px solid var(--text-main); }
+.mr-ref tr:nth-child(2) th:first-child, .mr-ref tr:nth-child(3) td:first-child { border-right-style: dotted; }
+.mr-key { flex: 1; min-width: 0; border: 1.5px dotted var(--text-main); padding: 10px 10px; display: flex; flex-direction: column; justify-content: space-around; gap: 8px; font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif; font-weight: normal; font-size: 0.86rem; line-height: 1.35; }
+.mr-key div { display: flex; align-items: flex-start; line-height: 1.2rem; }
+.mr-key b { font-family: 'Helvetica Neue', Arial, sans-serif; font-weight: normal; font-size: 1.1rem; line-height: 1.2rem; margin-right: 8px; flex: 0 0 auto; }
+.mr-foot { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.mr-verdict { flex: 1 1 auto; border: 2px solid var(--text-main); padding: 8px 6px; text-align: center; font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.3em; }
+.mr-verdict small { display: block; letter-spacing: 0; font-size: 0.66rem; font-weight: 600; color: var(--text-sub); margin-top: 2px; }
+.mr-foot .mk-rep-stamp { position: relative; top: auto; right: auto; flex: 0 0 72px; margin: 0 10px 0 4px; }
+.mk-rep.mr .mk-rep-judge { margin: 10px 2px 4px; font-size: 0.8rem; }
+@media (max-width: 400px) { .mr .mr-num td { font-size: 0.98rem; padding: 9px 1px 8px; } .mr .mr-num td.mr-na { font-size: 0.68rem; } }
+.mk-rep-stamp { position: absolute; top: -18px; right: -12px; z-index: 2; width: 72px; height: 72px; box-sizing: border-box; border: 3px solid #c8372d; border-radius: 50%; overflow: hidden; color: #c8372d; font-family: var(--mincho); display: flex; flex-direction: column; justify-content: center; text-align: center; transform: rotate(-12deg); mix-blend-mode: multiply; filter: url(#mk-hanko); opacity: 0; pointer-events: none; }
+.mk-rep-stamp .st-top { font-weight: 900; font-size: 1.02rem; line-height: 1.05; letter-spacing: 0.06em; padding-bottom: 2px; }
+.mk-rep-stamp .st-mid { border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; font-family: var(--reading-font, inherit); font-weight: 800; font-size: 0.66rem; line-height: 1.55; letter-spacing: 0.04em; }
+.mk-rep-stamp .st-bot { font-weight: 800; font-size: 0.6rem; line-height: 1.1; padding-top: 3px; letter-spacing: 0.08em; }
+.mk-rep-stamp.hit { animation: mkRepStamp 0.42s cubic-bezier(.2, .9, .3, 1.3) both; }
+@keyframes mkRepStamp { 0% { opacity: 0; transform: rotate(-12deg) scale(2.6); } 62% { opacity: 1; transform: rotate(-12deg) scale(0.94); } 100% { opacity: 0.92; transform: rotate(-12deg) scale(1); } }
+.mk-rep.jolt { animation: mkRepJolt 0.28s ease-out; }
+@keyframes mkRepJolt { 0% { transform: translateY(0); } 30% { transform: translateY(2px) scale(0.997); } 100% { transform: none; } }
+html.dark .mk-rep-stamp { mix-blend-mode: normal; color: #e0574b; border-color: #e0574b; }
+@media (prefers-reduced-motion: reduce) { .mk-rep-stamp.hit { animation: none; opacity: 0.92; } .mk-rep.jolt { animation: none; } }
+.lib-body .week-row.toc-top { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-light); }
+/* 誤答ノート: decks by question type, and each mistake's type label */
+.mx-decks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 4px 0 14px; }
+.mx-deck { position: relative; display: flex; flex-direction: column; border: 1px solid var(--border-light); border-left: 4px solid var(--tc, var(--text-main)); border-radius: 10px; background: var(--surface, #fff); overflow: hidden; }
+.mx-deck.on { border-color: var(--tc, var(--text-main)); box-shadow: 0 0 0 1px var(--tc, var(--text-main)); }
+.mx-dpick { display: grid; grid-template-columns: 1fr; gap: 1px; padding: 8px 10px 8px; border: 0; background: none; font-family: inherit; color: var(--text-main); text-align: left; cursor: pointer; min-height: 44px; }
+.mx-dname { font-weight: bold; font-size: 0.82rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-dname small { font-weight: normal; font-size: 0.68rem; color: var(--text-sub); margin-left: 4px; }
+.mx-dn { font-size: 1.2rem; font-weight: bold; line-height: 1.15; color: var(--tc, var(--text-main)); }
+.mx-dn small { font-size: 0.7rem; font-weight: normal; margin-left: 2px; color: var(--text-sub); }
+.mx-dacc { font-size: 0.66rem; color: var(--text-sub); grid-row: 2; }
+.mx-drill { position: absolute; right: 12px; bottom: 4px; min-height: 40px; padding: 0; border: 0; background: none; color: var(--tc, var(--text-main)); font-family: inherit; font-size: 0.8rem; font-weight: bold; cursor: pointer; }
+.lib-body .week-row.toc-top { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-light); }
 html.dark .mx-type, html.dark .mx-dn, html.dark .mx-drill { color: color-mix(in srgb, var(--tc) 55%, white); }
 
 .home-rv-track { display: block; height: 7px; border-radius: 4px; background: var(--track); overflow: hidden; }
