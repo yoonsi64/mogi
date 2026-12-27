@@ -296,7 +296,7 @@ window.MogiStudyPath = (function() {
     // where it stands inside its 難易度 (metascore.*.js; 35, 65 and 90 are the cuts between 難易度 2, 3, 4 and 5), and its level
     // runs across the ten levels of that 難易度 instead of sitting in their middle: 難度 35 → 29, 50 → 34, 65 → 39, 90 → 49.
     // A question that was not measured (the older half of the banks, all of 難易度 1 and 2, the 教材) stays in the middle.
-    var META_SRC = 'metascore.4e905ae8.js', META = null, metaWait = null, META0 = { w: {}, f: {}, c: {}, p: {}, q: {} };
+    var META_SRC = 'metascore.939ee0bf.js', META = null, metaWait = null, META0 = { w: {}, f: {}, c: {}, p: {}, q: {}, x: {} };          // (x: what the 実力チェック does not ask: { w, f, c, q } by the same keys)
     function metaLoad(cb) {
         if (META) { cb(); return; }
         if (metaWait) { metaWait.push(cb); return; }
@@ -946,6 +946,7 @@ window.MogiStudyPath = (function() {
             g.qs.sort(function(a, b) { return (a.qnum || 0) - (b.qnum || 0) || a.id - b.id; });
             g.lv = g.qs.reduce(function(n, q) { return n + lvQ(q); }, 0) / g.qs.length;
             g.kind = qReadKind(g.qs[0]); g.plain = !g.qs[0].vertical && !/<img|<table/.test(g.qs[0].passage || '');
+            g.no = g.qs.some(function(q) { return (((META || META0).x || {}).q || {})[q.id]; });          // (a question whose key is in doubt: the passage is not asked in the 実力チェック)
         });
         out.m = !!META;
         return (readPool = out);
@@ -956,14 +957,14 @@ window.MogiStudyPath = (function() {
         for (var i = n - 1; i >= 0 && !last; i--) if (mine[i][2] !== 2) last = mine[i];
         if (last) L = last[2] === 1 ? Math.max(L, last[1] + LV_STEP) : Math.min(L, last[1] - LV_STEP);          // (right: harder than the one just answered; wrong: easier)
         var MT = META || META0, see = function(keys, lv, make, plain) { if (keys.some(function(k) { return T.used[k]; })) return; var s = Math.abs(lv - L) + Math.random() * 3 + (plain ? 2 : 0); if (s < top) { top = s; best = [keys, lv, make]; } };          // (plain: not measured, so only the middle of its 難易度 is known: a measured one as near is taken first)
-        if (a === 'k' || a === 'v') vqBank.list.forEach(function(x) { if (x.t === kind) see(['w' + vqStem(x.c.word)], lvWord(x), function() { return { t: 'w', k: x.k, ord: shuffleInPlace([0, 1, 2, 3]) }; }, !(MT.w[x.k] >= 0)); });
+        if (a === 'k' || a === 'v') vqBank.list.forEach(function(x) { if (x.t === kind && !((MT.x || {}).w || {})[x.k]) see(['w' + vqStem(x.c.word)], lvWord(x), function() { return { t: 'w', k: x.k, ord: shuffleInPlace([0, 1, 2, 3]) }; }, !(MT.w[x.k] >= 0)); });
         else if (a === 'g') gidxE.forEach(function(e) {
             if (e.kd) return;
-            (gidxBankAll(e, kind) || []).forEach(function(x, b) { if (kind === 'f' && /／/.test(x[2])) return; var key = kind === 'f' ? x[1] : x[1] + x.slice(2, 6).join('') + x[6]; see(['g' + e.i].concat(e.s >= 0 ? ['s' + e.s] : []), lvSent(e, kind, key, x[0]), function() { return { t: kind, i: e.i, b: b, ord: shuffleInPlace([0, 1, 2, 3]) }; }, !(MT[kind][fnv(key)] >= 0)); });
+            (gidxBankAll(e, kind) || []).forEach(function(x, b) { if (kind === 'f' && /／/.test(x[2])) return; var key = kind === 'f' ? x[1] : x[1] + x.slice(2, 6).join('') + x[6]; if (((MT.x || {})[kind] || {})[fnv(key)]) return; see(['g' + e.i].concat(e.s >= 0 ? ['s' + e.s] : []), lvSent(e, kind, key, x[0]), function() { return { t: kind, i: e.i, b: b, ord: shuffleInPlace([0, 1, 2, 3]) }; }, !(MT[kind][fnv(key)] >= 0)); });
         });
-        else if (kind === 's') readGroups().forEach(function(g) { if (g.qs.length === 1 && g.kind === 'short' && g.plain) see(['r' + g.key], g.lv, function() { return { t: 'r', id: g.qs[0].id }; }); });
+        else if (kind === 's') readGroups().forEach(function(g) { if (g.qs.length === 1 && g.kind === 'short' && g.plain && !g.no) see(['r' + g.key], g.lv, function() { return { t: 'r', id: g.qs[0].id }; }); });
         else {
-            if (!T.mid) { readGroups().forEach(function(g) { if (g.qs.length === 3 && g.kind === 'mid' && g.plain) see(['r' + g.key], g.lv, function() { return g.qs.map(function(q) { return q.id; }); }); }); T.mid = best ? best[2]() : []; best = null; }
+            if (!T.mid) { readGroups().forEach(function(g) { if (g.qs.length === 3 && g.kind === 'mid' && g.plain && !g.no) see(['r' + g.key], g.lv, function() { return g.qs.map(function(q) { return q.id; }); }); }); T.mid = best ? best[2]() : []; best = null; }
             var no = n - 5, mq = findQuestion(T.mid[no]);
             return mq ? { a: a, lv: Math.round(lvQ(mq) * 10) / 10, t: 'r', id: mq.id, no: no + 1 } : null;
         }
