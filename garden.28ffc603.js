@@ -7606,6 +7606,9 @@ var u=(t-b.t0)/b.dur;if(u<0||u>1)return;
 var gl=Math.sin(t*0.55+b.s*7)>0.35,x=lerp(b.x0,b.x1,u),y=b.y+Math.sin(u*TAU*1.5)*2.5-u*b.rise,fl=gl?0.28:Math.sin(t*b.flap*1.5),s=b.s;
 var night=g.LIT.id==='night',col=g.LIT.id==='dusk'?'rgba(40,24,30,0.8)':night?'rgba(10,14,30,0.8)':'rgba(46,44,48,0.72)';
 var dir=b.x1>b.x0?1:-1;
+if(AT.crit){   // (a solid bird far off, dark and hazy against the sky: the crow home in the evening, the bulbul or a sparrow by day)
+var sk=g.LIT.id==='dusk'?'karasu':b.s>1.05?'hiyodori':'suzume',w3=t*b.flap*(sk==='karasu'?0.55:1.4),f8=((Math.floor(w3/TAU*8)%8)+8)%8,bd3=sk!=='karasu'&&!gl&&Math.sin(t*b.flap*0.19+b.s*11)>0.45,sz={karasu:9.5,hiyodori:9,suzume:6.4}[sk]*s,L3={karasu:0.55,hiyodori:0.275,suzume:0.145}[sk],hz=mixc(g.tint,[0.62,0.68,0.78].map(function(v){return v*Math.max(0.35,g.lum);}),0.25).map(function(v){return v*(g.LIT.id==='dusk'?0.6:0.72);});
+ctx.globalAlpha=0.9;AT.crit(critOn(ctx,x,y,sz*1.6),'bird:'+sk,x,y+(bd3?1.2*s:0),sz/L3,dir>0?0.22:Math.PI-0.22,-0.18,1,{fly:1,ph:gl?1.45:f8/8*TAU,glide:gl?1:0,fold:bd3?1:0,t:1},{ls:LS,tint:hz,night:night},gl?'g':bd3?'b':'f'+f8);ctx.globalAlpha=1;return;}
 if(AT.skyBird){var w=t*b.flap*1.5,bd=Math.sin(t*b.flap*0.19+b.s*11)>0.45&&!gl;   // (a small bird: a burst of beats, then a moment shut, dipping)
 AT.skyBird(ctx,x,y+(bd?1.2*s:0),s*1.45,dir,gl?0.22:Math.sin(w),gl?0:Math.cos(w),col,{fold:bd?1:0});return;}
 ctx.strokeStyle=col;ctx.lineWidth=0.55*s;ctx.lineCap='round';ctx.lineJoin='round';
@@ -7962,6 +7965,7 @@ function dragonPoints(g){
 var rng=mulberry32(4441),pond=[],grass=[],air=[],perch=[],i;
 for(i=0;i<3000&&pond.length<40&&F.pond;i++){var x=LX(-0.2+rng()*5),z=LZ(3.0+rng()*2.1);if(pondSDF(x,z)<-0.25)pond.push([x,0.25+rng()*0.7,z]);}
 for(i=0;i<24;i++)grass.push([LX(0.8+rng()*4.2),0.3+rng()*0.8,LZ(0.4+rng()*2.6)]);
+var brook=[];if(F.nagare)NAGARE_STONES.forEach(function(q){brook.push([q.x,(q.ry||0.14)*1.1+0.08,q.z],[q.x+(rng()-0.5)*0.6,0.35+rng()*0.4,q.z+(rng()-0.5)*0.5]);});
 for(i=0;i<60;i++)air.push([LX(-2.5+rng()*8.5),1.0+rng()*2.0,LZ(1.5+rng()*7.5)]);
 if(F.lantern)perch.push([LAY.lantern.x,1.92,LAY.lantern.z]);
 if(F.fence)[-2.6,0.2,2.2,4.6].forEach(function(x){if(!(F.gate&&LX(x)>LAY.gate.xa-0.3&&LX(x)<LAY.gate.xb+0.3))perch.push([LX(x),1.9,LAY.fenceZ-0.08]);});
@@ -7969,13 +7973,15 @@ if(F.smallLanterns)perch.push([LX(-2.55),0.74,LZ(7.25)],[LX(4.7),0.74,LZ(5.55)])
 if(F.irises)[[4.6,3.7],[4.3,6.0],[1.4,6.9]].forEach(function(q){var e=nearPondEdge(LX(q[0]),LZ(q[1]));perch.push([e[0],0.62,e[1]]);});
 if(F.tsukubai)perch.push(CAM.yaw?[engKakei().px,0.84,engKakei().pz]:[LAY.tsukubai.x-0.62,0.8,LAY.tsukubai.z+0.12]);
 if(!perch.length)perch.push([2.2,0.5,1.2]);
-return{pond:pond,grass:grass,air:air,perch:perch};
+return{pond:pond,grass:grass,air:air,perch:perch,brook:brook};
 }
 var DF_KIND={
 shiokara:{L:0.16,abd:[120,146,184],tip:[40,40,46],thx:[70,70,64],eye:[60,90,120]},
 ginyanma:{L:0.21,abd:[70,120,170],tip:[60,70,60],thx:[96,150,64],eye:[80,140,90]},
-aka:{L:0.15,abd:[204,58,34],tip:[150,36,24],thx:[150,84,50],eye:[150,50,40]}
+aka:{L:0.15,abd:[204,58,34],tip:[150,36,24],thx:[150,84,50],eye:[150,50,40]},
+oniyanma:{L:0.25},haguro:{L:0.17}
 };
+var DF_3D={shiokara:'shiokara',ginyanma:'gin',aka:'aka',oniyanma:'oni',haguro:'haguro'};
 function makeDragons(g,mode,rng){
 if(!mode||!g.dfp)return null;
 var D={mode:mode,list:[],groups:[],ginNext:20+rng()*25,occ:{}},i;
@@ -7983,7 +7989,8 @@ function spawn(kind,region){var p=region[(rng()*region.length)|0];return{kind:ki
 if(mode==='summer'){
 var reg=g.dfp.pond.length?g.dfp.pond:g.dfp.grass,n=g.dfp.pond.length?3:1+(rng()<0.5?1:0);
 for(i=0;i<n;i++)D.list.push(spawn('shiokara',reg));
-D.gin=spawn('ginyanma',g.dfp.pond.length?g.dfp.pond:g.dfp.grass);D.gin.on=false;D.list.push(D.gin);
+var big=rng()<0.45?'oniyanma':'ginyanma';D.gin=spawn(big,big==='oniyanma'||!g.dfp.pond.length?g.dfp.grass:g.dfp.pond);D.gin.on=false;D.list.push(D.gin);   // (now and then one of the great ones: the emperor over the pond, or the oniyanma on its beat along the grass)
+if(g.dfp.brook&&g.dfp.brook.length)for(i=0;i<2;i++){var hg=spawn('haguro',g.dfp.brook);hg.slow=true;D.list.push(hg);}   // (by running water, the black-winged damselflies)
 }else{
 for(i=0;i<3;i++)D.groups.push({cx:LX(0.5+rng()*4),cz:LZ(3+rng()*4),a:rng()*TAU,w:0.05+rng()*0.05});
 for(i=0;i<8;i++){var d=spawn('aka',g.dfp.air);d.grp=i%3;D.list.push(d);}
@@ -7999,7 +8006,8 @@ if(!d.on)return;
 d.tt+=dt;
 if(d.st==='dart'){
 var u=Math.min(1,d.tt/d.dur),e=1-Math.pow(1-u,3);
-d.x=lerp(d.sx,d.tx,e);d.y=lerp(d.sy,d.ty,e);d.z=lerp(d.sz,d.tz,e);
+if(d.slow)e=u*u*(3-2*u);
+d.x=lerp(d.sx,d.tx,e);d.y=lerp(d.sy,d.ty,e)+(d.slow?Math.sin(u*Math.PI)*0.12+Math.sin(d.tt*9+d.ph)*0.012:0);d.z=lerp(d.sz,d.tz,e);
 if(u>=1){d.st=d.perchNext?'perch':'hover';d.perchNext=false;d.tt=0;d.dur=d.st==='perch'?3+rng()*6:0.4+rng()*(d.kind==='aka'?1.6:1.2);}
 return;
 }
@@ -8012,12 +8020,12 @@ var pi=(rng()*g.dfp.perch.length)|0;
 if(d.st!=='perch'&&r<0.18&&g.dfp.perch.length&&!D.occ[pi]){p=g.dfp.perch[pi];d.perchNext=true;d.pi=pi;D.occ[pi]=true;}
 else{var gr=D.groups[d.grp],cx=gr.cx+Math.cos(gr.a)*1.6,cz=gr.cz+Math.sin(gr.a)*1.2;p=[cx+(rng()-0.5)*2.4,1.0+rng()*1.8,cz+(rng()-0.5)*1.8];}
 }else{
-p=d.region[(rng()*d.region.length)|0];
-if(Math.hypot(p[0]-d.x,p[2]-d.z)>2.2)p=[d.x+(p[0]-d.x)*0.5,p[1],d.z+(p[2]-d.z)*0.5];
+p=d.region[(rng()*d.region.length)|0];if(d.slow){var pn=(rng()*d.region.length)|0;p=d.region[pn];d.perchNext=pn%2===0;}
+if(!d.slow&&Math.hypot(p[0]-d.x,p[2]-d.z)>2.2)p=[d.x+(p[0]-d.x)*0.5,p[1],d.z+(p[2]-d.z)*0.5];
 }
 d.sx=d.x;d.sy=d.y;d.sz=d.z;d.tx=p[0];d.ty=p[1]+(d.perchNext?0.02:0);d.tz=p[2];
 var dist=Math.hypot(d.tx-d.sx,d.ty-d.sy,d.tz-d.sz);
-d.dur=Math.max(0.12,dist/(d.kind==='ginyanma'?3.2:d.kind==='aka'?1.6:2.4));d.st='dart';d.tt=0;
+d.dur=Math.max(0.12,dist/(d.kind==='ginyanma'||d.kind==='oniyanma'?3.2:d.kind==='aka'?1.6:d.slow?0.8:2.4));d.st='dart';d.tt=0;
 });
 }
 function drawDragons(ctx,D,g,t){
@@ -8028,6 +8036,9 @@ if(!d.on)return;
 var K=DF_KIND[d.kind],hdx=d.st==='dart'?d.tx-d.sx:d.hd,hdz=d.st==='dart'?d.tz-d.sz:0.3;
 if(d.st!=='dart'){hdx=d.lhx||hdx;hdz=d.lhz||hdz;}else{d.lhx=hdx;d.lhz=hdz;}
 var hl=Math.hypot(hdx,hdz)||1;hdx/=hl;hdz/=hl;
+if(AT.crit){   // (a solid dragonfly: it turns to the way it goes)
+var an0=Math.atan2(hdz,hdx);if(d.an===undefined)d.an=an0;var da=Math.atan2(Math.sin(an0-d.an),Math.cos(an0-d.an));d.an+=da*0.3;
+critPaint(ctx,g,'dragonfly:'+DF_3D[d.kind],d.x,d.y+(d.hy||0),d.z,Math.cos(d.an),Math.sin(d.an),K.L*(CAM.yaw?1.1:1.65),d.st==='perch'?{perched:1,t:1}:{t:Math.floor(t*30+d.ph*3)%4*0.0291*(d.slow?2.4:1)},d.st==='perch'?'p':'f'+Math.floor(t*30+d.ph*3)%4);return;}
 var y=d.y+(d.hy||0),head=P(d.x+hdx*K.L*0.5,y,d.z+hdz*K.L*0.5),tail=P(d.x-hdx*K.L*0.5,y-(d.st==='perch'?0.01:0.004),d.z-hdz*K.L*0.5);
 if(CAM.yaw&&!(head.d>0.3&&tail.d>0.3))return;
 var dx=head.x-tail.x,dy=head.y-tail.y,len=Math.hypot(dx,dy);
@@ -8056,7 +8067,7 @@ if(season==='autumn'){
 m.n=2;
 if(date!==undefined&&date!==null){
 var d=toDate(date),mo=d.getMonth(),day=d.getDate();
-if(!isNaN(mo)){if(mo===8)m.n=3;else if(mo===9&&day<=25)m.n=day<12?2:1;else if(mo===9||mo>9)return null;}
+if(!isNaN(mo)){if(mo===8)m.n=3;else if(mo===9&&day<=25)m.n=day<12?2:1;else if(mo===9||mo>9)return null;m.asagi=mo===9||mo===8&&day>20;}   // (asagi: the wandering asagimadara, on its way south in autumn)
 }
 }
 return m;
@@ -8073,6 +8084,7 @@ return{fl:fl,wander:wander};
 var BF_KIND={
 white:{span:0.17,fw:[246,246,238],hw:[240,240,228],spot:[40,40,40],body:[60,60,56],flap:15,sp:0.75},
 yellow:{span:0.18,fw:[244,220,90],hw:[240,212,80],spot:[140,110,40],body:[80,70,40],flap:14,sp:0.8},
+ageha:{span:0.32,k3:'ageha',m:0.17,flap:6,sp:0.6},kuro:{span:0.33,k3:'kuro',m:0.18,flap:5.4,sp:0.6},aosuji:{span:0.26,k3:'aosuji',m:0.135,flap:9,sp:1.0},shijimi:{span:0.12,k3:'shijimi',m:0.068,flap:17,sp:0.5},beni:{span:0.13,k3:'beni',m:0.072,flap:17,sp:0.6},asagi:{span:0.34,k3:'asagi',m:0.18,flap:3.6,sp:0.42},
 swallow:{span:0.32,fw:[26,24,28],hw:[30,28,34],spot:[200,70,70],body:[20,20,22],flap:6,sp:0.55,tails:true}
 };
 function makeButterflies(g,mode,rng){
@@ -8082,8 +8094,9 @@ function mk(kind,lead){var p=g.bfp.wander[(rng()*g.bfp.wander.length)|0];return{
 if(mode.kind==='spring'){
 for(i=0;i<2;i++){var a=mk('white');B.list.push(a);B.list.push(mk('white',a));}
 B.yel=mk('yellow');B.yel.on=false;B.list.push(B.yel);
-}else if(mode.kind==='summer'){B.list.push(mk('swallow'));if(rng()<0.5)B.list.push(mk('white'));}
-else for(i=0;i<mode.n;i++)B.list.push(mk(i%2?'yellow':'white'));
+B.list.push(mk('shijimi'),mk('beni'));if(rng()<0.6)B.list.push(mk('ageha'));
+}else if(mode.kind==='summer'){B.list.push(mk('ageha'),mk(rng()<0.5?'aosuji':'kuro'),mk('shijimi'));if(rng()<0.5)B.list.push(mk('white'));}
+else{for(i=0;i<mode.n;i++)B.list.push(mk(i%2?'yellow':'white'));B.list.push(mk('shijimi'));if(mode.asagi)B.list.push(mk('asagi'));}
 return B;
 }
 function stepButterflies(B,g,dt,rng){
@@ -8097,15 +8110,15 @@ if(b.lead&&b.lead.on){
 b.a+=dt*3.2;var L=b.lead;b.tgt=[L.x+Math.cos(b.a)*0.22,L.y+Math.sin(b.a*1.3)*0.12,L.z+Math.sin(b.a)*0.16];
 if(L.st==='rest'&&b.st!=='rest'&&rng()<dt*0.4){b.st='rest';b.tt=0;b.dur=1.5+rng()*2;b.x=L.x+0.1;b.y=L.y;b.z=L.z+0.05;return;}
 }else if(!b.tgt||b.tt>b.dur){
-var visit=rng()<(b.kind==='swallow'?0.45:0.6);
+var visit=rng()<(BF_KIND[b.kind].span>0.25?0.45:0.6);
 b.tgt=visit?g.bfp.fl[(rng()*g.bfp.fl.length)|0]:g.bfp.wander[(rng()*g.bfp.wander.length)|0];b.visit=visit;b.tt=0;b.dur=4+rng()*4;
 }
 var dx=b.tgt[0]-b.x,dy=b.tgt[1]-b.y,dz=b.tgt[2]-b.z,dist=Math.hypot(dx,dy,dz)||1;
 if(!b.lead&&b.visit&&dist<0.08){b.st='rest';b.tt=0;b.dur=2+rng()*4;b.x=b.tgt[0];b.y=b.tgt[1];b.z=b.tgt[2];return;}
-var sp=K.sp*(b.kind==='swallow'?0.8+0.2*Math.sin(b.tt*0.7):1);
-b.vx+=(dx/dist*sp-b.vx)*dt*2+(rng()-0.5)*dt*(b.kind==='swallow'?1.2:4);
-b.vz+=(dz/dist*sp-b.vz)*dt*2+(rng()-0.5)*dt*(b.kind==='swallow'?1.2:4);
-b.vy+=(dy/dist*sp*0.6-b.vy)*dt*2+Math.sin(b.tt*(b.kind==='swallow'?3:9)+b.ph)*dt*(b.kind==='swallow'?0.8:3);
+var sp=K.sp*(BF_KIND[b.kind].span>0.25?0.8+0.2*Math.sin(b.tt*0.7):1);
+b.vx+=(dx/dist*sp-b.vx)*dt*2+(rng()-0.5)*dt*(BF_KIND[b.kind].span>0.25?1.2:4);
+b.vz+=(dz/dist*sp-b.vz)*dt*2+(rng()-0.5)*dt*(BF_KIND[b.kind].span>0.25?1.2:4);
+b.vy+=(dy/dist*sp*0.6-b.vy)*dt*2+Math.sin(b.tt*(BF_KIND[b.kind].span>0.25?3:9)+b.ph)*dt*(BF_KIND[b.kind].span>0.25?0.8:3);
 b.x+=b.vx*dt;b.y=Math.max(0.12,b.y+b.vy*dt);b.z+=b.vz*dt;
 if(Math.abs(b.vx)>0.05)b.hd=b.vx>0?1:-1;
 });
@@ -8115,10 +8128,16 @@ if(!B)return;
 var tint=g.tint;
 B.list.forEach(function(b){
 if(!b.on)return;
-var K=BF_KIND[b.kind],p=P(b.x,b.y,b.z),k=p.k,s=K.span*k*0.5;
+var K=BF_KIND[b.kind];
+if(AT.crit){   // (solid wings, hinged on a solid body: shut over its back at rest, beaten through a wide arc on the wing)
+var big=K.span>0.25,rs=b.st==='rest',gl3=big&&!rs&&Math.sin(t*0.9+b.ph)>0.35,fp=(t*K.flap*0.5+b.ph)/TAU,f8=Math.floor((fp-Math.floor(fp))*8),op3=rs?(Math.sin(t*0.8+b.ph)>0.55?0.8:0.06):gl3?0.92:0.62+0.5*Math.cos(f8/8*TAU);
+var an1=rs?(b.an===undefined?b.ph:b.an):Math.hypot(b.vx,b.vz)>0.06?Math.atan2(b.vz,b.vx):b.an===undefined?b.ph:b.an;if(b.an===undefined)b.an=an1;b.an+=Math.atan2(Math.sin(an1-b.an),Math.cos(an1-b.an))*0.12;
+if(rs){b.op=b.op===undefined?op3:b.op+(op3-b.op)*0.12;op3=Math.round(b.op*8)/8;}
+critPaint(ctx,g,'butterfly:'+(K.k3||b.kind),b.x,b.y-(rs?0.02:0)-(rs||gl3?0:0.018*Math.cos(f8/8*TAU)),b.z,Math.cos(b.an),Math.sin(b.an),(K.m||(b.kind==='yellow'?0.1:0.105))*(CAM.yaw?0.9:1.45),{open:op3,rest:rs?1:0,t:1},(rs?'r':gl3?'g':'f')+Math.round(op3*20));return;}
+var p=P(b.x,b.y,b.z),k=p.k,s=K.span*k*0.5;
 var open;
 if(b.st==='rest')open=0.25+0.75*(0.5+0.5*Math.sin(t*1.4+b.ph));
-else{var glide=b.kind==='swallow'&&Math.sin(t*0.9+b.ph)>0.35;open=glide?0.9+0.1*Math.sin(t*3):Math.abs(Math.cos(t*K.flap+b.ph));}
+else{var glide=BF_KIND[b.kind].span>0.25&&Math.sin(t*0.9+b.ph)>0.35;open=glide?0.9+0.1*Math.sin(t*3):Math.abs(Math.cos(t*K.flap+b.ph));}
 var w=Math.max(0.08,open),tilt=b.hd*0.25+(b.st==='rest'?0:Math.sin(t*2+b.ph)*0.15);
 ctx.save();ctx.translate(p.x,p.y);ctx.rotate(tilt);
 [-1,1].forEach(function(sd){
@@ -8135,6 +8154,196 @@ ctx.fillStyle=rgb(mulc(K.spot,tint));ctx.beginPath();ctx.arc(ox*1.05,s*0.4,Math.
 ctx.strokeStyle=rgb(mulc(K.body,tint));ctx.lineWidth=Math.max(0.35,s*0.1);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-s*0.32);ctx.lineTo(0,s*0.42);ctx.stroke();ctx.lineCap='butt';
 ctx.restore();
 });
+}
+// ---------- insects ----------
+// One small solid creature (AT.crit) at a place in the garden, turned the way (hx,hz) points, lit and shaded like the ground there. g may be null (then tint is given).
+// dir: a creature shown from the side it is touched, facing the picture's left (-1) or right (1)
+var CRIT_CTX=null,CRIT_REC=null;   // (their own sharp layer, while a frame is drawn, and where on it something was put: only that is wiped for the next)
+function critOn(ctx,x,y,r){if(!CRIT_CTX)return ctx;if(CRIT_REC)CRIT_REC.push(x-r,y-r,x+r,y+r);CRIT_CTX.globalAlpha=ctx.globalAlpha;return CRIT_CTX;}
+function critPaint(ctx,g,kind,x,y,z,hx,hz,m,o,key,tint,dir){
+var p=P(x,y,z);if(!(p.d>0.5)||p.x<-30||p.x>W+30||p.y<-30||p.y>H+30)return null;
+var e=0.05,q=P(x+hx*e,y,z+hz*e),s=clamp(gfs(x,y,z),0.05,0.98),el=Math.asin(s),r=(q.x-p.x)/(p.k*e),aw=(q.d-p.d)/e/Math.sqrt(1-s*s),psi=Math.atan2(aw,r);
+if(dir)psi=dir<0?Math.PI-Math.atan2(hz,Math.abs(hx)):Math.atan2(hz,Math.abs(hx));
+var tn=tint||g.tint,nt=LIT.id==='night';
+if(g&&!tint){zrl(g,1);tn=RL.tint;
+if(y<0.6&&!nt){zShade(g,x,z);var f=Math.round(RL.tint[1]/(tn[1]||1)*8)/8;tn=[tn[0]*f*0.98,tn[1]*f,tn[2]*Math.min(1,f*1.03)];}}   // (the shade it stands in, in a few steps, so that its kept pictures serve again)
+if(nt&&!tint)tn=[tn[0]*0.76,tn[1]*0.82,tn[2]*0.9];
+if(nt&&F.lantern&&LIT.lit){var dl=Math.hypot(x-LAY.lantern.x,(y-1.27)*0.7,z-LAY.lantern.z),w=0.85*clamp(1.5-dl)/1.0;if(w>0)tn=mixc(tn,[1.0,0.78,0.5],Math.min(0.85,w));}   // (in the lantern's light)
+AT.crit(critOn(ctx,p.x,p.y,Math.max(3,m*p.k*(kind==='mino'?2.2:2))),kind,p.x,p.y,p.k,psi,el,m,o,{ls:LS,tint:tn,night:nt},key);
+return p;
+}
+function critHid(g,x,y,z){   // is something of the garden in front of it?
+var Z=g.rp&&g.rp.Z;if(!Z)return false;var p=P(x,y,z),ix=Math.floor(p.x*Z.ms),iy=Math.floor(p.y*Z.ms);if(ix<0||iy<0||ix>=Z.w||iy>=Z.h)return false;
+var i=iy*Z.w+ix,th=1+(p.d-0.2-Z.d0)/(Z.d1-Z.d0)*253;return Z.A[i]>140&&Z.D[i]<th-0.5;
+}
+var CRIT_M={mitsu:0.12,kuma:0.18,abu:0.11,abura:0.25,minmin:0.25,kumazemi:0.27,tsuku:0.2,higurashi:0.21,kanabun:0.15,tama:0.2,kabuto:0.29,tentou:0.115,mantis:0.36,batta:0.28,kirigirisu:0.27,koorogi:0.2,suzumushi:0.17,strider:0.18,ga:0.115,mino:0.17};   // (how large each is shown, in metres: like the birds, larger than life)
+/* Who is about: by season, by the hour and by the date. Spring brings the bees to the azaleas and the wisteria and the ladybird; the rains the water striders;
+   high summer the cicadas on the trunks (the evening ones at dusk), the rhinoceros beetle and the moths at the lantern; autumn the grasshoppers and the mantis by day
+   and the crickets by night; and in winter the bagworm hangs from its twig. */
+function critPlan(g,date){
+var d=date?toDate(date):null,s=g.season,L=g.light,mo=d&&!isNaN(d.getTime())?d.getMonth()+1:{spring:4,summer:8,autumn:10,winter:1}[s],dd=d&&!isNaN(d.getTime())?d.getDate():15,md=mo*100+dd,day=L==='morning'||L==='day',o=[];
+function add(k,n){for(var i=0;i<n;i++)o.push(k);}
+if(s==='spring'){
+if(day){add('mitsu',3);add('abu',1);add('tentou',md>=325?2:1);if(md>=410)add('kuma',2);}
+if(L!=='night'&&md>=401)add('strider',4);if(L==='night'&&md>=420)add('ga',1);
+}else if(s==='summer'){
+if(L!=='night')add('strider',6);
+if(day){add('mitsu',2);if(md<715)add('kuma',1);add('kanabun',1);if(md>=708&&md<=912){add('abura',2);add(L==='morning'?'kumazemi':'minmin',1);}if(md>=815)add('tsuku',1);if(md>=701&&md<=831)add('tama',1);if(md>=725)add('mantis',1);else add('tentou',1);if(md>=720)add('batta',1);}
+if(L==='dusk'){if(md>=625&&md<=905)add('higurashi',3);add('ga',1);}
+if(L==='night'){add('ga',4);if(md>=625&&md<=831)add('kabuto',1);if(md>=815){add('koorogi',2);add('suzumushi',1);}}
+}else if(s==='autumn'){
+if(day){if(md<1110){add('batta',md<1025?2:1);add('mantis',1);}if(md<1015)add('kirigirisu',1);if(md<925)add('tsuku',1);add('abu',2);add('mitsu',1);if(md<1105)add('strider',4);add('tentou',1);}
+if(L==='dusk'&&md<1105)add('koorogi',1);if(L==='dusk'&&md<1105)add('strider',3);
+if(L==='night'){if(md<1115){add('koorogi',3);if(md<1020)add('suzumushi',2);}if(md<1025)add('ga',2);}
+if(md>=1105)add('mino',2);
+}else{
+add('mino',2);if(day&&!g.SEA.snow&&(g.LIT.weather||'clear')==='clear')add('abu',1);
+}
+return o;
+}
+var CRIT_AT={mitsu:'flower',abu:'flower',kuma:'wist',abura:'trunk',minmin:'trunk',kumazemi:'trunk',tsuku:'trunk',higurashi:'trunk',kanabun:'trunk',tama:'trunk',kabuto:'lamp0',tentou:'stone',mantis:'stone',batta:'grass',kirigirisu:'grass',koorogi:'grass',suzumushi:'grass',strider:'water',ga:'lamp',mino:'twig'};
+var CRIT_FN={mitsu:'bee:mitsu',abu:'bee:abu',kuma:'bee:kuma',abura:'cicada:abura',minmin:'cicada:minmin',kumazemi:'cicada:kuma',tsuku:'cicada:tsuku',higurashi:'cicada:higurashi',kanabun:'beetle:kanabun',tama:'beetle:tama',kabuto:'beetle:kabuto',tentou:'beetle:tentou',mantis:'mantis',batta:'hopper:batta',kirigirisu:'hopper:kirigirisu',koorogi:'hopper:koorogi',suzumushi:'hopper:suzumushi',strider:'strider',ga:'butterfly:ga',mino:'mino'};
+// the places they keep to
+function critPlaces(g,rng){
+var R=g.rp,o={flower:[],wist:[],trunk:[],stone:[],grass:[],water:[],lamp:[],lamp0:[],twig:[]},i,s=SEA.id,G=zGeoReady(R);
+// is it bark that shows there, not leaves or blossom? (told by the picture's own colour)
+var pm=null;function bark(p){
+if(pm===null){pm=false;try{if(g.img){var pw=480,ph=Math.round(480*g.H/g.W),c=mkCanvas(pw,ph),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(g.img,0,0,pw,ph);pm={w:pw,h:ph,d:x.getImageData(0,0,pw,ph).data};}}catch(e){pm=false;}}
+if(!pm)return true;
+for(var j=-1;j<=1;j++){var q=P(p[0],p[1]+j*0.06,p[2]),ix=Math.floor(q.x/g.W*pm.w),iy=Math.floor(q.y/g.H*pm.h);if(ix<0||iy<0||ix>=pm.w||iy>=pm.h)return false;var k=(iy*pm.w+ix)*4,R0=pm.d[k],G0=pm.d[k+1],B0=pm.d[k+2],mx=Math.max(R0,G0,B0,1);if((mx-Math.min(R0,G0,B0))/mx>0.46||G0>R0*1.05)return false;}
+return true;
+}
+function on(p){return onScreen(p,0.04)&&!critHid(g,p[0],p[1],p[2]);}
+function segsOf(t,tag){
+(t.segs||[]).forEach(function(q){
+var r=(q.r0+q.r1)/2,dx=q.b[0]-q.a[0],dy=q.b[1]-q.a[1],dz=q.b[2]-q.a[2],l=Math.hypot(dx,dy,dz)||1;
+if(r>=0.055&&Math.abs(dy)>l*0.55)[0.25,0.6].forEach(function(u){var c=[lerp(q.a[0],q.b[0],u),lerp(q.a[1],q.b[1],u),lerp(q.a[2],q.b[2],u)],sg=dy<0?-1:1;if(c[1]<0.45||c[1]>3.4)return;
+[-0.7,0.15,0.75].forEach(function(f){var n=CAM.yaw?critToward(c,f):[Math.sin(f),-Math.cos(f)],p=[c[0]+n[0]*r*1.02,c[1],c[2]+n[1]*r*1.02];if(on(p)&&bark(p))o.trunk.push({p:p,n:n,lean:Math.atan2(dx*n[0]*-1+dz*n[1]*-1,Math.abs(dy))*sg,tag:tag});});});
+if(r<0.03&&r>0.006&&q.b[1]>1.15&&q.b[1]<3.2&&(q.lvl===undefined||q.lvl>=2)){var e=[q.b[0],q.b[1]-q.r1,q.b[2]];if(on(e)&&on([e[0],e[1]-0.2,e[2]]))o.twig.push(e);}
+});
+}
+if(F.maple>0.4)segsOf(genMaple(9,LAY.maple.x,LAY.maple.z,F.maple),'maple');
+if(F.maple2>0.4)segsOf(genMaple(47,LAY.maple2.x,LAY.maple2.z,F.maple2),'maple2');
+if(F.ycherry>0.4)segsOf(genSakura(91,LAY.ycherry.x,LAY.ycherry.z,F.ycherry*0.82,0,1.15,4),'ycherry');
+if(F.pine>0.4)segsOf(genPine(23,LAY.pine.x,LAY.pine.z,F.pine),'pine');
+if(F.kakiG>=0)segsOf(genKaki(F.kakiG),'kaki');
+if(F.wisteria){var w=LAY.wis;[[w.x0,w.z0],[w.x1,w.z0]].forEach(function(q){[0.7,1.05,1.4,1.75].forEach(function(y){[-0.5,0.4].forEach(function(f){var n=CAM.yaw?critToward([q[0],y,q[1]],f):[Math.sin(f),-Math.cos(f)],p=[q[0]+n[0]*0.065,y,q[1]+n[1]*0.065];if(on(p)&&(y<1.2||bark(p)))o.trunk.push({p:p,n:n,lean:0,tag:'fuji'});});});});
+for(i=0;i<5;i++){var wp=[lerp(w.x0,w.x1,0.1+i*0.2),w.h-0.45+rng()*0.25,w.z0-0.2-rng()*0.25];if(on(wp))o.wist.push(wp);}}
+(g.bfp?g.bfp.fl:[]).forEach(function(p){if(on(p))o.flower.push(p);});
+if(s==='autumn'||s==='winter'){o.flower=[];
+if(s==='autumn'&&F.teahouse&&fl4At('kiku')>=1)KIKU.pots.forEach(function(q){for(var j=0;j<2;j++)o.flower.push([lerp(KIKU.x0,KIKU.x1,q.dx/0.82)+(j?0.06:-0.05),KIKU.h+q.hb-0.06+rng()*0.08,KIKU.z-0.12]);});   // (once they are in flower)
+if(s==='autumn'&&F.gate&&fl4At('hagi')>=1)for(i=0;i<5;i++)o.flower.push([HAGI_BUSH.x+(rng()-0.5)*0.7,0.35+rng()*0.4,HAGI_BUSH.z-0.3]);
+if(s==='winter'&&F.teahouse&&TSU.fl)TSU.fl.slice(0,8).forEach(function(f){o.flower.push([f.p[0],f.p[1],f.p[2]-0.03]);});
+o.flower=o.flower.filter(on);}
+var ST=(F.path?PATH_MAIN.slice(0,F.bridge?9:8):[]).map(function(q){return[q[0],0.085,q[1],q[2]*0.62];});
+if(F.rock1||F.kare)KARE.stones.forEach(function(q){if(!F.kare&&!q.rock1)return;var h=q.ry*(1-(q.bury||0));if(h<0.6)ST.push([q.x,h*0.93,q.z,q.rx*0.4]);});
+if(F.ishibashi)ST.push([ISHI.x,ISHI.y0+ISHI.t+0.004,ISHI.z,0.3]);
+o.stone=ST.filter(function(p){return on(p)&&on([p[0],p[1]+0.12,p[2]]);});
+var C=zClear(G,'land');
+for(i=0;i<3200&&o.grass.length<110;i++){var k=(rng()*G.K.length)|0,gx=G.x0+(k%G.nx+0.5)*G.cs,gz=G.z0+(((k/G.nx)|0)+0.5)*G.cs;if(G.K[k]!==0||G.CO[k]>0||C[k]<0.25)continue;var gp=[gx,0,gz];if(onScreen(gp,0.05)&&P(gx,0,gz).y>H*0.5&&!critHid(g,gx,0.05,gz))o.grass.push(gp);}
+if(F.pond)for(i=0;i<900&&o.water.length<60;i++){var wx=LX(-0.2+rng()*6),wz=LZ(2.6+rng()*5);if(pondSDF(wx,wz)<-0.32&&onScreen([wx,WL,wz],0.04)&&!critHid(g,wx,WL+0.04,wz))o.water.push([wx,WL,wz]);}
+if(F.lantern&&LIT.lit){o.lamp.push([LAY.lantern.x,1.27,LAY.lantern.z]);var a;for(a=0;a<6;a++){var lp=[LAY.lantern.x+Math.cos(a)*0.62,0,LAY.lantern.z-0.3-Math.abs(Math.sin(a))*0.4];if(on([lp[0],0.06,lp[2]]))o.lamp0.push(lp);}}
+return o;
+}
+function critToward(c,f){var a=Math.atan2(CAM.z-c[2],CAM.x-c[0])+f;return[Math.cos(a),Math.sin(a)];}
+function makeCrits(g,date,rng){
+var pl=critPlan(g,date),S={list:[],at:critPlaces(g,rng),al:0,rings:[]},used={};
+pl.forEach(function(k){
+var w=CRIT_AT[k],A=S.at[w],i,n,c;if(w==='wist'&&!A.length){A=S.at.flower;w='flower';}if(!A||!A.length)return;
+var tg=null;if(w==='trunk'){var tgs=[];A.forEach(function(q){if(q.tag!=='fuji'&&tgs.indexOf(q.tag)<0)tgs.push(q.tag);});tg=tgs[(rng()*(tgs.length+0.7))|0];}   // (the trees by turns, and now and then the wisteria's posts)
+for(n=0;n<40;n++){i=(rng()*A.length)|0;if(tg&&n<26&&A[i].tag!==tg)continue;if(!used[w+i]&&!(w!=='lamp'&&S.list.some(function(q){var p=A[i].p||A[i];return q.w===w&&Math.hypot(q.x-p[0],q.y-p[1],q.z-p[2])<(w==='water'?0.35:0.3);})))break;}
+if(n===40&&w!=='lamp')return;used[w+i]=w!=='lamp';
+var p=A[i].p||A[i];c={k:k,w:w,i:i,x:p[0],y:p[1],z:p[2],an:rng()*TAU,st:'sit',tt:0,dur:2+rng()*(w==='trunk'?50:6),ph:rng()*TAU,hop:0,m:CRIT_M[k]*(CAM.yaw?0.62:1)};
+if(w==='trunk'){c.n=A[i].n;c.lean=A[i].lean;c.tag=A[i].tag;}
+if(w==='lamp'){c.r=0.3+rng()*0.4;c.v=(rng()<0.5?-1:1)*(2.2+rng()*2);}
+S.list.push(c);
+});
+return S;
+}
+function critArc(c,to,T,st,lift){c.st=st;c.tt=0;c.dur=T;c.a=[c.x,c.y,c.z];c.b=to;c.lift=lift||0;var dx=to[0]-c.x,dz=to[2]-c.z;if(Math.hypot(dx,dz)>0.02)c.an=Math.atan2(dz,dx);}
+function critOut(c,rng){var s=rng()<0.5?-1:1;return[c.x+s*(2.5+rng()*2),c.y+1.6+rng(),c.z+1+rng()*2];}
+function stepCrits(S,g,dt,rng){
+S.al=Math.min(1,S.al+dt*0.8);
+S.rings=S.rings.filter(function(r){return(r.u+=dt)<1.4;});
+S.list.forEach(function(c){
+c.tt+=dt;var A=S.at[c.w],p,u;
+if(c.st==='away'){if(c.tt>c.dur){   // (it comes back after a while, to another place)
+c.i=(rng()*A.length)|0;p=A[c.i].p||A[c.i];if(A[c.i].n){c.n=A[c.i].n;c.lean=A[c.i].lean;c.tag=A[c.i].tag;}
+if(c.w==='grass'||c.w==='water'||c.w==='lamp0'){c.x=p[0];c.y=p[1];c.z=p[2];c.st='sit';c.tt=0;c.dur=4+rng()*6;c.in=0;}
+else{var o2=critOut({x:p[0],y:p[1],z:p[2]},rng);c.x=o2[0];c.y=o2[1];c.z=o2[2];critArc(c,p,1.6,'fly',0);}}
+return;}
+if(c.in!==undefined&&c.in<1)c.in=Math.min(1,c.in+dt);
+if(c.st==='fly'||c.st==='hop'){
+u=Math.min(1,c.tt/c.dur);var e=c.st==='hop'?u:u*u*(3-2*u);
+c.x=lerp(c.a[0],c.b[0],e);c.z=lerp(c.a[2],c.b[2],e);c.y=lerp(c.a[1],c.b[1],e)+Math.sin(u*Math.PI)*c.lift+(c.st==='fly'?Math.sin(c.tt*13+c.ph)*0.018*Math.sin(u*Math.PI):0);
+if(u>=1){if(c.gone){c.st='away';c.gone=false;c.tt=0;c.dur=18+rng()*30;}else{c.st='sit';c.tt=0;c.dur=c.w==='trunk'?35+rng()*50:c.k==='kuma'?1.5+rng()*3:c.w==='flower'?1.8+rng()*3.5:c.w==='grass'?3+rng()*9:3+rng()*6;}}
+return;}
+if(c.w==='lamp'){   // a moth: round and round the light, now near, now away, never still
+c.v+=((c.v<0?-1:1)*3-c.v)*dt*0.4+(rng()-0.5)*dt*9;c.an2=(c.an2===undefined?c.ph:c.an2)+c.v*dt;c.r+=((0.36+0.2*Math.sin(c.tt*0.7+c.ph))-c.r)*dt*1.5+(rng()-0.5)*dt*1.2;c.r=clamp(c.r,0.2,0.95);
+var L0=A[0],nx=L0[0]+Math.cos(c.an2)*c.r,nz=L0[2]-0.12+Math.sin(c.an2)*c.r*0.75,ny=L0[1]+0.12+Math.sin(c.tt*2.3+c.ph)*0.2+Math.sin(c.tt*5.1)*0.05;c.an=Math.atan2(nz-c.z,nx-c.x);c.x=nx;c.y=ny;c.z=nz;return;}
+if(c.w==='water'){   // a water strider: still, a stroke, a glide
+if(c.g!==undefined){u=Math.min(1,c.tt/c.g);var eg=1-Math.pow(1-u,3);c.x=lerp(c.a[0],c.b[0],eg);c.z=lerp(c.a[2],c.b[2],eg);if(u>=1)c.g=undefined;}
+if(c.tt>c.dur){for(var tr=0;tr<12;tr++){p=A[(rng()*A.length)|0];var dw=Math.hypot(p[0]-c.x,p[2]-c.z);if(dw>0.16&&dw<0.85)break;}
+if(tr<12){c.a=[c.x,0,c.z];c.b=[lerp(c.x,p[0],Math.min(1,0.42/dw)),0,lerp(c.z,p[2],Math.min(1,0.42/dw))];c.an=Math.atan2(p[2]-c.z,p[0]-c.x);c.g=0.55;S.rings.push({x:c.x,z:c.z,u:0});}
+c.tt=0;c.dur=rng()<0.55?0.6+rng()*0.4:1.5+rng()*4;}
+return;}
+if(c.k==='kabuto'||c.k==='tentou'||c.k==='mantis'){   // these walk, a little way at a time
+c.wk=Math.sin(c.tt*0.55+c.ph)>(c.k==='mantis'?0.86:0.1)?1:0;
+if(c.wk){var r0=c.k==='kabuto'?0.5:(A[c.i][3]||0.16),v=c.k==='kabuto'?0.06:c.k==='tentou'?0.045:0.03,hx=c.hx===undefined?(c.hx=c.x):c.hx,hz=c.hz===undefined?(c.hz=c.z):c.hz;
+c.an+=(Math.sin(c.tt*0.8+c.ph*2)*0.9)*dt;var qx=c.x+Math.cos(c.an)*v*dt,qz=c.z+Math.sin(c.an)*v*dt;if(Math.hypot(qx-hx,(qz-hz)*1.3)>r0){var back=Math.atan2(hz-c.z,hx-c.x);c.an+=Math.atan2(Math.sin(back-c.an),Math.cos(back-c.an))*Math.min(1,dt*2.5);}else{c.x=qx;c.z=qz;}}
+if(c.tt>c.dur){c.tt=0;c.dur=14+rng()*20;if(c.k==='tentou'&&A.length>1){c.i=(rng()*A.length)|0;c.hx=c.hz=undefined;critArc(c,A[c.i],1.8+rng(),'fly',0.35);}}
+return;}
+if(c.w==='twig'||c.tt<c.dur)return;
+c.tt=0;c.dur=5;
+if(c.w==='flower'||c.w==='wist'){for(var t2=0;t2<8;t2++){var j=(rng()*A.length)|0;p=A[j];var df=Math.hypot(p[0]-c.x,p[1]-c.y,p[2]-c.z);if(j!==c.i&&(df<1.6||t2>5))break;}c.i=j;p=[p[0]+(rng()-0.5)*0.12,p[1]+(rng()-0.5)*0.05,p[2]-rng()*0.05];critArc(c,p,Math.max(0.5,df/(c.k==='kuma'?1.5:0.7)),'fly',0.08+rng()*0.12);}
+else if(c.w==='trunk'){if(rng()<0.3){c.gone=true;critArc(c,critOut(c,rng),1.5,'fly',0);}
+else{var jt=(rng()*A.length)|0,q=A[jt];if(!S.list.some(function(o3){return o3!==c&&o3.w==='trunk'&&o3.i===jt;})){c.i=jt;c.n2=q;critArc(c,q.p,Math.max(0.8,Math.hypot(q.p[0]-c.x,q.p[1]-c.y,q.p[2]-c.z)/3.2),'fly',0.35);c.n=q.n;c.lean=q.lean;c.tag=q.tag;}}}
+else if(c.w==='grass')critHop(c,A,rng,1);
+});
+}
+function critHop(c,A,rng,far){   // a hop to open ground near by (a cricket creeps as often as it hops)
+var best=null,bd=1e9;for(var i=0;i<50;i++){var p=A[(rng()*A.length)|0],d=Math.abs(Math.hypot(p[0]-c.x,p[2]-c.z)-0.8*far);if(d<bd){bd=d;best=p;}}
+if(!best||bd>(far>1?1.4:0.45))return;   // (only from grass to grass: never on to the raked sand)
+critArc(c,[best[0],0,best[2]],0.3+0.12*far,'hop',(c.k==='batta'?0.34:0.2)*far);
+}
+function critFlee(c,S,rng){
+if(c.st==='away'||c.gone||c.w==='twig')return false;
+if(c.w==='water'){c.tt=c.dur+1;return true;}
+if(c.w==='grass'){critHop(c,S.at.grass,rng,1.5);return true;}
+if(c.k==='kabuto'||c.k==='mantis'){c.tt=0;c.strike=c.k==='mantis'?1:0;c.an+=0.8;return true;}
+c.gone=true;critArc(c,critOut(c,rng),1.3,'fly',0.1);return true;
+}
+function critTouch(S,g,x,y,rng){
+var best=null,bd=1e9;S.list.forEach(function(c){if(c.st==='away')return;var p=P(c.x,c.y,c.z),r=Math.max(6,c.m*p.k*0.8),d=Math.hypot(x-p.x,y-(p.y-c.m*p.k*0.15));if(d<r&&d<bd&&!critHid(g,c.x,c.y+0.03,c.z)){bd=d;best=c;}});
+return best?critFlee(best,S,rng):false;
+}
+function critShake(S,tag,rng){S.list.forEach(function(c){if(c.w==='trunk'&&c.tag===tag&&c.st==='sit'&&rng()<0.8)critFlee(c,S,rng);});}
+function critShade(ctx,x,y,z,rx,rz,a){var p=P(x,y,z),c=critOn(ctx,p.x,p.y,Math.max(2,rx*p.k*1.2));c.fillStyle='rgba(16,14,20,'+a+')';c.beginPath();c.ellipse(p.x,p.y,Math.max(0.3,rx*p.k),Math.max(0.2,rz*p.k*CAM.s),0,0,TAU);c.fill();}
+function drawCrits(ctx,S,g,t){
+var ga=ctx.globalAlpha;
+S.rings.forEach(function(r){var c=P(r.x,WL,r.z),e=r.u/1.4,rr=(0.05+e*0.22)*c.k,x=critOn(ctx,c.x,c.y,rr+1);x.strokeStyle='rgba(236,244,248,'+(0.4*(1-e)*S.al)+')';x.lineWidth=0.4;x.beginPath();x.ellipse(c.x,c.y,rr,rr*CAM.s,0,0,TAU);x.stroke();});
+S.list.forEach(function(c){
+if(c.st==='away'||critHid(g,c.x,c.y+0.04,c.z))return;
+var o={t:t+c.ph},key=null,hx=Math.cos(c.an),hz=Math.sin(c.an),fly=c.st==='fly',y=c.y,f=Math.floor(t*30+c.ph*5),al=S.al*(c.in===undefined?1:c.in),m=c.m,kd=CRIT_FN[c.k];
+if(fly&&(c.gone||c.st==='fly'&&c.tt<0)){al*=clamp((1-c.tt/c.dur)*3);}
+if(al<=0.01)return;ctx.globalAlpha=ga*al;
+if(c.w==='trunk'){
+if(fly){o.fly=1;o.t=f%4*0.021;key='f'+f%4;}
+else{   // it clings to the bark, head up, its back to us; singing, its body trembles
+o.pitch=Math.PI/2-(c.lean||0);hx=-c.n[0];hz=-c.n[1];var sg=kd.indexOf('cicada')===0&&((t*0.12+c.ph)%1)<0.62;if(sg){o.sing=1;o.t=(f%3)*0.03;}key=sg?'s'+f%3:'q';}
+}else if(c.w==='flower'||c.w==='wist'){var hv=fly||c.w==='wist';o.fly=hv?1:0;if(hv){o.t=f%3*0.027;y+=0.03+Math.sin(t*3.1+c.ph)*0.02;}key=hv?'f'+f%3:'r';if(!fly&&c.w==='wist')hx=Math.cos(c.an+Math.sin(t*0.9+c.ph)*0.5);}
+else if(c.w==='grass'){
+var lp=c.st==='hop'?Math.sin(Math.min(1,c.tt/c.dur)*Math.PI):0,sing=!lp&&(c.k==='koorogi'||c.k==='suzumushi'||c.k==='kirigirisu')&&((t*0.2+c.ph)%1)<0.5;o.leap=Math.round(lp*3)/3;o.sing=sing?1:0;var tf=Math.floor(t*3+c.ph);o.t=(tf%6)*0.55+(sing?f%2*0.017:0);key='g'+tf%6+(sing?'s'+f%2:'')+o.leap;
+critShade(ctx,c.x,0,c.z,m*0.44,m*0.27,0.3*(1-c.y*1.5));
+}else if(c.w==='water'){o.push=c.g!==undefined?Math.round(clamp(1-c.tt/c.g)*3)/3:0;key='w'+o.push;[[0.72,0.9],[0.72,-0.9],[-0.95,0.55],[-0.95,-0.55]].forEach(function(q){critShade(ctx,c.x+(hx*q[0]-hz*q[1])*m,WL,c.z+(hz*q[0]+hx*q[1])*m,m*0.17,m*0.17,0.22);});}
+else if(c.w==='lamp'){var f6=f%6;o.open=0.62+0.5*Math.cos(f6/6*TAU);key='m'+f6;}
+else if(c.w==='twig'){o.sway=Math.round((Math.sin(t*1.1+c.ph)*0.07+(g.wind?g.wind.x*0.12*Math.min(1.4,g.wind.s):0))*25)/25;key='t'+o.sway;hx=1;hz=0;}
+else if(c.k==='mantis'){if(c.strike&&c.tt<0.7)o.strike=Math.round(Math.sin(c.tt/0.7*Math.PI)*4)/4;var t4=Math.floor((t+c.ph)*4)%16;o.t=t4*0.65;o.walk=c.wk||0;key='k'+t4+(c.wk?'w':'')+(o.strike||'');}
+else{o.walk=c.wk?1:0;var t5=Math.floor(t*10+c.ph*7)%8;o.t=c.wk?t5/8*0.698:0;if(fly){o.fly=1;o.t=f%3*0.03;}key=fly?'f'+f%3:'b'+(c.wk?t5:'');
+if(!fly)critShade(ctx,c.x,c.y,c.z,m*0.5,m*0.4,0.28);}
+critPaint(ctx,g,kd,c.x,y,c.z,hx,hz,m,o,key);
+});
+ctx.globalAlpha=ga;
 }
 var GINKGO_PATH=null;
 function ginkgoPath(){
@@ -8863,7 +9072,8 @@ mejiro:{L:0.32,back:[128,148,46],head:[140,160,50],belly:[214,210,178],face:[222
 uguisu:{L:0.42,back:[140,134,78],head:[146,138,84],belly:[200,196,170],brow:[214,206,170],tail:[110,104,64]},
 kawasemi:{L:0.3,back:[30,156,196],head:[26,110,170],tail:[30,120,190],belly:[224,120,46],face:[236,134,56],wing:[30,120,160],beak:0.32,beakC:[24,24,28],bigHead:1.35,legs:[210,70,50]}
 };
-function bird(ctx,g,kind,x,y,z,dir,pose,ph,sing){placeAt(ctx,g,x,y,z,dir);songbird(ctx,g,BIRDS[kind],pose,ph,sing);ctx.restore();}
+function bird(ctx,g,kind,x,y,z,dir,pose,ph,sing){
+if(AT.crit&&kind==='sparrow'){var fl=pose==='fly';critPaint(ctx,g,'bird:suzume',x,y,z,Math.cos(fl?0.3:0.45),(fl?0.3:-0.5),BIRDV*0.82,fl?{fly:1,ph:ph,t:1}:{t:ph*0.2,head:{pitch:Math.max(0,Math.sin(ph*0.9))*0.5,yaw:0},blink:1},null,null,dir);return;}placeAt(ctx,g,x,y,z,dir);songbird(ctx,g,BIRDS[kind],pose,ph,sing);ctx.restore();}
 function zLeg(top,foot,L,fore,flex,toe){
 var a=fore?0.04+flex*1.45:-(0.3+flex*0.55),J=[foot[0]+Math.sin(a)*L[2],foot[1]-Math.cos(a)*L[2]];
 var k=zik(top,J,L[0],L[1],fore?-1:1),dj=[k[1][0]-J[0],k[1][1]-J[1]],f=[foot[0]+dj[0],foot[1]+dj[1]];
@@ -12644,7 +12854,7 @@ if(fog&&!(fog==='snow'&&g.LIT.id==='night')){tapWet(o,g,t,rng,cue,hit.perch,hit.
 if(g.LIT.id==='night'){   // (at night no bird comes: the season's night instead. Spring and summer a frog hops up onto it and croaks; autumn a cricket climbs out from under it and sings; winter its frost glitters in the dark)
 o.kind='night';o.sea=g.season;
 if(o.sea==='winter'){o.dur=2.8;o.gl=[];for(i=0;i<7;i++)o.gl.push({dx:(rng()-0.5)*0.34,dz:(rng()-0.5)*0.2,d:rng()*1.4,s:0.6+rng()*0.6});}
-else if(o.sea==='autumn'){o.dur=5.6;o.ch=[0.9,1.9,2.9];cue('mushi');}
+else if(o.sea==='autumn'){o.dur=5.6;o.ch=[0.9,1.9,2.9];o.song=['koorogi','koorogi','suzumushi','kirigirisu'][(rng()*4)|0];cue('mushi');}
 else{o.dur=5.0;o.cr=[1.0,1.3,2.5,2.8];cue('kaeru');}
 break;}
 o.dur=4.2;cue('birdtap');break;
@@ -12669,6 +12879,7 @@ if(u<c.t){var f=(u-t0)/(c.t-t0),e=f*f*(3-2*f);if(Math.abs(c.p[0]-a.p[0])>0.05)b.
 return null;
 }
 function drawBee(ctx,q,tint,t,b){
+if(AT.crit){var bk9=b.dir>0?0.35:Math.PI-0.35;critPaint(ctx,null,b.ph>3?'bee:kuma':'bee:mitsu',q.p[0],q.p[1],q.p[2],Math.cos(bk9),Math.sin(bk9)*0.6,b.ph>3?0.18:0.12,{fly:1,t:Math.floor(t*30)%3*0.027},'f'+Math.floor(t*30)%3,tint);return;}
 var p=P(q.p[0],q.p[1],q.p[2]),L=Math.max(2.3,0.12*p.k),d=q.dir,x=p.x,y=p.y,fl=Math.abs(Math.sin(t*47+b.ph));
 ctx.save();ctx.beginPath();ctx.ellipse(x-d*L*0.12,y+L*0.02,L*0.33,L*0.21,d*0.15,0,TAU);ctx.fillStyle=rgb(mulc([214,160,44],tint));ctx.fill();ctx.clip();
 ctx.fillStyle=rgb(mulc([46,32,20],tint));ctx.fillRect(x-d*L*0.2-L*0.045,y-L*0.3,L*0.09,L*0.6);ctx.fillRect(x-d*L*0.36-L*0.04,y-L*0.3,L*0.08,L*0.6);ctx.restore();
@@ -12854,7 +13065,8 @@ var c0=[pr[0]-o.dir*0.16,pr[1]-0.06,pr[2]+0.1],c1=[pr[0],pr[1]+0.005,pr[2]],c2=[
 if(u<0.8){var e0=u/0.8;q=arcPos(c0,c1,e0*e0*(3-2*e0),0.02);al=Math.min(1,u/0.3);}
 else if(u<4.4){q=c1;o.ch.forEach(function(c){if(u>c&&u<c+0.75)sing=1;});}
 else{var e1=Math.min(1,(u-4.4)/0.5);q=arcPos(c1,c2,e1,0.16);al=1-Math.max(0,(u-4.6)/0.6);}
-if(al>0){var cp=P(q[0],q[1],q[2]),L=Math.max(4,0.2*cp.k),x=cp.x,y=cp.y,body=rgb(mulc([58,44,30],tint)),leg=rgb(mulc([74,58,40],tint));
+if(AT.crit){if(al>0){ctx.globalAlpha=al;var hp3=u>=4.4&&u<4.9;critPaint(ctx,g,'hopper:'+(o.song||'koorogi'),q[0],q[1],q[2],o.dir*0.86,-0.5,o.song==='kirigirisu'?0.27:0.21,{sing:sing,leap:hp3?Math.sin((u-4.4)/0.5*Math.PI):0,t:u},null,null,1);ctx.globalAlpha=1;}}
+else if(al>0){var cp=P(q[0],q[1],q[2]),L=Math.max(4,0.2*cp.k),x=cp.x,y=cp.y,body=rgb(mulc([58,44,30],tint)),leg=rgb(mulc([74,58,40],tint));
 ctx.save();ctx.globalAlpha=al;ctx.translate(x,y);ctx.scale(fc,1);ctx.lineCap='round';
 ctx.strokeStyle=leg;ctx.lineWidth=Math.max(0.5,L*0.09);
 ctx.beginPath();ctx.moveTo(-L*0.12,-L*0.1);ctx.lineTo(-L*0.42,-L*0.42);ctx.lineTo(-L*0.62,0);ctx.stroke();   // the big hind leg, knee up
@@ -12870,7 +13082,8 @@ var f0=[pr[0]-o.dir*0.5,0.02,pr[2]+0.18],f1=[pr[0],pr[1]+0.005,pr[2]],f2=[pr[0]+
 if(u<0.6){var e2=u/0.6;q=arcPos(f0,f1,e2,0.22);al=Math.min(1,u/0.2);jump=1;}
 else if(u<4.1){q=f1;o.cr.forEach(function(c){if(u>c&&u<c+0.24)crk=Math.sin((u-c)/0.24*Math.PI);});}
 else{var e3=Math.min(1,(u-4.1)/0.55);q=arcPos(f1,f2,e3,0.24);al=1-Math.max(0,(u-4.4)/0.6);jump=1;}
-if(al>0){var fp=P(q[0],q[1],q[2]),L2=Math.max(5,0.28*fp.k),x2=fp.x,y2=fp.y,skin=rgb(mulc(o.sea==='spring'?[96,120,58]:[84,112,52],tint)),dk=rgb(mulc([52,66,34],tint)),pale=rgb(mulc([206,204,170],tint));
+if(AT.crit){if(al>0){ctx.globalAlpha=al;var lp3=jump?Math.min(1,(u<0.6?Math.sin(u/0.6*Math.PI)*1.3:Math.sin(Math.min(1,(u-4.1)/0.55)*Math.PI)*1.3)):0,up3=jump?(u<0.6?0.35-u/0.6*0.6:0.35-(u-4.1)/0.55*0.6):0;critPaint(ctx,g,'frog',q[0],q[1],q[2],o.dir*0.84,-0.54,0.26,{leap:lp3,up:up3*lp3,croak:crk,t:u,blink:u%2.3>2.2?0:1},null,null,1);ctx.globalAlpha=1;}}
+else if(al>0){var fp=P(q[0],q[1],q[2]),L2=Math.max(5,0.28*fp.k),x2=fp.x,y2=fp.y,skin=rgb(mulc(o.sea==='spring'?[96,120,58]:[84,112,52],tint)),dk=rgb(mulc([52,66,34],tint)),pale=rgb(mulc([206,204,170],tint));
 ctx.save();ctx.globalAlpha=al;ctx.translate(x2,y2);ctx.scale(fc,1);
 if(crk>0){ctx.fillStyle=pale;ctx.beginPath();ctx.ellipse(L2*0.36,-L2*0.12,L2*0.13*(0.6+crk),L2*0.1*(0.6+crk),0,0,TAU);ctx.fill();}   // the throat swelling as it croaks
 ctx.fillStyle=dk;
@@ -14710,6 +14923,7 @@ var cv=mk(0),tv=mk(1),fv=mk(2);
 var rv=mk(2),av=mk(2);rv.style.width=rv.style.height='0px';rv.style.display=av.style.display='none';
 var cs=getComputedStyle(el);if(cs.position==='static')el.style.position='relative';
 el.insertBefore(fv,el.firstChild);el.insertBefore(tv,fv);el.insertBefore(cv,tv);el.insertBefore(rv,fv.nextSibling);el.insertBefore(av,rv.nextSibling);
+var iv=mk(2),ivR=[],ivOn=false;iv.style.display='none';el.insertBefore(iv,rv);   // (iv: the insects and small birds, as sharp as the screen allows)
 var hv=mk(2);hv.style.width=hv.style.height='0px';hv.style.display='none';el.insertBefore(hv,fv);
 var cur=null;
 var want=null,pendingTimer=null;
@@ -14941,7 +15155,7 @@ return[bx,by,Math.min(w,Math.ceil((x1+3)*fx))-bx,Math.min(h,Math.ceil((y1+3)*fy)
 var wlBox=[0,0,1,1],skyBox=[0,0,1,1];
 var QL=[1,0.8,0.72,0.6],PK=[1,1,0.75,0.6],perf={ema:0,gema:0,n:0,lvl:0,hi:0,lo:0,f:0,fresh:false,log:[],steps:[]},FRAME_BUDGET=30;
 var flb=null;
-var wl=null,ol=null,sl=null,fallers=[],petals=null,leafs=null,wfx=null,fws=null,dragons=null,flutters=null,rare=null,nextRoll=25,frng=mulberry32(99),bird=null,clock=0,lastTs=0,raf=0,fxSig='',rainbowCued='',taps=null,sway=null;
+var wl=null,ol=null,sl=null,fallers=[],petals=null,leafs=null,wfx=null,fws=null,dragons=null,flutters=null,crits=null,critSet=null,rare=null,nextRoll=25,frng=mulberry32(99),bird=null,clock=0,lastTs=0,raf=0,fxSig='',rainbowCued='',taps=null,sway=null;
 function fxSignature(){var c=conditions();return[c.w,c.after,c.fw,Math.round(c.p*50)].join(',');}
 function setupFx(){
 var g=cur.geo,L=g.LIT,w=L.weather||'clear',cd=conditions();
@@ -14995,7 +15209,7 @@ function setupDragons(){
 if(!cur)return;
 var g=cur.geo,d=hasDate()?o.date:seasonFor()===g.season?new Date():null;
 var dry=!(g.wet||g.gale)&&(g.LIT.weather||'clear')!=='snow';
-dragons=dry?makeDragons(g,dragonMode(g.season,g.light,d),frng):null;flutters=dry?makeButterflies(g,butterflyMode(g.season,g.light,d),frng):null;
+crits=null;critSet={on:dry,d:d};dragons=dry?makeDragons(g,dragonMode(g.season,g.light,d),frng):null;flutters=dry?makeButterflies(g,butterflyMode(g.season,g.light,d),frng):null;
 }
 var reveal=null;
 var rl=null,rlBox=null,rlMask={};
@@ -15008,6 +15222,13 @@ bx=Math.max(0,bx);by=Math.max(0,by);bw=Math.min(g.W,bx+bw)-bx;bh=Math.min(g.H,by
 return[bx,by,bw,bh];
 }
 var rvOn=false;
+function ivBegin(g){
+if(!(crits||dragons||flutters||(taps&&taps.length)||(bird&&bird.cur))&&!ivR.length){CRIT_CTX=null;return;}
+var k=rareDev(g),w=Math.round(g.W*k),h=Math.round(g.H*k),x=iv.getContext('2d'),i;if(iv.width!==w||iv.height!==h){iv.width=w;iv.height=h;ivR=[];}
+x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';
+for(i=0;i<ivR.length;i+=4)x.clearRect(Math.floor(ivR[i]*k)-1,Math.floor(ivR[i+1]*k)-1,Math.ceil((ivR[i+2]-ivR[i])*k)+3,Math.ceil((ivR[i+3]-ivR[i+1])*k)+3);
+ivR=[];x.setTransform(w/g.W,0,0,h/g.H,0,0);CRIT_CTX=x;CRIT_REC=ivR;if(!ivOn){ivOn=true;iv.style.display='block';}
+}
 function rareOff(){if(rvOn){rvOn=false;rv.style.display='none';av.style.display='none';av.getContext('2d').clearRect(0,0,av.width,av.height);}}
 function drawRareLayer(ctx,g,sc){
 if(!rare.scr){
@@ -15218,7 +15439,7 @@ var g=cur.geo,t=clock,ctx=fv.getContext('2d'),sc=fv.width/g.W;
 var st=saveState(),vz0=vzUse(!!(g.cam&&g.cam.yaw));
 try{
 W=g.W;H=g.H;CAM=g.cam;KS=g.KS;MODE='n';F=g.F;SEA=g.SEA;LIT=g.LIT;setLight(LIT);
-ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,fv.width,fv.height);
+ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,fv.width,fv.height);ivBegin(g);
 var motion=!still,swayOn=motion&&!!sway&&sway.active,swayHi=drawHi(g,motion);
 var keep=motion&&perf.lvl>=2&&perf.fresh&&(++perf.f&1);
 g.pk=PK[perf.lvl];g.ovq=QL[perf.lvl];
@@ -15274,6 +15495,7 @@ drawFallers(ctx,fallers,g);
 if(umeF)drawUmePetals(ctx,umeF,g);
 if(leafs)drawLeafGust(ctx,leafs,g);
 if(petals)drawPetals(ctx,petals,g,sc);
+if(crits)drawCrits(ctx,crits,g,t);
 if(dragons)drawDragons(ctx,dragons,g,t);
 if(flutters)drawButterflies(ctx,flutters,g,t);
 if(flb&&flb.cur)flbDraw(ctx,flb.cur,g,t);
@@ -15285,12 +15507,12 @@ var ecut=!!(g.cam&&g.cam.yaw);
 if(!ecut)playFrame(ctx,g,sc);
 if(g.wp&&(g.wp.puddles||g.wp.adrips))drawAtmoFx(ctx,g,t,wfx);
 if(wfx){drawWeatherFx(ctx,wfx,g);drawGaleFx(ctx,wfx,g);if(!ecut)drawFlash(ctx,wfx,g);}
-if(ecut){engCut(ctx,g);if(ctx.canvas!==fv)engCut(fv.getContext('2d'),g);playFrame(ctx,g,sc);if(wfx)drawFlash(ctx,wfx,g);}
+if(ecut){if(CRIT_CTX&&ivR.length)engCut(CRIT_CTX,g);engCut(ctx,g);if(ctx.canvas!==fv)engCut(fv.getContext('2d'),g);playFrame(ctx,g,sc);if(wfx)drawFlash(ctx,wfx,g);}
 }else{rareOff();drawWeeds(ctx,g,sc,true,0);if(g.cam&&g.cam.yaw)engCut(ctx,g);}
 if(reveal)drawReveal(ctx,g);
 if(motion)perf.fresh=true;
 }catch(e){if(window.console)console.error(e);try{if(g.cam&&g.cam.yaw){engCut(fv.getContext('2d'),g);if(rvOn)engCut(av.getContext('2d'),g);}}catch(e2){}}
-finally{restoreState(st);vzUse(vz0);}
+finally{CRIT_CTX=null;restoreState(st);vzUse(vz0);}
 }
 function cue(name,data){if(typeof o.onCue==='function'){try{if(data)o.onCue(name,data);else o.onCue(name);}catch(e){if(window.console)console.error(e);}}}
 function inGeo(g,fn){var st=saveState(),vz0=vzUse(!!(g.cam&&g.cam.yaw));try{W=g.W;H=g.H;CAM=g.cam;KS=g.KS;MODE='n';F=g.F;SEA=g.SEA;LIT=g.LIT;setLight(LIT);return fn();}finally{restoreState(st);vzUse(vz0);}}
@@ -15699,7 +15921,7 @@ return best;
 function playPresent(){scheduleLamps();}
 function engawaOk(st){return o.view==='engawa'&&!!features(st===undefined?o.stage:st).teahouse;}
 var MIR=false;
-function playMirror(){var m=!!(cur&&cur.spec.view);if(m===MIR)return;MIR=m;var t=m?'scaleX(-1)':'';[cv,fv,hv,rv,av].forEach(function(c){c.style.transform=t;});}
+function playMirror(){var m=!!(cur&&cur.spec.view);if(m===MIR)return;MIR=m;var t=m?'scaleX(-1)':'';[cv,fv,hv,iv,rv,av].forEach(function(c){c.style.transform=t;});}
 function setView(v){
 var nv=v==='engawa'?'engawa':null;if(nv===(o.view||null))return engawaOk();
 o.view=nv;RK.live=null;rare=null;pending=null;rlBox=null;rareOff();HAND.pend=HAND.lent=null;
@@ -16068,6 +16290,7 @@ var g=cur.geo,x=nx*g.W,y=ny*g.H,best=null,slop=10;
 if(waterHit&&waterHit.img!==cur.mask)waterHit=null;
 var wh=weedHit(x,y);if(wh){pullWeed(wh,g);return{hit:'weed',id:wh.id};}
 if(flb&&flb.cur&&!flb.cur.fled&&flbNear(flb.cur,x,y,slop)){flbScare(g);loopCheck();return{hit:'bird'};}
+if(crits&&inGeo(g,function(){return critTouch(crits,g,x,y,frng);})){loopCheck();return{hit:'insect'};}
 if(rare&&rare.scr){var rd=rarePixels();if(rd?rd.near(x,y,slop):Math.hypot(x-rare.scr.x,y-(rare.scr.y-rare.scr.k*0.3))<Math.max(16,rare.scr.k*0.7)+slop)best={id:'rare'};}
 if(!best){
 var T=inGeo(g,function(){return hitTargets(g);}),sc=1e9,md=cur.swayData&&cur.swayData.hits?cur.swayData:null,waterFirst;
@@ -16103,7 +16326,8 @@ if(best.id==='house'){var op=doorToggle();if(doorRev(g))op=!op;cue('shoji',{open
 if(!taps)taps=[];
 var o2=inGeo(g,function(){return startTap(best,g,clock,frng,cue,rare);});
 taps.push(o2);if(taps.length>8)taps.shift();
-if(best.id==='tree'&&best.tag)swayKick(sway,best.tag,g.wind&&g.wind.side<0?-1:1);
+if(best.id==='tree'&&best.tag){swayKick(sway,best.tag,g.wind&&g.wind.side<0?-1:1);if(crits)critShake(crits,best.tag,frng);}
+if(best.id==='fuji'&&crits)critShake(crits,'fuji',frng);
 if(best.id==='fuji'&&o2.swing)swayKick(sway,'fuji',frng()<0.5?-1:1);
 if(!running()){drawFrame(true);}loopCheck();
 return best.id==='tree'?{hit:'tree',tree:best.tag||null}:{hit:best.id};
@@ -16141,6 +16365,8 @@ if(g.splashes)g.splashes=g.splashes.filter(function(sp){return clock-sp.t0<2.2;}
 }
 if(fallers.length)stepFallers(fallers,g,dt,frng);
 if(umeF)stepUmePetals(umeF,g,dt,frng);
+if(critSet&&critSet.on&&!crits&&!reveal&&g.rp&&g.rp.Z)crits=inGeo(g,function(){try{return makeCrits(g,critSet.d,frng);}catch(e){critSet.on=false;if(window.console)console.warn('garden: insects',e);return null;}});
+if(crits)stepCrits(crits,g,dt,frng);
 if(dragons)stepDragons(dragons,g,dt,frng);
 if(flutters)stepButterflies(flutters,g,dt,frng);
 if(petals){stepPetals(petals,g,dt,clock,frng);if(petals.gustStarted){petals.gustStarted=false;cue('gust');}}
@@ -16428,7 +16654,7 @@ dead=true;cancelOthers([]);clearTimeout(pendingTimer);clearTimeout(rsTimer);
 if(raf)cancelAnimationFrame(raf);raf=0;if(WDS.raf)cancelAnimationFrame(WDS.raf);WDS.raf=0;WDS.pulls=[];WDS.placed=[];
 document.removeEventListener('visibilitychange',onVis);
 try{if(io)io.disconnect();if(ro)ro.disconnect();if(rmq){if(rmq.removeEventListener)rmq.removeEventListener('change',onRM);else if(rmq.removeListener)rmq.removeListener(onRM);}}catch(e){}
-[cv,tv,fv,rv,av,hv].forEach(function(c){if(c.parentNode)c.parentNode.removeChild(c);c.width=c.height=0;});door.c=null;
+[cv,tv,fv,iv,rv,av,hv].forEach(function(c){if(c.parentNode)c.parentNode.removeChild(c);c.width=c.height=0;});door.c=null;
 if(wl)wl.width=wl.height=0;if(ol)ol.width=ol.height=0;if(shc)shc.width=shc.height=0;shOcc=null;umeF=null;sway=null;
 cur=null;reveal=null;fallers=[];petals=null;dragons=null;flutters=null;rare=null;HAND.pend=HAND.lent=null;
 },
@@ -16443,7 +16669,7 @@ rakeClear:rakeClear,
 get raked(){return RAKE_ON?RK.list.length:0;},
 get _play(){return{RK:RK,rakeData:rakeData,LAMP:LAMP,RWD:RWD,FUR:FUR,rewardPick:function(){return cur?rewardPick(cur.geo):null;},rewardPlay:function(m){return cur?rewardPlay(m,cur.geo):false;},rewardSoon:function(){RWD.tried=null;RWD.t=clock;},lamps:function(){if(!cur||!cur.lamps)return null;var g=cur.geo;return inGeo(g,function(){return cur.lamps.map(function(L){var p=P(L.at[0],L.at[1],L.at[2]);return{id:L.id,nx:p.x/g.W,ny:p.y/g.H,baked:!!L.baked};});});}};},
 _visit:function(id){return visit(id);},
-get _dbg(){return{get rareLast(){return RARE_LAST;},hv:hv,door:{pos:doorPos,state:door,time:function(t){door.tFix=t===undefined||t===null?null:t;}},fv:fv,cv:cv,tv:tv,cur:cur,wl:wl,ol:ol,petals:petals,leafs:leafs,wfx:wfx,fws:fws,taps:taps,sway:sway,fallers:fallers,dragons:dragons,flutters:flutters,rare:rare,bird:bird,clock:clock,conditions:conditions,targets:function(){if(!cur)return[];var g=cur.geo;return inGeo(g,function(){var T=hitTargets(g).map(function(h){return{id:h.id,kind:h.kind,tag:h.tag,nx:h.x/g.W,ny:h.y/g.H,r:h.r/g.W,pri:h.pri};});if(g.F.pond){var pc=P(LAY.pondA[0]+0.3,WL,LAY.pondA[1]-0.2);T.push({id:'pond',nx:pc.x/g.W,ny:pc.y/g.H});}return T;});},frame:function(){clock+=1/30;tickFx(1/30);drawFrame(false);},flb:flb,flbGo:flbGo,rarePixels:rarePixels,perf:perf,setLevel:setLevel,QL:QL,weeds:weedDbg()};},
+get _dbg(){return{get rareLast(){return RARE_LAST;},hv:hv,door:{pos:doorPos,state:door,time:function(t){door.tFix=t===undefined||t===null?null:t;}},fv:fv,cv:cv,tv:tv,cur:cur,wl:wl,ol:ol,petals:petals,leafs:leafs,wfx:wfx,fws:fws,taps:taps,sway:sway,fallers:fallers,dragons:dragons,flutters:flutters,crits:crits,rare:rare,bird:bird,clock:clock,conditions:conditions,targets:function(){if(!cur)return[];var g=cur.geo;return inGeo(g,function(){var T=hitTargets(g).map(function(h){return{id:h.id,kind:h.kind,tag:h.tag,nx:h.x/g.W,ny:h.y/g.H,r:h.r/g.W,pri:h.pri};});if(g.F.pond){var pc=P(LAY.pondA[0]+0.3,WL,LAY.pondA[1]-0.2);T.push({id:'pond',nx:pc.x/g.W,ny:pc.y/g.H});}return T;});},frame:function(){clock+=1/30;tickFx(1/30);drawFrame(false);},flb:flb,flbGo:flbGo,rarePixels:rarePixels,perf:perf,setLevel:setLevel,QL:QL,weeds:weedDbg()};},
 get stats(){return{source:stats.source,ms:stats.ms,history:stats.history.slice(),running:running()};}
 };
 if(opts.visitor)adopt(opts.visitor);

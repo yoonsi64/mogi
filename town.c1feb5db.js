@@ -7497,10 +7497,10 @@ for(i=0;i<60;i++){var rp=RIVER_S[(rng()*RIVER_S.length)|0],x=rp[0]+(rng()-0.5)*1
 if(g.F.paddy)for(i=0;i<30;i++){var L0=rng()<0.5?PADDY_L:PADDY_R;homes.push([lerp(Math.max(L0.x0,-40),Math.min(L0.x1,40),rng()),lerp(Math.max(L0.z0,8),L0.z1,rng())]);}
 if(red&&g.F.street)for(i=0;i<20;i++){var sp=stPt(rng()*34,(rng()-0.5)*6);homes.push(sp);}
 if(!homes.length)return null;
-var n=red?9:5,D={red:red,flies:[],perch:perchPoints()};
+var n=red?15:8,D={red:red,flies:[],perch:perchPoints()};
 for(i=0;i<n;i++){
 var h=homes[(red?((i/3)|0)*7:i*5)%homes.length];
-D.flies.push({hx:h[0],hz:h[1],x:h[0],y:0.8+rng(),z:h[1],tx:h[0],ty:1,tz:h[1],mode:'hover',timer:rng()*2,ph:rng()*TAU,homes:homes});
+D.flies.push({hx:h[0],hz:h[1],x:h[0],y:0.8+rng(),z:h[1],tx:h[0],ty:1,tz:h[1],mode:'hover',timer:rng()*2,ph:rng()*TAU,homes:homes,k3:red?'aka':i%4===3?'gin':'shiokara'});
 }
 return D;
 }
@@ -7530,25 +7530,26 @@ for(var i=0;i<D.flies.length;i++){
 var f=D.flies[i],hov=f.mode==='hover'?0.03*Math.sin(t*11+f.ph):0,p=P(f.x,f.y+hov,f.z),hd=f.hd===undefined?f.ph:f.hd;
 var ang=Math.atan2(Math.sin(hd)*0.4,Math.cos(hd)),perched=f.mode==='perch';
 if(perched)ang=Math.cos(f.ph)>0?0.08:Math.PI-0.08;
+if(AT.crit){var w4=Math.floor(t*30+f.ph*3)%4;townCrit(ctx,g,'dragonfly:'+(f.k3||'aka'),p.x,p.y,p.k,perched?(Math.cos(f.ph)>0?-0.5:Math.PI+0.5):hd,Math.max(f.k3==='gin'?0.24:0.19,(f.k3==='gin'?1.7:1.35)/p.k),perched?{perched:1,t:1}:{t:w4*0.0291},perched?'p':'f'+w4);continue;}
 drawDragonfly(ctx,p.x,p.y,p.k,{red:D.red,ang:ang,perched:perched,t:t+f.ph,tint:g.tint,scale:2});
 }
 }
 function initButterflies(g,rng){
 if(g.light==='night'||g.light==='dusk'||g.season==='winter')return null;
-if(g.season==='autumn'&&seasonProgress(g.date||new Date(),'autumn')>0.35)return null;
+var sp3=seasonProgress(g.date||new Date(),g.season);if(g.season==='autumn'&&sp3>0.5)return null;
 var homes=[],i,kind=g.season==='spring'?'white':g.season==='summer'?'swallow':'yellow';
 function add(x,z){homes.push([x,z]);}
 if(g.season==='spring'){for(i=0;i<10;i++)add(lerp(FIELD.x0,FIELD.x1,(i%5)/4),lerp(FIELD.z0,FIELD.z1,i<5?0.3:0.75));if(F.paddy)for(i=0;i<6;i++)add(-30+i*3,21);(g.cherries||[]).forEach(function(c){add(c[0]+2,c[1]-2);});}
 else if(g.season==='summer'){if(F.farm)add(KAKI.x,KAKI.z-3);if(F.teahouse)add(TEA.x+2,TEA.z-4);if(F.nagaya){var n=rvPt(22,11);add(n[0],n[1]);}if(F.machiya){var m=rvPt(30,2.5);add(m[0],m[1]);}add(TREE0.x+4,TREE0.z+2);}
 else{if(F.paddy)add(-34,22);add(TREE0.x+3,TREE0.z+3);}
-var n0=kind==='white'?6:kind==='swallow'?2:2,B={kind:kind,flies:[]};
-for(i=0;i<n0;i++){var h=homes[(i*3)%homes.length];B.flies.push({x:h[0],y:1,z:h[1],vx:0,vz:0,tx:h[0],tz:h[1],mode:'fly',timer:rng()*3,ph:rng()*TAU,homes:homes});}
+var KS3=kind==='white'?['white','white','white','white','white','white','yellow','yellow','shijimi','shijimi']:kind==='swallow'?['ageha','ageha','kuro','aosuji','white','white','shijimi']:['yellow','yellow','white','shijimi','asagi'],B={kind:kind,flies:[]};
+if(kind==='white'&&sp3>0.45)KS3.push('ageha');if(kind==='swallow'||kind==='yellow')if(F.paddy)add(-20,21);if(kind==='yellow')for(i=0;i<4;i++)add(lerp(FIELD.x0,FIELD.x1,i/3),lerp(FIELD.z0,FIELD.z1,0.5));
+KS3.forEach(function(kd,i){var h=homes[(i*3)%homes.length];B.flies.push({kind:kd,glide:/ageha|kuro|aosuji|asagi/.test(kd),x:h[0]+(rng()-0.5)*3,y:1,z:h[1],vx:0,vz:0,tx:h[0],tz:h[1],mode:'fly',timer:rng()*3,ph:rng()*TAU,homes:homes});});
 return B;
 }
 function stepButterflies(B,dt,rng){
-var glide=B.kind==='swallow';
 for(var i=0;i<B.flies.length;i++){
-var f=B.flies[i];f.timer-=dt;f.beat=(f.beat||0)+dt*(glide?7:11)*(f.mode==='rest'?0:1);
+var f=B.flies[i],glide=f.glide;f.timer-=dt;f.beat=(f.beat||0)+dt*(glide?7:11)*(f.mode==='rest'?0:1);
 if(f.mode==='rest'){if(f.timer<=0){f.mode='fly';f.timer=2+rng()*4;f.vy=0.8;}continue;}
 if(f.timer<=0){
 if(rng()<0.35&&!glide){f.mode='land';var h=f.homes[(rng()*f.homes.length)|0];f.tx=h[0]+(rng()-0.5)*2;f.tz=h[1]+(rng()-0.5)*2;f.timer=6;}
@@ -7568,8 +7569,9 @@ function drawButterflies(ctx,g,B,t){
 for(var i=0;i<B.flies.length;i++){
 var f=B.flies[i],rest=f.mode==='rest',p=P(f.x,f.y,f.z),open;
 if(rest)open=Math.sin(t*0.8+f.ph)>0.55?0.85:0.05;
-else if(B.kind==='swallow'){var gl=Math.sin(t*1.1+f.ph)>0.4;open=gl?0.95:0.5+0.5*Math.cos((f.beat||0)*TAU);}
+else if(f.glide){var gl=Math.sin(t*1.1+f.ph)>0.4;open=gl?0.95:0.5+0.5*Math.cos((f.beat||0)*TAU);}
 else open=0.5+0.5*Math.cos((f.beat||0)*TAU);
+if(AT.crit){var K3=TOWN_BF[f.kind],op3=Math.round(open*10)/10;townCrit(ctx,g,'butterfly:'+K3[0],p.x,p.y,p.k,Math.atan2(f.vz,f.vx),Math.max(K3[1],K3[2]/p.k),{open:op3,rest:rest?1:0,t:1},(rest?'r':'f')+op3);continue;}
 drawButterfly(ctx,p.x,p.y,p.k,B.kind,{open:open,face:f.vx>=0?1:-1,tint:g.tint,scale:2});
 }
 }
@@ -10324,6 +10326,38 @@ b3Patch(ctx,bp([[0.95,-0.2],[0.55,-0.45],[0.35,-0.1],[0.6,0.05],[0.95,0.05]]),[2
 b3Patch(ctx,bp([[-0.9,-0.6],[-0.2,-0.95],[0.6,-0.85],[0.4,-0.5],[-0.6,-0.4]]),[44,64,130],0.5);
 }else b3MarksG(ctx,kind,B,H,rx,ry,hr,S,turn);
 };
+// ---------- the town's small creatures, solid (AT.crit) ----------
+// x, y on the picture, k its units to a metre there; psi: the way it faces as seen (a quarter turn: away from us); el: how far from above we look (as the town is seen, if not given)
+function townCrit(ctx,g,kind,x,y,k,psi,m,o,key,tint,el){
+zrl(g,1);AT.crit(ctx,kind,x,y,k,psi,el===undefined?Math.asin(clamp(CAM.s,0.05,0.95)):el,m,o,{ls:LS,tint:tint||RL.tint,night:RL.night},MODE==='n'?key:null,o.R);
+}
+function tcQ(v,n){return Math.round((v||0)*n)/n;}
+function townPerched3(ctx,kind,x,y,k,spName,o){
+var f=o.face||1,kk=birdScale(spName,k)*(BIRD_VIS[spName]||1),lk=o.look===true?1:+o.look||0;
+var po={t:1,fluff:o.fluff?1:0,crouch:tcQ(o.crouch,3),flick:tcQ(o.flick,3),wings:tcQ(o.wings,5),blink:1,head:{pitch:tcQ((o.peck||0)*1.1+(o.bob||0)*0.5,5),yaw:tcQ(lk*0.6,3)},pitch:tcQ((o.peck||0)*0.5,5)};
+townCrit(ctx,birdG(),'bird:'+kind,x,y-(o.air?SB3[kind].L*kk*0.25:0),kk,f>0?-0.45:Math.PI+0.45,1,po,['p',po.fluff,po.crouch,po.flick,po.wings,po.head.pitch,po.head.yaw,po.pitch].join(','));
+}
+// on the wing: by its beat (th, dth: see wingBeat), or gliding, or with its wings shut between two beats
+function townFly3(ctx,kind,x,y,k,psi,o,tint,el){
+var gl=!!o.glide||(o.dth===0&&!o.fold),u=gl?0:((Math.round(Math.atan2(-(o.dth||0),((o.th||0)-0.05)/0.8)/TAU*8)%8)+8)%8,p={fly:1,ph:gl?1.45:u/8*TAU,glide:gl?1:0,fold:o.fold>0.5?1:0,bank:tcQ(o.bank,4),pitch:tcQ(clamp(o.pitch||0,-0.5,0.5),5),t:1};
+townCrit(ctx,birdG(),kind,x,y,k,psi,1,p,['f',gl?'g':u,p.fold,p.bank,p.pitch].join(','),tint,el);
+}
+var TOWN_SKY={sparrow:'bird:suzume',pigeon:'bird:hato',crow:'bird:karasu',kite:'bird:tobi'};
+function townSky3(ctx,x,y,k,spName,o){   // far off against the sky: dark and hazy, seen from a little below
+var g=birdG(),GA=ctx.globalAlpha,q=g.light==='dusk'?0.6:0.72,hz=mixc(g.tint,[0.62,0.68,0.78].map(function(v){return v*Math.max(0.35,g.lum);}),0.25).map(function(v){return v*q;});
+if(o.alpha!==undefined)ctx.globalAlpha=o.alpha;
+if(spName==='heron')townHeron3(ctx,x,y,k,o,true,hz,-0.18);
+else townFly3(ctx,TOWN_SKY[spName],x,y,birdScale(spName,k)*(BIRD_VIS[spName]||1),o.psi||0,o,hz,spName==='kite'?-0.6:-0.18);
+ctx.globalAlpha=GA;
+}
+function townHeron3(ctx,x,y,k,o,fly,tint,el){
+var g=birdG(),p,u,key;
+if(fly){var gl=!!o.glide;u=gl?0:((Math.round(Math.atan2(-(o.dth||0),((o.th||0)-0.05)/0.8)/TAU*10)%10)+10)%10;p={grey:true,fly:1,ph:u/10*TAU,glide:gl?1:0,land:0,spread:1,t:1,R:1.0};key='f'+(gl?'g':u);}
+else{var st=o.step===undefined||o.step===null?null:((Math.round(o.step/TAU*12)%12)+12)%12;p={grey:true,t:1,ext:tcQ(0.4+0.6*(o.ext===undefined?0.5:o.ext),8),strike:tcQ(o.strike,6),step:st===null?null:st/12*TAU,blink:1,R:0.75};key=['s',p.ext,p.strike,st].join(',');}
+townCrit(ctx,g,'heron',x,y,k,fly?(el===undefined?-(o.psi||0):(o.psi||0)):(o.face||1)>0?-0.2:Math.PI+0.2,1.55,p,key,tint,fly?el:0.2);   // (on its feet it is seen a little more from the side than the town, so that its neck and legs show)
+}
+// the insects: larger than life, as the birds are, or they could not be seen at all
+var TOWN_BF={white:['white',0.17,1.1],yellow:['yellow',0.16,1.05],shijimi:['shijimi',0.11,0.8],ageha:['ageha',0.25,1.6],kuro:['kuro',0.26,1.65],aosuji:['aosuji',0.21,1.4],asagi:['asagi',0.26,1.6]};
 var B3_TOWN={sparrow:'suzume',pigeon:'hato',swallow:'tsubame'};
 function townBirdXf(ctx,x,y,k,spName,face,sp3){
 var g=birdG(),vis=BIRD_VIS[spName]||1,kk=birdScale(spName,k)*vis,mag=kk/BIRDV;
@@ -10334,6 +10368,7 @@ function townPerched(ctx,x,y,k,spName,o){
 var kind=B3_TOWN[spName],f=o.face||1,GA=ctx.globalAlpha;
 if(o.shadow!==false){var gy=o.gy===undefined?y:o.gy,L=SB3[kind].L*birdScale(spName,k)*(BIRD_VIS[spName]||1);ctx.fillStyle='rgba(20,16,24,'+(0.3*(o.lum||1))+')';ctx.beginPath();ctx.ellipse(x,gy,L*0.32,L*0.08,0,0,TAU);ctx.fill();}
 if(o.alpha!==undefined)ctx.globalAlpha=o.alpha;
+if(AT.crit){townPerched3(ctx,kind,x,y,k,spName,o);ctx.globalAlpha=GA;return;}
 townBirdXf(ctx,x,y-(o.air?SB3[kind].L*birdScale(spName,k)*0.25:0),k,spName,f);
 var bo={t:o.t||0,fluff:o.fluff,crouch:o.crouch||0,flick:o.flick||0,wings:o.wings||0,blink:o.blink===undefined?1:o.blink,head:{pitch:(o.peck||0)*1.1+(o.bob||0)*0.5,yaw:(o.look===true?1:+o.look||0)*0.6},pitch:(o.peck||0)*0.5};
 sb3Paint(ctx,kind,bo);ctx.restore();ctx.globalAlpha=GA;
@@ -10341,6 +10376,7 @@ sb3Paint(ctx,kind,bo);ctx.restore();ctx.globalAlpha=GA;
 function townFlyer(ctx,x,y,k,spName,o){
 var kind=B3_TOWN[spName],f=Math.cos(o.psi||0)>=0?1:-1,GA=ctx.globalAlpha,th=o.th||0,ph=o.glide?Math.PI/2:Math.atan2(-(o.dth||0),(th-0.05)/0.8);
 if(o.alpha!==undefined)ctx.globalAlpha=o.alpha;
+if(AT.crit){townFly3(ctx,'bird:'+kind,x,y,birdScale(spName,k)*(BIRD_VIS[spName]||1),o.wpsi===undefined?-(o.psi||0):o.wpsi,o);ctx.globalAlpha=GA;return;}
 townBirdXf(ctx,x,y,k,spName,f);
 var S=SB3[kind],L=S.L*BIRDV;
 if(kind==='tsubame'){var rx=L*S.rx*1.05,ry=L*S.ry*0.85,r0=[-rx*0.85,ry*0.05];[-0.08,0.1].forEach(function(a){b3Feather(ctx,r0,Math.PI+a+(o.bank||0)*0.1,L*0.62,L*0.035,0.2,S.tailC,scl(S.tailC,0.7),null,0);});}
@@ -10354,10 +10390,11 @@ var wet=!fly&&o.inWater,wy=y,dy=wet?0.14*k:0;
 if(!fly&&!wet&&o.shadow!==false){ctx.fillStyle='rgba(20,16,24,'+(0.24*(o.lum||1))+')';ctx.beginPath();ctx.ellipse(x,y,0.3*k,0.06*k,0,0,TAU);ctx.fill();}
 zrl(g,f);RL.lum=g.lum;
 if(wet){ctx.save();ctx.beginPath();ctx.rect(x-2*k,y-3*k,4*k,wy-y+3*k);ctx.clip();}
-ctx.save();ctx.transform(f*k,0,0,k,x,y+dy);
+if(AT.crit)townHeron3(ctx,x,y+dy,k,o,fly);
+else{ctx.save();ctx.transform(f*k,0,0,k,x,y+dy);
 if(fly){var th=o.th||0,ph=o.glide?0:Math.atan2(-(o.dth||0),(th-0.05)/0.8);wd3Fly(ctx,'aosagi',{ph:ph,glide:!!o.glide,pitch:0});}
 else wd3Paint(ctx,'aosagi',{t:o.t||(BIRD_G?BIRD_G.tNow||0:0),ext:o.ext===undefined?0.5:o.ext,strike:o.strike||0,step:o.step===undefined?null:o.step,blink:1});
-ctx.restore();
+ctx.restore();}
 if(wet){ctx.restore();var tt=BIRD_G?BIRD_G.tNow||0:0;ctx.strokeStyle='rgba(232,240,246,0.45)';ctx.lineWidth=Math.max(0.4,0.012*k);for(var r=0;r<2;r++){var u=((tt*0.6+r*0.5)%1),rr=(0.05+u*0.25)*k;ctx.globalAlpha=GA*(1-u);ctx.beginPath();ctx.ellipse(x,wy,rr,rr*0.3,0,0,TAU);ctx.stroke();}}
 ctx.globalAlpha=GA;
 }
@@ -12040,7 +12077,7 @@ if(I.paddy){
 var Pd=I.paddy,ag=t-Pd.t0;
 Pd.items.forEach(function(q){
 var u=clamp((ag-q.d)/0.7);if(ag<q.d)return;
-if(Pd.what==='frog'){if(u<1){var fx=Pd.x+q.dx+q.vx*0.15*u,fy=Pd.y+q.dy-Math.sin(u*Math.PI)*4;ctx.fillStyle=rgb(mulc([70,120,50],tint));ctx.beginPath();ctx.ellipse(fx,fy,0.9,0.55,0,0,TAU);ctx.fill();}else{var ra2=ag-q.d-0.7;if(ra2<1.6){ctx.strokeStyle='rgba(230,240,246,'+(0.5*(1-ra2/1.6))+')';ctx.lineWidth=0.4;ctx.beginPath();ctx.ellipse(Pd.x+q.dx+q.vx*0.15,Pd.y+q.dy,0.5+ra2*3,(0.5+ra2*3)*0.4,0,0,TAU);ctx.stroke();}}}
+if(Pd.what==='frog'){if(u<1){var fx=Pd.x+q.dx+q.vx*0.15*u,fy=Pd.y+q.dy-Math.sin(u*Math.PI)*4;if(AT.crit){var lf=Math.round(Math.sin(u*Math.PI)*3)/3;townCrit(ctx,g,'frog',fx,fy,Pd.k,q.vx>0?-0.3:Math.PI+0.3,Math.max(0.24,1.9/Pd.k),{leap:lf,up:u<0.5?0.3*lf:-0.3*lf,t:1,blink:1},'j'+lf+(u<0.5?'u':'d'));}else{ctx.fillStyle=rgb(mulc([70,120,50],tint));ctx.beginPath();ctx.ellipse(fx,fy,0.9,0.55,0,0,TAU);ctx.fill();}}else{var ra2=ag-q.d-0.7;if(ra2<1.6){ctx.strokeStyle='rgba(230,240,246,'+(0.5*(1-ra2/1.6))+')';ctx.lineWidth=0.4;ctx.beginPath();ctx.ellipse(Pd.x+q.dx+q.vx*0.15,Pd.y+q.dy,0.5+ra2*3,(0.5+ra2*3)*0.4,0,0,TAU);ctx.stroke();}}}
 else{var bx=Pd.x+q.dx+q.vx*ag,by=Pd.y+q.dy-ag*ag*6-ag*8+Math.sin(ag*TAU*1.6+q.ph)*0.8,wbs=wingBeat('sparrow',t,q.ph/TAU,ag<0.25?'flap':'bound');drawFlyer(ctx,bx,by,Pd.k,'sparrow',{psi:q.vx>0?-0.3:Math.PI+0.3,th:wbs.th,dth:wbs.dth,fold:wbs.fold,flex:wbs.flex,spread:wbs.spread,tint:tint,alpha:clamp((4-ag)/0.8)});}
 });
 }
@@ -12431,7 +12468,8 @@ ctx.quadraticCurveTo(e1[0]+tr[0]*Lb*0.8-pr[0]*hr*0.2+wob,e1[1]+tr[1]*Lb*0.8-pr[1
 if(hc>9){ctx.strokeStyle=rgb(mulc([206,208,198],tint),0.55);ctx.lineWidth=Math.max(0.15,hA*0.004);ctx.beginPath();for(var j=-1;j<=1;j++){var m0=[ctr[0]+pr[0]*hr*0.55*j,ctr[1]+pr[1]*hr*0.55*j];ctx.moveTo(m0[0],m0[1]);ctx.quadraticCurveTo(m0[0]+tr[0]*Lb*0.6+wob,m0[1]+tr[1]*Lb*0.6,bt[0],bt[1]);}ctx.stroke();}
 ctx.strokeStyle=rgb(mulc([190,164,108],tint));ctx.lineWidth=Math.max(0.25,hA*0.01);ctx.beginPath();ctx.ellipse(ctr[0],ctr[1],hr,Math.max(0.3,hr*ro),rot,0,TAU);ctx.stroke();ctx.lineCap='butt';
 ctx.restore();
-if(!a.i)drawDragonfly(ctx,fp.x,fp.y,fp.k,{red:g.season==='autumn',ang:Math.atan2(Math.cos(t*1.9),Math.sin(t*0.47)>=0?1:-1),perched:false,t:t,tint:tint,scale:2});
+if(!a.i&&AT.crit)townCrit(ctx,g,'dragonfly:'+(g.season==='autumn'?'aka':'shiokara'),fp.x,fp.y,fp.k,-Math.atan2(Math.cos(t*1.9),Math.sin(t*0.47)>=0?1:-1),Math.max(0.19,1.35/fp.k),{t:Math.floor(t*30)%4*0.0291},'f'+Math.floor(t*30)%4);
+else if(!a.i)drawDragonfly(ctx,fp.x,fp.y,fp.k,{red:g.season==='autumn',ang:Math.atan2(Math.cos(t*1.9),Math.sin(t*0.47)>=0?1:-1),perched:false,t:t,tint:tint,scale:2});
 }
 function lifeDaido(ctx,g,a,t,tint,h){
 var c=P(a.x,0,a.z),k=c.k,perf=a.folk[0];perf.happi=true;perf.woman=false;perf.child=false;
@@ -13286,6 +13324,7 @@ function linGrad(ctx,a,b,c0,c1){var g=ctx.createLinearGradient(a[0],a[1],b[0],b[
 function drawFlyer(ctx,x,y,k,spName,o){
 if(B3_TOWN[spName]&&o.sky===undefined&&!o.old)return townFlyer(ctx,x,y,k,spName,o);
 if(spName==='heron'&&o.sky===undefined&&!o.old)return townHeron(ctx,x,y,k,o,true);
+if(AT.crit&&o.sky!==undefined&&!o.old&&(TOWN_SKY[spName]||spName==='heron'))return townSky3(ctx,x,y,k,spName,o);
 var S=BIRD_SP[spName];k=birdScale(spName,k)*(BIRD_VIS[spName]||1);
 var L=S.L*k,tint=o.tint,sky0=o.sky||0,sky=Math.max(sky0,S.white?0:clamp((14-S.L*k)/10)*0.3),psi=o.psi||0,view=o.view||0.45,bank=o.bank||0;
 var pr=birdProj(x,y,psi,view,bank,0.92),th=o.th||0,flex=o.flex===undefined?Math.max(0,o.dth||0)*0.7:o.flex,spread=o.spread===undefined?1-flex:o.spread,fold=o.fold||0,gl=!!o.glide||(o.dth===0&&!fold);
@@ -13686,6 +13725,7 @@ FA.sw.forEach(function(b){
 var p0=swallowPos(b,t),p1=swallowPos(b,t+0.05),p2=swallowPos(b,t+0.1),q0=Pa(p0),psi=Math.atan2((p1[2]-p0[2]),(p1[0]-p0[0])),psi2=Math.atan2((p2[2]-p1[2]),(p2[0]-p1[0])),dps=psi2-psi,burst=Math.sin(t*2.7+b.ph)>-0.2;
 while(dps>Math.PI)dps-=TAU;while(dps<-Math.PI)dps+=TAU;var bank=clamp(dps*6,-0.9,0.9);
 var wb=burst?wingBeat('swallow',t,b.ph,'flap'):{th:0.05,dth:0,fold:0.15};
+if(AT.crit){drawFlyer(ctx,q0.x,q0.y,q0.k,'swallow',{psi:psi,wpsi:psi,bank:bank,th:wb.th,dth:wb.dth,glide:!burst,tint:g.tint});return;}
 var fo={psi:Math.round(psi/TAU*24)/24*TAU,bank:Math.round(bank*4)/4,th:Math.round(wb.th*10)/10,dth:wb.dth>0?1:wb.dth<0?-1:0,fold:Math.round((wb.fold||0)*5)/5,flex:Math.round((wb.flex||0)*5)/5,spread:Math.round((wb.spread||0)*5)/5,glide:wb.glide,tint:g.tint},sk=Math.round(q0.k*4)/4,sr=0.5*sk+4;
 cachedDraw(ctx,['sw',fo.psi.toFixed(3),fo.bank,fo.th,fo.dth,fo.fold,fo.flex,fo.spread,fo.glide?1:0,sk,g.tint.map(function(v){return Math.round(v*50);}).join('.')].join('|'),q0.x,q0.y,sr,sr,sr,function(c){drawFlyer(c,0,0,sk,'swallow',fo);});
 });
@@ -13739,7 +13779,7 @@ ctx.drawImage(S.c,0,0,S.w,S.h,x-S.ox/ds,y-S.oy/ds,S.w/ds,S.h/ds);
 }
 function drawPerchedC(ctx,x,y,k,sp,o){
 var ds=pScale(ctx),g=birdG(),Lp=BIRD_SP[sp]?BIRD_SP[sp].L*birdScale(sp,k)*(BIRD_VIS[sp]||1):0;
-if(MODE!=='n'||!(ds>0)||!Lp||Lp*ds>90)return drawPerched(ctx,x,y,k,sp,o);
+if(MODE!=='n'||!(ds>0)||!Lp||Lp*ds>90||AT.crit)return drawPerched(ctx,x,y,k,sp,o);
 var q=function(v,n){return Math.round((v||0)*n);},gy=o.gy===undefined?0:o.gy-y,tn=g.tint||[1,1,1];
 var key=[sp,o.face||1,Math.round(k*ds*4),q(o.crouch,4),o.air?1:0,q(o.bob,6),q(o.flick,4),q(o.peck,6),o.look?1:0,o.fluff?1:0,q(o.wings,6),o.shadow===false?0:1,Math.round(gy*ds),q(g.lum,20),tn.map(function(v){return Math.round(v*50);}).join('.'),g.light||''].join('|');
 var S=PERCH_SPR[key];
