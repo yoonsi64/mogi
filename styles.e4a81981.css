@@ -3123,14 +3123,14 @@
                      color: var(--text-main); display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 10px; }
         .home-word-label { grid-column: 1 / -1; font-size: 0.72rem; font-weight: bold; color: var(--text-sub); letter-spacing: 1px; }
         .home-word-text { font-family: var(--reading-font); font-size: 1.35rem; font-weight: bold; }
+        .home-word-text ruby { font-family: inherit; }          /* (else its kanji are set in gothic beside kana in 明朝) */
         .home-word { cursor: pointer; }
         .home-word-go { float: right; font-weight: bold; color: var(--active-blue); letter-spacing: 0; }
-        .home-word-hint { font-size: 0.8rem; color: var(--active-blue); font-weight: bold; border: 0; background: none; padding: 6px 0; }
         .word-item.word-item-focus { animation: wordItemFocus 1.8s ease-out; }
         @keyframes wordItemFocus { 0%, 35% { box-shadow: 0 0 0 3px var(--active-blue); background: var(--accent-soft); } 100% { box-shadow: var(--shadow); } }
-        .home-word-meaning { grid-column: 1 / -1; font-size: 0.88rem; color: var(--text-sub); display: none; }
-        .home-word.revealed .home-word-meaning { display: block; white-space: pre-line; }
-        .home-word.revealed .home-word-hint { display: none; }
+        .home-word-meaning { grid-column: 1 / -1; font-size: 0.88rem; line-height: 1.6; color: var(--text-main); white-space: pre-line; }
+        .home-word-text + .home-word-meaning { margin-top: 5px; }
+        .home-word-meaning[lang="ko"] { color: var(--text-sub); }
         .day-cell { position: relative; }
 
         /* ホーム: the garden as a picture from margin to margin, under it like its label the days left and the quote; lines, no boxes; 明朝 */

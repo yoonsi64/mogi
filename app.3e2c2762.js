@@ -2709,7 +2709,8 @@
                 if (!w) return '';
                 return '<div class="home-word" id="home-word" data-id="' + w.id + '" role="button" tabindex="0" aria-label="単語帳で「' + escapeHtml(w.word) + '」を見る">' +
                     '<span class="home-word-label">今日の単語<span class="home-word-go">単語帳へ ›</span></span><span class="home-word-text">' + entryWordHtml(w) + '</span>' +
-                    '<span class="home-word-meaning">' + escapeHtml(meaningText(w)) + '</span><button class="home-word-hint" id="home-word-reveal">意味を見る</button></div>';
+                    (w.meaning ? '<span class="home-word-meaning">' + escapeHtml(w.meaning) + '</span>' : '') +
+                    (w.ko && getSetting('showKorean', true) ? '<span class="home-word-meaning" lang="ko">' + escapeHtml(w.ko) + '</span>' : '') + '</div>';
             })() +
             '';
 
@@ -2742,11 +2743,6 @@
         bindOmikujiHome();
         var wordCard = document.getElementById('home-word');
         if (wordCard) {
-            // 意味を見る: quick self-check right here; anywhere else on the card: open it in the 単語帳
-            document.getElementById('home-word-reveal').addEventListener('click', function(e) {
-                e.stopPropagation();
-                wordCard.classList.add('revealed');
-            });
             var goToWord = function() { showWordInList(wordCard.dataset.id); };
             wordCard.addEventListener('click', goToWord);
             wordCard.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goToWord(); } });
@@ -17628,9 +17624,12 @@
         var defined = function(k) { return wordList.filter(function(e) { return String(e[k] || '').trim(); }); };
         var pool = defined('meaning'); if (!pool.length && getSetting('showKorean', true)) pool = defined('ko');          // only a word with a definition
         if (!pool.length) return null;
-        var key = getTodayDateString(), h = 0;
+        var key = getTodayDateString(), h = 0, kept = getSetting('dayWord', null);
+        var own = kept && kept.d === key && pool.filter(function(e) { return e.id === kept.id; })[0];
+        if (own) return own;                 // one word for the whole day, also when words are added
         for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
-        return pool[h % pool.length];
+        var w = pool[h % pool.length]; setSetting('dayWord', { d: key, id: w.id });
+        return w;
     }
     function dueByDay() {
         var map = {};
