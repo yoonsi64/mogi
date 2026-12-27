@@ -337,7 +337,7 @@ window.MogiStudyPath = (function() {
     // where it stands inside its 難易度 (metascore.*.js; 35, 65 and 90 are the cuts between 難易度 2, 3, 4 and 5), and its level
     // runs across the ten levels of that 難易度 instead of sitting in their middle: 難度 35 → 29, 50 → 34, 65 → 39, 90 → 49.
     // A question that was not measured (the older half of the banks, all of 難易度 1 and 2, the 教材) stays in the middle.
-    var META_SRC = 'metascore.b2c9eba2.js', META = null, metaWait = null, META0 = { w: {}, f: {}, c: {}, p: {}, q: {}, x: {}, u: {} };          // (x: what the 実力チェック does not ask: { w, f, c, q } by the same keys; u: what it asks only when nothing else is near, its 難度 not being well measured: { w, f, c, p, q })
+    var META_SRC = 'metascore.1e441c72.js', META = null, metaWait = null, META0 = { w: {}, f: {}, c: {}, p: {}, q: {}, x: {}, u: {}, pb: {} };          // (x: what the 実力チェック does not ask: { w, f, c, q } by the same keys; u: what it asks only when nothing else is near, its 難度 not being well measured: { w, f, c, p, q })
     function metaLoad(cb) {
         if (META) { cb(); return; }
         if (metaWait) { metaWait.push(cb); return; }
@@ -349,6 +349,7 @@ window.MogiStudyPath = (function() {
     function fnv(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
     function lvFrom(m, d, n) { return (m >= 0 ? (m <= 35 ? 19 + m * 10 / 35 : m <= 65 ? 29 + (m - 35) / 3 : m <= 90 ? 39 + (m - 65) * 0.4 : 49 + (m - 90)) : lvOf(1, d)) - (n === 2 ? 4 : n === 3 ? 8 : 0); }
     function lvQ(q, blank) { var m = (META || META0).q || {}, v = blank >= 0 && m[q.id + '_' + blank] >= 0 ? m[q.id + '_' + blank] : m[q.id], d = diffOf(q); return lvFrom(v, d ? d[0] : 3, 1); }          // a question of the 教材 (文章の文法: a blank)
+    function lvBlank(p, k) { var M = META || META0, b = (M.pb || {})[p.title]; return lvFrom(b && b[k] >= 0 ? b[k] : M.p[p.title], p.d, 1); }          // a blank of a 文章の文法 of the bank: its own 難度, or its passage's
     function lvWord(x) { return lvFrom((META || META0).w[x.k], x.d, x.lv); }          // a question of the 文字・語彙 bank
     function lvSent(e, kind, key, d) { return lvFrom((META || META0)[kind][fnv(key)], d, e ? e.lv : 1); }          // of the 文型 bank: 'f' by its sentence, 'c' by the sentence with its pieces in place
     function pKnow(th, b) { return 1 / (1 + Math.pow(10, (b - th) / 16)); }
@@ -737,7 +738,7 @@ window.MogiStudyPath = (function() {
                 if (Q.w) Q.log.forEach(function(l) { var x = vqBank.by[l.k]; if (x) bump(P0, x.t === 'y' ? 'k' : 'v', lvWord(x), l.ok); });
                 else {
                     Q.past.forEach(function(w) { var q = w && w.q; if (q && q.t !== 'pass' && q.e) bump(P0, 'g', q.t === 'cloze' && q.sent ? lvSent(q.e, 'f', q.sent.replace(/\u0001/g, '（　　）'), q.d) : q.t === 'comp' && q.full ? lvSent(q.e, 'c', q.full, q.d) : lvOf(q.e.lv, q.t === 'm2p' || q.t === 'p2m' ? 2 : q.d || 3), w.ok); });          // (a pattern told from its meaning, or the other way: ややかんたん)
-                    Q.log.forEach(function(l) { var ps = l.t === 'pass' && gidxPass && gidxPass[l.b]; if (ps) bump(P0, 'g', lvFrom((META || META0).p[ps.title], ps.d, 1), l.ok); });
+                    Q.log.forEach(function(l) { var ps = l.t === 'pass' && gidxPass && gidxPass[l.b]; if (ps) bump(P0, 'g', lvBlank(ps, l.k), l.ok); });
                 }
                 var R0 = P0.days[tday()], kq = Q.w && Q.items.length >= 5 ? (Q.items.every(function(it) { return it.t === 'y'; }) ? 'kquiz' : 'wquiz') : '';          // (the two 文字・語彙 quizzes count one counter: each is done when a quiz of its kind is finished)
                 if (kq && R0 && R0.au && Array.isArray(R0.t) && R0.t.indexOf(kq) >= 0) R0.d[kq] = 1;
@@ -1051,7 +1052,7 @@ window.MogiStudyPath = (function() {
         else if (kind === 'p') {          // 文章の文法: one passage of the bank, its blanks one after the other
             if (!T.gp) { (gidxPass || []).forEach(function(p) { see(['p' + p.b], lvFrom(MT.p[p.title], p.d, 1), function() { return [p.b]; }, !(MT.p[p.title] >= 0) || (U.p || {})[p.title], !!gidxSeen.q[gidxPassKey(p)]); }); T.gp = best ? best[2]() : [-1]; if (best) T.used['p' + T.gp[0]] = 1; best = null; }
             var gp = (gidxPass || [])[T.gp[0]], bk = n - 6;
-            return gp && gp.bl[bk] ? { a: a, lv: Math.round(lvFrom(MT.p[gp.title], gp.d, 1) * 10) / 10, t: 'p', pb: gp.b, no: bk + 1, of: gp.bl.length, ord: shuffleInPlace([0, 1, 2, 3]) } : null;
+            return gp && gp.bl[bk] ? { a: a, lv: Math.round(lvBlank(gp, bk) * 10) / 10, t: 'p', pb: gp.b, no: bk + 1, of: gp.bl.length, ord: shuffleInPlace([0, 1, 2, 3]) } : null;
         }
         else if (a === 'g') gidxE.forEach(function(e) {
             if (e.kd) return;
@@ -1360,14 +1361,18 @@ window.MogiStudyPath = (function() {
         var draw = function(failed) {
             if (dv.tab !== tab || !v.classList.contains('active')) return;
             if (failed) { body.innerHTML = '<div class="df-note">読み込めませんでした。</div>'; return; }
-            var MT = META || META0, rows = [], kinds = W ? ['y', 'b', 'i', 'u'] : ['f', 'c'], name = W ? vqKindName : function(k) { return gidxKindName(k === 'f' ? 'cloze' : 'comp'); };          // (the app's names of the two kinds: 穴うめ, 文の組み立て)
+            var MT = META || META0, rows = [], kinds = W ? ['y', 'b', 'i', 'u'] : ['f', 'c', 'p'], name = W ? vqKindName : function(k) { return gidxKindName(k === 'f' ? 'cloze' : k === 'c' ? 'comp' : 'pass'); };          // (the app's names of the kinds: 穴うめ, 文の組み立て, 文章の文法)
             // a row: 難易度, 難度 or -1, what it is (html), the sentence (html), N level (1, 2; 0 for a 文型), its text for searching (made when first asked for)
             if (W) vqBank.list.forEach(function(x) { if (x.t === dv.kind) rows.push([x.d, MT.w[x.k] >= 0 ? MT.w[x.k] : -1, (x.lv === 2 ? 'N2' : 'N1') + '・' + escapeHtml(x.c.word), vqSentence(x, true), x.lv === 2 ? 2 : 1, '']); });
+            else if (dv.kind === 'p') (gidxPass || []).forEach(function(p) {          // (a passage: its own 難度, under it the 難度 of each blank and how the passage begins; searched by its whole text)
+                var m = MT.p[p.title], bl = (MT.pb || {})[p.title];
+                rows.push([p.d, m >= 0 ? m : -1, escapeHtml(p.title), '空欄ごとの難度　' + (bl ? bl.join('・') : '—') + '<br>' + escapeHtml(p.t.replace(/¶/g, '').replace(/^[　\s]+/, '').slice(0, 42)) + '…', 0, (p.title + ' ' + p.t + ' ' + (bl || []).join(' ')).toLowerCase()]);
+            });
             else gidxE.forEach(function(e) { (gidxBankAll(e, dv.kind) || []).forEach(function(x) {
                 var key = dv.kind === 'f' ? x[1] : x[1] + x.slice(2, 6).join('') + x[6], m = MT[dv.kind][fnv(key)];
                 rows.push([x[0], m >= 0 ? m : -1, escapeHtml(e.n), dv.kind === 'f' ? escapeHtml(x[1]).replace('（　　）', '<u>' + escapeHtml(x[2]) + '</u>') : escapeHtml((x[1] || '') + ' ' + x.slice(2, 6).join(' / ') + ' ' + (x[6] || '')), 0, '']);
             }); });
-            var gap = function(r) { return r[1] < 0 ? -1 : Math.abs(dvBand(r[1]) - Math.max(2, r[0])); };
+            var gap = function(r) { return r[1] < 0 ? -1 : Math.abs(dvBand(r[1]) - Math.max(2, r[0])); }, unit = !W && dv.kind === 'p' ? '編' : '問';
             body.innerHTML = '<div class="df-tabs"><button data-m="q">問題</button><button data-m="p">文章</button><button data-b="w"' + (W ? ' class="on"' : '') + '>語彙</button><button data-b="g"' + (W ? '' : ' class="on"') + '>文型</button></div>' +
                 '<div class="df-filters">' + dvSel('dv-kind', kinds.map(function(k) { return [k, escapeHtml(name(k))]; }), dv.kind, '問題の種類') + dvSel('dv-sort', [['hi', '難度が高い順'], ['lo', '難度が低い順'], ['gap', '難易度との差が大きい順']], dv.sort, '並べ方') + '</div>' +
                 dvFindHtml(W ? '語・文' : '文型・文', dvSel('dv-mk', [['all', '難易度すべて'], [1, '難易度1'], [2, '難易度2'], [3, '難易度3'], [4, '難易度4'], [5, '難易度5']], dv.mk, '難易度') + (W ? dvSel('dv-nl', [['all', 'N1・N2'], [1, 'N1'], [2, 'N2']], dv.nl, 'レベル') : '')) + '<div class="dv-list"></div>';
@@ -1377,11 +1382,11 @@ window.MogiStudyPath = (function() {
                 var hit = rows.filter(function(r) { return (dv.mk === 'all' || r[0] === +dv.mk) && (!W || dv.nl === 'all' || r[4] === +dv.nl) && ok(r[1], function() { if (!r[5]) { tmp.innerHTML = r[2] + ' ' + r[3]; r[5] = tmp.textContent.toLowerCase(); } return r[5]; }); });
                 hit.sort(dv.sort === 'lo' ? function(a, b) { return (a[1] < 0) - (b[1] < 0) || a[1] - b[1]; } : dv.sort === 'gap' ? function(a, b) { return gap(b) - gap(a) || b[1] - a[1]; } : function(a, b) { return b[1] - a[1]; });
                 hit.forEach(function(r) { if (r[1] >= 0) { sum += r[1]; n++; } });
-                info.textContent = (W ? '文字・語彙クイズ' : '文型クイズ') + 'の問題。該当 ' + hit.length + '問' + (n ? '・難度の平均 ' + Math.round(sum / n) : '') + (hit.length > DV_MAX ? '・はじめの' + DV_MAX + '問を表示' : '') + '。左の数字は難易度（1〜5）。' + DV_NOTE;
+                info.textContent = (W ? '文字・語彙クイズ' : '文型クイズ') + 'の問題。該当 ' + hit.length + unit + (n ? '・難度の平均 ' + Math.round(sum / n) : '') + (hit.length > DV_MAX ? '・はじめの' + DV_MAX + unit + 'を表示' : '') + '。左の数字は難易度（1〜5）。' + DV_NOTE;
                 list.innerHTML = hit.slice(0, DV_MAX).map(function(r) {
                     return '<details class="df-row" style="--lv:' + DIFF_COLORS[Math.max(1, Math.min(5, r[0])) - 1] + '"><summary><span class="df-lv">' + r[0] + '</span><span class="df-main"><span class="df-meta">' + r[2] + '　<b class="df-md">難度 ' + (r[1] >= 0 ? r[1] : '—') + '</b></span><div class="df-q">' + r[3] + '</div></span></summary></details>';
                 }).join('');
-                if (cnt) cnt.textContent = Math.min(DV_MAX, hit.length) + ' / ' + rows.length + '問';
+                if (cnt) cnt.textContent = Math.min(DV_MAX, hit.length) + ' / ' + rows.length + unit;
             };
             list.addEventListener('click', function(e) { if (e.target.closest && e.target.closest('summary')) e.preventDefault(); });          // (nothing to open under a bank row)
             body.querySelectorAll('[data-m]').forEach(function(b) { b.addEventListener('click', function() { dv.tab = ''; if (typeof df !== 'undefined') df.mode = b.dataset.m; again(); }); });
