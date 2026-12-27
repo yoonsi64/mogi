@@ -15583,7 +15583,7 @@ var W0=canvas.width,H0=canvas.height,out=canvas.getContext('2d'),pad=opts.pad===
 if(!W0||!H0||!E)return false;
 out.setTransform(1,0,0,1,0,0);out.globalAlpha=1;out.globalCompositeOperation='source-over';out.clearRect(0,0,W0,H0);
 if(opts.bg){out.fillStyle=opts.bg;out.fillRect(0,0,W0,H0);}
-var S=480,c=mkCanvas(S,S),x=c.getContext('2d'),bb=null,k=S*0.62/E[0],tries=0;
+var S=AT.glOn&&AT.glOn()?1000:480,big9=0,c=mkCanvas(S,S),x=c.getContext('2d'),bb=null,k=S*0.62/E[0],tries=0;
 while(tries++<3){
 x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,S,S);
 var st=saveState();
@@ -15597,7 +15597,7 @@ else{x.setTransform(k,0,0,k,S/2,S*0.8);E[2](x,k);}
 finally{restoreState(st);ZF_TOW=1;ZF_LDY=0;}
 bb=portraitBox(x,S);
 if(!bb)return false;
-if(bb[0]>2&&bb[1]>2&&bb[2]<S-2&&bb[3]<S-2)break;
+if(bb[0]>2&&bb[1]>2&&bb[2]<S-2&&bb[3]<S-2){var m9=Math.max(bb[2]-bb[0],bb[3]-bb[1]);if(S>480&&!big9&&m9<S*0.7){big9=1;tries=1;k*=S*0.78/m9;continue;}break;}
 k*=0.7;
 }
 portraitFit(out,c,bb,W0,H0,pad,E[3]&&opts.shadow!==false);

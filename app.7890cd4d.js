@@ -883,10 +883,10 @@
         RARE_PICS[k] = null;
         if (!E || !E.drawRarePortrait) return null;
         try {
-            var c = document.createElement('canvas'); c.width = 400; c.height = 300;
+            var c = document.createElement('canvas'); c.width = 600; c.height = 450;
             if (!E.drawRarePortrait(c, id, { pad: 0.07 })) return null;
             if (sil) { var x = c.getContext('2d'); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#0a0907'; x.fillRect(0, 0, c.width, c.height); }
-            RARE_PICS[k] = c.toDataURL('image/png');
+            RARE_PICS[k] = c.toDataURL('image/webp', 0.92);
         } catch (e) {}
         return RARE_PICS[k];
     }
