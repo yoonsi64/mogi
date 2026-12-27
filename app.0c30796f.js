@@ -2204,15 +2204,37 @@
         localStorage.setItem('jlptResume', JSON.stringify(resumeData));
     }
 
+    // The explanations (EXPLAIN, 10 MB, and the reasons of the 文の組み立て pieces) are not needed to draw ホーム: they are read once it is
+    // there. Asked for before that, they are read on the spot (lateNow), so whoever uses the names need not know.
+    var LATE = { EXPLAIN: 'explain.fab7a170.js', MogiCompWhy: 'compwhy.df4bdb57.js' };
+    Object.keys(LATE).forEach(function(k) {
+        if (window[k] !== undefined) return;
+        Object.defineProperty(window, k, { configurable: true, enumerable: true, get: function() { return lateNow(k); },
+            set: function(v) { Object.defineProperty(window, k, { configurable: true, enumerable: true, writable: true, value: v }); } });
+    });
+    function lateHere(k) { var d = Object.getOwnPropertyDescriptor(window, k); return !!d && !d.get; }
+    function lateNow(k) {
+        try {
+            var x = new XMLHttpRequest(); x.open('GET', LATE[k], false); x.send();
+            if (x.status === 200 || (x.status === 0 && x.responseText)) { var sc = document.createElement('script'); sc.textContent = x.responseText; document.head.appendChild(sc); sc.remove(); }
+        } catch (e) { /* offline and never saved: no explanation this time */ }
+        return lateHere(k) ? window[k] : undefined;
+    }
+    function lateLoad() {          // one after the other, each when the phone has a moment
+        var k = Object.keys(LATE).filter(function(n) { return !lateHere(n); })[0]; if (!k) return;
+        var idle = window.requestIdleCallback || function(f) { return setTimeout(f, 200); };
+        idle(function() {
+            if (lateHere(k)) { lateLoad(); return; }
+            var sc = document.createElement('script'); sc.src = LATE[k]; sc.async = true;
+            sc.onload = lateLoad; sc.onerror = function() { setTimeout(lateLoad, 20000); }; document.head.appendChild(sc);
+        }, { timeout: 3000 });
+    }
+
     function initApp() {
         timeSaveInterval = setInterval(saveTime, 10000);
         window.addEventListener('beforeunload', saveTime);
 
         sanitizeStoredData();
-        try {
-            var dataIssues = validateQuizData();
-            if (dataIssues.length) console.warn('[モギ] 問題データのチェックで ' + dataIssues.length + ' 件の問題が見つかりました', dataIssues);
-        } catch (e) { console.warn('[モギ] 問題データのチェックに失敗しました', e); }
 
         welcomeView.style.display = 'flex';
         mainHeader.style.display = 'none';
@@ -2245,6 +2267,7 @@
             welcomeView.classList.remove('fade-out', 'animate', 'quick');
             welcomeView.querySelector('.wv-season').innerHTML = '';
             if (!localStorage.getItem('jlptTourDone')) setTimeout(startTour, 300);
+            setTimeout(lateLoad, 400);
         };
         var finishWelcome = function() {
             if (welcomeDone) return;
@@ -17599,8 +17622,8 @@
     }
 
     // ===== Question data checker =====
-    // Looks for mistakes in the question data. Runs on startup (results in the browser console)
-    // and from 統計 → 「問題データをチェック」.
+    // Looks for mistakes in the question data, from 統計 → 「問題データをチェック」. (Until 2026-12-27 it also ran at every start, a tenth
+    // of the start; the data does not change on the phone, so it is looked at when the app is published.)
     function validateQuizData() {
         var issues = [];
         var add = function(q, msg) { issues.push({ id: q ? q.id : '-', where: q ? qWhere(q, '') + '・' + qTypeName(q) : '', msg: msg }); };
@@ -21929,12 +21952,14 @@
         ['모의테스트', '模擬テスト'], ['총정리문제', '総まとめ問題'], ['연습문제', '練習問題'],
         ['전자책', '電子書籍'], ['개정판', '改訂版'], [' 공저', ' 共著'], [' 감수', ' 監修'], [' 엮음', ' 編'], [' 지음', ' 著'], ['문제', '題']
     ];
+    var koJaMemo = Object.create(null);          // (30,000 cards name some hundred sections: each label is worked out once)
     function koToJa(s) {
         if (typeof s !== 'string' || !/[\uac00-\ud7a3]/.test(s)) return s;
+        var said = s; if (koJaMemo[said] !== undefined) return koJaMemo[said];
         s = s.replace(/(\d+)년 (\d+)월 (\d+)일 발행/g, '$1年$2月$3日発行').replace(/(\d+)년 (\d+)월 (\d+)일/g, '$1年$2月$3日').replace(/(\d+)년/g, '$1年').replace(/(\d+)쇄/g, '第$1刷')
              .replace(/파이널(\d+)(?!\d*회)/g, '模擬試験 第$1回').replace(/(\d+)회/g, '第$1回').replace(/(\d+)일째/g, '$1日目').replace(/(\d+)일치/g, '$1日分').replace(/출제 (\d+)순위/g, '出題頻度$1位');
         KO_JA_TERMS.forEach(function(p) { s = s.split(p[0]).join(p[1]); });
-        return s;
+        return (koJaMemo[said] = s);
     }
     var KO_UNIT_LABEL = { '단': '短', '중': '中', '장': '長', '종': '統', '주': '主', '정': '情', '파': '模' };     // 파 = 파이널 테스트, a 模擬試験 (模8 = 第1回 問題8, 模2-8 = 第2回 問題8)
     function localizeBookLabels() {
