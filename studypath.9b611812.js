@@ -52,12 +52,6 @@ window.MogiStudyPath = (function() {
     var pending = null;          // the thing opened from the plan and not yet come back from: { id }
     var form = null;             // the plan being made or changed (kept while the 教材 are chosen)
     var CSS = [
-        '.sp-line { flex-basis: 100%; width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; padding: 0; border: 0; background: none; color: var(--text-sub); font: inherit; font-size: 0.82rem; text-align: left; cursor: pointer; }',
-        '.sp-line b { color: var(--text-main); }',
-        '.sp-line .sp-more { flex: none; color: var(--active-blue); font-weight: bold; }',
-        '.sp-dots { display: inline-flex; gap: 5px; margin-right: 8px; vertical-align: middle; }',
-        '.sp-dots i { width: 10px; height: 10px; box-sizing: border-box; border: 2px solid var(--border-light); border-radius: 50%; }',
-        '.sp-dots i.on { border-color: var(--active-blue); background: var(--active-blue); }',
         '.sp-page .stat-card { padding: 16px; }',
         '.sp-page .stat-card > .practice-btn { margin-top: 14px; }',
         '.sp-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 10px; align-items: center; column-gap: 12px; width: 100%; padding: 13px 0; border: 0; border-top: 1px solid var(--border-light); background: none; color: var(--text-main); font: inherit; text-align: left; }',
@@ -753,50 +747,29 @@ window.MogiStudyPath = (function() {
     }
 
     // ----- drawing -----
-    function goalHtml(T) { return T.R.rest ? '<b>今日は休みの日です</b>' : T.k >= T.n ? '<b>今日の分は終わりました</b>' : 'あと <b>' + (T.n - T.k) + 'つ</b> で今日の分は終わり'; }
-    function ring(T, size) { return T.R.rest ? ringSvg(0, size, '休み', '今日') : ringSvg(T.n ? T.k / T.n * 100 : 0, size, T.k + ' / ' + T.n, '今日の分'); }
-    // this week, a bar a day: all of the day's things done, some of them, none (the days before the plan, the days off and the days to come are empty)
-    function weekSvg(P) {
-        var mon = mondayOf(new Date()), tk = tday(), W = 210, H = 24, bw = 18, g = (W - bw * 7) / 6;
-        var svg = '<svg class="week-bars" viewBox="0 0 ' + W + ' ' + (H + 13) + '" preserveAspectRatio="xMinYMid meet" role="img" aria-label="今週の進み">';
-        for (var i = 0; i < 7; i++) {
-            var k = dateKey(addDays(mon, i)), R = P.days[k], n = R && R.t ? R.t.length : 0, done = R ? R.k || 0 : 0, x = i * (bw + g), today = k === tk, lab = '月火水木金土日'.charAt(i);
-            var h = n && done ? Math.max(4, Math.round(done / n * H)) : 0;
-            svg += '<rect x="' + x + '" y="0" width="' + bw + '" height="' + H + '" rx="4" fill="var(--track)" opacity="' + (today ? 0.9 : 0.55) + '"/>' +
-                (h ? '<rect x="' + x + '" y="' + (H - h) + '" width="' + bw + '" height="' + h + '" rx="4" fill="var(--active-blue)" opacity="' + (done >= n ? 1 : 0.55) + '"><title>' + lab + ' ' + done + ' / ' + n + '</title></rect>' : '') +
-                '<text x="' + (x + bw / 2) + '" y="' + (H + 11) + '" text-anchor="middle" font-size="9" fill="currentColor" opacity="' + (today ? 1 : 0.55) + '" font-weight="' + (today ? 'bold' : 'normal') + '">' + lab + '</text>';
-        }
-        return svg + '</svg>';
-    }
-    function lineHtml(T) {
-        var dots = ''; if (T) T.list.forEach(function(s) { dots += '<i' + (s.done ? ' class="on"' : '') + '></i>'; });
-        return (T ? '<span><span class="sp-dots" aria-hidden="true">' + dots + '</span><b>合格への道</b></span><span class="sp-more">ぜんぶ見る ›</span>'
-                  : tLoad() && tLoad().resp.length ? '<span><b>合格への道</b>　実力チェックのつづき</span><span class="sp-more">つづける ›</span>'
-                  : '<span><b>合格への道</b>　試験日までの計画をつくる</span><span class="sp-more">はじめる ›</span>');
-    }
-    // ホーム: called when the page has been drawn and bound. Coming back from a thing of the plan, it is the plan's page that opens.
+    // ホーム: called when the page has been drawn and bound. With a plan the line of today (#home-goal) is the day: how many things are
+    // left, a dash for each, and a tap opens 今日; 今日の復習 keeps its line only when it is not one of them. Without a plan a line says
+    // how to make one. Coming back from a thing of the plan, it is the plan's page that opens.
     function home() {
         try {
-            var card = quizContainer.querySelector('.home-today'); if (!card || card.querySelector('.sp-line')) return;
-            var P = active();
+            var goal = document.getElementById('home-goal'), rows = document.getElementById('home-rows'), P = active(); if (!goal || !rows || goal.tagName === 'BUTTON') return;
             if (pending && P) { pending = null; page('today'); return; }
             pending = null;
-            var T = P ? now(P, true) : null, line = document.createElement('button');
-            line.className = 'sp-line'; line.innerHTML = lineHtml(T);
-            line.addEventListener('click', function() { var TT = tLoad(); if (active()) page('today'); else if (TT && TT.resp.length) testIntro(); else setup(); });
-            card.appendChild(line);
-            if (!P) return;
-            var ph = phaseOf(P, tday()), svg = card.querySelector('svg.ring-svg'), goal = card.querySelector('.home-today-goal'), wk = card.querySelector('svg.week-bars'), meta = card.querySelector('.home-today-meta');
-            if (svg) svg.outerHTML = ring(T, 66);
-            if (goal) goal.innerHTML = goalHtml(T);
-            if (wk) wk.outerHTML = weekSvg(P);
-            if (meta) { var streak = meta.querySelector('span'); meta.innerHTML = '<span>' + '第' + ph.no + '期 <b>' + ph.name + '</b>' + (isAuto(P) ? '・レベル <b>' + lvAll(P.lv) + '</b>' : '') + '</span>' + (streak ? streak.outerHTML : ''); }
-            var rv = document.getElementById('home-review'); if (rv && T.R.t.indexOf('review') >= 0) rv.style.display = 'none';          // (it is one of today's things)
-            if (!T.next) return;
-            var pills = card.querySelector('.home-pills');
-            if (!pills) { pills = document.createElement('div'); pills.className = 'home-pills'; card.insertBefore(pills, line); }
-            pills.innerHTML = '<button id="sp-go" class="home-pill go">▶ ' + (T.k ? 'つづける' : 'はじめる') + '：' + escapeHtml(T.next.short) + '</button>';
-            pills.firstChild.addEventListener('click', function() { go(P, T.next.id); });
+            var b = document.createElement('button'); b.className = 'hm-line';
+            if (!P) {
+                var TT = tLoad(), half = TT && TT.resp.length;
+                b.innerHTML = '<b>合格への道</b><span>' + (half ? '実力チェックのつづき' : '試験日までの計画をつくる') + '</span><u>›</u>';
+                b.addEventListener('click', function() { if (half) testIntro(); else setup(); });
+                rows.appendChild(b); return;
+            }
+            var T = now(P, true), left = T.n - T.k, rv = document.getElementById('home-review'), k = 0;
+            b.id = 'home-goal';          // (the dashes only count: the done ones first, whichever things they are)
+            b.innerHTML = '<b>今日の分</b><span class="say">' + (T.R.rest ? 'お休み' : left > 0 ? 'あと ' + left + ' つ' : '完了') + '</span><span class="hm-dash" aria-hidden="true">' +
+                (T.R.rest ? '' : T.list.map(function() { return '<i' + (k++ < T.k ? ' class="on"' : '') + '></i>'; }).join('')) + '</span><u>›</u>';
+            b.setAttribute('aria-label', '合格への道：' + (T.R.rest ? '今日は休みの日です' : left > 0 ? '今日の分はあと' + left + 'つ' : '今日の分は終わりました'));
+            b.addEventListener('click', function() { page('today'); });
+            [].slice.call(rows.children).forEach(function(r) { if (r !== goal && (r !== rv || T.R.t.indexOf('review') >= 0 || r.disabled)) r.remove(); });
+            goal.replaceWith(b);
         } catch (e) {}
     }
     // today, for the おみくじ: 'done' when every thing of the day is done, 'todo' when some are left, '' without a plan or on a day off

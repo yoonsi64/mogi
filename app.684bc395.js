@@ -2025,11 +2025,6 @@
         var name = nicknameText();
         return name ? g + '、' + name : g;
     }
-    function getGreeting() {
-        var hour = new Date().getHours();
-        var icon = (hour >= 5 && hour < 11) ? '🌅' : (hour >= 11 && hour < 18) ? '☀️' : '🌙';
-        return icon + ' ' + escapeHtml(greetingWords());
-    }
 
 
     function startQuoteRotation() {
@@ -2680,46 +2675,27 @@
         setNav('home');
 
         var todayRec = dailyStats[getTodayDateString()] || { answered: 0, correct: 0 };
-        var goalPct = Math.min(100, Math.round(todayRec.answered / dailyGoal * 100));
-        var streaks = computeStreaks();
-        var rvToday = todaysReview(), due = rvToday.remaining.length || rvToday.more;
+        var rvToday = todaysReview();
         var last = getLastSession();
 
-        // Home, top to bottom: today (goal, week, streak, exam countdown), start / review, the garden, a row of
-        // tools (模擬試験 opens its panel below the row), today's word. The books are in 学ぶ › 教材 (showLibrary).
-        var examN = examDaysLeft();
-        // with an exam date: the full countdown card (days left, date, pace, a quote) above everything;
-        // without one: a small chip in the today card to set it
-        var examChip = examN === null ? '<button class="home-exam-chip" id="home-exam-setup">📅 試験日を設定</button>' : '';
-        var first = LIBRARIES[0];
-        // the next things to do, as small pills in the today card: carry on (or start) and, when any are due, 復習
-        var startBtn = last
-            ? '<button id="home-resume" class="home-pill go">▶ 続きから<small>' + (isMultiLib() ? escapeHtml(getLib(last.lib).short || getLib(last.lib).title) + '・' : '') + escapeHtml(placeLabel(getLib(last.lib), last.week, last.day)) + '</small><span class="home-pill-n">' + last.status.answered + '/' + last.status.max + '</span></button>'
-            : first ? '<button id="home-start" class="home-pill go">▶ 教材を選ぶ</button>' : '';
-        var pills = startBtn;
-        // 今日の復習 as a bar under the week's graph: how much of today's set is done; tap it to review (or, once done, for one more set)
-        var rvDone = rvToday.ids.length && !rvToday.remaining.length;
-        var rvBar = rvToday.ids.length ? '<button id="home-review" class="home-rv' + (rvDone ? ' done' : '') + '"' + (rvDone && !rvToday.more ? ' disabled' : '') + '>' +
-            '<span class="home-rv-top"><span class="home-rv-label">今日の復習</span><span class="home-rv-n">' +
-            (rvDone ? '完了 ✓' + (rvToday.more ? '<small>もう1回分 ›</small>' : '') : '<b>' + rvToday.done + '</b> / ' + rvToday.ids.length + '問<small>›</small>') + '</span></span>' +
-            '<span class="home-rv-track" aria-hidden="true"><i style="width:' + Math.round(rvToday.done / rvToday.ids.length * 100) + '%"></i></span></button>' : '';
+        // Home, top to bottom: the greeting, the garden, under it like the label of a picture the days left and a quote, a line of
+        // advice, today, a row of tools (模擬試験 opens its panel below the row), today's word. The books are in 学ぶ › 教材 (showLibrary).
+        // Without a plan (合格への道) the things to do next are lines under today: 今日の復習, 続きから, making a plan.
+        var first = LIBRARIES[0], rvDone = rvToday.ids.length && !rvToday.remaining.length, goLeft = Math.max(0, dailyGoal - todayRec.answered);
+        var rows = '<div class="hm-line" id="home-goal"><b>今日の目標</b><span class="say">' + (goLeft ? 'あと ' + goLeft + ' 問' : '達成') + '</span><span class="hm-bar"><i style="width:' + Math.min(100, Math.round(todayRec.answered / dailyGoal * 100)) + '%"></i></span><i>' + todayRec.answered + ' / ' + dailyGoal + '</i></div>' +
+            (rvToday.ids.length ? '<button class="hm-line" id="home-review"' + (rvDone && !rvToday.more ? ' disabled' : '') + '><b>今日の復習</b><span></span><i>' +
+                (rvDone ? '完了' + (rvToday.more ? '・もう1回分' : '') : rvToday.done + ' / ' + rvToday.ids.length + '問') + '</i>' + (rvDone && !rvToday.more ? '' : '<u>›</u>') + '</button>' : '') +
+            (last ? '<button class="hm-line" id="home-resume"><b>続きから</b><span>' + (isMultiLib() ? escapeHtml(getLib(last.lib).short || getLib(last.lib).title) + '・' : '') + escapeHtml(placeLabel(getLib(last.lib), last.week, last.day)) + '</span><i>' + last.status.answered + ' / ' + last.status.max + '</i><u>›</u></button>'
+                : first ? '<button class="hm-line" id="home-start"><b>教材を選ぶ</b><span></span><u>›</u></button>' : '');
         var hasMock = mockLibs().length > 0;
         var lastR = readOnlyEntries().slice(-1)[0];
 
         var html = '<div class="home">' +
-            '<div class="home-hello" id="home-hello">' + getGreeting() + '</div>' +
-            (examN !== null ? examCardHtml() : '') +
-            '<div class="home-today">' + ringSvg(goalPct, 66, todayRec.answered + '問', '目標 ' + dailyGoal) +
-            '<div class="home-today-text">' +
-            '<div class="home-today-goal">' + (todayRec.answered >= dailyGoal ? '<b>今日の目標を達成しました ✓</b>' : 'あと <b>' + Math.max(0, dailyGoal - todayRec.answered) + '問</b> で今日の目標達成') + '</div>' +
-            weekBarsSvg() +
-            '<div class="home-today-meta"><span>連続 <b>' + streaks.current + '日</b></span><span>正答率 <b>' + (todayRec.answered ? Math.round(todayRec.correct / todayRec.answered * 100) + '%' : '—') + '</b></span>' + examChip + '</div>' +
-            '</div>' +
-            rvBar +
-            (pills ? '<div class="home-pills">' + pills + '</div>' : '') +
-            '</div>' +
-            backupReminderHtml() +
+            '<div class="home-hello" id="home-hello">' + escapeHtml(greetingWords()) + '</div>' +
             gardenSlotHtml() +
+            examLabelHtml() +
+            '<div class="hm-lines" id="home-rows">' + rows + '</div>' +
+            backupReminderHtml() +
             '<div class="home-tiles">' +
                 (hasMock ? '<button class="home-tile' + (homeMockOpen ? ' on' : '') + '" id="home-mock-tile" aria-expanded="' + homeMockOpen + '"><span class="home-tile-icon">📝</span><b>模擬試験</b><small>' + mockLibs().length + '回分</small></button>' : '') +
                 tutorTileHtml() +
@@ -2762,7 +2738,7 @@
             if (!window.MogiSky || !gdEngine()) { showToast('空はまだ読み込み中です', 1600); return; }
             openGarden(false, true);
         });
-        if (rvBar && (!rvDone || rvToday.more)) document.getElementById('home-review').addEventListener('click', function() { pendingOrigin = 'home'; startReviewPractice(); });
+        if (rvToday.ids.length && (!rvDone || rvToday.more)) document.getElementById('home-review').addEventListener('click', function() { pendingOrigin = 'home'; startReviewPractice(); });
         bindOmikujiHome();
         var wordCard = document.getElementById('home-word');
         if (wordCard) {
@@ -2775,10 +2751,10 @@
             wordCard.addEventListener('click', goToWord);
             wordCard.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goToWord(); } });
         }
-        bindExamCard();
+        bindExamLabel();
         bindBackupReminder();
         stopQuoteRotation();
-        if (window.MogiStudyPath) MogiStudyPath.home();          // 合格への道 (studypath.*.js): with a plan, the 今日 card is the plan's day
+        if (window.MogiStudyPath) MogiStudyPath.home();          // 合格への道 (studypath.*.js): with a plan, today's line is the plan's day
     }
 
     // ===================== 学ぶ › 教材 =====================
@@ -17196,29 +17172,30 @@
     // ---------- 試験日カウントダウン ----------
     // Encouraging words from Japanese writers and others, each checked against its source.
     // gloss = modern Japanese for classical texts.
+    // | in a quote: where a line may end, so that it never breaks in the middle of a phrase
     var EXAM_QUOTES = [
-        { text: '成長を欲するものはまず根を確かにおろさなくてはならぬ。上に伸びることをのみ欲するな。まず下に食い入ることに努めよ。',
+        { text: '成長を|欲するものは|まず根を|確かに|おろさなくては|ならぬ。|上に伸びることを|のみ欲するな。|まず下に|食い入ることに|努めよ。',
           gloss: '上に伸びることばかり望まず、まず根を深く張れ。見えないところで基礎を固めることが、成長の第一歩だ。',
           who: '和辻哲郎', src: '「木の根」（『偶像再興』）' },
-        { text: '小さいことを重ねることが、とんでもないところに行くただひとつの道',
+        { text: '小さいことを|重ねることが、|とんでもないところに|行くただひとつの道',
           who: 'イチロー', src: '2004年、メジャーリーグのシーズン最多安打記録を破ったあとの記者会見' },
-        { text: '初心忘るべからず',
+        { text: '初心|忘るべからず',
           gloss: '始めたときの気持ちと、未熟だったころの自分を忘れてはならない。',
           who: '世阿弥', src: '『花鏡』' },
         // Short, modern lines
-        { text: '憧れるのをやめましょう。',
+        { text: '憧れるのを|やめましょう。',
           gloss: 'このあと「今日一日だけは彼らへの憧れを捨てて、勝つことだけ考えていきましょう」と続けた。',
           who: '大谷翔平', src: '2023年WBC決勝前、ロッカールームでの声出し' },
-        { text: '先入観は可能を不可能にする',
+        { text: '先入観は|可能を|不可能にする',
           who: '大谷翔平', src: '座右の銘を聞かれて、好きな言葉として挙げたもの' },
-        { text: '壁というのは、できる人にしかやってこない。超えられる可能性がある人にしかやってこない。',
+        { text: '壁というのは、|できる人にしか|やってこない。|超えられる|可能性がある|人にしか|やってこない。',
           who: 'イチロー', src: '' },
-        { text: '才能とは、継続できる情熱である',
+        { text: '才能とは、|継続できる|情熱である',
           who: '羽生善治', src: '『決断力』' },
-        { text: 'VW――ビジョンとワークハード',
+        { text: 'VW――|ビジョンと|ワークハード',
           gloss: '「しっかりしたビジョンをもって、その実現に向けて一生懸命努力すれば、きっと成功するよ」',
           who: '山中伸弥', src: 'アメリカ留学時代の恩師から学んだ言葉' },
-        { text: 'あきらめたらそこで試合終了ですよ',
+        { text: 'あきらめたら|そこで|試合終了ですよ',
           who: '安西先生', src: '井上雄彦『SLAM DUNK』' }
     ];
 
@@ -17259,62 +17236,46 @@
     }
     function examQuoteHtml() {
         var q = EXAM_QUOTES[examQuoteIndex()];
-        return '<div class="exam-quote" id="exam-quote" role="button" tabindex="0" title="タップで次の言葉">' +
-            '<p class="exam-quote-text">「' + q.text + '」</p>' +
-            (q.gloss ? '<p class="exam-quote-gloss">' + q.gloss + '</p>' : '') +
-            '<p class="exam-quote-who">— ' + q.who + (q.src ? '<span>' + q.src + '</span>' : '') + '</p></div>';
+        return '<div class="exam-quote" id="exam-quote" role="button" tabindex="0" title="タップで次の言葉"><p>' + q.text.split('|').map(function(x) { return '<span>' + x + '</span>'; }).join('') + '</p><p class="who">' + q.who + '</p></div>';
     }
-    function examCardHtml() {
-        var n = examDaysLeft();
-        if (n === null) {
-            return '<button class="home-exam-setup" id="home-exam-setup">📅 試験日を設定すると、カウントダウンと応援の言葉が表示されます</button>';
-        }
-        var d = parseYmd(getSetting('examDate', ''));
-        var head;
-        if (n > 0) head = '<div class="exam-head"><span class="exam-label">JLPT N1 まで</span><span class="exam-days">あと<b>' + n + '</b>日</span></div>';
-        else if (n === 0) head = '<div class="exam-head today"><span class="exam-label">今日は試験日です</span><span class="exam-days"><b>がんばって！</b></span></div>';
-        else head = '<div class="exam-head past"><span class="exam-label">試験お疲れさまでした</span></div>';
-        var msg = n > 0 ? examPaceMessage(n) : n === 0 ? '落ち着いて、いつもどおりに。ここまで続けてきた自分を信じてください。' : '次の目標日を設定しましょう。';
-        return '<div class="home-exam" id="home-exam">' + head +
-            '<div class="exam-date">' + formatExamDate(d) + (n < 0 ? '　<button class="exam-next" id="exam-set-next">次のJLPTに設定</button><button class="exam-next" id="exam-record">成績を記録</button>' : '') + '</div>' +
-            (msg ? '<div class="exam-msg">' + msg + '</div>' : '') +
-            examQuoteHtml() + '</div>';
+    // Under the garden, like the label beside a picture: the days left on the left (a tap opens the record of results, JLPTの成績), the
+    // quote on the right, the line of advice under them.
+    function examLabelHtml() {
+        var n = examDaysLeft(), d = parseYmd(getSetting('examDate', '')), l, day = d ? '<small class="d">' + formatExamDate(d) + '</small>' : '';
+        if (n === null) l = '<small>JLPT N1 まで</small><p class="w"><button id="home-exam-setup">試験日を設定 ›</button></p>';
+        else if (n > 0) l = '<small>JLPT N1 まで</small><p class="n"><b>' + n + '</b>日</p>' + day;
+        else if (n === 0) l = '<small>今日は試験日です</small><p class="w big">がんばって！</p>' + day;
+        else l = '<small>試験お疲れさまでした</small><p class="w"><button id="exam-record">成績を記録 ›</button><button id="exam-set-next">次の試験日を設定 ›</button></p>' + day;
+        var msg = n === null ? '' : n > 0 ? examPaceMessage(n) : n === 0 ? '落ち着いて、いつもどおりに。ここまで続けてきた自分を信じてください。' : '次の目標日を設定しましょう。';
+        return '<div class="hm-label"><div id="home-exam"' + (n === null ? '' : ' role="button" tabindex="0" aria-label="' + (n > 0 ? 'JLPT N1 まであと' + n + '日' : 'JLPT') + '：JLPTの成績を見る"') + '>' + l + '</div>' + examQuoteHtml() + '</div>' +
+            (msg ? '<p class="hm-msg">' + msg + '</p>' : '');
     }
-    function bindExamCard() {
-        var setup = document.getElementById('home-exam-setup');
-        if (setup) setup.addEventListener('click', function() {
-            showSettings();
-            setShowRow(document.getElementById('set-exam-date'));
-        });
-        var rec = document.getElementById('exam-record');
-        if (rec) rec.addEventListener('click', function(e) { e.stopPropagation(); openScores(); });
-        var next = document.getElementById('exam-set-next');
-        if (next) next.addEventListener('click', function(e) {
-            e.stopPropagation();
-            var d = nextJlptDate();
-            if (d) { setExamDate(ymd(d)); returnHome(); }
-        });
-        // the window itself opens the record of results (JLPTの成績); the words of the day and the buttons in it keep their own taps
-        var card = document.getElementById('home-exam');
-        if (card && !card.dataset.toScores) {
-            card.dataset.toScores = '1';
-            card.addEventListener('click', function(e) { if (e.target.closest('#exam-quote, button, a')) return; openScores(); });
-            var head = card.querySelector('.exam-head');
-            if (head) {
-                head.setAttribute('role', 'button'); head.tabIndex = 0; head.setAttribute('aria-label', head.textContent.trim() + '：JLPTの成績を見る');
-                head.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openScores(); } });
-            }
+    // the quote as wide as its longest line, so that it stands at the right margin with its author
+    function examQuoteFit() {
+        var q = document.getElementById('exam-quote'), p = q && q.firstChild; if (!p || !p.offsetWidth) return;
+        p.style.width = '';
+        var l = p.getBoundingClientRect().left, w = 0;
+        [].forEach.call(p.children, function(s) { w = Math.max(w, s.getBoundingClientRect().right - l); });
+        if (w) p.style.width = Math.ceil(w) + 'px';
+    }
+    window.addEventListener('resize', examQuoteFit);
+    function bindExamQuote() {          // a tap turns to the next quote
+        var q = document.getElementById('exam-quote'); if (!q) return;
+        var cycle = function() { examQuoteOffset++; q.outerHTML = examQuoteHtml(); bindExamQuote(); };
+        q.addEventListener('click', cycle);
+        q.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycle(); } });
+        examQuoteFit();
+    }
+    function bindExamLabel() {
+        var setup = document.getElementById('home-exam-setup'), rec = document.getElementById('exam-record'), next = document.getElementById('exam-set-next'), card = document.getElementById('home-exam');
+        if (setup) setup.addEventListener('click', function() { showSettings(); setShowRow(document.getElementById('set-exam-date')); });
+        if (rec) rec.addEventListener('click', openScores);
+        if (next) next.addEventListener('click', function() { var d = nextJlptDate(); if (d) { setExamDate(ymd(d)); returnHome(); } });
+        if (card && !setup) {
+            card.addEventListener('click', function(e) { if (!e.target.closest('button')) openScores(); });
+            card.addEventListener('keydown', function(e) { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openScores(); } });
         }
-        var q = document.getElementById('exam-quote');
-        if (q) {
-            var cycle = function() {
-                examQuoteOffset++;
-                q.outerHTML = examQuoteHtml();
-                bindExamCard();
-            };
-            q.addEventListener('click', cycle);
-            q.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycle(); } });
-        }
+        bindExamQuote();
     }
 
     // The JLPT days of a year: the first Sunday of July and of December
@@ -17594,26 +17555,6 @@
         var key = getTodayDateString(), h = 0;
         for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
         return wordList[h % wordList.length];
-    }
-    function weekBarsSvg() {
-        var mon = mondayOf(new Date()), todayK = getTodayDateString(), vals = [], maxV = 1;
-        for (var i = 0; i < 7; i++) {
-            var k = dateKey(addDays(mon, i));
-            var v = dailyStats[k] ? dailyStats[k].answered : 0;
-            vals.push({ v: v, today: k === todayK, label: '月火水木金土日'[i] });
-            maxV = Math.max(maxV, v);
-        }
-        // each day is a column: a faint track the full height, filled from the bottom by that day's answers
-        var W = 210, H = 24, bw = 18, gap = (W - bw * 7) / 6;
-        var svg = '<svg class="week-bars" viewBox="0 0 ' + W + ' ' + (H + 13) + '" preserveAspectRatio="xMinYMid meet" role="img" aria-label="今週の解答数">';
-        vals.forEach(function(d, i) {
-            var h = d.v ? Math.max(3, Math.round(d.v / maxV * H)) : 0;
-            var x = i * (bw + gap);
-            svg += '<rect x="' + x + '" y="0" width="' + bw + '" height="' + H + '" rx="4" fill="var(--track)" opacity="' + (d.today ? 0.9 : 0.55) + '"/>' +
-                (h ? '<rect x="' + x + '" y="' + (H - h) + '" width="' + bw + '" height="' + h + '" rx="4" fill="var(--active-blue)" opacity="' + (d.today ? 1 : 0.6) + '"><title>' + d.label + ' ' + d.v + '問</title></rect>' : '') +
-                '<text x="' + (x + bw / 2) + '" y="' + (H + 11) + '" text-anchor="middle" font-size="9" fill="currentColor" opacity="' + (d.today ? 1 : 0.55) + '" font-weight="' + (d.today ? 'bold' : 'normal') + '">' + d.label + '</text>';
-        });
-        return svg + '</svg>';
     }
     function dueByDay() {
         var map = {};
