@@ -11623,7 +11623,7 @@ var dmin=1e9;ground.forEach(function(q){dmin=Math.min(dmin,P(q[0],0,q[2]).d);});
 var box=[];ground.forEach(function(q){box.push([q[0]-1.6,q[1],q[2]-1.6],[q[0]+1.6,q[1]+2.4,q[2]+1.6]);});
 return{band:dmin<P(0,0,36).d?0:2,key:dmin-0.4,bb:screenBox(box,6)};
 }
-function rareEligible(g){return RARE_DEFS.filter(function(d){return d.season.indexOf(g.season)>=0&&d.light.indexOf(g.light)>=0&&g.F.had(d.minStage);});}
+function rareEligible(g){return RARE_DEFS.filter(function(d){if(wxWet(g.wx)&&(d.id==='tsubame'||d.id==='kawasemi'||d.id==='tancho'))return false;return d.season.indexOf(g.season)>=0&&d.light.indexOf(g.light)>=0&&g.F.had(d.minStage);});}
 function rareById(id){for(var i=0;i<RARE_DEFS.length;i++)if(RARE_DEFS[i].id===id)return RARE_DEFS[i];return null;}
 function springSea(prog){
 var B=SEASONS.spring,Wn=SEASONS.winter,st=sakuraState(prog),k=st.leafOut,o={};
@@ -11930,7 +11930,8 @@ return'shrine';
 var big=I.treeList.slice();if(I.bellBox)big.push({x:I.bellBox.x,y:I.bellBox.y,rx:I.bellBox.rx,ry:I.bellBox.ry,d:I.bellBox.d,bell:true});
 function ringBell(){
 I.bell={t0:t};
-var tf=templeFrame();for(var b=0;b<8;b++){var rp=P(tf.L(-5+b*1.4,0.5,0)[0],9.2,tf.L(-5+b*1.4,0.5,0)[2]);I.birds.push({x:rp.x,y:rp.y,k:rp.k,vx:(rng()<0.5?-1:1)*(6+rng()*10),vy:-10-rng()*8,t0:t+0.3+rng()*0.5,ph:rng()*TAU});}
+var tf=templeFrame();if(!wxWet(g.wx)&&g.wx!=='blizzard')for(var b=0;b<8;b++){   // (the pigeons of the bell tower fly up; in the rain they stay under the eaves)
+var rp=P(tf.L(-5+b*1.4,0.5,0)[0],9.2,tf.L(-5+b*1.4,0.5,0)[2]);I.birds.push({x:rp.x,y:rp.y,k:rp.k,vx:(rng()<0.5?-1:1)*(6+rng()*10),vy:-10-rng()*8,t0:t+0.3+rng()*0.5,ph:rng()*TAU});}
 return'bell';
 }
 if(I.wheelP)cand(circ(I.wheelP,Math.max(7,I.wheelR)),function(){I.wheel=t;return'wheel';});
@@ -15172,7 +15173,7 @@ if(cues.gust&&clock>cues.gust.t0+cues.gust.dur)cues.gust=null;
 if(petals){var hadG=!!petals.gust;stepPetals(petals,g,dt,clock,frng);if(!hadG&&petals.gust)cue('gust',null,true);}
 if(g.FA){
 stepFauna(g.FA,g,dt,clock,frng,g.walkers);
-if(g.birds&&faunaOK(g)&&clock>g.FA.next&&g.FA.sky.length<2){
+if(g.birds&&faunaOK(g)&&!wxWet(g.wx)&&clock>g.FA.next&&g.FA.sky.length<2){   // (in the rain no bird is on the wing)
 var nb=newSkyBird(g,frng);if(nb){g.FA.sky.push(nb);cue(nb.cue);}
 g.FA.next=clock+(g.light==='dusk'?16+frng()*14:22+frng()*26)*(wxWet(g.wx)||wxSnowy(g.wx)?4:1);
 }
