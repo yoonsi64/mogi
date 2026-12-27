@@ -337,7 +337,7 @@ window.MogiStudyPath = (function() {
     // where it stands inside its 難易度 (metascore.*.js; 35, 65 and 90 are the cuts between 難易度 2, 3, 4 and 5), and its level
     // runs across the ten levels of that 難易度 instead of sitting in their middle: 難度 35 → 29, 50 → 34, 65 → 39, 90 → 49.
     // A question that was not measured (the older half of the banks, all of 難易度 1 and 2, the 教材) stays in the middle.
-    var META_SRC = 'metascore.0a8d1a1a.js', META = null, metaWait = null, META0 = { w: {}, f: {}, c: {}, p: {}, q: {}, x: {} };          // (x: what the 実力チェック does not ask: { w, f, c, q } by the same keys)
+    var META_SRC = 'metascore.b2c9eba2.js', META = null, metaWait = null, META0 = { w: {}, f: {}, c: {}, p: {}, q: {}, x: {}, u: {} };          // (x: what the 実力チェック does not ask: { w, f, c, q } by the same keys; u: what it asks only when nothing else is near, its 難度 not being well measured: { w, f, c, p, q })
     function metaLoad(cb) {
         if (META) { cb(); return; }
         if (metaWait) { metaWait.push(cb); return; }
@@ -976,8 +976,8 @@ window.MogiStudyPath = (function() {
     // again: { v, f: { exam, min }, pri: { area: [level to begin from, how sure, answers] }, resp: [[area, level of the question,
     // 1 right / 0 a wrong pick / 3 わからない / 2 none to ask]], fin: { area: 1 when finished }, used: { key: 1 },
     // cur: the question on the screen, mid: the ids of the passage with three questions }
-    var TKEY = 'jlptStudyPathTest', readPool = null, T_MIN = { k: 6, v: 6, g: 6, r: 8 }, T_MAX = { k: 12, v: 12, g: 12, r: 10 }, T_SD = 4.5;
-    function tKind(a, n) { return a === 'k' ? 'y' : a === 'v' ? 'biu'.charAt(n % 3) : a === 'g' ? (n % 3 === 2 ? 'c' : 'f') : n >= 5 && n < 8 ? 'm' : 's'; }          // (読解: five short passages, the passage of three questions, then short ones)
+    var TKEY = 'jlptStudyPathTest', readPool = null, T_MIN = { k: 6, v: 6, g: 11, r: 10 }, T_MAX = { k: 12, v: 12, g: 12, r: 10 }, T_SD = 4.5;
+    function tKind(a, n) { return a === 'k' ? 'y' : a === 'v' ? 'biu'.charAt(n % 3) : a === 'g' ? (n >= 6 && n < 11 ? 'p' : n % 3 === 2 ? 'c' : 'f') : n >= 5 && n < 8 ? 'm' : n >= 8 && n < 10 ? 'x' : 's'; }          // (文法: six sentences, the five blanks of one 文章の文法, then sentences. 読解: five short passages, the passage of three questions, a 統合理解 of two, then short ones)
     function tOf(T, a) { return T.resp.filter(function(r) { return r[0] === a; }); }
     function tSum(o) { return AREAS.reduce(function(n, a) { return n + o[a[0]]; }, 0); }
     // the luck in a right answer: a quarter while every question not known gets a pick, less the more of them are answered わからない
@@ -1029,27 +1029,40 @@ window.MogiStudyPath = (function() {
             g.qs.sort(function(a, b) { return (a.qnum || 0) - (b.qnum || 0) || a.id - b.id; });
             g.lv = g.qs.reduce(function(n, q) { return n + lvQ(q); }, 0) / g.qs.length;
             g.kind = qReadKind(g.qs[0]); g.plain = !g.qs[0].vertical && !/<img|<table/.test(g.qs[0].passage || '');
+            g.weak = g.qs.some(function(q) { return (((META || META0).u || {}).q || {})[q.id]; });          // (a question whose 難度 is not well measured: asked only when nothing else is near)
             g.no = g.qs.some(function(q) { return (((META || META0).x || {}).q || {})[q.id]; });          // (a question whose key is in doubt: the passage is not asked in the 実力チェック)
         });
         out.m = !!META;
         return (readPool = out);
     }
-    // the next question: of those not asked yet (a word, a pattern and its look-alikes, a passage once), the one whose level is nearest
+    // the next question: of those not asked yet (a word, a pattern and its look-alikes, a passage once), the one whose level is nearest.
+    // One whose 難度 is not well measured (or that has none) counts as 20 levels further away, one already answered in a quiz as 12: such a
+    // question is asked only when no other is near.
     function tMake(T, a) {
         var mine = tOf(T, a), n = mine.length, kind = tKind(a, n), L = tLevel(T, a), best = null, top = Infinity, last = null;
+        if (kind === 'p' && !T.gp && n !== 6) kind = n % 3 === 2 ? 'c' : 'f';          // (a test begun before 文章の文法 and 統合理解 were asked, taken up again in the middle of their places: it goes on as it began)
+        if (kind === 'x' && !T.ab && n !== 8) kind = 's';
         for (var i = n - 1; i >= 0 && !last; i--) if (mine[i][2] !== 2) last = mine[i];
         if (last) L = last[2] === 1 ? Math.max(L, last[1] + LV_STEP) : Math.min(L, last[1] - LV_STEP);          // (right: harder than the one just answered; wrong: easier)
-        var MT = META || META0, see = function(keys, lv, make, plain) { if (keys.some(function(k) { return T.used[k]; })) return; var s = Math.abs(lv - L) + Math.random() * 3 + (plain ? 2 : 0); if (s < top) { top = s; best = [keys, lv, make]; } };          // (plain: not measured, so only the middle of its 難易度 is known: a measured one as near is taken first)
-        if (a === 'k' || a === 'v') vqBank.list.forEach(function(x) { if (x.t === kind && !((MT.x || {}).w || {})[x.k]) see(['w' + vqStem(x.c.word)], lvWord(x), function() { return { t: 'w', k: x.k, ord: shuffleInPlace([0, 1, 2, 3]) }; }, !(MT.w[x.k] >= 0)); });
+        var MT = META || META0, U = MT.u || {}, SEEN = {}, see = function(keys, lv, make, plain, seen) { if (keys.some(function(k) { return T.used[k]; })) return; var s = Math.abs(lv - L) + Math.random() * 3 + (plain ? 20 : 0) + (seen ? 12 : 0); if (s < top) { top = s; best = [keys, lv, make]; } };          // (plain: not measured, or not well; seen: answered before in a quiz)
+        if (a === 'r') attemptLog.forEach(function(x) { SEEN[x.id] = 1; });
+        var seenG = function(g) { return g.qs.some(function(q) { return SEEN[q.id]; }); };
+        if (a === 'k' || a === 'v') vqBank.list.forEach(function(x) { if (x.t === kind && !((MT.x || {}).w || {})[x.k]) see(['w' + vqStem(x.c.word)], lvWord(x), function() { return { t: 'w', k: x.k, ord: shuffleInPlace([0, 1, 2, 3]) }; }, !(MT.w[x.k] >= 0) || (U.w || {})[x.k], !!vqSeen.q[x.k]); });
+        else if (kind === 'p') {          // 文章の文法: one passage of the bank, its blanks one after the other
+            if (!T.gp) { (gidxPass || []).forEach(function(p) { see(['p' + p.b], lvFrom(MT.p[p.title], p.d, 1), function() { return [p.b]; }, !(MT.p[p.title] >= 0) || (U.p || {})[p.title], !!gidxSeen.q[gidxPassKey(p)]); }); T.gp = best ? best[2]() : [-1]; if (best) T.used['p' + T.gp[0]] = 1; best = null; }
+            var gp = (gidxPass || [])[T.gp[0]], bk = n - 6;
+            return gp && gp.bl[bk] ? { a: a, lv: Math.round(lvFrom(MT.p[gp.title], gp.d, 1) * 10) / 10, t: 'p', pb: gp.b, no: bk + 1, of: gp.bl.length, ord: shuffleInPlace([0, 1, 2, 3]) } : null;
+        }
         else if (a === 'g') gidxE.forEach(function(e) {
             if (e.kd) return;
-            (gidxBankAll(e, kind) || []).forEach(function(x, b) { if (kind === 'f' && /／/.test(x[2])) return; var key = kind === 'f' ? x[1] : x[1] + x.slice(2, 6).join('') + x[6]; if (((MT.x || {})[kind] || {})[fnv(key)]) return; see(['g' + e.i].concat(e.s >= 0 ? ['s' + e.s] : []), lvSent(e, kind, key, x[0]), function() { return { t: kind, i: e.i, b: b, ord: shuffleInPlace([0, 1, 2, 3]) }; }, !(MT[kind][fnv(key)] >= 0)); });
+            (gidxBankAll(e, kind) || []).forEach(function(x, b) { if (kind === 'f' && /／/.test(x[2])) return; var key = kind === 'f' ? x[1] : x[1] + x.slice(2, 6).join('') + x[6]; if (((MT.x || {})[kind] || {})[fnv(key)]) return; see(['g' + e.i].concat(e.s >= 0 ? ['s' + e.s] : []), lvSent(e, kind, key, x[0]), function() { return { t: kind, i: e.i, b: b, ord: shuffleInPlace([0, 1, 2, 3]) }; }, !(MT[kind][fnv(key)] >= 0) || (U[kind] || {})[fnv(key)], !!gidxSeen.q[gidxBankKey(e, kind, x)]); });
         });
-        else if (kind === 's') readGroups().forEach(function(g) { if (g.qs.length === 1 && g.kind === 'short' && g.plain && !g.no) see(['r' + g.key], g.lv, function() { return { t: 'r', id: g.qs[0].id }; }); });
+        else if (kind === 's') readGroups().forEach(function(g) { if (g.qs.length === 1 && g.kind === 'short' && g.plain && !g.no) see(['r' + g.key], g.lv, function() { return { t: 'r', id: g.qs[0].id }; }, g.weak, seenG(g)); });
         else {
-            if (!T.mid) { readGroups().forEach(function(g) { if (g.qs.length === 3 && g.kind === 'mid' && g.plain && !g.no) see(['r' + g.key], g.lv, function() { return g.qs.map(function(q) { return q.id; }); }); }); T.mid = best ? best[2]() : []; best = null; }
-            var no = n - 5, mq = findQuestion(T.mid[no]);
-            return mq ? { a: a, lv: Math.round(lvQ(mq) * 10) / 10, t: 'r', id: mq.id, no: no + 1 } : null;
+            var slot = kind === 'm' ? 'mid' : 'ab', from = kind === 'm' ? 5 : 8, want = kind === 'm' ? 3 : 2;          // (the passage of three questions; the 統合理解, its first two questions)
+            if (!T[slot]) { readGroups().forEach(function(g) { if ((kind === 'm' ? g.qs.length === 3 && g.kind === 'mid' : g.qs.length >= 2 && g.qs.length <= 3 && g.kind === 'compare') && g.plain && !g.no) see(['r' + g.key], g.lv, function() { return g.qs.slice(0, want).map(function(q) { return q.id; }); }, g.weak, seenG(g)); }); T[slot] = best ? best[2]() : []; if (best) best[0].forEach(function(k) { T.used[k] = 1; }); best = null; }
+            var no = n - from, mq = findQuestion(T[slot][no]);
+            return mq ? { a: a, lv: Math.round(lvQ(mq) * 10) / 10, t: 'r', id: mq.id, no: no + 1, of: want } : null;
         }
         if (!best) return null;
         best[0].forEach(function(k) { T.used[k] = 1; });
@@ -1068,9 +1081,17 @@ window.MogiStudyPath = (function() {
                 body: '<div class="comp-container"><div class="comp-sentence gx-ext">' + boxMarks(gidxRuby(x[1] + '\u0001\u0001\u0001\u0001' + x[6]), '\\u0001', function() { var star = slot++ === x[7]; return '<span class="inline-slot' + (star ? ' star-zone' : '') + '">' + (star ? '<span class="star-mark">★</span>' : '') + '</span>'; }) + '</div></div>',
                 opts: c.ord.map(function(o) { return gidxRuby(x[2 + o]); }), right: c.ord.indexOf(x[7]), full: gidxPlain(x[1] + x.slice(2, 6).join('') + x[6]) };
         }
+        if (c.t === 'p') {
+            var gp = gidxPass[c.pb], bl = gp.bl[c.no - 1];
+            return { type: '文法 - 文章の文法', dir: GIDX_QZ_DIR.pass,
+                body: '<div class="passage-tag">問' + c.no + ' / ' + c.of + (c.no > 1 ? '　<span class="passage-tag-sub">前の問題と同じ文章です</span>' : '') + '</div><div class="reading-box">' +
+                    gidxPassParas(gp.t, function(par) { return boxMarks(par, '【([1-5])】', function(d) { return '<span class="blank-number' + (+d === c.no ? ' filled' : '') + '" style="cursor:default">' + d + '</span>'; }); }) +          // (the blanks as the app writes them in 文章の文法; the one asked now is the filled box)
+                    '</div><div class="sentence question-text"><span class="sentence-text"><span class="blank-number filled" style="cursor:default">' + c.no + '</span> に入る最もよいものはどれですか。</span></div>',
+                opts: c.ord.map(function(o) { return escapeHtml(bl[o]); }), right: c.ord.indexOf(0) };
+        }
         q = findQuestion(c.id); var cn = mockNotes(q.passage, q);
         return { type: '読解 - ' + qTypeName(q), dir: q.direction || getLib(q.lib).direction || directions[q.type] || '',
-            body: (c.no ? '<div class="passage-tag">問' + c.no + ' / 3' + (c.no > 1 ? '　<span class="passage-tag-sub">前の問題と同じ文章です</span>' : '') + '</div>' : '') + (q.intro ? '<div class="reading-intro">' + q.intro + '</div>' : '') +
+            body: (c.no ? '<div class="passage-tag">問' + c.no + ' / ' + (c.of || 3) + (c.no > 1 ? '　<span class="passage-tag-sub">前の問題と同じ文章です</span>' : '') + '</div>' : '') + (q.intro ? '<div class="reading-intro">' + q.intro + '</div>' : '') +
                 '<div class="reading-box passage-lined">' + cn.html + '</div>' + cn.notesHtml + '<div class="sentence question-text"><span class="sentence-text">' + q.sentence + '</span></div>',
             opts: q.options, labels: q.options.map(function(o, i) { return optLabel(q, i); }), right: q.correct };
     }
@@ -1078,12 +1099,12 @@ window.MogiStudyPath = (function() {
         var T = tLoad(), n = T ? T.resp.length : 0;
         if (!T) { setup(); return; }
         if (n && tOver(T)) { testResult(); return; }
-        var span = function(a) { return T_MIN[a] + '〜' + T_MAX[a] + '問'; };
+        var span = function(a) { return (T_MIN[a] === T_MAX[a] ? '' : T_MIN[a] + '〜') + T_MAX[a] + '問'; };
         show('<div class="pg-head"><h2>実力チェック</h2><button class="pg-act sp-back">もどる</button></div>' +
-            '<div class="stat-card"><div class="sp-big"><b>' + tSum(T_MIN) + '〜' + tSum(T_MAX) + '<small>問</small></b><span>およそ25〜40分・途中でやめても、つづきからできます</span></div></div>' +
+            '<div class="stat-card"><div class="sp-big"><b>' + tSum(T_MIN) + '〜' + tSum(T_MAX) + '<small>問</small></b><span>およそ35〜50分・途中でやめても、つづきからできます</span></div></div>' +
             '<div class="stats-group-head">出る問題</div><div class="stat-card">' +
-            [['漢字', '読み方　' + span('k')], ['語彙', '文脈規定・言い換え・用法　' + span('v')], ['文法', '例文の穴うめ・文の組み立て　' + span('g')], ['読解', '短い文章と中くらいの文章　' + span('r')]].map(function(x) { return '<div class="sp-ev"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') +
-            '<p class="sp-note">問題は毎回ちがいます。正解すると、つぎはすこしむずかしい問題が出て、まちがえるとやさしくなります。レベルがはっきりした分野は早く終わります。高いレベルは、むずかしい問題に正解してはじめて出ます。</p>' +
+            [['漢字', '読み方', 'k'], ['語彙', '文脈規定・言い換え・用法', 'v'], ['文法', '例文の穴うめ・文の組み立て・文章の文法', 'g'], ['読解', '短い文章・中くらいの文章・統合理解', 'r']].map(function(x) { return '<div class="sp-ev"><b style="white-space:nowrap">' + x[0] + '</b><span>' + x[1] + '　<span style="white-space:nowrap;font-size:inherit">' + span(x[2]) + '</span></span></div>'; }).join('') +          // (on a narrow screen the kinds wrap; the name of the area and the number of questions do not break)
+            '<p class="sp-note">問題は毎回ちがい、クイズでまだ答えていない問題から出ます。正解すると、つぎはすこしむずかしい問題が出て、まちがえるとやさしくなります。レベルがはっきりした分野は早く終わります。高いレベルは、むずかしい問題に正解してはじめて出ます。</p>' +
             '<p class="sp-note"><b>わからない問題は、あてずっぽうでえらばずに「わからない」をえらんでください。</b>そのほうがレベルが正しく出ます。これまでの答えがあれば、それを出発点にします。正解と解説は出ません。</p></div>' +
             '<button class="practice-btn sp-tgo">' + (n ? 'つづきから（' + (n + 1) + '問め）' : 'はじめる') + '</button>' + (n ? '<button class="practice-btn sub sp-tnew">はじめからやりなおす</button>' : ''));
         on('.sp-back', function() { setup(); });
