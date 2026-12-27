@@ -395,7 +395,7 @@
         if (!word || word.length > 20) return;
         var list = activeDeck ? myWordList : wordList;
         if (!list) return;
-        var place = qWhere(q, '') + '・' + qTypeName(q), k = normWord(word), ctx = plainWord(q.sentence || '');
+        var place = qWhere(q, '') + '・' + qTypeName(q), k = normWord(word), ctx = ctxWhole(plainWord(q.sentence || ''), q);          // (文脈規定: with the answer in its place)
         if (normWord(ctx) === k) ctx = '';
         var e = list.find(function(x) { return normWord(x.word) === k; });
         if (e) { addWordPlace(e, q.id, place, ctx); }
@@ -3820,6 +3820,81 @@
         document.head.appendChild(sc);
     }
     setTimeout(wordFixOnce, 2500);
+    // ---- 単語帳: the learner's own words put in order, once (2026-12-27) ----
+    // In WORDFIX2_SRC, by id, and only while the entry still has the word it had then: missing readings and meanings, wrong ones corrected, parts
+    // of words made whole (銀 → 銀世界), the same word saved in several forms joined (every sentence kept), two entries that were no
+    // words. Then the sentences of all own words: the blank of the question filled with its answer, ★ sentences written out, the ①②
+    // of the questions left out. What an entry was is kept in jlptWordFix2Old.
+    var WORDFIX2_SRC = 'wordfix2.8af31205.js', WORDFIX2_ID = 'wordfix-2026-12-27';
+    var CTX_BLANK = /[ \u00a0]?(?:\[[\s\u00a0]+\]|（[\s\u3000]*）|\([\s\u3000]*\))[ \u00a0]?/g;
+    // the sentence a word was found in, whole: with the answer in place of the question's blank
+    function ctxWhole(c, q) {
+        c = String(c || '');
+        if (!c || !q) return c;
+        var full = q.fragments || q.blanks ? questionTexts(q).join('\n').replace(/[ \u00a0]+/g, '') : '';
+        if (/★/.test(c)) {                                       // 文の組み立て
+            if (!q.fragments || !q.correctOrder) return c;
+            var k = 0; return plainWord(q.sentence.replace(/\s*\[\s*★?\s*\]\s*/g, function() { return q.fragments[q.correctOrder[k++]] || ''; }));
+        }
+        if (q.options && q.correct != null) c = c.replace(CTX_BLANK, function() { return plainWord(answerParts(q.options[q.correct])[0]); });
+        if (q.blanks) c = c.replace(/[ \u00a0]+/g, function(gap, at) {          // 文章の文法: only a space was left of the blank
+            var a = c.slice(0, at).replace(/[ \u00a0]+/g, '').slice(-8), z = c.slice(at + gap.length).replace(/[ \u00a0…]+/g, '').slice(0, 6), i = a ? full.indexOf(a) : -1, j = i < 0 ? -1 : z ? full.indexOf(z, i + a.length) : -1;
+            return j > i + a.length && j - i - a.length <= 30 ? full.slice(i + a.length, j) : gap;
+        });
+        return c;
+    }
+    function wordFixTwo() {
+        try { if (localStorage.getItem('jlptWordFix2') === WORDFIX2_ID || localStorage.getItem('jlptWordFix') !== WORDFIX_ID) return; } catch (e) { return; }
+        var sc = document.createElement('script');
+        sc.src = WORDFIX2_SRC;
+        sc.onload = function() {
+            var F = window.MogiWordFix2, list = myWords();
+            if (!F || F.id !== WORDFIX2_ID || !Array.isArray(list)) return;
+            var was = {}, by = {}, gone = {}, n = { set: 0, join: 0, del: 0, ctx: 0 };
+            list.forEach(function(e) { if (e && e.id) { by[e.id] = e; was[e.id] = JSON.stringify(e); } });
+            // the sentences first: a blank is filled with the word as it was
+            list.forEach(function(e) {
+                if (!e) return;
+                [e].concat(e.others || []).forEach(function(p) {
+                    var c = p.context || '', d = ctxWhole(c, p.qid ? findQuestion(p.qid) : null);
+                    if (p === e && !p.qid && F.own[e.id]) d = c.replace(CTX_BLANK, F.own[e.id]);
+                    if (p === e && F.drop.indexOf(e.id) > -1 && c.indexOf(e.word) < 0) d = '';
+                    d = d.replace(/[①-⑳❶-❿]/g, '');
+                    if (d !== c) { p.context = d; n.ctx++; }
+                });
+            });
+            F.join.forEach(function(r) {
+                var a = by[r[0]], s = F.set[r[0]]; if (!a || !s || normWord(a.word) !== normWord(s.w)) return;
+                r.slice(1).forEach(function(x) { var b = by[x[0]]; if (b && !gone[x[0]] && normWord(b.word) === normWord(x[1])) { mergeWordInto(a, b); gone[x[0]] = r[0]; n.join++; } });
+            });
+            Object.keys(F.set).forEach(function(id) {
+                var e = by[id], s = F.set[id]; if (!e || normWord(e.word) !== normWord(s.w)) return;
+                if (s.word) { e.word = s.word; if (!s.furi) { e.furigana = ''; e.reading = ''; } }
+                if (s.furi && !(s.fill && e.reading)) { var f = parseBracketFurigana(s.furi); if (f && f.word === e.word) { e.furigana = f.source; e.reading = f.reading; } }
+                var fw = e.furigana ? parseBracketFurigana(e.furigana) : null; if (fw && fw.word !== e.word) { e.furigana = ''; e.reading = ''; e.readingChecked = true; }          // (ことごとく joined with 尽く)
+                if (s.word || s.furi) e.readingChecked = true;
+                if (s.ja && !(s.fill && String(e.meaning || '').trim())) { e.meaning = s.ja; delete e.noNote; }
+                if (s.ko && !(s.fill && String(e.ko || '').trim())) { e.ko = s.ko; delete e.noKo; }
+                if (s.form !== undefined) { if (s.form && s.form !== e.word) e.dictForm = s.form; else delete e.dictForm; delete e.dictAlts; delete e.dictChecked; }
+                e.dictFor = e.word; n.set++;
+            });
+            F.del.forEach(function(r) { var e = by[r[0]]; if (e && normWord(e.word) === normWord(r[1])) { gone[r[0]] = 1; n.del++; } });
+            var kept = list.filter(function(e) { return !(e && gone[e.id]); });
+            var old = Object.keys(was).filter(function(id) { return gone[id] || JSON.stringify(by[id]) !== was[id]; }).map(function(id) { return JSON.parse(was[id]); });
+            try {
+                if (old.length) { localStorage.setItem('jlptWordFix2Old', JSON.stringify(old)); localStorage.setItem('jlptWordList', JSON.stringify(kept)); }
+                localStorage.setItem('jlptWordFix2', WORDFIX2_ID);
+            } catch (e) { return; }                          // (no room: nothing is written, what is on the screen comes back at the next start)
+            if (activeDeck) myWordList = kept; else wordList = kept;
+            var dw = getSetting('dayWord', null); if (dw && gone[dw.id] && gone[dw.id] !== 1) { dw.id = gone[dw.id]; setSetting('dayWord', dw); }
+            if (!old.length) return;
+            if (!activeDeck && wordlistView && wordlistView.style.display === 'block') renderWordListItems();
+            if (typeof showToast === 'function') showToast('単語帳を整理しました。いま' + kept.length + '語です', 5000);
+        };
+        sc.onerror = function() { if (sc.parentNode) sc.parentNode.removeChild(sc); };   // offline: try again next start
+        document.head.appendChild(sc);
+    }
+    setTimeout(wordFixTwo, 4000);
     var LONG_PRESS_MS = 500;
     var LONG_PRESS_MOVE_PX = 10;
     // a choice that fills two or three places of a passage (逸脱／自立): each part with its letter
