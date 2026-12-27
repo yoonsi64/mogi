@@ -8962,7 +8962,8 @@
         var days = last ? Math.floor((Date.now() - last) / 86400000) : null;
         if (last && days < BACKUP_REMIND_DAYS) return '';
         return '<div class="hm-line home-backup" id="home-backup"><b>バックアップ</b><span>' + (last ? days + '日前' : 'まだありません') + '</span>' +
-            '<button id="home-backup-later">あとで</button><button id="home-backup-save" class="primary">保存する</button></div>';
+            '<button id="home-backup-later">あとで</button><button id="home-backup-save" class="primary">保存する</button>' +
+            '<small>学習データは、この端末の中にだけ保存されています。</small></div>';
     }
     function bindBackupReminder() {
         var save = document.getElementById('home-backup-save');
@@ -16156,8 +16157,7 @@
         return '<div class="tt-sess' + (s.end ? ' end' : '') + '" data-id="' + escapeHtml(s.id) + '"><button class="tt-sess-main">' +
             '<span class="tt-sess-top"><b>' + escapeHtml(s.t) + '</b><span>' + (d.getMonth() + 1) + '/' + d.getDate() + '</span></span>' +
             (s.end ? '' : '<span class="home-rv-track" aria-hidden="true"><i style="width:' + p + '%"></i></span>') +
-            '<span class="tt-sess-sub"><span>' + (s.n ? s.dn + ' / ' + s.n + '項目 覚えた' : s.m.length ? s.m.length + '問から' : 'まだ始めていません') + '</span><em>' + (s.end ? '完了' : s.q ? '続ける' : '始める') + '</em></span></button>' +
-            '<button class="tt-sess-del" aria-label="このセッションを削除">削除</button></div>';
+            '</button><div class="tt-sess-sub"><span>' + (s.n ? s.dn + ' / ' + s.n + '項目 覚えた' : s.m.length ? s.m.length + '問から' : 'まだ始めていません') + '</span><button class="tt-sess-del" aria-label="このセッションを削除">削除</button><em>' + (s.end ? '完了' : s.q ? '続ける' : '始める') + '</em></div></div>';
     }
     function tutorHub() {
         var S = tutorStore(), R = S.r, keys = Object.keys(R), today = getTodayDateString();
@@ -16183,7 +16183,7 @@
         }
         quizContainer.querySelectorAll('.tt-sess').forEach(function(row) {
             var s = S.s.filter(function(x) { return x.id === row.getAttribute('data-id'); })[0]; if (!s) return;
-            row.querySelector('.tt-sess-main').addEventListener('click', function() { tutorOpen(s, true); });
+            row.addEventListener('click', function(e) { if (!e.target.closest('.tt-sess-del')) tutorOpen(s, true); });
             var del = row.querySelector('.tt-sess-del');
             del.addEventListener('click', function() {
                 if (!del.classList.contains('sure')) { del.classList.add('sure'); del.textContent = '本当に削除'; return; }
@@ -20255,7 +20255,7 @@
         if ([0, 3, 4].indexOf(S.d) < 0) S.d = 0;
         var ranges = [['all', 'すべて'], ['1', 'N1'], ['2', 'N2'], ['3', 'N3'], ['keigo', '敬語'], ['weak', '苦手']];
         var left = gidxQzSaved();
-        grammarContent.innerHTML = '<div class="gx-qs"><div class="pg-head"><h2>文型クイズ</h2><button class="pg-act gx-qs-back">もどる</button></div>' +
+        grammarContent.innerHTML = '<div class="gx-qs"><div class="pg-head"><h2>文型クイズ</h2><button class="pg-act gx-qs-back">さくいんにもどる</button></div>' +
             (left ? '<div class="gx-qs-resume" id="gx-qs-resume"><div class="gx-qs-resume-t"><b>前回のつづき</b><span><span>' + gidxQzTotal(left.items) + '問中 ' + (left.log.length + 1) + '問目から</span> <span>' +
                 left.log.filter(function(l) { return l.ok; }).length + ' / ' + left.log.length + ' 正解</span></span></div>' +
                 '<button class="gx-qs-resume-go">つづける</button><button class="gx-qs-resume-x" aria-label="前回のクイズを消す">×</button></div>' : '') +
@@ -20870,7 +20870,7 @@
             (wrong.length ? '<button class="practice-btn gx-qz-redo">まちがえた' + wrong.length + '問をもう一度</button>' : '') +
             '<button class="practice-btn' + (wrong.length ? ' sub' : '') + ' gx-qz-again">同じ設定でもう一度</button>' +
             '<button class="practice-btn sub gx-qz-set">設定を変える</button>' +
-            '<button class="practice-btn sub gx-qz-back">もどる</button></div>';
+            '<button class="practice-btn sub gx-qz-back">さくいんにもどる</button></div>';
         if (window.MogiStudyPath) MogiStudyPath.result(grammarContent.querySelector('.gx-qz'));
         window.scrollTo(0, 0);
         grammarContent.querySelector('.gx-qz-quit').addEventListener('click', function() { gidxQuizLeave(Q); });
@@ -21410,8 +21410,9 @@
         var todayAcc = today.answered ? Math.round(today.correct / today.answered * 100) + '%' : '—';
         var html = '<div class="stat-card">' +
             '<div class="stat-card-title">今日</div>' +
-            '<div class="st-now"><b>' + today.answered + '</b><span>問　／　目標 ' + dailyGoal + '</span><span class="r">正答率 ' + todayAcc + '　' + formatDuration(timeSpent[todayKey]) + '</span></div>' +
+            '<div class="st-now"><b>' + today.answered + '</b><span>問</span><span class="r st-goal">目標<button id="goal-minus" aria-label="目標を減らす">−</button><em>' + dailyGoal + '問</em><button id="goal-plus" aria-label="目標を増やす">＋</button></span></div>' +
             '<span class="st-line"><i style="width:' + goalPct + '%"></i></span>' +
+            '<div class="st-more"><span>正答率 <b>' + todayAcc + '</b></span><span>学習時間 <b>' + formatDuration(timeSpent[todayKey]) + '</b></span></div>' +
             '<button class="practice-btn" id="review-btn" ' + (reviewIds.length ? '' : 'disabled') + '>' +
             (rvT.remaining.length ? '今日の復習を始める（あと' + rvT.remaining.length + '問／' + rvT.ids.length + '問）' : rvT.more ? '今日の分は完了・もう1回分復習する（' + Math.min(rvT.more, reviewPerDay()) + '問）' : '今日の復習はありません') +
             '</button></div>';
@@ -21734,6 +21735,8 @@
         refreshFoldAll();
 
         // ---------- interactions ----------
+        document.getElementById('goal-minus').addEventListener('click', function() { setDailyGoal(dailyGoal - 5); });
+        document.getElementById('goal-plus').addEventListener('click', function() { setDailyGoal(dailyGoal + 5); });
         var reviewBtn = document.getElementById('review-btn');
         if (reviewIds.length) reviewBtn.addEventListener('click', function() { pendingOrigin = 'records'; startReviewPractice(); });
         var weakBtn = document.getElementById('weak-btn');
