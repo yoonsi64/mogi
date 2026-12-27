@@ -9,7 +9,7 @@
 //               the next thing to do) and 今日の復習 is one of the things; without one, a line to make a plan
 //   合格への道   the page. 今日: low hills whose sun rises as today's things are done, the week, and a
 //               checklist (any order); a thing opened from here comes back here when it is left. 全体: the way to the test as a
-//               path up a mountain with today on it, every day of the plan as a square (by period), the four levels as a diamond with
+//               path up a mountain (灯り, 地図 or 日の出: 設定), every day of the plan as a square (by period), the four levels as a diamond with
 //               the pass mark, the last 模擬試験 and the next, the pace of the word book and of the patterns. 計画を変える.
 // What a day is made to fit: the weaker of 文字・語彙 and 文法 in the 教材's answers gets the quiz on two days of three; a quiz
 // asks from 苦手 when there is enough of it (always in the last two periods, every third day before); new patterns begin with the
@@ -140,23 +140,36 @@ window.MogiStudyPath = (function() {
         ".sr-mist.m2 i { background-image: radial-gradient(30% 26% at 66% 50%, rgba(var(--mist),0.7), rgba(var(--mist),0)), radial-gradient(18% 18% at 20% 66%, rgba(var(--mist),0.6), rgba(var(--mist),0)); animation-duration: 41s; animation-direction: reverse; }",
         "html.dark .sr-mist i { opacity: 0.24; }",
         ".sr-m .m1 { top: 51%; } .sr-m .m2 { top: 63%; } .sr-d .m1 { top: 46%; height: 34%; } .sr-d .m2 { top: 62%; height: 32%; }",
-        ".sr-ring { position: absolute; width: 21px; height: 21px; margin: -10.5px 0 0 -10.5px; border-radius: 50%; background: #c0392b; opacity: 0; animation: sr-ripple 3.6s ease-out 2.4s infinite; will-change: transform, opacity; }",
+        ".sr-ring { position: absolute; width: 21px; height: 21px; margin: -10.5px 0 0 -10.5px; border-radius: 50%; background: var(--shu); opacity: 0; animation: sr-ripple 3.6s ease-out 2.8s infinite; will-change: transform, opacity; }",
         ".sr-hero.off *, .sr-hero.off { animation-play-state: paused; }",
         "@keyframes sr-rise { from { transform: translateY(var(--up)); } }",
         "@keyframes sr-breathe { from { transform: scale(0.94); } to { transform: scale(1.1); } }",
         "@keyframes sr-drift { to { transform: translateX(-50%); } }",
         "@keyframes sr-ripple { 0% { transform: scale(0.7); opacity: 0.5; } 70%, 100% { transform: scale(2.5); opacity: 0; } }",
         "@keyframes sr-go { from { stroke-dashoffset: 1; } }",
-        "@keyframes sr-lit { from { fill: #fff; stroke: #2f5580; } }",
-        "@keyframes sr-lit-n { from { fill: #2f5580; } }",
         "@keyframes sr-come { from { opacity: 0; } }",
-        ".sr-way { fill: none; stroke: #fff; stroke-width: 2.4; stroke-dasharray: 0.1 6; stroke-linecap: round; filter: drop-shadow(0 0 1px rgba(20,45,75,0.55)); }",
-        ".sr-walk { fill: none; stroke: #c8402f; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; filter: drop-shadow(0 0 1.2px rgba(255,255,255,0.9)); animation: sr-go 1.8s cubic-bezier(0.45,0,0.4,1) 0.5s backwards; }",
-        "html.dark .sr-walk { filter: none; }",
-        ".sr-stop circle { fill: #fff; stroke: #2f5580; stroke-width: 1.2; } .sr-stop text { font: 600 11.5px var(--mn); text-anchor: middle; fill: #2f5580; }",
-        ".sr-stop.on circle { fill: #c0392b; stroke: #fff; stroke-width: 1.4; } .sr-stop.on text { fill: #fff; }",
-        ".sr-here { fill: #c0392b; stroke: #fff; stroke-width: 2.4; animation: sr-come 0.5s ease-out 2.2s backwards; }",
-        ".sr-stop.on circle { animation: sr-lit 0.4s linear var(--at, 0s) backwards; } .sr-stop.on text { animation: sr-lit-n 0.4s linear var(--at, 0s) backwards; }",
+        "@keyframes sr-twinkle { from { opacity: 1; } to { opacity: 0.35; } }",
+        "@keyframes sr-lamp { from { transform: scale(0.82); opacity: 0.8; } to { transform: scale(1.12); opacity: 1; } }",
+        // 灯り
+        "html .sr-n .sr-left { color: #fff; text-shadow: 0 0 6px rgba(14,24,50,0.35); } html .sr-n .sr-mist { --mist: 255,255,255; } html .sr-n .sr-mist i { opacity: 1; }",
+        ".sr-st { will-change: opacity; animation: sr-twinkle 3.1s ease-in-out infinite alternate; } .sr-st.s1 { animation-duration: 4.3s; animation-delay: -1.7s; } .sr-st.s2 { animation-duration: 5.7s; animation-delay: -3.2s; }",
+        ".sr-dawn { position: absolute; left: 78.3%; top: 35%; width: 73%; aspect-ratio: 1.56; margin: 0 0 0 -36.5%; transform: translateY(-50%); } .sr-dawn i { position: absolute; inset: 0; background: radial-gradient(closest-side, #ffb27a, rgba(255,178,122,0)); animation: sr-breathe 7s ease-in-out infinite alternate; will-change: transform; }",
+        ".sr-lts .no { fill: #cfdcf0; opacity: 0.75; } .sr-lts .lt { animation: sr-come 0.5s ease-out var(--d) backwards; }",
+        ".sr-num { filter: drop-shadow(0 0 1px rgba(14,24,50,0.8)) drop-shadow(0 0 3px rgba(14,24,50,0.75)); } .sr-num text { font: 600 16.5px var(--mn); text-anchor: middle; fill: #fff; stroke: #fff; stroke-width: 0.7; } .sr-num text:not(.now) { opacity: 0.9; }",
+        ".sr-num.ink { filter: drop-shadow(0 0 1px rgba(255,252,246,0.9)) drop-shadow(0 0 3px rgba(255,252,246,0.8)); } .sr-num.ink text { fill: #1d3553; stroke: #1d3553; opacity: 1; }",
+        "html.dark .sr-o .sr-num.ink { filter: drop-shadow(0 0 1px rgba(14,20,32,0.8)) drop-shadow(0 0 3px rgba(14,20,32,0.75)); } html.dark .sr-o .sr-num.ink text { fill: #eef2f8; stroke: #eef2f8; }",
+        ".sr-lamp { position: absolute; width: 0; height: 0; animation: sr-come 0.8s ease-out var(--d) backwards; } .sr-lamp i { position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,238,190,1), rgba(255,199,102,0.55) 38%, rgba(255,179,64,0)); animation: sr-lamp 1.9s ease-in-out infinite alternate; will-change: transform, opacity; } .sr-lamp b { position: absolute; left: -3.5px; top: -3.5px; width: 7px; height: 7px; border-radius: 50%; background: #fff8e2; }",
+        // 日の出
+        "@keyframes sr-flash { 0%, 45% { opacity: 1; } 75% { opacity: 0.12; } 100% { opacity: 1; } }",
+        ".sr-dts .no { fill: #fff; stroke: rgba(29,53,83,0.55); stroke-width: 0.9; } .sr-dts .lt { fill: #c8402f; stroke: #fff; stroke-width: 1; animation: sr-come 0.4s ease-out var(--d) backwards; } .sr-dts .me { fill: #c8402f; stroke: #fff; stroke-width: 1.6; animation: sr-come 0.4s ease-out var(--d) backwards, sr-flash 1.4s ease-in-out calc(var(--d) + 0.4s) infinite; }",
+        "html.dark .sr-dts .no { fill: #d5dfec; } html.dark .sr-dts .lt, html.dark .sr-dts .me { fill: #e25a47; }",
+        // 地図
+        "html .sr-hero.sr-map { background: var(--bg-paper); } .sr-ct path { fill: color-mix(in srgb, var(--ai) 4%, transparent); stroke: color-mix(in srgb, var(--ai) 26%, transparent); stroke-width: 0.7; stroke-dasharray: 1; animation: sr-go 1.3s cubic-bezier(0.45,0,0.4,1) var(--d) backwards; } .sr-ct .th { stroke: color-mix(in srgb, var(--ai) 58%, transparent); stroke-width: 1; } .sr-ct .ou { fill: none; }",
+        "html .sr-map .sr-mist { opacity: 0.85; } html.dark .sr-map .sr-mist { opacity: 0.6; } .sr-map .m1 { top: 6%; height: 40%; } .sr-map .m2 { top: 44%; height: 34%; }",
+        ".sr-tr .to { fill: none; stroke: var(--sumi); stroke-width: 1.5; stroke-dasharray: 4.5 3.6; animation: sr-come 0.7s ease-out 0.9s backwards; } .sr-tr .by { fill: none; stroke: var(--shu); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: sr-go var(--go) cubic-bezier(0.45,0,0.4,1) 1.1s backwards; }",
+        ".sr-tr .up { fill: var(--shu); } .sr-tr text { font: 600 13px var(--mn); text-anchor: middle; fill: var(--shu); stroke: var(--bg-paper); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; } .sr-tr .nm { font-size: 17px; fill: var(--sumi); stroke: var(--sumi); stroke-width: 0.8; } .sr-tr .nm.now { fill: var(--shu); stroke: var(--shu); } .sr-tr .nm.rim { stroke: var(--bg-paper); stroke-width: 6; }",
+        ".sr-tr .st { animation: sr-come 0.7s ease-out 0.8s backwards; } .sr-tr .sq { fill: var(--bg-paper); stroke: var(--sumi); stroke-width: 1.3; } .sr-tr .sq.on { fill: var(--shu); stroke: var(--shu); }",
+        ".sr-tr .me { animation: sr-come 0.5s ease-out calc(1.1s + var(--go)) backwards; } .sr-tr .me path { stroke: var(--shu); stroke-width: 1; } .sr-tr .me circle { fill: var(--shu); }",
         ".sr-left { position: absolute; left: 18px; top: 20px; font-family: var(--mn); color: #1d3553; line-height: 1; }",
         "html.dark .sr-left { color: #e8edf4; }",
         ".sr-left small { display: block; margin-bottom: 9px; font-size: 0.82rem; letter-spacing: 0.06em; }",
@@ -853,10 +866,9 @@ window.MogiStudyPath = (function() {
             '<p class="sr-tx">合格の目安は' + PASS + '%（総合100点）です。聴解はふくみません。' + (C ? 'この前の模擬試験は、レベルからの予想が' + C.pred + '%、結果が' + C.real + '%でした。レベルと合格の目安は、この結果に合わせて直しました。' : '') + '</p></details>';
     }
     // ----- 合格への道, the page: 今日 (today's list) and 全体 (the whole road) -----
-    // The mountain of 全体: the way from the day the plan began (below, left) to the test (the summit), walked as far as today. A
-    // stop where a period begins, 一 to 四. The landscape is drawn in layers, one over the
-    // other: the sky, the sun, two far ridges, mist, the mountain, mist, the ground, the way. Only the sun and the mist move (each a layer of its
-    // own, so nothing is painted again), and only while they are seen: watchHero. WAY are the points of the path.
+    // The landscape of 今日 and of 灯り in 全体 (see heroHtml) is drawn in layers, one over the other: the sky, the sun, far ridges, mist, the
+    // mountain, mist, the ground, the way. What moves is a layer of its own, so that nothing is painted again, and it moves only while it is
+    // seen: watchHero. WAY are the points of the path of 灯り, from the day the plan began (below, left) to the test (the summit).
     var NUM = '一二三四';
     var LAND = { far: "M0,318 L0,134.6 3,133.7 6,133.4 9,133.2 12,132.1 15,131.5 18,130.8 21,131.7 24,130.6 27,129.1 30,127.3 33,125.2 36,122.9 39,121.2 42,120.6 45,119.5 48,116.5 51,115.3 54,113.7 57,111.6 60,109.9 63,110.3 66,109.1 69,108 72,108.9 75,109 78,109.5 81,110.6 84,113 87,113.2 90,114.3 93,116.6 96,116.8 99,116.7 102,117.6 105,120.2 108,121.1 111,123.3 114,125.3 117,126.2 120,127 123,128.9 126,131 129,131.8 132,133.9 135,135.3 138,135.2 141,134.7 144,135.8 147,136.7 150,135.7 153,136.2 156,136.6 159,135.6 162,134.4 165,135.1 168,134 171,133.9 174,135 177,135.6 180,133.4 183,132.4 186,133.4 189,131.8 192,131.9 195,133.4 198,133.5 201,131.8 204,131.1 207,131.9 210,130.4 213,130.8 216,131.2 219,132.1 222,130.8 225,131 228,132.2 231,131.5 234,133.2 237,135.6 240,136.2 243,137.1 246,137.8 249,138.2 252,137.6 255,138.7 258,140.4 261,139.9 264,140.2 267,140 270,140 273,139.7 276,140.2 279,141.7 282,142.1 285,142.5 288,143.7 291,143.9 294,143 297,144.4 300,145.9 303,145.9 306,146.6 309,147.1 312,145.5 315,144.5 318,144.3 321,145.2 324,144 327,143.5 330,144.4 333,142.7 336,141.4 339,142.4 342,142.5 345,142.7 348,143.5 351,145.1 354,144.5 357,144 360,145.7 363,146.4 366,145.9 369,146.6 372,148.5 375,147.6 378,146.8 381,147.7 384,147.9 387,148.1 390,149.5 393,150.7 396,150.9 399,151.1 402,152 405,153.6 408,153.8 411,155.7 414,157.8 L411,318 Z",
         mid: "M0,318 L0,163 3,162 6,160 9,157.7 12,155.4 15,155.3 18,155.9 21,154.2 24,155.6 27,156.1 30,155.5 33,154.5 36,155.6 39,155.8 42,156.2 45,157.1 48,157.2 51,154.6 54,155 57,155.3 60,156.3 63,155.9 66,157.6 69,158 72,157.4 75,157.2 78,158.4 81,159.6 84,160.6 87,162.1 90,161.2 93,160 96,159.4 99,158.3 102,157.6 105,156.2 108,156 111,155.5 114,152.5 117,150.1 120,150.3 123,148 126,148.2 129,148.4 132,149 135,148.5 138,149.9 141,152.1 144,153.3 147,155 150,157.3 153,158.3 156,158.7 159,158.4 162,159.6 165,159.2 168,161.1 171,163.5 174,164.7 177,164.4 180,166 183,167 186,167.6 189,169.3 192,172.5 195,175.1 198,175.9 201,178.1 204,178.2 207,177.8 210,180.6 213,181.9 216,182.8 219,183.3 222,182.9 225,182.8 228,182 231,182.6 234,184.2 237,183.9 240,184.2 243,185.2 246,184.3 249,183.9 252,185.3 255,186.4 258,186.1 261,185.8 264,186.3 267,183.8 270,182.4 273,182.1 276,181.3 279,181.3 282,181.2 285,180.8 288,178.4 291,176.7 294,176.9 297,177.7 300,176.8 303,179.7 306,179.6 309,179.7 312,178.8 315,181.3 318,180.5 321,181.3 324,182.8 327,184.2 330,183.7 333,182.3 336,183.7 339,184.1 342,183.7 345,185.9 348,186.9 351,186.8 354,187.4 357,188.1 360,188.6 363,190.3 366,192.6 369,193.4 372,193.1 375,194 378,194.6 381,193.8 384,194.2 387,195.6 390,195 393,194 396,192.7 399,192 402,190.5 405,191.3 408,192.2 411,192.1 414,192.1 L411,318 Z",
@@ -883,16 +895,133 @@ window.MogiStudyPath = (function() {
         var k = (s - WAYL[i - 1]) / (WAYL[i] - WAYL[i - 1] || 1), a = WAY[i - 1], b = WAY[i];
         return [Math.round((a[0] + (b[0] - a[0]) * k) * 10) / 10, Math.round((a[1] + (b[1] - a[1]) * k) * 10) / 10, i];
     }
+    // ----- the picture of 全体: one of three, chosen in 設定 › 演出 › 合格への道の絵 (pathView) -----
+    //   灯り (lights)  the climb at night: a light a week along the way (a day, in a plan of under six weeks), lit as far as you have come, your
+    //                  own lamp where today is; the sky goes from night to dawn as the test comes near, and in the last weeks the sun
+    //                  rises behind the summit. The lights come on one after another; the stars, the mist, the lamp move.
+    //   地図 (map)     the mountain from above, as on a walker's map: its contour lines are drawn, then the way walked, in red; clouds
+    //                  pass over it. A square where a period begins, its number clear of the way (aside).
+    //   日の出 (sunrise) the first picture there was, a mountain in the morning with the sun beside it, and the dots of 灯り on it: white ahead, red
+    //                  as far as you have come. Of the dots only today's flashes.
+    // No mark stands on the first day itself but the lamp, today's dot, or the word 今日.
+    function r1(v) { return Math.round(v * 10) / 10; }
+    function lineOf(a) { return 'M' + a.map(function(q) { return r1(q[0]) + ',' + r1(q[1]); }).join(' L'); }
+    // where a word of w by h stands beside the place p, off by the distance off: of the places round it, the one furthest from the way
+    // (pts) and from what is there already (taken: [x, y, w, h], the middle and the size), beside it rather than above or below
+    function aside(p, w, h, off, pts, taken) {
+        var best = null, top = -1e9;
+        for (var k = 0; k < 24; k++) {
+            var a = k * Math.PI / 12, c = Math.cos(a), s = Math.sin(a), x = p[0] + c * (off + w / 2), y = p[1] + s * (off + h / 2);
+            if (x < 8 + w / 2 || x > 403 - w / 2 || y < 14 + h / 2 || y > 292 - h / 2 || (x - w / 2 < 176 && y - h / 2 < 122)) continue;
+            var d = 11;
+            pts.forEach(function(q) { d = Math.min(d, Math.hypot(Math.max(0, Math.abs(q[0] - x) - w / 2), Math.max(0, Math.abs(q[1] - y) - h / 2))); });
+            taken.forEach(function(t) { d = Math.min(d, Math.max(Math.abs(t[0] - x) - (w + t[2]) / 2, Math.abs(t[1] - y) - (h + t[3]) / 2)); });
+            d += 1.6 * Math.abs(c); if (d > top) { top = d; best = [x, y]; }
+        }
+        best = best || [p[0], p[1] - off - h / 2];
+        taken.push([best[0], best[1], w, h]);
+        return best;
+    }
+    // a number, in strokes a little heavier than the typeface's own (its level strokes are thin, and these are 一, 二, 三), on a rim that keeps it clear of the lines behind it
+    function numAt(q, y, x) { var a = ' x="' + r1(q[0]) + '" y="' + r1(q[1] + y) + '">' + NUM.charAt(x.no - 1) + '</text>', c = x.now ? ' now' : ''; return '<text class="nm rim"' + a + '<text class="nm' + c + '"' + a; }
     function heroHtml(P, s, cur) {
-        var key = tday(), D = gap(P.start, P.exam), f = gap(P.start, key) / D, h = wayAt(f), line = function(a) { return 'M' + a.map(function(q) { return q[0] + ',' + q[1]; }).join(' L'); }, begun = f > 0.004;
-        var stop = function(x) { var pt = wayAt(gap(P.start, x.from) / D); return '<g class="sr-stop' + (x.no <= cur.no ? ' on' : '') + '" transform="translate(' + pt[0] + ',' + pt[1] + ')"' + (x.no > 1 && x.no <= cur.no ? ' style="--at:' + (0.5 + 1.8 * gap(P.start, x.from) / gap(P.start, key)).toFixed(2) + 's"' : '') + '><circle r="10.5"/><text y="4.1">' + NUM.charAt(x.no - 1) + '</text></g>'; };
-        var here = begun ? h : wayAt(0), dot = begun && gap(cur.from, key) > 0;
-        return '<div class="sr-hero sr-m">' + SHADE + sunHtml(334.0, 88.1, 318, 90) + layer(318, LAND.far, 'g1') + layer(318, LAND.mid, 'g2') + MIST(1) + layer(318, LAND.main, 'g3') + MIST(2) + layer(318, LAND.near, 'g4') +
-            '<div class="sr-ring' + (dot ? '' : ' at') + '" style="left:' + (here[0] / 4.11).toFixed(2) + '%;top:' + (here[1] / 3.18).toFixed(2) + '%"></div>' +
-            '<svg class="sr-l" viewBox="0 0 411 318" role="img" aria-label="試験日までの道。いまは第' + cur.no + '期 ' + cur.name + '"><path class="sr-way" d="' + line([h].concat(WAY.slice(h[2]))) + '"/>' +
-            (begun ? '<path class="sr-walk" pathLength="1" d="' + line(WAY.slice(0, h[2]).concat([h])) + '"/>' : '') + s.map(stop).join('') +
-            (dot ? '<circle class="sr-here" cx="' + h[0] + '" cy="' + h[1] + '" r="6.5"/>' : '') + '</svg>' +
+        var key = tday(), D = gap(P.start, P.exam), f = Math.max(0, Math.min(1, gap(P.start, key) / D)), v = getSetting('pathView', 'lights');
+        var st = s.map(function(x) { return { f: gap(P.start, x.from) / D, no: x.no, now: x.no === cur.no }; });
+        return '<div class="sr-hero sr-m ' + (v === 'map' ? 'sr-map' : v === 'sunrise' ? 'sr-o' : 'sr-n') + '" role="img" aria-label="試験日までの道。いまは第' + cur.no + '期 ' + cur.name + '">' + (v === 'map' ? mapHtml(P, f, st) : v === 'sunrise' ? sunriseHtml(f, D, st) : lightsHtml(f, D, st)) +
             '<div class="sr-left"><small>' + md(parseYmd(P.exam)) + 'の試験まで</small><b>' + gap(key, P.exam) + '</b><i>日</i></div></div>';
+    }
+    // where the numbers stand on a landscape: beside the place where the period begins, clear of every light (their glow reaches rl, the lamp's rm),
+    // on one ground (not across the edge of the mountain), as near as that allows. White with a soft shadow, or where the ground is pale (pale(y,
+    // ground)) in ink with a soft light; the two are layers of their own, over the lights
+    var EDGE = {};
+    function ground(x, y) { var over = ['near', 'main'].filter(function(k) { var a = EDGE[k] = EDGE[k] || LAND[k].split(' ').map(function(q) { return +q.split(',')[1]; }).slice(1, 139); return y > a[Math.max(0, Math.min(a.length - 1, Math.round(x / 3)))]; }); return over[0] || 'sky'; }
+    function numbersHtml(st, pts, me, rl, rm, pale) {
+        var W = 16, H = 14, taken = [], out = ['', ''];
+        var from = function(q, x, y) { return Math.hypot(Math.max(0, Math.abs(q[0] - x) - W / 2), Math.max(0, Math.abs(q[1] - y) - H / 2)); };
+        st.forEach(function(n) {
+            var p = wayAt(n.f), best = null, low = 1e9;
+            for (var r = 14; r < 46; r += 2) for (var k = 0; k < 24; k++) {
+                var x = p[0] + r * Math.cos(k * Math.PI / 12), y = p[1] + r * Math.sin(k * Math.PI / 12);
+                if (x < 16 || x > 394 || y < 20 || y > 254 || (x < 183 && y < 130)) continue;
+                var over = pts.reduce(function(a, q) { return a + Math.max(0, rl - from(q, x, y)); }, 0) + Math.max(0, rm - from(me, x, y)), g = ground(x, y), c = r + 40 * over;
+                [[-8, -7], [8, -7], [-8, 7], [8, 7]].forEach(function(d) { if (ground(x + d[0], y + d[1]) !== g) c += 5; });
+                if (g === 'sky') c += 3;
+                taken.forEach(function(q) { c += 20 * Math.max(0, 26 - Math.hypot(q[0] - x, q[1] - y)); });
+                if (c < low) { low = c; best = [x, y]; }
+            }
+            taken.push(best); out[pale(best[1], ground(best[0], best[1])) ? 1 : 0] += '<text' + (n.now ? ' class="now"' : '') + ' x="' + r1(best[0]) + '" y="' + r1(best[1] + 5.9) + '">' + NUM.charAt(n.no - 1) + '</text>';
+        });
+        return out.map(function(o, i) { return o && '<svg class="sr-l sr-num' + (i ? ' ink' : '') + '" viewBox="0 0 411 318" aria-hidden="true">' + o + '</svg>'; }).join('');
+    }
+    // the places of the lights and the dots: a week apart (in a short plan a day, in a very long one so that there are about fifty)
+    function stepsOf(D) { var step = D < 42 ? 1 : Math.max(7, Math.ceil(D / 52)), at = []; for (var i = 0; i * step < D - step * 0.4; i++) at.push(i * step / D); at.push(1); return at; }
+    function sunriseHtml(f, D, st) {
+        var at = stepsOf(D), me = wayAt(f), out = '', n = 0, wait = Math.min(0.11, 1.7 / Math.max(1, at.filter(function(x) { return x <= f; }).length)), pts = at.map(wayAt);
+        pts.forEach(function(q, i) {
+            if (Math.hypot(q[0] - me[0], q[1] - me[1]) < 8.6) return;          // (today's dot is there)
+            var c = ' cx="' + q[0] + '" cy="' + q[1] + '"'; out += '<circle class="no"' + c + ' r="2"/>' + (at[i] <= f ? '<circle class="lt" style="--d:' + (0.5 + wait * n++).toFixed(2) + 's"' + c + ' r="3.1"/>' : '');
+        });
+        return SHADE + sunHtml(334, 88.1, 318, 90) + layer(318, LAND.far, 'g1') + layer(318, LAND.mid, 'g2') + MIST(1) + layer(318, LAND.main, 'g3') + MIST(2) + layer(318, LAND.near, 'g4') +
+            '<svg class="sr-l sr-dts" viewBox="0 0 411 318" aria-hidden="true">' + out + '<circle class="me" style="--d:' + (0.6 + wait * n).toFixed(2) + 's" cx="' + me[0] + '" cy="' + me[1] + '" r="5"/></svg>' + numbersHtml(st, pts, me, 8, 11, function(y, g) { return g !== 'main' || y > 215; });
+    }
+    // night and dawn: the colours of the landscape's own shades (SHADE), and of the sky, at the two ends of the way
+    var NIGHT = { a0: ['2b3760', '7e8cb2'], b0: ['212e54', '6274a0'], c0: ['0e1832', '284674'], c1: ['22325c', '7086b0'], d0: ['344068', 'c6c4d4'], fade: ['565480', 'fadec8'], fade2: ['464c76', 'd6ced6'], haze: ['565480', 'fadec8'],
+                  top: ['131c3a', '6086b8'], mid: ['3a4270', 'f6c4a0'], low: ['70648e', 'ffe2c4'] };
+    function lightsHtml(f, D, st) {
+        var sky = function(k) { var a = NIGHT[k]; return 'rgb(' + [0, 2, 4].map(function(i) { var x = parseInt(a[0].substr(i, 2), 16), y = parseInt(a[1].substr(i, 2), 16); return Math.round(x + (y - x) * f); }).join(',') + ')'; };
+        var at = stepsOf(D), i, n = 0, me = wayAt(f), out = '', stars = ['', '', ''], day = Math.max(0, 1 - f * 1.25);
+        var lit = at.filter(function(x) { return x <= f; }).length, wait = Math.min(0.11, 1.7 / Math.max(1, lit));
+        at.forEach(function(x) {
+            var q = wayAt(x); if (Math.hypot(q[0] - me[0], q[1] - me[1]) < 5) return;          // (your own lamp is there)
+            out += '<circle class="no" cx="' + q[0] + '" cy="' + q[1] + '" r="1.7"/>' + (x <= f ? '<g class="lt" style="--d:' + (0.5 + wait * n++).toFixed(2) + 's"><circle cx="' + q[0] + '" cy="' + q[1] + '" r="8.5" fill="url(#sr-lt)"/><circle cx="' + q[0] + '" cy="' + q[1] + '" r="2.1" fill="#fff3d0"/></g>' : '');
+        });
+        for (i = 0; i < 96 && day > 0; i++) {          // (the stars: always the same ones, none behind the words)
+            var h = function(m) { var v = Math.sin(i * m + 1.7) * 43758.5453; return v - Math.floor(v); }, x = h(127.1) * 411, y = h(311.7) * 142; if (x < 168 && y > 10 && y < 108) continue;
+            stars[i % 3] += '<circle cx="' + r1(x) + '" cy="' + r1(y) + '" r="' + (0.45 + h(74.7) * 0.75).toFixed(2) + '" opacity="' + ((0.4 + h(33.3) * 0.6) * day).toFixed(2) + '"/>';
+        }
+        return '<style>' + Object.keys(NIGHT).slice(0, 8).map(function(k) { return 'html .sr-hero.sr-n .' + k + '{stop-color:' + sky(k) + '}'; }).join('') + 'html .sr-hero.sr-n{background:linear-gradient(' + sky('top') + ',' + sky('mid') + ' 46%,' + sky('low') + ' 70%,var(--bg-paper))}</style>' +
+            SHADE + stars.map(function(s, k) { return s ? '<svg class="sr-l sr-st s' + k + '" viewBox="0 0 411 318" fill="#fff" aria-hidden="true">' + s + '</svg>' : ''; }).join('') +
+            '<div class="sr-dawn" style="opacity:' + (0.28 + 0.72 * f).toFixed(2) + '"><i></i></div>' + (f > 0.72 ? sunHtml(334 - (1 - f) * 40, 88.1 + (1 - f) * 330, 318, 90) : '') +
+            layer(318, LAND.far, 'g1') + layer(318, LAND.mid, 'g2') + '<div style="opacity:' + (0.16 + 0.5 * f).toFixed(2) + '">' + MIST(1) + '</div>' + layer(318, LAND.main, 'g3') + '<div style="opacity:' + (0.16 + 0.5 * f).toFixed(2) + '">' + MIST(2) + '</div>' + layer(318, LAND.near, 'g4') +
+            '<svg class="sr-l sr-lts" viewBox="0 0 411 318" aria-hidden="true"><defs><radialGradient id="sr-lt"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".95"/><stop offset=".35" stop-color="#ffc766" stop-opacity=".5"/><stop offset="1" stop-color="#ffb340" stop-opacity="0"/></radialGradient></defs>' + out + '</svg>' +
+            '<div class="sr-lamp" style="left:' + (me[0] / 4.11).toFixed(2) + '%;top:' + (me[1] / 3.18).toFixed(2) + '%;--d:' + (0.6 + wait * n).toFixed(2) + 's"><i></i><b></b></div>' + numbersHtml(st, at.map(wayAt), me, 10.5, 23, function(y, g) { return g !== 'main' && f > 0.5 || y > 215 && f > 0.7; });
+    }
+    // the map: the summit, the contour lines round it (a little uneven, each like its neighbours), and the way in wide turns up to it
+    var TOP = [300, 112], TURNS = [[26, 282], [70, 268], [112, 276], [150, 262], [176, 232], [206, 226], [232, 238], [262, 226], [262, 200], [232, 186], [226, 164], [252, 154], [290, 164], [330, 158], [338, 134], [318, 122], [300, 112]], TRAIL = null;
+    function trail() {          // { p: points, l: how far along each is }
+        if (TRAIL) return TRAIL;
+        var p = [], l = [0], n = TURNS.length;
+        for (var j = 0; j < n - 1; j++) for (var t = 0; t < 14; t++) {
+            var a = TURNS[Math.max(0, j - 1)], b = TURNS[j], c = TURNS[j + 1], d = TURNS[Math.min(n - 1, j + 2)], v = t / 14;
+            p.push([0, 1].map(function(i) { return 0.5 * (2 * b[i] + (c[i] - a[i]) * v + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * v * v + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * v * v * v); }));
+        }
+        p.push(TOP); for (var k = 1; k < p.length; k++) l.push(l[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]));
+        return (TRAIL = { p: p, l: l });
+    }
+    function trailAt(f) { var T = trail(), s = Math.max(0, Math.min(1, f)) * T.l[T.l.length - 1], i = 1; while (i < T.l.length - 1 && T.l[i] < s) i++; var k = (s - T.l[i - 1]) / (T.l[i] - T.l[i - 1] || 1), a = T.p[i - 1], b = T.p[i]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, i]; }
+    function mapHtml(P, f, st) {
+        var T = trail(), me = trailAt(f), begun = f > 0.02, ct = '', out = '', ex = parseYmd(P.exam), taken = [[TOP[0], TOP[1] - 9, 30, 32], [me[0], me[1], 8, 8]], len = 0.5 + 1.5 * f;
+        for (var c = 1; c <= 15; c++) {
+            var p = [], q = 0.9 + c * 0.085;
+            for (var d = 0; d < 120; d++) {
+                var a = d / 120 * 6.28318, r = c * 15.5 * (1 + Math.sin(a * 2 + q) * 0.1 + Math.sin(a * 3 + q * 1.7 + 1) * 0.075 + Math.sin(a * 5 + q * 0.6 + 2) * 0.04 + Math.sin(a * 8 + q * 2.1) * 0.018) * (1 + 0.02 * c * Math.max(0, Math.cos(a - 2.55)));
+                p.push([TOP[0] + r * 1.12 * Math.cos(a), TOP[1] + r * 0.86 * Math.sin(a)]);
+            }
+            ct += '<path class="' + (c % 5 ? '' : 'th') + (c > 11 ? ' ou' : '') + '" pathLength="1" style="--d:' + ((15 - c) * 0.06).toFixed(2) + 's" d="' + lineOf(p) + 'Z"/>';
+        }
+        st = st.filter(function(x) { return x.no > 1 || f > 0.07; });
+        st.forEach(function(x) { x.p = trailAt(x.f); taken.push([x.p[0], x.p[1], 8, 8]); });
+        st.forEach(function(x) {
+            var on = x.f <= f, w = aside(x.p, 16, 15, 11, T.p, taken);
+            out += '<rect class="sq' + (on ? ' on' : '') + '" x="' + r1(x.p[0] - 3.6) + '" y="' + r1(x.p[1] - 3.6) + '" width="7.2" height="7.2"/>' + numAt(w, 6, x);
+        });
+        var w = aside(me, 27, 13, 15, T.p, taken), dx = w[0] - me[0], dy = w[1] - me[1], k = Math.min(15.5 / Math.max(0.01, Math.abs(dx)), 8.5 / Math.max(0.01, Math.abs(dy)));          // (今日, and a fine line to it: from the way to the edge of the word)
+        return '<svg class="sr-l sr-ct" viewBox="0 0 411 318" aria-hidden="true">' + ct + '</svg>' + MIST(1) + MIST(2) +
+            '<svg class="sr-l" viewBox="0 0 411 318" aria-hidden="true"><defs><linearGradient id="sr-f5" x1="0" y1="0" x2="0" y2="1"><stop offset=".86" class="paper" stop-opacity="0"/><stop offset="1" class="paper"/></linearGradient><radialGradient id="sr-f6" cx=".12" cy=".2" r=".42"><stop offset=".55" class="paper"/><stop offset="1" class="paper" stop-opacity="0"/></radialGradient></defs><rect width="411" height="318" fill="url(#sr-f5)"/><rect width="411" height="318" fill="url(#sr-f6)"/></svg>' +
+            (begun ? '<div class="sr-ring" style="left:' + (me[0] / 4.11).toFixed(2) + '%;top:' + (me[1] / 3.18).toFixed(2) + '%"></div>' : '') +
+            '<svg class="sr-l sr-tr" viewBox="0 0 411 318" style="--go:' + len.toFixed(2) + 's" aria-hidden="true"><path class="to" d="' + lineOf([me].concat(T.p.slice(me[2]))) + '"/>' + (begun ? '<path class="by" pathLength="1" d="' + lineOf(T.p.slice(0, me[2]).concat([me])) + '"/>' : '') +
+            '<g class="st"><path class="up" d="M' + TOP[0] + ',' + (TOP[1] - 9) + ' l7.8,13.6 h-15.6 z"/><text class="dt" x="' + TOP[0] + '" y="' + (TOP[1] - 15) + '">' + (ex.getMonth() + 1) + '/' + ex.getDate() + '</text>' + out + '</g>' +
+            '<g class="me"><path d="M' + r1(me[0]) + ',' + r1(me[1]) + ' L' + r1(w[0] - dx * k) + ',' + r1(w[1] - dy * k) + '"/>' + (begun ? '<circle cx="' + r1(me[0]) + '" cy="' + r1(me[1]) + '" r="3.4"/>' : '') + '<text x="' + r1(w[0]) + '" y="' + r1(w[1] + 4.8) + '">今日</text></g></svg>';
     }
     // Every day of the plan as a square, a column a week (Monday on top) and a space between the periods: how much of the day was
     // done (three shades), nothing done (empty), a day off (a dot), today (red), 模擬試験 to come (an outline), the test (a red dot)

@@ -3229,7 +3229,7 @@
         'set-g-solve': '✏️', 'set-autonext': '⏩', 'set-timer': '⏱️', 'set-explain': '💡', 'set-tts': '🗣️', 'set-vibrate': '📳', 'set-rep-score': '💯',
         'set-g-cards': '🗂️', 'set-srs-new': '🌱', 'set-srs-rev': '🌳', 'set-srs-ret': '🧠', 'set-srs-reset': '🧹',
         'set-g-display': '👓', 'set-size': '🔠', 'set-font': '📄', 'set-option-font': '🔘', 'set-furigana': '🈂️', 'set-stroke-style': '🖌️', 'set-korean': '🇰🇷', 'set-theme': '🌗',
-        'set-g-fun': '🎆', 'set-opening-onoff': '🌸', 'set-omikuji-sound': '🔔', 'set-game-scene': '🗻',
+        'set-g-fun': '🎆', 'set-opening-onoff': '🌸', 'set-path-view': '🥾', 'set-omikuji-sound': '🔔', 'set-game-scene': '🗻',
         'set-g-you': '🙂', 'set-nickname': '🏷️', 'set-honorific': '🎀',
         'backup-card': '💾', 'gist-state': '☁️', 'backup-save': '📁', 'backup-copy': '📋', 'data-check-btn': '🔍',
         'set-g-reset': '🗑️', 'reset-progress': '📊', 'reset-all-data': '⚠️',
@@ -3390,6 +3390,7 @@
         markSeg('set-rep-score', getSetting('repScore', 'scaled'));
         markSeg('set-review-day', String(reviewPerDay()));
         markSeg('set-explain', explainOn() ? 'on' : 'off');
+        markSeg('set-path-view', getSetting('pathView', 'lights'));
         markSeg('set-srs-new', String(getSetting('srsNewPerDay', 20)));
         markSeg('set-srs-rev', String(getSetting('srsMaxReviews', 200)));
         markSeg('set-srs-ret', String(srsRetention()));
@@ -3460,7 +3461,7 @@
     });
     [['set-size', 'textSize', function(v) { return v; }], ['set-font', 'font', function(v) { return v; }], ['set-option-font', 'optionFont', function(v) { return v; }], ['set-furigana', 'furigana', function(v) { return v === 'on'; }],
      ['set-autonext', 'autoNext', function(v) { return v === 'on'; }], ['set-vibrate', 'vibrate', function(v) { return v === 'on'; }], ['set-timer', 'showTimer', function(v) { return v === 'on'; }],
-     ['set-explain', 'showExplain', function(v) { return v === 'on'; }], ['set-rep-score', 'repScore', function(v) { return v; }], ['set-review-day', 'reviewPerDay', function(v) { return Number(v); }], ['set-stroke-style', 'strokeStyle', function(v) { return v; }]].forEach(function(cfg) {
+     ['set-explain', 'showExplain', function(v) { return v === 'on'; }], ['set-rep-score', 'repScore', function(v) { return v; }], ['set-review-day', 'reviewPerDay', function(v) { return Number(v); }], ['set-stroke-style', 'strokeStyle', function(v) { return v; }], ['set-path-view', 'pathView', function(v) { return v; }]].forEach(function(cfg) {
         document.querySelectorAll('#' + cfg[0] + ' button').forEach(function(b) {
             b.addEventListener('click', function() {
                 setSetting(cfg[1], cfg[2](b.dataset.v));
