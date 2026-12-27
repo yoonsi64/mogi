@@ -717,10 +717,13 @@ window.MogiStudyPath = (function() {
     // A quiz begun elsewhere afterwards is another one, and is left as usual.
     function mine() { if (pending) pending.q = gidxQuiz; }
     // a mode opened from the plan is left: back to the plan's page (the cards, the チューター, a quiz are closed). true when it takes over
-    function left(kind) {
+    function opened(kind) {          // is what is open now (kind) the plan's?
         if (!pending || pending.back) return false;
         var id = pending.id;
-        if (!(kind === 'cards' ? id === 'words' : kind === 'tutor' ? id === 'tnew' || id === 'trev' || id === 'mrev' : kind === 'quiz' ? !!pending.q && pending.q === gidxQuiz : false) || !active()) return false;
+        return (kind === 'cards' ? id === 'words' : kind === 'tutor' ? id === 'tnew' || id === 'trev' || id === 'mrev' : kind === 'quiz' ? !!pending.q && pending.q === gidxQuiz : false) && !!active();
+    }
+    function left(kind) {
+        if (!opened(kind)) return false;
         pending.back = 1;
         setTimeout(function() { returnHome(); }, 0);
         return true;
@@ -1482,5 +1485,5 @@ window.MogiStudyPath = (function() {
         gramLoad(function() { gidxLoad(function(f) { if (f) lx.fail = 1; again(); }); });
     }
 
-    return { home: home, day: day, levels: levels, isOpen: isOpen, close: function() { returnHome(); }, left: left, result: result, devList: devList };
+    return { home: home, day: day, levels: levels, isOpen: isOpen, close: function() { returnHome(); }, left: left, opened: opened, result: result, devList: devList };
 })();

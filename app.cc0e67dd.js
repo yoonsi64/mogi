@@ -16067,17 +16067,24 @@
         window.scrollTo(0, 0);
     }
     function tutorLearnt(t) { return Object.keys(t.ok).length >= t.need; }
-    function tutorBox(html) {
+    // The strip at the foot of the screen: the way on (次へ, 練習する, at the end the way back), pressed anywhere on it. The dashes on its edge
+    // are the cards read together, filled up to this one (k of n).
+    function tutorFoot(cls, label, k, n, hidden) {
+        var d = ''; for (var i = 0; n > 1 && i < n; i++) d += '<i' + (i < k ? ' class="on"' : '') + '></i>';
+        return '<div class="tt-foot' + (d ? '' : ' bare') + '"' + (hidden ? ' hidden' : '') + '>' + (d ? '<span class="tt-dash" aria-hidden="true">' + d + '</span>' : '') + '<button class="' + cls + '">' + label + '</button></div>';
+    }
+    function tutorFromPath() { return !!(window.MogiStudyPath && MogiStudyPath.opened && MogiStudyPath.opened('tutor')); }
+    function tutorBox(html, foot) {
         var box = quizContainer.querySelector('.tutor');
         if (!box) { box = document.createElement('div'); box.className = 'tutor'; quizContainer.appendChild(box); }
         document.body.classList.add('tt-on');          // (the tutor's own bar, with its ×, in place of the test's: one bar, not two)
         var T = tutor, ex = T.items.filter(function(t) { return t.need; }), done = ex.filter(tutorLearnt).length, all = Math.max(1, ex.length);          // (an item with no exercise, only its card, is not counted)
         var rev = T.mode === 'rev', rdone = rev ? T.items.filter(function(t) { return t.r0 !== undefined; }).length : 0;
-        box.innerHTML = '<div class="tt-top"><button class="tt-x" aria-label="' + (T.hub ? 'チューターのページにもどる' : 'チューターを閉じる') + '">' + (T.hub ? '‹' : '×') + '</button>' +
+        box.innerHTML = '<div class="tt-top"><button class="tt-x" aria-label="' + (tutorFromPath() ? '合格への道にもどる' : T.hub ? 'チューターのページにもどる' : 'チューターを閉じる') + '">' + (T.hub ? '‹' : '×') + '</button>' +
             '<span class="tt-title">' + (T.hub ? (rev ? '復習' : escapeHtml(T.s ? T.s.t : '')) : 'チューター') + '</span>' +
             '<button class="tt-furi' + (tutorFuriOn ? ' on' : '') + '" aria-pressed="' + tutorFuriOn + '" title="N2以上の言葉にふりがなをつける">ふりがな<small>N2〜</small></button>' +
             '<span class="tt-count">' + (rev ? '復習 ' + rdone + ' / ' + ex.length : done + ' / ' + ex.length + ' 覚えた') + '</span></div>' +
-            '<div class="q-progress"><div class="q-progress-fill" style="width:' + Math.round(done / all * 100) + '%"></div></div><div class="tt-body">' + html + '</div>';
+            '<div class="q-progress"><div class="q-progress-fill" style="width:' + Math.round(done / all * 100) + '%"></div></div><div class="tt-body">' + html + '</div>' + (foot || '');
         box.querySelector('.tt-x').addEventListener('click', tutorClose);
         box.querySelector('.tt-furi').addEventListener('click', function() {          // (the screen as it is: what was taken off comes back from its source, so only adding and taking off here)
             tutorFuriOn = !tutorFuriOn; gidxStore(TUTOR_FURI_KEY, tutorFuriOn ? '1' : '0');
@@ -16188,8 +16195,7 @@
         // (which card of the few in a row this is: the questions on them come after the last)
         var T0 = tutor, run = [], k0 = T0.pos; while (k0 > 0 && T0.queue[k0 - 1].c !== undefined) k0--; for (var k1 = k0; k1 < T0.queue.length && T0.queue[k1].c !== undefined; k1++) run.push(k1);
         var cardN = run.length > 1 ? '<span class="tt-cardn">カード ' + (T0.pos - k0 + 1) + ' / ' + run.length + (T0.pos - k0 + 1 === run.length ? '　次は、この' + run.length + 'つの問題' : '') + '</span>' : '';
-        var box = tutorBox('<div class="explain-card mx tt-card"><div class="explain-title">' + (t.kind === 'v' ? 'ことば' : '文型') + cardN + '</div>' + html + tutorWhyMine(t) + '</div>' +
-            '<button class="practice-btn tt-go">' + (tutorNextIsCard() ? '次へ' : '練習する') + '</button>');
+        var box = tutorBox('<div class="explain-card mx tt-card"><div class="explain-title">' + (t.kind === 'v' ? 'ことば' : '文型') + cardN + '</div>' + html + tutorWhyMine(t) + '</div>', tutorFoot('tt-go', tutorNextIsCard() ? '次へ' : '練習する', T0.pos - k0 + 1, run.length));
         tutorSay(box);
         if (t.kind === 'g' && t.e >= 0) gidxBindDetail(box, gidxE[t.e], function(i) { gidxSheet(i); });
         box.querySelector('.tt-go').addEventListener('click', tutorNext);
@@ -16348,7 +16354,7 @@
             return '<button class="option-btn" data-k="' + k + '"><span class="option-prefix">' + CIRCLED[k] + '</span><span class="option-text">' + o.html + '</span></button>';
         }).join('') + '</div>';
         var head = headF(), noRd = X.fmt === 'read' || (X.q && (X.q.type === 'Kanji Reading'));
-        var box = tutorBox('<div class="question-card tt-q' + (X.fmt === 'read' ? ' tt-nofuri' : noRd ? ' tt-reading' : '') + '">' + head + body + '<div class="feedback" id="tt-fb"></div><div id="tt-ex"></div></div><button class="practice-btn tt-go" hidden>次へ</button>');
+        var box = tutorBox('<div class="question-card tt-q' + (X.fmt === 'read' ? ' tt-nofuri' : noRd ? ' tt-reading' : '') + '">' + head + body + '<div class="feedback" id="tt-fb"></div><div id="tt-ex"></div></div>', tutorFoot('tt-go', '次へ', 0, 0, true));
         var go = box.querySelector('.tt-go'), done = false;
         var finish = function(ok, pickK) {
             done = true; vibrateFor(ok);
@@ -16396,7 +16402,7 @@
             tutorSay(box.querySelector('#tt-ex'));
             var card = box.querySelector('.tt-q'); if (card) card.classList.remove('tt-nofuri', 'tt-reading');          // answered: the readings may show now
             tutorFuriApply(box.querySelector('.tt-body'));
-            go.hidden = false; go.focus({ preventScroll: true });
+            go.parentNode.hidden = false; go.focus({ preventScroll: true });
         };
         go.addEventListener('click', function() { if (done) tutorNext(); });
         if (X.pair) {          // 使い分け: one choice per sentence, then 解答する
@@ -16481,12 +16487,12 @@
             return '<div class="gx-qz-item ' + (rev ? (t.r0 ? 'ok' : 'ng') : learnt || !t.need ? 'ok' : 'ng') + '"><i>' + mark + '</i><span><b>' + escapeHtml(tutorName(t)) + '</b><span>' + escapeHtml(sub) + '</span></span></div>';
         }).join('');
         var nOk = T.items.filter(function(t) { return t.need && (rev ? t.r0 : tutorLearnt(t)); }).length, nEx = T.items.filter(function(t) { return t.need; }).length;
-        var box = tutorBox('<div class="gx-qz-score"><span>' + (rev ? '復習' : 'チューター') + '</span><b>' + nOk + '</b> / ' + nEx + (rev ? '項目を一度で正解しました' : '項目を覚えました') + '</div>' +
+        var box = tutorBox('<div class="gx-qz-score"><span>' + (rev ? '復習' : 'チューター') + '</span><b>' + nOk + '</b><div>/ ' + nEx + (rev ? '項目を一度で正解しました' : '項目を覚えました') + '</div></div>' +
             '<div class="tt-legend">' + (rev ? '○ 一度で　△ 間違えてから　✕ もう少し（明日もう一度）' : '○ 一度で　△ 間違えてから　✕ もう少し') + '</div>' +
             '<div class="gx-qz-list">' + rows + '</div>' +
             (rev ? '' : '<p class="stat-sub">覚えた項目は、ホームの「チューター」で1日後・3日後・1週間後…と復習します。</p>') +
-            (rev || !T.ids.length ? '' : '<button class="practice-btn tt-retry">間違えた問題をもう一度解く（' + T.ids.length + '問）</button>') +
-            '<button class="practice-btn sub tt-back">' + (T.hub ? 'チューターにもどる' : '結果にもどる') + '</button>');
+            (rev || !T.ids.length ? '' : '<button class="practice-btn tt-retry">間違えた問題をもう一度解く（' + T.ids.length + '問）</button>'),
+            tutorFoot('tt-back', tutorFromPath() ? '合格への道にもどる' : T.hub ? 'チューターにもどる' : '結果にもどる'));
         box.querySelector('.tt-back').addEventListener('click', tutorClose);
         var rt = box.querySelector('.tt-retry');
         if (rt) rt.addEventListener('click', function() {
