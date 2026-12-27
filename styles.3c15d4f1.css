@@ -5126,6 +5126,8 @@ html.dark .sc-add, html.dark .sc-save { color: var(--bg-paper); }
 
 /* the arrow */
 .lib-chevron, .rp-book-chev, .history-chevron, .ar-item-go, .hm-line > u { flex: none; width: 7px; height: 12px; font-size: 0; background: var(--text-sub); -webkit-mask: var(--go) center / contain no-repeat; mask: var(--go) center / contain no-repeat; }
+/* (opened, it points down: turned in a box 7px wide it stood 2.5px past the end of the row, and the card cut that end off) */
+.lib-card.open .lib-chevron, .rp-books .rp-book.open .rp-book-chev { transform: translateX(-2.5px) rotate(90deg); }
 .go { display: inline-block; font-style: normal; }
 .go, .gx-link::after, .tt-sess:not(.end) .tt-sess-sub em::after, .tt-pick > em::after, button.gx-simrow::after,
 .pk::after, .stat-card-title[role=button]::after, #settings-view .stat-card-title[role=button]::after, .gx-qs-how-t::after, .part-sheet > summary::after, .gx-caret, .mock-go::after {
