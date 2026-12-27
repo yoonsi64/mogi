@@ -7361,6 +7361,7 @@
             }).join('');
         v.querySelector('.df-count').textContent = list.length + ' / ' + quizData.length + '問';
         diffBindCommon(body);
+        if (window.MogiStudyPath && MogiStudyPath.devList) MogiStudyPath.devList(v, renderDiffView);          // 難度 (metascore.*.js) beside each question, and the two banks (studypath.*.js)
         body.querySelector('.df-lib').addEventListener('change', function(e) { df.lib = e.target.value; renderDiffView(); });
         body.querySelector('.df-type').addEventListener('change', function(e) { df.type = e.target.value; renderDiffView(); });
         body.querySelectorAll('.df-row').forEach(function(row) {
@@ -7411,6 +7412,7 @@
             }).join('');
         v.querySelector('.df-count').textContent = list.length + ' / ' + all.length + '編';
         diffBindCommon(body);
+        if (window.MogiStudyPath && MogiStudyPath.devList) MogiStudyPath.devList(v, renderDiffView);          // (the two bank tabs, here too)
         body.querySelector('.df-lib').addEventListener('change', function(e) { df.lib = e.target.value; renderDiffView(); });
         body.querySelectorAll('.df-row').forEach(function(row) {
             row.addEventListener('toggle', function() {

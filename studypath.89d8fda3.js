@@ -1298,5 +1298,58 @@ window.MogiStudyPath = (function() {
         on('.sp-back', setup); on('.sp-done', setup);
         draw();
     }
-    return { home: home, isOpen: isOpen, close: function() { returnHome(); }, left: left, result: result };
+    // ---------- 開発者メニュー › 難易度: the 難度 (0–100) of each question beside its 難易度, and the two banks as lists of their own ----------
+    // The app calls devList at the end of its own list (one line there). Every 教材 row gets 「難度 N」 after its place, and two more tabs list
+    // the questions of the 文字・語彙 bank and of the 文型 bank (what the 実力チェック asks) by kind: hardest first, easiest first, or those
+    // whose 難度 stands furthest from their 難易度 first. At most DV_MAX rows are drawn.
+    var dv = { tab: '', kind: 'y', sort: 'hi', wait: 0 }, DV_MAX = 2000;
+    function dvBand(m) { return m < 35 ? 2 : m <= 65 ? 3 : m <= 90 ? 4 : 5; }
+    function devList(v, again) {
+        if (!META) { if (!dv.wait) { dv.wait = 1; metaLoad(function() { dv.wait = 0; if (META && v.classList.contains('active')) again(); }); } return; }
+        dv.tab = '';
+        var M = META.q || {}, X = (META.x || {}).q || {}, sum = 0, n = 0;
+        v.querySelectorAll('.df-row[data-id]').forEach(function(row) {
+            var id = row.dataset.id, m = M[id], meta = row.querySelector('.df-meta'); if (!meta) return;
+            meta.insertAdjacentHTML('beforeend', '　<b class="df-md">難度 ' + (X[id] ? '—（答えを確認中）' : m >= 0 ? m : '—') + '</b>');
+            if (m >= 0) { sum += m; n++; }
+        });
+        var note = v.querySelector('.df-note');
+        if (note && n) note.insertAdjacentHTML('beforeend', '<br>難度は0〜100（本試験の問題とくらべた位置。35・65・90が難易度2・3・4・5の境目）。表示中の平均 ' + Math.round(sum / n) + '（' + n + '問）。');
+        var tabs = v.querySelector('.df-tabs'); if (!tabs || tabs.querySelector('[data-b]')) return;
+        tabs.insertAdjacentHTML('beforeend', '<button data-b="w">語彙</button><button data-b="g">文型</button>');
+        tabs.querySelectorAll('[data-b]').forEach(function(b) { b.addEventListener('click', function() { dv.tab = b.dataset.b; dv.kind = dv.tab === 'w' ? 'y' : 'f'; devBank(v, again); }); });
+    }
+    function devBank(v, again) {
+        var body = v.querySelector('.rp-body'), W = dv.tab === 'w', tab = dv.tab;
+        body.innerHTML = '<div class="df-note">読み込み中…</div>';
+        var draw = function(failed) {
+            if (dv.tab !== tab || !v.classList.contains('active')) return;
+            if (failed) { body.innerHTML = '<div class="df-note">読み込めませんでした。</div>'; return; }
+            var MT = META || META0, rows = [], kinds = W ? ['y', 'b', 'i', 'u'] : ['f', 'c'], name = W ? vqKindName : function(k) { return gidxKindName(k === 'f' ? 'cloze' : 'comp'); };          // (the app's names of the two kinds: 穴うめ, 文の組み立て)
+            if (W) vqBank.list.forEach(function(x) { if (x.t === dv.kind) rows.push([x.d, MT.w[x.k], (x.lv === 2 ? 'N2' : 'N1') + '・' + escapeHtml(x.c.word), vqSentence(x, true)]); });
+            else gidxE.forEach(function(e) { (gidxBankAll(e, dv.kind) || []).forEach(function(x) {
+                var key = dv.kind === 'f' ? x[1] : x[1] + x.slice(2, 6).join('') + x[6];
+                rows.push([x[0], MT[dv.kind][fnv(key)], escapeHtml(e.n), dv.kind === 'f' ? escapeHtml(x[1]).replace('（　　）', '<u>' + escapeHtml(x[2]) + '</u>') : escapeHtml((x[1] || '') + ' ' + x.slice(2, 6).join(' / ') + ' ' + (x[6] || ''))]);
+            }); });
+            var sum = 0, n = 0; rows.forEach(function(r) { if (r[1] >= 0) { sum += r[1]; n++; } else r[1] = -1; });
+            var gap = function(r) { return r[1] < 0 ? -1 : Math.abs(dvBand(r[1]) - Math.max(2, r[0])); };
+            rows.sort(dv.sort === 'lo' ? function(a, b) { return (a[1] < 0) - (b[1] < 0) || a[1] - b[1]; } : dv.sort === 'gap' ? function(a, b) { return gap(b) - gap(a) || b[1] - a[1]; } : function(a, b) { return b[1] - a[1]; });
+            var sel = function(cls, opts, cur) { return '<select class="' + cls + '">' + opts.map(function(o) { return '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; };
+            body.innerHTML = '<div class="df-tabs"><button data-m="q">問題</button><button data-m="p">文章</button><button data-b="w"' + (W ? ' class="on"' : '') + '>語彙</button><button data-b="g"' + (W ? '' : ' class="on"') + '>文型</button></div>' +
+                '<div class="df-filters">' + sel('dv-kind', kinds.map(function(k) { return [k, escapeHtml(name(k))]; }), dv.kind) + sel('dv-sort', [['hi', '難度が高い順'], ['lo', '難度が低い順'], ['gap', '難易度との差が大きい順']], dv.sort) + '</div>' +
+                '<div class="df-note">' + (W ? '文字・語彙クイズ' : '文型クイズ') + 'の問題。左の数字は難易度（1〜5）、「難度」は0〜100（本試験の問題とくらべた位置。35・65・90が難易度2・3・4・5の境目）。平均 ' + (n ? Math.round(sum / n) : '—') + '（難度あり ' + n + '問 / ' + rows.length + '問）。' + (rows.length > DV_MAX ? 'はじめの' + DV_MAX + '問を表示しています。' : '') + '</div>' +
+                rows.slice(0, DV_MAX).map(function(r) {
+                    return '<details class="df-row" style="--lv:' + DIFF_COLORS[Math.max(1, Math.min(5, r[0])) - 1] + '"><summary><span class="df-lv">' + r[0] + '</span><span class="df-main"><span class="df-meta">' + r[2] + '　<b class="df-md">難度 ' + (r[1] >= 0 ? r[1] : '—') + '</b></span><div class="df-q">' + r[3] + '</div></span></summary></details>';
+                }).join('');
+            var cnt = v.querySelector('.df-count'); if (cnt) cnt.textContent = Math.min(DV_MAX, rows.length) + ' / ' + rows.length + '問';
+            body.querySelectorAll('[data-m]').forEach(function(b) { b.addEventListener('click', function() { dv.tab = ''; if (typeof df !== 'undefined') df.mode = b.dataset.m; again(); }); });
+            body.querySelectorAll('[data-b]').forEach(function(b) { b.addEventListener('click', function() { if (dv.tab === b.dataset.b) return; dv.tab = b.dataset.b; dv.kind = dv.tab === 'w' ? 'y' : 'f'; devBank(v, again); }); });
+            body.querySelector('.dv-kind').addEventListener('change', function(e) { dv.kind = e.target.value; devBank(v, again); });
+            body.querySelector('.dv-sort').addEventListener('change', function(e) { dv.sort = e.target.value; devBank(v, again); });
+            body.querySelectorAll('.df-row').forEach(function(d) { d.addEventListener('click', function(e) { e.preventDefault(); }); });          // (nothing to open under a bank row)
+            body.scrollTop = 0;
+        };
+        metaLoad(function() { if (W) vqLoad(draw); else gramLoad(function() { gidxLoad(draw); }); });
+    }
+    return { home: home, isOpen: isOpen, close: function() { returnHome(); }, left: left, result: result, devList: devList };
 })();
