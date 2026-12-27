@@ -7,9 +7,9 @@
 // mode's own record says so (work done there without coming through the plan counts too).
 //   ホーム       with a plan, the 今日 card is the plan's day (how many of today's things are done, the week, the period,
 //               the next thing to do) and 今日の復習 is one of the things; without one, a line to make a plan
-//   合格への道   the page. 今日: today's list; a thing opened from here comes back here when it is left. 全体: the periods (one
-//               line for the whole road and a row a period), the weeks so far with a square a day, the 模擬試験 taken against the
-//               pass mark, what is coming (模擬試験, the periods, the test), the pace of the word book and of the patterns. 計画を変える.
+//   合格への道   the page. 今日: today's list; a thing opened from here comes back here when it is left. 全体: the way to the test as a
+//               path up a mountain with today on it, every day of the plan as a square (by period), the four levels as a diamond with
+//               the pass mark, the last 模擬試験 and the next, the pace of the word book and of the patterns. 計画を変える.
 // What a day is made to fit: the weaker of 文字・語彙 and 文法 in the 教材's answers gets the quiz on two days of three; a quiz
 // asks from 苦手 when there is enough of it (always in the last two periods, every third day before); new patterns begin with the
 // ones missed; in the last two periods 教材 is 苦手を練習 (the two kinds of question answered worst) while there are any.
@@ -84,33 +84,14 @@ window.MogiStudyPath = (function() {
         '.sp-ev:first-child { border-top: 0; padding-top: 2px; }',
         '.sp-ev:last-child, .sp-ev:last-of-type { padding-bottom: 2px; }',
         '.sp-ev span { font-size: 0.8rem; color: var(--text-sub); text-align: right; }',
-        '.sp-pc { padding: 9px 0; border-top: 1px solid var(--border-light); }',
-        '.sp-pc:first-child { border-top: 0; padding-top: 2px; }',
-        '.sp-pc:last-child { padding-bottom: 2px; }',
-        '.sp-pc b { display: block; font-size: 0.88rem; }',
-        '.sp-pc span { display: block; margin-top: 1px; font-size: 0.8rem; line-height: 1.5; color: var(--text-sub); }',
-        '.sp-pc.warn span { color: var(--text-main); font-weight: bold; }',
-        '.sp-pc + .practice-btn { margin-top: 6px; }',
         '.sp-note { margin: 12px 0 0; font-size: 0.78rem; line-height: 1.65; color: var(--text-sub); }',
         '.sp-lead { margin: 0 0 6px; font-size: 0.86rem; line-height: 1.7; color: var(--text-sub); }',
         '.sp-tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 2px 0 14px; border-bottom: 1px solid var(--border-light); }',
         '.sp-tab { position: relative; min-height: 44px; padding: 0; border: 0; background: none; color: var(--text-sub); font: inherit; font-size: 0.9rem; font-weight: bold; cursor: pointer; }',
         '.sp-tab.on { color: var(--active-blue); }',
         '.sp-tab.on::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--active-blue); }',
-        '.sp-road { position: relative; height: 10px; margin: 2px 0 12px; border-radius: 5px; background: var(--track); overflow: hidden; }',
-        '.sp-road u { position: absolute; left: 0; top: 0; bottom: 0; background: var(--active-blue); }',
-        '.sp-road s { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--surface); }',
-        '.sp-pl { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; align-items: baseline; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border-light); font-size: 0.86rem; color: var(--text-sub); }',
-        '.sp-pl:last-child { padding-bottom: 2px; }',
-        '.sp-pl.on { font-weight: bold; color: var(--text-main); }',
-        '.sp-pl .sp-pd { display: grid; grid-template-columns: 3em 1.2em 3em; font-size: 0.78rem; font-weight: normal; font-variant-numeric: tabular-nums; }',
-        '.sp-pd i { font-style: normal; text-align: right; }',
-        '.sp-pd i:nth-child(2) { text-align: center; }',
         '.sp-lv { grid-template-columns: 3.4em minmax(0, 1fr) 2em; gap: 10px 12px; font-size: 0.88rem; }',
         '.sp-lv span { color: var(--text-main); }',
-        '.sp-lvall { display: flex; align-items: baseline; gap: 6px; margin-bottom: 12px; font-size: 0.86rem; color: var(--text-sub); }',
-        '.sp-lvall b { font-size: 1.5rem; color: var(--text-main); }',
-        '.sp-lvall span { margin-left: auto; font-size: 0.78rem; }',
         '.sp-note b { color: var(--text-main); }',
         '.sp-big { padding: 6px 0 2px; text-align: center; }',
         '.sp-big span { display: block; font-size: 0.8rem; color: var(--text-sub); }',
@@ -123,18 +104,6 @@ window.MogiStudyPath = (function() {
         '.sp-pt .option-btn.sp-dk { justify-content: center; min-height: 46px; color: var(--text-sub); }',
         '.sp-pt .option-btn.sp-on { border-color: var(--active-blue); box-shadow: 0 0 0 1px var(--active-blue); }',
         '.sp-pt .inline-slot { cursor: default; }',
-        '.sp-wk { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border-light); font-size: 0.8rem; line-height: 1.35; color: var(--text-sub); }',
-        '.sp-wk:first-child { border-top: 0; padding-top: 2px; }',
-        '.sp-wk:last-child { padding-bottom: 2px; }',
-        '.sp-wk.on { font-weight: bold; color: var(--text-main); }',
-        '.sp-wk > span:last-child { font-variant-numeric: tabular-nums; text-align: right; }',
-        '.sp-sq { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 190px; }',
-        '.sp-sq i { display: block; aspect-ratio: 1 / 1; border-radius: 4px; background: var(--track); }',
-        '.sp-sq i.l1 { background: color-mix(in srgb, var(--active-blue) 25%, var(--surface)); }',
-        '.sp-sq i.l2 { background: color-mix(in srgb, var(--active-blue) 58%, var(--surface)); }',
-        '.sp-sq i.l3 { background: var(--active-blue); }',
-        '.sp-sq i.f { background: none; box-shadow: inset 0 0 0 1px var(--border-light); }',
-        '.sp-sq i.o { visibility: hidden; }',
         '.sp-catch b { display: block; font-size: 1rem; }',
         '.sp-catch span { display: block; margin-top: 2px; font-size: 0.82rem; line-height: 1.6; color: var(--text-sub); }',
         '.sp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }',
@@ -160,7 +129,56 @@ window.MogiStudyPath = (function() {
         '.sp-ph .sp-ph-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }',
         '.sp-ph .sp-ph-s { display: block; margin-top: 1px; font-size: 0.78rem; line-height: 1.5; color: var(--text-sub); text-align: left; }',
         '.sp-page > .practice-btn { margin-top: 12px; }',
-        '.practice-btn.sp-ret { margin-bottom: 4px; }'
+        '.practice-btn.sp-ret { margin-bottom: 4px; }',
+        "/* 全体: no boxes; the mountain from edge to edge, the squares, the diamond, and rows with a hairline */",
+        ".sr { --ai: #24507f; --shu: #c0392b; --sumi: #23272e; --usu: #636a75; --kei: #dcdfe4; --mn: var(--mincho, serif); color: var(--text-main); font-variant-numeric: tabular-nums; }",
+        "html.dark .sr { --ai: #8fb8e6; --shu: #ef8a7c; --sumi: #eceef1; --usu: #9aa3af; --kei: #363b44; }",
+        ".sr h3 { margin: 34px 0 0; font: 600 1.02rem/1.4 var(--mn); color: var(--sumi); letter-spacing: 0.06em; }",
+        ".sr-hero { position: relative; max-width: 620px; margin: -1px -16px 0; }",
+        ".sr-hero svg { display: block; width: 100%; }",
+        "@media (min-width: 652px) { .sr-hero { margin: 0 auto; border-radius: 12px; overflow: hidden; } .sr-days, .sr-lv { max-width: 480px; margin-left: auto; margin-right: auto; } }",
+        ".sr-hero .s0 { stop-color: #dfe8f1; } .sr-hero .s1 { stop-color: #f4efe8; } .sr-hero .s2, .sr-hero .paper { stop-color: var(--bg-paper); }",
+        ".sr-hero .a0 { stop-color: #bccbdb; } .sr-hero .b0 { stop-color: #93abc4; } .sr-hero .c0 { stop-color: #2f5580; } .sr-hero .c1 { stop-color: #7e9cba; } .sr-hero .d0 { stop-color: #dbe4ec; }",
+        ".sr-hero .fade { stop-color: #f4efe8; stop-opacity: 0; } .sr-hero .fade2 { stop-color: #dfe7ee; } .sr-hero .gl { stop-color: #f6c9b8; stop-opacity: 0.75; } .sr-hero .sun { fill: #cf4a3a; } .sr-hero .mist { fill: #fff; opacity: 0.75; }",
+        "html.dark .sr-hero .s0 { stop-color: #141d2b; } html.dark .sr-hero .s1 { stop-color: #2a2f3d; } html.dark .sr-hero .a0 { stop-color: #33435a; } html.dark .sr-hero .b0 { stop-color: #2d4260; } html.dark .sr-hero .c0 { stop-color: #4d79a8; } html.dark .sr-hero .c1 { stop-color: #2b4768; }",
+        "html.dark .sr-hero .fade { stop-color: #2a2f3d; } html.dark .sr-hero .fade2 { stop-color: #1d2836; } html.dark .sr-hero .d0 { stop-color: #1f2a38; } html.dark .sr-hero .mist { fill: #8fa6c2; opacity: 0.16; } html.dark .sr-hero .gl { stop-color: #d9694f; stop-opacity: 0.4; }",
+        ".sr-way { fill: none; stroke: #fff; stroke-width: 2.4; stroke-dasharray: 0.1 6; stroke-linecap: round; filter: drop-shadow(0 0 1px rgba(20,45,75,0.55)); }",
+        ".sr-walk { fill: none; stroke: #c8402f; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 1.2px rgba(255,255,255,0.9)); }",
+        "html.dark .sr-walk { filter: none; }",
+        ".sr-stop circle { fill: #fff; stroke: #2f5580; stroke-width: 1.2; } .sr-stop text { font: 600 11.5px var(--mn); text-anchor: middle; fill: #2f5580; }",
+        ".sr-stop.on circle { fill: #c0392b; stroke: #fff; stroke-width: 1.4; } .sr-stop.on text { fill: #fff; }",
+        ".sr-here { fill: #c0392b; stroke: #fff; stroke-width: 2.4; }",
+        ".sr-left { position: absolute; left: 18px; top: 20px; font-family: var(--mn); color: #1d3553; line-height: 1; }",
+        "html.dark .sr-left { color: #e8edf4; }",
+        ".sr-left small { display: block; margin-bottom: 9px; font-size: 0.82rem; letter-spacing: 0.06em; }",
+        ".sr-left b { font-family: inherit; font-size: 3.1rem; font-weight: 600; letter-spacing: -0.01em; } .sr-left i { margin-left: 3px; font-family: inherit; font-style: normal; font-size: 1rem; font-weight: 600; }",
+        ".sr-days { margin-top: 16px; } .sr-days svg { display: block; width: 100%; }",
+        ".sr-days .n { font: 600 13px var(--mn); fill: var(--ai); } .sr-days .n.on { fill: var(--shu); }",
+        ".sr-days .m { font: 500 9.5px 'Helvetica Neue', Arial, sans-serif; fill: var(--usu); }",
+        ".sr-days .f { fill: color-mix(in srgb, var(--ai) 13%, var(--bg-paper)); } .sr-days .d3 { fill: var(--ai); } .sr-days .d2 { fill: color-mix(in srgb, var(--ai) 62%, var(--bg-paper)); } .sr-days .d1 { fill: color-mix(in srgb, var(--ai) 38%, var(--bg-paper)); }",
+        ".sr-days .x { fill: none; stroke: var(--kei); stroke-width: 1.2; } .sr-days .k { fill: none; stroke: var(--ai); stroke-width: 1.5; } .sr-days .t { fill: none; stroke: var(--shu); stroke-width: 2.2; } .sr-days .e { fill: var(--shu); } .sr-days .r { fill: var(--kei); }",
+        ".sr-ph { margin-top: 10px; }",
+        ".sr-ph > div { display: grid; grid-template-columns: 2.1em minmax(0, 1fr) auto; align-items: baseline; padding: 9px 0; font-size: 0.92rem; color: var(--usu); }",
+        ".sr-ph span:first-child { font: 600 1rem var(--mn); color: var(--ai); } .sr-ph span:last-child { font-size: 0.86rem; }",
+        ".sr-ph .on { font-weight: 600; color: var(--sumi); } .sr-ph .on span:first-child { color: var(--shu); } .sr-ph .on span:last-child { font-weight: 400; color: var(--usu); } .sr-ph .was { opacity: 0.6; }",
+        ".sr-hd { display: flex; align-items: baseline; justify-content: space-between; } .sr-hd span { font-size: 0.86rem; color: var(--usu); } .sr-hd b { margin: 0 2px 0 6px; font: 600 1.5rem var(--mn); color: var(--sumi); }",
+        ".sr-lv { margin-top: 8px; } .sr-lv svg { display: block; width: 100%; }",
+        ".sr-lv .gr { fill: none; stroke: var(--kei); stroke-width: 1; } .sr-lv .ar { fill: color-mix(in srgb, var(--ai) 20%, transparent); stroke: var(--ai); stroke-width: 2; stroke-linejoin: round; } .sr-lv .pa { fill: none; stroke: var(--shu); stroke-width: 1.5; stroke-dasharray: 4 4; } .sr-lv .dt { fill: var(--ai); }",
+        ".sr-lv .ln { font: 500 14px 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; fill: var(--usu); } .sr-lv .lv { font: 600 21px var(--mn); fill: var(--sumi); }",
+        ".sr-lg { display: flex; justify-content: center; gap: 22px; margin-top: 6px; font-size: 0.78rem; color: var(--usu); } .sr-lg i { display: inline-block; width: 18px; height: 0; margin-right: 7px; border-top: 2px solid var(--ai); vertical-align: middle; } .sr-lg i.p { border-top: 1.5px dashed var(--shu); }",
+        ".sr summary { display: flex; align-items: center; min-height: 44px; list-style: none; cursor: pointer; } .sr summary::-webkit-details-marker { display: none; }",
+        ".sr-how summary { margin-top: 4px; gap: 6px; font-size: 0.84rem; font-weight: 600; color: var(--active-blue); }",
+        ".sr-ch { display: inline-block; font-style: normal; color: var(--active-blue); transition: transform 0.2s; } .sr details[open] > summary .sr-ch { transform: rotate(90deg); }",
+        ".sr-tx { margin: 0 0 10px; font-size: 0.82rem; line-height: 1.75; color: var(--usu); }",
+        ".sr-rows { margin-top: 8px; }",
+        ".sr-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--kei); font-size: 0.92rem; }",
+        ".sr-row > span:first-child { flex: none; } .sr-row > span:last-child { color: var(--usu); text-align: right; } .sr-row b { font-weight: 600; color: var(--sumi); }",
+        ".sr-rows details { border-bottom: 1px solid var(--kei); } .sr-rows summary.sr-row { align-items: center; padding: 0; min-height: 49px; border-bottom: 0; } .sr-rows summary .sr-ch { margin-left: 8px; }",
+        ".sr-rows details .sr-row:not(summary) { padding: 7px 0 7px 1em; border-bottom: 0; font-size: 0.86rem; } .sr-rows details .sr-tx { margin-top: 6px; }",
+        ".sr-row.warn { display: block; } .sr-row.warn > span { display: block; text-align: left !important; } .sr-row.warn > span:last-child { margin-top: 3px; font-size: 0.84rem; color: var(--shu); }",
+        ".sr-pr { display: inline-block; width: 0.5em; }",
+        ".sr-act { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: var(--active-blue); font: inherit; font-size: 0.9rem; font-weight: 600; } .sr .sp-pace { border-bottom: 0; }",
+        ".sr .sp-edit { width: 100%; margin: 18px 0 6px; font-size: 0.95rem; text-align: center; }"
     ].join('\n');
     (function() { try { var st = document.createElement('style'); st.id = 'sp-style'; st.textContent = CSS; document.head.appendChild(st); } catch (e) {} })();
 
@@ -755,17 +773,14 @@ window.MogiStudyPath = (function() {
     function isOpen() { var el = quizContainer.querySelector('.sp-page'); return !!el && el.offsetParent !== null && navActiveTab() === 'home' && !document.body.classList.contains('in-quiz'); }
     function show(html) { quizContainer.innerHTML = '<div class="sp-page">' + html + '</div>'; window.scrollTo(0, 0); }
     function on(sel, f) { var b = quizContainer.querySelector(sel); if (b) b.addEventListener('click', f); }
-    // what is coming: the next 模擬試験, the periods to come, the test
-    function events(P) {
-        var key = tday(), out = [], s = spans(P), first = true, d, k;
-        for (var i = 0; i < 400; i++) {
-            d = addDays(parseYmd(P.start), i); k = dateKey(d); if (k >= P.exam) break;
-            if (mockDay(P, k)) { if (k >= key && !(k === key && mockToday())) { out.push([k, (first && P.mode !== 'auto' ? '実力チェック：' : '') + '模擬試験']); break; } first = false; }
+    // the next 模擬試験: [day]
+    function nextMock(P) {
+        var key = tday(), d, k;
+        for (var i = 0; i < 800; i++) {
+            d = addDays(parseYmd(P.start), i); k = dateKey(d); if (k >= P.exam) return null;
+            if (k >= key && mockDay(P, k) && !(k === key && mockToday())) return [k];
         }
-        s.forEach(function(x) { if (x.from > key) out.push([x.from, phaseName(x)]); });
-        out.sort(function(a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
-        out.push([P.exam, 'JLPT N1']);
-        return out;
+        return null;
     }
     // ----- the pace: when the word book and the N1 patterns will have been gone through once, at what is asked a day -----
     // the day the count-th day of study from key falls on (days off and 模擬試験 days left out); '' when it is not before `until`
@@ -775,69 +790,93 @@ window.MogiStudyPath = (function() {
         return '';
     }
     function studyDays(P, key, until) { var d = parseYmd(key), n = 0; for (var i = 0; i < 800; i++) { var k = dateKey(addDays(d, i)); if (k >= until) break; if (!isRest(P, k) && !mockDay(P, k)) n++; } return n; }
+    function row(name, say, warn) { return '<div class="sr-row' + (warn ? ' warn' : '') + '"><span>' + name + '</span><span>' + say.replace(/）$/, '<span class="sr-pr">）</span>') + '</span></div>'; }
     function paceHtml(P, R) {
         var key = tday(), s = spans(P), fin = s.filter(function(x) { return x.k === 'final'; })[0], until = fin && fin.from > key ? fin.from : P.exam, out = '', D = deckState(P.deck);
         if (D) {
             var left = D.total - D.seen, per = getSetting('srsNewPerDay', 20), end = per && left > 0 ? studyDay(P, key, Math.ceil(left / per), until) : '';
-            if (left <= 0) out += '<div class="sp-pc"><b>単語帳</b><span>ひととおり学びました</span></div>';
-            else if (!per) out += '<div class="sp-pc"><b>単語帳　のこり ' + left.toLocaleString() + '語</b><span>新しいカードは無制限です</span></div>';
-            else if (end) out += '<div class="sp-pc"><b>単語帳　のこり ' + left.toLocaleString() + '語</b><span>1日' + per + '語で、' + md(parseYmd(end)) + 'ごろにひととおり終わります</span></div>';
+            var nm = '単語帳' + (left > 0 ? '　のこり' + left.toLocaleString() + '語' : '');
+            if (left <= 0) out += row(nm, 'ひととおり学びました');
+            else if (!per) out += row(nm, '新しいカードは無制限です');
+            else if (end) out += row(nm, md(parseYmd(end)) + 'ごろに終わります');
             else {
                 var want = Math.ceil(left / Math.max(1, studyDays(P, key, until))), step = NEW_STEPS.filter(function(x) { return x >= want && x > per; })[0];
-                out += '<div class="sp-pc warn"><b>単語帳　のこり ' + left.toLocaleString() + '語</b><span>1日' + per + '語では、' + (until === P.exam ? '試験' : '仕上げの時期') + 'までに終わりません</span></div>' +
-                    (step ? '<button class="practice-btn sub sp-pace" data-n="' + step + '">新しい語を1日' + step + '語にする</button>' : '<p class="sp-note">1日' + NEW_STEPS[NEW_STEPS.length - 1] + '語でも足りません。小さい単語帳にするか、復習を中心にしてください。</p>');
+                out += row(nm, '1日' + per + '語では、' + (until === P.exam ? '試験' : '仕上げの時期') + 'までに終わりません' + (step ? '' : '。1日' + NEW_STEPS[NEW_STEPS.length - 1] + '語でも足りません。小さい単語帳にするか、復習を中心にしてください。'), 1) +
+                    (step ? '<button class="sr-act sp-pace" data-n="' + step + '">新しい語を1日' + step + '語にする</button>' : '');
             }
         }
         if (P.pat && P.pat.left > 0 && !P.noNew) {
             var pend = studyDay(P, key, Math.ceil(P.pat.left / Math.max(1, R.nn)), P.exam);
-            out += '<div class="sp-pc' + (pend ? '' : ' warn') + '"><b>N1の文型　のこり ' + P.pat.left + '</b><span>' + (pend ? '1日' + R.nn + 'つで、' + md(parseYmd(pend)) + 'ごろにひととおり終わります' : '1日' + R.nn + 'つでは、試験までに終わりません') + '</span></div>';
+            out += row('N1の文型　のこり' + P.pat.left, pend ? md(parseYmd(pend)) + 'ごろに終わります' : '1日' + R.nn + 'つでは、試験までに終わりません', !pend);
         }
         return out;
     }
-    // the 模擬試験 taken (the last six), each against the pass mark as a share: 100 of 180 points
+    // the 模擬試験 taken: the last one as a row that opens on the five before it and the pass mark (100 of 180 points)
     function mockHtml(P) {
         var all = [];
         Object.keys(mockHist).forEach(function(id) { (Array.isArray(mockHist[id]) ? mockHist[id] : []).forEach(function(h) { if (h && h.t && h.n) all.push(h); }); });
         if (!all.length) return '';
-        all.sort(function(a, b) { return a.t - b.t; });
-        return '<div class="sp-mk">' + all.slice(-6).map(function(h) {
-            var p = Math.round(h.ok / h.n * 100), d = new Date(h.t);
-            return '<span>' + (d.getMonth() + 1) + '/' + d.getDate() + '</span><div class="sp-mk-t"><u style="width:' + p + '%"></u><s style="left:' + PASS + '%"></s></div><b>' + p + '%</b>';
-        }).join('') + '</div><p class="sp-note">たての線は合格の目安（総合100点 ≒ ' + PASS + '%）です。聴解はふくみません。</p>' +
-            (P && isAuto(P) && P.cal && P.cal.length ? '<p class="sp-note">この前の模擬試験：レベルからの予想 ' + P.cal[P.cal.length - 1].pred + '%、結果 ' + P.cal[P.cal.length - 1].real + '%。レベルと合格の目安は、この結果に合わせて直しました。</p>' : '');
+        all.sort(function(a, b) { return b.t - a.t; });
+        var say = function(h) { return md(new Date(h.t)) + '　<b>' + Math.round(h.ok / h.n * 100) + '%</b>'; }, C = isAuto(P) && P.cal && P.cal.length ? P.cal[P.cal.length - 1] : null;
+        return '<details><summary class="sr-row"><span>前の模擬試験</span><span>' + say(all[0]) + '<i class="sr-ch" aria-hidden="true">›</i></span></summary>' +
+            all.slice(1, 6).map(function(h, i) { return row(i ? '' : 'その前', say(h)); }).join('') +
+            '<p class="sr-tx">合格の目安は' + PASS + '%（総合100点）です。聴解はふくみません。' + (C ? 'この前の模擬試験は、レベルからの予想が' + C.pred + '%、結果が' + C.real + '%でした。レベルと合格の目安は、この結果に合わせて直しました。' : '') + '</p></details>';
     }
     // ----- 合格への道, the page: 今日 (today's list) and 全体 (the whole road) -----
-    // the periods: one line for the whole road, filled as far as today and cut where a period ends, then a row a period
-    function roadHtml(P) {
-        var key = tday(), s = spans(P), cur = phaseOf(P, key), D = gap(P.start, P.exam), done = Math.max(0, Math.min(D, gap(P.start, key) + 1)), at = 0;
-        var short = function(k) { var d = parseYmd(k); return (d.getMonth() + 1) + '/' + d.getDate(); };
-        return '<div class="sp-road" aria-hidden="true"><u style="width:' + (done / D * 100) + '%"></u>' + s.slice(0, -1).map(function(x) { at += x.n; return '<s style="left:' + (at / D * 100) + '%"></s>'; }).join('') + '</div>' +
-            s.map(function(x) { var on = x.k === cur.k; return '<div class="sp-pl' + (on ? ' on' : '') + '"><span>第' + x.no + '期</span><span>' + x.name + (on ? '　いま' : '') + '</span><span class="sp-pd"><i>' + short(x.from) + '</i><i>〜</i><i>' + short(x.to) + '</i></span></div>'; }).join('');
+    // The mountain of 全体: the way from the day the plan began (below, left) to the test (the summit), walked as far as today. A
+    // stop where a period begins, 一 to 四. The landscape is a drawing (SCENE); WAY are the points of the path on it.
+    var NUM = '一二三四', SCENE = "<defs><linearGradient id=\"sr-sky\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" class=\"s0\"/><stop offset=\".55\" class=\"s1\"/><stop offset=\"1\" class=\"s2\"/></linearGradient><linearGradient id=\"sr-g1\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\".3\" class=\"a0\"/><stop offset=\".75\" class=\"fade\"/></linearGradient><linearGradient id=\"sr-g2\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\".1\" class=\"b0\"/><stop offset=\".8\" class=\"fade\"/></linearGradient><linearGradient id=\"sr-g3\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" class=\"c0\"/><stop offset=\".62\" class=\"c1\"/><stop offset=\"1\" class=\"fade2\"/></linearGradient><linearGradient id=\"sr-g4\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" class=\"d0\"/><stop offset=\".9\" class=\"paper\"/></linearGradient><filter id=\"sr-mist\" x=\"-60%\" y=\"-400%\" width=\"220%\" height=\"900%\"><feGaussianBlur stdDeviation=\"22 9\"/></filter><radialGradient id=\"sr-glow\"><stop offset=\"0\" class=\"gl\"/><stop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"0\"/></radialGradient></defs><rect width=\"411\" height=\"318\" fill=\"url(#sr-sky)\"/><circle cx=\"334\" cy=\"88.1\" r=\"70\" fill=\"url(#sr-glow)\"/><circle class=\"sun\" cx=\"334\" cy=\"88.1\" r=\"21\"/><path d=\"M0,318 L0,134.6 3,133.7 6,133.4 9,133.2 12,132.1 15,131.5 18,130.8 21,131.7 24,130.6 27,129.1 30,127.3 33,125.2 36,122.9 39,121.2 42,120.6 45,119.5 48,116.5 51,115.3 54,113.7 57,111.6 60,109.9 63,110.3 66,109.1 69,108 72,108.9 75,109 78,109.5 81,110.6 84,113 87,113.2 90,114.3 93,116.6 96,116.8 99,116.7 102,117.6 105,120.2 108,121.1 111,123.3 114,125.3 117,126.2 120,127 123,128.9 126,131 129,131.8 132,133.9 135,135.3 138,135.2 141,134.7 144,135.8 147,136.7 150,135.7 153,136.2 156,136.6 159,135.6 162,134.4 165,135.1 168,134 171,133.9 174,135 177,135.6 180,133.4 183,132.4 186,133.4 189,131.8 192,131.9 195,133.4 198,133.5 201,131.8 204,131.1 207,131.9 210,130.4 213,130.8 216,131.2 219,132.1 222,130.8 225,131 228,132.2 231,131.5 234,133.2 237,135.6 240,136.2 243,137.1 246,137.8 249,138.2 252,137.6 255,138.7 258,140.4 261,139.9 264,140.2 267,140 270,140 273,139.7 276,140.2 279,141.7 282,142.1 285,142.5 288,143.7 291,143.9 294,143 297,144.4 300,145.9 303,145.9 306,146.6 309,147.1 312,145.5 315,144.5 318,144.3 321,145.2 324,144 327,143.5 330,144.4 333,142.7 336,141.4 339,142.4 342,142.5 345,142.7 348,143.5 351,145.1 354,144.5 357,144 360,145.7 363,146.4 366,145.9 369,146.6 372,148.5 375,147.6 378,146.8 381,147.7 384,147.9 387,148.1 390,149.5 393,150.7 396,150.9 399,151.1 402,152 405,153.6 408,153.8 411,155.7 414,157.8 L411,318 Z\" fill=\"url(#sr-g1)\"/><path d=\"M0,318 L0,163 3,162 6,160 9,157.7 12,155.4 15,155.3 18,155.9 21,154.2 24,155.6 27,156.1 30,155.5 33,154.5 36,155.6 39,155.8 42,156.2 45,157.1 48,157.2 51,154.6 54,155 57,155.3 60,156.3 63,155.9 66,157.6 69,158 72,157.4 75,157.2 78,158.4 81,159.6 84,160.6 87,162.1 90,161.2 93,160 96,159.4 99,158.3 102,157.6 105,156.2 108,156 111,155.5 114,152.5 117,150.1 120,150.3 123,148 126,148.2 129,148.4 132,149 135,148.5 138,149.9 141,152.1 144,153.3 147,155 150,157.3 153,158.3 156,158.7 159,158.4 162,159.6 165,159.2 168,161.1 171,163.5 174,164.7 177,164.4 180,166 183,167 186,167.6 189,169.3 192,172.5 195,175.1 198,175.9 201,178.1 204,178.2 207,177.8 210,180.6 213,181.9 216,182.8 219,183.3 222,182.9 225,182.8 228,182 231,182.6 234,184.2 237,183.9 240,184.2 243,185.2 246,184.3 249,183.9 252,185.3 255,186.4 258,186.1 261,185.8 264,186.3 267,183.8 270,182.4 273,182.1 276,181.3 279,181.3 282,181.2 285,180.8 288,178.4 291,176.7 294,176.9 297,177.7 300,176.8 303,179.7 306,179.6 309,179.7 312,178.8 315,181.3 318,180.5 321,181.3 324,182.8 327,184.2 330,183.7 333,182.3 336,183.7 339,184.1 342,183.7 345,185.9 348,186.9 351,186.8 354,187.4 357,188.1 360,188.6 363,190.3 366,192.6 369,193.4 372,193.1 375,194 378,194.6 381,193.8 384,194.2 387,195.6 390,195 393,194 396,192.7 399,192 402,190.5 405,191.3 408,192.2 411,192.1 414,192.1 L411,318 Z\" fill=\"url(#sr-g2)\"/><ellipse class=\"mist\" cx=\"90\" cy=\"206\" rx=\"130\" ry=\"13\" filter=\"url(#sr-mist)\"/><path d=\"M0,318 L0,267.5 3,265.2 6,263.4 9,264.8 12,264.7 15,265.3 18,265.1 21,265.4 24,262.9 27,261.8 30,263.5 33,263.3 36,262.8 39,262.8 42,263.2 45,262.2 48,260.4 51,262.1 54,260.9 57,261.3 60,262.4 63,260.6 66,259.3 69,258.3 72,257.2 75,256.4 78,257 81,257.2 84,257.5 87,255.5 90,255.8 93,254.9 96,254.5 99,254.4 102,256.1 105,256.7 108,254.9 111,254.7 114,254.2 117,252.7 120,252.1 123,252.4 126,252 129,248.7 132,248.2 135,246.7 138,243.6 141,243.6 144,244.2 147,242.4 150,239.9 153,239.8 156,236.3 159,235 162,233 165,232.5 168,231.4 171,227.5 174,226.1 177,222.3 180,219.1 183,217.1 186,215.2 189,210.5 192,208.5 195,205 198,200.3 201,195.8 204,194.5 207,192.3 210,188.3 213,184.9 216,183.1 219,177.2 222,172.4 225,169.8 228,168.5 231,164.9 234,165.3 237,163.8 240,160.2 243,156.9 246,156.9 249,154.5 252,152.9 255,152.3 258,150.6 261,147 264,143.9 267,142.1 270,138.7 273,135.3 276,134.9 279,132.3 282,125.9 285,122.3 288,119.4 291,115.4 294,110.9 297,108.1 300,105 303,99.7 306,96.2 309,91.8 312,89.5 315,86.4 318,86.1 321,89.4 324,90.1 327,93 330,97.4 333,100.1 336,105.6 339,111 342,115.7 345,117.7 348,122.8 351,126.6 354,128.6 357,133.4 360,139.1 363,144 366,147.3 369,151.4 372,155.5 375,158.6 378,163.2 381,169.3 384,172.8 387,175.3 390,179.5 393,182.9 396,184.9 399,189 402,193.7 405,195.9 408,197.5 411,200.4 414,202.4 L411,318 Z\" fill=\"url(#sr-g3)\"/><ellipse class=\"mist\" cx=\"352\" cy=\"246\" rx=\"110\" ry=\"12\" filter=\"url(#sr-mist)\" opacity=\".8\"/><path d=\"M0,318 L0,266 3,264.4 6,266.1 9,266.9 12,266 15,265.7 18,266.1 21,263.1 24,262.2 27,261.7 30,263.1 33,260.9 36,262.6 39,261.4 42,260.3 45,260.1 48,261.2 51,263.5 54,263.8 57,264.1 60,265.2 63,264.3 66,262.6 69,263.9 72,265.3 75,265 78,267 81,266.7 84,264.5 87,265.4 90,265.8 93,267.2 96,268.1 99,269.5 102,270.9 105,270.1 108,270.8 111,272.3 114,272.7 117,274.6 120,275.7 123,275.3 126,273.9 129,274.6 132,275.1 135,274.1 138,274.2 141,275.8 144,276.1 147,274.5 150,274.5 153,273.9 156,272.4 159,274.1 162,276.6 165,274.7 168,274.4 171,274.4 174,273.8 177,271.9 180,272.6 183,272.8 186,272.5 189,270.4 192,270.6 195,267.9 198,267.2 201,267.6 204,268.4 207,267.2 210,268.1 213,268.1 216,267.4 219,266.6 222,268.1 225,268.8 228,269.6 231,269.6 234,271.7 237,269.1 240,269.2 243,270.9 246,270.7 249,270.2 252,272.5 255,272.6 258,270.2 261,270.3 264,272.1 267,273.4 270,273.7 273,274.4 276,274.7 279,273.4 282,273.9 285,276 288,275.7 291,274.8 294,276 297,276.2 300,274.5 303,272.9 306,273 309,271.7 312,271.8 315,271.8 318,271.4 321,270.5 324,269.7 327,269 330,269.3 333,268.5 336,271.1 339,270.7 342,269 345,269.6 348,269.4 351,268.1 354,267.5 357,268.8 360,269 363,265.9 366,266.2 369,265.8 372,263.9 375,263.5 378,265.9 381,265.5 384,264.2 387,264.7 390,264.9 393,265.1 396,266.7 399,268.8 402,269.5 405,270 408,271.3 411,270.7 414,268.8 L411,318 Z\" fill=\"url(#sr-g4)\"/>";
+    var WAY = [[26.0,286.0],[28.6,285.3],[31.8,284.2],[35.6,282.9],[39.9,281.5],[44.6,280.0],[49.5,278.4],[54.6,276.9],[59.6,275.5],[64.6,274.2],[69.4,273.2],[73.9,272.4],[78.0,272.0],[81.7,272.0],[85.2,272.5],[88.6,273.3],[91.9,274.3],[95.0,275.5],[98.1,276.8],[101.2,278.1],[104.4,279.2],[107.6,280.2],[110.9,280.9],[114.4,281.2],[118.0,281.0],[121.9,280.4],[125.9,279.5],[130.1,278.3],[134.4,276.9],[138.7,275.3],[143.1,273.6],[147.5,271.7],[151.9,269.7],[156.1,267.8],[160.2,265.8],[164.2,263.8],[168.0,262.0],[171.7,260.2],[175.6,258.3],[179.5,256.3],[183.3,254.3],[187.1,252.3],[190.8,250.2],[194.2,248.1],[197.3,246.0],[200.2,244.0],[202.6,241.9],[204.6,239.9],[206.0,238.0],[206.7,236.1],[206.5,234.2],[205.7,232.3],[204.4,230.4],[202.7,228.6],[200.9,226.8],[199.1,224.9],[197.4,223.1],[196.1,221.3],[195.3,219.5],[195.2,217.8],[196.0,216.0],[197.6,214.3],[199.9,212.6],[202.7,210.9],[205.9,209.2],[209.5,207.5],[213.4,205.9],[217.4,204.2],[221.4,202.6],[225.4,201.0],[229.2,199.3],[232.8,197.7],[236.0,196.0],[239.1,194.3],[242.3,192.7],[245.5,191.0],[248.8,189.3],[252.0,187.7],[255.1,186.0],[258.0,184.3],[260.7,182.7],[263.1,181.0],[265.2,179.3],[266.8,177.7],[268.0,176.0],[268.5,174.3],[268.3,172.7],[267.5,171.0],[266.3,169.4],[264.8,167.8],[263.1,166.1],[261.5,164.5],[259.9,162.8],[258.7,161.1],[257.8,159.4],[257.6,157.7],[258.0,156.0],[259.2,154.2],[260.9,152.4],[263.1,150.6],[265.6,148.8],[268.5,147.0],[271.5,145.1],[274.6,143.3],[277.7,141.4],[280.7,139.5],[283.5,137.7],[285.9,135.8],[288.0,134.0],[289.7,132.2],[291.2,130.3],[292.6,128.5],[293.8,126.7],[294.9,124.9],[295.9,123.1],[296.8,121.2],[297.8,119.4],[298.7,117.6],[299.7,115.7],[300.8,113.9],[302.0,112.0],[303.3,110.1],[304.7,108.0],[306.2,105.8],[307.8,103.6],[309.3,101.4],[310.9,99.2],[312.4,97.1],[313.8,95.1],[315.1,93.3],[316.2,91.6],[317.2,90.2],[318.0,89.1]], WAYL = null;
+    function wayAt(f) {          // the place at a share f of the way: [x, y, the next point]
+        if (!WAYL) { WAYL = [0]; for (var n = 1; n < WAY.length; n++) WAYL.push(WAYL[n - 1] + Math.hypot(WAY[n][0] - WAY[n - 1][0], WAY[n][1] - WAY[n - 1][1])); }
+        var s = Math.max(0, Math.min(1, f)) * WAYL[WAYL.length - 1], i = 1; while (i < WAYL.length - 1 && WAYL[i] < s) i++;
+        var k = (s - WAYL[i - 1]) / (WAYL[i] - WAYL[i - 1] || 1), a = WAY[i - 1], b = WAY[i];
+        return [Math.round((a[0] + (b[0] - a[0]) * k) * 10) / 10, Math.round((a[1] + (b[1] - a[1]) * k) * 10) / 10, i];
     }
-    // the four levels as bars out of 50, the pass mark on each
+    function heroHtml(P, s, cur) {
+        var key = tday(), D = gap(P.start, P.exam), f = gap(P.start, key) / D, h = wayAt(f), line = function(a) { return 'M' + a.map(function(q) { return q[0] + ',' + q[1]; }).join(' L'); }, begun = f > 0.004;
+        return '<div class="sr-hero"><svg viewBox="0 0 411 318" role="img" aria-label="試験日までの道。いまは第' + cur.no + '期 ' + cur.name + '">' + SCENE + '<path class="sr-way" d="' + line([h].concat(WAY.slice(h[2]))) + '"/>' +
+            (begun ? '<path class="sr-walk" d="' + line(WAY.slice(0, h[2]).concat([h])) + '"/>' : '') +
+            s.map(function(x) { var q = wayAt(gap(P.start, x.from) / D); return '<g class="sr-stop' + (x.no <= cur.no ? ' on' : '') + '" transform="translate(' + q[0] + ',' + q[1] + ')"><circle r="10.5"/><text y="4.1">' + NUM.charAt(x.no - 1) + '</text></g>'; }).join('') +
+            (begun && gap(cur.from, key) > 0 ? '<circle class="sr-here" cx="' + h[0] + '" cy="' + h[1] + '" r="6.5"/>' : '') + '</svg>' +
+            '<div class="sr-left"><small>' + md(parseYmd(P.exam)) + 'の試験まで</small><b>' + gap(key, P.exam) + '</b><i>日</i></div></div>';
+    }
+    // Every day of the plan as a square, a column a week (Monday on top) and a space between the periods: how much of the day was
+    // done (three shades), nothing done (empty), a day off (a dot), today (red), 模擬試験 to come (an outline), the test (a red dot)
+    function daysHtml(P, s, cur) {
+        var key = tday(), m0 = mondayOf(parseYmd(P.start)), D = gap(P.start, P.exam), off = gap(dateKey(m0), P.start), nW = Math.floor((D + off) / 7) + 1, G = 8, out = '', at = {}, first = parseYmd(P.start);
+        var cw = Math.min(18, (379 - G * (s.length - 1)) / nW), cs = cw * 0.79, r2 = function(v) { return Math.round(v * 100) / 100; }, wk = [];
+        for (var w = 0; w < nW; w++) { var k0 = dateKey(addDays(m0, w * 7)), ph = phaseOf(P, k0 < P.start ? P.start : k0 >= P.exam ? s[s.length - 1].to : k0); wk.push(ph.no - 1); if (at[ph.no] === undefined) at[ph.no] = w; }
+        for (var i = 0; i <= D; i++) {
+            var d = addDays(first, i), k = dateKey(d), c = Math.floor((i + off) / 7), y = 24 + (i + off) % 7 * cw, x = c * cw + wk[c] * G, R = P.days[k], n = R && R.t ? R.t.length : 0, did = R ? R.k || 0 : 0;
+            if (k === P.exam) { out += '<circle class="e" cx="' + r2(x + cs / 2) + '" cy="' + r2(y + cs / 2) + '" r="' + r2(cs / 2 + 1.6) + '"/>'; }
+            else {
+                var part = n && did ? (did >= n ? 3 : did / n >= 0.5 ? 2 : 1) : 0, cl = part ? 'd' + part : k === key ? '' : (R ? R.rest : isRest(P, k)) ? 'r' : k < key ? 'x' : mockDay(P, k) ? 'k' : 'f', e = cl === 'x' || cl === 'k' ? 0.7 : cl === 'r' ? cs * 0.32 : 0;
+                var rect = function(cl, e) { out += '<rect class="' + cl + '" x="' + r2(x + e) + '" y="' + r2(y + e) + '" width="' + r2(cs - 2 * e) + '" height="' + r2(cs - 2 * e) + '" rx="' + r2(Math.min(2, cs * 0.2)) + '"/>'; };
+                if (cl) rect(cl, k === key ? 2.6 : e);
+                if (k === key) rect('t', 1);          // (today: the red outline, with what is done inside it)
+            }
+            if (d.getDate() === 1) { var right = x > 355; out += '<text class="m"' + (right ? ' text-anchor="end"' : '') + ' x="' + r2(right ? 379 : x) + '" y="' + r2(24 + 7 * cw + 9) + '">' + (d.getMonth() + 1) + '月</text>'; }
+        }
+        s.forEach(function(x) { var c = at[x.no]; if (c !== undefined) out += '<text class="n' + (x.no === cur.no ? ' on' : '') + '" x="' + r2(c * cw + (x.no - 1) * G) + '" y="14">' + NUM.charAt(x.no - 1) + '</text>'; });
+        var short = function(k) { var d = parseYmd(k); return (d.getMonth() + 1) + '/' + d.getDate(); };
+        return '<div class="sr-days"><svg viewBox="0 0 379 ' + Math.ceil(24 + 7 * cw + 13) + '" role="img" aria-label="試験日までの毎日">' + out + '</svg></div>' +
+            '<div class="sr-ph">' + s.map(function(x) { return '<div class="' + (x.no === cur.no ? 'on' : x.no < cur.no ? 'was' : '') + '"><span aria-label="第' + x.no + '期">' + NUM.charAt(x.no - 1) + '</span><span>' + x.name + '</span><span>' + short(x.from) + ' – ' + short(x.to) + '</span></div>'; }).join('') + '</div>';
+    }
+    // the four levels as a diamond, 50 at its corners, the pass mark inside it
+    function diamondHtml(P) {
+        var L = P.lv, cx = 189.5, cy = 128, r = 104, V = ['k', 'r', 'g', 'v'].map(function(a) { return Math.round(L[a]); }), nm = ['漢字', '読解', '文法', '語彙'];
+        var pt = function(i, v) { return [[cx, cy - r * v / 50], [cx + r * v / 50, cy], [cx, cy + r * v / 50], [cx - r * v / 50, cy]][i].map(function(n) { return Math.round(n * 10) / 10; }); }, poly = function(c, v) { return '<polygon class="' + c + '" points="' + v.map(function(x, i) { return pt(i, x).join(','); }).join(' ') + '"/>'; };
+        var side = function(i, x, a) { return '<text class="ln" x="' + x + '" y="' + (cy - 6) + '" text-anchor="' + a + '">' + nm[i] + '</text><text class="lv" x="' + x + '" y="' + (cy + 17) + '" text-anchor="' + a + '">' + V[i] + '</text>'; }, top = function(i, y) { return '<text class="ln" x="' + (cx + 16) + '" y="' + y + '">' + nm[i] + ' <tspan class="lv">' + V[i] + '</tspan></text>'; };
+        return '<div class="sr-hd"><h3>レベル</h3><span>ぜんたい<b>' + lvAll(L) + '</b>/ 50</span></div><div class="sr-lv"><svg viewBox="0 0 379 240" role="img" aria-label="' + V.map(function(v, i) { return nm[i] + ' ' + v; }).join('、') + '。合格の目安 ' + LV_PASS + '">' +
+            [10, 20, 30, 40, 50].map(function(v) { return poly('gr', [v, v, v, v]); }).join('') + '<path class="gr" d="M' + cx + ',' + (cy - r) + ' V' + (cy + r) + ' M' + (cx - r) + ',' + cy + ' H' + (cx + r) + '"/>' + poly('ar', V) + poly('pa', [LV_PASS, LV_PASS, LV_PASS, LV_PASS]) +
+            V.map(function(v, i) { var q = pt(i, v); return '<circle class="dt" cx="' + q[0] + '" cy="' + q[1] + '" r="4"/>'; }).join('') + top(0, 30) + side(1, cx + r + 12, 'start') + top(2, cy + r - 2) + side(3, cx - r - 12, 'end') + '</svg>' +
+            '<div class="sr-lg"><span><i></i>いま</span><span><i class="p"></i>合格の目安 ' + LV_PASS + '</span></div></div>' +
+            '<details class="sr-how"><summary>レベルの見かた<i class="sr-ch" aria-hidden="true">›</i></summary><p class="sr-tx">レベルは1から50までです。合格の目安（レベル' + LV_PASS + '）は、模擬試験で' + PASS + '%ほどになるレベルです。問題集・クイズ・模擬試験の答えで、毎日すこしずつ上がり下がりします。' + (P.lv0 ? 'はじめのレベルは' + lvAll(P.lv0) + 'でした。' : '') + '</p></details>';
+    }
+    // the four levels as bars out of 50, the pass mark on each (the result of the 実力チェック)
     function levelHtml(L) {
         return '<div class="sp-mk sp-lv">' + AREAS.map(function(a) { var v = Math.round(L[a[0]]); return '<span>' + a[1] + '</span><div class="sp-mk-t"><u style="width:' + (v * 2) + '%"></u><s style="left:' + (LV_PASS * 2) + '%"></s></div><b>' + v + '</b>'; }).join('') + '</div>';
-    }
-    // the weeks of the plan so far, the newest first, a card a period: a square a day (how much of the day was done; days to
-    // come are outlines), and at the end the 模擬試験 of that week or the days studied
-    function weeksHtml(P) {
-        var key = tday(), first = mondayOf(parseYmd(P.start)), nW = Math.round((mondayOf(new Date()) - first) / 604800000), out = '', open = null, tests = [];
-        Object.keys(mockHist).forEach(function(id) { (Array.isArray(mockHist[id]) ? mockHist[id] : []).forEach(function(h) { if (h && h.t && h.n) tests.push(h); }); });
-        for (var w = nW; w >= 0; w--) {
-            var mon = addDays(first, w * 7), mk = dateKey(mon), ph = phaseOf(P, mk < P.start ? P.start : mk), sq = '', did = 0, plan = 0, test = null;
-            for (var i = 0; i < 7; i++) {
-                var k = dateKey(addDays(mon, i)), R = P.days[k], n = R && R.t ? R.t.length : 0, d = R ? R.k || 0 : 0;
-                if (k < P.start || k >= P.exam) { sq += '<i class="o"></i>'; continue; }
-                if (k > key) { sq += '<i class="f"></i>'; continue; }
-                if (!(R ? R.rest : isRest(P, k))) { plan++; if (d > 0) did++; }
-                sq += '<i' + (n && d ? ' class="l' + (d >= n ? 3 : d / n >= 0.5 ? 2 : 1) + '"' : '') + '></i>';
-            }
-            tests.forEach(function(h) { var hk = dateKey(new Date(h.t)); if (hk >= mk && hk <= dateKey(addDays(mon, 6))) test = h; });
-            if (open !== ph.no) { out += (open === null ? '' : '</div>') + '<div class="stats-group-head">' + phaseName(ph) + '</div><div class="stat-card">'; open = ph.no; }
-            out += '<div class="sp-wk' + (w === nW ? ' on' : '') + '"><span>第' + (w + 1) + '週<br>' + (mon.getMonth() + 1) + '/' + mon.getDate() + '〜</span><div class="sp-sq" aria-hidden="true">' + sq + '</div><span>' +
-                (test ? '模試 ' + Math.round(test.ok / test.n * 100) + '%' : w === nW ? '今週' : did + ' / ' + plan + '日') + '</span></div>';
-        }
-        return out + (open === null ? '' : '</div>');
     }
     var tab = 'today';
     function page(which) {
@@ -846,15 +885,10 @@ window.MogiStudyPath = (function() {
         var T = now(P), R = T.R, ph = phaseOf(P, tday()), left = gap(tday(), P.exam), total = T.list.reduce(function(n, s) { return n + s.min; }, 0), body;
         var offer = R.miss > 0 && !R.lc && !R.rest && R.t[0] !== 'mock' && T.k === 0;
         if (tab === 'all') {
-            var pace = paceHtml(P, R), mocks = mockHtml(P);
-            body = '<div class="stat-card">' + roadHtml(P) + '</div>' +
-                (isAuto(P) ? '<div class="stats-group-head">レベル</div><div class="stat-card"><div class="sp-lvall">いまのレベル <b>' + lvAll(P.lv) + '</b> / 50' + (P.lv0 ? '<span>はじめは ' + lvAll(P.lv0) + '</span>' : '') + '</div>' + levelHtml(P.lv) +
-                    '<p class="sp-note">たての線は合格の目安（レベル' + LV_PASS + '：模擬試験で' + PASS + '%ほどになるレベル）です。レベルは、毎日の答えと模擬試験で上がり下がりします。</p></div>' : '') + weeksHtml(P) +
-                (mocks ? '<div class="stats-group-head">模擬試験</div><div class="stat-card">' + mocks + '</div>' : '') +
-                '<div class="stats-group-head">これから</div><div class="stat-card">' + events(P).map(function(e) {
-                    return '<div class="sp-ev"><b>' + mdw(parseYmd(e[0])) + '</b><span>' + escapeHtml(e[1]) + '</span></div>';
-                }).join('') + '<p class="sp-note">聴解はこのアプリにありません。別に時間をとってください。</p></div>' +
-                (pace ? '<div class="stats-group-head">ペース</div><div class="stat-card">' + pace + '</div>' : '');
+            var s = spans(P), nm = nextMock(P);
+            body = '<div class="sr">' + heroHtml(P, s, ph) + daysHtml(P, s, ph) + (isAuto(P) ? diamondHtml(P) : '') +
+                '<h3>これまでとこれから</h3><div class="sr-rows">' + mockHtml(P) + (nm ? row('次の模擬試験', mdw(parseYmd(nm[0]))) : '') + paceHtml(P, R) + '</div>' +
+                '<p class="sr-tx" style="margin-top:14px">聴解はこのアプリにありません。別に時間をとってください。</p><button class="sr-act sp-edit">計画を変える</button></div>';
         } else body = '<div class="stat-card"><div class="sp-top">' + ring(T, 96) + '<div class="sp-tx"><div class="sp-g">' + goalHtml(T) + '</div>' + weekSvg(P) +
             '<div class="sp-me">試験まで <b>' + left + '日</b>・' + phaseName(ph) + '</div>' + (isAuto(P) ? '<div class="sp-me">いまのレベル <b>' + lvAll(P.lv) + '</b> / 50</div>' : '') + '</div></div>' +
             (T.next && !offer ? '<button class="practice-btn sp-go">' + (T.k ? 'つづける' : 'はじめる') + '：' + escapeHtml(T.next.short) + '</button>' : '') + '</div>' +
@@ -868,7 +902,7 @@ window.MogiStudyPath = (function() {
             }).join('') + '</div>');
         show('<div class="pg-head"><h2>合格への道</h2><button class="pg-act sp-back">もどる</button></div>' +
             '<div class="sp-tabs" role="tablist">' + [['today', '今日'], ['all', '全体']].map(function(x) { return '<button role="tab" class="sp-tab' + (tab === x[0] ? ' on' : '') + '" data-tab="' + x[0] + '" aria-selected="' + (tab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-            body + '<button class="practice-btn sub sp-edit">計画を変える</button>');
+            body + (tab === 'all' ? '' : '<button class="practice-btn sub sp-edit">計画を変える</button>'));
         on('.sp-back', function() { returnHome(); });
         quizContainer.querySelectorAll('.sp-tab').forEach(function(b) { b.addEventListener('click', function() { page(b.getAttribute('data-tab')); }); });
         on('.sp-edit', function() { form = null; setup(); });
