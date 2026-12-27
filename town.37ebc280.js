@@ -10352,9 +10352,9 @@ ctx.globalAlpha=GA;
 }
 function townHeron3(ctx,x,y,k,o,fly,tint,el){
 var g=birdG(),p,u,key;
-if(fly){var gl=!!o.glide;u=gl?0:((Math.round(Math.atan2(-(o.dth||0),((o.th||0)-0.05)/0.8)/TAU*10)%10)+10)%10;p={grey:true,fly:1,ph:u/10*TAU,glide:gl?1:0,land:0,spread:1,t:1,R:1.0};key='f'+(gl?'g':u);}
-else{var st=o.step===undefined||o.step===null?null:((Math.round(o.step/TAU*12)%12)+12)%12;p={grey:true,t:1,ext:tcQ(0.4+0.6*(o.ext===undefined?0.5:o.ext),8),strike:tcQ(o.strike,6),step:st===null?null:st/12*TAU,blink:1,R:0.75};key=['s',p.ext,p.strike,st].join(',');}
-townCrit(ctx,g,'heron',x,y,k,fly?(el===undefined?-(o.psi||0):(o.psi||0)):(o.face||1)>0?-0.2:Math.PI+0.2,1.55,p,key,tint,fly?el:0.2);   // (on its feet it is seen a little more from the side than the town, so that its neck and legs show)
+if(fly){var gl=!!o.glide;u=gl?0:((Math.round(Math.atan2(-(o.dth||0),((o.th||0)-0.05)/0.8)/TAU*10)%10)+10)%10;p={grey:true,fly:1,ph:u/10*TAU,glide:gl?1:0,land:0,spread:1,t:1,R:1.5};key='f'+(gl?'g':u);}
+else{var st=o.step===undefined||o.step===null?null:((Math.round(o.step/TAU*12)%12)+12)%12;p={grey:true,t:1,ext:tcQ(0.4+0.6*(o.ext===undefined?0.5:o.ext),8),strike:tcQ(o.strike,6),step:st===null?null:st/12*TAU,blink:1,R:1.15};key=['s',p.ext,p.strike,st].join(',');}
+townCrit(ctx,g,'heron',x,y,k,fly?(el===undefined?-(o.psi||0):(o.psi||0)):(o.face||1)>0?-0.2:Math.PI+0.2,1,p,key,tint,fly?el:0.2);   // (on its feet it is seen a little more from the side than the town, so that its neck and legs show)
 }
 // the insects: larger than life, as the birds are, or they could not be seen at all
 var TOWN_BF={white:['white',0.17,1.1],yellow:['yellow',0.16,1.05],shijimi:['shijimi',0.11,0.8],ageha:['ageha',0.25,1.6],kuro:['kuro',0.26,1.65],aosuji:['aosuji',0.21,1.4],asagi:['asagi',0.26,1.6]};
@@ -14999,7 +14999,7 @@ if(!cur||dead)return;
 var g=cur.geo,t=clock,ctx=fv.getContext('2d'),sc=fv.width/g.W;
 var st=saveState();
 try{
-AQ=aq;W=g.W;H=g.H;CAM=g.cam;KS=g.KS;MODE='n';F=g.F;SEA=g.SEA;LIT=g.LIT;setLight(LIT);FOLK_SC=sc;BIRD_G=g;g.tNow=t;
+AQ=aq;W=g.W;H=g.H;CAM=g.cam;KS=g.KS;MODE='n';F=g.F;SEA=g.SEA;LIT=g.LIT;setLight(LIT);FOLK_SC=sc;BIRD_G=g;g.tNow=t;if(AT.crit&&AT.crit.begin)AT.crit.begin(3);
 ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,fv.width,fv.height);
 var motion=!still;
 if(dbgSwayOnly){if(swayFx&&motion){if(swayFx.dirty)drawSwayLayer(swayFx);swayBase(true);}return;}
