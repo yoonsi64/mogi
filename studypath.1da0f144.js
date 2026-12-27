@@ -337,7 +337,7 @@ window.MogiStudyPath = (function() {
     // where it stands inside its 難易度 (metascore.*.js; 35, 65 and 90 are the cuts between 難易度 2, 3, 4 and 5), and its level
     // runs across the ten levels of that 難易度 instead of sitting in their middle: 難度 35 → 29, 50 → 34, 65 → 39, 90 → 49.
     // A question that was not measured (the older half of the banks, all of 難易度 1 and 2, the 教材) stays in the middle.
-    var META_SRC = 'metascore.1e441c72.js', META = null, metaWait = null, META0 = { w: {}, f: {}, c: {}, p: {}, q: {}, x: {}, u: {}, pb: {} };          // (x: what the 実力チェック does not ask: { w, f, c, q } by the same keys; u: what it asks only when nothing else is near, its 難度 not being well measured: { w, f, c, p, q })
+    var META_SRC = 'metascore.eeb3e9c5.js', META = null, metaWait = null, META0 = { w: {}, f: {}, c: {}, p: {}, q: {}, x: {}, u: {}, pb: {} };          // (x: what the 実力チェック does not ask: { w, f, c, q } by the same keys; u: what it asks only when nothing else is near, its 難度 not being well measured: { w, f, c, p, q })
     function metaLoad(cb) {
         if (META) { cb(); return; }
         if (metaWait) { metaWait.push(cb); return; }
@@ -1305,6 +1305,8 @@ window.MogiStudyPath = (function() {
     // the 文型), a range of 難度, and what the list adds (with or without a 難度, 難易度, N1 / N2). A bank list draws at most DV_MAX rows.
     var dv = { tab: '', kind: 'y', sort: 'hi', wait: 0, q: '', lo: '', hi: '', st: 'all', mk: 'all', nl: 'all', t: 0 }, DV_MAX = 2000;
     var DV_NOTE = '難度は0〜100（本試験の問題とくらべた位置。35・65・90が難易度2・3・4・5の境目）。';
+    // a 文章の文法: its 難度 is the mean of its blanks', so passages stand closer together than single questions; its 難易度 is cut among the real papers' passages (pc)
+    function dvPassNote() { var c = (META || META0).pc; return c && c.length === 4 ? '文章の文法の難度は空欄の平均で、難易度は本試験の文章とくらべて決めます（難度 ' + c.map(function(v) { return Math.round(v); }).join('・') + ' が難易度2・3・4・5の境目）。' : ''; }
     function dvBand(m) { return m < 35 ? 2 : m <= 65 ? 3 : m <= 90 ? 4 : 5; }
     function dvSel(cls, opts, cur, label) { return '<select class="' + cls + '" aria-label="' + label + '">' + opts.map(function(o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; }
     function dvStyle() {
@@ -1346,7 +1348,7 @@ window.MogiStudyPath = (function() {
                     var show = (dv.st === 'all' || (dv.st === 'has' ? row._m >= 0 : dv.st === 'x' ? row._x : row._m < 0 && !row._x)) && ok(row._m, function() { return row._t || (row._t = row.textContent.toLowerCase()); });
                     row.style.display = show ? '' : 'none'; if (show) { n++; if (row._m >= 0) { sum += row._m; k++; } }
                 });
-                info.textContent = '該当 ' + n + '問' + (k ? '・難度の平均 ' + Math.round(sum / k) + '（' + k + '問）' : '') + '。' + DV_NOTE;
+                info.textContent = '該当 ' + n + '問' + (k ? '・難度の平均 ' + Math.round(sum / k) + '（' + k + '問）' : '') + '。' + DV_NOTE + dvPassNote();
                 if (cnt) cnt.textContent = n + ' /' + total;
             };
             dvBind(v, run); run();
@@ -1372,7 +1374,7 @@ window.MogiStudyPath = (function() {
                 var key = dv.kind === 'f' ? x[1] : x[1] + x.slice(2, 6).join('') + x[6], m = MT[dv.kind][fnv(key)];
                 rows.push([x[0], m >= 0 ? m : -1, escapeHtml(e.n), dv.kind === 'f' ? escapeHtml(x[1]).replace('（　　）', '<u>' + escapeHtml(x[2]) + '</u>') : escapeHtml((x[1] || '') + ' ' + x.slice(2, 6).join(' / ') + ' ' + (x[6] || '')), 0, '']);
             }); });
-            var gap = function(r) { return r[1] < 0 ? -1 : Math.abs(dvBand(r[1]) - Math.max(2, r[0])); }, unit = !W && dv.kind === 'p' ? '編' : '問';
+            var pcut = !W && dv.kind === 'p' && MT.pc && MT.pc.length === 4 ? MT.pc : null, gap = function(r) { return r[1] < 0 ? -1 : pcut ? Math.abs((r[1] < pcut[0] ? 1 : r[1] < pcut[1] ? 2 : r[1] <= pcut[2] ? 3 : r[1] <= pcut[3] ? 4 : 5) - r[0]) : Math.abs(dvBand(r[1]) - Math.max(2, r[0])); }, unit = !W && dv.kind === 'p' ? '編' : '問';          // (a passage's mark is cut among passages: pc)
             body.innerHTML = '<div class="df-tabs"><button data-m="q">問題</button><button data-m="p">文章</button><button data-b="w"' + (W ? ' class="on"' : '') + '>語彙</button><button data-b="g"' + (W ? '' : ' class="on"') + '>文型</button></div>' +
                 '<div class="df-filters">' + dvSel('dv-kind', kinds.map(function(k) { return [k, escapeHtml(name(k))]; }), dv.kind, '問題の種類') + dvSel('dv-sort', [['hi', '難度が高い順'], ['lo', '難度が低い順'], ['gap', '難易度との差が大きい順']], dv.sort, '並べ方') + '</div>' +
                 dvFindHtml(W ? '語・文' : '文型・文', dvSel('dv-mk', [['all', '難易度すべて'], [1, '難易度1'], [2, '難易度2'], [3, '難易度3'], [4, '難易度4'], [5, '難易度5']], dv.mk, '難易度') + (W ? dvSel('dv-nl', [['all', 'N1・N2'], [1, 'N1'], [2, 'N2']], dv.nl, 'レベル') : '')) + '<div class="dv-list"></div>';
@@ -1382,7 +1384,7 @@ window.MogiStudyPath = (function() {
                 var hit = rows.filter(function(r) { return (dv.mk === 'all' || r[0] === +dv.mk) && (!W || dv.nl === 'all' || r[4] === +dv.nl) && ok(r[1], function() { if (!r[5]) { tmp.innerHTML = r[2] + ' ' + r[3]; r[5] = tmp.textContent.toLowerCase(); } return r[5]; }); });
                 hit.sort(dv.sort === 'lo' ? function(a, b) { return (a[1] < 0) - (b[1] < 0) || a[1] - b[1]; } : dv.sort === 'gap' ? function(a, b) { return gap(b) - gap(a) || b[1] - a[1]; } : function(a, b) { return b[1] - a[1]; });
                 hit.forEach(function(r) { if (r[1] >= 0) { sum += r[1]; n++; } });
-                info.textContent = (W ? '文字・語彙クイズ' : '文型クイズ') + 'の問題。該当 ' + hit.length + unit + (n ? '・難度の平均 ' + Math.round(sum / n) : '') + (hit.length > DV_MAX ? '・はじめの' + DV_MAX + unit + 'を表示' : '') + '。左の数字は難易度（1〜5）。' + DV_NOTE;
+                info.textContent = (W ? '文字・語彙クイズ' : '文型クイズ') + 'の問題。該当 ' + hit.length + unit + (n ? '・難度の平均 ' + Math.round(sum / n) : '') + (hit.length > DV_MAX ? '・はじめの' + DV_MAX + unit + 'を表示' : '') + '。左の数字は難易度（1〜5）。' + (unit === '編' && dvPassNote() ? dvPassNote() : DV_NOTE);
                 list.innerHTML = hit.slice(0, DV_MAX).map(function(r) {
                     return '<details class="df-row" style="--lv:' + DIFF_COLORS[Math.max(1, Math.min(5, r[0])) - 1] + '"><summary><span class="df-lv">' + r[0] + '</span><span class="df-main"><span class="df-meta">' + r[2] + '　<b class="df-md">難度 ' + (r[1] >= 0 ? r[1] : '—') + '</b></span><div class="df-q">' + r[3] + '</div></span></summary></details>';
                 }).join('');
