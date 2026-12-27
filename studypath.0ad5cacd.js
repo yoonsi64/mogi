@@ -799,6 +799,8 @@ window.MogiStudyPath = (function() {
             pills.firstChild.addEventListener('click', function() { go(P, T.next.id); });
         } catch (e) {}
     }
+    // today, for the おみくじ: 'done' when every thing of the day is done, 'todo' when some are left, '' without a plan or on a day off
+    function day() { try { var P = active(), T = P && now(P, true); return !T || T.R.rest || !T.n ? '' : T.k >= T.n ? 'done' : 'todo'; } catch (e) { return ''; } }
     function isOpen() { var el = quizContainer.querySelector('.sp-page'); return !!el && el.offsetParent !== null && navActiveTab() === 'home' && !document.body.classList.contains('in-quiz'); }
     function show(html) { quizContainer.innerHTML = '<div class="sp-page">' + html + '</div>'; window.scrollTo(0, 0); }
     function on(sel, f) { var b = quizContainer.querySelector(sel); if (b) b.addEventListener('click', f); }
@@ -1388,5 +1390,5 @@ window.MogiStudyPath = (function() {
         };
         metaLoad(function() { if (W) vqLoad(draw); else gramLoad(function() { gidxLoad(draw); }); });
     }
-    return { home: home, isOpen: isOpen, close: function() { returnHome(); }, left: left, result: result, devList: devList };
+    return { home: home, day: day, isOpen: isOpen, close: function() { returnHome(); }, left: left, result: result, devList: devList };
 })();

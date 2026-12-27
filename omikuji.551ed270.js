@@ -136,10 +136,13 @@
         return n !== null && n >= 0 && n <= 3;
     }
     function omkToday() { return omkData().days[getTodayDateString()] || null; }
+    // the questions left before it can be drawn: none once the 1日の目標 is reached or, with a plan, all of 合格への道's things for today are done
     function omkGoalLeft() {
-        var rec = dailyStats[getTodayDateString()] || { answered: 0 };
-        return Math.max(0, dailyGoal - rec.answered);
+        var rec = dailyStats[getTodayDateString()] || { answered: 0 }, left = Math.max(0, dailyGoal - rec.answered);
+        return left && omkPlan() === 'done' ? 0 : left;
     }
+    function omkPlan() { return window.MogiStudyPath && MogiStudyPath.day ? MogiStudyPath.day() : ''; }
+    function omkWon() { var rec = dailyStats[getTodayDateString()] || { answered: 0 }; return (rec.answered < dailyGoal ? '今日の分はぜんぶ終わり' : '今日の目標達成') + '、おつかれさまでした。'; }
     function omkDraw() {
         var data = omkData(), key = getTodayDateString();
         if (data.days[key]) return data.days[key];
@@ -882,7 +885,7 @@
         omkAllDays = typeof pastKey === 'string';
         var past = typeof pastKey === 'string' && pastKey !== getTodayDateString();
         var entry = past ? omkData().days[pastKey] : omkToday();
-        if (!entry && (past || omkGoalLeft() > 0)) { if (!past) showToast('あと' + omkGoalLeft() + '問で今日のおみくじが引けます'); return; }
+        if (!entry && (past || omkGoalLeft() > 0)) { if (!past) showToast('あと' + omkGoalLeft() + '問' + (omkPlan() ? '、または今日の分を終えると引けます' : 'で今日のおみくじが引けます')); return; }
         closeOmikuji();
         var o = document.createElement('div');
         o.className = 'omk-overlay';
@@ -904,7 +907,7 @@
         var canMotion = 'DeviceMotionEvent' in window && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
         var body = document.getElementById('omk-body');
         body.innerHTML = '<div class="omk-stage">' +
-            '<p class="omk-lead" id="omk-lead">今日の目標達成、おつかれさまでした。<br>' +
+            '<p class="omk-lead" id="omk-lead">' + omkWon() + '<br>' +
                 (canMotion ? '<b>スマホを振って</b>箱を振りましょう。よく振ったら、逆さにして棒を一本出します。' : '箱をよく振ってから、逆さにして棒を一本出します。') + '</p>' +
             '<div class="omk-boxrow">' +
                 '<button class="omk-box" id="omk-box" aria-label="みくじ箱を振る">' +
@@ -988,7 +991,7 @@
     function omkShowFolded() {
         var body = document.getElementById('omk-body');
         body.innerHTML = '<div class="omk-stage">' +
-            '<p class="omk-lead">今日の目標達成、おつかれさまでした。<br>おみくじを開いてみましょう。</p>' +
+            '<p class="omk-lead">' + omkWon() + '<br>おみくじを開いてみましょう。</p>' +
             '<button class="omk-foldslip" id="omk-foldslip" aria-label="おみくじを開く"><span class="omk-foldslip-title">御神籤</span></button>' +
             '<button class="omk-btn primary" id="omk-unfold">おみくじを開く</button>' +
         '</div>';
@@ -1456,7 +1459,7 @@
         var main = entry ? '今日のおみくじ　<b class="omk-home-rank' + (OMK_TIER[entry.r] === 'bad' ? ' bad' : '') + '">' + entry.r + '</b>'
                  : '<b>今日のおみくじ</b>';
         var sub = entry ? (entry.tied ? '木に結びました・もう一度見る' : entry.kept ? (OMK_OMA_RARE[entry.omaR] ? OMK_OMA_RARE[entry.omaR].name + 'を持っています・もう一度見る' : 'お守りとして持っています・もう一度見る') : '第' + omkKanjiNum(entry.n) + '番・もう一度見る')
-                : left > 0 ? 'あと' + left + '問で引けます（今日の目標を達成すると引けます）' : '目標達成！ おみくじを開きましょう';
+                : left > 0 ? 'あと' + left + '問で引けます（今日の目標' + (omkPlan() ? 'か、合格への道の今日の分' : '') + 'を達成すると引けます）' : 'おみくじを開きましょう';
         var icon = entry && entry.kept ? omkOmamoriSvg(22, entry.s === 'jlpt' ? '合格守' : '学業守', entry.oma || omkOmaKind(), entry.omaR) : '⛩️';
         var kept = !!(entry && entry.kept);
         return '<button class="omk-home ' + state + '" id="omk-home" aria-label="今日のおみくじ">' +
