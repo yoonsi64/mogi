@@ -3138,7 +3138,7 @@
         html.dark .home { --ai: #9dbfe3; --kei: #363b44; }
         .home .home-hello { margin: 0 0 10px; font: 0.88rem/1.5 var(--mincho); color: var(--text-sub); }
         .home .gd-card#gd-card { margin: 0 0 15px; border: 0; border-radius: 0; }
-        .hm-label { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 22px; padding-bottom: 13px; font-family: var(--mincho); color: var(--text-main); }
+        .hm-label { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; padding-bottom: 13px; font-family: var(--mincho); color: var(--text-main); }
         .hm-label *, .hm-line, .hm-line * { font-family: var(--mincho); }
         .hm-label small { display: block; font-size: 0.86rem; line-height: 1.5; white-space: nowrap; }
         .hm-label small.d { font-size: 0.78rem; color: var(--text-sub); }
@@ -3150,9 +3150,14 @@
         .hm-label .w { margin: 7px 0 6px; }
         .hm-label .w.big { font-size: 1.3rem; }
         .hm-label button { display: block; margin: 0; padding: 4px 0; border: 0; background: none; font: 0.9rem/1.4 var(--mincho); color: var(--ai); cursor: pointer; }
-        .exam-quote { justify-self: end; cursor: pointer; font-size: 0.93rem; line-height: 1.75; -webkit-tap-highlight-color: transparent; }
-        .exam-quote span { display: inline-block; }
-        .exam-quote .who { text-align: right; font-size: 0.8rem; color: var(--text-sub); }
+        .exam-quote { display: flex; flex-direction: column; cursor: pointer; font-size: 0.9rem; line-height: 1.75; -webkit-tap-highlight-color: transparent; }
+        .exam-quote span { display: inline-block; text-indent: 0; }
+        .exam-quote.mean > p:first-child { font-size: 1.1rem; line-height: 1.5; letter-spacing: 0.03em; }
+        .exam-quote.big > p:first-child { font-size: 1.32rem; line-height: 1.6; letter-spacing: 0.03em; }
+        .exam-quote .gl { margin-top: 1px; font-size: 0.75rem; line-height: 1.58; color: var(--text-sub); }
+        .exam-quote .gl.br { text-indent: -0.5em; }                     /* (a bracket is half blank: without the blank the edges are level) */
+        .exam-quote .who { margin-top: auto; text-align: right; font-size: 0.8rem; line-height: 1.46; color: var(--text-sub); }      /* level with the date */
+        .exam-quote .who.br { margin-right: -0.4em; }
         .hm-msg { margin: 0 0 13px; font: 0.84rem/1.6 var(--mincho); color: var(--active-blue); word-break: auto-phrase; }
         .home .home-backup { margin: 2px 0 14px; }
         .hm-line { display: flex; align-items: center; gap: 14px; box-sizing: border-box; width: 100%; min-height: 46px; margin: 0; padding: 10px 0; border: 0; border-top: 1px solid var(--kei); border-radius: 0; background: none; font: 0.9rem/1.5 var(--mincho); text-align: left; color: var(--text-main); -webkit-tap-highlight-color: transparent; }

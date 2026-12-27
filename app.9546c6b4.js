@@ -17195,32 +17195,32 @@
 
     // ---------- 試験日カウントダウン ----------
     // Encouraging words from Japanese writers and others, each checked against its source.
-    // gloss = modern Japanese for classical texts.
+    // gloss = what it means or how it went on, in at most 35 characters: shown under a short quote (up to 16 characters; a short one without
+    // it is set larger), with | as well. book = the work, shown after the author.
     // | in a quote: where a line may end, so that it never breaks in the middle of a phrase
     var EXAM_QUOTES = [
         { text: '成長を|欲するものは|まず根を|確かに|おろさなくては|ならぬ。|上に伸びることを|のみ欲するな。|まず下に|食い入ることに|努めよ。',
-          gloss: '上に伸びることばかり望まず、まず根を深く張れ。見えないところで基礎を固めることが、成長の第一歩だ。',
-          who: '和辻哲郎', src: '「木の根」（『偶像再興』）' },
+          who: '和辻哲郎', book: '「木の根」', src: '「木の根」（『偶像再興』）' },
         { text: '小さいことを|重ねることが、|とんでもないところに|行くただひとつの道',
           who: 'イチロー', src: '2004年、メジャーリーグのシーズン最多安打記録を破ったあとの記者会見' },
         { text: '初心|忘るべからず',
-          gloss: '始めたときの気持ちと、未熟だったころの自分を忘れてはならない。',
-          who: '世阿弥', src: '『花鏡』' },
+          gloss: '始めたときの気持ちと、|未熟だったころの|自分を|忘れてはならない。',
+          who: '世阿弥', book: '『花鏡』', src: '『花鏡』' },
         // Short, modern lines
         { text: '憧れるのを|やめましょう。',
-          gloss: 'このあと「今日一日だけは彼らへの憧れを捨てて、勝つことだけ考えていきましょう」と続けた。',
+          gloss: '「今日一日だけは|彼らへの憧れを捨てて、|勝つことだけ|考えていきましょう」',
           who: '大谷翔平', src: '2023年WBC決勝前、ロッカールームでの声出し' },
         { text: '先入観は|可能を|不可能にする',
           who: '大谷翔平', src: '座右の銘を聞かれて、好きな言葉として挙げたもの' },
         { text: '壁というのは、|できる人にしか|やってこない。|超えられる|可能性がある|人にしか|やってこない。',
           who: 'イチロー', src: '' },
         { text: '才能とは、|継続できる|情熱である',
-          who: '羽生善治', src: '『決断力』' },
+          who: '羽生善治', book: '『決断力』', src: '『決断力』' },
         { text: 'VW――|ビジョンと|ワークハード',
-          gloss: '「しっかりしたビジョンをもって、その実現に向けて一生懸命努力すれば、きっと成功するよ」',
+          gloss: 'しっかりした|ビジョンをもち、|その実現に向けて|一生懸命努力する。',
           who: '山中伸弥', src: 'アメリカ留学時代の恩師から学んだ言葉' },
         { text: 'あきらめたら|そこで|試合終了ですよ',
-          who: '安西先生', src: '井上雄彦『SLAM DUNK』' }
+          who: '安西先生', book: '『SLAM DUNK』', src: '井上雄彦『SLAM DUNK』' }
     ];
 
     function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -17259,8 +17259,10 @@
         return (h + examQuoteOffset) % EXAM_QUOTES.length;
     }
     function examQuoteHtml() {
-        var q = EXAM_QUOTES[examQuoteIndex()];
-        return '<div class="exam-quote" id="exam-quote" role="button" tabindex="0" title="タップで次の言葉"><p>' + q.text.split('|').map(function(x) { return '<span>' + x + '</span>'; }).join('') + '</p><p class="who">' + q.who + '</p></div>';
+        var q = EXAM_QUOTES[examQuoteIndex()], short = q.text.replace(/\|/g, '').length < 17, g = short && q.gloss;
+        var ph = function(t) { return t.split('|').map(function(x) { return '<span>' + x + '</span>'; }).join(''); };
+        return '<div class="exam-quote' + (g ? ' mean' : short ? ' big' : '') + '" id="exam-quote" role="button" tabindex="0" title="タップで次の言葉"><p>' + ph(q.text) + '</p>' +
+            (g ? '<p class="gl' + (g[0] === '「' ? ' br' : '') + '">' + ph(g) + '</p>' : '') + '<p class="who' + (q.book ? ' br' : '') + '">' + q.who + (q.book || '') + '</p></div>';
     }
     // Under the garden, like the label beside a picture: the days left on the left (a tap opens the record of results, JLPTの成績), the
     // quote on the right, the line of advice under them.
@@ -17274,21 +17276,11 @@
         return '<div class="hm-label"><div id="home-exam"' + (n === null ? '' : ' role="button" tabindex="0" aria-label="' + (n > 0 ? 'JLPT N1 まであと' + n + '日' : 'JLPT') + '：JLPTの成績を見る"') + '>' + l + '</div>' + examQuoteHtml() + '</div>' +
             (msg ? '<p class="hm-msg">' + msg + '</p>' : '');
     }
-    // the quote as wide as its longest line, so that it stands at the right margin with its author
-    function examQuoteFit() {
-        var q = document.getElementById('exam-quote'), p = q && q.firstChild; if (!p || !p.offsetWidth) return;
-        p.style.width = '';
-        var l = p.getBoundingClientRect().left, w = 0;
-        [].forEach.call(p.children, function(s) { w = Math.max(w, s.getBoundingClientRect().right - l); });
-        if (w) p.style.width = Math.ceil(w) + 'px';
-    }
-    window.addEventListener('resize', examQuoteFit);
     function bindExamQuote() {          // a tap turns to the next quote
         var q = document.getElementById('exam-quote'); if (!q) return;
         var cycle = function() { examQuoteOffset++; q.outerHTML = examQuoteHtml(); bindExamQuote(); };
         q.addEventListener('click', cycle);
         q.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycle(); } });
-        examQuoteFit();
     }
     function bindExamLabel() {
         var setup = document.getElementById('home-exam-setup'), rec = document.getElementById('exam-record'), next = document.getElementById('exam-set-next'), card = document.getElementById('home-exam');
