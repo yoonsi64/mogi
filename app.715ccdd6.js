@@ -16548,6 +16548,10 @@
             blankPopup.classList.contains('active') ||
             definitionPopup.classList.contains('active');
     }
+    // windows that lie over whatever is open (a reading, a question, a page): a statue in 3D, a picture made large, the 文型 sheet, 表紙の柄.
+    // Back closes the one on top, by its own × (the picture: by a tap), and what is under it stays.
+    function navWindows() { return document.querySelectorAll('.ar-3d, .ar-fig-full, #gx-sheet, #cover-sheet.active'); }
+    function navCloseWindow() { var w = navWindows(), v = w[w.length - 1]; (v.querySelector('.ar-3d-close, .gx-sheet-x, .cs-close') || v).click(); }
     function navActiveTab() {
         return navTab || 'home';          // set by setNav: 'home' | 'learn' | 'words' | 'records' | 'settings' (設定 has no button in the bar)
     }
@@ -16558,6 +16562,7 @@
         if (document.body.classList.contains('in-quiz')) d++;
         if (window.MogiStudyPath && MogiStudyPath.isOpen()) d++;          // 合格への道, a page on ホーム
         if (navOverlayOpen()) d++;
+        d += navWindows().length;
         if (scoresOpen()) d += scoreFormOpen() ? 2 : 1;
         if (typeof omkDepth === 'function') d += omkDepth();
         if (pickNow) d++;
@@ -16597,6 +16602,7 @@
     }
     function navBackOneLevel() {
         if (pickNow) { pickClose(true); return; }
+        if (navWindows().length) { navCloseWindow(); return; }
         if (zukanOpen()) { closeZukan(); return; }
         if (fullOpen()) { closeFullView(); return; }
         if (focusOpen()) { closeFocus(); return; }
