@@ -8820,6 +8820,12 @@ if(s<bs){bs=s;best=[x,z];}
 }
 return best;
 }
+function zExitLow(G,R,rad,p,rng){
+var gb=groundAt(W/2,H+12);if(!gb||CAM.yaw)return null;
+var D=zDistFrom(G,'land',rad,p),C=zClear(G,'land'),z=gb.z-0.3,want=p[0]+(rng()-0.5)*7,best=null,bs=1e9;
+for(var x=R.edgeX(z,-1)+1;x<R.edgeX(z,1)-1;x+=0.3){var k=zIdx(G,x,z);if(k<0||D[k]>=1e8||C[k]-G.cs*0.5<rad+0.05||G.CO[k]>0)continue;var s=Math.abs(x-want)+D[k]*0.15;if(s<bs){bs=s;best=[x,z];}}
+return best;
+}
 function rcol(c,g){return rgb(mulc(c,g.tint));}
 var RARE_LAST=null;
 function placeAt(ctx,g,x,y,z,dir,mag){
@@ -11428,7 +11434,8 @@ var G=zGeoReady(R),back=rng()<0.45,lz=back?LZ(6.2+rng()*1.8):LZ(1.6+rng()*2.0),g
 var s1=zPickStop(G,R,'land',0.26*VZR.usagi,rng,function(x,z,p){return-Math.abs(z-lz)*0.6-Math.abs(p.x-g.W*(0.3+rng()*0.4))/g.W*4-(!back&&p.y<g.H*0.45?2:0)-gv(x,z);},null,0.35)||[LX(1),lz];
 var s2=zPickStop(G,R,'land',0.26*VZR.usagi,rng,function(x,z,p){var d=Math.hypot(x-s1[0],z-s1[1]);return-Math.abs(d-2.2)-(!back&&p.y<g.H*0.45?2:0)-gv(x,z);},null,0.35,zDistFrom(G,'land',0.15*VZR.usagi,s1))||[s1[0]+2,s1[1]];
 var A=zExitPick(G,R,'land',0.15*VZR.usagi,s1,0)||zEdge(R,lz,-1,1),sd=A[0]<s1[0]?1:-1;
-var B=zExitPick(G,R,'land',0.15*VZR.usagi,s2,sd,s2[1])||A;
+var B=zExitPick(G,R,'land',0.15*VZR.usagi,s2,sd,s2[1])||A,lw=rng();
+if(lw<0.3||(lw<0.7&&!back&&(P(A[0],0,A[1]).x<g.W/2)===(P(B[0],0,B[1]).x<g.W/2)))B=zExitLow(G,R,0.15*VZR.usagi,s2,rng)||B;else if(lw>0.8)A=zExitLow(G,R,0.15*VZR.usagi,s1,rng)||A;
 var s1b=zPickStop(G,R,'land',0.26*VZR.usagi,rng,function(x,z){var d=Math.hypot(x-s1[0],z-s1[1]),d2=Math.hypot(x-s2[0],z-s2[1]);return-Math.abs(d-0.6)*3-d2*0.2;},[],0.35,zDistFrom(G,'land',0.15*VZR.usagi,s1));
 var feed=s1b?[{to:s1,gait:'hop',v:(1.5)*VZV.usagi,stride:(0.75)*VZ.usagi,act:'feed',dur:2.6,ra:0.6},{to:s1b,gait:'crawl',v:(0.2)*VZV.usagi,stride:(0.2)*VZ.usagi,act:'feed',dur:2.6,ra:0.3}]:[{to:s1,gait:'hop',v:(1.5)*VZV.usagi,stride:(0.75)*VZ.usagi,act:'feed',dur:5.5,ra:0.6}];
 a.W=zWalkPlan(G,'land',0.15*VZR.usagi,A,feed.concat([
@@ -12234,16 +12241,17 @@ return a.flee?trkWalk(a.W,a.id,Math.min(a.flee.t0,a.W.T)).concat(trkWalk(a.flee.
 function trkNight(g,R,day){
 var h=0,i,out=[];for(i=0;i<day.length;i++)h=(h*31+day.charCodeAt(i))|0;
 var rng=mulberry32(h),G=zGeoReady(R),C=zClear(G,'land'),fox=F.fence&&rng()<0.55;
-function way(id,rad,z0,zv,mk){
-var dir=rng()<0.5?1:-1,xs=[LX(-0.8+rng()*2.2),LX(-4.4+rng()*1.8),LX(4.2+rng()*2.4)],p0=zSnap(G,C,rad+0.15,[xs[0],z0]),D=zDistFrom(G,'land',rad,p0),
+function way(id,rad,z0,zv,mk,low){
+var dir=rng()<0.5?1:-1,xs=[LX(0.9+rng()*2.2),LX(-4.4+rng()*1.8),LX(4.2+rng()*2.4)],p0=zSnap(G,C,rad+0.15,[xs[0],z0]),D=zDistFrom(G,'land',rad,p0),
 at=function(x,z){var q=zSnap(G,C,rad+0.1,[x,z]),k=zIdx(G,q[0],q[1]);return k>=0&&D[k]<Math.hypot(q[0]-p0[0],q[1]-p0[1])*1.7+1?q:null;},
-l=at(xs[1],z0+zv*(rng()-0.5)),r=at(xs[2],z0+zv*(rng()-0.5)),A=zExitPick(G,R,'land',rad,l||p0,-1,(l||p0)[1]),B=zExitPick(G,R,'land',rad,r||p0,1,(r||p0)[1]);
+l=at(xs[1],z0+zv*(rng()-0.5)),r=at(xs[2],z0+zv*(rng()-0.5)),A=zExitPick(G,R,'land',rad,l||p0,-1,(l||p0)[1]),B=zExitPick(G,R,'land',rad,r||p0,1,(r||p0)[1]),wo;
+if(low){wo=rng();if(wo<0.75||!B||!A||(P(B[0],0,B[1]).x<W/2)===(P(A[0],0,A[1]).x<W/2)){var B2=zExitLow(G,R,rad,r||p0,rng);if(B2)B=B2;}else if(wo>0.88){A=zExitLow(G,R,rad,l||p0,rng)||A;}}
 if(!A||!B)return;
 var pts=[A,l,p0,r,B].filter(function(q){return q;});if(dir<0)pts.reverse();
 trkWalk(zWalkPlan(G,'land',rad,pts[0],pts.slice(1).map(function(q){return mk(q,q===p0);}),null,0,true),id,1e9).forEach(function(q){out.push(q);});
 }
-function hare(z0){way('usagi',0.15*VZR.usagi,z0,2.4,function(q,mid){return mid?{to:q,gait:'hop',v:2,stride:0.72*VZ.usagi,act:'feed',dur:1,ra:0.6}:{to:q,gait:'hop',v:2.4,stride:0.85*VZ.usagi,ra:0.6};});}
-hare(LZ(-0.4+rng()*2.6));
+function hare(z0,low){way('usagi',0.15*VZR.usagi,z0,2.4,function(q,mid){return mid?{to:q,gait:'hop',v:2,stride:0.72*VZ.usagi,act:'feed',dur:1,ra:0.6}:{to:q,gait:'hop',v:2.4,stride:0.85*VZ.usagi,ra:0.6};},low);}
+hare(LZ(-0.5+rng()*2),true);
 if(fox)way('kitsune',0.22*VZR.kitsune,R.fenceZ-1.3-rng()*1.4,1.2,function(q){return{to:q,gait:'trot',v:1.35*VZV.kitsune,stride:0.6*VZ.kitsune,ra:0.8};});
 else if(rng()<0.6)hare(LZ(6.2+rng()*1.4));
 return out;
@@ -12268,7 +12276,7 @@ bird:[[0.02,0.03,0.034,0.011,0],[0.02,-0.03,0.034,0.011,0],[0.032,0.046,0.02,0.0
    it catches the light. In thin snow the ground shows in it. */
 function trkDraw(ctx,g,q,al,sn){
 var x=q[1],z=q[2],hx=q[3],hz=q[4],p=P(x,0,z),a=P(x+hx*0.1,0,z+hz*0.1),b=P(x-hz*0.1,0,z+hx*0.1),thin=SEA.snow<0.7&&!SEA.melt,
-nk=LIT.id==='night'?0.8:1,c=mixc(mulc(sn,[0.62*nk,0.67*nk,0.8*nk]),mulc(SEA.soil[0],lightTint(1)),thin?0.4:0),hi=sn.map(function(v){return Math.min(255,v*(nk<1?1.22:1.1)+10);}),L=Math.hypot(SUN[0],SUN[2])||1,lx=SUN[0]/L,lz=SUN[2]/L,big=q[5]==='crane'?VZ.tsuru*1.15:q[5]==='bird'?1.5:q[5]==='hare'?VZ.usagi*0.92:VZ.kitsune*0.95;
+nk=LIT.id==='night'?0.46:1,c=mixc(mulc(sn,[0.62*nk,0.67*nk,0.8*nk]),mulc(SEA.soil[0],lightTint(1)),thin?0.4:0),hi=sn.map(function(v){return Math.min(255,v*(nk<1?1.42:1.1)+10);}),L=Math.hypot(SUN[0],SUN[2])||1,lx=SUN[0]/L,lz=SUN[2]/L,big=q[5]==='crane'?VZ.tsuru*1.15:q[5]==='bird'?1.5:q[5]==='hare'?VZ.usagi*0.92:VZ.kitsune*0.95;
 var lf=lx*hx+lz*hz,ls=-lx*hz+lz*hx;   // (the light, in the print's own directions)
 ctx.save();ctx.transform((a.x-p.x)*10*big,(a.y-p.y)*10*big,(b.x-p.x)*10*big,(b.y-p.y)*10*big,p.x,p.y);
 TRP[q[5]].forEach(function(m){
@@ -15381,8 +15389,8 @@ var x=cv.getContext('2d'),s=cv.width/g.W,B=tk.box,life=trkLife(g),nw=Date.now();
 TRK.list=TRK.list.filter(function(q){return nw-q[7]<life*1000;});
 if(B){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';var X0=Math.max(0,Math.floor(B[0]*s)-2),Y0=Math.max(0,Math.floor(B[1]*s)-2),X1=Math.min(cv.width,Math.ceil(B[2]*s)+2),Y1=Math.min(cv.height,Math.ceil(B[3]*s)+2),r=cur.img.width/cv.width;if(X1>X0&&Y1>Y0)x.drawImage(cur.img,X0*r,Y0*r,(X1-X0)*r,(Y1-Y0)*r,X0,Y0,X1-X0,Y1-Y0);}
 tk.box=null;tk.at=clock;
-var L=tk.way&&tk.way.L||[],fall=g.LIT.weather==='snow'?0.7:g.LIT.weather==='blizzard'?0.35:0.85;
-inGeo(g,function(){L.forEach(function(q){trkPut(x,g,s,q,fall);});TRK.list.forEach(function(q){trkPut(x,g,s,q,Math.pow(clamp(1-(nw-q[7])/(life*1000)),0.6));});});
+var L=tk.way&&tk.way.L||[],fall=g.LIT.weather==='snow'?0.7:g.LIT.weather==='blizzard'?0.35:0.85;if(g.light==='night')fall=Math.min(1,fall*1.35);   // (by the light of the lanterns alone they would hardly be seen)
+inGeo(g,function(){L.forEach(function(q){trkPut(x,g,s,q,fall*tk.al);});TRK.list.forEach(function(q){trkPut(x,g,s,q,Math.pow(clamp(1-(nw-q[7])/(life*1000)),0.6));});});
 }
 function trkCol(g,q){   // the picture's own colour round the print
 var w=240,h=Math.max(1,Math.round(240*g.H/g.W)),m=tk.map;
@@ -15399,12 +15407,13 @@ var p=P(q[1],0,q[2]),m=0.75*p.k,B=tk.box;if(!B)tk.box=[p.x-m,p.y-m*0.6,p.x+m,p.y
 }
 function trkTick(g){
 if(!(g.SEA.snow>0.2)||reveal){tk.cur=null;return;}
-if(!cur.depth||!g.rp||!g.rp.Z)return;
+if(!g.rp||!g.rp.Z)return;   // (what stands before them is known: worked out for this picture, or lent by the one before)
 if(tk.cur!==cur){
 tk.cur=cur;tk.box=null;tk.a=null;tk.way=null;
 var way=trkAll(g),c0=cur;
+tk.al=1;
 if(way.L){tk.way=way;trkPaint(g);}
-else{trkPaint(g);idle(function(){if(dead||cur!==c0||tk.cur!==c0)return;try{way.L=inGeo(g,function(){return trkNight(g,g.rp,way.k.split('|')[0]);});TRK.way=way;}catch(e){way.L=[];if(window.console)console.warn('garden: tracks',e);}tk.way=way;trkPaint(g);},3000);}
+else{trkPaint(g);idle(function(){if(dead||cur!==c0||tk.cur!==c0)return;try{way.L=inGeo(g,function(){return trkNight(g,g.rp,way.k.split('|')[0]);});TRK.way=way;}catch(e){way.L=[];if(window.console)console.warn('garden: tracks',e);}tk.way=way;tk.in=clock;tk.al=0.12;trkPaint(g);},3000);}
 }
 if(rare){
 var fw=rare.flee?rare.flee.W:null;
@@ -15416,7 +15425,8 @@ x=x||cv.getContext('2d');(function(q){inGeo(g,function(){trkPut(x,g,cv.width/g.W
 }
 tk.last=rare.trkT=t1;   // (kept with the animal: another picture of the garden that takes it over goes on from there)
 }
-if(TRK.list.length&&clock-tk.at>(g.LIT.weather==='snow'||g.LIT.weather==='blizzard'?25:300))trkPaint(g);
+if(tk.al<1&&tk.way&&clock-tk.at>0.14){tk.al=Math.min(1,(clock-tk.in)/2.2+0.12);trkPaint(g);}   // (seen for the first time, the ways of the night come up softly)
+else if(TRK.list.length&&clock-tk.at>(g.LIT.weather==='snow'||g.LIT.weather==='blizzard'?25:300))trkPaint(g);
 }
 function rollRare(g){
 if(!cur||!cur.depth||!g.rp||!g.rp.Z||g.cam.yaw)return;
