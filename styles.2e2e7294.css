@@ -3161,7 +3161,7 @@
         .exam-quote .gl.br { text-indent: -0.5em; }                     /* (a bracket is half blank: without the blank the edges are level) */
         .exam-quote .who { margin-top: auto; text-align: right; font-size: 0.8rem; line-height: 1.46; color: var(--text-sub); }      /* level with the date */
         .exam-quote .who.br { margin-right: -0.4em; }
-        .hm-msg { margin: 0 0 13px; font: 0.84rem/1.35rem var(--mincho); color: var(--active-blue); white-space: nowrap; word-break: auto-phrase; }      /* one line: examMsgFit */
+        .hm-msg { margin: 0 0 13px; font: 0.84rem/1.35rem var(--mincho); text-align: center; color: var(--active-blue); white-space: nowrap; word-break: auto-phrase; }      /* one line: examMsgFit */
         .home .home-backup { margin: 2px 0 14px; }
         .hm-line { display: flex; align-items: center; gap: 14px; box-sizing: border-box; width: 100%; min-height: 46px; margin: 0; padding: 10px 0; border: 0; border-top: 1px solid var(--kei); border-radius: 0; background: none; font: 0.9rem/1.5 var(--mincho); text-align: left; color: var(--text-main); -webkit-tap-highlight-color: transparent; }
         button.hm-line { cursor: pointer; }
