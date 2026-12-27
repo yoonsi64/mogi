@@ -4385,7 +4385,8 @@
     function deckRedraw() { var y = window.scrollY; renderDeckPicker(); window.scrollTo(0, y); }
     // The shelf: マイ単語帳 and the word books in the order of the list, standing side by side; it is swiped, and the book in the middle
     // is the one in use (its name, how much of it has been learnt and, for a book with sections, 範囲 under it). すべての単語帳 opens the
-    // list (deckAll). The last book used stands in front the next time (wlDeck).
+    // list (deckAll). The book chosen last stands in front the next time (wlDeck): chosen by a swipe, a tap, a key or in the list. The app
+    // moves the shelf too (leaving 単語, the クイズ, the cards of 合格への道 with its own book): that is no choice (shelf.mine), and is not kept.
     var deckAll = false, deckRange = false, shelf = null;
     function deckAllOpen() { return deckAll && navActiveTab() === 'words' && wordlistView.style.display !== 'none'; }
     function deckAllSet(on) { deckAll = on; deckEditing = false; deckShownOrder = null; renderDeckPicker(); window.scrollTo(0, 0); }
@@ -4426,6 +4427,10 @@
         var S = shelf, i = ids.indexOf(now);
         S.bk.forEach(function(b, n) { if (n === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
         shelfSay(now); shelfRange();
+        if (S.at !== i) {
+            if (S.mine && S.at >= 0) setSetting('wlDeck', S.ids[S.at]);          // (left before the shelf had stood still)
+            S.mine = false; clearTimeout(S.timer);
+        }
         if (!S.el.clientWidth) { S.at = -1; return; }          // (another page is on the screen: it is put in its place when this one is)
         if (S.at !== i) { S.el.scrollLeft = shelfX(S, i); S.at = i; }
         shelfTurn(S);
@@ -4445,17 +4450,19 @@
     function shelfBind(S) {
         S.bk = [].slice.call(S.el.querySelectorAll('.bs-bk'));
         var settle = function() {          // (the finger is off and the shelf stands still: the book in the middle is the one in use)
-            clearTimeout(S.timer); if (S.held || !S.el.isConnected) return;
-            if (S.at >= 0) shelfPick(S.ids[S.at]);
+            clearTimeout(S.timer); if (S.held || !S.mine || !S.el.isConnected) return;
+            S.mine = false; if (S.at >= 0) shelfPick(S.ids[S.at]);
         };
         S.el.addEventListener('scroll', function() {
             if (!S.raf) S.raf = requestAnimationFrame(function() { S.raf = 0; if (!S.el.isConnected) return; var i = shelfTurn(S); if (i !== S.at) { S.at = i; shelfSay(S.ids[i]); } });
             clearTimeout(S.timer); S.timer = setTimeout(settle, 170);
         }, { passive: true });
-        S.el.addEventListener('touchstart', function() { S.held = true; }, { passive: true });
+        S.el.addEventListener('touchstart', function() { S.held = S.mine = true; }, { passive: true });
+        ['wheel', 'pointerdown'].forEach(function(n) { S.el.addEventListener(n, function() { S.mine = true; }, { passive: true }); });
         ['touchend', 'touchcancel'].forEach(function(n) { S.el.addEventListener(n, function() { S.held = false; clearTimeout(S.timer); S.timer = setTimeout(settle, 170); }, { passive: true }); });
         S.bk.forEach(function(b, i) { b.addEventListener('click', function() {
             var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            S.mine = true; if (S.at === i) { S.timer = setTimeout(settle, 170); return; }
             S.el.scrollTo({ left: shelfX(S, i), behavior: calm ? 'auto' : 'smooth' });
         }); });
         S.el.addEventListener('keydown', function(e) {
