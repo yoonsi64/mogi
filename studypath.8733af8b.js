@@ -9,8 +9,8 @@
 //               the next thing to do) and 今日の復習 is one of the things; without one, a line to make a plan
 //   合格への道   the page. 今日: low hills whose sun rises as today's things are done, the week, and a
 //               checklist (any order); a thing opened from here comes back here when it is left. 全体: the way to the test as a
-//               path up a mountain (灯り, 地図 or 日の出: 設定), every day of the plan as a square (by period), the four levels as a diamond with
-//               the pass mark, the last 模擬試験 and the next, the pace of the word book and of the patterns. 計画を変える.
+//               path up a mountain (灯り, 地図 or 日の出: 設定), every day of the plan as a square (by period), a line for each period, the four levels as a diamond with
+//               the pass mark and the levels of the start, the last 模擬試験 and the next, the pace of the word book and of the patterns. 計画を変える.
 // What a day is made to fit: the weaker of 文字・語彙 and 文法 in the 教材's answers gets the quiz on two days of three; a quiz
 // asks from 苦手 when there is enough of it (always in the last two periods, every third day before); new patterns begin with the
 // ones missed; in the last two periods 教材 is 苦手を練習 (the two kinds of question answered worst) while there are any.
@@ -190,7 +190,7 @@ window.MogiStudyPath = (function() {
         ".sr .sp-st { border: 1.4px solid var(--ai); background: var(--bg-paper); } .sr .sp-st.on { border-color: var(--ai); background: var(--ai); color: var(--bg-paper); }",
         ".sr .sp-t b { font-weight: bold; }",
         ".sr .sp-row { grid-template-columns: 28px minmax(0, 1fr) 40px 10px; } .sr .sp-m { min-width: 0; }",          // (how far it is stands under each: a line, as everywhere, and the count at the end of it)
-        ".sp-pr { grid-column: 2; height: 4px; margin-top: 9px; border-radius: 2px; background: var(--kei); overflow: hidden; } .sp-pr i { display: block; height: 100%; border-radius: 2px; background: var(--ai); }",
+        ".sp-pr { grid-column: 2; height: 4px; margin-top: 9px; border-radius: 2px; background: var(--kei); overflow: hidden; } .sp-pr i { display: block; height: 100%; border-radius: 2px; background: var(--ai); } .done > .sp-pr i { background: var(--shu); }",
         ".sp-pn { grid-column: 3 / 5; margin-top: 9px; font-size: 0.8rem; line-height: 1; color: var(--usu); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }",
         ".sr-days { margin-top: 16px; } .sr-days svg { display: block; width: 100%; }",
         ".sr-days .n { font: 600 13px var(--mn); fill: var(--ai); } .sr-days .n.on { fill: var(--shu); }",
@@ -198,14 +198,14 @@ window.MogiStudyPath = (function() {
         ".sr-days .f { fill: color-mix(in srgb, var(--ai) 13%, var(--bg-paper)); } .sr-days .d3 { fill: var(--ai); } .sr-days .d2 { fill: color-mix(in srgb, var(--ai) 62%, var(--bg-paper)); } .sr-days .d1 { fill: color-mix(in srgb, var(--ai) 38%, var(--bg-paper)); }",
         ".sr-days .x { fill: none; stroke: var(--kei); stroke-width: 1.2; } .sr-days .k { fill: none; stroke: var(--ai); stroke-width: 1.5; } .sr-days .t { fill: none; stroke: var(--shu); stroke-width: 2.2; } .sr-days .e { fill: var(--shu); } .sr-days .r { fill: var(--kei); }",
         ".sr-ph { margin-top: 10px; }",
-        ".sr-ph > div { display: grid; grid-template-columns: 2.1em minmax(0, 1fr) auto; align-items: baseline; padding: 9px 0; font-size: 0.92rem; color: var(--usu); }",
-        ".sr-ph span:first-child { font: 600 1rem var(--mn); color: var(--ai); } .sr-ph span:last-child { font-size: 0.86rem; }",
-        ".sr-ph .on { font-weight: bold; color: var(--sumi); } .sr-ph .on span:first-child { color: var(--shu); } .sr-ph .on span:last-child { font-weight: 400; color: var(--usu); } .sr-ph .was { opacity: 0.6; }",
-        ".sr-hd { display: flex; align-items: baseline; justify-content: space-between; } .sr-hd span { font-size: 0.86rem; color: var(--usu); } .sr-hd b { margin: 0 2px 0 6px; font: 600 1.5rem var(--mn); color: var(--sumi); }",
+        ".sr-ph > div { display: grid; grid-template-columns: 2.1em minmax(0, 1fr) 6.6em; align-items: baseline; padding: 9px 0; font-size: 0.92rem; color: var(--usu); }",
+        ".sr-ph .no { font: 600 1rem var(--mn); color: var(--ai); } .sr-ph .dt { font-size: 0.86rem; text-align: right; white-space: nowrap; } .sr-ph .sp-pr { grid-column: 2; align-self: center; } .sr-ph .sp-pn { grid-column: 3; }",
+        ".sr-ph .on { font-weight: bold; color: var(--sumi); } .sr-ph .on .no { color: var(--shu); } .sr-ph .on .dt, .sr-ph .on .sp-pn { font-weight: 400; color: var(--usu); }",
+        ".sr-hd { display: flex; align-items: baseline; justify-content: space-between; } .sr-hd span { font-size: 0.86rem; color: var(--usu); } .sr-hd b { margin: 0 2px 0 6px; font: 600 1.5rem var(--mn); color: var(--sumi); } .sr-hd em { margin: 0 5px 0 1px; font-style: normal; font-weight: bold; font-size: 0.8rem; } .sr-hd em.up { color: var(--ai); }",
         ".sr-lv { margin-top: 8px; } .sr-lv svg { display: block; width: 100%; }",
-        ".sr-lv .gr { fill: none; stroke: var(--kei); stroke-width: 1; } .sr-lv .ar { fill: color-mix(in srgb, var(--ai) 20%, transparent); stroke: var(--ai); stroke-width: 2; stroke-linejoin: round; } .sr-lv .pa { fill: none; stroke: var(--shu); stroke-width: 1.5; stroke-dasharray: 4 4; } .sr-lv .dt { fill: var(--ai); }",
-        ".sr-lv .ln { font: 500 14px 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; fill: var(--usu); } .sr-lv .lv { font: 600 21px var(--mn); fill: var(--sumi); }",
-        ".sr-lg { display: flex; justify-content: center; gap: 22px; margin-top: 6px; font-size: 0.78rem; color: var(--usu); } .sr-lg i { display: inline-block; width: 18px; height: 0; margin-right: 7px; border-top: 2px solid var(--ai); vertical-align: middle; } .sr-lg i.p { border-top: 1.5px dashed var(--shu); }",
+        ".sr-lv .gr { fill: none; stroke: var(--kei); stroke-width: 1; } .sr-lv .ar { fill: color-mix(in srgb, var(--ai) 20%, transparent); stroke: var(--ai); stroke-width: 2; stroke-linejoin: round; } .sr-lv .pa { fill: none; stroke: var(--shu); stroke-width: 1.5; stroke-dasharray: 4 4; } .sr-lv .dt { fill: var(--ai); } .sr-lv .wa, .sr-lv .w0 { fill: none; stroke: color-mix(in srgb, var(--ai) 62%, var(--bg-paper)); stroke-width: 1.5; stroke-linejoin: round; } .sr-lv .w0 { fill: var(--bg-paper); }",
+        ".sr-lv .ln { font: 500 14px 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; fill: var(--usu); } .sr-lv .lv { font: 600 21px var(--mn); fill: var(--sumi); } .sr-lv .ch { font: bold 13px 'Helvetica Neue', Arial, sans-serif; fill: var(--usu); } .sr-lv .ch.up { fill: var(--ai); }",
+        ".sr-lg { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin-top: 6px; font-size: 0.78rem; color: var(--usu); } .sr-lg i { display: inline-block; width: 18px; height: 0; margin-right: 7px; border-top: 2px solid var(--ai); vertical-align: middle; } .sr-lg i.p { border-top: 1.5px dashed var(--shu); } .sr-lg i.w { border-top: 1.5px solid color-mix(in srgb, var(--ai) 62%, var(--bg-paper)); }",
         ".sr summary { display: flex; align-items: center; min-height: 44px; list-style: none; cursor: pointer; } .sr summary::-webkit-details-marker { display: none; }",
         ".sr-how summary { margin-top: 4px; gap: 6px; font-size: 0.84rem; font-weight: bold; color: var(--active-blue); }",
         ".sr-ch { display: inline-block; width: 5.5px; height: 10px; margin-left: 6px; background: var(--active-blue); -webkit-mask: var(--go) center / contain no-repeat; mask: var(--go) center / contain no-repeat; transition: transform 0.2s; } .sr details[open] > summary .sr-ch { transform: rotate(90deg); }",
@@ -1052,7 +1052,11 @@ window.MogiStudyPath = (function() {
         s.forEach(function(x) { var c = at[x.no]; if (c !== undefined) out += '<text class="n' + (x.no === cur.no ? ' on' : '') + '" x="' + r2(c * cw + (x.no - 1) * G) + '" y="14">' + NUM.charAt(x.no - 1) + '</text>'; });
         var short = function(k) { var d = parseYmd(k); return (d.getMonth() + 1) + '/' + d.getDate(); };
         return '<div class="sr-days"><svg viewBox="0 0 379 ' + Math.ceil(24 + 7 * cw + 13) + '" role="img" aria-label="試験日までの毎日">' + out + '</svg></div>' +
-            '<div class="sr-ph">' + s.map(function(x) { return '<div class="' + (x.no === cur.no ? 'on' : x.no < cur.no ? 'was' : '') + '"><span aria-label="第' + x.no + '期">' + NUM.charAt(x.no - 1) + '</span><span>' + x.name + '</span><span>' + short(x.from) + ' – ' + short(x.to) + '</span></div>'; }).join('') + '</div>';
+            '<div class="sr-ph">' + s.map(function(x) {          // (the line: the days of the period gone by, today with them; red once it is over)
+                var all = gap(x.from, x.to) + 1, n = Math.max(0, Math.min(all, gap(x.from, key) + 1));
+                return '<div class="' + (x.no === cur.no ? 'on' : x.no < cur.no ? 'done' : '') + '"><span class="no" aria-label="第' + x.no + '期">' + NUM.charAt(x.no - 1) + '</span><span>' + x.name + '</span><span class="dt">' + short(x.from) + ' – ' + short(x.to) + '</span>' +
+                    '<span class="sp-pr" aria-hidden="true"><i style="width:' + Math.round(n / all * 1000) / 10 + '%"></i></span><span class="sp-pn">' + n + ' / ' + all + '日</span></div>';
+            }).join('') + '</div>';
     }
     // 今日: low hills, over which the sun rises as the day's things are done (none: a rim of it, all: clear of the hills)
     var sunWas = null;
@@ -1071,15 +1075,16 @@ window.MogiStudyPath = (function() {
             return '<span class="' + (k === key ? 'now' : '') + '">' + w + '<i class="' + cl + '"></i></span>';
         }).join('') + '</div>';
     }
-    // the four levels as a diamond, 50 at its corners, the pass mark inside it
+    // the four levels as a diamond, 50 at its corners, the pass mark inside it; behind them the levels the 実力チェック gave, and beside each number the change since
     function diamondHtml(P) {
         var L = P.lv, cx = 189.5, cy = 128, r = 104, V = ['k', 'r', 'g', 'v'].map(function(a) { return Math.round(L[a]); }), nm = ['漢字', '読解', '文法', '語彙'];
+        var V0 = P.lv0 ? ['k', 'r', 'g', 'v'].map(function(a) { return Math.round(P.lv0[a]); }) : null, chg = function(d) { return d > 0 ? '＋' + d : d < 0 ? '−' + -d : '±0'; }, ch = function(i, at) { if (!V0) return ''; var d = V[i] - V0[i]; return '<' + (at ? 'text' : 'tspan') + ' class="ch' + (d > 0 ? ' up' : '') + '"' + (at || ' dx="5"') + '>' + chg(d) + '</' + (at ? 'text' : 'tspan') + '>'; }, dA = V0 ? lvAll(L) - lvAll(P.lv0) : 0;
         var pt = function(i, v) { return [[cx, cy - r * v / 50], [cx + r * v / 50, cy], [cx, cy + r * v / 50], [cx - r * v / 50, cy]][i].map(function(n) { return Math.round(n * 10) / 10; }); }, poly = function(c, v) { return '<polygon class="' + c + '" points="' + v.map(function(x, i) { return pt(i, x).join(','); }).join(' ') + '"/>'; };
-        var side = function(i, x, a) { return '<text class="ln" x="' + x + '" y="' + (cy - 6) + '" text-anchor="' + a + '">' + nm[i] + '</text><text class="lv" x="' + x + '" y="' + (cy + 17) + '" text-anchor="' + a + '">' + V[i] + '</text>'; }, top = function(i, y) { return '<text class="ln" x="' + (cx + 16) + '" y="' + y + '">' + nm[i] + ' <tspan class="lv">' + V[i] + '</tspan></text>'; };
-        return '<div class="sr-hd"><h3>レベル</h3><span>ぜんたい<b>' + lvAll(L) + '</b>/ 50</span></div><div class="sr-lv"><svg viewBox="0 0 379 240" role="img" aria-label="' + V.map(function(v, i) { return nm[i] + ' ' + v; }).join('、') + '。合格の目安 ' + LV_PASS + '">' +
-            [10, 20, 30, 40, 50].map(function(v) { return poly('gr', [v, v, v, v]); }).join('') + '<path class="gr" d="M' + cx + ',' + (cy - r) + ' V' + (cy + r) + ' M' + (cx - r) + ',' + cy + ' H' + (cx + r) + '"/>' + poly('ar', V) + poly('pa', [LV_PASS, LV_PASS, LV_PASS, LV_PASS]) +
+        var side = function(i, x, a) { return '<text class="ln" x="' + x + '" y="' + (cy - 6) + '" text-anchor="' + a + '">' + nm[i] + '</text><text class="lv" x="' + x + '" y="' + (cy + 17) + '" text-anchor="' + a + '">' + V[i] + '</text>' + ch(i, ' x="' + x + '" y="' + (cy + 35) + '" text-anchor="' + a + '"'); }, top = function(i, y) { return '<text class="ln" x="' + (cx + 16) + '" y="' + y + '">' + nm[i] + ' <tspan class="lv">' + V[i] + '</tspan>' + ch(i) + '</text>'; };
+        return '<div class="sr-hd"><h3>レベル</h3><span>ぜんたい<b>' + lvAll(L) + '</b>' + (V0 ? '<em class="' + (dA > 0 ? 'up' : '') + '">' + chg(dA) + '</em>' : '') + '/ 50</span></div><div class="sr-lv"><svg viewBox="0 0 379 240" role="img" aria-label="' + V.map(function(v, i) { return nm[i] + ' ' + v + (V0 ? '（' + chg(v - V0[i]) + '）' : ''); }).join('、') + '。合格の目安 ' + LV_PASS + '">' +
+            [10, 20, 30, 40, 50].map(function(v) { return poly('gr', [v, v, v, v]); }).join('') + '<path class="gr" d="M' + cx + ',' + (cy - r) + ' V' + (cy + r) + ' M' + (cx - r) + ',' + cy + ' H' + (cx + r) + '"/>' + poly('ar', V) + (V0 ? poly('wa', V0) + V0.map(function(v, i) { var q = pt(i, v); return '<circle class="w0" cx="' + q[0] + '" cy="' + q[1] + '" r="2.7"/>'; }).join('') : '') + poly('pa', [LV_PASS, LV_PASS, LV_PASS, LV_PASS]) +
             V.map(function(v, i) { var q = pt(i, v); return '<circle class="dt" cx="' + q[0] + '" cy="' + q[1] + '" r="4"/>'; }).join('') + top(0, 30) + side(1, cx + r + 12, 'start') + top(2, cy + r - 2) + side(3, cx - r - 12, 'end') + '</svg>' +
-            '<div class="sr-lg"><span><i></i>いま</span><span><i class="p"></i>合格の目安 ' + LV_PASS + '</span></div></div>' +
+            '<div class="sr-lg"><span><i></i>いま</span>' + (V0 ? '<span><i class="w"></i>はじめ' + (P.lvFrom ? '（' + md(new Date(P.lvFrom)) + '）' : '') + '</span>' : '') + '<span><i class="p"></i>合格の目安 ' + LV_PASS + '</span></div></div>' +
             '<details class="sr-how"><summary>レベルの見かた<i class="sr-ch" aria-hidden="true"></i></summary><p class="sr-tx">レベルは1から50までです。合格の目安（レベル' + LV_PASS + '）は、模擬試験で' + PASS + '%ほどになるレベルです。問題集・クイズ・模擬試験の答えで、毎日すこしずつ上がり下がりします。' + (P.lv0 ? 'はじめのレベルは' + lvAll(P.lv0) + 'でした。' : '') + '</p></details>';
     }
     // the four levels as bars out of 50, the pass mark on each (the result of the 実力チェック)
