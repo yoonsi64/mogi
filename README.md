@@ -92,6 +92,15 @@ Where a book's questions came from a different printing than the user's own copy
 ## How ホーム looks
 The garden is a picture from margin to margin, and what is under it is its label: the days left on the left, the quote on the right, the line of advice, today as one line of dashes. 明朝, hairlines, no pills, one big number. The days left stand on a panel in a colour of the season with a 和柄 of the pattern book (`crestOf`: a new one every day, flowers only in their own season; a new pattern in `WAGARA` joins by itself, `CREST_SIZE` sets its scale), and a thin frame of that colour holds the quote; the advice is blue and on one line (at most 27 characters; `examMsgFit` makes it smaller where it must). In `EXAM_QUOTES` a `|` marks where a line may end (each phrase is a span that does not break); a new quote needs them. A quote of up to 16 characters fills its place with its `gloss` (at most 35 characters, with `|`) or, without one, with larger letters; `book` is the work named after the author. All quotes stand in an area of one height (`examQuoteFit`), so that the page never moves from one to the next.
 
+## The animals of the garden
+
+Every animal stands in the garden itself, not on the picture of it.
+
+- A bird or an insect is drawn on the sharp layer with whatever stands nearer to us cut out of it (`sharpIn`, with the depth map `g.rp.Z`). A new one must go through it (`birdW`, `critPaint`).
+- It never appears or vanishes in view: a bird that a touch calls comes in from the edge of what is seen and leaves the same way (`guestPlan`), and stands on the thing touched or on open grass, never on water, sand or half on another stone.
+- What sits, sits on something that is painted there: petals are looked up in the picture (`petalSpots`), twigs, post tops and lantern tips in the depth map (`twigSeats`, `dfSeat`), open water in the water's mask (`openWater`). One visitor to a blossom, a perch or a piece of bark.
+- The koi are swimmers with a place, a heading and a depth of their own (`koiStep`): a beat and a glide, bows instead of turns on the spot, clear of the banks and of each other; at food three at a time, a grain, a ring, then away. The shape of their body stays as it is.
+
 ## How a list page looks
 
 教材, 誤答ノート, ブックマーク, 文型, 単語 and 記録 begin the same way, under the tabs: one line (`pgHead` in `app.*.js`) with what is listed and how many on the left, and on the right what can be chosen there.
