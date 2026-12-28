@@ -95,6 +95,8 @@ Object.keys(WD).forEach(w => {
     const hira = x => String(x || '').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
     // a row may bring its own sentence and its Korean (last field), in place of the card's
     const mine = (c, own, bad) => { if (!c || !own) return c; if (!Array.isArray(own) || own.length !== 2 || !/[。？！」]$/.test(own[0]) || !/[가-힣]/.test(own[1])) bad('its own sentence is written [sentence。, Korean]'); return Object.assign({}, c, { context: own[0], ctxTr: own[1] }); };
+    // the Korean of a choice, shown beside it in the 解説
+    const gloss = (w, bad) => { const k = (W.ko || {})[w]; if (!k || !/[가-힣]/.test(k)) bad('no Korean for 「' + w + '」 in MogiWordBank.ko'); };
     ['y', 'b'].forEach(t => {
       const seen = new Set();
       W[t].forEach((r, k) => {
@@ -112,6 +114,7 @@ Object.keys(WD).forEach(w => {
         if (y && c.word === r[3] && hira(c.reading) !== r[4]) bad('the card reads it ' + c.reading);
         if ((y && !pt) || !String(r[y ? 8 : 7]).trim() || /[가-힣]/.test(r[y ? 8 : 7]) || !Array.isArray(why) || why.length !== 3 || why.some(x => !String(x).trim())) bad('needs its meaning in Japanese, a note on each wrong choice and (漢字読み) its ポイント');
         if (!y && why.some(x => !/^[^（＝]+(?:（[^）]*）)?＝./.test(x))) bad('the notes are written word（reading）＝meaning');
+        else if (!y) why.forEach(x => gloss(/^[^（＝]+/.exec(x)[0], bad));
         if (/選択肢|も合う|も正しい|[1-4１-４]番/.test([pt].concat(why).join())) bad('a note names the choices by place, or calls a wrong one right');
       });
     });
@@ -130,6 +133,7 @@ Object.keys(WD).forEach(w => {
         if (u) {
           if (!Array.isArray(r[4]) || r[4].length !== 3 || new Set(r[4].map(s => s[1])).size !== 3) { bad('needs three wrong sentences, each with its own proper word'); return; }
           r[4].forEach(s => {
+            gloss(s[1], bad);
             const m = /^[^【】]*【([^【】]+)】[^【】]*$/.exec(s[0]);
             if (!m || !/[。？！」]$/.test(s[0])) bad('a wrong sentence has its word once between 【 】 and ends with 。: ' + s[0]);
             else if (s[1] === m[1]) bad('the proper word is the word itself: ' + s[0]);
