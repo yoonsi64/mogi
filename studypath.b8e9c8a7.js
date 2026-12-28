@@ -36,7 +36,8 @@
 //                             questions asked for, nn: new patterns asked for, ge: the patterns chosen, wa: the weaker area,
 //                             bw: [[kind of question, % right]] for 苦手を練習, mr: the 模擬試験 to look back at,
 //                             tr: the チューター's reviews due when the day began, miss: days before it with nothing done, lc: 1 a lighter day was taken / 2 not, go: studying on a day off,
-//                             au: 1 a day of おまかせ, qg / qk / qv: questions of its 文法 / 漢字 / 語彙 quiz } } }
+//                             au: 1 a day of おまかせ, qg / qk / qv: questions of its 文法 / 漢字 / 語彙 quiz } },
+//     full: ['YYYY-MM-DD'] the days finished in plans before this one (for the badge) }
 // and, while a 実力チェック is being taken, in jlptStudyPathTest.
 // The test day is the app's own 試験日 (設定): making a plan sets it, and a change made there moves the plan.
 // The whole feature is this file and the lines of app.js that name MogiStudyPath; without the file they do nothing.
@@ -226,6 +227,14 @@ window.MogiStudyPath = (function() {
     function save(P) {
         var keys = Object.keys(P.days).sort(); while (keys.length > 400) delete P.days[keys.shift()];
         try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
+    }
+    // a new plan after one that was stopped: the days it finished stay counted (the badge 合格への道)
+    function newPlan(old) {
+        var f = {}, d = (old && old.days) || {}, P = { v: 1, days: {} };
+        if (old && Array.isArray(old.full)) old.full.forEach(function(k) { f[k] = 1; });
+        Object.keys(d).forEach(function(k) { var R = d[k]; if (R && Array.isArray(R.t) && R.t.length && R.k >= R.t.length) f[k] = 1; });
+        if (Object.keys(f).length) P.full = Object.keys(f).sort();
+        return P;
     }
     function tday() { return getTodayDateString(); }
     function gap(a, b) { return Math.round((parseYmd(b) - parseYmd(a)) / 86400000); }          // days from a to b
@@ -1311,7 +1320,7 @@ window.MogiStudyPath = (function() {
             '<button class="practice-btn sp-take">この道ではじめる</button>');
         on('.sp-back', function() { setup(); });
         on('.sp-take', function() {
-            var Q = hasOld ? old : { v: 1, days: {} };
+            var Q = hasOld ? old : newPlan(old);
             Q.start = P.start; if (Q.days[tk]) delete Q.days[tk].t;
             Q.on = 1; Q.v = 1; Q.exam = exam; Q.min = min; Q.minWe = 0; Q.rest = []; Q.mockDow = 0; Q.mode = 'auto'; if (!Array.isArray(Q.books)) Q.books = [];
             Q.lv = L; Q.lv0 = { k: L.k, v: L.v, g: L.g, r: L.r }; Q.lvAt = Q.lvFrom = Date.now(); Q.lvMock = 0; Q.pass = LV_PASS; Q.deck = deckById(f.deck) ? f.deck : autoDeck(L.v); Q.tUsed = Object.keys(T.used).slice(-200);
@@ -1408,7 +1417,7 @@ window.MogiStudyPath = (function() {
         on('.sp-back', function() { form = null; if (active()) page(); else returnHome(); });
         on('.sp-save', function() {
             if (F.mode === 'auto' && !hasLv) { toTest(false); return; }          // (the plan is made when the result of the 実力チェック is taken)
-            var P = hasOld ? old : { v: 1, days: {} };
+            var P = hasOld ? old : newPlan(old);
             if (!hasOld && hasLv) { P.lv = old.lv; P.lv0 = old.lv0 || null; }          // (a plan made again after one was stopped: the levels it had)
             if (!hasOld || !(P.start <= tk) || !(P.start < F.exam)) P.start = tk;
             if (P.days[tk]) delete P.days[tk].t;          // today's list is made again (what was done stays done)

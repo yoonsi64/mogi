@@ -18637,13 +18637,15 @@
     function newYearDays(has) { var ys = {}; for (var y = 2025, to = new Date().getFullYear(); y <= to; y++) for (var d = 1; d <= 3; d++) { var k = y + '-01-0' + d; if (!ys[y] && has(k)) ys[y] = k; } return Object.keys(ys).sort().map(function(y) { return ys[y]; }); }
     function moreBadgeStats() {
         var recs = loadScoreRecords().filter(function(r) { return r && JLPT_SCORE_SPEC[r.level]; }), passed = recs.filter(scorePassed);
-        var plan = (loadJSON('jlptStudyPath', null) || {}).days || {}, quizDays = {};
+        var sp = loadJSON('jlptStudyPath', null) || {}, plan = sp.days || {}, quizDays = {}, pathDays = {};
+        Object.keys(plan).forEach(function(k) { var x = plan[k]; if (x && Array.isArray(x.t) && x.t.length && x.k >= x.t.length) pathDays[k] = 1; });
+        if (Array.isArray(sp.full)) sp.full.forEach(function(k) { pathDays[k] = 1; });          // (the finished days of plans before this one)
         ['jlptGramQuizHist', 'jlptWordQuizHist'].forEach(function(k) { ((loadJSON(k, null) || {}).s || []).forEach(function(q) { if (q && q.at) quizDays[dateKey(new Date(q.at))] = 1; }); });
         var wl = writeLog();
         return {
             passed: passed, level: passed.reduce(function(m, r) { return Math.max(m, JLPT_UP.indexOf(r.level) + 1); }, 0),
             n1: recs.filter(function(r) { return r.level === 'N1'; }), best: recs.reduce(function(m, r) { return r.level === 'N1' ? Math.max(m, scoreTotal(r)) : m; }, 0),
-            path: Object.keys(plan).filter(function(k) { var x = plan[k]; return x && Array.isArray(x.t) && x.t.length && x.k >= x.t.length; }).sort(),
+            path: Object.keys(pathDays).sort(),
             solve: newYearDays(function(k) { return (dailyStats[k] && dailyStats[k].answered > 0) || quizDays[k]; }), write: newYearDays(function(k) { return wl.d[k] > 0; })
         };
     }
@@ -18867,8 +18869,7 @@
             { id: 'weekend', cat: 'habit', icon: '⚔️', name: '週末戦士', value: nb.weekends.length, unit: '回', tiers: tiers([4, 12, 30, 52, 100], '回'), hint: '土曜と日曜の両方に学習した週末の数' },
             { id: 'readdaily', cat: 'habit', icon: '📖', name: '一日一文', value: nb.readBest, unit: '日', tiers: tiers([7, 14, 30, 60, 100], '日'), hint: '毎日1つ以上の文章（読解〈内容理解・統合理解・情報検索〉・文章の文法）を解き続けた日数（最長）' },
             { id: 'rush', cat: 'habit', icon: '🏁', name: '追い込み', value: nb.rush.length, unit: '日', tiers: tiers([10, 20, 25, 28, 30], '日'), hint: getSetting('examDate', '') ? '試験日までの30日間に学習した日の数（30日すべてで最高位）' : '試験日を設定すると、試験前の30日間に学習した日を数えます' },
-            // (合格への道 is still in beta: its badge is switched off; cat 'habit' brings it back)
-            { id: 'path', cat: 'off', icon: '🛤️', name: '合格への道', value: mb.path.length, unit: '日', tiers: tiers([1, 7, 30, 60, 100], '日'), hint: '「合格への道」で、その日にやることをすべて終えた日数' },
+            { id: 'path', cat: 'habit', icon: '🛤️', name: '合格への道', value: mb.path.length, unit: '日', tiers: tiers([1, 7, 30, 60, 100], '日'), hint: '「合格への道」で、その日にやることをすべて終えた日数' },
             { id: 'total', cat: 'habit', icon: '⛰️', name: '総問題数', value: answeredTotal(), unit: '問', tiers: tiers([1000, 3000, 5000, 10000, 20000], '問'), hint: 'これまでに解いた問題の数（教材・復習・模擬試験。同じ問題も解くたびに数えます）' },
             { id: 'weekly', cat: 'habit', icon: '📆', name: '週間チャレンジ', value: Object.keys(xb.weeks).length, unit: '週', tiers: tiers([1, 4, 12, 26, 52], '週'), hint: '「今週のチャレンジ」（毎週月曜に替わる目標）を達成した週の数' },
             // 学びの庭 (only once the garden is in the app)
@@ -19296,8 +19297,10 @@
             // the rest of 文字・語彙クイズ (2026-12-26): the same, once
             var migrate6 = !first && localStorage.getItem('jlptBadgeNew6') !== '1';
             var isNew6 = function(b) { return ['vqlearn', 'vqtour', 'vqfix', 'vqy', 'vqb', 'vqi', 'vqu', 'vqfull'].indexOf(b.id) >= 0; };
+            // 合格への道 (2026-12-28, the badge switched on again): the days finished before today, once
+            var migrate7 = !first && localStorage.getItem('jlptBadgeNew7') !== '1', today0 = new Date(); today0.setHours(0, 0, 0, 0);
             var quiet = function(b) { return b.cat === 'book' || ['perfectday', 'nanakoro', 'comeback', 'mockagain', 'early', 'advkanji', 'advlisten', 'mastery', 'cards', 'wordlist', 'pace'].indexOf(b.id) >= 0; };
-            var fill = first || migrate || migrate3 || migrate4 || migrate5 || localStorage.getItem('jlptBadgeDatesFilled') !== '1', orig = fill ? badgeBackfill(badges) : {};
+            var fill = first || migrate || migrate3 || migrate4 || migrate5 || migrate7 || localStorage.getItem('jlptBadgeDatesFilled') !== '1', orig = fill ? badgeBackfill(badges) : {};
             badges.forEach(function(b) {
                 var lv = badgeLevel(b), top = 0;
                 for (var i = 1; i <= lv; i++) {
@@ -19306,6 +19309,7 @@
                     if (log[k] === undefined && migrate4 && isNew4(b)) { log[k] = orig[k] || Date.now(); continue; }
                     if (log[k] === undefined && migrate5 && isNew5(b)) { log[k] = orig[k] || Date.now(); continue; }
                     if (log[k] === undefined && migrate6 && isNew6(b)) { log[k] = Date.now(); continue; }
+                    if (log[k] === undefined && migrate7 && b.id === 'path' && orig[k] < today0.getTime()) { log[k] = orig[k]; continue; }
                     if (log[k] === undefined && migrate && b.tiers && quiet(b)) {
                         var old = log[b.id] && (b.cat === 'book' ? b.tiers[i - 1].n === 100 : i === 1) ? log[b.id] : 0;
                         log[k] = old || orig[k] || Date.now();
@@ -19329,6 +19333,7 @@
             if (migrate4 || first) localStorage.setItem('jlptBadgeNew4', '1');
             if (migrate5 || first) localStorage.setItem('jlptBadgeNew5', '1');
             if (migrate6 || first) localStorage.setItem('jlptBadgeNew6', '1');
+            if (migrate7 || first) localStorage.setItem('jlptBadgeNew7', '1');
             if (fresh.length) { badgeQueue = badgeQueue.concat(fresh); if (!badgeStamping) nextBadgeStamp(); }
         } catch (e) { /* badges are a bonus: never break the app */ }
     }
