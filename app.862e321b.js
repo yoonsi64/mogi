@@ -8382,7 +8382,7 @@
             (done ? wqAfterHtml(e) : '') +
             '</div>' + (done ? '<div class="flash-actions"><button class="flash-know" id="wq-next">' + (wq.pos + 1 < wq.items.length ? '次へ' : '結果を見る') + '</button></div>' : '');
         fitWords();
-        if (done) { wqSayBind(body, e); document.getElementById('wq-next').addEventListener('click', function() { wq.pos++; wq.answered = -1; renderWordMC(); }); return; }
+        if (done) { wqSayBind(body, e); document.getElementById('wq-next').addEventListener('click', function() { if (vpBtn) voiceStop(); wq.pos++; wq.answered = -1; renderWordMC(); }); return; }
         body.querySelectorAll('.wq-opt').forEach(function(b) {
             b.addEventListener('click', function() {
                 var i = +b.dataset.i, right = it.opts[i].id === e.id;
@@ -8995,7 +8995,7 @@
         };
         if (done) {
             wqSayBind(body, e, it.ctx);
-            document.getElementById('wq-next').addEventListener('click', function() { wq.pos++; wq.answered = null; renderWordCloze(); });
+            document.getElementById('wq-next').addEventListener('click', function() { if (vpBtn) voiceStop(); wq.pos++; wq.answered = null; renderWordCloze(); });
             var fix = document.getElementById('cloze-ok');
             if (fix) fix.addEventListener('click', function() {
                 wq.ok++; wq.streak++; wq.bestStreak = Math.max(wq.bestStreak, wq.streak);
@@ -9891,6 +9891,7 @@
     function loadQuestion() {
         if (currentQuestions.length === 0) return;
         var q = currentQuestions[currentIndex];
+        voiceFor(q.id);
         var unsureBtn = document.getElementById('unsure-btn');
         if (unsureBtn) { unsureBtn.hidden = false; unsureBtn.setAttribute('aria-pressed', String(!!unsureNow[q.id])); }
         var key = currentModeKey();
@@ -11287,20 +11288,39 @@
     var ttsOn = 0;          // the reading that is still being spoken (its speechSession), 0 when it is done
     // A voice button that is pressed shows it, at once and for as long as the voice speaks (.vp-on, styles at .vp): the icon springs back
     // over a soft spot of its own colour and its two strokes go out one after the other. With 設定 › 振動 on, a light tick goes with it.
-    var vpBtn = null, vpTimer = 0;
+    // Pressed again while the voice is still going, it stops it (the press goes no further); when the voice is done, a press starts it again. Where the
+    // screen is drawn anew under it (a mark on the question, a line filled in), the same button there takes over.
+    var vpBtn = null, vpTimer = 0, vpCd = null, vpHeard = 0;
+    function vpGoing() { return vpCd && !vpCd.paused || !!ttsOn && ttsOn === speechSession && Date.now() - vpHeard < 1500; }          // (an engine that never answers: not for ever)
+    function vpSig(b) { return [b.id, b.className.replace(/\s*\bvp-on\b/, ''), JSON.stringify(b.dataset), b.getAttribute('aria-label'), b.textContent].join('|'); }
+    function vpAgain(sig) { return [].filter.call(document.querySelectorAll('button'), function(b) { return b.querySelector('.vp') && vpSig(b) === sig; })[0] || null; }
+    // the voice stops: pressed again, or another question
+    function voiceStop() {
+        speechSession++; ttsOn = 0;
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        if (vpCd && !vpCd.paused) vpCd.pause();
+        vpOff();
+    }
+    function voiceHush() { if (ttsOn && ttsOn === speechSession || vpBtn) voiceStop(); }
+    var voiceQ = null;
+    function voiceFor(id) { if (id !== voiceQ) { voiceQ = id; voiceHush(); } }          // (the same question drawn again: the voice goes on)
     function vpOff() { clearInterval(vpTimer); vpTimer = 0; if (vpBtn) vpBtn.classList.remove('vp-on'); vpBtn = null; }
     function vpPress(b) {
-        vpOff(); void b.offsetWidth;          // pressed again while it speaks: from the start
+        vpOff(); void b.offsetWidth;
         vpBtn = b; b.classList.add('vp-on');
         if (navigator.vibrate && getSetting('vibrate', true)) { try { navigator.vibrate(10); } catch (e) {} }
-        var t0 = Date.now(), heard = t0, cd = b.classList.contains('kw-say') ? document.querySelector('.kw-player audio') : null;
+        var t0 = vpHeard = Date.now(), sig = vpSig(b); vpCd = b.classList.contains('kw-say') ? document.querySelector('.kw-player audio') : null;
         vpTimer = setInterval(function() {
-            var now = Date.now(), ss = window.speechSynthesis; if (ss && (ss.speaking || ss.pending)) heard = now;
-            var on = cd ? !cd.paused : ttsOn && ttsOn === speechSession && now - heard < 1500;          // (an engine that never answers: not for ever)
+            var now = Date.now(), ss = window.speechSynthesis; if (ss && (ss.speaking || ss.pending)) vpHeard = now;
+            var on = vpGoing(), nb = on && !b.isConnected ? vpAgain(sig) : null;
+            if (nb) { vpBtn = b = nb; b.classList.add('vp-on'); }
             if (!b.isConnected || !on && now - t0 >= 950) vpOff();
         }, 80);
     }
-    document.addEventListener('click', function(ev) { var b = ev.target.closest && ev.target.closest('button'); if (b && b.querySelector('.vp')) vpPress(b); }, true);
+    document.addEventListener('click', function(ev) { var b = ev.target.closest && ev.target.closest('button'); if (!b || !b.querySelector('.vp')) return;
+        if (b === vpBtn && vpGoing()) { ev.preventDefault(); ev.stopImmediatePropagation(); voiceStop(); return; }
+        vpPress(b);
+    }, true);
     var ttsDiag = [];          // what the speech engine did with the last reading (shown by the 設定 test)
     function speakText(htmlText) {
         ttsDiag = [];
@@ -16687,7 +16707,7 @@
         window.scrollTo(0, 0);
     }
     function tutorClose() {
-        var T = tutor; tutorSave(); tutor = null;
+        var T = tutor; tutorSave(); tutor = null; voiceHush();
         document.body.classList.remove('tt-on');
         quizContainer.querySelectorAll('.tutor').forEach(function(t) { t.parentNode.removeChild(t); });
         if (window.MogiStudyPath && MogiStudyPath.left('tutor')) return;          // (opened from 合格への道: back to its list)
@@ -16728,6 +16748,7 @@
     }
     function tutorRender() {
         var T = tutor; if (!T) return;
+        voiceHush();
         while (T.pos < T.queue.length) {          // an exercise for an item already learnt (or given up) is skipped
             var s = T.queue[T.pos], it = T.items[s.c !== undefined ? s.c : s.x];
             if (s.x !== undefined && (tutorLearnt(it) || it.tries >= (it.lim || TUTOR_TRIES))) { T.pos++; continue; }
@@ -17466,7 +17487,7 @@
         mockTick();
     }
     function closeMock() {
-        mockPause();
+        mockPause(); voiceHush();
         closeMockGrid();
         var v = document.getElementById('mock-view');
         if (v) v.classList.remove('active');
@@ -17495,6 +17516,7 @@
 
     // One question on screen. keepScroll: just answered; prev: the item we came from (same passage → land on the question)
     function renderMockItem(keepScroll, prev) {
+        if (!keepScroll) voiceHush();
         var it = mk.items[mk.s.idx], q = it.q, done = mk.s.done;
         var chosen = mk.s.a[it.key], reveal = done || !!mk.s.lock[it.key];
         document.getElementById('mk-title').innerHTML = escapeHtml(mockTitle(mk.lib)) + '<small>' + (done ? '見直し・' : '') + '問題' + it.mondai + '　' + escapeHtml(it.sec) + '</small>';
@@ -21133,6 +21155,7 @@
     }
     // a quiz is left with ×: back to where it was begun (合格への道, its own page of settings, the 文型さくいん)
     function gidxQuizLeave(Q) {
+        voiceHush();
         if (window.MogiStudyPath && MogiStudyPath.left('quiz')) return;
         if (Q.w) vqSetup(); else showGrammarIndex();
     }
@@ -21193,6 +21216,7 @@
 
     function gidxQuizRender() {
         var Q = gidxQuiz; if (!Q) return;
+        voiceHush();
         if (!Q.past) Q.past = [];
         if (Q.hist && Q.view == null) { MogiQuizHist.back(Q); return; }          // クイズの履歴 (quizhist.*.js): back to the list the question was opened from
         if (Q.w) { vqRender(); return; }

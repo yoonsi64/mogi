@@ -3141,13 +3141,13 @@
         .home { --ai: #24507f; --kei: #dcdfe4; font-variant-numeric: tabular-nums; }
         html.dark .home { --ai: #9dbfe3; --kei: #363b44; }
         .home .home-hello { margin: 0 0 10px; font: 0.88rem/1.5 var(--mincho); color: var(--text-sub); }
-        .home .gd-card#gd-card { margin: 0 0 15px; border: 0; border-radius: 0; }
-        .hm-label { display: grid; grid-template-columns: minmax(116px, auto) minmax(0, 1fr); margin-bottom: 11px; border: 1px solid var(--k-ink); font-family: var(--mincho); color: var(--text-main); }      /* --k-…: crestSet */
+        .home .gd-card#gd-card { margin: 0 0 15px; border: 0; border-radius: 4px; }
+        .hm-label { display: grid; grid-template-columns: minmax(116px, auto) minmax(0, 1fr); margin-bottom: 11px; border: 1px solid var(--k-ink); border-radius: 4px; font-family: var(--mincho); color: var(--text-main); }      /* --k-…: crestSet */
         html.dark .hm-label { border-color: var(--k-pale); }
         .hm-label *, .hm-line, .hm-line * { font-family: var(--mincho); }
         .hm-label small { display: block; font-size: 0.76rem; line-height: 1.5; white-space: nowrap; }
         .hm-label small.d { font-size: 0.69rem; }
-        .hm-label #home-exam { display: flex; flex-direction: column; justify-content: center; padding: 8px 6px 7px; text-align: center; color: #fff;
+        .hm-label #home-exam { border-radius: 3px 0 0 3px; display: flex; flex-direction: column; justify-content: center; padding: 8px 6px 7px; text-align: center; color: #fff;
             background: radial-gradient(ellipse 66% 52% at 50% 50%, var(--k-clear) 48%, var(--k-none)), var(--k-pat) center / var(--k-size), var(--k-ink); }
         .hm-label #home-exam > * { text-shadow: 0 0 2px var(--k-ink), 0 0 2px var(--k-ink), 0 0 3px var(--k-ink), 0 0 4px var(--k-ink), 0 0 5px var(--k-ink); }      /* (the pattern keeps clear of the letters) */
         .hm-label #home-exam[role] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
