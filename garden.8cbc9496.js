@@ -16834,7 +16834,7 @@ else if(!reveal&&clock>nextRoll){nextRoll=clock+20+frng()*20;rollRare(g);}
 if(g.F.shishi&&(g.SEA.cold?g.shTap!==undefined&&prev-g.shTap<0.8&&clock-g.shTap>=0.8:crossed(prev+(g.shPh||0),clock+(g.shPh||0),SHISHI_T,SHISHI_T-0.95)))cue('shishi');
 if(g.F.tsukubai&&!g.SEA.cold&&crossed(prev,clock,DRIP_PER*4,0.22))cue('drip');
 if(g.koi&&g.koi.length){
-koiStep(g,dt,clock,frng);if(g.koiG&&g.koiG.length)g.koiG=g.koiG.filter(function(e){if(clock<e[2])return true;cue('drip');return false;});if(g.koiUp){g.splashes=g.splashes||[];g.splashes.push({x:g.koiUp[0],z:g.koiUp[1],t0:clock,q:1});g.koiUp=null;cue('splash');}
+inGeo(g,function(){koiStep(g,dt,clock,frng);});if(g.koiG&&g.koiG.length)g.koiG=g.koiG.filter(function(e){if(clock<e[2])return true;cue('drip');return false;});if(g.koiUp){g.splashes=g.splashes||[];g.splashes.push({x:g.koiUp[0],z:g.koiUp[1],t0:clock,q:1});g.koiUp=null;cue('splash');}
 if(g.nextSplash===undefined)g.nextSplash=clock+12+frng()*18;
 if(clock>g.nextSplash){
 var kk=g.koi[(frng()*g.koi.length)|0];if(kk.s&&!g.feed&&!g.SEA.cold)kk.s.up=clock;   // (one comes up to the surface, and leaves a ring there)
@@ -16845,9 +16845,11 @@ if(g.splashes)g.splashes=g.splashes.filter(function(sp){return clock-sp.t0<2.2;}
 if(fallers.length)stepFallers(fallers,g,dt,frng);
 if(umeF)stepUmePetals(umeF,g,dt,frng);
 if(critSet&&critSet.on&&!crits&&!reveal&&g.rp&&g.rp.Z)crits=inGeo(g,function(){try{return makeCrits(g,critSet.d,frng);}catch(e){critSet.on=false;if(window.console)console.warn('garden: insects',e);return null;}});
+if(crits||dragons||flutters)inGeo(g,function(){   // (they look things up in the picture: with this garden's own camera and plants)
 if(crits)stepCrits(crits,g,dt,frng);
 if(dragons)stepDragons(dragons,g,dt,frng);
 if(flutters)stepButterflies(flutters,g,dt,frng);
+});
 if(petals){stepPetals(petals,g,dt,clock,frng);if(petals.gustStarted){petals.gustStarted=false;cue('gust');}}
 if(g.birds&&bird){
 if(bird.cur&&clock>bird.cur.t0+bird.cur.dur)bird.cur=null;
