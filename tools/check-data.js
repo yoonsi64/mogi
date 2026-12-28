@@ -166,6 +166,15 @@ Object.keys(WD).forEach(w => {
     if (/~$/.test(k) && !s[4]) bad('its 辞書形 is missing');
   });
 }
+// the Korean of the wrong choices of 文法 (gramko.*.js; the parts of a choice as gkoParts in app.*.js makes them)
+{
+  const load = p => { const g = { window: {} }; vm.createContext(g); vm.runInContext(fs.readFileSync(file(p), 'utf8'), g); return g.window; };
+  const K = load('gramko').MogiGramKo.ko, seen = new Set(), ids = new Set(), bare = h => String(h || '').replace(/<rt>.*?<\/rt>/g, '').replace(/<[^>]+>/g, '');
+  const parts = w => bare(w).replace(/&nbsp;/g, ' ').split(/／|…+|\//).map(p => p.trim().replace(/^[ab]\s+/, '').replace(/\s+/g, '').replace(/^[〜～]|。$/g, '')).filter(Boolean);
+  const need = (w, at) => parts(w).forEach(p => { ids.add(p + '@' + at); if (!/[가-힣]/.test(K[p] || '') && !seen.has(p)) { seen.add(p); out.push('gramko.*.js: no Korean for the choice 「' + p + '」 (' + at + ')'); } });
+  Q.forEach(q => { if (q.type === 'Grammar') q.options.forEach((o, i) => i !== q.correct && need(o, q.id)); if (q.type === 'Text Grammar') q.blanks.forEach((b, k) => b.options.forEach((o, i) => i !== b.correct && need(o, q.id + '_' + k))); });
+  Object.keys(K).forEach(k => { if (k.includes('@') && !/@[0-9a-z]{4,}$/.test(k) && !ids.has(k)) out.push('gramko.*.js: 「' + k + '」 names no wrong choice'); });
+}
 // (the files that hold spoken text, as text: what stands before each 君 that has no furigana of its own)
 const KUN_NAME = vm.runInNewContext((/var KUN_NAME = (\/.*\/);/.exec(fs.readFileSync(file('app'), 'utf8')) || [])[1] || '/^/');
 const KUN_NOT = /(?:^|[^一-鿿々])[主細姫父母若貴暴名大今皆私僕俺彼誰何時前後間度人]$|(?:諸|同|立憲|今日|昨日|明日|先日|今度|今回|大体|結局|当時|以前|今後|実際|正直|本当|将来|最近|最後|最初|全部|全然|絶対|当然|自分|彼女)$/, kunSeen = new Set();

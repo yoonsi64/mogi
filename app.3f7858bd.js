@@ -12322,6 +12322,29 @@
     function kaKo(k) { return k ? '<span class="explain-kr" lang="ko">' + escapeHtml(k) + '</span>' : ''; }
     // the Korean in the line of its word, after a space where the line may break (never inside a word of either)
     function kaKoIn(k) { return k ? '\u2002' + kaKo(k.replace(/~/g, '~\u2060')) : ''; }
+    // the Korean of a wrong choice of 文法 (gramko.*.js, loaded with the first 解説 that shows one; until then an empty place that is filled).
+    // id: the question, for a choice with another sense there (choice@id)
+    var GKO_SRC = 'gramko.54b9e188.js', gkoAsked = false;
+    function gkoParts(w) { return String(w || '').replace(/&nbsp;/g, ' ').split(/／|…+|\//).map(function(p) { return p.trim().replace(/^[ab]\s+/, '').replace(/\s+/g, '').replace(/^[〜～]|。$/g, ''); }).filter(Boolean); }
+    function gkoOf(w, id) {
+        var K = window.MogiGramKo && window.MogiGramKo.ko; if (!K) return '';
+        var g = gkoParts(w).map(function(p) { return K[p + '@' + id] || K[p] || ''; });
+        return g.length && g.every(Boolean) ? g.join(' / ') : '';
+    }
+    function kaGko(w, id) {
+        if (!getSetting('showKorean', true)) return '';
+        if (!window.MogiGramKo) gkoLoad();
+        return '<span class="ka-gw" data-w="' + escapeHtml(w) + '" data-id="' + escapeHtml(String(id)) + '">' + kaKoIn(gkoOf(w, id)) + '</span>';
+    }
+    function gkoLoad() {
+        if (window.MogiGramKo || gkoAsked) return;
+        gkoAsked = true;
+        var sc = document.createElement('script');
+        sc.src = GKO_SRC;
+        sc.onload = function() { document.querySelectorAll('.ka-gw').forEach(function(e) { if (!e.firstChild) e.innerHTML = kaKoIn(gkoOf(e.getAttribute('data-w'), e.getAttribute('data-id'))); }); };
+        sc.onerror = function() { gkoAsked = false; if (sc.parentNode) sc.parentNode.removeChild(sc); };
+        document.head.appendChild(sc);
+    }
     // the choices: list = [{ n: number, w: the choice (html), ko, note (html), mine }] without the right one. [your answer, the others folded]
     function kaOpts(list) {
         var mine = list.filter(function(o) { return o.mine; })[0], rest = list.filter(function(o) { return !o.mine; });
@@ -12465,7 +12488,7 @@
             var k = orig.options.indexOf(o), note = k > -1 ? ex.opts[k] : '', mine = !isCorrect && plain(o) === picked;
             if (!note && !mine) return null;
             var wn = eoSplit(plain(o), note || ''), og = t === 'Context' || t === 'Paraphrases' ? gairaiNote(plain(o)) : '';          // (a choice in katakana: where it comes from)
-            return { n: optLabel(q, i), mine: mine, w: t === 'Usage' ? String(o).replace(/<rt>.*?<\/rt>/g, '').replace(/<(?!\/?u>)[^>]+>/g, '') : escapeHtml(plain(o)), note: escapeHtml(wn[1]) + (og ? '<span class="ka-gai">語源：' + escapeHtml(og) + '</span>' : '') };
+            return { n: optLabel(q, i), mine: mine, w: t === 'Usage' ? String(o).replace(/<rt>.*?<\/rt>/g, '').replace(/<(?!\/?u>)[^>]+>/g, '') : escapeHtml(plain(o)) + (t === 'Grammar' ? kaGko(plain(o), q.id) : ''), note: escapeHtml(wn[1]) + (og ? '<span class="ka-gai">語源：' + escapeHtml(og) + '</span>' : '') };
         }).filter(Boolean));
         return kaCard((bare ? '' : kaTop(isCorrect)) + kaAns(optLabel(q, q.correct), ans, side) + kaWhy(ex.point ? escapeHtml(ex.point) : '') + opts[0] +
             kaPart(t === 'Paraphrases' || t === 'Usage' ? '「' + target + '」の意味' : '意味', mean) + opts[1] + kaEx(ex.ex) + gidxLinksHtml(orig));
@@ -12595,7 +12618,7 @@
         var opts = kaOpts(b.options.map(function(o, i) {
             var k = ob.options.indexOf(o), note = k > -1 && ex.opts ? ex.opts[k] : '', mine = wrong && o === picked, w = plain(o);
             if (i === b.correct || (!note && !mine)) return null;
-            return { n: CIRCLED[i] || String(i + 1), mine: mine, w: escapeHtml(w), note: escapeHtml(eoSplit(w.replace(/^[a-z]\s*/, ''), note || '')[1]) };
+            return { n: CIRCLED[i] || String(i + 1), mine: mine, w: escapeHtml(w) + kaGko(w, q.id + '_' + bi), note: escapeHtml(eoSplit(w.replace(/^[a-z]\s*/, ''), note || '')[1]) };
         }).filter(Boolean));
         return { ans: escapeHtml(plain(correct)), why: ex.point ? escapeHtml(ex.point) : '', mine: opts[0], others: opts[1], ex: kaEx(ex.ex), links: gidxLinksHtml(q, bi), ok: !wrong };
     }
@@ -16793,7 +16816,7 @@
                 var long = plainWord(full).replace(/\s/g, '') === rt.replace(/\s/g, ''), same = me && bare(me.n) === bare(rt);          // (the answer is the sentence itself, or the word itself: said once)
                 var opts = kaOpts(X.opts.map(function(o, k) {
                     if (o.ok || (!o.note && k !== pickK)) return null;
-                    var w = plainOpt(o); return { n: CIRCLED[k], mine: k === pickK, w: escapeHtml(w), note: escapeHtml(eoSplit(w, o.note || '')[1]) };
+                    var w = plainOpt(o); return { n: CIRCLED[k], mine: k === pickK, w: escapeHtml(w) + (t.kind !== 'v' && (X.qex) ? kaGko(w, X.q ? X.q.id : t.b >= 0 ? t.qid + '_' + t.b : t.qid) : ''), note: escapeHtml(eoSplit(w, o.note || '')[1]) };
                 }).filter(Boolean));
                 h = kaCard(kaTop(ok, '', say ? '<button class="speak-btn tt-say" data-say="' + escapeHtml(say) + '">' + VP_ICON + ' 読む</button>' : '') + (same && me.r ? '<div class="tt-nofuri">' : '<div>') + kaAns(CIRCLED[rk], long ? full : escapeHtml(rt), same ? (me.r ? escapeHtml(me.r) : '') + (me.lv || '') : '') + '</div>' +
                     (same ? '<div class="ka-why">' + mean + '</div>' : '') + kaWhy(X.qex && X.qex.point ? escapeHtml(plainWord(X.qex.point)) : '') + (full && !long ? kaPart('正しい文', '<div class="ka-full gx-ext">' + full + '</div>') : '') + opts[0] + (same ? '' : self) + opts[1] + pair + foot);
