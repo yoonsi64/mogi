@@ -28,7 +28,8 @@
 //   { v: 1, on, start, exam, min, minWe: minutes on Saturday and Sunday (0: the same), deck, books: [教材 ids, in order],
 //     mockDow: the day of the week of the 模擬試験 (0 Sunday), rest: [days of the week off], noNew: no pattern left to learn,
 //     pat: { left: N1 patterns not yet met, at }, mrev: the 模擬試験 (its end) already looked back at,
-//     mode: 'auto' おまかせ / 'self', lv: { k, v, g, r } the levels, lv0: as the 実力チェック set them, lvFrom: when,
+//     mode: 'auto' おまかせ / 'self', lv: { k, v, g, r } the levels, sd: how far each may be off (see step), sdDay: the day it was last widened,
+//     lv0: the levels when the 実力チェック had been taken, lvFrom: when, lvT: what it said itself, when lv0 was counted again (recount),
 //     lvAt: the time of the last 教材 answer counted, lvMock: the 模擬試験 (its end) counted, tUsed: what the last 実力チェック asked,
 //     pass: the pass guide as a level (see passLevel), cal: [{ t, pred, real }] what the levels foretold of a 模擬試験 and what came out,
 //     days: { 'YYYY-MM-DD': { t: [the things of that day], d: { thing: 1 when done }, k: how many done,
@@ -51,7 +52,13 @@ window.MogiStudyPath = (function() {
     // (おまかせ: what its periods hold)
     var AUTO_KINDS = { base: '単語帳のカード、新しい文型、レベルに合うクイズと読解', solve: '読解をふやして、レベルに合う問題を毎日', real: '週に1回の模擬試験と見直し。ほかの日はレベルに合う問題', final: '新しい文型は終わり。復習とレベルに合う問題' };
     var VOCAB = ['Kanji Reading', 'Orthography', 'Word Formation', 'Context', 'Paraphrases', 'Usage'], GRAM = ['Grammar', 'Composition', 'Text Grammar'];
-    var AREAS = [['k', '漢字'], ['v', '語彙'], ['g', '文法'], ['r', '読解']], LV_PASS0 = 35, LV_PASS = 35, LV_K = 1.5, LV_NEAR = 4, LV_STEP = 6;
+    var AREAS = [['k', '漢字'], ['v', '語彙'], ['g', '文法'], ['r', '読解']], LV_PASS0 = 35, LV_PASS = 35, LV_NEAR = 4, LV_STEP = 6;
+    // How a level is followed (step). It is kept with how far it may be off (sd). An answer moves it by what the answer tells: much for a hard
+    // question answered right or an easy one answered wrong, little for what was to be expected, and the less the surer the level is. What is not sure
+    // grows a little every day (LV_Q), since you learn. An answer given again (今日の復習, もう一度, a question met before) counts LV_AGAIN; a 模擬試験,
+    // timed and without help, finds the level open to LV_MOCK. LV_S: over how many levels the odds of knowing an answer change tenfold. LV_S and LV_Q
+    // were chosen on 5,800 answers (each day foretold from the ones before) and on made-up learners whose level was known
+    var LV_S = 24, LV_Q = 0.4, LV_SD0 = 3, LV_AGAIN = 0.3, LV_MOCK = 4, LV_TEST = 5;
     var pending = null;          // the thing opened from the plan and not yet come back from: { id }
     var form = null;             // the plan being made or changed (kept while the 教材 are chosen)
     var CSS = [
@@ -381,7 +388,7 @@ window.MogiStudyPath = (function() {
     function lvBlank(p, k) { var M = META || META0, b = (M.pb || {})[p.title]; return lvFrom(b && b[k] >= 0 ? b[k] : M.p[p.title], p.d, 1); }          // a blank of a 文章の文法 of the bank: its own 難度, or its passage's
     function lvWord(x) { return lvFrom((META || META0).w[x.k], x.d, x.lv); }          // a question of the 文字・語彙 bank
     function lvSent(e, kind, key, d) { return lvFrom((META || META0)[kind][fnv(key)], d, e ? e.lv : 1); }          // of the 文型 bank: 'f' by its sentence, 'c' by the sentence with its pieces in place
-    function pKnow(th, b) { return 1 / (1 + Math.pow(10, (b - th) / 16)); }
+    function pKnow(th, b) { return 1 / (1 + Math.pow(10, (b - th) / LV_S)); }
     function pOk(th, b, fl) { var k = pKnow(th, b); return k + (1 - k) * (fl >= 0 ? fl : 0.25); }          // (fl: the share of the questions not known that are answered right by luck; a quarter when every question gets a pick)
     function areaOf(type) { return type === 'Kanji Reading' || type === 'Orthography' ? 'k' : type === 'Comprehension' ? 'r' : GRAM.indexOf(type) >= 0 ? 'g' : VOCAB.indexOf(type) >= 0 ? 'v' : ''; }
     // what answers ([[level of the question, right]]) say of a level: [the level that fits them best, how far it may be off (the
@@ -403,23 +410,73 @@ window.MogiStudyPath = (function() {
     function isAuto(P) { return P.mode === 'auto' && !!P.lv; }
     function lvR(P, a) { return Math.round(P.lv[a]); }
     function lvAll(L) { return Math.round(AREAS.reduce(function(n, a) { return n + L[a[0]]; }, 0) / AREAS.length); }
-    // an answer moves the level of its area a little: up when it was right against the odds, down when wrong against them
-    function bump(P, a, b, ok, K) { if (!P.lv || !(P.lv[a] >= 1)) return; P.lv[a] = Math.max(1, Math.min(50, P.lv[a] + (K || LV_K) * ((ok ? 1 : 0) - pOk(P.lv[a], b)))); }
+    // one answer: to a question of level b, w: how much it counts. L the levels, S how far each may be off
+    function step(L, S, a, b, ok, w) {
+        var k = pKnow(L[a], b), p = k + (1 - k) * 0.25, d = 0.75 * k * (1 - k) * Math.LN10 / LV_S, v = p * (1 - p), n = 1 / (1 / (S[a] * S[a]) + w * d * d / v);
+        L[a] = Math.max(1, Math.min(50, L[a] + n * w * ((ok ? 1 : 0) - p) * d / v)); S[a] = Math.sqrt(n);
+    }
+    function widen(S, days) { if (days > 0) AREAS.forEach(function(x) { S[x[0]] = Math.min(Math.max(LV_TEST, S[x[0]]), Math.sqrt(S[x[0]] * S[x[0]] + LV_Q * LV_Q * Math.min(days, 60))); }); }
+    function bump(P, a, b, ok, w) {
+        if (!P.lv || !P.sd || !(P.lv[a] >= 1)) return;
+        var t = tday(); if (P.sdDay !== t) { if (P.sdDay) widen(P.sd, gap(P.sdDay, t)); P.sdDay = t; }
+        step(P.lv, P.sd, a, b, ok, w || 1);
+    }
+    function aKey(x) { return x.id + '_' + (x.b >= 0 ? x.b : ''); }
+    // a 模擬試験: its answers, each with its area and level
+    function mockResp(M) { return mockItems(M.lib.id).map(function(it) { return [areaOf(it.q.type), lvQ(it.q, it.blank), (M.s.a || {})[it.key] === it.correct ? 1 : 0]; }).filter(function(x) { return x[0]; }); }
+    // The levels counted again from every answer the app has kept (教材, the two quizzes, the last 模擬試験), in their order; the 実力チェック takes its
+    // place among them (known to about LV_TEST), and the levels after it become lv0. For a plan from before the levels had their sd (its lvT: what
+    // the 実力チェック itself said)
+    function recount(P) {
+        var L = { k: 30, v: 30, g: 30, r: 30 }, S = { k: 10, v: 10, g: 10, r: 10 }, ev = [], seen = {}, at0 = P.lv0 ? P.lvFrom || 0 : 0, day = -1, M = lastMock();
+        attemptLog.forEach(function(x) { var q = findQuestion(x.id), a = q && areaOf(q.type), k = aKey(x); if (a) ev.push([x.t, a, lvQ(q, x.b), x.ok, x.rv || seen[k] ? LV_AGAIN : 1]); seen[k] = 1; });
+        var hist = function(key, f) { ((loadJSON(key, null) || {}).s || []).forEach(function(z) { (z.a || []).forEach(function(x, i) { if (x) f(x, z.at + i, z.r ? LV_AGAIN : 1); }); }); };
+        hist('jlptWordQuizHist', function(x, t, w) { var q = vqBank.by[x[0]]; if (q && x[2] >= 0) ev.push([t, q.t === 'y' ? 'k' : 'v', lvWord(q), String(x[1]).charAt(x[2]) === '0' ? 1 : 0, w]); });
+        var MT = META, sent = {};          // (the sentences of the 文型クイズ, by the key its history keeps of them: their levels)
+        gidxE.forEach(function(e) { ['cloze', 'comp'].forEach(function(t) { (gidxBankAll(e, t === 'cloze' ? 'f' : 'c') || []).forEach(function(x) { var k = t === 'cloze' ? x[1] : x[1] + x.slice(2, 6).join('') + x[6]; sent[t + gidxQKey({ n: '' }, t, k)] = lvSent(e, t === 'cloze' ? 'f' : 'c', k, x[0]); }); }); });
+        hist('jlptGramQuizHist', function(x, t, w) {
+            if (x[0] === 'pass') { var pb = (MT.pb || {})[x[1]], n = String(x[4]).length; for (var i = 0; i < n; i++) { var o = String(x[3]).substr(i * 4, 4), b = pb && pb[i] >= 0 ? pb[i] : MT.p[x[1]]; ev.push([t, 'g', lvFrom(b, 3, 1), o.charAt(+String(x[4]).charAt(i)) === '0' ? 1 : 0, w]); } }
+            else ev.push([t, 'g', x[0] === 'm2p' || x[0] === 'p2m' ? lvOf(1, 2) : sent[x[0] + x[2]] || lvOf(1, 3), x[5] ? 1 : 0, w]);
+        });
+        if (M) ev.push([M.s.end, 'M', mockResp(M)]);
+        if (at0) ev.push([at0, 'T']);
+        ev.sort(function(a, b) { return a[0] - b[0]; });
+        var dn = function(t) { return Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / 86400000); };
+        ev.forEach(function(e) {
+            var d = dn(e[0]); if (day >= 0) widen(S, d - day); day = Math.max(day, d);
+            if (e[1] === 'M') { AREAS.forEach(function(x) { S[x[0]] = Math.max(S[x[0]], LV_MOCK); }); e[2].forEach(function(x) { step(L, S, x[0], x[1], x[2], 1); }); }
+            else if (e[1] === 'T') { P.lvT = P.lv0; AREAS.forEach(function(x) { var a = x[0], n = 1 / (1 / (S[a] * S[a]) + 1 / (LV_TEST * LV_TEST)); L[a] += n / (LV_TEST * LV_TEST) * (P.lv0[a] - L[a]); S[a] = Math.sqrt(n); }); P.lv0 = { k: L.k, v: L.v, g: L.g, r: L.r }; }
+            else step(L, S, e[1], e[2], e[3], e[4]);
+        });
+        if (day >= 0) widen(S, dn(Date.now()) - day);
+        P.lv = L; P.sd = S; P.sdDay = tday(); P.lvAt = attemptLog.length ? attemptLog[attemptLog.length - 1].t : Date.now(); if (M) P.lvMock = M.s.end;
+        P.pass = 0; passMemo = null; P.pass = LV_PASS = passLevel();
+    }
+    var recWait = false;
+    function recountSoon() {          // (it needs the 難度 and the banks of the two quizzes; the page is drawn again when it is done)
+        if (recWait) return; recWait = true;
+        metaLoad(function() { vqLoad(function() { gramLoad(function() { gidxLoad(function(failed) {
+            recWait = false; var P = load(); if (failed || !META || !vqBank || !P || !P.on || !isAuto(P) || P.sd) return;
+            recount(P); save(P); if (quizContainer.querySelector('.sp-page .sr') && isOpen()) page();
+        }); }); }); });
+    }
     // the answers given in the 教材 and its practice sets since the last look, and a 模擬試験 finished since the levels were
     // set (the two quizzes move the levels when their result is shown: see result)
     function learn(P) {
         if (!isAuto(P)) return false;
-        var from = P.lvAt || 0, last = from, ch = false, i = attemptLog.length - 1, q, a;
+        if (!P.sd) { recountSoon(); LV_PASS = P.pass || LV_PASS0; return false; }
+        var from = P.lvAt || 0, last = from, ch = false, i = attemptLog.length - 1, q, a, seen = null;
         while (i >= 0 && attemptLog[i].t > from) i--;
-        for (i = i + 1; i < attemptLog.length; i++) { q = findQuestion(attemptLog[i].id); a = q && areaOf(q.type); if (!a) continue; bump(P, a, lvQ(q, attemptLog[i].b), attemptLog[i].ok); last = Math.max(last, attemptLog[i].t); ch = true; }
+        if (i < attemptLog.length - 1) { seen = {}; for (var j = 0; j <= i; j++) seen[aKey(attemptLog[j])] = 1; }
+        for (i = i + 1; i < attemptLog.length; i++) { q = findQuestion(attemptLog[i].id); a = q && areaOf(q.type); if (!a) continue; bump(P, a, lvQ(q, attemptLog[i].b), attemptLog[i].ok, attemptLog[i].rv || seen[aKey(attemptLog[i])] ? LV_AGAIN : 1); seen[aKey(attemptLog[i])] = 1; last = Math.max(last, attemptLog[i].t); ch = true; }
         var M = lastMock();
         if (M && M.s.end > (P.lvMock || 0)) {
-            // a 模擬試験 is the best evidence there is: each area's level is fitted again to its answers there (starting from the level
-            // it had), and what the levels foretold is kept beside what came out (cal), so the scale can be seen to hold or not
+            // a 模擬試験 is the best evidence there is: its answers move the levels more than others do (LV_MOCK), and what the levels foretold is kept beside what came out (cal), so the scale can be seen to hold or not
             if (M.s.end > (P.lvFrom || 0)) {
-                var by = { k: [], v: [], g: [], r: [] }, pred = 0, real = 0, n = 0;
-                mockItems(M.lib.id).forEach(function(it) { a = areaOf(it.q.type); if (!a) return; var b = lvQ(it.q, it.blank), ok = (M.s.a || {})[it.key] === it.correct ? 1 : 0; by[a].push([b, ok]); pred += pOk(P.lv[a], b); real += ok; n++; });
-                AREAS.forEach(function(x) { if (by[x[0]].length >= 5) P.lv[x[0]] = fit(by[x[0]], 0.25, P.lv[x[0]], 8)[0]; });
+                var T = mockResp(M), n = T.length, pred = 0, real = 0;
+                T.forEach(function(x) { pred += pOk(P.lv[x[0]], x[1]); real += x[2]; });
+                AREAS.forEach(function(x) { P.sd[x[0]] = Math.max(P.sd[x[0]], LV_MOCK); });
+                T.forEach(function(x) { bump(P, x[0], x[1], x[2]); });
                 if (n) P.cal = (P.cal || []).concat([{ t: M.s.end, pred: Math.round(pred / n * 100), real: Math.round(real / n * 100) }]).slice(-6);
                 P.pass = 0; passMemo = null;
             }
@@ -777,12 +834,12 @@ window.MogiStudyPath = (function() {
     function result(root) {
         try {
             var P0 = load(), Q = gidxQuiz;
-            if (P0 && P0.on && isAuto(P0) && Q && !Q.hist && !Q.lvDone && Q.pos >= Q.items.length) {          // おまかせ: every answer of the quiz moves the level of its area
-                Q.lvDone = 1;
-                if (Q.w) Q.log.forEach(function(l) { var x = vqBank.by[l.k]; if (x) bump(P0, x.t === 'y' ? 'k' : 'v', lvWord(x), l.ok); });
+            if (P0 && P0.on && isAuto(P0) && Q && !Q.hist && !Q.lvDone && Q.pos >= Q.items.length) {          // おまかせ: every answer of the quiz moves the level of its area (もう一度: less)
+                Q.lvDone = 1; var w8 = Q.retry ? LV_AGAIN : 1;
+                if (Q.w) Q.log.forEach(function(l) { var x = vqBank.by[l.k]; if (x) bump(P0, x.t === 'y' ? 'k' : 'v', lvWord(x), l.ok, w8); });
                 else {
-                    Q.past.forEach(function(w) { var q = w && w.q; if (q && q.t !== 'pass' && q.e) bump(P0, 'g', q.t === 'cloze' && q.sent ? lvSent(q.e, 'f', q.sent.replace(/\u0001/g, '（　　）'), q.d) : q.t === 'comp' && q.full ? lvSent(q.e, 'c', q.full, q.d) : lvOf(q.e.lv, q.t === 'm2p' || q.t === 'p2m' ? 2 : q.d || 3), w.ok); });          // (a pattern told from its meaning, or the other way: ややかんたん)
-                    Q.log.forEach(function(l) { var ps = l.t === 'pass' && gidxPass && gidxPass[l.b]; if (ps) bump(P0, 'g', lvBlank(ps, l.k), l.ok); });
+                    Q.past.forEach(function(w) { var q = w && w.q; if (q && q.t !== 'pass' && q.e) bump(P0, 'g', q.t === 'cloze' && q.sent ? lvSent(q.e, 'f', q.sent.replace(/\u0001/g, '（　　）'), q.d) : q.t === 'comp' && q.full ? lvSent(q.e, 'c', q.full, q.d) : lvOf(q.e.lv, q.t === 'm2p' || q.t === 'p2m' ? 2 : q.d || 3), w.ok, w8); });          // (a pattern told from its meaning, or the other way: ややかんたん)
+                    Q.log.forEach(function(l) { var ps = l.t === 'pass' && gidxPass && gidxPass[l.b]; if (ps) bump(P0, 'g', lvBlank(ps, l.k), l.ok, w8); });
                 }
                 var R0 = P0.days[tday()], kq = Q.w && Q.items.length >= 5 ? (Q.items.every(function(it) { return it.t === 'y'; }) ? 'kquiz' : 'wquiz') : '';          // (the two 文字・語彙 quizzes count one counter: each is done when a quiz of its kind is finished)
                 if (kq && R0 && R0.au && Array.isArray(R0.t) && R0.t.indexOf(kq) >= 0) R0.d[kq] = 1;
@@ -1089,7 +1146,7 @@ window.MogiStudyPath = (function() {
             [10, 20, 30, 40, 50].map(function(v) { return poly('gr', [v, v, v, v]); }).join('') + '<path class="gr" d="M' + cx + ',' + (cy - r) + ' V' + (cy + r) + ' M' + (cx - r) + ',' + cy + ' H' + (cx + r) + '"/>' + poly('ar', V) + (V0 ? poly('wa', V0) + V0.map(function(v, i) { var q = pt(i, v); return '<circle class="w0" cx="' + q[0] + '" cy="' + q[1] + '" r="2.7"/>'; }).join('') : '') + poly('pa', [LV_PASS, LV_PASS, LV_PASS, LV_PASS]) +
             V.map(function(v, i) { var q = pt(i, v); return '<circle class="dt" cx="' + q[0] + '" cy="' + q[1] + '" r="4"/>'; }).join('') + at(0, cx - 14, 38) + at(1, cx + r + 14, cy + 11) + at(2, cx - 14, 288) + at(3, cx - r - 66, cy + 11) + '</svg>' +
             '<div class="sr-lg"><span><i></i>いま</span>' + (V0 ? '<span><i class="w"></i>はじめ' + (P.lvFrom ? '（' + md(new Date(P.lvFrom)) + '）' : '') + '</span>' : '') + '<span><i class="p"></i>合格の目安 ' + LV_PASS + '</span></div></div>' +
-            '<details class="sr-how"><summary>レベルの見かた<i class="sr-ch" aria-hidden="true"></i></summary><p class="sr-tx">レベルは1から50までです。合格の目安（レベル' + LV_PASS + '）は、模擬試験で' + PASS + '%ほどになるレベルです。問題集・クイズ・模擬試験の答えで、毎日すこしずつ上がり下がりします。' + (P.lv0 ? 'はじめのレベルは' + lvAll(P.lv0) + 'でした。' : '') + '</p></details>';
+            '<details class="sr-how"><summary>レベルの見かた<i class="sr-ch" aria-hidden="true"></i></summary><p class="sr-tx">レベルは1から50までです。合格の目安（レベル' + LV_PASS + '）は、模擬試験で' + PASS + '%ほどになるレベルです。問題集・クイズ・模擬試験の答えで動きます。むずかしい問題の正解ほど大きく上がり、やさしい問題のまちがいほど大きく下がります。もう一度解いた問題は小さく数えます。' + (P.lv0 ? 'はじめのレベルは' + lvAll(P.lv0) + 'でした。' : '') + '</p></details>';
     }
     // the four levels as bars out of 50, the pass mark on each (the result of the 実力チェック)
     function levelHtml(L) {
@@ -1143,7 +1200,7 @@ window.MogiStudyPath = (function() {
     // again: { v, f: { exam, min }, pri: { area: [level to begin from, how sure, answers] }, resp: [[area, level of the question,
     // 1 right / 0 a wrong pick / 3 わからない / 2 none to ask]], fin: { area: 1 when finished }, used: { key: 1 },
     // cur: the question on the screen, mid: the ids of the passage with three questions }
-    var TKEY = 'jlptStudyPathTest', readPool = null, T_MIN = { k: 6, v: 6, g: 11, r: 10 }, T_MAX = { k: 12, v: 12, g: 12, r: 10 }, T_SD = 4.5;
+    var TKEY = 'jlptStudyPathTest', readPool = null, T_MIN = { k: 6, v: 6, g: 11, r: 10 }, T_MAX = { k: 12, v: 12, g: 12, r: 10 }, T_SD = 5.2;
     function tKind(a, n) { return a === 'k' ? 'y' : a === 'v' ? 'biu'.charAt(n % 3) : a === 'g' ? (n >= 6 && n < 11 ? 'p' : n % 3 === 2 ? 'c' : 'f') : n >= 5 && n < 8 ? 'm' : n >= 8 && n < 10 ? 'x' : 's'; }          // (文法: six sentences, the five blanks of one 文章の文法, then sentences. 読解: five short passages, the passage of three questions, a 統合理解 of two, then short ones)
     function tOf(T, a) { return T.resp.filter(function(r) { return r[0] === a; }); }
     function tSum(o) { return AREAS.reduce(function(n, a) { return n + o[a[0]]; }, 0); }
@@ -1331,7 +1388,7 @@ window.MogiStudyPath = (function() {
             var Q = hasOld ? old : newPlan(old);
             Q.start = P.start; if (Q.days[tk]) delete Q.days[tk].t;
             Q.on = 1; Q.v = 1; Q.exam = exam; Q.min = min; Q.minWe = 0; Q.rest = []; Q.mockDow = 0; Q.mode = 'auto'; if (!Array.isArray(Q.books)) Q.books = [];
-            Q.lv = L; Q.lv0 = { k: L.k, v: L.v, g: L.g, r: L.r }; Q.lvAt = Q.lvFrom = Date.now(); Q.lvMock = 0; Q.pass = LV_PASS; Q.deck = deckById(f.deck) ? f.deck : autoDeck(L.v); Q.tUsed = Object.keys(T.used).slice(-200);
+            Q.lv = L; Q.lv0 = { k: L.k, v: L.v, g: L.g, r: L.r }; Q.sd = { k: LV_SD0, v: LV_SD0, g: LV_SD0, r: LV_SD0 }; Q.sdDay = tk; delete Q.lvT; Q.lvAt = Q.lvFrom = Date.now(); Q.lvMock = 0; Q.pass = LV_PASS; Q.deck = deckById(f.deck) ? f.deck : autoDeck(L.v); Q.tUsed = Object.keys(T.used).slice(-200);
             save(Q); setExamDate(exam); tDrop(); form = null;
             page('today');
         });
@@ -1426,7 +1483,7 @@ window.MogiStudyPath = (function() {
         on('.sp-save', function() {
             if (F.mode === 'auto' && !hasLv) { toTest(false); return; }          // (the plan is made when the result of the 実力チェック is taken)
             var P = hasOld ? old : newPlan(old);
-            if (!hasOld && hasLv) { P.lv = old.lv; P.lv0 = old.lv0 || null; }          // (a plan made again after one was stopped: the levels it had)
+            if (!hasOld && hasLv) { P.lv0 = null; ['lv', 'lv0', 'lvFrom', 'lvAt', 'lvMock', 'sd', 'sdDay', 'lvT', 'pass'].forEach(function(k) { if (old[k]) P[k] = old[k]; }); }          // (a plan made again after one was stopped: the levels it had)
             if (!hasOld || !(P.start <= tk) || !(P.start < F.exam)) P.start = tk;
             if (P.days[tk]) delete P.days[tk].t;          // today's list is made again (what was done stays done)
             P.on = 1; P.exam = F.exam; P.min = F.min; P.books = F.books.slice(); P.v = 1; P.mode = F.mode;
@@ -1635,7 +1692,7 @@ window.MogiStudyPath = (function() {
         at('tbody').innerHTML = rows.map(function(x) { return '<tr data-v="' + x + '" class="' + (x === th ? 'on' : '') + (x === pass ? ' ps' : '') + '"><td>' + x + (x === pass ? '<small>合格の目安</small>' : '') + '</td><td>' + lxPct(x, 34) + '%</td><td>' + lxPct(x, 44) + '%</td><td>' + lxMock(x) + '%</td></tr>'; }).join('');
         at('.lx-cs').innerHTML = LX_CH.map(function(c) { return '<div class="lx-ch' + (th >= c[0] ? ' on' : '') + '"><b>' + c[0] + '</b><span>' + AREAS.filter(function(a) { return a[0] === c[1]; })[0][1] + '</span><span>' + c[2] + '</span></div>'; }).join('');
         var mv = function(x) { return (Math.round(x * 10) / 10).toFixed(1); };
-        at('.lx-mv').innerHTML = [2, 3, 4].map(function(i) { var p = pOk(th, LX_B[i]); return '<tr><td>' + LX_N[i] + '</td><td>＋' + mv(th >= 50 ? 0 : LV_K * (1 - p)) + '</td><td>−' + mv(th <= 1 ? 0 : LV_K * p) + '</td></tr>'; }).join('');
+        at('.lx-mv').innerHTML = [2, 3, 4].map(function(i) { var go = function(ok) { var L = { x: th }, S = { x: 1.5 }; for (var n = 0; n < 10; n++) step(L, S, 'x', LX_B[i], ok, 1); return mv(Math.abs(L.x - th)); }; return '<tr><td>' + LX_N[i] + '</td><td>＋' + go(1) + '</td><td>−' + go(0) + '</td></tr>'; }).join('');
         clearTimeout(lx.t); lx.t = setTimeout(lxDrawQ, 160);
     }
     function lxDrawQ() {
@@ -1669,7 +1726,7 @@ window.MogiStudyPath = (function() {
             '<section><h3>くらべる</h3><table><thead><tr><th>レベル</th><th>N1標準</th><th>むずかしい</th><th>模擬試験</th></tr></thead><tbody></tbody></table><p class="lx-nt">合格の目安は、模擬試験で' + PASS + '%ほどになるレベルです。' + (Object.keys(mockHist).length ? '受けた模擬試験の問題から計算しています。' : '') + 'アプリの中の目安で、JLPTが決めたものではありません。聴解は入っていません。</p></section>' +
             '<section><h3>このくらいの問題</h3><div class="lx-qs"></div></section>' +
             '<section><h3>おまかせで変わること</h3><div class="lx-cs"></div><p class="lx-nt">漢字と語彙は、いつもレベルにいちばん近い問題から出ます。1日の時間は、合格の目安から遠い分野ほど多くなります。</p></section>' +
-            '<section><h3>1問でどれだけ動くか</h3><table><thead><tr><th>問題</th><th>正解</th><th>不正解</th></tr></thead><tbody class="lx-mv"></tbody></table><p class="lx-nt">はじめのレベルは実力チェックで決まります。そのあとは、文型クイズ、文字・語彙クイズ、教材と今日の復習の答えで動きます。模擬試験を受けると、その結果からもう一度計算します。単語帳のカードとチューターでは動きません。</p>' +
+            '<section><h3>10問でどれだけ動くか</h3><table><thead><tr><th>問題</th><th>10問とも正解</th><th>10問とも不正解</th></tr></thead><tbody class="lx-mv"></tbody></table><p class="lx-nt">はじめのレベルは実力チェックで決まります。そのあとは、文型クイズ、文字・語彙クイズ、教材と今日の復習の答えで動きます。答えがたまるほどレベルはたしかになり、動く幅は小さくなります。今日の復習や「もう一度」で解いた問題は、はじめて解いた問題の3割だけ数えます。模擬試験の答えは、ふだんより大きく数えます。単語帳のカードとチューターでは動きません。</p>' +
             (auto && P.cal && P.cal.length ? '<p class="lx-nt">模擬試験の予想と結果：' + P.cal.map(function(c) { return md(new Date(c.t)) + '　予想' + c.pred + '%・結果' + c.real + '%'; }).join('、') + '</p>' : '') + '</section></div>';
         v.classList.add('active'); v.querySelector('.rp-body').scrollTop = 0;
         lx.fail = 0; lxDraw(); syncNavHistory();
