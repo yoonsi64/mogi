@@ -5177,3 +5177,90 @@ html.dark .flash-actions #mset-go { color: var(--bg-paper); }
 #settings-view .set-gap { word-spacing: 0.6em; }
 #settings-view #gist-off, #settings-view #gist-on { padding-left: 42px; }
 #settings-view #nickname-preview { padding-left: 42px; border-bottom: 0; }
+
+/* ===== 解説 (.ka): the answer first. One card for every kind of question (kaCard in app.*.js): a sheet of paper with today's 和柄 of ホーム in it,
+   so faint that it is read over, and fainter still from the middle down. On it, from the top: the result, the answer large in 明朝, why, your
+   answer under a red label, the meaning, an example, each between hairlines with a small label; what is long is a line that opens. No box in the
+   box, no fills. ===== */
+.ka { --shu: #b3372a; --sans: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; position: relative; isolation: isolate; margin-top: 16px; padding: 12px 16px 6px; border: 1px solid var(--kei); border-radius: 10px; background: var(--surface); color: var(--text-main); line-height: 1.75; text-align: left; overflow: hidden; }
+html.dark .ka { --shu: #ef8a7c; }
+.ka::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ka-pat) center top / var(--ka-size); -webkit-mask: linear-gradient(#000 0, #000 90px, rgba(0,0,0,.42) 330px); mask: linear-gradient(#000 0, #000 90px, rgba(0,0,0,.42) 330px); pointer-events: none; }
+html.dark .ka::before { background-image: var(--ka-pat-d); }
+.ka, .ka * { font-family: var(--reading-font, var(--mincho, serif)); }
+.ka .ka-l, .ka small, .ka .ka-top *, .ka .ka-tools *, .ka .ka-nx, .ka .ka-on, .ka .ka-n, .ka .gx-key, .ka .explain-kr, .ka .explain-kr *, .ka [lang=ko], .ka [lang=ko] * { font-family: var(--sans); }
+.ka .gx-ext { flex: 0 1 auto; line-height: inherit; } .ka { text-wrap: pretty; }
+.ka-top { display: flex; align-items: center; gap: 16px; min-height: 32px; }
+.ka-res { display: inline-flex; align-items: center; gap: 7px; font-size: .92rem; font-weight: bold; white-space: nowrap; }
+.ka-res svg, .ka-mk svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.ka-res.ok, .ka-mk.ok { color: var(--ai); } .ka-res.ng, .ka-mk.ng { color: var(--shu); }
+.ka-tools { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+.ka .ka-tools > button { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; margin: -6px 0; padding: 0; border: 0; border-radius: 0; background: none; font-size: .82rem; font-weight: normal; color: var(--text-sub); white-space: nowrap; }
+.ka .ka-tools > .speak-btn, .ka .ka-tools > button.on, .ka .ka-tools > .speak-btn.vp-on { font-weight: bold; color: var(--ai); background: none; }
+.ka .ka-tools .rx-tag { margin: 0; }
+/* the answer */
+.ka-ans { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 11px; margin-top: 2px; }
+.ka .ka-n { flex: none; font-size: 1.3rem; line-height: 1; color: var(--ai); }
+.ka-a { min-width: 0; font-size: 1.9rem; font-weight: 600; line-height: 1.45; letter-spacing: .02em; overflow-wrap: anywhere; }
+.ka-a.s { font-size: 1.5rem; line-height: 1.5; } .ka .ka-a.m { flex: 1; font-size: 1.17rem; line-height: 1.7; font-weight: 600; letter-spacing: 0; }
+.ka-a u, .ka-ow u { text-decoration: none; color: var(--ai); } .ka-a.m b { color: var(--ai); font-weight: 600; }
+.ka-a.m .mx-ex { padding: 0; } .ka-a .gx-ko { font-weight: normal; }
+.ka-r { font-size: .98rem; color: var(--text-sub); } .ka-r .lv-mark { margin: 0; vertical-align: -1px; }
+.ka .ka-r .explain-kr { display: inline; }
+.ka .ka-q { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 4px; border: 1px solid var(--ai); border-radius: 4px; font: normal 600 .88rem/1 var(--mincho, serif); color: var(--ai); }
+.ka-ans .ka-q { transform: translateY(-3px); }
+.ka-why { margin-top: 2px; padding-bottom: 12px; font-size: 1rem; line-height: 1.85; }
+.ka-ans:nth-last-child(2) { padding-bottom: 8px; }
+/* the parts under it */
+.ka-s { padding: 11px 0 12px; border-top: 1px solid var(--kei); font-size: .97rem; }
+.ka-l { font-size: .74rem; line-height: 1.6; color: var(--text-sub); }
+.ka-my .ka-l { color: var(--shu); }
+.ka .explain-kr { display: block; font-size: .85rem; line-height: 1.6; color: var(--text-sub); }
+.ka b { font-weight: 600; } .ka-full b, .ka .mx-ex b, .ka-ex b, .ka .gx-ex b { color: var(--ai); }
+.ka .mx-ex { padding: 0; line-height: 1.85; } .ka .mx-ex p { margin: 0; }
+.ka .ka-full { line-height: 1.9; } .ka .ka-full:has(rt), .ka .gx-full:not(.gx-furi-off):has(rt) { line-height: 2.25; } html.no-furigana .ka .ka .ka-full { line-height: 1.9; }
+.ka .gx-ko { margin: 2px 0 0; padding: 0; border: 0; background: none; font-size: .86rem; line-height: 1.65; color: var(--text-sub); } .ka .gx-ko p { margin: 0 0 4px; }
+.ka-gai { font-size: .85rem; color: var(--text-sub); } span.ka-gai { display: block; }
+.ka-pat { line-height: 1.6; } .ka-pn { font-size: 1.18rem; } .ka-pat .vq-rd { margin-left: 10px; font-size: .86rem; color: var(--text-sub); } .ka-pat .lv-mark, .ka-why > .lv-mark { margin-left: 10px; vertical-align: -1px; }
+.ka-gk .lv-mark { margin-left: 8px; }
+/* a choice: its number, itself (with its gloss), and what is said of it */
+.ka-o { display: flex; align-items: baseline; gap: 9px; } .ka-on { flex: none; font-size: .95rem; color: var(--text-sub); } .ka-ot { flex: 1; min-width: 0; }
+.ka-ow { display: block; } .ka .ka-ow .explain-kr { display: inline; margin-left: 9px; } .ka-ow .eo-rd { margin-left: 7px; font-size: .84rem; color: var(--text-sub); }
+.ka-ox { display: block; font-size: .92rem; line-height: 1.7; color: var(--text-sub); } .ka-ox b { color: var(--text-main); }
+.ka-os { margin: 0; padding: 0; list-style: none; } .ka-os > li { padding: 9px 0; border-top: 1px solid var(--kei); } .ka-os > li:first-child { border-top: 0; padding-top: 0; }
+/* what is folded */
+.ka-f { border-top: 1px solid var(--kei); }
+.ka-f > summary { display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding: 4px 1px 4px 0; list-style: none; cursor: pointer; font-size: .97rem; line-height: 1.5; color: var(--ai); -webkit-tap-highlight-color: transparent; }
+.ka summary::-webkit-details-marker { display: none; }
+.ka-f > summary small { margin-left: 10px; font-size: .76rem; color: var(--text-sub); }
+.ka-f > summary::after, .ka-bl > summary::after { content: ''; flex: none; width: 7px; height: 12px; margin: 0 3px 0 12px; background: currentColor; -webkit-mask: var(--go) center / contain no-repeat; mask: var(--go) center / contain no-repeat; transform: rotate(90deg); transition: transform .18s; }
+.ka-f[open] > summary::after, .ka-bl[open] > summary::after { transform: rotate(-90deg); }
+.ka-fb { padding: 2px 0 12px; font-size: .95rem; }
+.ka-fb .gx-conn:first-child { padding-top: 0; } .ka-fb .gx-ex li:first-child { border-top: 0; }
+.ka .rx-jump { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--kei); border-radius: 0; background: none; color: var(--ai); font: inherit; font-family: var(--reading-font, serif); font-size: .97rem; }
+.ka .rx-jump::after { content: ''; width: 7px; height: 12px; margin-right: 3px; background: currentColor; -webkit-mask: var(--go) center / contain no-repeat; mask: var(--go) center / contain no-repeat; transform: rotate(-90deg); }
+.ka .gx-links { margin: 0; padding: 0; gap: 0 18px; border-top: 1px solid var(--kei); }
+.ka .gx-links .gx-key { font-family: var(--sans); margin: 0; font-weight: normal; }
+.ka .gx-link { display: inline-flex; align-items: center; min-height: 46px; padding: 0; border: 0; border-radius: 0; background: none; font-family: var(--reading-font, serif); font-size: .95rem; font-weight: normal; color: var(--ai); }
+.ka .gx-link .lv-mark { margin-left: 8px; vertical-align: 0; }
+/* 組み立て方: the pieces in the order one finds them */
+.ka-asm { margin: 0; padding: 0; list-style: none; counter-reset: ka; }
+.ka-asm > li { position: relative; counter-increment: ka; padding: 9px 0 9px 27px; border-top: 1px solid var(--kei); } .ka-asm > li:first-child { border-top: 0; padding-top: 0; }
+.ka-asm > li::before { content: counter(ka); position: absolute; left: 1px; font: 600 1.05rem/1.7 var(--mincho, serif); color: var(--ai); }
+.ka-j { font-size: 1.02rem; line-height: 1.7; } .ka-j span { color: var(--text-sub); } .ka-j b { color: var(--ai); margin: 0 1px; } .ka-j i { margin-right: 1px; font-style: normal; font-size: .85em; }
+.ka-w { font-size: .92rem; line-height: 1.7; }
+.ka .ka-ord { line-height: 1.8; } .ka-ord i { margin: 0 5px; font-style: normal; font-size: .85em; color: var(--text-sub); } .ka-ord .ng { color: var(--shu); } .ka .ka-ord:has(rt) { line-height: 2.2; }
+/* 文章の文法: every blank on one screen */
+.ka-pass .ka-top { padding-bottom: 4px; }
+.ka-bl { border-top: 1px solid var(--kei); } .ka-bl > summary, .ka-bh { position: relative; display: block; padding: 9px 0 10px 35px; list-style: none; } .ka-bl > summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ka-bl .ka-q { position: absolute; left: 0; top: 11px; } .ka-bl > summary::after { position: absolute; right: 0; top: 17px; color: var(--ai); }
+.ka-ba { display: flex; align-items: center; gap: 9px; padding-right: 24px; line-height: 1.6; } .ka-ba b { font-size: 1.12rem; } .ka-mk { line-height: 0; }
+.ka-bw { font-size: .92rem; line-height: 1.65; } .ka-bl.ok:not([open]) .ka-bw { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.ka-bl .ka-my { margin-top: 5px; padding: 0; border: 0; font-size: .92rem; } .ka-bl .ka-my .ka-ox { font-size: .9rem; }
+.ka-bm { padding: 0 0 10px 35px; } .ka-bm > .ka-f:first-child > summary { min-height: 40px; }
+.ka-pass > .ka-bls + .ka-f .ka-tools { justify-content: flex-end; }
+/* チューター */
+.ka-nx { padding: 10px 0 8px; border-top: 1px solid var(--kei); font-size: .82rem; line-height: 1.7; color: var(--text-sub); }
+.ka-pr { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 2px 11px; padding: 4px 0 11px; } .ka-pr + .ka-pr { padding-top: 11px; border-top: 1px solid var(--kei); } .ka-pr .ka-full { grid-column: 2 / -1; font-size: .97rem; } .ka-prm { font-family: var(--sans); font-size: .78rem; color: var(--shu); }
+.ka-two + .ka-two { margin-top: 10px; } .ka .tt-cx { margin: 0; }
+.ka .rat-say { margin: -6px 0; }
+#quiz-container .ka + .reading-speed { margin-top: 16px; }
