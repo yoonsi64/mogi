@@ -104,7 +104,7 @@ Every animal stands in the garden itself, not on the picture of it.
 
 ## The flowers of the garden
 
-Seen from the veranda and in the 3D view (`CAM.yaw`) a flower is built, not drawn: petals and leaves are curved sheets in space (`flPetal`, `flSheet`, `leafW`, `tube3`), painted by `blmPaint` with the sun on them and through them and in each other's shadow. A new flower for these views is a list of such sheets. From the gate side, where a flower is a few points wide, the older drawing stays.
+A flower is built, not drawn: petals and leaves are curved sheets in space (`flPetal`, `flSheet`, `leafW`, `tube3`), painted by `blmPaint` with the sun on them and through them and in each other's shadow, the same in every view. For a shadow or a mask only their outline is drawn. A new flower is a list of such sheets. Blossom that is a point or two wide (cherry, 萩, 菜の花, 金木犀) stays drawn.
 
 ## How a list page looks
 
