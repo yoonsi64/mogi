@@ -21164,7 +21164,7 @@
     //   b  文脈規定: the word is taken out of its sentence, choose it among four of the same form
     // What is kept: VQ_REST_KEY, laid out as GIDX_REST_KEY, by the question's kind and card id (y:spd1-101-034); it is not
     // part of the 統計. 苦手 = words missed in the 文字・語彙 questions of the 教材, and words whose last answer here was wrong.
-    var VQ_SRC = 'wordbank.129e6f71.js', vqBank = null, vqLoading = false, vqWaiters = [];
+    var VQ_SRC = 'wordbank.1501fbe9.js', vqBank = null, vqLoading = false, vqWaiters = [];
     var VQ_KINDS = [['y', '漢字読み', '下線の読み方を選ぶ'], ['b', '文脈規定', '（　）の言葉を選ぶ'], ['i', '言い換え類義', '近い意味を選ぶ'], ['u', '用法', '正しい使い方を選ぶ']];
     var VQ_IDS = VQ_KINDS.map(function(t) { return t[0]; });
     var VQ_DIR = { y: '＿＿＿の言葉の読み方として最もよいものを、1・2・3・4から一つ選びなさい。', b: '（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。',
@@ -21440,17 +21440,18 @@
     // reading, level and meaning, and the other choices with the gloss of the word (MogiWordBank.ko; 言い換え類義: of the word it says the same as). [html, what 読む reads]
     function vqExplain(x, q, pick) {
         var c = x.c, i = c.context.indexOf(x.f), fu = furiganaHtml(x.f, x.rd), kr = getSetting('showKorean', true), ko = !c.meaning ? '' : !x.jp ? '<span lang="ko">' + escapeHtml(c.meaning) + '</span>' : kr ? kaKo(c.meaning) : '';
-        var full = escapeHtml(c.context.slice(0, i)) + '<b>' + fu + '</b>' + escapeHtml(c.context.slice(i + x.f.length)), K = kr && window.MogiWordBank && window.MogiWordBank.ko || {};
+        var full = escapeHtml(c.context.slice(0, i)) + '<b>' + fu + '</b>' + escapeHtml(c.context.slice(i + x.f.length)), KO = kr && window.MogiWordBank && window.MogiWordBank.ko || {}, K = function(w) { return KO[w + '@' + x.k] || KO[w] || ''; };          // word@question: the sense it has there, where that is not its usual one
         var opts = kaOpts(q.ord.map(function(o, k) {
             if (o === 0) return null;
             var why = x.why[o - 1], w = x.opts[o], r = { n: CIRCLED[k], mine: k === pick };
             // 用法: the word that belongs in that sentence; 言い換え類義: the word this choice says the same as
-            if (x.t === 'u') { r.w = vqOpt(x, o); r.note = '「<b>' + escapeHtml(why[1]) + '</b>」' + (why[2] ? '（' + escapeHtml(why[2]) + '）' : '') + '<span class="nobr">が合う</span>' + kaKoIn(K[why[1]]); return r; }
+            if (x.t === 'u') { r.w = vqOpt(x, o); r.note = '「<b>' + escapeHtml(why[1]) + '</b>」' + (why[2] ? '（' + escapeHtml(why[2]) + '）' : '') + '<span class="nobr">が合う</span>' + kaKoIn(K(why[1])); return r; }
             r.w = escapeHtml(w);
-            if (x.t === 'i') { var g = /^([^（]+)(（[^）]*）)?$/.exec(why); r.ko = K[g[1]] || ''; r.note = '「' + escapeHtml(g[1]) + '」' + (g[2] || '') + 'の言い換え'; return r; }
-            if (x.t === 'y') { var y = /「([^」]*)」の読み方/.exec(why); r.ko = y ? K[y[1]] || '' : ''; r.note = escapeHtml(why); return r; }
+            if (x.t === 'i') { var g = /^([^（]+)(（[^）]*）)?$/.exec(why); r.ko = K(g[1]); r.note = '「' + escapeHtml(g[1]) + '」' + (g[2] || '') + 'の言い換え'; return r; }
+            // (漢字読み: only of a reading that is a word; はさい, where the note names the 波 of は, is none)
+            if (x.t === 'y') { why.split('。').forEach(function(s) { var y = /^(?:「([^」]*)」は)?「([^」]*)」の読み方$/.exec(s); if (y && (!y[1] || y[1] === w)) r.ko = K(y[2].replace(/（[^）]*）/g, '')); }); r.note = escapeHtml(why); return r; }
             // 文脈規定: the word's reading and meaning; a word that stands in another form in the choice is named in its own
-            var m = /^([^（＝]+)(?:（([^）]*)）)?＝([\s\S]*)$/.exec(why); r.ko = m ? K[m[1]] || '' : '';
+            var m = /^([^（＝]+)(?:（([^）]*)）)?＝([\s\S]*)$/.exec(why); r.ko = m ? K(m[1]) : '';
             if (m && m[1] === w && m[2]) r.w += '<span class="eo-rd">' + escapeHtml(m[2]) + '</span>';
             r.note = !m ? escapeHtml(why) : m[1] === w ? escapeHtml(m[3]) : escapeHtml(m[1]) + (m[2] ? '（' + escapeHtml(m[2]) + '）' : '') + '：' + escapeHtml(m[3]);
             return r;

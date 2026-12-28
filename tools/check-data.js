@@ -97,6 +97,9 @@ Object.keys(WD).forEach(w => {
     const mine = (c, own, bad) => { if (!c || !own) return c; if (!Array.isArray(own) || own.length !== 2 || !/[。？！」]$/.test(own[0]) || !/[가-힣]/.test(own[1])) bad('its own sentence is written [sentence。, Korean]'); return Object.assign({}, c, { context: own[0], ctxTr: own[1] }); };
     // the Korean of a choice, shown beside it in the 解説
     const gloss = (w, bad) => { const k = (W.ko || {})[w]; if (!k || !/[가-힣]/.test(k)) bad('no Korean for 「' + w + '」 in MogiWordBank.ko'); };
+    // a sense of its own (word@kind:cardId) names a question that notes the word
+    { const noted = {}; [['y', 7], ['b', 6], ['i', 7], ['u', 4]].forEach(([t, f]) => (W[t] || []).forEach(r => { noted[t + ':' + r[2]] = JSON.stringify(r[f]); }));
+      Object.keys(W.ko || {}).forEach(k => { const m = /^(.+)@(.+)$/.exec(k); if (m && (!(noted[m[2]] || '').includes(m[1]) || !W.ko[m[1]])) out.push('MogiWordBank.ko: 「' + k + '」 names no question that notes the word, or the word has no usual sense'); }); }
     ['y', 'b'].forEach(t => {
       const seen = new Set();
       W[t].forEach((r, k) => {
