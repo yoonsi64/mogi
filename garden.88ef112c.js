@@ -3211,10 +3211,8 @@ ctx.restore();
 }
 function addGlow(c,r,a,refl){if(MODE==='n')GLOWS.push({x:c.x,y:c.y,r:r,a:a});else if(MODE==='m'&&refl)GLOWS.push({x:c.x,y:c.y,r:r*0.6,a:a*0.4,refl:true});}
 var LAMP_ON=[255,196,110],LAMP_OFF=[30,26,24];
-// ---------- the stone lantern (春日灯籠) ----------
-// It is built up solid, from the ground: a six-sided base with a ring of lotus petals, the round shaft with its bands, the flared table, the box for the light with
-// its openings cut through the stone, the roof with hollow slopes, a rib down each corner that ends in a curl, and the jewel. Every part is a skin of small
-// faces, each lit by itself, in the shadow of what is over it.
+// ---------- stone lanterns ----------
+// Built up solid from the ground. Every part is a skin of small faces, each lit by itself, in the shadow of what is over it.
 function stoneSkin(ctx,Q,tex){   // Q: {p: four points, n, al: colour, k: light kept there (0..1), sun: how much sun, b: nearer by so much}
 var S=sil(),V=[],all=new Path2D(),i,k;
 Q.forEach(function(q){var c=mul(add(add(q.p[0],q.p[1]),add(q.p[2],q.p[3])),0.25);if(!q.n)q.n=norm(cross(sub(q.p[2],q.p[0]),sub(q.p[1],q.p[3])));if(!faceVisible(c,q.n))return;V.push({q:q,c:c,d:Pa(c).d-(q.b||0)});});
@@ -3226,20 +3224,21 @@ ctx.fillStyle=ctx.strokeStyle=rgb(col);ctx.fill();ctx.lineWidth=0.4;ctx.stroke()
 all.moveTo(pp[0].x,pp[0].y);for(k=1;k<4;k++)all.lineTo(pp[k].x,pp[k].y);all.closePath();}
 ctx.restore();if(!S)grainClip(ctx,all,tex===undefined?0.42:tex);
 }
-function drawLantern(ctx,L,lit){
-var x=L.x,z=L.z,ST=[152,148,138],rot=Math.PI/6+0.25,S=sil(),H6=Math.PI/3,damp=0.4+0.6*(F.rockMoss||0);
+// the mason's tools for a lantern that stands at x, z, turned by rot; over: [height, radius] of what keeps the sun off the parts below it
+function stoneKit(ctx,x,z,rot,over,seed){
+var ST=[152,148,138],S=sil(),H6=Math.PI/3,C30=Math.cos(Math.PI/6),damp=0.4+0.6*(F.rockMoss||0),mr=mulberry32(seed),K={H6:H6};
 function pt(a,r,y){return[x+Math.cos(a)*r,y,z+Math.sin(a)*r];}
 function alb(p,f){   // granite: mottled, paler where lichen sits, darker where the rain runs and near the ground
 if(S)return ST;
 var a=NZ.n3(p[0]*13+3,p[1]*13,p[2]*13)*0.6+NZ.n3(p[0]*41,p[1]*41+5,p[2]*41)*0.4,l=sstep(0.62,0.78,NZ.n3(p[0]*8-4,p[1]*8+9,p[2]*8)),w=sstep(0.55,0.8,NZ.n3(p[0]*17+8,p[1]*2.2,p[2]*17));
 var c=mul(ST,(0.86+0.28*a)*(1-0.16*w)*(f||1));c=mixc(c,[186,184,164],l*0.28);return mixc(c,[92,98,72],clamp(0.3-p[1])*1.1*damp*(0.4+0.6*a));
 }
-function sunAt(p){   // how much of the sun reaches a spot: the roof and the table keep it off what is under them
+function sunAt(p){   // how much of the sun reaches a spot
 if(SUN[1]<0.05)return 1;var k=1;
-[[1.465,0.41],[1.07,0.265]].forEach(function(q){if(p[1]>=q[0]-0.015)return;var t=(q[0]-p[1])/SUN[1],dx=p[0]+SUN[0]*t-x,dz=p[2]+SUN[2]*t-z;k*=1-0.92*sstep(q[1]+0.035,q[1]-0.03,Math.hypot(dx,dz));});return k;
+over.forEach(function(q){if(p[1]>=q[0]-0.015)return;var t=(q[0]-p[1])/SUN[1],dx=p[0]+SUN[0]*t-x,dz=p[2]+SUN[2]*t-z;k*=1-0.92*sstep(q[1]+0.035,q[1]-0.03,Math.hypot(dx,dz));});return k;
 }
-// a part turned on the wheel (n = 0) or cut with n sides: its outline from below upwards [radius, height, light kept]; petals: so many round it
-function part(R,n,o){
+// a part turned on the wheel (n = 0) or cut with n sides: its outline from below upwards [radius, height, light kept]; o.pet: so many petals round it
+K.part=function(R,n,o){
 o=o||{};var N=n?n*(o.m||5):o.N||22,Q=[],i,j,rt=n?rot:0;
 function rad(a,r,j){var f=1;if(n){var s=TAU/n,u=((a-rt)%s+s)%s-s/2;f=Math.cos(s/2)/Math.cos(u);}if(o.pet&&j>0&&j<R.length-1)f*=1+0.075*(Math.pow(Math.abs(Math.cos((a-rot)*o.pet/2)),0.6)-0.7);return r*f;}
 for(j=0;j<R.length-1;j++){var A=R[j],B=R[j+1];for(i=0;i<N;i++){var a=rt+i*TAU/N,b=rt+(i+1)*TAU/N,am=(a+b)/2,p=[pt(a,rad(a,A[0],j),A[1]),pt(b,rad(b,A[0],j),A[1]),pt(b,rad(b,B[0],j+1),B[1]),pt(a,rad(a,B[0],j+1),B[1])];
@@ -3247,62 +3246,80 @@ var na=n?rt+(Math.floor((am-rt)/(TAU/n))+0.5)*TAU/n:am,dr=B[0]-A[0],dy=B[1]-A[1]
 if(o.pet)k*=1-0.42*Math.pow(1-Math.abs(Math.cos((am-rot)*o.pet/2)),2.4);
 Q.push({p:p,n:nn,al:alb(c),k:k,sun:sunAt(c),sn:o.sn});}}
 stoneSkin(ctx,Q,o.tex);
+};
+K.fine=function(R){var o=[];for(var j=0;j<R.length-1;j++){var a=R[j],b=R[j+1],m=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/0.045));for(var i=0;i<m;i++)o.push([lerp(a[0],b[0],i/m),lerp(a[1],b[1],i/m),lerp(a[2]===undefined?1:a[2],b[2]===undefined?1:b[2],i/m)]);}o.push(R[R.length-1]);return o;};
+K.moss=function(P4,n,a){if(!S)P4.forEach(function(p){mossDabs(ctx,p,n,mr,a,P4);});};
+K.ring6=function(r0,y0,r1,y1){var o=[],i;for(i=0;i<6;i++){var a=rot+i*H6,b=a+H6;o.push([pt(a,r0,y0),pt(b,r0,y0),pt(b,r1,y1),pt(a,r1,y1)]);}return o.filter(function(p){var c=mul(add(p[0],p[2]),0.5);return faceVisible(c,norm([c[0]-x,(r0-r1)/Math.max(0.001,y1-y0)*Math.hypot(c[0]-x,c[2]-z),c[2]-z]));});};
+// a bar of stone along the points C [x, y, z, radius], across the direction sd; wide: how much broader than thick; put(faces) for each
+function bar(C,sd,wide,put){
+var N=8,U=null,RG=C.map(function(q,m){var p0=C[Math.max(0,m-1)],p1=C[Math.min(C.length-1,m+1)],t=norm([p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]]),up=norm(cross(sd,t));if(U?dot(up,U)<0:up[1]<0)up=mul(up,-1);U=up;return{c:q,u:up,r:q[3]};});
+function f(g,kk){var th=kk/N*TAU;return[g.c[0]+(sd[0]*Math.cos(th)*wide+g.u[0]*Math.sin(th))*g.r,g.c[1]+(sd[1]*Math.cos(th)*wide+g.u[1]*Math.sin(th))*g.r,g.c[2]+(sd[2]*Math.cos(th)*wide+g.u[2]*Math.sin(th))*g.r];}
+for(var j=0;j<RG.length-1;j++)for(var k=0;k<N;k++){var g0=RG[j],g1=RG[j+1],p=[f(g0,k),f(g0,k+1),f(g1,k+1),f(g1,k)],mid=mul(add(add(p[0],p[1]),add(p[2],p[3])),0.25);put({p:p,n:norm(sub(mid,mul(add(g0.c.slice(0,3),g1.c.slice(0,3)),0.5))),al:alb(mid,1.03)},j,mid);}
 }
-function fine(R){var o=[];for(var j=0;j<R.length-1;j++){var a=R[j],b=R[j+1],m=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/0.045));for(var i=0;i<m;i++)o.push([lerp(a[0],b[0],i/m),lerp(a[1],b[1],i/m),lerp(a[2]===undefined?1:a[2],b[2]===undefined?1:b[2],i/m)]);}o.push(R[R.length-1]);return o;}
-var mr=mulberry32(6);
-function moss(P4,n,a){if(!S)P4.forEach(function(p){mossDabs(ctx,p,n,mr,a,P4);});}
-function ring6(r0,y0,r1,y1){var o=[],i;for(i=0;i<6;i++){var a=rot+i*H6,b=a+H6;o.push([pt(a,r0,y0),pt(b,r0,y0),pt(b,r1,y1),pt(a,r1,y1)]);}return o.filter(function(p){var c=mul(add(p[0],p[2]),0.5);return faceVisible(c,norm([c[0]-x,(r0-r1)/Math.max(0.001,y1-y0)*Math.hypot(c[0]-x,c[2]-z),c[2]-z]));});}
-// the base
-part(fine([[0.325,-0.03,0.72],[0.325,0.02,0.85],[0.325,0.105],[0.312,0.122],[0.2,0.126,0.8]]),6);moss(ring6(0.325,-0.02,0.325,0.105),30,1.05);moss(ring6(0.312,0.122,0.24,0.125),18,0.9);
-part([[0.262,0.122,0.7],[0.268,0.145],[0.25,0.17],[0.205,0.196],[0.15,0.212],[0.09,0.216,0.75]],0,{pet:12,N:48});
-// the shaft, a little fuller in the middle, with its bands
-part(fine([[0.104,0.212,0.7],[0.108,0.228],[0.106,0.25],[0.09,0.258,0.8],[0.088,0.3],[0.091,0.45],[0.09,0.545,0.86],[0.1,0.55],[0.104,0.56],[0.1,0.572,0.9],[0.108,0.578],[0.11,0.592],[0.107,0.604],[0.099,0.61,0.9],[0.103,0.62],[0.099,0.632],[0.089,0.638,0.82],[0.09,0.7],[0.086,0.86],[0.086,0.895,0.86],[0.1,0.9],[0.103,0.915],[0.1,0.93],[0.088,0.936,0.7]]),0,{N:22});
-// the table: petals below, a six-sided slab on them
-part([[0.092,0.93,0.55],[0.135,0.94,0.7],[0.195,0.965,0.8],[0.24,1.0,0.86],[0.255,1.032,0.8],[0.24,1.044,0.6]],0,{pet:12,N:48});
-part(fine([[0.25,1.04,0.55],[0.284,1.044,0.75],[0.296,1.056],[0.296,1.102],[0.284,1.116],[0.17,1.119,0.72]]),6);moss(ring6(0.284,1.116,0.2,1.118),16,0.8);
-// the box for the light
-part(fine([[0.202,1.114,0.75],[0.202,1.132],[0.188,1.137,0.85],[0.188,1.404,0.8],[0.202,1.41,0.7],[0.202,1.45,0.5]]),6);
-for(var s6=0;s6<6;s6++){(function(i){
-var am=rot+(i+0.5)*H6,n=[Math.cos(am),0,Math.sin(am)],ap=0.188*Math.cos(Math.PI/6),hw=0.188*0.5,c0=[x+n[0]*ap,1.27,z+n[2]*ap];if(!faceVisible(c0,n)||S)return;
+// the openings of the box for the light, cut through the stone: round and barred by turns, or all barred (o.bars). o: ap (the box's radius), y0, y1, w (share of the face), lit, glow: [size, strength]
+K.windows=function(o){
+for(var s6=0;s6<6;s6++)(function(i){
+var am=rot+(i+0.5)*H6,n=[Math.cos(am),0,Math.sin(am)],ap=o.ap*C30,ym=(o.y0+o.y1)/2,c0=[x+n[0]*ap,ym+0.003,z+n[2]*ap];if(!faceVisible(c0,n)||S)return;
 function on(u,y,d){return Pa([x+n[0]*(ap-d)-n[2]*u,y,z+n[2]*(ap-d)+n[0]*u]);}
-var O=[],I,j,u0=hw*0.72;if(i%2){for(j=0;j<20;j++){var t=j/20*TAU;O.push([Math.cos(t)*u0,1.262+Math.sin(t)*u0*1.25]);}}else O=[[-u0,1.168],[u0,1.168],[u0,1.366],[-u0,1.366]];
+var O=[],I,j,u0=o.ap*0.5*o.w,hh=(o.y1-o.y0)/2,rd=i%2&&!o.bars;if(rd){for(j=0;j<20;j++){var t=j/20*TAU,rr=Math.min(hh*0.86,u0*1.25);O.push([Math.cos(t)*Math.min(u0,rr),ym-hh*0.05+Math.sin(t)*rr]);}}else O=[[-u0,o.y0],[u0,o.y0],[u0,o.y1],[-u0,o.y1]];
 var op=O.map(function(q){return on(q[0],q[1],0);});I=O.map(function(q){return on(q[0],q[1],0.034);});
-ctx.save();poly(ctx,op);ctx.fillStyle=rgb(scl(shade(ST,mul(n,-1),{sun:0}),lit?0.9:0.62));ctx.fill();ctx.clip();   // (the thickness of the stone, seen in the cut)
-if(!lit){O.forEach(function(q,j2){var j3=(j2+1)%O.length,e=[O[j3][0]-q[0],O[j3][1]-q[1]];if(e[0]>Math.abs(e[1])*0.6){poly(ctx,[op[j2],op[j3],I[j3],I[j2]]);ctx.fillStyle=rgb(scl(shade(ST,[0,1,0],{sun:0.25*sunAt(c0)}),0.8));ctx.fill();}});}
-poly(ctx,I);ctx.fillStyle=lit?rgb(LAMP_ON):rgb(LAMP_OFF);ctx.fill();
-if(lit){ctx.fillStyle='rgba(255,236,190,0.9)';var c=on(0,1.25,0.034);ctx.beginPath();ctx.arc(c.x,c.y,0.022*c.k,0,TAU);ctx.fill();}
-if(!(i%2)){ctx.strokeStyle=rgb(scl(shade(ST,n,{sun:0.6*sunAt(c0)}),lit?0.5:0.7));ctx.lineWidth=Math.max(0.3,0.011*Pa(c0).k);[-0.34,0.34].forEach(function(f){var a=on(u0*f,1.168,0.02),b=on(u0*f,1.366,0.02);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();});var a2=on(-u0,1.255,0.02),b2=on(u0,1.255,0.02);ctx.beginPath();ctx.moveTo(a2.x,a2.y);ctx.lineTo(b2.x,b2.y);ctx.stroke();}
-ctx.restore();if(lit)addGlow(on(0,1.26,0),18,0.9,true);
-})(s6);}
-if(lit&&MODE==='n'){var gp=P(x,0.02,z);GLOWS.push({x:gp.x,y:gp.y,r:(LIT.id==='night'?2.7:1.7)*gp.k,a:LIT.id==='night'?0.72:0.55,pool:CAM.s?1/Math.max(0.25,gfs(x,0,z)*0.9):3});}
-// the roof: six hollow slopes, lifted at the corners
-var RE=0.455,YE=1.494,C30=Math.cos(Math.PI/6),NU=8,NV=9,Q=[],i,j,v;
+ctx.save();poly(ctx,op);ctx.fillStyle=rgb(scl(shade(ST,mul(n,-1),{sun:0}),o.lit?0.9:0.62));ctx.fill();ctx.clip();   // (the thickness of the stone, seen in the cut)
+if(!o.lit){O.forEach(function(q,j2){var j3=(j2+1)%O.length,e=[O[j3][0]-q[0],O[j3][1]-q[1]];if(e[0]>Math.abs(e[1])*0.6){poly(ctx,[op[j2],op[j3],I[j3],I[j2]]);ctx.fillStyle=rgb(scl(shade(ST,[0,1,0],{sun:0.25*sunAt(c0)}),0.8));ctx.fill();}});}
+poly(ctx,I);ctx.fillStyle=o.lit?rgb(LAMP_ON):rgb(LAMP_OFF);ctx.fill();
+if(o.lit){ctx.fillStyle='rgba(255,236,190,0.9)';var c=on(0,ym-0.017,0.034);ctx.beginPath();ctx.arc(c.x,c.y,0.022*c.k,0,TAU);ctx.fill();}
+if(!rd){ctx.strokeStyle=rgb(scl(shade(ST,n,{sun:0.6*sunAt(c0)}),o.lit?0.5:0.7));ctx.lineWidth=Math.max(0.3,0.011*Pa(c0).k);[-0.34,0.34].forEach(function(f){var a=on(u0*f,o.y0,0.02),b=on(u0*f,o.y1,0.02);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();});var a2=on(-u0,ym-0.012,0.02),b2=on(u0,ym-0.012,0.02);ctx.beginPath();ctx.moveTo(a2.x,a2.y);ctx.lineTo(b2.x,b2.y);ctx.stroke();}
+ctx.restore();if(o.lit)addGlow(on(0,ym-0.007,0),o.glow[0],o.glow[1],true);
+})(s6);
+};
+// the roof: six slopes lifted at the corners, a rib down each corner that ends in a curl. o: r, y (eave), h (rise), rt (at the top), s: [share, power] of the slope's curve,
+// lift, edge (thickness), rin, yin (where it meets the box), c (size of ribs and curls), moss: [count, amount]
+K.roof=function(o){
+var NU=8,NV=9,Q=[],i,j,v,c=o.c;
 function rf(i,u,v,dy){   // on slope i: u -1..1 along the eave, v 0 (eave) .. 1 (top)
-var am=rot+(i+0.5)*H6,ap=lerp(RE*C30,0.066,v)*(1+0.035*Math.pow(Math.abs(u),4)*(1-v)),y=YE+0.2*(0.66*v+0.34*Math.pow(v,2.4))+0.034*Math.pow(Math.abs(u),3)*Math.pow(1-v,2.2)+(dy||0),w=ap*Math.tan(Math.PI/6)*u;
+var am=rot+(i+0.5)*H6,ap=lerp(o.r*C30,o.rt,v)*(1+0.035*Math.pow(Math.abs(u),4)*(1-v)),y=o.y+o.h*(o.s[0]*v+(1-o.s[0])*Math.pow(v,o.s[1]))+o.lift*Math.pow(Math.abs(u),3)*Math.pow(1-v,2.2)+(dy||0),w=ap*Math.tan(Math.PI/6)*u;
 return[x+Math.cos(am)*ap-Math.sin(am)*w,y,z+Math.sin(am)*ap+Math.cos(am)*w];
 }
 for(i=0;i<6;i++)for(j=0;j<NU;j++){var u0=-1+2*j/NU,u1=-1+2*(j+1)/NU,am=rot+(i+0.5)*H6;
-var e0=rf(i,u0,0),e1=rf(i,u1,0),d0=rf(i,u0,0,-0.048),d1=rf(i,u1,0,-0.048),nE=[Math.cos(am),0,Math.sin(am)];
-Q.push({p:[d0,d1,e1,e0],n:nE,al:alb(e0,1.02),k:0.94,sn:0,b:-0.06});                                                                   // the edge of the eave
-var q0=pt(am+Math.atan(u0*Math.tan(Math.PI/6)),0.2,1.448),q1=pt(am+Math.atan(u1*Math.tan(Math.PI/6)),0.2,1.448);Q.push({p:[d0,d1,q1,q0],n:[Math.cos(am)*0.1,-0.99,Math.sin(am)*0.1],al:alb(d0,0.9),k:0.8,sun:0,sn:0,b:-0.12});   // its under side
-for(v=0;v<NV;v++){var a=rf(i,u0,v/NV),b=rf(i,u1,v/NV),c=rf(i,u1,(v+1)/NV),d=rf(i,u0,(v+1)/NV),nn=norm(cross(sub(c,a),sub(b,d)));if(nn[1]<0)nn=mul(nn,-1);Q.push({p:[a,b,c,d],n:nn,al:alb(mul(add(a,c),0.5)),k:v===NV-1?0.86:1});}}
-for(i=0;i<6;i++){   // the ribs and their curls
-var ac=rot+i*H6,dx=Math.cos(ac),dz=Math.sin(ac),C=[],k2;
-for(j=0;j<=8;j++){var cp=rf(i,-1,1-j/8);C.push([cp[0],cp[1]+0.003,cp[2],0.011+0.008*j/8]);}
-var ce=C[8],R0=0.044;for(j=1;j<=9;j++){var ph=-Math.PI/2+j/9*4.15,Rk=lerp(R0,0.019,j/9),ox=0.012+Math.cos(ph)*Rk,oy=R0+0.004+Math.sin(ph)*Rk;C.push([ce[0]+dx*ox,ce[1]-0.004+oy,ce[2]+dz*ox,lerp(0.021,0.011,j/9)]);}
-var K=8,RG0=null,RG=C.map(function(q,m){var p0=C[Math.max(0,m-1)],p1=C[Math.min(C.length-1,m+1)],t=norm([p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]]),sd=[-dz,0,dx],up=norm(cross(sd,t));if(RG0?dot(up,RG0)<0:up[1]<0)up=mul(up,-1);RG0=up;return{c:q,s:sd,u:up,r:q[3]};});
-for(j=0;j<RG.length-1;j++)for(k2=0;k2<K;k2++){var f=function(g,kk){var th=kk/K*TAU;return[g.c[0]+(g.s[0]*Math.cos(th)*1.15+g.u[0]*Math.sin(th))*g.r,g.c[1]+(g.s[1]*Math.cos(th)*1.15+g.u[1]*Math.sin(th))*g.r,g.c[2]+(g.s[2]*Math.cos(th)*1.15+g.u[2]*Math.sin(th))*g.r];},g0=RG[j],g1=RG[j+1],pA=f(g0,k2),pB=f(g0,k2+1),pC=f(g1,k2+1),pD=f(g1,k2),mid=mul(add(add(pA,pB),add(pC,pD)),0.25),nq=norm(sub(mid,mul(add(g0.c.slice(0,3),g1.c.slice(0,3)),0.5)));
-Q.push({p:[pA,pB,pC,pD],n:nq,al:alb(mid,1.03),b:j<9?0.05:0.02,sn:j<8?1:0.7});}
+var e0=rf(i,u0,0),e1=rf(i,u1,0),d0=rf(i,u0,0,-o.edge),d1=rf(i,u1,0,-o.edge);
+Q.push({p:[d0,d1,e1,e0],n:[Math.cos(am),0,Math.sin(am)],al:alb(e0,1.02),k:0.94,sn:0,b:-0.06});                                                                   // the edge of the eave
+var q0=pt(am+Math.atan(u0*Math.tan(Math.PI/6)),o.rin,o.yin),q1=pt(am+Math.atan(u1*Math.tan(Math.PI/6)),o.rin,o.yin);Q.push({p:[d0,d1,q1,q0],n:[Math.cos(am)*0.1,-0.99,Math.sin(am)*0.1],al:alb(d0,0.9),k:0.8,sun:0,sn:0,b:-0.12});   // its under side
+for(v=0;v<NV;v++){var a=rf(i,u0,v/NV),b=rf(i,u1,v/NV),cc=rf(i,u1,(v+1)/NV),d=rf(i,u0,(v+1)/NV),nn=norm(cross(sub(cc,a),sub(b,d)));if(nn[1]<0)nn=mul(nn,-1);Q.push({p:[a,b,cc,d],n:nn,al:alb(mul(add(a,cc),0.5)),k:v===NV-1?0.86:1});}}
+for(i=0;i<6;i++){
+var ac=rot+i*H6,dx=Math.cos(ac),dz=Math.sin(ac),C=[];
+for(j=0;j<=8;j++){var cp=rf(i,-1,1-j/8);C.push([cp[0],cp[1]+0.003,cp[2],(0.011+0.008*j/8)*c]);}
+var ce=C[8],R0=0.044*c;for(j=1;j<=9;j++){var ph=-Math.PI/2+j/9*4.15,Rk=lerp(R0,0.019*c,j/9),ox=0.012+Math.cos(ph)*Rk,oy=R0+0.004+Math.sin(ph)*Rk;C.push([ce[0]+dx*ox,ce[1]-0.004+oy,ce[2]+dz*ox,lerp(0.021,0.011,j/9)*c]);}
+bar(C,[-dz,0,dx],1.15,function(q,j){q.b=j<9?0.05:0.02;q.sn=j<8?1:0.7;Q.push(q);});
 }
 stoneSkin(ctx,Q);
-var slopes=[];for(i=0;i<6;i++)slopes.push([rf(i,-0.92,0.03),rf(i,0.92,0.03),rf(i,0.92,0.95),rf(i,-0.92,0.95)]);
-moss(slopes.filter(function(p){var c=mul(add(p[0],p[2]),0.5);return faceVisible(c,norm([c[0]-x,0.35,c[2]-z]));}),24,0.72);
-var lsn=SEA.snowO>0&&MODE!=='s',lsnD=lsn&&SEA.snowO>0.5;
-if(lsn)snowShell(ctx,x,z,snowProf(0.07,1.692,0.452,1.498,snowTh(0.07),0.012),6,rot,7,undefined,snowPatch());
-// the jewel on its cup of petals
-part([[0.074,1.69,0.7],[0.07,1.706,0.85],[0.062,1.716,0.8],[0.078,1.728],[0.09,1.744],[0.084,1.754,0.85],[0.05,1.757,0.65]],0,{pet:8,N:32,sn:lsnD?0:undefined});
+var sl=[];for(i=0;i<6;i++)sl.push([rf(i,-0.92,0.03),rf(i,0.92,0.03),rf(i,0.92,0.95),rf(i,-0.92,0.95)]);
+K.moss(sl.filter(function(p){var c=mul(add(p[0],p[2]),0.5);return faceVisible(c,norm([c[0]-x,0.35,c[2]-z]));}),o.moss[0],o.moss[1]);
+};
+// three curved legs, broad and flat, turned out at the foot: L = [radius, height, thickness] from the top down
+K.legs=function(L,turn,wide){
+var Q=[];for(var i=0;i<3;i++){var a=rot+turn+i*TAU/3,dx=Math.cos(a),dz=Math.sin(a),C=[],m=L.length-1,j;
+for(j=0;j<=m*3;j++){var t=j/3,q=Math.min(m-1,Math.floor(t)),f=t-q,p0=L[Math.max(0,q-1)],p1=L[q],p2=L[q+1],p3=L[Math.min(m,q+2)],cr=function(e){return 0.5*(2*p1[e]+(p2[e]-p0[e])*f+(2*p0[e]-5*p1[e]+4*p2[e]-p3[e])*f*f+(3*p1[e]-p0[e]-3*p2[e]+p3[e])*f*f*f);};C.push([x+dx*cr(0),cr(1),z+dz*cr(0),cr(2)]);}
+bar(C,[-dz,0,dx],wide,function(q,j,mid){q.sun=sunAt(mid);q.k=0.72+0.28*sstep(0.0,0.35,1-j/(m*3));q.sn=0.4;Q.push(q);});}
+stoneSkin(ctx,Q);
+};
+K.light=function(big,lit){if(lit&&MODE==='n'){var gp=P(x,0.02,z);GLOWS.push({x:gp.x,y:gp.y,r:(LIT.id==='night'?big[0]:big[1])*gp.k,a:LIT.id==='night'?big[2]:big[3],pool:CAM.s?1/Math.max(0.25,gfs(x,0,z)*0.9):3});}};   // (its light on the ground about it)
+return K;
+}
+// 春日灯籠: a six-sided base with a ring of lotus petals, the round shaft with its bands, the flared table, the box for the light, the roof, the jewel
+function drawLantern(ctx,L,lit){
+var x=L.x,z=L.z,rot=Math.PI/6+0.25,S=sil(),K=stoneKit(ctx,x,z,rot,[[1.465,0.41],[1.07,0.265]],6),part=K.part,fine=K.fine,moss=K.moss,ring6=K.ring6;
+part(fine([[0.325,-0.03,0.72],[0.325,0.02,0.85],[0.325,0.105],[0.312,0.122],[0.2,0.126,0.8]]),6);moss(ring6(0.325,-0.02,0.325,0.105),30,1.05);moss(ring6(0.312,0.122,0.24,0.125),18,0.9);
+part([[0.262,0.122,0.7],[0.268,0.145],[0.25,0.17],[0.205,0.196],[0.15,0.212],[0.09,0.216,0.75]],0,{pet:12,N:48});
+part(fine([[0.104,0.212,0.7],[0.108,0.228],[0.106,0.25],[0.09,0.258,0.8],[0.088,0.3],[0.091,0.45],[0.09,0.545,0.86],[0.1,0.55],[0.104,0.56],[0.1,0.572,0.9],[0.108,0.578],[0.11,0.592],[0.107,0.604],[0.099,0.61,0.9],[0.103,0.62],[0.099,0.632],[0.089,0.638,0.82],[0.09,0.7],[0.086,0.86],[0.086,0.895,0.86],[0.1,0.9],[0.103,0.915],[0.1,0.93],[0.088,0.936,0.7]]),0,{N:22});
+part([[0.092,0.93,0.55],[0.135,0.94,0.7],[0.195,0.965,0.8],[0.24,1.0,0.86],[0.255,1.032,0.8],[0.24,1.044,0.6]],0,{pet:12,N:48});
+part(fine([[0.25,1.04,0.55],[0.284,1.044,0.75],[0.296,1.056],[0.296,1.102],[0.284,1.116],[0.17,1.119,0.72]]),6);moss(ring6(0.284,1.116,0.2,1.118),16,0.8);
+part(fine([[0.202,1.114,0.75],[0.202,1.132],[0.188,1.137,0.85],[0.188,1.404,0.8],[0.202,1.41,0.7],[0.202,1.45,0.5]]),6);
+K.windows({ap:0.188,y0:1.168,y1:1.366,w:0.72,lit:lit,glow:[18,0.9]});K.light([2.7,1.7,0.72,0.55],lit);
+K.roof({r:0.455,y:1.494,h:0.2,rt:0.066,s:[0.66,2.4],lift:0.034,edge:0.048,rin:0.2,yin:1.448,c:1,moss:[24,0.72]});
+var sn=SEA.snowO>0&&MODE!=='s',deep=sn&&SEA.snowO>0.5;
+if(sn)snowShell(ctx,x,z,snowProf(0.07,1.692,0.452,1.498,snowTh(0.07),0.012),6,rot,7,undefined,snowPatch());
+part([[0.074,1.69,0.7],[0.07,1.706,0.85],[0.062,1.716,0.8],[0.078,1.728],[0.09,1.744],[0.084,1.754,0.85],[0.05,1.757,0.65]],0,{pet:8,N:32,sn:deep?0:undefined});
 part([[0.05,1.752,0.65],[0.069,1.768,0.92],[0.077,1.79],[0.073,1.814],[0.06,1.838],[0.041,1.86],[0.023,1.882],[0.011,1.902],[0.0,1.916]],0,{N:18});
-if(lsn&&!S&&SEA.snowO>0.3)snowShell(ctx,x,z,[[0.0,1.921],[0.02,1.904],[0.042,1.874],[0.056,1.852]],0,0,3,1,snowPatch(0.25));
+if(sn&&!S&&SEA.snowO>0.3)snowShell(ctx,x,z,[[0.0,1.921],[0.02,1.904],[0.042,1.874],[0.056,1.852]],0,0,3,1,snowPatch(0.25));
 }
 function snowCap(ctx,x,y,z,r,h){
 var c=P(x,y,z),rx=r*c.k,ry=r*c.k*gfs(x,y,z)*1.05,hh=h*c.k,sc=LIT.id==='night'?mixc(mulc(SNOW,lightTint(1)),[190,204,230],0.6):mulc(SNOW,lightTint(1));
@@ -4373,45 +4390,20 @@ ctx.fillStyle=g;ctx.fill(p);
 ctx.save();ctx.clip(p);var g2=ctx.createLinearGradient(0,c.y-ry,0,c.y+ry*1.2);g2.addColorStop(0,'rgba(120,140,180,0)');g2.addColorStop(1,'rgba(120,140,180,0.3)');ctx.fillStyle=g2;ctx.fillRect(c.x-rx*1.1,c.y-ry,rx*2.2,ry*2.4);ctx.restore();
 }
 var YUKIMI={x:LX(5.35),z:LZ(2.04)};
-function drawYukimi(ctx,lit){
-var x=YUKIMI.x,z=YUKIMI.z,st=[148,144,134],rot=0.35,O={tex:0.5},S=sil(),mr=mulberry32(2601),i;
-function mz(pr,n,a){if(S)return;var grp=pr.out.map(function(q){return q.f.pts;});pr.out.forEach(function(q){mossDabs(ctx,q.f.pts,n,mr,a,grp);});}
-drawRock(ctx,makeRock(2620,x+0.02,z-0.01,0.48,0.085,0.43,{alb:[106,102,95],moss:F.rockMoss*0.7,flat:0.32,amp:0.14,outline:0.06}));
-var legs=[0,1,2].map(function(k){var a=rot+0.5+k*TAU/3;return{a:a,foot:[x+Math.cos(a)*0.38,0.06,z+Math.sin(a)*0.38],knee:[x+Math.cos(a)*0.36,0.26,z+Math.sin(a)*0.36],top:[x+Math.cos(a)*0.2,0.42,z+Math.sin(a)*0.2],d:P(x+Math.cos(a)*0.4,0,z+Math.sin(a)*0.4).d};});
-function leg(L){
-var f=Pa(L.foot),k=Pa(L.knee),t=Pa(L.top),w=Math.max(0.9,0.075*f.k);
-ctx.lineCap='round';
-if(S){ctx.strokeStyle='#000';ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.quadraticCurveTo(k.x,k.y,t.x,t.y);ctx.stroke();ctx.lineCap='butt';return;}
-var lit2=Math.cos(L.a)*SUN[0]+Math.sin(L.a)*SUN[2];
-ctx.strokeStyle=rgb(shade(snowAlb(st,0.2),[Math.cos(L.a),0.1,Math.sin(L.a)]));ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.quadraticCurveTo(k.x,k.y,t.x,t.y);ctx.stroke();
-ctx.strokeStyle=rgb(shade(mixc(st,[220,214,200],0.3),norm([Math.cos(L.a)*0.5+SUN[0]*0.5,0.3,Math.sin(L.a)*0.5+SUN[2]*0.5])),0.5+0.3*clamp(lit2));ctx.lineWidth=w*0.35;ctx.beginPath();ctx.moveTo(f.x-w*0.2,f.y);ctx.quadraticCurveTo(k.x-w*0.2,k.y,t.x-w*0.15,t.y);ctx.stroke();
-ctx.lineCap='butt';
-}
-var cd=P(x,0,z).d;
-legs.filter(function(L){return L.d>cd;}).forEach(leg);
-mz(prism(ctx,x,z,0.38,0.47,0.24,0.25,6,rot,st,O),20,0.8);
-var fb=prism(ctx,x,z,0.47,0.74,0.16,0.16,6,rot,st,O);
-fb.out.forEach(function(q){
-var f=q.f;if(f.top||Math.abs(f.n[1])>0.5||S||(f.i%2))return;
-var A=f.pts,qq=function(u,v){var b=mixc(A[0],A[1],u),t=mixc(A[3],A[2],u);return Pa(mixc(b,t,v));};
-poly(ctx,[qq(0.2,0.15),qq(0.8,0.15),qq(0.8,0.85),qq(0.2,0.85)]);ctx.fillStyle=lit?rgb(LAMP_ON):rgb(LAMP_OFF);ctx.fill();
-if(lit)addGlow(qq(0.5,0.5),15,0.8,true);
-});
-if(lit&&MODE==='n'){var gp=P(x,0.02,z);GLOWS.push({x:gp.x,y:gp.y,r:(LIT.id==='night'?2.1:1.3)*gp.k,a:LIT.id==='night'?0.6:0.45,pool:CAM.s?1/Math.max(0.25,gfs(x,0,z)*0.9):3});}
-legs.filter(function(L){return L.d<=cd;}).forEach(leg);
-prism(ctx,x,z,0.74,0.79,0.2,0.2,6,rot,mul(st,0.95),O);
-prism(ctx,x,z,0.79,0.86,0.58,0.6,6,rot,mul(st,0.97),O);
-mz(prism(ctx,x,z,0.86,1.02,0.6,0.16,6,rot,st,O),44,1.1);
-if(!S)for(i=0;i<6;i++){
-var a=rot+i*TAU/6,p0=P(x+Math.cos(a)*0.6,0.86,z+Math.sin(a)*0.6),p1=P(x+Math.cos(a)*0.66,0.93,z+Math.sin(a)*0.66);
-ctx.strokeStyle=rgb(shade(snowAlb(st,0.7),[Math.cos(a),0.4,Math.sin(a)]));ctx.lineWidth=Math.max(0.9,0.045*p0.k);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p0.x,p0.y);ctx.quadraticCurveTo(p1.x,p0.y,p1.x,p1.y);ctx.stroke();ctx.lineCap='butt';
-}
-var ysn=SEA.snowO>0&&MODE!=='s',ysnD=ysn&&SEA.snowO>0.5;
-if(ysn)snowShell(ctx,x,z,snowProf(0.1,1.02,0.59,0.868,snowTh(0.12),0.012,true),6,rot,13,0.9,snowPatch());
-if(!ysnD)prism(ctx,x,z,1.02,1.07,0.1,0.1,10,0,st,O);
-if(!ysnD)prism(ctx,x,z,1.07,1.15,0.1,0.075,10,0,st,O);
-prism(ctx,x,z,ysnD?1.17:1.15,1.25,ysnD?0.06:0.075,0.0,10,0,st,O);
-if(ysn&&!S&&SEA.snowO>0.3)snowShell(ctx,x,z,[[0.0,1.258],[0.024,1.248],[0.038,1.23],[0.044,1.216]],0,0,4,1,snowPatch(0.25));
+function drawYukimi(ctx,lit){   // 雪見灯籠: low, on three curved legs, under a broad gently rounded roof that holds the snow
+var x=YUKIMI.x,z=YUKIMI.z,rot=0.35,S=sil(),K=stoneKit(ctx,x,z,rot,[[0.84,0.48],[0.44,0.23]],2601),part=K.part,fine=K.fine;
+drawRock(ctx,makeRock(2620,x+0.01,z+0.035,0.58,0.09,0.53,{alb:[106,102,95],moss:F.rockMoss*0.7,flat:0.32,amp:0.14,outline:0.06}));
+K.legs([[0.14,0.43,0.046],[0.245,0.41,0.047],[0.33,0.345,0.041],[0.352,0.255,0.033],[0.336,0.165,0.027],[0.348,0.102,0.026],[0.38,0.076,0.024],[0.406,0.072,0.007]],0,1.6);   // (one towards us, one to each side: all three are seen)
+part([[0.12,0.375,0.5],[0.17,0.383,0.66],[0.215,0.403,0.8],[0.232,0.425,0.78],[0.22,0.436,0.6]],0,{pet:12,N:48});
+part(fine([[0.22,0.432,0.55],[0.246,0.435,0.75],[0.257,0.446],[0.257,0.478],[0.246,0.49],[0.15,0.493,0.72]]),6);K.moss(K.ring6(0.246,0.49,0.18,0.492),14,0.8);
+part(fine([[0.182,0.488,0.75],[0.182,0.502],[0.169,0.507,0.85],[0.169,0.775,0.8],[0.182,0.781,0.7],[0.182,0.82,0.5]]),6);
+K.windows({ap:0.169,y0:0.53,y1:0.745,w:0.74,bars:1,lit:lit,glow:[15,0.8]});K.light([2.1,1.3,0.6,0.45],lit);
+K.roof({r:0.53,y:0.868,h:0.165,rt:0.082,s:[1.3,2],lift:0.03,edge:0.052,rin:0.18,yin:0.812,c:0.86,moss:[34,0.85]});
+var sn=SEA.snowO>0&&MODE!=='s',deep=sn&&SEA.snowO>0.5;
+if(sn)snowShell(ctx,x,z,snowProf(0.1,1.03,0.522,0.874,snowTh(0.12),0.012,true),6,rot,13,0.9,snowPatch());
+part([[0.09,1.028,0.7],[0.084,1.042,0.85],[0.076,1.05,0.8],[0.094,1.062],[0.107,1.078],[0.1,1.089,0.85],[0.056,1.093,0.65]],0,{pet:8,N:32,sn:deep?0:undefined});
+part([[0.056,1.088,0.65],[0.08,1.104,0.92],[0.089,1.126],[0.083,1.152],[0.066,1.178],[0.044,1.203],[0.024,1.226],[0.011,1.244],[0.0,1.257]],0,{N:18});
+if(sn&&!S&&SEA.snowO>0.3)snowShell(ctx,x,z,[[0.0,1.263],[0.024,1.244],[0.046,1.214],[0.062,1.19]],0,0,4,1,snowPatch(0.25));
 }
 var SODE={x0:TH.X1+0.12,x1:TH.X1+1.15,z:TH.ZE+0.3,h0:1.55,h1:1.05};
 function sodeH(t){return lerp(SODE.h0,SODE.h1,t*t*(3-2*t)*0.6+t*0.4);}
@@ -15181,7 +15173,7 @@ if(o.label!==false){ctx.fillStyle='rgba(255,255,255,0.85)';ctx.font=Math.round(c
 return L;
 }finally{restoreState(st);}
 }
-var VERSION='1.4.24';
+var VERSION='1.4.25';
 var SEASON_KEYS=['spring','summer','autumn','winter'],LIGHT_KEYS=['morning','day','dusk','night'];
 function withScene(o,fn){
 var st=saveState();
