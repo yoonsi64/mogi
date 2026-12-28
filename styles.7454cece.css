@@ -5326,3 +5326,6 @@ html.dark #quiz-footer #next-btn, html.dark .gx-qz-footer .gx-next, html.dark .m
 .reading-rows > .v-wrap + .v-wrap { border-top: 0; } .reading-rows > .v-wrap:not(:last-child) { margin-bottom: 0; }
 .reading-rows .reading-box.vertical, .rp-body .reading-rows .reading-box.vertical { height: min(19em, 38vh); }
 .reading-box.lined-vertical:not(.vertical) { padding: 26px 0 12px; }
+/* in a horizontal text the line stands over every label after the first (A | B, 相談者 | 回答者A | 回答者B), as wide as the page */
+.reading-box:not(.vertical) p.ab-label ~ p.ab-label, .reading-box .notice p.ab-doc { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-light); }
+.reading-box.passage-lined:not(.vertical) p.ab-label ~ p.ab-label, .reading-box.passage-lined .notice p.ab-doc { margin-right: -24px; }
