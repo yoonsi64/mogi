@@ -1235,15 +1235,31 @@ window.MogiStudyPath = (function() {
         }
         return '';
     }
+    // What the last result in JLPTの成績 (jlptScoreRecords) says: { k, v, g, r: [level, how sure], say: 'N2・2025年12月', old: 1 when it is too old to tell
+    // (from about two years on) }, null without one. A section's score is read as the share answered right in a test of that level; the levels of
+    // the JLPT lie 4 apart here, as those of the questions do (lvOf), which is also how the JLPT's own CEFR table lays them side by side (N2 112 as
+    // N1 100, N3 104 as N2 90). Good to 7 levels or so when new, and 6 more for every year since
+    function fromJlpt() {
+        var R = loadScoreRecords().filter(function(x) { return x && JLPT_SCORE_SPEC[x.level] && parseYmd(x.date) && x.date <= tday() && Array.isArray(x.s) && scoreTotal(x) > 0; }).sort(function(a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : a.level < b.level ? -1 : 1; })[0];
+        if (!R) return null;
+        var n = +R.level.charAt(1), yr = gap(R.date, tday()) / 365, sd = Math.sqrt(49 + 36 * yr * yr), max = n > 3 ? 120 : 60, O = { say: R.level + '・' + scoreSessionLabel(R.date) };
+        if (sd >= 14) { O.old = 1; return O; }
+        AREAS.forEach(function(x) {
+            var k = Math.min(0.75, Math.max(0.13, ((+R.s[n < 4 && x[0] === 'r' ? 1 : 0] || 0) / max - 0.25) / 0.75));
+            O[x[0]] = [Math.max(1, Math.min(50, Math.round(39 - 4 * n + LV_S * Math.log(k / (1 - k)) / Math.LN10))), sd, 0];
+        });
+        return O;
+    }
     // what the app already knows of each area, each answer with the level of its question: the 教材 (the last 300 answers an
     // area, a question answered again in 今日の復習 left out), the last 模擬試験, the 文字・語彙クイズ (its history) → the level to
-    // begin from, held half as firmly as those answers alone would allow (they are older, and were given with the 解説 at hand)
+    // begin from, held half as firmly as those answers alone would allow (they are older, and were given with the 解説 at hand). In an area with
+    // hardly an answer, the last JLPT result (fromJlpt; say: named on the page of the result)
     function prior() {
-        var H = { k: [], v: [], g: [], r: [] }, P = {}, i, q, a;
+        var H = { k: [], v: [], g: [], r: [] }, P = {}, i, q, a, J = fromJlpt();
         for (i = attemptLog.length - 1; i >= 0; i--) { if (attemptLog[i].rv) continue; q = findQuestion(attemptLog[i].id); a = q && areaOf(q.type); if (a && H[a].length < 300) H[a].push([lvQ(q, attemptLog[i].b), attemptLog[i].ok ? 1 : 0]); }
         var M = lastMock(); if (M) mockItems(M.lib.id).forEach(function(it) { a = areaOf(it.q.type); if (a && (M.s.a || {})[it.key] !== undefined) H[a].push([lvQ(it.q, it.blank), (M.s.a || {})[it.key] === it.correct ? 1 : 0]); });
         try { var W = JSON.parse(localStorage.getItem('jlptWordQuizHist') || 'null'); if (W && Array.isArray(W.s) && vqBank) W.s.slice(-40).forEach(function(S) { (S.a || []).forEach(function(x) { var w = x && vqBank.by[x[0]]; if (w && x[2] >= 0) H[w.t === 'y' ? 'k' : 'v'].push([lvWord(w), String(x[1]).charAt(x[2]) === '0' ? 1 : 0]); }); }); } catch (e) {}
-        AREAS.forEach(function(x) { var h = H[x[0]]; if (h.length >= 12) { var f = fit(h, 0.25, 26, 14); P[x[0]] = [f[0], Math.max(6, Math.round(f[1] * 20) / 10), h.length]; } });
+        AREAS.forEach(function(x) { var h = H[x[0]]; if (h.length >= 12) { var f = fit(h, 0.25, 26, 14); P[x[0]] = [f[0], Math.max(6, Math.round(f[1] * 20) / 10), h.length]; } else if (J && !J.old) { P[x[0]] = J[x[0]]; P.say = J.say; } });
         return P;
     }
     function tLoad() { var T = null; try { T = JSON.parse(localStorage.getItem(TKEY) || 'null'); } catch (e) {} return T && T.v === 1 && Array.isArray(T.resp) && T.used ? T : null; }
@@ -1356,16 +1372,22 @@ window.MogiStudyPath = (function() {
         var T = tLoad(), n = T ? T.resp.length : 0;
         if (!T) { setup(); return; }
         if (n && tOver(T)) { testResult(); return; }
+        var J = fromJlpt(), P0 = load(), known = !!(P0 && P0.lv && P0.sd), jl = known ? '' : J && !J.old ? 'JLPTの成績（' + J.say + '）も出発点にします。' : J ? 'JLPTの成績（' + J.say + '）は、古いので使いません。' : 'JLPTの成績があれば、それも出発点にします。';
         var span = function(a) { return (T_MIN[a] === T_MAX[a] ? '' : T_MIN[a] + '〜') + T_MAX[a] + '問'; };
         show('<div class="pg-head"><h2>実力チェック</h2><button class="pg-act sp-back">もどる</button></div>' +
             '<div class="stat-card"><div class="sp-big"><b>' + tSum(T_MIN) + '〜' + tSum(T_MAX) + '<small>問</small></b><span>およそ35〜50分・途中でやめても、つづきからできます</span></div></div>' +
             '<div class="stats-group-head">出る問題</div><div class="stat-card">' +
             [['漢字', '読み方', 'k'], ['語彙', '文脈規定・言い換え・用法', 'v'], ['文法', '例文の穴うめ・文の組み立て・文章の文法', 'g'], ['読解', '短い文章・中くらいの文章・統合理解', 'r']].map(function(x) { return '<div class="sp-ev"><b style="white-space:nowrap">' + x[0] + '</b><span>' + x[1] + '　<span style="white-space:nowrap;font-size:inherit">' + span(x[2]) + '</span></span></div>'; }).join('') +          // (on a narrow screen the kinds wrap; the name of the area and the number of questions do not break)
             '<p class="sp-note">問題は毎回ちがい、クイズでまだ答えていない問題から出ます。正解すると、つぎはすこしむずかしい問題が出て、まちがえるとやさしくなります。レベルがはっきりした分野は早く終わります。高いレベルは、むずかしい問題に正解してはじめて出ます。</p>' +
-            '<p class="sp-note"><b>わからない問題は、あてずっぽうでえらばずに「わからない」をえらんでください。</b>そのほうがレベルが正しく出ます。これまでの答えがあれば、それを出発点にします。正解と解説は出ません。</p></div>' +
+            '<p class="sp-note"><b>わからない問題は、あてずっぽうでえらばずに「わからない」をえらんでください。</b>そのほうがレベルが正しく出ます。これまでの答えがあれば、それを出発点にします。' + (n ? '' : jl) + '正解と解説は出ません。</p>' + (known || n ? '' : '<button class="sr-act sp-jl">JLPTの成績を' + (J ? '見る' : '記録する') + '</button>') + '</div>' +
             '<button class="practice-btn sp-tgo">' + (n ? 'つづきから（' + (n + 1) + '問め）' : 'はじめる') + '</button>' + (n ? '<button class="practice-btn sub sp-tnew">はじめからやりなおす</button>' : ''));
         on('.sp-back', function() { setup(); });
         on('.sp-tgo', function() { testRun(); });
+        on('.sp-jl', function() {          // (once it is closed the page is drawn again, with the result now there)
+            openScores();
+            var ov = document.getElementById('score-overlay'), ob = new MutationObserver(function() { if (scoresOpen()) return; ob.disconnect(); if (quizContainer.querySelector('.sp-jl')) testIntro(); });
+            ob.observe(ov, { attributes: true, attributeFilter: ['class'] });
+        });
         on('.sp-tnew', function() { var N = tNew(T.f); N.used = T.used; tSave(N); testRun(); });          // (begun again: none of the questions already seen)
     }
     function testRun() {
@@ -1374,7 +1396,7 @@ window.MogiStudyPath = (function() {
         metaLoad(function() { vqLoad(function(f1) { gramLoad(function() { gidxLoad(function(f2) {
             if (f1 || f2 || !vqBank || !gidxE) { showToast('問題を読み込めませんでした。通信できるときにもう一度開いてください。'); return; }
             var T = tLoad(); if (!T || !isOpen()) return;
-            if (!T.pri) { T.pri = prior(); tSave(T); }
+            if (!T.pri || !T.resp.length) { T.pri = prior(); tSave(T); }
             tDraw(T);
         }); }); }); });
     }
@@ -1411,7 +1433,7 @@ window.MogiStudyPath = (function() {
         show('<div class="pg-head"><h2>実力チェックの結果</h2><button class="pg-act sp-back">もどる</button></div>' +
             '<div class="stat-card"><div class="sp-big"><span>いまのレベル</span><b>' + allSay(N) + '<small> / 50</small></b></div></div>' +
             '<div class="stats-group-head">分野ごと</div><div class="stat-card">' + levelHtml(N) +
-            '<p class="sp-note">たての線は合格の目安（レベル' + LV_PASS + '：模擬試験で' + PASS + '%ほどになるレベル）です。' + (ok ? 'どの分野も目安をこえています。' : near ? 'どの分野も目安のあたりか、それより上です。' : 'いちばん伸ばすのは <b>' + by[0][1] + '</b>、つぎに <b>' + by[1][1] + '</b> です。') + 'レベルは、正解した問題のむずかしさできまります。' + (W.kept ? '' : 'あるレベルになるには、それに近いむずかしさの問題に2問は正解していることが必要です。') + '' + (W.kept ? 'これまでの答えも合わせて出しています。' : '') + (open.length ? '「' + lvSay(N, open[0][0]) + '」のような幅は、まだはっきりしていないしるしです。毎日の答えで、ひとつの数字になっていきます。' : '') + '</p></div>' +
+            '<p class="sp-note">たての線は合格の目安（レベル' + LV_PASS + '：模擬試験で' + PASS + '%ほどになるレベル）です。' + (ok ? 'どの分野も目安をこえています。' : near ? 'どの分野も目安のあたりか、それより上です。' : 'いちばん伸ばすのは <b>' + by[0][1] + '</b>、つぎに <b>' + by[1][1] + '</b> です。') + 'レベルは、正解した問題のむずかしさできまります。' + (W.kept ? '' : 'あるレベルになるには、それに近いむずかしさの問題に2問は正解していることが必要です。') + '' + (W.kept ? 'これまでの答えも合わせて出しています。' : '') + ((T.pri || {}).say && !(old && old.sd) ? 'JLPTの成績（' + T.pri.say + '）も合わせて出しています。' : '') + (open.length ? '「' + lvSay(N, open[0][0]) + '」のような幅は、まだはっきりしていないしるしです。毎日の答えで、ひとつの数字になっていきます。' : '') + '</p></div>' +
             '<div class="stats-group-head">1日' + min + '分の分けかた</div><div class="stat-card"><div class="sp-ev"><b>単語帳</b><span>' + Math.min(CARD_MIN, min) + '分・毎日のカード</span></div>' +
             by.map(function(a) { return '<div class="sp-ev"><b>' + a[1] + '</b><span>' + (m[a[0]] ? '約' + m[a[0]] + '分・' : '') + what[a[0]] + '</span></div>'; }).join('') +
             '<p class="sp-note">教材はアプリがえらびます。レベルは、毎日の答えと模擬試験で上がり下がりします。</p></div>' +
