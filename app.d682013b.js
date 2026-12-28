@@ -3223,7 +3223,11 @@
         'dev-card': function() { return ['起動画面・画廊・庭と町・難易度・レベル・解説']; }
     };
     // What each group and each row is, told at a glance: a small picture before its name (by the id of its control). Drawn by the styles
-    // (data-em), so that the name stays the name
+    // (data-em, data-pic), so that the name stays the name. The pictures stand in one sheet, nine to a row: the calendar with the days 1 to 31 (試験日 shows
+    // its own day), then SET_PICS in this order; a new one goes at the end of both. The emoji of SET_EM is what a setting without a picture shows, and all
+    // of them where the sheet cannot be had (no internet before it was ever seen)
+    var SET_SHEET = 'art/setpics-e02eb63b.webp';
+    var SET_PICS = ('set-g-goal set-exam-start set-scores-open set-goal-value set-review-day set-rsgoal set-g-solve set-autonext set-timer set-explain set-tts set-vibrate set-rep-score set-g-cards set-srs-new set-srs-rev set-srs-ret set-srs-reset set-g-display set-size set-font set-option-font set-furigana set-stroke-style set-korean set-theme set-g-fun set-opening-onoff set-path-view set-omikuji-sound set-game-scene set-g-you set-nickname set-honorific backup-card gist-state backup-save backup-copy data-check-btn set-g-reset reset-progress reset-all-data set-g-credits dev-card set-opening dev-gallery dev-world dev-diff dev-level dev-explain').split(' ');
     var SET_EM = {
         'set-g-goal': '🎯', 'set-exam-date': '📅', 'set-exam-start': '⏰', 'set-scores-open': '🏅', 'set-goal-value': '✅', 'set-review-day': '🔁', 'set-rsgoal': '📖',
         'set-g-solve': '✏️', 'set-autonext': '⏩', 'set-timer': '⏱️', 'set-explain': '💡', 'set-tts': '🗣️', 'set-vibrate': '📳', 'set-rep-score': '💯',
@@ -3235,11 +3239,24 @@
         'set-g-reset': '🗑️', 'reset-progress': '📊', 'reset-all-data': '⚠️',
         'set-g-credits': '📚', 'dev-card': '🛠️', 'set-opening': '🎬', 'dev-gallery': '🖼️', 'dev-world': '🏡', 'dev-diff': '📶', 'dev-level': '🪜', 'dev-explain': '📝'
     };
+    function setPic(at, n) { at.setAttribute('data-pic', n); at.style.setProperty('--c', n % 9); at.style.setProperty('--r', Math.floor(n / 9)); }
+    function setExamPic() { setPic(document.getElementById('set-exam-date').closest('.setting-row'), (parseYmd(getSetting('examDate', '')) || nextJlptDate()).getDate() - 1); }
+    function setPicsLoad() {
+        if (setPicsLoad.done) return;
+        var im = new Image();
+        im.onload = function() { setPicsLoad.done = true; settingsView.classList.remove('no-pics'); };
+        im.onerror = function() { settingsView.classList.add('no-pics'); };
+        im.src = SET_SHEET;
+    }
     function setPictures() {
         Object.keys(SET_EM).forEach(function(id) {
             var el = document.getElementById(id), at = el && (el.classList.contains('stat-card') ? el.querySelector('.stat-card-title') : el.closest('.setting-row'));
             if (at) at.setAttribute('data-em', SET_EM[id]);
+            if (at && SET_PICS.indexOf(id) >= 0) setPic(at, 31 + SET_PICS.indexOf(id));
         });
+        settingsView.style.setProperty('--sheet', 'url("' + SET_SHEET + '")');
+        setExamPic();
+        setTimeout(setPicsLoad, 5000);          // (fetched once, after the start, so that it is there when 設定 is opened)
         // a note says what the row is for in its first sentence; the rest is there for who asks (くわしく)
         settingsView.querySelectorAll('.setting-row .rsgoal-note:not([id]):not([data-more])').forEach(function(n) {
             var t = n.innerHTML, m = /^((?:[^。（<]|（[^）]*）)*。)(.{12,})$/.exec(t); if (!m || n.querySelector('*')) return;
@@ -3344,7 +3361,7 @@
     function setFaceEnter(anew) {
         setFaceBuild();
         if (anew) [].forEach.call(settingsView.children, function(k) { if (k.classList.contains('stat-card')) setFold(k, true); });
-        setFaceSay(); setFoldAllSay();
+        setFaceSay(); setFoldAllSay(); setPicsLoad();
     }
     (function() {
         setFaceBuild();
@@ -17550,6 +17567,7 @@
         sel.innerHTML = opts;
         sel.value = cur || '';
         custom.hidden = true;
+        setExamPic();
     }
     document.getElementById('set-exam-date').addEventListener('change', function(e) {
         var v = e.target.value, custom = document.getElementById('set-exam-custom');

@@ -5159,6 +5159,9 @@ html.dark .flash-actions #mset-go { color: var(--bg-paper); }
 #settings-view .stat-card-title[data-em]::before, #settings-view .setting-row[data-em]::before { content: attr(data-em); content: attr(data-em) / ""; flex: none; width: 30px; font-family: "Apple Color Emoji", "Samsung Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif; font-weight: normal; line-height: 1; text-align: center; -webkit-text-stroke: 0; }
 #settings-view .stat-card-title[data-em]::before { font-size: 1.4rem; }
 #settings-view .setting-row[data-em]::before { padding-top: 3px; font-size: 1.1rem; }
+/* the drawn pictures (SET_SHEET, nine to a row): a little larger than the 30px they stand in, so that the names begin where they always did */
+#settings-view:not(.no-pics) .stat-card-title[data-pic]::before, #settings-view:not(.no-pics) .setting-row[data-pic]::before { content: ""; --z: 29px; width: var(--z); height: var(--z); margin: -3px 0 -3px 1px; padding: 0; background: var(--sheet) calc(var(--c) * var(--z) * -1) calc(var(--r) * var(--z) * -1) / calc(9 * var(--z)) auto no-repeat; }
+#settings-view:not(.no-pics) .stat-card-title[data-pic]::before { --z: 36px; margin: -3px -5px -3px -1px; }
 #settings-view .stat-card-title > span { flex: 1; }
 #settings-view .stat-card:not(.collapsed) { padding-bottom: 14px; }
 #settings-view .stat-card:not(.collapsed) .stat-card-title { border-bottom: 2px solid var(--active-blue); }
