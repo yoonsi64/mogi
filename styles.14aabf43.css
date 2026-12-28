@@ -1523,7 +1523,7 @@
         .word-item-word ruby, .home-word-text ruby { ruby-position: under; -webkit-ruby-position: after; }
 .wl-undo-group { margin-left: auto; display: inline-flex; }
 .wl-undo { display: inline-flex; align-items: center; justify-content: center; width: 40px; min-height: 44px; padding: 0 !important; border: 0; background: none; color: var(--text-main); cursor: pointer; }
-        .wl-undo svg { width: 18px; height: 18px; }
+        .wl-undo svg { width: 24px; height: 24px; }
         .wl-undo:disabled { opacity: .35; cursor: default; }
         .dict-dim { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 3990; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
         .dict-dim.active { opacity: 1; pointer-events: auto; }
@@ -5281,3 +5281,28 @@ html.dark .ans-undo { --ai: #8fb8e6; }
 .wl-top svg { width: 22px; height: 22px; }
 .wl-top:active { background: var(--surface-2); }
 @media (prefers-reduced-motion: reduce) { .wl-top, .wl-top.show { transition: none; transform: none; } }
+.wl-undo { color: #24507f; }
+html.dark .wl-undo { color: #8fb8e6; }
+.flash-undo { display: inline-flex; align-items: center; gap: 3px; }
+.flash-undo svg { width: 22px; height: 22px; color: #24507f; }
+html.dark .flash-undo svg { color: #8fb8e6; }
+
+/* ===== The bars under a question, in the look of つぎへ (.tt-foot): words in 明朝 on a hairline, no boxes ===== */
+#quiz-footer, .gx-qz-footer, .mk-foot { --ai: #24507f; --kei: #dcdfe4; }
+html.dark #quiz-footer, html.dark .gx-qz-footer, html.dark .mk-foot { --ai: #8fb8e6; --kei: #363b44; }
+body.in-quiz #quiz-footer, .gx-qz-footer { gap: 0; margin-left: -16px; margin-right: -16px; padding: 0 0 env(safe-area-inset-bottom); border-top: 1px solid var(--kei); }
+body.in-quiz #quiz-footer::before, .gx-qz-footer::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 26px; margin-bottom: 1px; background: linear-gradient(transparent, var(--bg-paper)); pointer-events: none; }
+#quiz-footer #next-btn, .gx-qz-footer .gx-next, .mk-foot button.primary { flex: 1; min-height: 60px; padding: 0 12px; border: 0; border-radius: 0; background: none; color: var(--ai); font: bold 1.15rem/1.4 var(--mincho); letter-spacing: 0.1em; text-indent: 0.1em; }
+html.dark #quiz-footer #next-btn, html.dark .gx-qz-footer .gx-next, html.dark .mk-foot button.primary { color: var(--ai); }
+#quiz-footer #next-btn:disabled, .gx-qz-footer .gx-next:disabled, html.dark #quiz-footer #next-btn:disabled, html.dark .gx-qz-footer .gx-next:disabled { background: none; color: var(--ai); opacity: 0.35; }
+#quiz-footer #next-btn:active:not(:disabled), .gx-qz-footer .gx-next:active:not(:disabled), .mk-foot button:active:not(:disabled) { background: color-mix(in srgb, var(--ai) 9%, transparent); }
+#quiz-footer .unsure-btn { min-width: 112px; padding: 0 12px; border: 0; border-right: 1px solid var(--kei); border-radius: 0; background: none; }
+#quiz-footer .unsure-btn[aria-pressed="true"] { background: none; }
+.ans-undo { width: 60px; min-height: 60px; border-radius: 0; }
+#quiz-footer .ans-undo, .gx-qz-footer .ans-undo { border-right: 1px solid var(--kei); }
+.mk-foot { gap: 0; padding: 0 0 env(safe-area-inset-bottom, 0px); border-top: 1px solid var(--kei); }
+.mk-foot button { min-height: 60px; border: 0; border-right: 1px solid var(--kei); background: none; }
+.mk-foot button:last-child { border-right: 0; }
+.mk-foot button:disabled { opacity: 1; color: color-mix(in srgb, var(--text-main) 38%, transparent); }
+.mk-foot button.primary:disabled { color: color-mix(in srgb, var(--ai) 38%, transparent); }
+.mk-foot .ans-undo { width: 56px; min-height: 60px; border-right: 1px solid var(--kei); }
