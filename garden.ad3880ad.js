@@ -4550,10 +4550,11 @@ function drawShishiTube(ctx,ang,wat,snow){
 var T=shishiTube(ang),g=T.g,pv=g.pivot,k=g.k,s=g.side,L=g.len0+g.len1;
 if(sil()){var ud=Pa([T.a[0]-T.U[0]*0.1,T.a[1]-T.U[1]*0.1,T.a[2]]),u0=Pa(T.a);culm(ctx,T.a,T.b,g.r*0.95,g.r,SHC.fresh,{slantA:1.45,underA:[ud.x-u0.x,ud.y-u0.y]});shishiSide(ctx,pv[0],pv[2]+s*0.115,'shF');return{open:T.a,closed:T.b,T:T};}
 bamPix(ctx,{id:'shT',key:(wat===undefined||wat===null?'-':wat.toFixed(3))+ang.toFixed(3),a:T.a,b:T.b,r:g.r*0.96,r2:g.r*1.04,kind:'green',seed:1,nodes:[0.255*k,0.565*k,L-0.028*k],up:T.U,cut:{n:T.n,c:T.c},wall:0.8,in0:0.262*k,water:wat,end:true,gloss:0.62,ao:[[g.len0,0.045*k,0.8]]});
-if(snow>0.2){   // (snow along its back)
-var i,N=26,top=[],bot=[],s0=0.2*k,s1=L-0.01,lt=lightTint(1),R=g.r,h=0.035*k*Math.min(1,snow),zs=s;
+var sw=snow&&typeof snow==='object'?snow:snow>0.2?{h:snow,lo:0,hi:1}:null;
+if(sw){   // (snow along its back)
+var i,N=26,top=[],bot=[],s0=lerp(0.2*k,L-0.01,sw.lo),s1=lerp(0.2*k,L-0.01,sw.hi),lt=lightTint(1),R=g.r,h=0.035*k*Math.min(1,sw.h),hw=clamp(sw.h*3,0.2,1),zs=s;
 for(i=0;i<=N;i++){var f=i/N,q=lerp(s0,s1,f),e=Math.sqrt(Math.max(0,1-Math.pow(f*2-1,8))),lu=NZ.n2(q*17+3,1.5),l2=NZ.n2(q*11+9,4.5),po=function(ph,rr){var c=Math.cos(ph),n=Math.sin(ph);return Pa([T.a[0]+T.D[0]*q+T.U[0]*c*rr,T.a[1]+T.D[1]*q+T.U[1]*c*rr,T.a[2]+n*rr*zs]);};
-top.push(po(-0.55,R+h*e*(0.75+0.5*l2)));bot.push(po(0.5+0.75*lu*e,R*1.01));}
+top.push(po(-0.55*hw,R+h*e*(0.75+0.5*l2)));bot.push(po((0.5+0.75*lu*e)*hw,R*1.01));}
 var sn9=SHT&&SHT.sn;   // (the snow on the post beside it, as the finished picture has it)
 ctx.fillStyle=sn9?rgb(scl(sn9,0.76)):srgb(mulc(SNOW,scl(lt,0.74)));poly(ctx,top.concat(bot.slice().reverse()));ctx.fill();
 ctx.fillStyle=sn9?rgb(sn9):srgb(mulc(SNOW,lt));poly(ctx,top.concat(bot.map(function(p,j){var t=top[j];return{x:lerp(t.x,p.x,0.7),y:lerp(t.y,p.y,0.7),d:p.d};}).reverse()));ctx.fill();
@@ -8363,7 +8364,7 @@ else{var ra=(dt-0.22)/1.3,c=P(ek?sx:tg.basin[0]-0.03,0.326,ek?sz:tg.basin[2]),r=
 if(F0.shishi&&sh!==false){
 var ts=t+(g.shPh||0),cold=g.SEA.cold,ang=still?SHR:cold?shishiWinterAng(g,t):shishiAngle(ts),wat=cold?null:still?shishiFull(4):shishiFull(shishiU(ts)),T9=shishiTube(ang),ov9=shishiOver(T9);
 if(!cold&&!ov9)shishiWater(ctx,g,ts,T9,wat,still,night);
-drawShishiTube(ctx,ang,wat,g.shTap===undefined?g.SEA.snowT:0);
+drawShishiTube(ctx,ang,wat,still&&g.shOff===undefined?g.SEA.snowT:shishiSnowAt(g,t));
 if(!cold&&ov9)shishiWater(ctx,g,ts,T9,wat,still,night);
 }
 if(sh===true&&g.LIT.pmist&&g.mistW){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-atop';ctx.fillStyle=rgb(g.mistW.col,g.LIT.pmist*0.3);ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();}
@@ -13925,6 +13926,16 @@ var run=T.filter(function(e){return Math.abs(e[0]-T[0][0])<0.075;}),ox=run.reduc
 for(n=0;n<L.length;n++){j=(pi+n)%L.length;if(D.occ[j])continue;if(g.dfp.ex[j]===undefined)g.dfp.ex[j]=find(L[j]);if(g.dfp.ex[j]){D.pj=j;return g.dfp.ex[j];}}
 return null;
 }
+// how far a place on the screen is from the 鹿威し as it stands at this moment (0: on it): its bamboo, the posts, the spout, the stone it knocks on
+function shishiGap(g,x,y,t){
+var ts=t+(g.shPh||0),T=shishiTube(g.SEA.cold?shishiWinterAng(g,t):shishiAngle(ts)),S=T.g,k=S.k,pv=S.pivot,st=S.stone,L=S.tall,b=1e9;
+function cap(a,c,r){var p=Pa(a),q=Pa(c);if(!(p.d>(CAM.near||0.1)&&q.d>(CAM.near||0.1)))return;var dx=q.x-p.x,dy=q.y-p.y,l=dx*dx+dy*dy,s=l?clamp(((x-p.x)*dx+(y-p.y)*dy)/l):0;b=Math.min(b,Math.hypot(x-p.x-dx*s,y-p.y-dy*s)-r*lerp(p.k,q.k,s));}
+cap(T.a,T.b,S.r);cap([L[0],foot3(L[0],L[2]),L[2]],L,0.045*k);cap(S.pipe.a,S.pipe.b,S.pipe.r);
+[-1,1].forEach(function(s){cap([pv[0],foot3(pv[0],pv[2]+s*0.115),pv[2]+s*0.115],[pv[0],0.545*k,pv[2]+s*0.115],0.028*k);});
+cap([st[0]-0.03*S.m-0.15*k,0.07*k,st[2]],[st[0]-0.03*S.m+0.15*k,0.07*k,st[2]],0.075*k);
+var Z=g.rp&&g.rp.Z;if(Z&&b<1e3){var i=zPix(Z,{x:x,y:y});if(i>=0&&Z.A[i]>140&&Z.D[i]<zKeyAt(Z,P(pv[0],pv[1],pv[2]).d-0.5)-0.5)return 1e9;}   // (something stands before it there)
+return Math.max(0,b);
+}
 function hitTargets(g){
 var T=[],F0=g.F,i,YW=!!(CAM&&CAM.yaw);
 function add(id,x,y,r,extra,anyway){if(YW&&!anyway&&(x<-r||x>W+r||y<-r||y>H+r))return;var o={id:id,x:clamp(x,2,W-2),y:clamp(y,2,H-2),r:r};if(extra)for(var k in extra)o[k]=extra[k];T.push(o);}
@@ -13982,7 +13993,7 @@ g.feed={x:hit.w[0],z:hit.w[1],t0:t,dur:6.5+rng()*1.5};
 o.pellets=[];for(i=0;i<5;i++)o.pellets.push({x:hit.w[0]+(rng()-0.5)*0.3,z:hit.w[1]+(rng()-0.5)*0.22,d:rng()*0.3});
 o.nibbles=[2.4,3.3,4.4,5.6].map(function(s){return s+rng()*0.5;});if(g.koi&&g.koi[0]&&g.koi[0].s){o.nibbles=[];g.feed.o=o;g.feed.dur+=3;for(i=0;i<1;i++)o.pellets.push({x:hit.w[0]+(rng()-0.5)*0.3,z:hit.w[1]+(rng()-0.5)*0.22,d:0.1+rng()*0.4});}o.dur=g.feed.dur;cue('splash');break;
 case'water':o.w=hit.w;o.dur=2.4;cue('drip');break;
-case'shishi':if(g.SEA.cold)g.shTap=t;else g.shPh=((SHISHI_T-1.75)-(t%SHISHI_T)+SHISHI_T)%SHISHI_T;o.dur=0.1;break;
+case'shishi':if(g.SEA.cold){if(t-g.shTap<1.75){o.dur=0.1;break;}var shed=shishiShed(o,g,t,rng);g.shTap=t;if(shed)break;}else g.shPh=((SHISHI_T-1.75)-(t%SHISHI_T)+SHISHI_T)%SHISHI_T;o.dur=0.1;break;
 case'tsukubai':o.dur=4.2;o.poured=false;break;
 case'lantern':
 if(!g.LIT.lit&&tapWx(g)){tapWet(o,g,t,rng,cue,[LAY.lantern.x,1.2,LAY.lantern.z],0.3);break;}
@@ -14208,34 +14219,81 @@ var s=spot(0.95),b=r()*TAU,h=vh*(0.25+0.75*r());return{x:s[0],y:top(s[0],s[1])+0
 for(i=0;i<Math.round(420*pw);i++){
 var late=i%5===0,f=fly(late?1.8:2.7,late?0.6:1.15,0.19+0.15*r(),0.17+0.2*r()*r(),late?0.2+r()*0.5:r()*0.1),t,e=null;
 for(t=0.1;t<5;t+=0.05){var c=puffAt(f,t);if(t>0.25&&on(c[0],c[2])&&c[1]<=top(c[0],c[2])){e=[c[0],top(c[0],c[2])+0.004,c[2],t,1];break;}
-var fl=id==='bridge'&&Math.abs(c[2]-BRIDGE.zc)<0.55?p[1]:pondSDF(c[0],c[2])<0?WL:0.03+(F.hill?Math.max(0,hillH(c[0],c[2])):0);if(c[1]<=fl){e=[c[0],fl,c[2],t,fl===WL?0:1];break;}}
-f.e=e||[0,0,0,9,0];f.w=(2.2+r()*4.6)*(r()<0.5?-1:1);f.s=0.55+Math.pow(r(),5)*1.5;f.b=0.35+0.65*r();f.c=r()<0.5?0:r()<0.5?1:r()<0.5?2:3;f.r=r()<0.3?0.5+r()*1.3:0;f.g=r();o.G.push(f);}
+var fl=puffFloor(id,p,c);if(c[1]<=fl){e=[c[0],fl,c[2],t,fl===WL?0:1];break;}}
+f.e=e||[0,0,0,9,0];puffGrain(f,r);o.G.push(f);}
 for(i=0;i<Math.round(150*pw);i++){var m=fly(1.9,0.95,0.17+0.13*r(),0.07+0.1*r(),r()*0.2);m.s=0.03+0.05*r();m.gr=0.06+0.1*r();m.l=1.5+r()*1.9;o.M.push(m);}
 for(i=0;i<(bare?60:18);i++){var k=spot(1);o.K.push({x:k[0],y:top(k[0],k[1])+0.004,z:k[1],d:bare?0.1+r()*2.8:0.25+r()*2.4,l:0.2+0.35*r(),s:0.6+Math.pow(r(),3)*1.3,b:0.4+0.6*r(),c:r()<0.6?0:r()<0.6?1:2});}
 }
+function puffFloor(id,p,c){return id==='bridge'&&Math.abs(c[2]-BRIDGE.zc)<0.55?p[1]:pondSDF(c[0],c[2])<0?WL:0.03+(F.hill?Math.max(0,hillH(c[0],c[2])):0);}
+function puffEnd(f,id){for(var t=0.05;t<5;t+=0.02){var c=puffAt(f,t),fl=puffFloor(id,null,c);if(c[1]<=fl){f.e=[c[0],fl,c[2],t,fl===WL?0:1];return;}}f.e=[0,0,0,9,0];}
+function puffGrain(f,r){f.w=(2.2+r()*4.6)*(r()<0.5?-1:1);f.s=0.55+Math.pow(r(),5)*1.5;f.b=0.35+0.65*r();f.c=r()<0.5?0:r()<0.5?1:r()<0.5?2:3;f.r=r()<0.3?0.5+r()*1.3:0;f.g=r();}
 function puffAt(f,t){var e=1-Math.exp(-t/f.T),s=clamp(t*1.1);return[f.x+f.wx*(t-f.T*e)+f.vx*f.T*e+Math.sin(t*1.7+f.ph)*f.am*s,f.y-f.f*(t-f.T*e)+f.vy*f.T*e+Math.sin(t*2.3+f.ph*1.7)*f.am*0.35*s,f.z+f.wz*(t-f.T*e)+f.vz*f.T*e+Math.cos(t*1.4+f.ph)*f.am*s];}
 function puffDraw(ctx,o,g,u){
 var p=o.perch,c0=P(p[0],Math.min(1,p[1])+0.15,p[2]),kk=c0.k;if(!(c0.d>0.5))return;var V=CRIT_V,px=V?1/V.k:0.4,x9=clamp((g.wind&&g.wind.x)||0,-1,1)*0.45*kk;
-sharpIn(ctx,c0.x+x9,c0.y,Math.max(16,1.2*kk),c0.d-0.45,function(c){
-var i,L=o.lamps,a,q,w,cool=[206,219,248],warm=[255,196,128];
+sharpIn(ctx,c0.x+x9,c0.y,Math.max(16,(o.rr||1.2)*kk),c0.d-0.45,function(c){
+var i,L=o.lamps,a,q,w,gc=o.gc||[176,192,226],cool=o.cool||[206,219,248],warm=[255,196,128];
 // the powder itself, a thin cloud that thins out as it spreads
 c.globalCompositeOperation='source-over';
 for(i=0;i<o.M.length;i++){var m=o.M[i],t=u-m.d;if(t<=0||t>m.l)continue;a=puffAt(m,t);q=P(a[0],Math.max(a[1],0.03),a[2]);w=puffWarm(L,a[0],a[1],a[2]);var n=Math.round(w*4)/4,v=t/m.l,rr=(m.s+m.gr*Math.sqrt(t))*q.k;
 stamp(c,tintedSprite(mixc(cool,warm,n*0.75).map(Math.round)),q.x,q.y,rr,rr*0.8,0.24*Math.min(1,t/0.07)*(1-v)*(1-v)*(0.75+0.5*n));}
-// its grains
-c.globalCompositeOperation='lighter';
+// its lumps, and its grains
+if(o.B)for(i=0;i<o.B.length;i++)if(u>o.B[i].d)puffLump(c,o.B[i],u-o.B[i].d,o,g,L);
+c.globalCompositeOperation=o.gc?'source-over':'lighter';
 for(i=0;i<o.G.length;i++){var f=o.G[i],t2=u-f.d;if(t2<=0)continue;var on9=t2<f.e[3],b=0,dim=0;
-if(on9){a=puffAt(f,t2);var th=f.w*t2+f.ph,s=Math.abs(Math.sin(th));b=Math.pow(s,16)*f.b*(0.45+0.55*hash2(Math.floor(th/Math.PI+0.5),i));dim=0.5*Math.min(1,t2/0.05);}
+if(on9){a=puffAt(f,t2);var th=f.w*t2+f.ph,s=Math.abs(Math.sin(th));b=Math.pow(s,16)*f.b*(0.45+0.55*hash2(Math.floor(th/Math.PI+0.5),i));dim=(o.gc?0.85:0.5)*Math.min(1,t2/0.05);}
 else{a=f.e;var ta=t2-f.e[3];if(!f.e[4]||!f.r||ta>f.r)continue;b=f.b*f.g*Math.pow(1-ta/f.r,1.6)*(0.72+0.28*Math.sin(ta*9+f.ph));}
 q=P(a[0],a[1],a[2]);w=puffWarm(L,a[0],a[1],a[2]);var cd=q.k*0.0062*f.s;
 if(dim>0){   // (hardly seen while it does not shine; drawn out where it still flies fast)
-var r1=Math.max(px*0.62,q.k*0.0032*Math.min(1.5,0.5+f.s*0.5)),e9=t2<0.3?puffAt(f,Math.max(0,t2-0.011)):null;c.globalAlpha=dim*(0.62+0.38*f.b)*(0.8+0.6*w);c.strokeStyle=c.fillStyle=rgb(mixc([176,192,226],[255,206,146],w*0.8));c.beginPath();
+var r1=Math.max(px*0.62,q.k*0.0032*Math.min(1.5,0.5+f.s*0.5)),e9=t2<0.3?puffAt(f,Math.max(0,t2-0.011)):null;c.globalAlpha=dim*(0.62+0.38*f.b)*(0.8+0.6*w);c.strokeStyle=c.fillStyle=rgb(mixc(gc,[255,206,146],w*0.8));c.beginPath();
 if(e9){e9=P(e9[0],e9[1],e9[2]);c.lineCap='round';c.lineWidth=r1*1.7;c.moveTo(e9.x,e9.y);c.lineTo(q.x,q.y+0.01);c.stroke();}else{c.arc(q.x,q.y,r1,0,TAU);c.fill();}}
 b*=o.moon+0.5*w;if(b>0.03){var r2=Math.max(px*6.5,cd*8)*(0.5+0.85*Math.min(1,b))*Math.sqrt(f.s);stamp(c,puffSpr(w>0.45?4:f.c),q.x,q.y,r2,r2,Math.min(1,b*1.25));}}
 // and what is laid bare on the stone
 for(i=0;i<o.K.length;i++){var z=o.K[i],t3=(u-z.d)/z.l;if(t3<=0||t3>=1)continue;b=Math.pow(Math.sin(t3*Math.PI),2)*z.b*o.moon;q=P(z.x,z.y,z.z);var r3=Math.max(px*7,q.k*0.055)*(0.55+0.6*b)*Math.sqrt(z.s);stamp(c,puffSpr(z.c),q.x,q.y,r3,r3,Math.min(1,b*1.15));}
 c.globalCompositeOperation='source-over';c.globalAlpha=1;
 });
+}
+// The snow on the back of the 鹿威し. Touched, the bamboo tips and stops short: what lay on its long end goes on upwards, breaks into lumps and powder,
+// and comes down; the little left by the axle is shaken off when it knocks on its stone. While it snows, new snow gathers on it.
+function shishiSnowAt(g,t){   // how much lies on it, and from where to where along it
+var S=g.SEA.snowT||0;if(g.shOff===undefined)return g.shTap===undefined&&S>0.2?{h:S,lo:0,hi:1}:null;
+var d=t-g.shOff,h=g.shH||0,w=g.LIT.weather;if(d<0.15)return{h:h,lo:0,hi:1};if(d<0.8)return h>0.2?{h:h*0.8,lo:0,hi:lerp(1,0.3,clamp((d-0.15)/0.07))}:null;
+var n=(w==='snow'||w==='blizzard')&&S>0.2?S*clamp((d-4)/80):0;return n>0.04?{h:n,lo:0,hi:1}:null;
+}
+function shishiShed(o,g,t,rng){
+var was=shishiSnowAt(g,t);g.shOff=t;g.shH=was?was.h:0;if(!was||was.h<0.12)return false;
+var r=mulberry32((rng()*1e9)|0),pw=clamp(was.h,0.25,1),T0=shishiTube(shishiAngleU(7.56)),T1=shishiTube(shishiAngleU(7.6)),L=T0.g.len0+T0.g.len1,R=T0.g.r,G0=T0.g,i,a,f,W9=g.wind||{x:0.5,s:0.3},wx=clamp(W9.x||0,-1,1)*(0.13+0.22*clamp(W9.s||0,0,1.2));
+var id=g.LIT.id,over=(g.LIT.overcast||0)>0.5,sn=g.shSn||mulc(SNOW,lightTint(1));
+o.kind='yuki';o.dur=5.4;o.perch=[G0.pivot[0]+0.34*G0.m,0.42,G0.pivot[2]];o.rr=1.75;o.G=[];o.M=[];o.K=[];o.B=[];o.lamps=puffLamps(g);o.moon=id==='night'?(over?0.5:1):over?0.12:0.6;
+o.sn=id==='night'?mixc(sn,[214,224,250],0.25):sn;if(id!=='night'){o.cool=mixc(sn,[255,255,255],0.3);o.gc=mixc(sn,[255,255,255],0.6);}
+function piece(s,k,sp,tau,vt,d,amp){   // from the back of the bamboo at s along it, with the speed the bamboo had there
+var ph=(r()-0.5)*1.3,c=Math.cos(ph)*R*1.12,z=Math.sin(ph)*R*1.12,at=function(T){return[T.a[0]+T.D[0]*s+T.U[0]*c,T.a[1]+T.D[1]*s+T.U[1]*c];},p0=at(T0),p1=at(T1);
+return{x:p1[0],y:p1[1]+0.01,z:T1.a[2]+z,vx:(p1[0]-p0[0])/0.04*k+(r()-0.5)*sp+0.25*G0.m*r(),vy:(p1[1]-p0[1])/0.04*k+(r()-0.35)*sp,vz:(r()-0.5)*sp*0.9+z*4,T:tau,f:vt,wx:wx*(0.75+0.5*r()),wz:-0.03,d:d,ph:r()*TAU,am:amp};}
+function along(){return lerp(G0.len0+0.06,L-0.02,Math.pow(r(),0.75));}
+for(i=0;i<Math.round(46*pw);i++){a=r();f=piece(along(),0.62+0.4*r(),0.5,0.9,8.8,0.15+0.02*r(),0);f.s=(0.009+0.034*a*a*a)*(0.75+0.45*pw);puffEnd(f,'shishi');f.rt=r()*TAU;f.rs=(r()-0.5)*9;puffShape(f,r,i%4===0);o.B.push(f);}   // lumps
+for(i=0;i<Math.round(10*pw);i++){f=piece(0.24*G0.k+r()*0.12,0,0.35,0.9,8.8,0.78+r()*0.12,0);f.s=0.01+0.014*r();puffEnd(f,'shishi');f.rt=r()*TAU;f.rs=(r()-0.5)*7;puffShape(f,r,i%3===0);o.B.push(f);}   // the last of it, at the knock
+for(i=0;i<Math.round(380*pw);i++){var co=i%3===0;f=piece(along(),0.5+0.75*r(),co?0.9:1.3,co?0.34:0.2,co?1.3:0.2+0.22*r(),0.15+(i%7===0?r()*0.35:r()*0.03),co?0.01:0.02+0.035*r());puffEnd(f,'shishi');puffGrain(f,r);o.G.push(f);}
+for(i=0;i<Math.round(130*pw);i++){f=piece(along(),0.35+0.75*r(),0.9,0.2,0.09+0.12*r(),0.15+r()*0.1,0.02);f.s=0.03+0.05*r();f.gr=0.08+0.1*r();f.l=1.1+r()*1.7;o.M.push(f);}
+return true;
+}
+var PUFL={k:null,L:[]};
+function puffShape(f,r,ring){f.q=0.75+0.35*r();f.n=(r()*6)|0;f.flip=r()<0.5?-1:1;f.ring=ring;}
+function puffLumps(sn){   // a few broken pieces of snow, worked out once in the colour the snow has here: lumpy, lit from above, crumbling at the edges
+var key=sn.map(Math.round).join();if(PUFL.k===key)return PUFL.L;PUFL.k=key;PUFL.L=[];
+for(var n=0;n<6;n++){var N=44,c=mkCanvas(N,N),x=c.getContext('2d'),im=x.createImageData(N,N),D=im.data,Hh=new Float32Array(N*N),r=mulberry32(900+n*17),B=[],i,j,k;
+for(k=0;k<4;k++){var a=r()*TAU,d=k?0.1+0.16*r():0;B.push([0.5+Math.cos(a)*d*1.2,0.5+Math.sin(a)*d*0.7,k?0.1+0.09*r():0.17]);}
+for(j=0;j<N;j++)for(i=0;i<N;i++){var u=(i+0.5)/N,v=(j+0.5)/N,h=(NZ.n2(u*9+n*5,v*9)-0.5)*0.34+(NZ.n2(u*21,v*21+n*3)-0.5)*0.12;for(k=0;k<4;k++)h+=Math.exp(-((u-B[k][0])*(u-B[k][0])+(v-B[k][1])*(v-B[k][1])*1.3)/(B[k][2]*B[k][2]));Hh[j*N+i]=h-0.5;}
+for(j=1;j<N-1;j++)for(i=1;i<N-1;i++){k=j*N+i;var h0=Hh[k];if(h0<=0)continue;var nx=(Hh[k-1]-Hh[k+1])*3,ny=(Hh[k-N]-Hh[k+N])*3,nl=Math.sqrt(nx*nx+ny*ny+1),q=clamp(0.9+0.24*(nx*LS[0]*0.6-ny*0.8)/nl-0.08*(j/N-0.5),0.68,1.08),al=clamp(h0*5);
+D[k*4]=Math.min(255,sn[0]*q);D[k*4+1]=Math.min(255,sn[1]*q);D[k*4+2]=Math.min(255,sn[2]*lerp(q,1,0.1));D[k*4+3]=255*al;}
+x.putImageData(im,0,0);PUFL.L.push(c);}
+return PUFL.L;
+}
+function puffLump(c,f,t,o,g,L){   // a lump of snow on its way down
+var on9=t<f.e[3],a=on9?puffAt(f,t):f.e,age=t-f.e[3],q=P(a[0],a[1]+f.s*0.3,a[2]),wet=!on9&&!f.e[4]&&g.wetPx&&g.wetPx(q.x,q.y,true),al=on9?1:clamp(wet?1-age*4:1.5-age*0.8);
+if(wet&&f.ring&&age<1){c.strokeStyle=rgb(mixc(o.sn,[255,255,255],0.2),0.3*(1-age)*(1-age));c.lineWidth=Math.max(0.12,0.005*q.k);var r2=(0.02+age*0.13)*q.k;c.beginPath();c.ellipse(q.x,q.y,r2,r2*gfs(a[0],WL,a[2]),0,0,TAU);c.stroke();}
+if(al<=0)return;var s=f.s*q.k*1.7,S=puffLumps(o.sn);
+if(on9){var gd=P(a[0],pondSDF(a[0],a[2])<0?WL:0.02,a[2]),hh=clamp(1-a[1]*0.9);c.globalAlpha=0.16*hh;c.fillStyle=rgb(scl(o.sn,0.35));c.beginPath();c.ellipse(gd.x,gd.y,s*0.6,s*0.36,0,0,TAU);c.fill();}
+c.globalAlpha=al;c.save();c.translate(q.x,q.y);c.rotate(Math.sin(f.rt+f.rs*Math.min(t,f.e[3])*0.6)*0.5);c.scale(f.flip,f.q);c.drawImage(S[f.n],-s,-s,2*s,2*s);c.restore();
+c.globalAlpha=1;
 }
 function drawTaps(ctx,list,g,t){
 var tint=g.tint;
@@ -14277,6 +14335,7 @@ if(tilt>0.2){ctx.strokeStyle='rgba(226,240,246,0.7)';ctx.lineWidth=0.45;ctx.begi
 if(u>1.0&&u<3.6){var bc=Pa(B);for(i=0;i<2;i++){var ra=((u-1.0)*0.9+i*0.5)%1,rr3=(0.02+ra*0.1)*bc.k;ctx.strokeStyle='rgba(230,240,246,'+(0.5*(1-ra))+')';ctx.lineWidth=0.4;ctx.beginPath();ctx.ellipse(bc.x,bc.y,rr3,rr3*0.42,0,0,TAU);ctx.stroke();}}
 ctx.globalAlpha=1;
 }
+if(o.kind==='yuki')puffDraw(ctx,o,g,u);
 if(o.kind==='night'){
 var pr=o.perch,pp=P(pr[0],pr[1],pr[2]),kk=pp.k,fwd=P(pr[0]+o.dir*0.3,pr[1],pr[2]),fc=fwd.x>=pp.x?1:-1;
 if(o.sea==='winter'){puffDraw(ctx,o,g,u);
@@ -15209,11 +15268,11 @@ if(items.length>SWAY_MAX){items.sort(function(a,b){return(b.tag?1e9:b.area)-(a.t
 items.sort(function(a,b){return a.ix-b.ix;});
 return{ms:ms,windy:windy,items:items,hits:hits};
 }
-function maskHit(data,x,y,slop){
+function maskHit(data,x,y,slop,not){
 if(!data)return null;
 var best=null,bd=1e9,list=[];
 (data.items||[]).forEach(function(it){if(it.tag&&!it.hang)list.push({id:'tree',tag:it.tag,it:it});});
-(data.hits||[]).forEach(function(h){list.push({id:h.id,perch:h.perch,it:h});});
+(data.hits||[]).forEach(function(h){if(h.id!==not)list.push({id:h.id,perch:h.perch,it:h});});
 function vis(it,px,py){
 var b=it.box,i=Math.floor(px*it.ms)-b[0],j=Math.floor(py*it.ms)-b[1];if(i<0||j<0||i>=b[2]||j>=b[3])return 0;
 var k=j*b[2]+i;return it.V?it.V[k]:it.C[k]*(255-it.F[k])/255;
@@ -16599,7 +16658,7 @@ if(w<2||h<2)return;
 shc=shc||mkCanvas(2,2);sizeCanvas(shc,w,h);shc.X0=X0;shc.Y0=Y0;shc.on=true;
 var x=shc.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,w,h);
 g.wetPx=isWater;
-SHT=shishiTone(g);SHBG=g.SEA.cold?null:shishiBg(g,bu);x.setTransform(sc,0,0,sc,-X0,-Y0);
+SHT=shishiTone(g);g.shSn=SHT&&SHT.sn||null;SHBG=g.SEA.cold?null:shishiBg(g,bu);x.setTransform(sc,0,0,sc,-X0,-Y0);
 try{drawAnchorLayer(x,g,t,still,true);shishiSharp(g,t,still,bu);}finally{SHT=SHBG=null;}
 if(!cur.occ)return;
 if(!shOcc||shOcc.src!==cur.occ||shOcc.X0!==X0||shOcc.Y0!==Y0||shOcc.c.width!==w||shOcc.c.height!==h){
@@ -17619,6 +17678,9 @@ c.shown=RK.list.length;
 keep('rake',RK.list.map(function(s){return{n:s.n,p:s.p.slice()};}));
 return true;
 }
+function tapReach(px){   // so many points of the screen, in the picture's own measure, however near it is drawn
+var z=1;try{var r=el.getBoundingClientRect(),rot=r.width>0&&(r.width>r.height)!==(size.cssW>size.cssH),L=rot?r.height:r.width;if(L>0&&size.cssW>0)z=Math.max(1,L/size.cssW);}catch(e){}
+return px*cur.geo.W/size.cssW/z;}
 function tap(nx,ny){
 if(!cur||dead||!(nx>=0&&nx<=1&&ny>=0&&ny<=1))return null;
 if(MIR)nx=1-nx;
@@ -17631,18 +17693,20 @@ var gn=taps&&taps.filter(function(q){var s=q.kind==='guest'&&!q.b.fled&&q.b.scr;
 if(gn&&gn.length){inGeo(g,function(){gn.forEach(function(q){if(guestFlee(q.b,g,clock-q.t0,frng))q.dur=q.b.T;});});cue('birdtap');loopCheck();return{hit:'bird'};}
 if(rare&&rare.scr){var rd=rarePixels();if(rd?rd.near(x,y,slop):Math.hypot(x-rare.scr.x,y-(rare.scr.y-rare.scr.k*0.3))<Math.max(16,rare.scr.k*0.7)+slop)best={id:'rare'};}
 if(!best){
-var T=inGeo(g,function(){return hitTargets(g);}),sc=1e9,md=cur.swayData&&cur.swayData.hits?cur.swayData:null,waterFirst;
-var lr=1e9;T.forEach(function(h){if((h.id==='lamp'&&g.LIT.lit)||h.id==='furin'){var dl=Math.hypot(x-h.x,y-h.y)/h.r;if(dl<1&&dl<lr){lr=dl;best=h;}}});
+var gap=g.F.shishi?inGeo(g,function(){return shishiGap(g,x,y,clock);}):1e9,T=inGeo(g,function(){return hitTargets(g);}),SH=T.filter(function(h){return h.id==='shishi';})[0],sc=1e9,md=cur.swayData&&cur.swayData.hits?cur.swayData:null,waterFirst;
+T=T.filter(function(h){return h.id!=='shishi';});if(!SH||gap>tapReach(5))gap=1e9;   // (on its bamboo, or a finger's breadth beside it: not the ground, the water and the stones round about)
+if(gap<=0)best=SH;
+var lr=1e9;if(!best)T.forEach(function(h){if((h.id==='lamp'&&g.LIT.lit)||h.id==='furin'){var dl=Math.hypot(x-h.x,y-h.y)/h.r;if(dl<1&&dl<lr){lr=dl;best=h;}}});
 if(best)md=null;else
 if(md){
-var mh=maskHit(md,x,y,slop);
-if(mh){
+var mh=maskHit(md,x,y,slop,'shishi');
+if(gap<1e9&&!(mh&&mh.d===0)){best=SH;mh=null;}else if(mh){
 if(mh.id==='stone')best={id:'stone',perch:mh.perch,x:x,y:y,r:0};
 else T.forEach(function(h){if(h.id===mh.id&&(mh.id!=='tree'||h.tag===mh.tag))best=h;});
 }
-waterFirst=mh?mh.d>0&&isWater(x,y,true):isWater(x,y);
-if(!mh&&!waterFirst)T.forEach(function(h){var dd=Math.hypot(x-h.x,y-h.y);if(h.id!=='tree'&&h.id!=='stone'&&dd<h.r*0.85){var s=dd/h.r;if(s<sc){sc=s;best=h;}}});
-}else{
+waterFirst=best===SH&&SH?false:mh?mh.d>0&&isWater(x,y,true):isWater(x,y);
+if(!mh&&!best&&!waterFirst)T.forEach(function(h){var dd=Math.hypot(x-h.x,y-h.y);if(h.id!=='tree'&&h.id!=='stone'&&dd<h.r*0.85){var s=dd/h.r;if(s<sc){sc=s;best=h;}}});
+}else if(gap<1e9)best=SH;else{
 T.forEach(function(h){var dd=Math.hypot(x-h.x,y-h.y);if(dd<h.r+slop){var s=dd/Math.max(1,h.r)-(h.pri||0)*0.06;if(s<sc){sc=s;best=h;}}});
 waterFirst=(!best||best.id==='tree'||best.id==='stone')?isWater(x,y):isWater(x,y,true)&&sc>0.55;
 }
