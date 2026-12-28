@@ -106,6 +106,10 @@ Every animal stands in the garden itself, not on the picture of it.
 
 A flower is built, not drawn: petals and leaves are curved sheets in space (`flPetal`, `flSheet`, `leafW`, `tube3`), painted by `blmPaint` with the sun on them and through them and in each other's shadow, the same in every view. For a shadow or a mask only their outline is drawn. A new flower is a list of such sheets. Blossom that is a point or two wide (cherry, 萩, 菜の花, 金木犀) stays drawn.
 
+## The moon
+
+The night pictures (garden and town) show the moon as it is: `moonAt` in atmos.*.js works out its phase, in 16 steps, and whether it is up, for the same place as 見上げる's sky. It is part of the picture's key (`~m0`…`~m15`, `~m-` none), so the picture is painted anew when the moon rises, sets or has moved on a step; `moonLit` makes the light and the shadows fainter with it. 見上げる's own pictures leave the moon to its sky.
+
 ## How a list page looks
 
 教材, 誤答ノート, ブックマーク, 文型, 単語 and 記録 begin the same way, under the tabs: one line (`pgHead` in `app.*.js`) with what is listed and how many on the left, and on the right what can be chosen there.

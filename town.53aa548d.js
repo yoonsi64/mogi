@@ -5269,7 +5269,7 @@ return yieldNow().then(function(){restoreState(st);last=now();if(job.cancelled)t
 function saveState(){return{WIND_LEAN:WIND_LEAN,W:W,H:H,KS:KS,DQ:DQ,CAM:CAM,SUN:SUN,SUNC:SUNC,AMB:AMB,LS:LS,SX:SX,SZ:SZ,MODE:MODE,F:F,SEA:SEA,LIT:LIT,GRAINPAT:GRAINPAT,GLOWS:GLOWS,TMPS:TMPS};}
 function restoreState(s){WIND_LEAN=s.WIND_LEAN;W=s.W;H=s.H;KS=s.KS;DQ=s.DQ;CAM=s.CAM;SUN=s.SUN;SUNC=s.SUNC;AMB=s.AMB;LS=s.LS;SX=s.SX;SZ=s.SZ;MODE=s.MODE;F=s.F;SEA=s.SEA;LIT=s.LIT;GRAINPAT=s.GRAINPAT;GLOWS=s.GLOWS;TMPS=s.TMPS;}
 function setupScene(o){
-W=o.W;H=o.H;KS=o.KS;DQ=o.DQ||1;SKY_LIFT=skyLiftFor(o);F=features(o.stage);CAM=makeCam(W,H,o.camStage===undefined||o.camStage===null?o.stage:o.camStage);F.event=o.event||null;F.prog=o.sp===undefined||o.sp===null?0.5:o.sp;SEA=o.season==='spring'?springSea(F.prog):SEASONS[o.season];if(F.event==='shogatsu'&&!SEA.snow)SEA=lightSnow(SEA);LIT=weatherLight(LIGHTS[o.light],o.wx);F.wx=o.wx||'clear';F.after=!!o.after;F.wet=wxWet(F.wx);F.frost=o.light==='morning'&&(F.wx==='clear'||F.wx==='cloudy')&&!F.after&&!SEA.snow&&((o.season==='autumn'&&F.prog>=0.75)||(o.season==='spring'&&F.prog<0.1))?(o.season==='autumn'&&F.prog>=1?1:0.7):0;setLight(LIT);MODE='n';WIND_LEAN=(o.wsign===-1?-1:1)*(o.wx==='typhoon'?3:o.wx==='blizzard'||o.wx==='storm'?1.8:1);
+W=o.W;H=o.H;KS=o.KS;DQ=o.DQ||1;SKY_LIFT=skyLiftFor(o);F=features(o.stage);CAM=makeCam(W,H,o.camStage===undefined||o.camStage===null?o.stage:o.camStage);F.event=o.event||null;F.prog=o.sp===undefined||o.sp===null?0.5:o.sp;SEA=o.season==='spring'?springSea(F.prog):SEASONS[o.season];if(F.event==='shogatsu'&&!SEA.snow)SEA=lightSnow(SEA);LIT=AT.moonLit(weatherLight(LIGHTS[o.light],o.wx),o.mo);F.wx=o.wx||'clear';F.after=!!o.after;F.wet=wxWet(F.wx);F.frost=o.light==='morning'&&(F.wx==='clear'||F.wx==='cloudy')&&!F.after&&!SEA.snow&&((o.season==='autumn'&&F.prog>=0.75)||(o.season==='spring'&&F.prog<0.1))?(o.season==='autumn'&&F.prog>=1?1:0.7):0;setLight(LIT);MODE='n';WIND_LEAN=(o.wsign===-1?-1:1)*(o.wx==='typhoon'?3:o.wx==='blizzard'||o.wx==='storm'?1.8:1);
 }
 function makeGrainPat(ctx){
 var p=ctx.createPattern(getGrain(),'repeat');
@@ -6005,6 +6005,7 @@ g.horizonY=P(0,0,92).y;
 g.tsukimi=F.event==='tsukimi'&&(o.light==='dusk'||o.light==='night');
 g.moon=(LIT.moon||g.tsukimi)&&(g.wx==='clear'||g.wx==='cloudy')?moonGlade():null;
 g.moonS=(LIT.moon||g.tsukimi)&&(g.wx==='clear'||g.wx==='cloudy')?moonSpot(g.tsukimi,o.light==='night'):null;
+if(LIT.mph&&!LIT.mph.on&&!g.tsukimi)g.moon=g.moonS=null;
 g.koi=F.event==='kodomo'?koiPoles():[];
 g.tana=F.event==='tanabata'?tanabataList():[];
 if(F.event==='obon'&&LIT.lit){g.toro={pa:boatPath(),n:16,off:[]};for(i=0;i<16;i++)g.toro.off.push([rng()*200,(rng()-0.5)*7,rng()*TAU]);}
@@ -13832,7 +13833,7 @@ drawWader(ctx,hq.x,hq.y,hq.k,'heron',{face:Hn.face,ext:Hn.ext,strike:Hn.strike,s
 if(Hn.act==='strike'&&Hn.strike>0.9){ctx.strokeStyle='rgba(232,240,246,0.5)';ctx.lineWidth=0.4;var rp=P(Hn.x+Hn.face*0.55,WL,Hn.z);ctx.beginPath();ctx.ellipse(rp.x,rp.y,0.25*rp.k,0.06*rp.k,0,0,TAU);ctx.stroke();}
 }
 }
-var VERSION='1.3.24';
+var VERSION='1.3.25';
 var SEASON_KEYS=['spring','summer','autumn','winter'],LIGHT_KEYS=['morning','day','dusk','night'];
 var WEATHERS=['clear','cloudy','rain','storm','snow','typhoon','blizzard'];
 var EVENTS=['shogatsu','setsubun','hinamatsuri','kodomo','tanabata','obon','tsukimi'];
@@ -14480,8 +14481,8 @@ else bw=Math.round(clamp(size.cssW*Math.min(size.dpr,2),240,1200));
 var bh=Math.round(bw*Hl/Wl),ks=bw/Wl;
 var dq=q==='full'?clamp(ks/2.7,1,1.9):clamp(ks/2,0.6,1.25);
 var qn=q==='full'?'full':'card';
-var ev=so.event===undefined?o.event:so.event,sp=seasonStep(so.date===undefined?o.date:so.date,so.season),wsign=windVec(windAt(nowDate())).sign,wxs=curWeather();
-return{key:[VERSION,so.stage,so.season,so.light,ev||'-',sp===null?'-':'p'+sp,wsign>0?'wR':'wL',wxs.wx+(wxs.after?'+a':'')+(swayWanted(wxs.wx)?(wxs.wx==='blizzard'?'~s2':'~s1'):''),qn,bw+'x'+bh+(wk>1?'|w'+wk:'')].join('|'),stage:so.stage,season:so.season,light:so.light,event:ev||null,sp:sp,wsign:wsign,wx:wxs.wx,after:wxs.after,W:Wl,H:Hl,KS:ks,DQ:dq,bw:bw,bh:bh,q:qn};
+var ev=so.event===undefined?o.event:so.event,sp=seasonStep(so.date===undefined?o.date:so.date,so.season),wsign=windVec(windAt(nowDate())).sign,wxs=curWeather(),mo=so.light==='night'&&(wxs.wx==='clear'||wxs.wx==='cloudy')&&ev!=='tsukimi'?AT.moonAt(nowDate()):null;   // (the moon as it is tonight)
+return{mo:mo,key:[VERSION,so.stage,so.season,so.light,ev||'-',sp===null?'-':'p'+sp,wsign>0?'wR':'wL',wxs.wx+(wxs.after?'+a':'')+(swayWanted(wxs.wx)?(wxs.wx==='blizzard'?'~s2':'~s1'):''),qn,bw+'x'+bh+(wk>1?'|w'+wk:'')].join('|')+(mo?'|'+mo.tag:''),stage:so.stage,season:so.season,light:so.light,event:ev||null,sp:sp,wsign:wsign,wx:wxs.wx,after:wxs.after,W:Wl,H:Hl,KS:ks,DQ:dq,bw:bw,bh:bh,q:qn};
 }
 var jobs={};
 function cancelOthers(keep){Object.keys(jobs).forEach(function(k){if(keep.indexOf(k)<0){jobs[k].cancelled=true;delete jobs[k];}});}
@@ -14502,7 +14503,7 @@ if(got)return got;
 if(J.cancelled)throw CANCEL;
 return glyphsReady().then(function(gOK){if(J.cancelled||dead)throw CANCEL;return enqueue(function(){
 if(J.cancelled||dead)throw CANCEL;
-return bakeVia({stage:spec.stage,season:spec.season,light:spec.light,event:spec.event,sp:spec.sp,wsign:spec.wsign,wx:spec.wx,after:spec.after,W:spec.W,H:spec.H,KS:spec.KS,DQ:spec.DQ,bw:spec.bw,bh:spec.bh,get cancelled(){return J.cancelled||dead;}}).then(function(r){
+return bakeVia({stage:spec.stage,season:spec.season,light:spec.light,event:spec.event,sp:spec.sp,wsign:spec.wsign,mo:spec.mo,wx:spec.wx,after:spec.after,W:spec.W,H:spec.H,KS:spec.KS,DQ:spec.DQ,bw:spec.bw,bh:spec.bh,get cancelled(){return J.cancelled||dead;}}).then(function(r){
 var res={img:r.canvas,mask:r.mask,clouds:r.clouds,sky:r.sky,occ:r.occ,glows:r.glows.map(function(g){var q={x:g.x,y:g.y,r:g.r,a:g.a};if(g.sq)q.sq=g.sq;return q;}),sway:r.sway,src:r.worker?'worker':'paint'};
 if(gOK&&glyphs())setTimeout(function(){
 Promise.all([toBlob(r.canvas,'image/jpeg',0.92),r.mask?toBlob(r.mask,'image/png'):null,r.clouds?toBlob(r.clouds,'image/png'):null,r.sky?toBlob(r.sky,'image/png'):null,r.sway?toBlob(r.sway.atlas,'image/png'):null].concat(r.occ.map(function(c){return c?toBlob(c,'image/png'):null;}))).then(function(b){
@@ -14522,7 +14523,7 @@ return p;
 }
 function makeGeo(res){
 var sp=res.spec;
-return withScene({W:sp.W,H:sp.H,KS:sp.KS,stage:sp.stage,season:sp.season,light:sp.light,event:sp.event,sp:sp.sp,wx:sp.wx,after:sp.after,wsign:sp.wsign},function(){var g=animGeo(sp);g.glows=res.glows||[];g.water=waterGrid(res.mask,g);g.depth=decodeDepth(res.occ&&res.occ[NBANDS-1]);if(g.depth)g.depth.ign=Math.round(bridgeKey()*100)/100;return g;});
+return withScene({W:sp.W,H:sp.H,KS:sp.KS,stage:sp.stage,season:sp.season,light:sp.light,event:sp.event,sp:sp.sp,wx:sp.wx,after:sp.after,wsign:sp.wsign,mo:sp.mo},function(){var g=animGeo(sp);g.glows=res.glows||[];g.water=waterGrid(res.mask,g);g.depth=decodeDepth(res.occ&&res.occ[NBANDS-1]);if(g.depth)g.depth.ign=Math.round(bridgeKey()*100)/100;return g;});
 }
 function waterGrid(mask,g){
 if(!mask||(g.season!=='spring'&&!wxWet(g.wx)))return null;
@@ -14591,7 +14592,7 @@ cur.geo.wind0=windVec(windRaw,1);cur.geo.wind=windVec(windRaw,gustK());
 }
 function setupFx(){
 var sp=cur.spec;
-withScene({W:sp.W,H:sp.H,KS:sp.KS,DQ:sp.DQ,stage:sp.stage,season:sp.season,light:sp.light,event:sp.event,sp:sp.sp,wx:sp.wx,after:sp.after,wsign:sp.wsign},setupFx0);
+withScene({W:sp.W,H:sp.H,KS:sp.KS,DQ:sp.DQ,stage:sp.stage,season:sp.season,light:sp.light,event:sp.event,sp:sp.sp,wx:sp.wx,after:sp.after,wsign:sp.wsign,mo:sp.mo},setupFx0);
 }
 function setupFx0(){
 aq.t=clock+2.5;aq.ema=0;
@@ -14605,14 +14606,14 @@ var prog=seasonProgress(o.date,g.season),sst=g.season==='spring'?sakuraState(pro
 petals=sst&&sst.fall>0.01?makePetals(g,frng,sst.fall,clock,sst.bloom):null;
 if(g.fallers==='leaf'){g.nFall=leafCount(prog);fallers=initFallers(g,frng);}
 leafGust=null;
-wfx=withScene({W:cur.spec.W,H:cur.spec.H,KS:cur.spec.KS,stage:cur.spec.stage,season:cur.spec.season,light:cur.spec.light,event:cur.spec.event,sp:cur.spec.sp,wx:cur.spec.wx,wsign:cur.spec.wsign},function(){return initWeatherFx(g,frng);});
+wfx=withScene({W:cur.spec.W,H:cur.spec.H,KS:cur.spec.KS,stage:cur.spec.stage,season:cur.spec.season,light:cur.spec.light,event:cur.spec.event,sp:cur.spec.sp,wx:cur.spec.wx,wsign:cur.spec.wsign,mo:cur.spec.mo},function(){return initWeatherFx(g,frng);});
 lightning=null;setupFireworks(g);
 swayFx=null;sizeCanvas(sv,1,1);sv.getContext('2d').clearRect(0,0,1,1);
 try{if(cur.sway&&cur.sway.meta.length){sizeCanvas(sv,fv.width,fv.height);sv.getContext('2d').clearRect(0,0,sv.width,sv.height);swayFx=makeSwayFx(cur.sway,g,sv);}}catch(e){swayFx=null;if(window.console)console.error(e);}
 sv.style.display=swayFx?'block':'none';
 if(cur.spec.after&&g.season==='summer'&&g.light==='day')setTimeout(function(){if(!dead)cue('rainbow',null,true);},0);
 g.life=withScene({W:cur.spec.W,H:cur.spec.H,KS:cur.spec.KS,stage:cur.spec.stage,season:cur.spec.season,light:cur.spec.light,event:cur.spec.event},function(){return lifeScenes(g,nowDate(),mulberry32(31+cur.spec.stage));});
-g.I=withScene({W:cur.spec.W,H:cur.spec.H,KS:cur.spec.KS,stage:cur.spec.stage,season:cur.spec.season,light:cur.spec.light,event:cur.spec.event,sp:cur.spec.sp,wx:cur.spec.wx,wsign:cur.spec.wsign},function(){return initInteract(g);});cues.next.thunder=clock+6+frng()*14;
+g.I=withScene({W:cur.spec.W,H:cur.spec.H,KS:cur.spec.KS,stage:cur.spec.stage,season:cur.spec.season,light:cur.spec.light,event:cur.spec.event,sp:cur.spec.sp,wx:cur.spec.wx,wsign:cur.spec.wsign,mo:cur.spec.mo},function(){return initInteract(g);});cues.next.thunder=clock+6+frng()*14;
 if(g.wx!=='clear'&&g.wx!=='cloudy'){dflies=bflies=null;}
 else dflies=withScene({W:cur.spec.W,H:cur.spec.H,KS:cur.spec.KS,stage:cur.spec.stage,season:cur.spec.season,light:cur.spec.light,event:cur.spec.event},function(){return initDragonflies(g,frng);});
 if(g.wx==='clear'||g.wx==='cloudy')bflies=withScene({W:cur.spec.W,H:cur.spec.H,KS:cur.spec.KS,stage:cur.spec.stage,season:cur.spec.season,light:cur.spec.light,event:cur.spec.event},function(){return initButterflies(g,frng);});
@@ -15195,7 +15196,7 @@ if(age<0.35){ctx.fillStyle='rgba(240,246,250,0.8)';for(var d=0;d<5;d++){ctx.begi
 function tickFx(dt){
 if(!cur)return;
 var st=saveState(),g=cur.geo;
-try{W=g.W;H=g.H;CAM=g.cam;KS=g.KS;MODE='n';F=g.F;SEA=g.SEA;LIT=g.LIT;setLight(LIT);tickFx0(dt);}
+try{W=g.W;H=g.H;CAM=g.cam;KS=g.KS;MODE='n';F=g.F;SEA=g.SEA;LIT=g.LIT;setLight(LIT);tickFx0(dt);if(cur&&cur.spec.mo&&(cur.moT===undefined||clock-cur.moT>60||clock<cur.moT)){cur.moT=clock;if(!Object.keys(jobs).length&&wantKey()!==cur.spec.key)refresh(true);}}   // (the moon has risen, or set)
 finally{restoreState(st);}
 }
 function tickFx0(dt){
@@ -15340,7 +15341,7 @@ if((rec&&rec.img)||cur||dead)return null;
 return cacheFindOld(spec.key).then(function(old){
 if(old&&old.img)return blobToCanvas(old.img).then(function(c){if(c)showStill(c,'old');});
 if(cur||dead)return null;
-return bakeVia({quick:true,stage:spec.stage,season:spec.season,light:spec.light,event:spec.event,sp:spec.sp,wsign:spec.wsign,wx:spec.wx,after:spec.after,W:W0,H:spec.H,KS:bw/W0,DQ:0.5,bw:bw,bh:bh,budget:40,get cancelled(){return!!cur||dead;}}).then(function(r){stats.quickMs=Math.round(r.ms);if(!cur&&!dead)showStill(r.canvas,'quick');});
+return bakeVia({quick:true,stage:spec.stage,season:spec.season,light:spec.light,event:spec.event,sp:spec.sp,wsign:spec.wsign,mo:spec.mo,wx:spec.wx,after:spec.after,W:W0,H:spec.H,KS:bw/W0,DQ:0.5,bw:bw,bh:bh,budget:40,get cancelled(){return!!cur||dead;}}).then(function(r){stats.quickMs=Math.round(r.ms);if(!cur&&!dead)showStill(r.canvas,'quick');});
 });
 }).catch(function(){return null;});
 }).catch(function(){});
@@ -15427,7 +15428,7 @@ function enqueueOld(spec,camStage){
 var J={cancelled:false},own=camStage===undefined||camStage===null;
 return(own?cacheGet(spec.key):Promise.resolve(null)).then(function(rec){
 if(rec&&rec.img)return blobToCanvas(rec.img);
-return glyphsReady().then(function(){return enqueue(function(){return bakeVia({stage:spec.stage,camStage:own?null:camStage,season:spec.season,light:spec.light,event:spec.event,sp:spec.sp,wsign:spec.wsign,wx:spec.wx,after:spec.after,W:spec.W,H:spec.H,KS:spec.KS,DQ:spec.DQ,bw:spec.bw,bh:spec.bh,mask:false,cancelled:false}).then(function(r){return r.canvas;});});});
+return glyphsReady().then(function(){return enqueue(function(){return bakeVia({stage:spec.stage,camStage:own?null:camStage,season:spec.season,light:spec.light,event:spec.event,sp:spec.sp,wsign:spec.wsign,mo:spec.mo,wx:spec.wx,after:spec.after,W:spec.W,H:spec.H,KS:spec.KS,DQ:spec.DQ,bw:spec.bw,bh:spec.bh,mask:false,cancelled:false}).then(function(r){return r.canvas;});});});
 }).then(function(c){
 if(!c)return null;
 var k=mkCanvas(ovW(),ovH());k.getContext('2d').drawImage(c,0,0,k.width,k.height);return k;
@@ -15550,7 +15551,7 @@ occS.forEach(function(S){if(S)S.c.width=S.c.height=0;});occS=[];bufs.forEach(fun
 if(wl)wl.width=wl.height=0;if(bl)bl.width=bl.height=0;if(feedC)feedC.width=feedC.height=0;
 cur=null;reveal=null;fallers=[];petals=null;dflies=null;bflies=null;
 },
-get _dbg(){return{fv:fv,sv:sv,cv:cv,tv:tv,rv:rv,av:av,get rareLast(){return RARE_LAST;},get aq(){return aq;},cur:cur,wl:wl,bl:bl,petals:petals,clock:clock,frame:function(n){for(var i=0;i<(n||1);i++){clock+=1/30;tickFx(1/30);}drawFrame(false);},setClock:function(c){clock=c;},redraw:function(){drawFrame(false);},clearRare:function(){rare=null;if(cur)cur.geo.rareNow=null;},bolt:function(){lightning={t0:clock,bolt:makeBolt(cur.geo,frng)};cues.next.thunder=clock;},get wfx(){return wfx;},get fallers(){return fallers;},get cloudX(){return cloudX;},get leafGust(){return leafGust;},forceGust:function(){if(petals)petals.nextGust=clock;cues.next.gust=clock;},smokeDrift:function(){var g=cur.geo;return gWind(g).h;},get dflies(){return dflies;},get bflies(){return bflies;},worldScreen:function(x,y,z){var g=cur.geo,st=saveState();try{W=g.W;H=g.H;CAM=g.cam;var c=P(x,y,z);return[c.x/g.W,c.y/g.H];}finally{restoreState(st);}},walkerScreen:function(w){var g=cur.geo,st=saveState();try{W=g.W;H=g.H;CAM=g.cam;F=g.F;var q=walkerPos(g,w),f=P(q.x,q.y+0.8,q.z);return[f.x/g.W,f.y/g.H];}finally{restoreState(st);}},norenScreen:function(n){var g=cur.geo,st=saveState();try{W=g.W;H=g.H;CAM=g.cam;var c=Pa(n.W.at((n.s0+n.s1)/2,n.top-0.5,0.3));return[c.x/g.W,c.y/g.H];}finally{restoreState(st);}},get wind(){return cur&&cur.geo.wind;},set swayOnly(v){dbgSwayOnly=!!v;},tapTruth:function(){var sp=cur.spec,g=cur.geo;return withScene({W:sp.W,H:sp.H,KS:1,stage:sp.stage,season:sp.season,light:sp.light,event:sp.event,sp:sp.sp,wx:sp.wx,wsign:sp.wsign},function(){return tapTruth(g);});},resetTaps:function(){var g=cur.geo,I=g.I;if(!I)return;I.trees=[];I.birds=[];I.lamps=[];I.koi=I.paddy=I.bell=I.taiko=I.cat=null;I.wheel=0;g.walkers=g.walkers.filter(function(w){return!w.temp;});g.walkers.forEach(function(w){w.react=null;});g.noren.forEach(function(n){n.boost=null;});},set noSway(v){if(v){dbgSway=swayFx||dbgSway;swayFx=null;}else if(dbgSway)swayFx=dbgSway;},get sway(){return swayFx;},still:function(){drawFrame(true);},sky:function(kind){var g=cur.geo,b=newSkyBird(g,frng,kind);if(b){if(kind==='kite')b.birds.forEach(function(q){q.x=g.W*0.5;});g.FA.sky.push(b);}return!!b;},setGustIn:function(sec){cues.next.gust=clock+sec;if(sec>100)cues.gust=null;},swayDraw:function(o){if(swayFx){var S=swayFx;S.prof=o||null;drawSwayLayer(S);S.prof=null;}},rare:function(){return rare;},walk:function(fn){var sp=cur.spec;return withScene({W:sp.W,H:sp.H,KS:sp.KS,stage:sp.stage,season:sp.season,light:sp.light,event:sp.event},function(){return fn({build:rwBuild,route:rwRoute,P:P,RW:RW,koiFrame:koiFrame,WL:WL,riverAt:riverAt,plan:townPlan,F:F,BF:BF,planFoot:planFoot});});},hideBugs:function(){var a=dflies,b=bflies;dflies=bflies=null;drawFrame(false);dflies=a;bflies=b;}};},
+get _dbg(){return{fv:fv,sv:sv,cv:cv,tv:tv,rv:rv,av:av,get rareLast(){return RARE_LAST;},get aq(){return aq;},cur:cur,wl:wl,bl:bl,petals:petals,clock:clock,frame:function(n){for(var i=0;i<(n||1);i++){clock+=1/30;tickFx(1/30);}drawFrame(false);},setClock:function(c){clock=c;},redraw:function(){drawFrame(false);},clearRare:function(){rare=null;if(cur)cur.geo.rareNow=null;},bolt:function(){lightning={t0:clock,bolt:makeBolt(cur.geo,frng)};cues.next.thunder=clock;},get wfx(){return wfx;},get fallers(){return fallers;},get cloudX(){return cloudX;},get leafGust(){return leafGust;},forceGust:function(){if(petals)petals.nextGust=clock;cues.next.gust=clock;},smokeDrift:function(){var g=cur.geo;return gWind(g).h;},get dflies(){return dflies;},get bflies(){return bflies;},worldScreen:function(x,y,z){var g=cur.geo,st=saveState();try{W=g.W;H=g.H;CAM=g.cam;var c=P(x,y,z);return[c.x/g.W,c.y/g.H];}finally{restoreState(st);}},walkerScreen:function(w){var g=cur.geo,st=saveState();try{W=g.W;H=g.H;CAM=g.cam;F=g.F;var q=walkerPos(g,w),f=P(q.x,q.y+0.8,q.z);return[f.x/g.W,f.y/g.H];}finally{restoreState(st);}},norenScreen:function(n){var g=cur.geo,st=saveState();try{W=g.W;H=g.H;CAM=g.cam;var c=Pa(n.W.at((n.s0+n.s1)/2,n.top-0.5,0.3));return[c.x/g.W,c.y/g.H];}finally{restoreState(st);}},get wind(){return cur&&cur.geo.wind;},set swayOnly(v){dbgSwayOnly=!!v;},tapTruth:function(){var sp=cur.spec,g=cur.geo;return withScene({W:sp.W,H:sp.H,KS:1,stage:sp.stage,season:sp.season,light:sp.light,event:sp.event,sp:sp.sp,wx:sp.wx,wsign:sp.wsign,mo:sp.mo},function(){return tapTruth(g);});},resetTaps:function(){var g=cur.geo,I=g.I;if(!I)return;I.trees=[];I.birds=[];I.lamps=[];I.koi=I.paddy=I.bell=I.taiko=I.cat=null;I.wheel=0;g.walkers=g.walkers.filter(function(w){return!w.temp;});g.walkers.forEach(function(w){w.react=null;});g.noren.forEach(function(n){n.boost=null;});},set noSway(v){if(v){dbgSway=swayFx||dbgSway;swayFx=null;}else if(dbgSway)swayFx=dbgSway;},get sway(){return swayFx;},still:function(){drawFrame(true);},sky:function(kind){var g=cur.geo,b=newSkyBird(g,frng,kind);if(b){if(kind==='kite')b.birds.forEach(function(q){q.x=g.W*0.5;});g.FA.sky.push(b);}return!!b;},setGustIn:function(sec){cues.next.gust=clock+sec;if(sec>100)cues.gust=null;},swayDraw:function(o){if(swayFx){var S=swayFx;S.prof=o||null;drawSwayLayer(S);S.prof=null;}},rare:function(){return rare;},walk:function(fn){var sp=cur.spec;return withScene({W:sp.W,H:sp.H,KS:sp.KS,stage:sp.stage,season:sp.season,light:sp.light,event:sp.event},function(){return fn({build:rwBuild,route:rwRoute,P:P,RW:RW,koiFrame:koiFrame,WL:WL,riverAt:riverAt,plan:townPlan,F:F,BF:BF,planFoot:planFoot});});},hideBugs:function(){var a=dflies,b=bflies;dflies=bflies=null;drawFrame(false);dflies=a;bflies=b;}};},
 get stats(){return{source:stats.source,ms:stats.ms,history:stats.history.slice(),running:running(),aq:stats.aq,aqMs:Math.round(aq.ema*10)/10,still:stats.still||null,stillAt:stats.stillAt||null,quickMs:stats.quickMs||null,firstAt:stats.firstAt||null};}
 };
 if(opts&&opts.visitor)adopt(opts.visitor);

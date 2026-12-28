@@ -9262,6 +9262,7 @@ function mountSky(el, opts) {
     if (st.lights && (st.light === 'night' || st.light === 'dusk')) drawGlows(t);
     if (GS.feed) drawFeed(t);
     if (GS.shed) drawShed(t);
+    if (GS.puffs && GS.puffs.length) { GS.puffs = GS.puffs.filter(function (q) { return t - q.t0 < q.p.dur && st.world === 'garden'; }); GS.puffs.forEach(function (q) { airDraw(q.p, t - q.t0); }); camDirty = true; }
     if (st.hl || st.event === 'tanabata') { projectLineStars(); drawTanabata(); drawHighlight(); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (st.weather === 'blizzard' || st.weather === 'typhoon') {
@@ -9427,7 +9428,7 @@ function mountSky(el, opts) {
   function shishiNow(t, cold) {
     if (st.reduced) return 0;
     if (cold) {   // (its snow is thrown off as it tips, and stays off; while it snows, new snow has gathered on it after a while)
-      var d = GS.shTap === undefined ? -1 : t - GS.shTap; if (d >= 0 && d < 1.75) return 7.45 + d + (GS.shWas && d < 0.85 ? 10 : 0);
+      var d = GS.shTap === undefined ? -1 : t - GS.shTap; if (d >= 0 && d < 2) return 7.2 + d + (GS.shWas && d < 1.1 ? 10 : 0);
       return shishiBare(t) ? 9.5 : 0;
     }
     return shishiUAt(t + (GS.shPh || 0));
@@ -9436,7 +9437,7 @@ function mountSky(el, opts) {
   function shishiKnock(t) {   // its knock on the stone, wherever you stand in the garden (as in the garden's own view)
     if (st.world !== 'garden' || !GD.feat(st.stageRaw).shishi) { GS.shPrev = undefined; return; }
     var cold = st.season === 'winter', prev = GS.shPrev === undefined ? t : GS.shPrev; GS.shPrev = t;
-    var knock = cold ? GS.shTap !== undefined && prev - GS.shTap < 0.8 && t - GS.shTap >= 0.8 : !st.reduced && Math.floor((prev + (GS.shPh || 0) - (SH_T - 0.95)) / SH_T) !== Math.floor((t + (GS.shPh || 0) - (SH_T - 0.95)) / SH_T);
+    var knock = cold ? GS.shTap !== undefined && prev - GS.shTap < 1.05 && t - GS.shTap >= 1.05 : !st.reduced && Math.floor((prev + (GS.shPh || 0) - (SH_T - 0.95)) / SH_T) !== Math.floor((t + (GS.shPh || 0) - (SH_T - 0.95)) / SH_T);
     if (knock && t - prev < 1) { var S = sound(); if (S) S.cue('shishi'); }
   }
   function shishiStep(At, t) {
@@ -9453,7 +9454,8 @@ function mountSky(el, opts) {
       if (e.sw) {   // (what sways behind it is laid over the picture: not where the bamboo is)
         var hx = Math.floor(d.X0 / 2), hy = Math.floor(d.Y0 / 2), hw = Math.ceil((d.X0 + d.w) / 2) - hx, hh = Math.ceil((d.Y0 + d.h) / 2) - hy, sc = e.sc || (e.sc = mk()); if (sc.width !== hw || sc.height !== hh) { sc.width = hw; sc.height = hh; }
         var z = sc.getContext('2d'); z.globalCompositeOperation = 'copy'; z.drawImage(At.c, e.x + hx, e.Hp + 2 + hy, hw, hh, 0, 0, hw, hh);
-        if (r) { z.globalCompositeOperation = 'destination-out'; z.drawImage(tl, d.X0 / 2 - hx, d.Y0 / 2 - hy, d.w / 2, d.h / 2); } z.globalCompositeOperation = 'source-over';
+        if (r) { z.globalCompositeOperation = 'destination-out'; var gp = st.weather === 'typhoon' || st.weather === 'blizzard' ? 9 : 2.5; [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]].forEach(function (v) { z.drawImage(tl, d.X0 / 2 - hx + v[0] * gp, d.Y0 / 2 - hy + v[1] * gp, d.w / 2, d.h / 2); }); }   // (and as far round it as the wind carries them)
+        z.globalCompositeOperation = 'source-over';
         GLR.picPatch(e.x + hx, e.Hp + 2 + hy, sc);
       }
     });
@@ -9475,8 +9477,8 @@ function mountSky(el, opts) {
     });
     if (!hit) return false;
     var cold = At.sh[0].d.cold, u = shishiNow(t, cold);
-    if (cold ? GS.shTap !== undefined && t - GS.shTap < 1.75 : u > 7.2 && u < 9.2) return true;
-    if (cold) { GS.shWas = shishiBare(t); GS.shTap = t; if (!GS.shWas) { GS.shOff = t; GS.shed = !st.reduced && typeof o.shed === 'function' ? o.shed({ light: st.light, season: st.season }) : null; } } else GS.shPh = ((SH_T - 1.75) - (t % SH_T) + SH_T) % SH_T;
+    if (cold ? GS.shTap !== undefined && t - GS.shTap < 2 : u > 7.2 && u < 9.2) return true;
+    if (cold) { GS.shWas = shishiBare(t); GS.shTap = t; if (!GS.shWas) { GS.shOff = t; GS.shed = !st.reduced && typeof o.shed === 'function' ? o.shed({ light: st.light, season: st.season }) : null; } } else GS.shPh = ((SH_T - 2) - (t % SH_T) + SH_T) % SH_T;
     camDirty = true; kick(); return true;
   }
   function gardenTap(x, y) {   // 見上げる in the garden: a lit lantern flares when tapped; a tap on the pond scatters food, and the koi come for it
@@ -9494,6 +9496,9 @@ function mountSky(el, opts) {
       if (bi >= 0) { GS.flares = GS.flares || {}; GS.flares[bi] = t; if (S) S.cue('lantern'); camDirty = true; kick(); return true; }
     }
     if (GS.pv && GS.pv.pic && shishiTap(x, y, t)) return true;   // the 鹿威し: it tips
+    if (GS.pv && GS.pv.pic && st.season === 'winter' && !st.reduced && typeof o.puff === 'function') {   // a stone, in the winter: a breath of its snow goes up
+      var pf = o.puff({ light: st.light, season: st.season, x: x, y: y, prj: airPrj }); if (pf) { GS.puffs = (GS.puffs || []).slice(-3); GS.puffs.push({ t0: t, p: pf }); camDirty = true; kick(); return true; }
+    }
     if (!GS.koi) return false;
     var r = cam.ray(x, y); if (r[2] > -0.03) return false;
     var eh = -GZ, k = eh / -r[2], wx = GD.VX + r[0] * k, wz = GD.VZ + r[1] * k;
@@ -9512,9 +9517,11 @@ function mountSky(el, opts) {
   function picPxJS(pc, r) { var ps = pc.psi * D2R, th = pc.th * D2R, X = r[0], Y = r[2], rz = -r[1], qx = X * Math.cos(ps) - rz * Math.sin(ps), qz = X * Math.sin(ps) + rz * Math.cos(ps), d = -Y * Math.sin(th) + qz * Math.cos(th); if (d <= 1e-4) return null; var px = pc.cx + pc.F * qx / d, py = pc.cy - pc.F * (Y * Math.cos(th) + qz * Math.sin(th)) / d; return px >= 0 && py >= 0 && px <= pc.W && py <= pc.H ? [px, py] : null; }
   function drawShed(t) {   // the snow thrown off the 鹿威し (garden.*.js shed), seen from here
     var u = t - GS.shOff; if (!(u >= 0 && u < GS.shed.dur) || st.world !== 'garden') { GS.shed = null; return; }
-    g.save(); try { GS.shed.draw(g, u, function (x, y, z) { var q = cam.p(gP(x, y, z)); return q ? { x: q[0], y: q[1], d: q[2], k: cam.F / q[2] } : { x: -1e5, y: -1e5, d: -1, k: 0.001 }; }, { x: GD.VX, y: -GZ, z: GD.VZ }); } catch (e) { GS.shed = null; } g.restore();
+    if (!airDraw(GS.shed, u)) GS.shed = null;
     camDirty = true;
   }
+  function airPrj(x, y, z) { var q = cam.p(gP(x, y, z)); return q ? { x: q[0], y: q[1], d: q[2], k: cam.F / q[2] } : { x: -1e5, y: -1e5, d: -1, k: 0.001 }; }
+  function airDraw(p, u) { var ok = true; g.save(); try { p.draw(g, u, airPrj, { x: GD.VX, y: -GZ, z: GD.VZ }); } catch (e) { ok = false; } g.restore(); return ok; }
   function drawFeed(t) {   // the food on the water, the rings where it falls and where the koi take it
     var F2 = GS.feed; if (!F2) return; var u = t - F2.t0; if (u > F2.dur + 2) { GS.feed = null; return; }
     while (F2.nib.length && u > F2.nib[0]) { F2.nib.shift(); var S = sound(); if (S) S.cue('splash'); F2.rings.push({ x: F2.x + (Math.random() - 0.5) * 0.25, z: F2.z + (Math.random() - 0.5) * 0.18, t0: t, s: 1 }); if (F2.pel.length) F2.pel.shift(); }

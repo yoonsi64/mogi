@@ -1323,6 +1323,7 @@
         GD.sky = MogiSky.mount(box, { spot: w === 'garden' && typeof spot === 'string' ? spot : undefined, date: o.date || new Date(), light: o.light, season: o.season, world: w, stage: skyStage(w, o.stage), event: o.event, weather: o.weather, fireworks: o.fireworks,
             painter: function(q) { return gdViewWorld() === 'garden' && GD.vctrl && GD.vctrl.cubeFace ? GD.vctrl.cubeFace(q) : null; },   // the garden painted round each spot by its own painter
             shed: function(q) { return gdViewWorld() === 'garden' && GD.vctrl && GD.vctrl.shed ? GD.vctrl.shed(q) : null; },   // the snow thrown off the 鹿威し
+            puff: function(q) { return gdViewWorld() === 'garden' && GD.vctrl && GD.vctrl.puff ? GD.vctrl.puff(q) : null; },   // and lifted from a stone
             onCue: function(name) {
                 if (GD.devMode) return;
                 if (name === 'shootingstar') { skyRecord('shootingstar'); var md = (new Date().getMonth() + 1) * 100 + new Date().getDate(); if ((md >= 810 && md <= 814) || (md >= 1212 && md <= 1215)) skyRecord('meteor'); }

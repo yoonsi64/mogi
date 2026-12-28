@@ -222,7 +222,25 @@ var out={};
 ['morning','day','dusk','night'].forEach(function(k){var o={id:k,name:k},B=LIGHT_BASE[k],T=LIGHT_TUNE[world][k],q;for(q in B)o[q]=B[q];for(q in T)o[q]=T[q];out[k]=o;});
 return out;
 }
-function paintFullMoon(ctx,x,y,r,o){
+// The moon of a moment, for the night pictures: where it stands in its cycle and whether it is up (over the same place as 見上げる's sky; good to about
+// half a degree). {on: there is a moon to see, k: how much of it is lit, wax: growing, q: its step of the cycle, 0 new, 8 full, tag: for the picture's key}
+function moonAt(date){
+var ms=date===undefined||date===null?Date.now():+new Date(date);if(isNaN(ms))ms=Date.now();
+var R=Math.PI/180,d=ms/86400000+2440587.5-2451545,T=d/36525,s=function(a){return Math.sin(a*R);},c=function(a){return Math.cos(a*R);};
+var Lp=218.3164+481267.8812*T,D=297.8502+445267.1114*T,M=357.5291+35999.0503*T,N=134.9634+477198.8675*T,F=93.2721+483202.0175*T;
+var lo=Lp+6.289*s(N)+1.274*s(2*D-N)+0.658*s(2*D)-0.185*s(M)-0.114*s(2*F)+0.059*s(2*D-2*N)+0.057*s(2*D-M-N)+0.053*s(2*D+N)+0.046*s(2*D-M)-0.041*s(M-N)-0.035*s(D)-0.03*s(M+N),la=5.128*s(F)+0.281*s(N+F)+0.278*s(N-F)+0.173*s(2*D-F)+0.055*s(2*D-N+F)+0.046*s(2*D-N-F),su=280.4665+36000.7698*T+1.915*s(M)+0.02*s(2*M);
+var p=(((lo-su)/360)%1+1)%1,x=c(la)*c(lo),y0=c(la)*s(lo),z0=s(la),y=y0*c(23.439)-z0*s(23.439),z=y0*s(23.439)+z0*c(23.439),H=280.4606+360.9856473*d+139.77-Math.atan2(y,x)/R,dc=Math.asin(z)/R,al=Math.asin(s(35.68)*s(dc)+c(35.68)*c(dc)*c(H))/R;al-=0.95*c(al);
+var q=Math.round(p*16)%16,on=al>0.5&&q>0;return{p:p,alt:al,on:on,q:q,k:(1-Math.cos(q/16*2*Math.PI))/2,wax:q<8,tag:on?'~m'+q:'~m-'};
+}
+// the night's light with that moon: less of it, and fainter shadows, as it wanes; none (the stars' and the lanterns' light only) while it is down
+var MOONLIT={};
+function moonLit(L,m){
+if(!m||!(L.id==='night'||L.name==='night')||(L.overcast||0)>0.5)return L;
+var key=(L.id||'')+(L.name||'')+(L.weather||'')+m.tag+JSON.stringify([L.sunc,L.amb,L.shadowA]),o,k,s;if(MOONLIT[key])return MOONLIT[key];
+o={};for(k in L)o[k]=L[k];s=m.on?m.k:0;o.mph=m;if(L.sunc)o.sunc=L.sunc.map(function(v){return v*(0.6+0.4*s);});if(L.shadowA!==undefined)o.shadowA=L.shadowA*(m.on?0.3+0.7*s:0.25);o.sunGlow='rgba(190,200,230,'+(0.3*s).toFixed(3)+')';
+return(MOONLIT[key]=o);
+}
+function paintFullMoon(ctx,x,y,r,o){   // o.ph {k, wax}: only the part of it that the sun lights
 o=o||{};
 var warm=o.warmth||0,haze=o.haze===undefined?0.3:o.haze,alt=o.alt===undefined?1:o.alt,tilt=o.tilt||0;
 function cl(v){return v<0?0:v>1?1:v;}
@@ -259,6 +277,7 @@ var RAYB=[],RW=[],i,k;
 var RL=[];
 for(k=0;k<11;k++){RAYB.push(k/11*Math.PI*2+(hs(k,3)-0.5)*0.5);RW.push(0.03+hs(k,7)*0.06);RL.push(0.25+Math.pow(hs(k,11),2)*0.9);}
 var con=(0.38-0.1*haze)*(1-0.45*warm),ct=Math.cos(tilt),st=Math.sin(tilt);
+var PH=o.ph&&o.ph.k<0.995?o.ph:null,cz=0,sz=0;if(PH){cz=2*PH.k-1;sz=Math.sqrt(Math.max(0,1-cz*cz));}   // (the way to the sun, seen from the moon: at night it is below, to the west of a growing moon, to the east of a waning one)
 for(var j=0;j<N;j++)for(i=0;i<N;i++){
 var u=(i+0.5-h)/rp,v=(j+0.5-h)/rp,sy=-v,rho=Math.hypot(u,v);
 if(rho>1+1.5/rp)continue;
@@ -286,6 +305,7 @@ var L=(1-con*m+hm*(1-0.5*m)*(1-0.4*haze)+ray*0.075+sp)*(0.86+0.14*Math.pow(z,0.4
 var mb=m*(1-warm*0.7),col=[tint[0]*L*(1-0.05*mb),tint[1]*L*(1-0.025*mb),tint[2]*L*(1+0.035*mb*(tn-0.6)*2.5)];
 var lowF=ss(0.05,1.05,v)*haze*(1-alt),al=cl((1-rho)*rp+0.5)*(1-lowF*0.16);
 col=[(col[0]+(hz[0]-col[0])*lowF*0.4)*(1-0.08*lowF),(col[1]+(hz[1]-col[1])*lowF*0.4)*(1-0.16*lowF),(col[2]+(hz[2]-col[2])*lowF*0.4)*(1-0.24*lowF)];
+if(PH){var u9=u,v9=sy;if(rho>1){u9/=rho;v9/=rho;}var ds=(PH.wax?0.85:-0.85)*sz*u9-0.527*sz*v9+cz*Math.sqrt(Math.max(0,1-u9*u9-v9*v9)),lt9=ss(-0.03,0.09,ds)*(0.42+0.58*Math.pow(cl(ds*1.5),0.5)),es=0.05+0.05*(1-PH.k);col=[col[0]*lt9+118*(1-lt9),col[1]*lt9+136*(1-lt9),col[2]*lt9+176*(1-lt9)];al*=es+(1-es)*Math.pow(lt9,0.8);}   // (the rest of it, by the earth's light, hardly there)
 var o4=(j*N+i)*4;D[o4]=Math.min(255,col[0]);D[o4+1]=Math.min(255,col[1]);D[o4+2]=Math.min(255,col[2]);D[o4+3]=al*255;
 }
 cx2.putImageData(im,0,0);
@@ -676,9 +696,10 @@ var sx=W*L.sunX,sy=yo+140*L.sunY;
 paintSunGlow(ctx,L,sx,sy,260,W,yH+20);
 if(night&&!(L.overcast>0.5)){
 paintStars(ctx,W,yH);
-var ms=EVT==='tsukimi'?null:moonSpot(yo,9,6,false),mx=ms?ms.x:0,my=ms?ms.y:0,mr=ms?ms.r:0;
-var mg=ctx.createRadialGradient(mx,my,mr*0.5,mx,my,mr*6);mg.addColorStop(0,'rgba(220,230,255,0.35)');mg.addColorStop(1,'rgba(200,215,255,0)');ctx.fillStyle=mg;ctx.fillRect(mx-mr*6,my-mr*6,mr*12,mr*12);
-var dmo={warmth:0.05,haze:0.2,alt:0.9,tilt:0.1,glow:false,sglow:0.55};
+var mph=L.mph,ms=EVT==='tsukimi'||mph&&!mph.on?null:moonSpot(yo,9,6,false),gk=mph?0.1+0.9*mph.k:1,mx=ms?ms.x:0,my=ms?ms.y:0,mr=ms?ms.r:0;
+var mg=ctx.createRadialGradient(mx,my,mr*0.5,mx,my,mr*6);if(mr&&mph&&mph.k<0.99&&!MOONKEY){ctx.save();ctx.beginPath();ctx.arc(mx,my,mr*1.01,0,TAU);ctx.clip();paintSkyGradient(ctx,top,hor,W,yH,yH+20);paintSunGlow(ctx,L,sx,sy,260,W,yH+20);ctx.restore();}   // (no star shines through its dark side)
+mg.addColorStop(0,'rgba(220,230,255,'+(0.35*gk).toFixed(3)+')');mg.addColorStop(1,'rgba(200,215,255,0)');ctx.fillStyle=mg;ctx.fillRect(mx-mr*6,my-mr*6,mr*12,mr*12);
+var dmo={warmth:0.05,haze:0.2,alt:0.9,tilt:0.1,glow:false,sglow:0.55,ph:mph||undefined};
 if(mr&&MOONKEY){ctx.fillStyle='rgb(255,0,255)';ctx.beginPath();ctx.arc(mx,my,mr+0.3,0,TAU);ctx.fill();}
 else if(mr){
 paintFullMoon(ctx,mx,my,mr,dmo);
@@ -1230,7 +1251,7 @@ if(overcast)paintOvercast(ctx,yo,F.wx);
 if(F.after&&SEA.name==='summer'&&L.name==='day')paintRainbow(ctx,W,L,yo+122,112,0.3);
 if(night&&(!overcast||F.wx==='cloudy'))paintStars(ctx,W,yH);
 if(dusk&&!overcast)paintDuskSun(ctx,sx,sy,7);
-var smallMoon=night&&!bigMoon&&(!overcast||F.wx==='cloudy');
+var smallMoon=night&&!bigMoon&&(!overcast||F.wx==='cloudy')&&!(L.mph&&!L.mph.on);
 if(!noClouds){
 var cl=tmpCanvas(Math.max(2,Math.round(ctx.canvas.width/2)),Math.max(2,Math.round(ctx.canvas.height/2))),clx=cl.getContext('2d'),ks=cl.width/W;
 clx.setTransform(ks,0,0,ks,0,0);paintClouds(clx,yo,night,dusk);
@@ -1239,14 +1260,14 @@ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingQuality='high';ctx.dr
 paintRanges(ctx,yo,bigMoon,night,smallMoon);
 }
 function moonLook(bigMoon,night){
-if(!bigMoon)return{warmth:0.05,haze:0.2,alt:0.9,tilt:0.1,glow:false};
+if(!bigMoon)return{warmth:0.05,haze:0.2,alt:0.9,tilt:0.1,glow:false,ph:LIT.mph||undefined};
 return night?{warmth:0.1,haze:0.3,alt:0.85,tilt:0.12}:{warmth:0.95,haze:0.8,alt:0.05,tilt:0.5,hazeCol:LIT.haze,bright:1.02};
 }
 var MOONP=null,MOONKEY=false;
 function drawMoonAt(ctx,bigMoon,night){
 var ms0=moonSpot(bigMoon,night),mx=ms0.x,my=ms0.y,mr=ms0.r,mo=moonLook(bigMoon,night);
 if(MOONKEY){ctx.fillStyle='rgb(255,0,255)';ctx.beginPath();ctx.ellipse(mx,my,mr+0.3,(mr+0.3)*(1-0.045*(1-mo.alt)),0,0,TAU);ctx.fill();return;}
-if(!bigMoon){var mg=ctx.createRadialGradient(mx,my,mr*0.5,mx,my,mr*6);mg.addColorStop(0,'rgba(220,230,255,0.38)');mg.addColorStop(1,'rgba(200,215,255,0)');ctx.fillStyle=mg;ctx.fillRect(mx-mr*6,my-mr*6,mr*12,mr*12);}
+if(!bigMoon){var mg=ctx.createRadialGradient(mx,my,mr*0.5,mx,my,mr*6);mg.addColorStop(0,'rgba(220,230,255,'+(0.38*(LIT.mph?0.1+0.9*LIT.mph.k:1)).toFixed(3)+')');mg.addColorStop(1,'rgba(200,215,255,0)');ctx.fillStyle=mg;ctx.fillRect(mx-mr*6,my-mr*6,mr*12,mr*12);}
 paintFullMoon(ctx,mx,my,mr,mo);
 if(MODE==='n')MOONP={x:mx,y:my,r:mr,o:mo};
 }
@@ -1633,7 +1654,7 @@ ctx.globalCompositeOperation='screen';ctx.drawImage(c,0,0);
 x.globalCompositeOperation='source-over';x.clearRect(0,0,bw,bh);x.setTransform(KS,0,0,KS,0,0);x.lineCap='round';
 var src=null;
 if((o.wet||0)>0.5){}   // (rain on the water: no glitter, no road)
-else if(night&&o.moon)src={x:o.moon.x,r:Math.max(4,o.moon.r),col:[236,240,255],k:0.95,road:1};
+else if(night&&o.moon)src={x:o.moon.x,r:Math.max(4,o.moon.r),col:[236,240,255],k:0.95*(L.mph?0.12+0.88*L.mph.k:1),road:1};
 else if(dusk&&!ov&&L.sunX>-0.05&&L.sunX<1.05)src={x:W*L.sunX,r:9,col:[255,206,140],k:1,road:1};
 else if(!night&&!dusk&&cl>0.3)src={x:W*L.sunX,r:W*0.5,col:id==='morning'?[255,244,222]:[255,252,240],k:0.85*cl,road:0};
 if(src){
@@ -4074,7 +4095,7 @@ var w=C.width/C.s1*k*m;ctx.drawImage(C,x-w/2,y-w/2,w,w);
 }
 
 var CRITB=0;crit.begin=function(ms){CRITT=0;CRITO=0;CRITX=ms;CRITB=critNow();};
-var COMMON={glOn:function(){return!!gl3Get();},frog3:frog3,hopper3:hopper3,mantis3:mantis3,beetle3:beetle3,cicada3:cicada3,bee3:bee3,butterfly3:butterfly3,dragonfly3:dragonfly3,strider3:strider3,minomushi3:minomushi3,crit:crit,c3Ras:c3Ras,rasTex:rasTex,rasN:rasN,toneGrade:toneGrade,fox3:fox3,heron3:heron3,tanuki3:tanuki3,cat3:cat3,dog3:dog3,deer3:deer3,hare3:hare3,bird3:bird3,TSUBAME3:TSUBAME3,BIRD3T:BIRD3T,koi3:koi3,shadeMap:shadeMap,shadeAt:shadeAt,skyBird:skyBird,grassBlades:grassBlades,waterLight:waterLight,CLOUD_NZ:CLOUD_NZ,FW_COLS:FW_COLS,FW_KEYS:FW_KEYS,LIGHT_BASE:LIGHT_BASE,LIGHT_TUNE:LIGHT_TUNE,SK:SK,SPR:SPR,WIND_SEASON:WIND_SEASON,WX_KINDS:WX_KINDS,WX_TABLE:WX_TABLE,afterRainAt:afterRainAt,calQuant:calQuant,calSteps:calSteps,calTag:calTag,cloudLayers:cloudLayers,cloudNoise:cloudNoise,ditherSky:ditherSky,drawFireworkPond:drawFireworkPond,drawFireworkReflections:drawFireworkReflections,drawFireworks:drawFireworks,drawLightning:drawLightning,drawLightningFlash:drawLightningFlash,drawRain:drawRain,fireworksAt:fireworksAt,fnv1a:fnv1a,fwBurst:fwBurst,fwFloor:fwFloor,fwLaunch:fwLaunch,fwStarPos:fwStarPos,knots:knots,leafAmt:leafAmt,lightFor:lightFor,lightName:lightName,lightningLevel:lightningLevel,lightsFor:lightsFor,makeBolt:makeBolt,makeFireworks:makeFireworks,makeRain:makeRain,moonCrisp:moonCrisp,newDrop:newDrop,paintCloudsS:paintCloudsS,paintDuskSun:paintDuskSun,paintFireworkHaze:paintFireworkHaze,paintFullMoon:paintFullMoon,paintRainbow:paintRainbow,paintSkyGradient:paintSkyGradient,paintStars:paintStars,paintSunGlow:paintSunGlow,rainSlant:rainSlant,rareBlock:rareBlock,rareDay:rareDay,sakuraCal:sakuraCal,seasonFor:seasonFor,seasonProgress:seasonProgress,sprite:sprite,stamp:stamp,stepFireworks:stepFireworks,stepRain:stepRain,tintedSprite:tintedSprite,toDate:toDate,weatherAt:weatherAt,windAt:windAt,windDayKey:windDayKey,windNoise:windNoise,wxBlock:wxBlock,wxFinal:wxFinal,wxRow:wxRow,wxSnowy:wxSnowy,wxWet:wxWet};
+var COMMON={moonAt:moonAt,moonLit:moonLit,glOn:function(){return!!gl3Get();},frog3:frog3,hopper3:hopper3,mantis3:mantis3,beetle3:beetle3,cicada3:cicada3,bee3:bee3,butterfly3:butterfly3,dragonfly3:dragonfly3,strider3:strider3,minomushi3:minomushi3,crit:crit,c3Ras:c3Ras,rasTex:rasTex,rasN:rasN,toneGrade:toneGrade,fox3:fox3,heron3:heron3,tanuki3:tanuki3,cat3:cat3,dog3:dog3,deer3:deer3,hare3:hare3,bird3:bird3,TSUBAME3:TSUBAME3,BIRD3T:BIRD3T,koi3:koi3,shadeMap:shadeMap,shadeAt:shadeAt,skyBird:skyBird,grassBlades:grassBlades,waterLight:waterLight,CLOUD_NZ:CLOUD_NZ,FW_COLS:FW_COLS,FW_KEYS:FW_KEYS,LIGHT_BASE:LIGHT_BASE,LIGHT_TUNE:LIGHT_TUNE,SK:SK,SPR:SPR,WIND_SEASON:WIND_SEASON,WX_KINDS:WX_KINDS,WX_TABLE:WX_TABLE,afterRainAt:afterRainAt,calQuant:calQuant,calSteps:calSteps,calTag:calTag,cloudLayers:cloudLayers,cloudNoise:cloudNoise,ditherSky:ditherSky,drawFireworkPond:drawFireworkPond,drawFireworkReflections:drawFireworkReflections,drawFireworks:drawFireworks,drawLightning:drawLightning,drawLightningFlash:drawLightningFlash,drawRain:drawRain,fireworksAt:fireworksAt,fnv1a:fnv1a,fwBurst:fwBurst,fwFloor:fwFloor,fwLaunch:fwLaunch,fwStarPos:fwStarPos,knots:knots,leafAmt:leafAmt,lightFor:lightFor,lightName:lightName,lightningLevel:lightningLevel,lightsFor:lightsFor,makeBolt:makeBolt,makeFireworks:makeFireworks,makeRain:makeRain,moonCrisp:moonCrisp,newDrop:newDrop,paintCloudsS:paintCloudsS,paintDuskSun:paintDuskSun,paintFireworkHaze:paintFireworkHaze,paintFullMoon:paintFullMoon,paintRainbow:paintRainbow,paintSkyGradient:paintSkyGradient,paintStars:paintStars,paintSunGlow:paintSunGlow,rainSlant:rainSlant,rareBlock:rareBlock,rareDay:rareDay,sakuraCal:sakuraCal,seasonFor:seasonFor,seasonProgress:seasonProgress,sprite:sprite,stamp:stamp,stepFireworks:stepFireworks,stepRain:stepRain,tintedSprite:tintedSprite,toDate:toDate,weatherAt:weatherAt,windAt:windAt,windDayKey:windDayKey,windNoise:windNoise,wxBlock:wxBlock,wxFinal:wxFinal,wxRow:wxRow,wxSnowy:wxSnowy,wxWet:wxWet};
 function create(world,host){
 var V=WORLD[world](host),depth=0,api={world:world};
 function wrap(f){return function(){if(depth++===0){try{V.pull();}catch(e){depth--;throw e;}}try{return f.apply(this,arguments);}finally{depth--;}};}
@@ -4084,7 +4105,7 @@ Object.keys(V.mut).forEach(function(k){Object.defineProperty(api,k,{get:function
 Object.keys(COMMON).forEach(function(k){if(!(k in api))api[k]=COMMON[k];});
 return api;
 }
-var API={glOn:function(){return!!gl3Get();},frog3:frog3,hopper3:hopper3,mantis3:mantis3,beetle3:beetle3,cicada3:cicada3,bee3:bee3,butterfly3:butterfly3,dragonfly3:dragonfly3,strider3:strider3,minomushi3:minomushi3,crit:crit,c3Ras:c3Ras,rasTex:rasTex,rasN:rasN,create:create,src:SRC,skyBird:skyBird,fox3:fox3,heron3:heron3,tanuki3:tanuki3,cat3:cat3,dog3:dog3,deer3:deer3,hare3:hare3,bird3:bird3,TSUBAME3:TSUBAME3,BIRD3T:BIRD3T,koi3:koi3};
+var API={moonAt:moonAt,glOn:function(){return!!gl3Get();},frog3:frog3,hopper3:hopper3,mantis3:mantis3,beetle3:beetle3,cicada3:cicada3,bee3:bee3,butterfly3:butterfly3,dragonfly3:dragonfly3,strider3:strider3,minomushi3:minomushi3,crit:crit,c3Ras:c3Ras,rasTex:rasTex,rasN:rasN,create:create,src:SRC,skyBird:skyBird,fox3:fox3,heron3:heron3,tanuki3:tanuki3,cat3:cat3,dog3:dog3,deer3:deer3,hare3:hare3,bird3:bird3,TSUBAME3:TSUBAME3,BIRD3T:BIRD3T,koi3:koi3};
 ['weatherAt','afterRainAt','fireworksAt','windAt','seasonFor','lightFor','seasonProgress','sakuraCal','wxWet','wxSnowy'].forEach(function(k){if(COMMON[k])API[k]=COMMON[k];});
 (typeof window!=='undefined'?window:self).MogiAtmos=API;
 })();
