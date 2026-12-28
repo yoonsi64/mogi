@@ -12320,10 +12320,12 @@
     function kaPart(label, html, cls) { return html ? '<div class="ka-s' + (cls ? ' ' + cls : '') + '">' + (label ? '<div class="ka-l">' + label + '</div>' : '') + html + '</div>' : ''; }
     function kaFold(title, small, html, open) { return html ? '<details class="ka-f"' + (open ? ' open' : '') + '><summary><span>' + title + (small ? '<small>' + small + '</small>' : '') + '</span></summary><div class="ka-fb">' + html + '</div></details>' : ''; }
     function kaKo(k) { return k ? '<span class="explain-kr" lang="ko">' + escapeHtml(k) + '</span>' : ''; }
+    // the Korean in the line of its word, after a space where the line may break (never inside a word of either)
+    function kaKoIn(k) { return k ? '\u2002' + kaKo(k.replace(/~/g, '~\u2060')) : ''; }
     // the choices: list = [{ n: number, w: the choice (html), ko, note (html), mine }] without the right one. [your answer, the others folded]
     function kaOpts(list) {
         var mine = list.filter(function(o) { return o.mine; })[0], rest = list.filter(function(o) { return !o.mine; });
-        var row = function(o) { return '<span class="ka-on">' + o.n + '</span><span class="ka-ot">' + (o.w ? '<span class="ka-ow gx-ext">' + o.w + (o.ko ? kaKo(o.ko) : '') + '</span>' : '') + (o.note ? '<span class="ka-ox gx-ext">' + o.note + '</span>' : '') + '</span>'; };
+        var row = function(o) { return '<span class="ka-on">' + o.n + '</span><span class="ka-ot">' + (o.w ? '<span class="ka-ow gx-ext">' + o.w + kaKoIn(o.ko) + '</span>' : '') + (o.note ? '<span class="ka-ox gx-ext">' + o.note + '</span>' : '') + '</span>'; };
         return [mine ? kaPart('あなたの答え', '<div class="ka-o">' + row(mine) + '</div>', 'ka-my') : '',
             rest.length ? kaFold('ほかの選択肢', rest.map(function(o) { return o.n; }).join(' '), '<ul class="ka-os">' + rest.map(function(o) { return '<li class="ka-o">' + row(o) + '</li>'; }).join('') + '</ul>') : ''];
     }
@@ -21443,7 +21445,7 @@
             if (o === 0) return null;
             var why = x.why[o - 1], w = x.opts[o], r = { n: CIRCLED[k], mine: k === pick };
             // 用法: the word that belongs in that sentence; 言い換え類義: the word this choice says the same as
-            if (x.t === 'u') { r.w = vqOpt(x, o); r.note = '「<b>' + escapeHtml(why[1]) + '</b>」' + (why[2] ? '（' + escapeHtml(why[2]) + '）' : '') + 'が合う' + kaKo(K[why[1]]); return r; }
+            if (x.t === 'u') { r.w = vqOpt(x, o); r.note = '「<b>' + escapeHtml(why[1]) + '</b>」' + (why[2] ? '（' + escapeHtml(why[2]) + '）' : '') + '<span class="nobr">が合う</span>' + kaKoIn(K[why[1]]); return r; }
             r.w = escapeHtml(w);
             if (x.t === 'i') { var g = /^([^（]+)(（[^）]*）)?$/.exec(why); r.ko = K[g[1]] || ''; r.note = '「' + escapeHtml(g[1]) + '」' + (g[2] || '') + 'の言い換え'; return r; }
             if (x.t === 'y') { var y = /「([^」]*)」の読み方/.exec(why); r.ko = y ? K[y[1]] || '' : ''; r.note = escapeHtml(why); return r; }

@@ -5224,7 +5224,7 @@ html.dark .ka::before { background-image: var(--ka-pat-d); }
 .ka-gk .lv-mark { margin-left: 8px; }
 /* a choice: its number, itself (with its gloss), and what is said of it */
 .ka-o { display: flex; align-items: baseline; gap: 9px; } .ka-on { flex: none; font-size: .95rem; color: var(--text-sub); } .ka-ot { flex: 1; min-width: 0; }
-.ka-ow { display: block; } .ka .ka-ow .explain-kr, .ka .ka-ox .explain-kr { display: inline; margin-left: 9px; word-break: keep-all; } .ka-ow .eo-rd { margin-left: 7px; font-size: .84rem; color: var(--text-sub); }
+.ka-ow { display: block; } .ka .ka-ow .explain-kr, .ka .ka-ox .explain-kr { display: inline; word-break: keep-all; } .ka-ow .eo-rd { margin-left: 7px; font-size: .84rem; color: var(--text-sub); }
 .ka-ox { display: block; font-size: .92rem; line-height: 1.7; color: var(--text-sub); } .ka-ox b { color: var(--text-main); }
 .ka-os { margin: 0; padding: 0; list-style: none; } .ka-os > li { padding: 9px 0; border-top: 1px solid var(--kei); } .ka-os > li:first-child { border-top: 0; padding-top: 0; }
 /* what is folded */
