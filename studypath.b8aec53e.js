@@ -105,6 +105,7 @@ window.MogiStudyPath = (function() {
         '.sp-set .sp-so[hidden] { display: none; }',
         '.sp-page .sp-pt { margin-top: 0; }',
         '.sp-pt .option-btn.sp-dk { justify-content: center; min-height: 46px; color: var(--text-sub); }',
+        '.sp-tb { display: block; min-height: 44px; margin: 14px auto 0; padding: 0 12px; border: 0; background: none; color: var(--active-blue); font: inherit; font-size: 0.86rem; font-weight: bold; cursor: pointer; }',
         '.sp-pt .option-btn.sp-on { border-color: var(--active-blue); box-shadow: 0 0 0 1px var(--active-blue); }',
         '.sp-pt .inline-slot { cursor: default; }',
         '.sp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }',
@@ -1449,6 +1450,7 @@ window.MogiStudyPath = (function() {
             tDraw(T);
         }); }); }); });
     }
+    var tBack = null;          // the question answered last, while the 実力チェック is open: { n: answers given with it, cur, fin }
     function tDraw(T) {
         var a = tArea(T);
         while (a && !T.cur) { T.cur = tMake(T, a); if (!T.cur) { T.resp.push([a, 0, 2]); a = tArea(T); } }          // (nothing left to ask there: it counts as asked)
@@ -1460,11 +1462,15 @@ window.MogiStudyPath = (function() {
             '<span class="q-progress-label">' + (at + 1) + '問め</span></div><div style="display: flex; justify-content: space-between; align-items: center; width: 100%;"><span class="question-type">' + q.type + '</span></div>' +
             '<div class="direction-box">' + dirHtml(q.dir) + '</div></div>' + q.body +
             '<div class="options">' + q.opts.map(function(o, k) { return '<button class="option-btn" data-k="' + k + '"><span class="option-prefix">' + (q.labels ? q.labels[k] : CIRCLED[k]) + '</span><span class="option-text">' + o + '</span></button>'; }).join('') +
-            '<button class="option-btn sp-dk" data-k="-1"><span class="option-text">わからない</span></button></div></div>');
+            '<button class="option-btn sp-dk" data-k="-1"><span class="option-text">わからない</span></button></div>' +
+            (tBack && tBack.n === at ? '<button class="sp-tb">ひとつ前の答えを取り消す</button>' : '') + '</div>');
+        // the last answer taken back: its question again (the one now on the screen is not asked; another comes after it)
+        on('.sp-tb', function() { var B = tBack; tBack = null; T.resp.length = B.n - 1; T.cur = B.cur; T.fin = B.fin; tSave(T); tDraw(T); });
         quizContainer.querySelectorAll('.sp-pt .option-btn').forEach(function(b) { b.addEventListener('click', function() {
             if (done) return; done = true;
             b.classList.add('sp-on');
             var k = +b.getAttribute('data-k'); T.resp.push([c.a, c.lv, k === q.right ? 1 : k < 0 ? 3 : 0]); T.cur = null; tSave(T);          // (1 right, 0 a wrong pick, 3 わからない)
+            tBack = { n: T.resp.length, cur: c, fin: Object.assign({}, T.fin) };
             setTimeout(function() { if (quizContainer.querySelector('.sp-pt')) tDraw(T); }, 160);
         }); });
         on('.sp-back', function() { testIntro(); });

@@ -126,6 +126,12 @@ The night pictures (garden and town) show the moon as it is: `moonAt` in atmos.*
 - 한글 anywhere on the page is marked as Korean by itself (`koText`), so that it is set in one typeface.
 - 設定 is such a page too. Its groups are folded to one line that says what is set (`SET_SUMS`); a title opens its card, and all are folded again when 設定 is opened anew. In a row, what is chosen is a word with ▾ or, for on and off, a `pg-tog`. The row of buttons (`.seg`) or the `select` behind the word stays in the page, hidden, and the word presses it (`setFaceBuild`), so a new setting is still written as a `.seg` or a `select` with its own listener, and gets its word by itself. What is for what is told at a glance: the groups stand under four headings (`.set-sec`), each group and each row has a small picture before its name (a cell of `art/setpics-*.webp`: nine cells of 116px to a row, first the calendar with the days 1 to 31, of which 試験日 shows its own, then `SET_PICS` in its order; a new picture goes at the end of both. A new setting without one gets an emoji in `SET_EM` that no other row of its group has), the title of an open group is blue and its rows are set in under it, and a note longer than a sentence shows its first sentence and くわしく. A row that another screen points at is shown with `setShowRow`, which opens its group.
 
+Far down the list of 単語 a button (`.wl-top`, 一覧の先頭へ) stands over the bottom bar and goes to the list's head; it shows only once the head is more than a screen and a half above.
+
+## Taking an answer back
+
+Every answer is marked at the tap, so ↶ (答えを取り消す) beside 次の問題へ takes the last one back while its question is on the screen, as if it had not been given: 成績, 誤答ノート, 履歴, badges and the word the miss put in マイ単語帳 are as before, and pieces or letters stay where they were put. Blanks of a passage go back one after another. The code and what a new kind of question has to do are at `答えを取り消す` in app.js (`ansBegin`, `ansBtn`, `ANS_KEYS`: a key that answers write and that is not named there is not put back). 四択クイズ and 穴埋め use the やり直す of カードで復習, 実力チェック a line under the choices.
+
 ## How a card looks
 
 A box that explains or instructs looks the same wherever it is: 教材, the two クイズ, the チューター, 模擬試験, 文型さくいん.

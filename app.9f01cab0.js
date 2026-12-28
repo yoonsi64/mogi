@@ -415,6 +415,96 @@
         else saveWordList();
         setTimeout(fillMissingReadings, 0);
     }
+    // ---------- 答えを取り消す ----------
+    // Every answer is marked at the tap, so a slip of the finger went into the 成績 for good. ↶ beside 次の問題へ takes the last answer
+    // back while its question is still on the screen: as if it had not been given. ansBegin(on, id, back) is called at the start of an
+    // answer, before anything is changed. on, id: which question of which set (a passage's blanks have the same: they are taken back one
+    // after another, the last one first). From then until the answer's own work is done (what it does in a setTimeout included) the value
+    // every key of ANS_KEYS had before it is noted (ansRec; see the patched setItem further down). ansTakeBack() puts those values
+    // back, fills what the app holds of them in memory again, and back() puts right what the screen itself keeps and draws the question
+    // unanswered. The study clocks go on, and what you did in the 単語帳 since then stays (ansWords).
+    // A new kind of question calls ansBegin, shows ↶ (ansBtn) when ansIs says so, and names here any key its answers write:
+    // key → what holds it in memory (0: read from localStorage every time).
+    var ANS_KEYS = {
+        jlptUserAnswers: function() { return reportAnswers; }, jlptAnswerShadow: 0, jlptAllModeAnswers: function() { return allModeAnswers; },
+        jlptAllModeMistakes: function() { return allModeMistakes; }, jlptRetakeMistakes: function() { return retakeMistakes; }, jlptMistakeTimestamps: function() { return mistakeTimestamps; },
+        jlptAttempts: function() { return attemptLog; }, jlptRightOnce: 0, jlptDaily: function() { return dailyStats; }, jlptProgress: function() { return progressData; },
+        jlptStatsAnsweredFlags: function() { return statsAnsweredFlags; }, jlptStatsData: function() { return statsData; }, jlptCategoryStats: function() { return categoryStats; },
+        jlptReadingSpeed: function() { return readingLog; }, jlptReadTimer: function() { return readSaved; }, jlptKanjiPad: function() { return kpadRecs; },
+        jlptGramQuiz: function() { return gidxQzLog; }, jlptGramQuizRest: function() { return gidxSeen; }, jlptWordQuizRest: function() { return vqSeen; },
+        jlptGramBadge: 0, jlptWordBadge: 0, jlptGramQuizHist: 0, jlptWordQuizHist: 0, jlptGramQuizResume: 0, jlptWordQuizResume: 0, jlptWordList: 0
+    };
+    var ansStack = [], ansRec = null;
+    function ansSaw(k, v) { if (ansRec && ANS_KEYS.hasOwnProperty(k) && !ansRec.was.hasOwnProperty(k)) ansRec.was[k] = v; }          // (from setItem / removeItem: v is what it held)
+    function ansEnd(r) { if (ansRec !== r) return; ansRec = null; r.now = localStorage.getItem('jlptWordList'); }
+    function ansBegin(on, id, back) {
+        var top = ansStack[0], r = { on: on, id: id, back: back, was: {}, now: null };
+        if (top && (top.on !== on || top.id !== id)) ansStack = [];
+        if (ansRec) ansEnd(ansRec);
+        ansStack.push(r); ansRec = r;
+        setTimeout(function() { setTimeout(function() { ansEnd(r); }, 0); }, 0);
+    }
+    function ansIs(on, id) { var top = ansStack[0]; return !!top && top.on === on && top.id === id; }
+    function ansFill(o, s) {
+        var v = null; try { v = JSON.parse(s); } catch (e) {}
+        if (Array.isArray(o)) { o.length = 0; (Array.isArray(v) ? v : []).forEach(function(x) { o.push(x); }); return; }
+        Object.keys(o).forEach(function(k) { delete o[k]; });
+        if (v && typeof v === 'object') Object.keys(v).forEach(function(k) { o[k] = v[k]; });
+        else if (o === statsData) { o.total = 0; o.correct = 0; }
+        else if (o === gidxSeen || o === vqSeen) { o.v = 1; o.n = 0; o.q = {}; }
+    }
+    function ansTakeBack() {
+        var r = ansStack.pop(); if (!r) return;
+        ansEnd(r);
+        Object.keys(r.was).forEach(function(k) {
+            if (k === 'jlptWordList') return;
+            try { if (r.was[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, r.was[k]); } catch (e) { /* storage full */ }
+            if (ANS_KEYS[k]) ansFill(ANS_KEYS[k](), r.was[k]);
+        });
+        if (r.was.jlptWordList !== undefined) { try { ansWords(r.was.jlptWordList, r.now); } catch (e) {} }
+        masteryMemoKey = '';
+        window.speechSynthesis && window.speechSynthesis.cancel();
+        r.back();
+        showToast('答えを取り消しました');
+    }
+    // The 単語帳: only what the answer itself did there is undone. A word it put in goes out again (unless you have written in it since), a place
+    // it added to a word or a sentence it filled in is as before; the words you saved or changed in the meantime are left alone.
+    function ansWords(was, now) {
+        var list = activeDeck ? myWordList : wordList; if (!list) return;
+        var by = function(s) { var m = {}; (JSON.parse(s || '[]') || []).forEach(function(e) { m[e.id] = e; }); return m; }, B = by(was), N = by(now), J = JSON.stringify, done = false;
+        Object.keys(N).forEach(function(id) {
+            var b = B[id], n = N[id], i = list.findIndex(function(e) { return e.id === id; }), e = list[i];
+            if (!e || (b && J(b) === J(n))) return;
+            if (!b) { if (!['meaning', 'context', 'others', 'srs', 'writeDef', 'lastReviewed'].some(function(k) { return J(e[k]) !== J(n[k]); })) { list.splice(i, 1); done = true; } return; }
+            Object.keys(b).concat(Object.keys(n)).forEach(function(k) {
+                if (J(b[k]) === J(n[k]) || J(e[k]) !== J(n[k])) return;
+                if (b[k] === undefined) delete e[k]; else e[k] = b[k];
+                done = true;
+            });
+        });
+        if (!done) return;
+        if (activeDeck) localStorage.setItem('jlptWordList', JSON.stringify(myWordList)); else saveWordList();
+    }
+    var ANS_ICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5L3.5 9l4 4M4 9h7.5a4.5 4.5 0 0 1 0 9H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    function ansBtn(show) { return '<button class="ans-undo" aria-label="答えを取り消す" title="答えを取り消す"' + (show ? '' : ' hidden') + '>' + ANS_ICON + '</button>'; }
+    // an answered blank's sheet says it cannot be changed; the one answered last can still be taken back
+    function ansNotice(can) { return '<div class="popup-notice">' + (can ? '解答済みです。<button class="ans-tb">この答えを取り消す</button>' : '解答済みのため、選択肢は変更できません。') + '</div>'; }
+    function ansNoticeBind() { var b = document.querySelector('#blank-popup-content .ans-tb'); if (b) b.addEventListener('click', function() { blankPopup.classList.remove('active'); ansTakeBack(); }); }
+    // the question screen (教材, 誤答ノート, 今日の復習, しおり …): put: what was on the screen when it was answered (the pieces in the blanks, the word typed)
+    var ansPut = null;
+    function ansScreen(q, put) {
+        var m = { a: userAnswers[q.id], score: score, n: answerHistory.length, b: lastTextGrammarBlank, rt: { qid: readTimer.qid, ms: readTimer.ms }, kp: kp };
+        ansBegin(currentQuestions, q.id, function() {
+            if (m.a === undefined) delete userAnswers[q.id]; else userAnswers[q.id] = m.a;
+            score = m.score; answerHistory.length = Math.min(answerHistory.length, m.n);
+            lastTextGrammarBlank = m.b; justAnsweredId = null; kp = m.kp;
+            if (q.type === 'Comprehension') { readTimer = { qid: m.rt.qid, ms: m.rt.ms, last: Date.now() }; readSavedMs = m.rt.ms; }
+            ansPut = put === undefined ? null : { id: q.id, v: put };
+            loadQuestion();
+            ansPut = null;
+        });
+    }
+
     // True whenever answers should NOT touch the 成績表, report mistake note or statistics
     function isAllModeActive() {
         return answerMode !== 'report';
@@ -2445,6 +2535,7 @@
     }
 
     document.getElementById('quiz-close').addEventListener('click', leaveQuiz);
+    document.getElementById('ans-undo').addEventListener('click', function() { blankPopup.classList.remove('active'); ansTakeBack(); });
     document.getElementById('unsure-btn').addEventListener('click', function() {
         var q = currentQuestions[currentIndex];
         if (!q) return;
@@ -7150,7 +7241,17 @@
         (flash.undo = flash.undo || []).push(snap);
         if (flash.undo.length > 30) flash.undo.shift();
     }
+    // 四択クイズ and 穴埋め keep nothing but their own count, so theirs is only that
+    function wqKeep() { wq.undo = { ok: wq.ok, streak: wq.streak, bestStreak: wq.bestStreak, missed: wq.missed.slice(), used: Object.assign({}, wq.used), pos: wq.pos }; }
+    function wqUndoAnswer() {
+        var u = wq.undo; wq.undo = null; if (!u || u.pos !== wq.pos) return;
+        wq.ok = u.ok; wq.streak = u.streak; wq.bestStreak = u.bestStreak; wq.missed = u.missed; if (wq.used) wq.used = u.used;
+        window.speechSynthesis && window.speechSynthesis.cancel();
+        if (wq.kind === 'mc') { wq.answered = -1; renderWordMC(); } else { wq.answered = null; renderWordCloze(); }
+        showToast('答えを取り消しました');
+    }
     function flashUndo() {
+        if (wq && (wq.kind === 'mc' || wq.kind === 'cloze') && !document.getElementById('flash-view').classList.contains('learn')) { wqUndoAnswer(); return; }
         if (!flash || !flash.undo || !flash.undo.length || flash.flipping) return;
         var s = flash.undo.pop(), e = s.id ? wordList.find(function(w) { return w.id === s.id; }) : null;
         var put = function(o, key, v) { if (v === undefined) delete o[key]; else o[key] = v; };
@@ -7633,6 +7734,7 @@
     window.addEventListener('resize', function() { var v = document.getElementById('flash-view'); if (v && v.classList.contains('active')) fitWords(); });
     function wqOpen(title) {
         buildFlashView();
+        flashUndoBtn(false);
         document.querySelector('#flash-view .flash-title').textContent = title;
         document.getElementById('flash-view').classList.add('active');
         document.getElementById('flash-view').classList.remove('learn');
@@ -8120,6 +8222,7 @@
         var pct = Math.max(0, Math.min(100, Math.round(r.pct)));
         var grade = pct === 100 ? ['満点', 'perfect'] : pct >= 80 ? ['お見事', 'great'] : pct >= 60 ? ['いい調子', 'good'] : pct >= 40 ? ['あと一歩', 'ok'] : ['伸びしろ十分', 'low'];
         var C = 2 * Math.PI * 54;
+        flashUndoBtn(false);
         body.innerHTML = '<div class="wq-result ' + grade[1] + '">' +
             '<div class="wq-res-title">' + escapeHtml(r.title) + '</div>' +
             '<div class="wq-ring"><svg viewBox="0 0 128 128" aria-hidden="true"><circle class="wq-ring-bg" cx="64" cy="64" r="54"/>' +
@@ -8240,6 +8343,7 @@
         }
         document.querySelector('#flash-view .flash-progress').textContent = (wq.pos + 1) + ' / ' + wq.items.length;
         var it = wq.items[wq.pos], e = it.e, done = wq.answered > -1;
+        flashUndoBtn(done);
         var opts = it.opts.map(function(o, i) {
             var cls = 'wq-opt' + (it.toWord || it.ask === 'reading' ? ' word' : '');
             if (done && o.id === e.id) cls += ' correct';
@@ -8257,6 +8361,7 @@
         body.querySelectorAll('.wq-opt').forEach(function(b) {
             b.addEventListener('click', function() {
                 var i = +b.dataset.i, right = it.opts[i].id === e.id;
+                wqKeep();
                 wq.answered = i;
                 if (right) { wq.ok++; wq.streak++; wq.bestStreak = Math.max(wq.bestStreak, wq.streak); } else { wq.missed.push(e); wq.streak = 0; }
                 speakText(escapeHtml(ttsWord(e.word, e.reading)));          // say the word once you've answered
@@ -8822,6 +8927,7 @@
         }
         document.querySelector('#flash-view .flash-progress').textContent = (wq.pos + 1) + ' / ' + wq.items.length;
         var it = wq.items[wq.pos], e = it.e, a = wq.answered, done = !!a, hint = wq.opts.hint;
+        flashUndoBtn(done);
         var label = textbookLabel(e.qid) || e.source || '';
         var html = '<div class="wq-card cloze-card">' +
             (label ? '<div class="wq-dir">' + escapeHtml(label) + '</div>' : '') +
@@ -8854,6 +8960,7 @@
             : it.opts || it.bank ? '' : '<button class="flash-reveal" id="cloze-check">答え合わせ</button>') + '</div>';
         body.innerHTML = html;
         var answer = function(right, extra) {
+            wqKeep(); if (it.bank && right) delete wq.undo.used[e.id];
             wq.answered = Object.assign({ right: right }, extra);
             if (right) { wq.ok++; wq.streak++; wq.bestStreak = Math.max(wq.bestStreak, wq.streak); } else { wq.missed.push(e); wq.streak = 0; }
             speakText(escapeHtml(ttsWord(e.word, e.reading)));
@@ -9113,6 +9220,22 @@
         }
     }
     var WL_PAGE = 50, wlShownN = 50, wlSig = '', wlObs = null, wlMoreFn = null;
+    // Far down the list of words (its head more than a screen and a half above): a button to the list's head, where its count, 並び替え and 検索 are
+    var wlTopBtn = document.createElement('button');
+    wlTopBtn.id = 'wl-top'; wlTopBtn.className = 'wl-top'; wlTopBtn.setAttribute('aria-label', '一覧の先頭へ'); wlTopBtn.title = '一覧の先頭へ'; wlTopBtn.tabIndex = -1;
+    wlTopBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 4.5h13M12 20V9M6.8 14L12 8.8l5.2 5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    document.body.appendChild(wlTopBtn);
+    function wlTopShow() {
+        var h = document.getElementById('wordlist-head'), on = wordlistView.style.display === 'block' && !!h && h.getBoundingClientRect().top < -1.5 * window.innerHeight;
+        if (on === wlTopBtn.classList.contains('show')) return;
+        wlTopBtn.classList.toggle('show', on); wlTopBtn.tabIndex = on ? 0 : -1;
+    }
+    window.addEventListener('scroll', wlTopShow, { passive: true });
+    new MutationObserver(wlTopShow).observe(wordlistView, { attributes: true, attributeFilter: ['style'] });
+    wlTopBtn.addEventListener('click', function() {
+        var h = document.getElementById('wordlist-head'), bar = document.getElementById('main-header'), pos = bar ? getComputedStyle(bar).position : '', up = pos === 'sticky' || pos === 'fixed' ? bar.offsetHeight : 0;
+        window.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top + window.pageYOffset - up - 8), behavior: wqCalm() ? 'auto' : 'smooth' });
+    });
 
     document.getElementById('wordlist-toggle').addEventListener('click', showWordList);
     document.getElementById('wordlist-export').addEventListener('click', exportWordList);
@@ -9726,6 +9849,8 @@
     }, true);
 
     function updateNextButton(isAnswered) {
+        var ab = document.getElementById('ans-undo'), aq = currentQuestions[currentIndex];
+        if (ab) ab.hidden = isFinished || isReviewing || !aq || !ansIs(currentQuestions, aq.id);
         if (isFinished) {
             nextBtn.textContent = isViewingResults ? 'もう一度受ける' : '試験結果を見る';
             nextBtn.disabled = false;
@@ -9943,6 +10068,7 @@
             if (kpOn) kpadBind(q, isAnswered);
             else if (!isAnswered) {
                 var inp = document.getElementById('kk-input'), btnT = document.getElementById('kk-check');
+                if (ansPut && ansPut.id === q.id) { inp.value = ansPut.v; btnT.disabled = !ansPut.v; }
                 inp.addEventListener('input', function() { btnT.disabled = !inp.value.trim(); });
                 document.getElementById('kk-form').addEventListener('submit', function(ev) { ev.preventDefault(); handleTypedAnswer(q, inp.value); });
                 setTimeout(function() { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 50);
@@ -10112,9 +10238,7 @@
         var userChoice = finalAnswers[bIdx];
 
         var contentHtml = '';
-        if (isReadOnly) {
-            contentHtml += '<div class="popup-notice">解答済みのため、選択肢は変更できません。</div>';
-        }
+        if (isReadOnly) contentHtml += ansNotice(!isReviewing && !isFinished && ansIs(currentQuestions, q.id) && lastTextGrammarBlank && lastTextGrammarBlank.qid === q.id && lastTextGrammarBlank.bIdx === bIdx);
 
         blank.options.forEach(function(opt, oIdx) {
             var cls = 'option-btn';
@@ -10134,11 +10258,12 @@
         document.getElementById('blank-popup-content').innerHTML = contentHtml;
         blankPopup.classList.add('active');
 
-        if (isReadOnly) return;
+        if (isReadOnly) { ansNoticeBind(); return; }
 
         document.querySelectorAll('#blank-popup-content .option-btn').forEach(function(btn) {
             btn.addEventListener('click', function() {
                 var choice = blank.options[parseInt(btn.dataset.opt)];
+                ansScreen(q);
                 finalAnswers[bIdx] = choice;
                 userAnswers[q.id] = finalAnswers.join('|');
                 saveAnswers();
@@ -10204,6 +10329,7 @@
         var kana = q.input === 'kana', ok = kkNorm(raw, kana) === kkNorm(q.options[0], kana) || (q.alt || []).some(function(a) { return kkNorm(raw, kana) === kkNorm(a, kana); });
         var val = ok ? q.options[0] : String(raw).trim();
         if (!val) return;
+        ansScreen(q, String(raw).trim());
         userAnswers[q.id] = val;
         saveAnswers();
         recordCorrectness(q, ok);
@@ -10632,6 +10758,7 @@
         var counts = !(selectedWeek === 'all' || isBookmarkMode || isAllModeActive());
         rec.cb = counts ? (progressData[q.id + '_answered'] ? 0 : 1) | (statsAnsweredFlags[q.id] ? 0 : 2) | (categoryStats[q.id + '_cat'] ? 0 : 4) : 0;
         var val = ok ? q.options[0] : s;
+        ansScreen(q);
         userAnswers[q.id] = val;
         saveAnswers();
         recordCorrectness(q, ok);
@@ -10714,6 +10841,7 @@
         var q = currentQuestions[currentIndex];
         var selectedText = q.options[selectedIndex];
 
+        ansScreen(q);
         userAnswers[q.id] = selectedText;
         saveAnswers();
 
@@ -10894,6 +11022,7 @@
                 var order = getOrder();
                 if (order.some(function(v) { return v === -1; })) return;
 
+                ansScreen(q, order);
                 userAnswers[q.id] = compositionToOriginal(q, order).join(',');
                 saveAnswers();
 
@@ -10916,6 +11045,9 @@
             });
         }
 
+        if (ansPut && ansPut.id === q.id) slots.forEach(function(slot, i) {          // an answer taken back: the pieces where they were
+            var item = pool.querySelector('.drag-item[data-idx="' + ansPut.v[i] + '"]'); if (item) slot.appendChild(item);
+        });
         refresh();
     }
 
@@ -15322,6 +15454,7 @@
         nextBtn.disabled = false; nextBtn.textContent = 'もう一度解く';
         var unsureB = document.getElementById('unsure-btn');
         if (unsureB) unsureB.hidden = true;           // 自信なし is about one question, not the results
+        document.getElementById('ans-undo').hidden = true;
 
         var total = 0, max = 0, byType = {}, missed = [];
         currentQuestions.forEach(function(q, idx) {
@@ -16739,13 +16872,32 @@
         }
         return X;
     }
-    function tutorExercise(t) {
-        var st = tutor.queue[tutor.pos] || {}, fmt = tutor.mode === 'rev' && !t.tries ? tutorRevFmt(t) : tutorPickFmt(t, tutor.mode === 'rev' ? '' : st.r ? 'r' : 'a'), X = tutorMake(t, fmt);
-        tutorMix(t, X);
-        t.used[X.fmt] = (t.used[X.fmt] || 0) + 1;
+    // 答えを取り消す: the item, the queue and the store as they were before the answer, and the same exercise again
+    function tutorAnsBegin(t, X, put) {
+        var T = tutor, c = function(o) { return Object.assign({}, o); }, KS = ['tries', 'last', 'rvd', 'r0', 'rd'], m = { ok: c(t.ok), used: c(t.used), fmts: t.fmts.slice(), queue: T.queue.slice(), S: JSON.stringify(tutorStore()) };
+        KS.forEach(function(k) { m[k] = t[k]; });
+        ansBegin(X, 0, function() {
+            if (tutor !== T) return;
+            KS.forEach(function(k) { if (m[k] === undefined) delete t[k]; else t[k] = m[k]; });
+            t.ok = m.ok; t.used = m.used; t.fmts = m.fmts; T.queue = m.queue;
+            var S = tutorStore(), O = JSON.parse(m.S);
+            S.r = O.r || {}; if (O.c) S.c = O.c; else delete S.c;
+            if (T.mode === 'learn') tutorSave(); else tutorStoreSave();
+            ansPut = put ? { id: X, v: put } : null;
+            tutorExercise(t, X);
+            ansPut = null;
+        });
+    }
+    function tutorExercise(t, X) {          // X: the exercise again (its answer taken back)
+        var st = tutor.queue[tutor.pos] || {}, fmt;
+        if (!X) {
+            fmt = tutor.mode === 'rev' && !t.tries ? tutorRevFmt(t) : tutorPickFmt(t, tutor.mode === 'rev' ? '' : st.r ? 'r' : 'a'); X = tutorMake(t, fmt);
+            tutorMix(t, X);
+            t.used[X.fmt] = (t.used[X.fmt] || 0) + 1;
+        }
         var body, headF = function() { return '<div class="question-header"><div style="display:flex;justify-content:space-between;align-items:center;width:100%"><span class="question-type">' + (t.kind === 'v' ? '語彙' : '文法') + ' - ' + (X.kindName ? '応用・' + X.kindName : TUTOR_FMT[X.fmt]) + '</span></div>' +
             (X.dir || X.comp ? '<div class="direction-box">' + dirHtml(X.comp ? GIDX_QZ_DIR.comp : X.dir) + '</div>' : '') + '</div>'; };
-        compNow = X.comp ? { full: gidxPlain(X.comp.full), wk: 't' + Date.now().toString(36), done: false } : null;
+        compNow = X.comp ? { full: gidxPlain(X.comp.full), wk: X.wk || (X.wk = 't' + Date.now().toString(36)), done: false } : null;
         if (X.comp) {
             var g = X.comp, slot = 0;
             body = '<div class="comp-container"><div class="comp-sentence gx-ext">' + boxMarks(gidxRuby(g.tpl), '\\u0001', function() {
@@ -16759,7 +16911,7 @@
                     '<div class="tt-pick"><button class="tt-chip" data-v="a">' + escapeHtml(P2.a) + '</button><button class="tt-chip" data-v="b">' + escapeHtml(P2.b) + '</button></div></div>';
             }).join('') + '<div class="btn-group"><button class="check-btn" id="tt-check" disabled>解答する</button></div></div>';
         } else if (X.err) {          // 誤用: four underlined parts, one of them wrong; then what should be there
-            var E2 = X.err, segs = tutorOtherSegs(E2.before, E2.after), all = [{ w: E2.wrong, side: 2 }].concat(segs || []);
+            var E2 = X.err, all = E2.segs || [{ w: E2.wrong, side: 2 }].concat(tutorOtherSegs(E2.before, E2.after) || []);          // (segs: drawn before, its answer taken back)
             all.sort(function(x, y) { var o = function(z) { return z.side === 0 ? 0 : z.side === 2 ? 1 : 2; }; return o(x) - o(y) || (x.at || 0) - (y.at || 0); }); all.forEach(function(x, k) { x.k = k; }); X.dir = '下線の①〜④のうち、使い方が正しくないものを選びなさい。';          // (numbered in the order they come in the sentence)
             var mark = function(txt, side) {          // the parts of one side, in their places
                 var mine = all.filter(function(x) { return x.side === side; }).sort(function(a, b) { return a.at - b.at; }), out = '', pos = 0;
@@ -16780,6 +16932,7 @@
         var go = box.querySelector('.tt-go'), done = false, picks = [null, null], pickF = -1;          // picks: 使い分け, pickF: 誤用, what you put there
         var finish = function(ok, pickK) {
             done = true; vibrateFor(ok);
+            tutorAnsBegin(t, X, X.comp ? X.userSlots.slice() : null);
             if (compNow && X.comp) { compNow.done = true; placesGet(compNow.wk, compNow.full); }
             var cxPn = !ok && pickK >= 0 && X.opts && X.opts[pickK] ? tutorPickName(t, X, X.opts[pickK]) : '';
             if (cxPn) { tutorPairAdd(t.kind, tutorIdName(t), cxPn); if (t.fmts.indexOf('cx') < 0 && tutorCanCx(t)) t.fmts.push('cx'); }          // (taken for another: a pair to tell apart from now on)
@@ -16830,6 +16983,8 @@
             tutorFuriApply(box.querySelector('.tt-body'));
             exWordFit(box.querySelector('#tt-ex'));
             go.parentNode.hidden = false; go.focus({ preventScroll: true });
+            go.insertAdjacentHTML('beforebegin', ansBtn(true));
+            go.previousElementSibling.addEventListener('click', ansTakeBack);
         };
         go.addEventListener('click', function() { if (done) tutorNext(); });
         if (X.pair) {          // 使い分け: one choice per sentence, then 解答する
@@ -16877,7 +17032,7 @@
             return;
         }
         // 文の組み立て: tap a piece, then the blank it goes in (a piece in a blank goes back when tapped); marked on ★
-        var g2 = X.comp, slots = [-1, -1, -1, -1], sel = -1, pool = box.querySelector('#tt-pool'), check = box.querySelector('#tt-check'), reset = box.querySelector('#tt-reset');
+        var g2 = X.comp, slots = ansPut && ansPut.id === X ? ansPut.v : [-1, -1, -1, -1], sel = -1, pool = box.querySelector('#tt-pool'), check = box.querySelector('#tt-check'), reset = box.querySelector('#tt-reset');
         var piece = function(f) { return '<div class="drag-item' + (f === sel ? ' selected' : '') + '" data-idx="' + f + '">' + gidxRuby(g2.frags[g2.order[f]]) + '</div>'; };
         var draw = function() {
             box.querySelectorAll('.comp-sentence .inline-slot').forEach(function(sp) {
@@ -17330,6 +17485,7 @@
         f.innerHTML = '<button id="mk-prev"' + (mk.s.idx === 0 ? ' disabled' : '') + '>‹ 前へ</button>' +
             (mk.s.done ? '<button id="mk-to-result">結果</button>'
                 : '<button id="mk-list">一覧 ' + mockAnswered() + '/' + mk.items.length + '</button>') +
+            (!mk.s.done && ansIs(mk, mk.items[mk.s.idx].key) ? ansBtn(true) : '') +
             (last ? (mk.s.done ? '<button disabled>次へ ›</button>' : '<button id="mk-end" class="primary">終了する</button>')
                 : '<button id="mk-next" class="primary">次へ ›</button>');
         var on = function(id, fn) { var b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
@@ -17338,11 +17494,20 @@
         on('mk-list', openMockGrid);
         on('mk-end', mockConfirmFinish);
         on('mk-to-result', renderMockResult);
+        var ub = f.querySelector('.ans-undo'); if (ub) ub.addEventListener('click', ansTakeBack);
     }
     function mockChoose(it, oi) {
         if (mk.s.done || mk.s.lock[it.key]) return;
+        if (mockFeedbackEach()) (function(old) {
+            ansBegin(mk, it.key, function() {
+                if (!mk || mk.s.done) return;
+                if (old === undefined) delete mk.s.a[it.key]; else mk.s.a[it.key] = old;
+                delete mk.s.lock[it.key];
+                saveMock(); renderMockItem(true);
+            });
+        })(mk.s.a[it.key]);
         mk.s.a[it.key] = oi;
-        if (mockFeedbackEach()) mk.s.lock[it.key] = true;     // shown right away, so it can't be changed afterwards
+        if (mockFeedbackEach()) mk.s.lock[it.key] = true;     // shown right away, so it can't be changed afterwards (but taken back: 答えを取り消す)
         saveMock();
         renderMockItem(true);
         if (mk.s.lock[it.key] && it.q.fragments) placesGet('q' + it.q.id, compWhole(it.q));
@@ -19022,8 +19187,9 @@
         (function() {
             var P = Storage.prototype, set = P.setItem, rm = P.removeItem, clr = P.clear;
             var bump = function(st, k) { try { if (st === window.localStorage && !BADGE_QUIET.test(String(k))) badgeDataVer++; } catch (e) {} };
-            P.setItem = function(k, v) { try { if (this.getItem(k) !== String(v)) bump(this, k); } catch (e) { bump(this, k); } return set.apply(this, arguments); };          // (the same value again changes nothing)
-            P.removeItem = function(k) { bump(this, k); return rm.apply(this, arguments); };
+            var saw = function(st, k) { try { if (ansRec && st === window.localStorage) ansSaw(String(k), st.getItem(k)); } catch (e) {} };          // (答えを取り消す)
+            P.setItem = function(k, v) { saw(this, k); try { if (this.getItem(k) !== String(v)) bump(this, k); } catch (e) { bump(this, k); } return set.apply(this, arguments); };          // (the same value again changes nothing)
+            P.removeItem = function(k) { saw(this, k); bump(this, k); return rm.apply(this, arguments); };
             P.clear = function() { bump(this, ''); return clr.apply(this, arguments); };
         })();
     } catch (e) {}
@@ -20837,7 +21003,7 @@
             '<div style="display: flex; justify-content: space-between; align-items: center; width: 100%;"><span class="question-type">' + (Q.w ? '文字・語彙 - ' + vqKindName(kind) : '文型さくいん - ' + gidxKindName(kind)) + '</span>' +
             (d ? diffMark(d) : '') + '</div>' +
             '<div class="direction-box">' + dirHtml((Q.w ? VQ_DIR : GIDX_QZ_DIR)[kind]) + '</div></div>' + body + '</div>' +
-            '<footer class="gx-qz-footer"><button class="gx-next" disabled>' + (Q.view != null ? (Q.hist ? 'もどる' : Q.pos >= Q.items.length ? '結果に戻る' : '現在の問題に戻る') : Q.pos + 1 >= Q.items.length ? '結果を見る' : '次の問題へ') + '</button></footer>' +
+            '<footer class="gx-qz-footer">' + ansBtn(false) + '<button class="gx-next" disabled>' + (Q.view != null ? (Q.hist ? 'もどる' : Q.pos >= Q.items.length ? '結果に戻る' : '現在の問題に戻る') : Q.pos + 1 >= Q.items.length ? '結果を見る' : '次の問題へ') + '</button></footer>' +
             '<div class="gx-qz-hist"><button class="history-title history-toggle">解答履歴 <span class="gx-qz-hn"></span><span class="history-chevron">▸</span></button><div class="history-list"></div></div></div>';
     }
     // 解答履歴 under 次の問題へ, as on the other question screens (their look, and one open / closed setting for all): how many
@@ -20895,6 +21061,20 @@
         if (window.MogiStudyPath && MogiStudyPath.left('quiz')) return;
         if (Q.w) vqSetup(); else showGrammarIndex();
     }
+    // 答えを取り消す in the two quizzes: called before the answer to q is recorded; put: the pieces as they stood in the blanks
+    function gidxAnsBegin(q, put) {
+        var Q = gidxQuiz, m = { log: Q.log.slice(), past: Q.past.slice(), hid: Q.hid, wk: q.wk, wctx: q.wctx && q.wctx.slice(), picks: q.picks && q.picks.slice() };
+        ansBegin(Q, Q.pos, function() {
+            if (gidxQuiz !== Q) return;
+            Q.log = m.log; Q.past = m.past; Q.answered = false; Q.cur = q; Q.view = Q.viewK = null;
+            if (m.hid === undefined) delete Q.hid; else Q.hid = m.hid;
+            ['wk', 'wctx', 'picks'].forEach(function(k) { if (m[k] === undefined) delete q[k]; else q[k] = m[k]; });
+            ansPut = put ? { id: q, v: put } : null;
+            gidxQuizRender();
+            ansPut = null;
+        });
+    }
+    function gidxAnsShow() { var Q = gidxQuiz, b = grammarContent.querySelector('.gx-qz-footer .ans-undo'); if (b && Q) b.hidden = !!Q.hist || Q.view != null || !ansIs(Q, Q.pos); }
     // its × (gidxQuizLeave) and 次の問題へ (to the next question once answered() says so); returns 次の問題へ
     function gidxQzBind(answered) {
         var Q = gidxQuiz, next = grammarContent.querySelector('.gx-next');
@@ -20906,6 +21086,8 @@
             Q.viewK = null;
             gidxQuizRender(); window.scrollTo(0, 0);
         });
+        grammarContent.querySelector('.gx-qz-footer .ans-undo').addEventListener('click', function() { blankPopup.classList.remove('active'); ansTakeBack(); });
+        gidxAnsShow();
         gidxQzHistBind();
         return next;
     }
@@ -20960,6 +21142,7 @@
         // the answer is in: record it, say 正解／不正解, show the 解説. The page stays where it is: 次の問題へ is fixed at the bottom.
         var finish = function(ok, pickK) {
             vibrateFor(ok);          // as the problem sets do (off when バイブ is off in 設定)
+            gidxAnsBegin(q, comp ? slots.slice() : null);
             Q.log.push({ i: e.i, t: q.t, ok: ok });
             Q.past[Q.pos] = comp ? { q: q, slots: slots.slice(), ok: ok } : { q: q, pick: pickK, ok: ok };
             if (window.MogiQuizHist) MogiQuizHist.log(Q);          // クイズの履歴
@@ -20970,6 +21153,7 @@
             gidxStore(GIDX_QZ_KEY, gidxQzLog);
             gidxQMark(q.key || gidxQKey(e, q.t, ''), ok);
             show(ok, pickK);
+            gidxAnsShow();
             gidxQzHistDraw();
         };
         var show = function(ok, pickK) {
@@ -20998,7 +21182,7 @@
             return;
         }
         // 文の組み立て: tap a word, then the blank it goes in; a word in a blank goes back when tapped. Marked on the ★ blank, as on the question screen.
-        var slots = [-1, -1, -1, -1], sel = -1, pool = document.getElementById('gx-pool'), hint = document.getElementById('gx-comp-hint');
+        var slots = ansPut && ansPut.id === q ? ansPut.v : [-1, -1, -1, -1], sel = -1, pool = document.getElementById('gx-pool'), hint = document.getElementById('gx-comp-hint');
         var check = document.getElementById('gx-comp-check'), reset = document.getElementById('gx-comp-reset');
         var item = function(f) { return '<div class="drag-item' + (f === sel ? ' selected' : '') + '" data-idx="' + f + '">' + gidxRuby(q.frags[q.order[f]]) + '</div>'; };
         var draw = function() {
@@ -21097,7 +21281,7 @@
         var sheet = function(k) {
             if (gidxQuiz !== Q || !was && Q.cur !== q) return;
             var bl = p.bl[k], j0 = q.picks[k], ro = j0 >= 0;
-            var html = ro ? '<div class="popup-notice">解答済みのため、選択肢は変更できません。</div>' : '';
+            var html = ro ? ansNotice(!was && k === last && ansIs(Q, Q.pos)) : '';
             q.ord[k].forEach(function(o, x) {
                 html += '<button class="option-btn' + (ro && x === j0 ? ' selected-blank' : '') + (ro && o === 0 ? ' correct' : ro && x === j0 ? ' incorrect' : '') + '" data-j="' + x + '"' + (ro ? ' disabled' : '') + '>' +
                     '<span class="option-prefix">' + CIRCLED[x] + '</span><span class="option-text">' + escapeHtml(bl[o]) + '</span></button>';
@@ -21108,11 +21292,12 @@
             content.innerHTML = html; content.scrollTop = 0; blankPopup.scrollTop = 0;
             blankPopup.setAttribute('data-gx', '1');
             blankPopup.classList.add('active');
-            if (ro) return;
+            if (ro) { ansNoticeBind(); return; }
             content.querySelectorAll('.option-btn').forEach(function(btn) {
                 btn.addEventListener('click', function() {
                     if (gidxQuiz !== Q || Q.cur !== q || q.picks[k] >= 0) return;
                     blankPopup.classList.remove('active');
+                    gidxAnsBegin(q);
                     q.picks[k] = +btn.getAttribute('data-j'); last = k; fresh = true;
                     vibrateFor(okAt(k));
                     if (!left()) {                    // the last blank: the passage is answered
@@ -21128,6 +21313,7 @@
                     }
                     gidxQzSave();
                     draw(); fresh = false;
+                    gidxAnsShow();
                     gidxQzHistDraw();
                     if (done) { gidxWordCtx(q); next.disabled = false; }
                 });
@@ -21516,6 +21702,7 @@
             if (done) return;
             var k = +b.getAttribute('data-k'), ok = q.ord[k] === 0;
             vibrateFor(ok);
+            gidxAnsBegin(q);
             vqBadgeAnswer(ok, x);          // (before 最近の結果 and the question's own record take this answer)
             Q.log.push({ t: q.t, k: q.k, ok: ok });
             Q.past[Q.pos] = { q: q, pick: k, ok: ok };
@@ -21523,6 +21710,7 @@
             Q.answered = true; vqSave();
             gidxQMark(q.k, ok, vqSeen, VQ_REST_KEY);
             show(k);
+            gidxAnsShow();
             gidxQzHistDraw();
         }); });
         if (was) show(was.pick);
