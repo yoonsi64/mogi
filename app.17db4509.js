@@ -12923,7 +12923,7 @@
         return rows.length ? kaCard(kaTop(right === q.blanks.length, right === q.blanks.length ? '全問正解' : right + ' / ' + q.blanks.length + ' 問正解') + kaBlanks(rows), 'ka-pass') : '';
     }
 
-    // ---------- Line numbers on passages (every 5 lines, as on screen) ----------
+    // ---------- Line numbers on passages (every 5 lines, as on screen): at the right edge; over the columns of vertical text ----------
     function addLineNumbers(box) {
         if (!box || !box.isConnected) return;
         box.querySelectorAll('.line-no').forEach(function(n) { n.remove(); });
@@ -12967,7 +12967,7 @@
             el.className = 'line-no';
             el.textContent = num;
             if (vertical) { el.style.left = (pos - br.left + box.scrollLeft - 8) + 'px'; el.style.top = '2px'; }
-            else { el.style.top = (pos - br.top + box.scrollTop - 7) + 'px'; el.style.left = '2px'; }
+            else { el.style.top = (pos - br.top + box.scrollTop - 7) + 'px'; el.style.right = '0'; }
             box.appendChild(el);
         });
     }

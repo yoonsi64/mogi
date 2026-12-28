@@ -2749,8 +2749,8 @@
 
         /* Line numbers on passages */
         .passage-lined { position: relative; }
-        .reading-box.passage-lined:not(.vertical) { padding-left: 30px; }
-        .passage-text.passage-lined { padding-left: 26px; }
+        .reading-box.passage-lined:not(.vertical) { padding-right: 24px; }
+        .passage-text.passage-lined { padding-right: 24px; }
         /* 禁則: a line never starts with ー or a small kana (ャ・ュ・ョ・っ…) and never ends with an opening bracket */
         .reading-box, .ar-book { line-break: strict; }
         .reading-box.vertical.passage-lined { padding-top: 26px; }
@@ -5309,3 +5309,11 @@ html.dark #quiz-footer #next-btn, html.dark .gx-qz-footer .gx-next, html.dark .m
 .mk-foot button:disabled { opacity: 1; color: color-mix(in srgb, var(--text-main) 38%, transparent); }
 .mk-foot button.primary:disabled { color: color-mix(in srgb, var(--ai) 38%, transparent); }
 .mk-foot .ans-undo { width: 56px; min-height: 60px; border-right: 1px solid var(--kei); }
+
+/* 読解: the text stands on the page itself, without a box (README › How a text looks): it begins on the page's edge, its line numbers are at
+   the right, and a hairline closes it before the question. A vertical text has one above it too, over its column numbers. */
+.reading-box, html.dark .reading-box { border: 0; border-bottom: 1px solid var(--border-light); border-radius: 0; background: none; box-shadow: none; }
+.reading-box:not(.vertical), .rp-body .reading-box:not(.vertical) { padding: 4px 0 12px; }
+.reading-box.passage-lined:not(.vertical) { padding-right: 24px; }
+.reading-box.vertical, .rp-body .reading-box.vertical { border-top: 1px solid var(--border-light); padding-left: 0; padding-right: 0; }
+.reading-box.lined-vertical:not(.vertical) { padding: 26px 0 12px; }

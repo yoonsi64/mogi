@@ -137,6 +137,9 @@ Far down the list of 単語 a button (`.wl-top`, 一覧の先頭へ) stands over
 
 Every answer is marked at the tap, so ↶ (答えを取り消す) beside 次の問題へ takes the last one back while its question is on the screen, as if it had not been given: 成績, 誤答ノート, 履歴, badges and the word the miss put in マイ単語帳 are as before, and pieces or letters stay where they were put. Blanks of a passage go back one after another. The code and what a new kind of question has to do are at `答えを取り消す` in app.js (`ansBegin`, `ansBtn`, `ANS_KEYS`: a key that answers write and that is not named there is not put back). 四択クイズ and 穴埋め use the やり直す of カードで復習, 実力チェック a line under the choices.
 
+## How a text looks
+A passage of 読解 stands on the page itself, without a box (`.reading-box`, the last block about it in the styles), in 教材, 模擬試験 and 読む速さ alike: it begins on the page's edge and a hairline closes it before the question; a vertical one has a hairline above it too. Only what is a frame in the text itself is drawn (a table, a form, a box on a notice). The line numbers (`addLineNumbers`, 1 and every fifth) are at the right edge, those of 文章の文法 too; over a vertical text they are along the top.
+
 ## How a card looks
 
 A box that explains or instructs looks the same wherever it is: 教材, the two クイズ, the チューター, 模擬試験, 文型さくいん.
