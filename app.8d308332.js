@@ -3932,7 +3932,10 @@
             if (!q.fragments || !q.correctOrder) return c;
             return compWhole(q);
         }
-        if (q.options && q.correct != null) c = c.replace(CTX_BLANK, function() { return plainWord(answerParts(q.options[q.correct])[0]); });
+        if (q.options && q.correct != null) {
+            var ans = plainWord(q.options[q.correct]).split(/\s*[／\/]\s*/), gap = 0, two = ans.length > 1 && (c.match(CTX_BLANK) || []).length === ans.length;          // (two blanks: a part of the answer for each)
+            c = c.replace(CTX_BLANK, function() { return two ? ans[gap++] : plainWord(answerParts(q.options[q.correct])[0]); });
+        }
         if (q.blanks) c = c.replace(/[ \u00a0]+/g, function(gap, at) {          // 文章の文法: only a space was left of the blank
             var a = c.slice(0, at).replace(/[ \u00a0]+/g, '').slice(-8), z = c.slice(at + gap.length).replace(/[ \u00a0…]+/g, '').slice(0, 6), i = a ? full.indexOf(a) : -1, j = i < 0 ? -1 : z ? full.indexOf(z, i + a.length) : -1;
             return j > i + a.length && j - i - a.length <= 30 ? full.slice(i + a.length, j) : gap;
@@ -3995,7 +3998,7 @@
     var LONG_PRESS_MOVE_PX = 10;
     // a choice that fills two or three places of a passage (逸脱／自立): each part with its letter
     function abOptHtml(o) { return String(o).split('／').map(function(x, k) { return '<span class="ab-tag">' + 'abc'.charAt(k) + '</span>' + x; }).join('　／　'); }
-    var LONG_PRESS_TARGETS = '.ar-line, .ar-h p, .ar-card-q, .kj-q, .kj-res-sent, .ar-ex > div:first-of-type, .ab-say, .kw-text, .sentence-text, .reading-box p, .reading-box td, .reading-box, .reading-intro, .option-btn, .comp-sentence, .drag-item, .inline-slot, .direction-box, .reading-notes, .question-text, .gx-qz .gx-ext';
+    var LONG_PRESS_TARGETS = '.ar-line, .ar-h p, .ar-card-q, .kj-q, .kj-res-sent, .ar-ex > div:first-of-type, .ab-say, .kw-text, .sentence-text, .reading-box p, .reading-box td, .reading-box, .reading-intro, .option-btn, .comp-sentence, .drag-item, .inline-slot, .direction-box, .reading-notes, .question-text, .gx-qz .gx-ext, .mk-q, .mk-notes > div';
     var pressTimer = null, pressStart = null, suppressClickUntil = 0;
     var wordSheetState = null;   // { text, start, end, context, qid, editId }
     var currentWordSort = 'new';
@@ -4768,7 +4771,7 @@
     function collectText(block) {
         var walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, {
             acceptNode: function(n) {
-                return n.parentElement && n.parentElement.closest('rt, rp, .option-prefix, .blank-number, .kw-blank i, .ar-title, .ar-author, .ar-h-title, .ar-h-author, .ar-pgbadge, .gx-qz-mkr, .gx-qz-okr, .gx-pb i') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+                return n.parentElement && n.parentElement.closest('rt, rp, .option-prefix, .blank-number, .kw-blank i, .ar-title, .ar-author, .ar-h-title, .ar-h-author, .ar-pgbadge, .gx-qz-mkr, .gx-qz-okr, .gx-pb i, .mk-qnum, .mk-note-mk, .mk-blank, .mk-slot') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
             }
         });
         var parts = [], text = '', n;
@@ -6394,9 +6397,13 @@
         } else if (block.closest('.tutor')) {          // チューター: not the question of the 教材 that was open before
             place.source = 'チューター';
             if (compNow && comp) { if (compNow.done) place.context = sentenceOf(compNow.full, word); else { place.context = ''; place.wait = compNow.wk + '|' + compNow.full; } }
-        } else if (mk && block.closest('#mock-view') && mk.items[mk.s.idx].q.fragments) {          // 模擬試験: the pieces are its choices
-            var mi = mk.items[mk.s.idx]; place.qid = mi.q.id;
-            if (mk.s.done || mk.s.lock[mi.key]) place.context = sentenceOf(compWhole(mi.q), word); else { place.context = ''; place.wait = 'q' + mi.q.id; }
+        } else if (mk && block.closest('#mock-view')) {          // the 見直し of a 模擬試験: the sentence with the right answer in it
+            var mq = mk.items[mk.s.idx].q, use = mq.type === 'Usage' && plainWord(mq.sentence).indexOf(word) >= 0; place.qid = mq.id;
+            if (block.closest('.direction-box')) {}          // (the instructions as they are)
+            else if (mq.fragments) place.context = sentenceOf(compWhole(mq), word);
+            else if (use) place.context = sentenceOf(plainWord(mq.options[mq.correct]), word);          // (用法: the word asked for, not in one of its wrong sentences)
+            else if (mq.blanks && block.querySelector('.mk-blank')) place.context = mockContext(block, mq, start, end);
+            else if (mq.type !== 'Comprehension' || (!block.closest('.mk-q') && String(mq.sentence || '').match(CTX_BLANK))) place.context = ctxWhole(place.context, mq);          // (読解: only the blank of the text that the question asks for)
         } else {
             place.qid = currentQuestionId();
             var cq = comp && place.qid ? findQuestion(place.qid) : null;
@@ -6406,9 +6413,22 @@
         return place;
     }
 
-    // 実力チェック: a word is not looked up or saved in the middle of it (the sheet shows its meaning)
+    // 文章の文法 in the 見直し: its blanks are boxes with a number, left out of the text; the sentence gets their answers
+    function mockContext(block, q, start, end) {
+        var c = collectText(block), out = c.text, seen = {}, puts = [];
+        block.querySelectorAll('.mk-blank, br').forEach(function(el) {
+            var at = c.text.length;
+            for (var n = 0; n < c.parts.length; n++) if (el.compareDocumentPosition(c.parts[n].node) & Node.DOCUMENT_POSITION_FOLLOWING) { at = c.parts[n].start; break; }
+            if (el.tagName === 'BR') { puts.push([at, '\n']); return; }          // (a paragraph ends there)
+            var i = +el.getAttribute('data-b'), b = q.blanks[i], ps = String(b.options[b.correct]).split('／'), k = seen[i] = (seen[i] || 0) + 1;
+            puts.push([at, '\u0001' + plainWord(b.ab ? ps[k - 1] || '' : k === 1 ? ps.join('／') : '') + '\u0001']);
+        });
+        puts.reverse().forEach(function(p) { out = out.slice(0, p[0]) + p[1] + out.slice(p[0]); if (p[0] <= start) { start += p[1].length; end += p[1].length; } else if (p[0] < end) end += p[1].length; });
+        return contextAround(out, start, end).replace(/[ \u00a0]*\u0001[ \u00a0]*/g, '').trim();
+    }
+    // 実力チェック, 模擬試験: a word is not looked up or saved in the middle of it (the sheet shows its meaning); in the 見直し of a 模擬試験 it is
     function noWordHere(el) {
-        if (!el.closest('.sp-pt')) return false;
+        if (!el.closest('.sp-pt') && !(el.closest('#mock-view') && !(mk && mk.s.done))) return false;
         showToast('単語は保存できません');
         return true;
     }
@@ -6443,7 +6463,7 @@
     }
 
     function inPressArea(el) {
-        return !!(el && el.closest && (el.closest('#quiz-container') || el.closest('#blank-popup-content') || el.closest('#ar-view .ar-body') || el.closest('.gx-qz')));
+        return !!(el && el.closest && (el.closest('#quiz-container') || el.closest('#blank-popup-content') || el.closest('#ar-view .ar-body') || el.closest('.gx-qz') || el.closest('#mk-body')));
     }
 
     document.addEventListener('pointerdown', function(e) {
@@ -16837,7 +16857,7 @@
         if (textO.classList.contains('active')) { document.getElementById('text-cancel').click(); return; }
         if (typeof omkDepth === 'function' && omkDepth()) { omkBackOne(); return; }
         if (scoresOpen()) { if (scoreFormOpen()) renderScoreList(); else closeScores(); return; }
-        if (mockOpen()) { if (mockGridOpen()) closeMockGrid(); else closeMock(); return; }
+        if (mockOpen()) { if (document.getElementById('word-sheet').classList.contains('active')) closeWordSheet(); else if (mockGridOpen()) closeMockGrid(); else closeMock(); return; }
         if (document.getElementById('word-sheet').classList.contains('active')) { closeWordSheet(); return; }
         if (blankPopup.classList.contains('active')) { blankPopup.classList.remove('active'); return; }
         if (definitionPopup.classList.contains('active')) { closePopup(); return; }
@@ -17046,7 +17066,7 @@
         if (q.type === 'Text Grammar') {
             var h = q.sentence;
             q.blanks.forEach(function(b, i) {
-                var box = '<span class="mk-blank' + (i === it.blank ? ' cur' : '') + '">' + blankNum(q, i) + '</span>';
+                var box = '<span class="mk-blank' + (i === it.blank ? ' cur' : '') + '" data-b="' + i + '">' + blankNum(q, i) + '</span>';
                 h = boxMarks(h, '\\[\\[' + (i + 1) + '[bc]?\\]\\]', function() { return box; });
             });
             var tn = mockNotes(h, q);
