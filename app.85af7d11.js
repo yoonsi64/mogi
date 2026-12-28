@@ -6391,9 +6391,9 @@
                 if (at >= 0 || comp) place.context = sentenceOf(full, word);
             } else if (!fullEl && q && comp) { q.wk = q.wk || 'x' + Date.now().toString(36); place.wait = q.wk + '|' + gidxPlain(q.full); place.context = ''; gidxQzSave(); }
             else if (!fullEl && q && place.context) { (q.wctx = q.wctx || []).push(place.context); gidxQzSave(); }      // see gidxWordCtx; saved so it survives 中断
-        } else if (block.closest('.tutor') || block.closest('.sp-pt')) {          // チューター, 実力チェック: not the question of the 教材 that was open before
-            place.source = block.closest('.tutor') ? 'チューター' : '実力チェック';
-            if (compNow && (comp || block.closest('.sp-pt .options'))) { if (compNow.done) place.context = sentenceOf(compNow.full, word); else { place.context = ''; place.wait = compNow.wk + '|' + compNow.full; } }
+        } else if (block.closest('.tutor')) {          // チューター: not the question of the 教材 that was open before
+            place.source = 'チューター';
+            if (compNow && comp) { if (compNow.done) place.context = sentenceOf(compNow.full, word); else { place.context = ''; place.wait = compNow.wk + '|' + compNow.full; } }
         } else if (mk && block.closest('#mock-view') && mk.items[mk.s.idx].q.fragments) {          // 模擬試験: the pieces are its choices
             var mi = mk.items[mk.s.idx]; place.qid = mi.q.id;
             if (mk.s.done || mk.s.lock[mi.key]) place.context = sentenceOf(compWhole(mi.q), word); else { place.context = ''; place.wait = 'q' + mi.q.id; }
@@ -6406,9 +6406,21 @@
         return place;
     }
 
+    // 実力チェック: a word is not looked up or saved in the middle of it (the sheet shows its meaning)
+    function noWordHere(el) {
+        if (!el.closest('.sp-pt')) return false;
+        showToast('単語は保存できません');
+        return true;
+    }
     function handleLongPress(x, y, target) {
         var block = target.closest(LONG_PRESS_TARGETS);
         if (!block) return false;
+        if (noWordHere(block)) {          // (nor does letting go choose the answer that was held)
+            suppressClickUntil = Infinity;
+            var up = function() { suppressClickUntil = Date.now() + 350; ['pointerup', 'pointercancel'].forEach(function(v) { document.removeEventListener(v, up, true); }); };
+            ['pointerup', 'pointercancel'].forEach(function(v) { document.addEventListener(v, up, true); });
+            return false;
+        }
         // 上級読解: the whole text, not just one line, so a word that runs onto the next line or page can be picked whole
         var arBook = block.closest('#ar-view .ar-book');
         if (arBook) block = arBook;
@@ -6473,6 +6485,7 @@
         if (!inPressArea(startEl)) return;
         var block = startEl.closest(LONG_PRESS_TARGETS);
         if (!block) return;
+        if (noWordHere(block)) { sel.removeAllRanges(); suppressClickUntil = Date.now() + 350; return; }
         var arBook = block.closest('#ar-view .ar-book');
         if (arBook) block = arBook;
         var collected = collectText(block);
@@ -15212,7 +15225,7 @@
     };
     var TUTOR_APP_KIND = { next: ['後に続く文', '後に続くものとして最もよいものを選びなさい。'], para: ['意味の近い文', '次の文の意味に最も近いものを選びなさい。'], ctx: ['新しい文で', '（　）に入れるのに最もよいものを選びなさい。'], use: ['用法', '使い方として最もよいものを選びなさい。'] };
     var TUTOR_FMT = { cx: '見分ける', again: 'もう一度', app: '応用', mean: '意味から選ぶ', def: '意味を選ぶ', read: '読み方', cloze: '文に入れる', q: '別の問題で', m2p: '意味から選ぶ', p2m: '意味を選ぶ', comp: '文の組み立て', use: '用法', pair: '使い分け', err: '誤用を直す' };
-    var compNow = null;          // the 文の組み立て of the チューター or the 実力チェック on the screen: { full, wk, done }
+    var compNow = null;          // the 文の組み立て of the チューター on the screen: { full, wk, done }
     var tutor = null, tutorVIdx = null, tutorGIdx = null;
     // what a unit tests when the pattern list has nothing for it (a 接続詞, a 文の組み立て, a blank of 文章の文法 that turns on the
     // passage or a verb's form): a name and a short note of its meaning, from the book's note, the 解説 or the answer itself ('z:' items)

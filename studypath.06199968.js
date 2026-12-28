@@ -1237,7 +1237,7 @@ window.MogiStudyPath = (function() {
             var slot = 0;          // 文の組み立て as the test paper asks it: which piece stands at ★
             return { type: '文法 - ' + gidxKindName('comp'), dir: '次の文の★に入る最もよいものを、1・2・3・4から一つ選びなさい。',
                 body: '<div class="comp-container"><div class="comp-sentence gx-ext">' + boxMarks(gidxRuby(x[1] + '\u0001\u0001\u0001\u0001' + x[6]), '\\u0001', function() { var star = slot++ === x[7]; return '<span class="inline-slot' + (star ? ' star-zone' : '') + '">' + (star ? '<span class="star-mark">★</span>' : '') + '</span>'; }) + '</div></div>',
-                opts: c.ord.map(function(o) { return gidxRuby(x[2 + o]); }), right: c.ord.indexOf(x[7]), full: gidxPlain(x[1] + x.slice(2, 6).join('') + x[6]) };
+                opts: c.ord.map(function(o) { return gidxRuby(x[2 + o]); }), right: c.ord.indexOf(x[7]) };
         }
         if (c.t === 'p') {
             var gp = gidxPass[c.pb], bl = gp.bl[c.no - 1];
@@ -1285,7 +1285,6 @@ window.MogiStudyPath = (function() {
         tSave(T);
         if (!a) { testResult(); return; }
         var c = T.cur, q = tQuestion(c), done = false, at = T.resp.length, ai = AREAS.map(function(x) { return x[0]; }).indexOf(a), pct = Math.round((ai + Math.min(1, tOf(T, a).length / T_MAX[a])) / AREAS.length * 100);
-        compNow = q.full ? { full: q.full, wk: 'p' + Date.now().toString(36), done: false } : null;          // (a word saved from a 文の組み立て gets its sentence once a choice is made)
         show('<div class="pg-head"><h2>実力チェック</h2><button class="pg-act sp-back">中断する</button></div>' +
             '<div class="question-card sp-pt"><div class="question-header"><div class="q-progress-row"><div class="q-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="q-progress-fill" style="width:' + pct + '%"></div></div>' +
             '<span class="q-progress-label">' + (at + 1) + '問め</span></div><div style="display: flex; justify-content: space-between; align-items: center; width: 100%;"><span class="question-type">' + q.type + '</span></div>' +
@@ -1295,7 +1294,7 @@ window.MogiStudyPath = (function() {
         quizContainer.querySelectorAll('.sp-pt .option-btn').forEach(function(b) { b.addEventListener('click', function() {
             if (done) return; done = true;
             b.classList.add('sp-on');
-            var k = +b.getAttribute('data-k'); T.resp.push([c.a, c.lv, k === q.right ? 1 : k < 0 ? 3 : 0]); T.cur = null; tSave(T); if (compNow) { compNow.done = true; placesGet(compNow.wk, compNow.full); }          // (1 right, 0 a wrong pick, 3 わからない)
+            var k = +b.getAttribute('data-k'); T.resp.push([c.a, c.lv, k === q.right ? 1 : k < 0 ? 3 : 0]); T.cur = null; tSave(T);          // (1 right, 0 a wrong pick, 3 わからない)
             setTimeout(function() { if (quizContainer.querySelector('.sp-pt')) tDraw(T); }, 160);
         }); });
         on('.sp-back', function() { testIntro(); });
