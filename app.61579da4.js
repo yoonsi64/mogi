@@ -2629,7 +2629,8 @@
     // ----- 続きから (ホーム): what was left in the middle in a book, the one opened last -----
     // jlptLeftSets: the sets opened on 学ぶ › 教材, the latest first: [book, week, day, time] (day 'unit': まとめて解く; week and day 'all': 全範囲).
     // What 合格への道 opens is not among them (startDay). A set is in the middle when some of it is answered and some is not; a text of a 読解
-    // book when it has been begun and has parts left to do.
+    // book when it has been begun and has parts left to do. Only the one begun last counts: when it is finished there is no line, and an older one
+    // does not come back. One that was finished already when it was opened (to look at it) does not count as begun.
     var LEFT_KEY = 'jlptLeftSets';
     try { localStorage.removeItem('jlptLeftOff'); } catch (e) {}          // (of 29 December 2026: held the sets of 合格への道 too)
     function leftStatus(lib, w, d) {          // [answered, all] (a 文章の文法 counts by its blanks)
@@ -2658,6 +2659,7 @@
         return L.filter(function(x) { return Array.isArray(x) && LIBRARIES.some(function(l) { return l.id === x[0]; }); });
     }
     function leftMark(lib, w, d) {
+        var s = leftStatus(lib, w, d); if (s[1] && s[0] >= s[1]) return;
         var L = leftSets().filter(function(x) { return x[0] !== lib || String(x[1]) !== String(w) || String(x[2]) !== String(d); });
         L.unshift([lib, w, d, Date.now()]);
         try { localStorage.setItem(LEFT_KEY, JSON.stringify(L.slice(0, 12))); } catch (e) { /* storage full */ }
@@ -2670,16 +2672,16 @@
     function leftOff() {
         var best = null, L = leftSets(), s, i;
         for (i = 0; i < L.length && !best; i++) {
-            if (L[i][1] !== 'all' && !unitQuestions(L[i][0], L[i][1], L[i][2] === 'unit' ? undefined : L[i][2]).length) continue;
             s = leftStatus(L[i][0], L[i][1], L[i][2]);
-            if (s[0] > 0 && s[0] < s[1]) best = L[i];
+            if (s[0] > 0) best = L[i];          // (opened, but nothing answered: not begun)
         }
         var r = null, rt = best ? best[3] || 0 : 0;
         if (typeof READINGS !== 'undefined') Object.keys(advStore).forEach(function(id) {
-            var x = advStore[id]; if (!x || !(x.at > rt) || !READINGS[id]) return;
+            var x = advStore[id]; if (!x || !((x.op || x.at) > rt) || !READINGS[id]) return;
             var p = arProgress(id), pos = x.pos || {};
-            if (p.pct < 100 && (p.pct > 0 || p.answered || p.kanjiOk || p.kaiwaOk || Math.abs(pos.h || 0) > 120 || Math.abs(pos.v || 0) > 120)) { r = { id: id, pct: p.pct }; rt = x.at; }
+            if ((x.op || p.pct < 100) && (p.pct > 0 || p.answered || p.kanjiOk || p.kaiwaOk || Math.abs(pos.h || 0) > 120 || Math.abs(pos.v || 0) > 120)) { r = { id: id, pct: p.pct }; rt = x.op || x.at; }
         });
+        if (r ? r.pct >= 100 : best && s[0] >= s[1]) return null;
         if (r) {
             var bk = arBookOf(READINGS[r.id]), it = null;
             bk.toc.forEach(function(sec) { sec.chapters.forEach(function(ch) { ch.items.forEach(function(k) { if (k.id === r.id) it = k; }); }); });
@@ -3830,6 +3832,7 @@
                     localStorage.setItem('jlptRetakeMistakes', JSON.stringify(retakeMistakes));
                 }
                 saveAnswers();
+                if (!isBookmarkMode && sessionOrigin === 'library') leftMark(selectedLib, selectedWeek, selectedDay);          // (begun again)
 
                 if (!isBookmarkMode) {
                     var key = dayKey(selectedLib, selectedWeek, selectedDay);
@@ -13345,7 +13348,8 @@
         buildArView();
         var st = advState(id);
         // when it was last opened: 学ぶ › 教材's 最近使った順 for the 読解 books
-        st.at = Date.now(); saveAdv();
+        st.at = Date.now(); if (arProgress(id).pct < 100) st.op = st.at;          // (op: opened with something left to do, for 続きから)
+        saveAdv();
         ar = { id: id, baseId: id, full: arColSplit(READINGS[id]), tab: tab || st.tab || 'text', mix: String(Math.random()).slice(2, 10) };   // mix: the choices of unanswered questions are shuffled afresh each time the screen is opened
         ar.r = ar.full;
         var tabs = ar.r.tabs || AR_TABS;
