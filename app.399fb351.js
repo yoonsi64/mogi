@@ -12480,14 +12480,16 @@
         document.head.appendChild(sc);
     }
     // the Korean of a wrong choice of 文字・語彙 in the 教材 (vocko.*.js, whose head says what is kept how; loaded and filled in as that of 文法).
-    // t: the question's type, at: question_choice (its place in the data). In 漢字読み and 表記 only a choice that is a word has one
+    // t: the question's type, at: question_choice (its place in the data). In 漢字読み and 表記 only a choice that is a word has one.
+    // t 'word': any word (the チューター's own exercises), from the same list, else from the word notes
     var VKO_SRC = 'vocko.5e684281.js', vkoAsked = false;
     function vkoOf(t, w, at) {
         var K = window.MogiVocKo; if (!K) return '';
+        if (t === 'word') return K.ko[w] !== undefined ? K.ko[w] : (wordDefinitions[w] || {}).kr || ((window.MogiWordBank || {}).ko || {})[w] || '';
         return t === 'Context' || t === 'Paraphrases' ? K.ko[w] || '' : t === 'Word Formation' ? K.f[w] || '' : K.r[at] || '';
     }
     function kaVko(t, w, at) {
-        if (!/^(?:Context|Paraphrases|Word Formation|Kanji Reading|Orthography)$/.test(t) || !getSetting('showKorean', true)) return '';
+        if (!/^(?:word|Context|Paraphrases|Word Formation|Kanji Reading|Orthography)$/.test(t) || !getSetting('showKorean', true)) return '';
         if (!window.MogiVocKo) vkoLoad();
         return '<span class="ka-vw" data-t="' + t + '" data-w="' + escapeHtml(w) + '" data-at="' + at + '">' + kaKoIn(vkoOf(t, w, at)) + '</span>';
     }
@@ -15853,6 +15855,17 @@
         }
         return view;
     }
+    // the Korean of a wrong choice of an exercise on a word (意味, 穴埋め: the word itself; 読み方: a reading that is a word), and of the word a
+    // note names (この文に合うのは「W」。, これは「W」の意味。)
+    function tutorKoOf(t, fmt, w) {
+        if (fmt === 'mean' || fmt === 'cloze') return kaVko('word', w, '');
+        var q = fmt === 'read' ? findQuestion(t.qid) : null, k = q ? q.options.map(plainWord).indexOf(w) : -1;
+        return k >= 0 ? kaVko('Kanji Reading', w, q.id + '_' + k) : '';
+    }
+    function tutorKoNote(note) {
+        var m = /^(.*?「)([^」]+)(」)(.*)$/.exec(note), k = m ? kaVko('word', m[2], '') : '';
+        return m && k ? escapeHtml(m[1] + m[2] + m[3]) + k + (/^[。、]/.test(m[4]) ? '' : ' ') + escapeHtml(m[4]) : escapeHtml(note);
+    }
     // what a wrong choice of the meaning question means: from the question's 解説 (ゆるむ＝…) or the word notes
     function tutorWordNote(x, orig, qid) {
         var q = qid ? findQuestion(qid) : null, ex = q ? explainFor(q) : null, hit = '';
@@ -17008,7 +17021,7 @@
                 var long = plainWord(full).replace(/\s/g, '') === rt.replace(/\s/g, ''), same = me && bare(me.n) === bare(rt);          // (the answer is the sentence itself, or the word itself: said once)
                 var opts = kaOpts(X.opts.map(function(o, k) {
                     if (o.ok || (!o.note && k !== pickK)) return null;
-                    var w = plainOpt(o); return { n: CIRCLED[k], mine: k === pickK, w: escapeHtml(w) + (t.kind !== 'v' && (X.qex || X.g && X.g.t === 'cloze') ? kaGko(w, X.g ? X.g.key : X.q ? X.q.id : t.b >= 0 ? t.qid + '_' + t.b : t.qid) : X.q ? kaVko(X.q.type, w, X.q.id + '_' + k) : ''), note: X.q ? vkoNote(X.q.type, eoSplit(w, o.note || '')[1], X.q.id + '_' + k) : escapeHtml(eoSplit(w, o.note || '')[1]) };
+                    var w = plainOpt(o); return { n: CIRCLED[k], mine: k === pickK, w: escapeHtml(w) + (t.kind !== 'v' && (X.qex || X.g && X.g.t === 'cloze') ? kaGko(w, X.g ? X.g.key : X.q ? X.q.id : t.b >= 0 ? t.qid + '_' + t.b : t.qid) : X.q ? kaVko(X.q.type, w, X.q.id + '_' + k) : t.kind === 'v' ? tutorKoOf(t, X.fmt, w) : ''), note: X.q ? vkoNote(X.q.type, eoSplit(w, o.note || '')[1], X.q.id + '_' + k) : t.kind === 'v' && /^(?:use|def)$/.test(X.fmt) ? tutorKoNote(o.note || '') : escapeHtml(eoSplit(w, o.note || '')[1]) };
                 }).filter(Boolean));
                 h = kaCard(kaTop(ok, '', say ? '<button class="speak-btn tt-say" data-say="' + escapeHtml(say) + '">' + VP_ICON + ' 読む</button>' : '') + (same && me.r ? '<div class="tt-nofuri">' : '<div>') + kaAns(CIRCLED[rk], long ? full : escapeHtml(rt), same ? (me.r ? escapeHtml(me.r) : '') + (me.lv || '') : '') + '</div>' +
                     (same ? '<div class="ka-why">' + mean + '</div>' : '') + kaWhy(X.qex && X.qex.point ? escapeHtml(plainWord(X.qex.point)) : '') + (full && !long ? kaPart('正しい文', '<div class="ka-full gx-ext">' + full + '</div>') : '') + opts[0] + (same ? '' : self) + opts[1] + pair + foot);
