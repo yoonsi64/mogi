@@ -5329,3 +5329,7 @@ html.dark #quiz-footer #next-btn, html.dark .gx-qz-footer .gx-next, html.dark .m
 /* in a horizontal text the line stands over every label after the first (A | B, 相談者 | 回答者A | 回答者B), as wide as the page */
 .reading-box:not(.vertical) p.ab-label ~ p.ab-label, .reading-box .notice p.ab-doc { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-light); }
 .reading-box.passage-lined:not(.vertical) p.ab-label ~ p.ab-label, .reading-box.passage-lined .notice p.ab-doc { margin-right: -24px; }
+/* the letter over a part of a text, A | B | C: in a box, upright in a vertical text too */
+.reading-box p.ab-box { margin-bottom: 0.45em; line-height: 1.6; } .reading-box.vertical p.ab-box { margin: 0 0 0 0.35em; }
+.reading-box .ab-box > span { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 1.5em; height: 1.5em; border: 1.3px solid currentColor; border-radius: 2px;
+    writing-mode: horizontal-tb; -webkit-writing-mode: horizontal-tb; text-indent: 0; font: normal 1em/1 var(--mincho); color: var(--text-main); }

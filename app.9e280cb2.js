@@ -12923,12 +12923,18 @@
     // ---------- The box of a passage ----------
     // A vertical text is scrolled sideways inside its box; the box fades at the side where more text is (vFade). One with an A and a B
     // (統合理解) is two boxes, one under the other, each scrolled by itself.
+    // the A, B, C over its parts: the letter in a box (.ab-box); a label in words (相談者：) stays as it is
+    function abBoxes(html) {
+        return html.replace(/<p class="(ab-label|notice-h(?: ab-doc)?)">\s*(?:<span class="upright">)?\s*([A-DＡ-Ｄ])\s*(?:<\/span>)?\s*<\/p>/g, function(m, cls, c) {
+            return '<p class="' + cls + ' ab-box"><span>' + c.normalize('NFKC') + '</span></p>';
+        });
+    }
     function readingBoxHtml(html, vertical, lined) {
         var cls = 'reading-box' + (lined ? ' passage-lined' : '') + (vertical ? ' vertical' : '');
-        if (!vertical) return '<div class="' + cls + '">' + html + '</div>';
+        if (!vertical) return '<div class="' + cls + '">' + abBoxes(html) + '</div>';
         var part = html.split(/(?=<p class="ab-label")/);
         if (part.length > 1 && part[0].indexOf('ab-label') < 0) part.splice(0, 2, part[0] + part[1]);
-        part = part.map(function(h) { return '<div class="v-wrap"><div class="' + cls + '">' + h + '</div></div>'; });
+        part = part.map(function(h) { return '<div class="v-wrap"><div class="' + cls + '">' + abBoxes(h) + '</div></div>'; });
         return part.length > 1 ? '<div class="reading-rows">' + part.join('') + '</div>' : part[0];
     }
     function vFade(box) {          // --fl, --fr: how much of the fade there is at the left and at the right (0 at the end of the text)

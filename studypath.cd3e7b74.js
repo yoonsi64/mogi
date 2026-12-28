@@ -1415,7 +1415,7 @@ window.MogiStudyPath = (function() {
         q = findQuestion(c.id); var cn = mockNotes(q.passage, q);
         return { type: '読解 - ' + qTypeName(q), dir: q.direction || getLib(q.lib).direction || directions[q.type] || '',
             body: (c.no ? '<div class="passage-tag">問' + c.no + ' / ' + (c.of || 3) + (c.no > 1 ? '　<span class="passage-tag-sub">前の問題と同じ文章です</span>' : '') + '</div>' : '') + (q.intro ? '<div class="reading-intro">' + q.intro + '</div>' : '') +
-                '<div class="reading-box passage-lined">' + cn.html + '</div>' + cn.notesHtml + '<div class="sentence question-text"><span class="sentence-text">' + q.sentence + '</span></div>',
+                readingBoxHtml(cn.html, q.vertical, true) + cn.notesHtml + '<div class="sentence question-text"><span class="sentence-text">' + q.sentence + '</span></div>',
             opts: q.options, labels: q.options.map(function(o, i) { return optLabel(q, i); }), right: q.correct };
     }
     function testIntro() {
@@ -1464,6 +1464,7 @@ window.MogiStudyPath = (function() {
             '<div class="options">' + q.opts.map(function(o, k) { return '<button class="option-btn" data-k="' + k + '"><span class="option-prefix">' + (q.labels ? q.labels[k] : CIRCLED[k]) + '</span><span class="option-text">' + o + '</span></button>'; }).join('') +
             '<button class="option-btn sp-dk" data-k="-1"><span class="option-text">わからない</span></button></div>' +
             (tBack && tBack.n === at ? '<button class="sp-tb">ひとつ前の答えを取り消す</button>' : '') + '</div>');
+        refreshLineNumbers();
         // the last answer taken back: its question again (the one now on the screen is not asked; another comes after it)
         on('.sp-tb', function() { var B = tBack; tBack = null; T.resp.length = B.n - 1; T.cur = B.cur; T.fin = B.fin; tSave(T); tDraw(T); });
         quizContainer.querySelectorAll('.sp-pt .option-btn').forEach(function(b) { b.addEventListener('click', function() {
