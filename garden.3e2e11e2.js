@@ -7808,60 +7808,78 @@ function shishiWinterAng(g,t){var d=t-(g.shTap===undefined?-1e9:g.shTap);return 
 function shishiFull(u){   // how high the water stands in it: up to the lip while it fills; when it tips, no higher than the lip lets it; then empty
 var T=shishiTube(SHR),y0=T.a[1]+T.D[1]*0.235*SHK-T.g.r*0.7,y1=T.lip[1]-0.004;
 if(u<7.2)return lerp(y0,y1,Math.pow(u/7.2,0.72));if(u<7.62)return Math.min(y1,shishiTube(shishiAngleU(u)).lip[1]+0.03*(1-(u-7.2)/0.42));return null;}
-function shishiPourQ(u){return u<7.52||u>8.06?0:Math.min(1,(u-7.52)/0.05)*Math.pow(1-(u-7.52)/0.54,0.95);}   // how much runs out at that moment
 // (seen over the tube's cut, the water inside it shows only through the opening; seen from the other side it all goes behind the tube: the caller
 // draws it first then. So it never shows through the bamboo)
 function shishiOver(T){return(CAM.x-T.c[0])*T.n[0]+(CAM.y-T.c[1])*T.n[1]>0;}
+// falling water, painted as what it is: many small bits of it, each drawn out by its speed, run together into one skin; what shows is the garden
+// behind bent through that skin, the sky on its sloping sides, the sun on its edges, and white where air is beaten into it
+var SHBG=null;   // (the finished picture round the 鹿威し, to look at through the water)
+function flowField(ctx,x0,y0,x1,y1){
+var M=ctx.getTransform(),sc=Math.abs(M.a)||1,X0=Math.floor(x0*sc+M.e)-2,Y0=Math.floor(y0*sc+M.f)-2,w=Math.ceil(x1*sc+M.e)+2-X0,h=Math.ceil(y1*sc+M.f)+2-Y0;X0=Math.max(-4,X0);Y0=Math.max(-4,Y0);w=Math.min(w,ctx.canvas.width+8);h=Math.min(h,ctx.canvas.height+8);if(!(w>1&&h>1&&w*h<1.2e6))return null;
+var q=w*h<30000?2:1,W2=w*q,H2=h*q,T=new Float32Array(W2*H2),A=new Float32Array(W2*H2),s=sc*q,ox=(M.e-X0)*q,oy=(M.f-Y0)*q,any=false;
+function add(x,y,r,t,f){   // a bit of water: its place and radius on the screen, how thick, how full of air
+var px=x*s+ox,py=y*s+oy,R=r*s,k=1;if(R<0.85){k=R/0.85;k=k*Math.sqrt(k);R=0.85;}t*=k;var e=R*1.9,i0=Math.max(0,Math.floor(px-e)),i1=Math.min(W2-1,Math.ceil(px+e)),j0=Math.max(0,Math.floor(py-e)),j1=Math.min(H2-1,Math.ceil(py+e)),iv=1/(R*R);
+for(var j=j0;j<=j1;j++)for(var i=i0;i<=i1;i++){var dx=i+0.5-px,dy=j+0.5-py,d=1-(dx*dx+dy*dy)*iv*0.28;if(d<=0)continue;d=d*d*d*t;var o=j*W2+i;T[o]+=d;A[o]+=d*f;}any=true;}
+function streak(p,p2,r,t,f){var dx=p2.x-p.x,dy=p2.y-p.y,n=Math.max(1,Math.min(14,Math.ceil(Math.hypot(dx,dy)*s/Math.max(0.9,r*s*0.8)))),i;t/=Math.sqrt(n);for(i=0;i<=n;i++)add(p.x+dx*i/n,p.y+dy*i/n,r,t,f);}
+function paint(lt,night){
+if(!any)return;var im=new ImageData(W2,H2),D=im.data,sky=night?[84,104,150]:mulc([204,220,234],lt),wh=night?[158,178,220]:mulc([255,254,249],lt),B=SHBG,o=[0,0,0],i,j,c,lx=LS[0]||0.7,ly=LS[1]||-0.7;
+if(SHT){sky=sky.map(function(v,n){return v*lerp(1,SHT.m[n],0.5)+SHT.a[n]*0.4;});wh=wh.map(function(v,n){return v*lerp(1,SHT.m[n],0.5)+SHT.a[n]*0.4;});}
+for(j=1;j<H2-1;j++)for(i=1;i<W2-1;i++){var p=j*W2+i,t=T[p];if(t<0.03)continue;
+var gx=(T[p+1]-T[p-1])*0.5,gy=(T[p+W2]-T[p-W2])*0.5,gm=Math.sqrt(gx*gx+gy*gy),k=1.5/(1+gm*1.6)*q,nx=-gx*k,ny=-gy*k,nm=Math.min(1,Math.sqrt(nx*nx+ny*ny)),a=1-Math.exp(-t*2.1),f=clamp(A[p]/t),sp=clamp((nx*lx+ny*ly-0.2)*1.9),fr=nm*nm*0.5,bk=B?0.66:0;
+if(B){var bx=((i+0.5-nx*3.2*q-ox)/s-B.x)*B.s|0,by=((j+0.5-ny*3.2*q-oy)/s-B.y)*B.s|0;bx=bx<0?0:bx>=B.w?B.w-1:bx;by=by<0?0:by>=B.h?B.h-1:by;c=(by*B.w+bx)*4;o[0]=B.d[c];o[1]=B.d[c+1];o[2]=B.d[c+2];}else{o[0]=sky[0]*0.7;o[1]=sky[1]*0.7;o[2]=sky[2]*0.7;}
+var th=clamp(t*0.55),wt=clamp(f*0.95);p*=4;
+for(c=0;c<3;c++){var v=lerp(o[c],sky[c],0.08+0.16*th+fr*0.9);v=lerp(v,wh[c],wt);D[p+c]=v+wh[c]*sp*0.55*(1-wt*0.7);}
+D[p+3]=255*a*(B?1:0.7)*(0.9+0.1*wt);}
+var cv=mkCanvas(W2,H2);cv.getContext('2d').putImageData(im,0,0);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(cv,0,0,W2,H2,X0,Y0,w,h);ctx.restore();cv.width=0;}
+return{add:add,streak:streak,paint:paint,sc:s};
+}
 function shishiWater(ctx,g,ts,T,wat,still,night){
-var S=T.g,m=S.m,lt=g.tint,F0=g.F,wcl=night?[150,172,214]:mulc([238,246,250],lt),deep=night?[60,80,112]:mulc([120,150,160],lt),i,j,t=ts;
-var kB=P(S.spout[0],0.6,S.pivot[2]).k,G9=9.8;
+var S=T.g,m=S.m,lt=g.tint,F0=g.F,wcl=night?[150,172,214]:mulc([238,246,250],lt),deep=night?[60,80,112]:mulc([120,150,160],lt),i,j,t=ts,G9=9.8;
 // the thread that runs from the pipe: falling, drawn out thinner, till the bamboo, the water in it or the pond stops it
 var s0=S.pipe.lip.slice(),v0=0.26*m,pts=[],hit=null,tt=0,x,y,z;
 for(i=0;i<60;i++){tt=i*0.0085;x=s0[0]+v0*tt;y=s0[1]-G9/2*tt*tt;z=lerp(s0[2],S.pivot[2],clamp(tt/0.2));
 var rx=x-T.a[0],ry=y-T.a[1],s=rx*T.D[0]+ry*T.D[1],h=rx*T.U[0]+ry*T.U[1],f=(x-T.c[0])*T.n[0]+(y-T.c[1])*T.n[1];
 if(s>-0.01&&s<S.len0+S.len1&&Math.abs(h)<S.r){if(f>0){if(wat!==null&&wat!==undefined&&y<wat+0.004)hit='water';}else{if(h>S.r*0.55)hit='skin';else if(wat!==null&&wat!==undefined&&y<wat+0.004)hit='water';else if(h<-S.r*0.3||pts.inn&&h<pts.inn-0.022)hit='in';else if(pts.inn===undefined)pts.inn=h;}}
 if(y<=WL){y=WL;hit='pond';}
-var p=P(x,y,z);p.inn=s>-0.02&&s<S.len0+S.len1&&Math.abs(h)<S.r*1.02&&f<=0&&hit!=='skin'||f<=0.004&&hit==='water';p.w=0.0074*Math.pow(1+2.2*tt*6,-0.3);pts.push(p);if(hit)break;}
-function band(P0,w,col,al){   // a ribbon of water along points on the screen
-if(P0.length<2)return;var A=[],B=[];for(i=0;i<P0.length;i++){var a=P0[Math.max(0,i-1)],b=P0[Math.min(P0.length-1,i+1)],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,ww=Math.max(0.16,P0[i].w*P0[i].k*w);A.push([P0[i].x-dy/l*ww,P0[i].y+dx/l*ww]);B.push([P0[i].x+dy/l*ww,P0[i].y-dx/l*ww]);}
-ctx.beginPath();A.concat(B.reverse()).forEach(function(q,k){if(k)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1]);});ctx.closePath();ctx.fillStyle=wrgb(col,al);ctx.fill();}
-pts.forEach(function(p,q){var wob=still?0:Math.sin(q*0.55-t*21)*0.0011*Math.min(1,q/14);p.x+=wob*p.k;});
+var p=P(x,y,z);p.inn=s>-0.02&&s<S.len0+S.len1&&Math.abs(h)<S.r*1.02&&f<=0&&hit!=='skin'||f<=0.004&&hit==='water';p.t=tt;pts.push(p);if(hit)break;}
 var nI=pts.length;for(i=0;i<pts.length;i++)if(pts[i].inn){nI=i;break;}
-function thread(Q){band(Q,1,deep,0.42);band(Q.map(function(p){return{x:p.x+LS[0]*0.0022*p.k,y:p.y,w:p.w,k:p.k};}),0.45,wcl,0.86);}
-thread(pts.slice(0,nI));
+var e=pts[pts.length-1],k0=pts[0].k,bx=[1e9,1e9,-1e9,-1e9];pts.forEach(function(p){bx=[Math.min(bx[0],p.x),Math.min(bx[1],p.y),Math.max(bx[2],p.x),Math.max(bx[3],p.y)];});
+function thread(Q){   // (smooth where it leaves the pipe; lower down it swells and thins, and its swellings fall with it)
+var F9=flowField(ctx,bx[0]-0.08*k0,bx[1]-0.03*k0,bx[2]+0.08*k0,bx[3]+0.04*k0);if(!F9||!Q.length)return;var n=Q.length-1,st=Math.max(2,Math.ceil(Math.hypot(Q[n].x-Q[0].x,Q[n].y-Q[0].y)*F9.sc*0.9));
+for(i=0;i<=st;i++){var f=i/st*n,a=Math.min(n,Math.floor(f)),b=Math.min(n,a+1),r=f-a,q={x:lerp(Q[a].x,Q[b].x,r),y:lerp(Q[a].y,Q[b].y,r),k:Q[a].k,t:lerp(Q[a].t,Q[b].t,r)},ma=still?q.t*7:t-q.t,sw=NZ.n2(ma*34,2.5)-0.5,s2=NZ.n2(ma*19+7,8.5)-0.5,gr=clamp(q.t/0.16),w=0.0062*Math.pow(1+q.t*11,-0.3)*(1+sw*1.1*gr);
+F9.add(q.x+(s2*0.009*gr+Math.sin(ma*41)*0.0012)*q.k,q.y,Math.max(0.0026,w)*q.k,0.85*(1+sw*0.7*gr),0.1+0.34*gr*clamp(0.5+s2*2));}
+F9.paint(lt,night);}
+thread(pts.slice(0,nI+(nI<pts.length?1:0)));
 var isIn=nI<pts.length&&shishiOver(T);if(isIn){ctx.save();ctx.beginPath();for(i=0;i<=32;i++){var th=i/32*TAU,ri=S.r*0.79,sc9=0.82*Math.cos(th)*ri/0.572,mp=P(T.c[0]+T.U[0]*Math.cos(th)*ri+T.D[0]*sc9,T.c[1]+T.U[1]*Math.cos(th)*ri+T.D[1]*sc9,T.c[2]+Math.sin(th)*ri);if(i)ctx.lineTo(mp.x,mp.y);else ctx.moveTo(mp.x,mp.y);}ctx.clip();}   // (the opening)
 if(nI<pts.length)thread(pts.slice(Math.max(0,nI-1)));
-if(!still){ctx.fillStyle=wrgb([255,255,255],night?0.35:0.8);for(j=0;j<5;j++){var fa=((j*0.217+t*2.6)%1),q=pts[Math.min(pts.length-1,Math.floor(Math.pow(fa,0.55)*(pts.length-1)))];ctx.beginPath();ctx.ellipse(q.x+LS[0]*0.002*q.k,q.y,0.0028*q.k,0.009*q.k,0,0,TAU);ctx.fill();}}
-var e=pts[pts.length-1];
-if(hit==='water'||hit==='pond'||hit==='in'){var sq=Math.max(0.35,gfs(S.spout[0],0.6,S.pivot[2]));for(j=0;j<2;j++){var rr=still?0.5:((t*2.3+j*0.5)%1);ctx.strokeStyle=wrgb(wcl,0.65*(1-rr));ctx.lineWidth=Math.max(0.18,0.004*e.k);ctx.beginPath();ctx.ellipse(e.x,e.y,(0.01+rr*(hit==='pond'?0.09:0.026))*e.k,(0.01+rr*(hit==='pond'?0.09:0.026))*e.k*sq,0,0,TAU);ctx.stroke();}}
-if(!still){for(j=0;j<(hit==='skin'?9:4);j++){var ph=(t*3.1+j*0.37)%1,sd=Math.floor(t*3.1+j*0.37)*7+j,vx=(hash2(sd,j)-0.5)*(hit==='skin'?0.9:0.36),vy=0.35+hash2(sd,j+9)*(hit==='skin'?0.75:0.4),ta=ph*0.16;if(hit==='in')continue;ctx.fillStyle=wrgb(wcl,0.8*(1-ph));ctx.beginPath();ctx.arc(e.x+vx*ta*e.k,e.y-(vy*ta-G9/2*ta*ta)*e.k*0.85,Math.max(0.16,0.0042*e.k),0,TAU);ctx.fill();}}
+if(hit==='water'||hit==='pond'||hit==='in'){var sq=Math.max(0.35,gfs(S.spout[0],0.6,S.pivot[2]));for(j=0;j<2;j++){var rr=still?0.5:((t*2.3+j*0.5)%1);ctx.strokeStyle=wrgb(wcl,0.5*(1-rr));ctx.lineWidth=Math.max(0.18,0.004*e.k);ctx.beginPath();ctx.ellipse(e.x,e.y,(0.01+rr*(hit==='pond'?0.09:0.026))*e.k,(0.01+rr*(hit==='pond'?0.09:0.026))*e.k*sq,0,0,TAU);ctx.stroke();}}
+if(!still&&hit!=='in'){var F8=flowField(ctx,e.x-0.12*e.k,e.y-0.12*e.k,e.x+0.12*e.k,e.y+0.06*e.k);if(F8){for(j=0;j<(hit==='skin'?10:5);j++){var ph=(t*3.1+j*0.37)%1,sd=Math.floor(t*3.1+j*0.37)*7+j,vx=(hash2(sd,j)-0.5)*(hit==='skin'?0.9:0.36),vy=0.35+hash2(sd,j+9)*(hit==='skin'?0.75:0.4),ta=ph*0.16,at=function(a){return{x:e.x+vx*a*e.k,y:e.y-(vy*a-G9/2*a*a)*e.k*0.85};};F8.streak(at(ta),at(ta+0.01),0.0036*e.k*(1-ph*0.5),0.75,0.4);}F8.paint(lt,night);}}
 if(isIn)ctx.restore();
 if(still)return;
-var u=shishiU(ts);
-// poured out: each bit of water flies on from the lip as it left it; together they make the sheet that falls
-var fly=function(tau,age){var an=tau<7.94?0.5:shishiAngleU(7.94+(tau-7.94)*0.5),Q=shishiTube(an),v=0.3+0.36*clamp((an+0.1)/0.6),vx=-Q.D[0]*v,vy=-Math.abs(Q.D[1])*v*0.8;return[Q.edge[0]+vx*age,Q.edge[1]+vy*age-G9/2*age*age,Q.edge[2]];};
-var land=fly(7.72,0.235),lx=land[0],lz=land[2],lw=F0.pond&&pondSDF(lx,lz)<0?WL:0.01;
-if(u>7.45&&u<8.5){
-var W=[],run=null,runs=[];
-for(i=0;i<=30;i++){var age=i/30*0.34,tau=u-age,qq=shishiPourQ(tau);if(qq<=0.02){run=null;continue;}var pq=fly(tau,age);if(pq[1]<lw){if(run){var last=run[run.length-1];}break;}var pp=Pa(pq);pp.w=(0.003+0.045*Math.pow(qq,0.75))*(1-0.35*clamp(age/0.12)+0.5*clamp((age-0.12)/0.2));pp.q=qq;pp.age=age;if(!run){run=[];runs.push(run);}run.push(pp);}
-runs.forEach(function(R){if(R.length>5)band(R,1,deep,0.38);if(R.length>5)band(R,0.9,wcl,0.26);
-for(j=0;j<5&&R.length>5;j++){var off=(j-2)/2*0.86;band(R.map(function(p,n){var w9=NZ.n2(j*5.1+p.age*16-u*13,j*3.3);return{x:p.x+(off+(w9-0.5)*0.5)*p.w*p.k,y:p.y,w:p.w*(0.02+0.3*w9*w9),k:p.k};}),1,j%2?[255,255,255]:wcl,night?0.45:0.7);}
-R.forEach(function(p,n){if(p.q>0.45||n%2)return;var z1=hash2(Math.round((u-p.age)*300),5),z2=hash2(Math.round((u-p.age)*300),9);ctx.fillStyle=wrgb(wcl,0.85);ctx.beginPath();ctx.ellipse(p.x+(z1-0.5)*0.07*p.k,p.y+(z2-0.5)*0.03*p.k,Math.max(0.17,0.005*p.k),Math.max(0.2,0.008*p.k),0,0,TAU);ctx.fill();});});
-}
-// where it falls: a burst of drops, foam that fades, rings going out
-var ta0=7.69,sqL=Math.max(0.2,gfs(lx,lw,lz)),lp=P(lx,lw,lz),kl=lp.k;
-if(u>ta0&&u<9.2){
-var fo=clamp((u-ta0)/0.12)*clamp(1-(u-8.2)/0.75);
-if(fo>0){for(j=0;j<16;j++){var fa2=j*2.4,fr=Math.sqrt((j+0.5)/16)*(0.05+0.075*clamp((u-ta0)/0.8)),wb=0.6+0.4*Math.sin(u*17+j*1.9);ctx.fillStyle=wrgb([255,255,255],(night?0.22:0.42)*fo*wb);ctx.beginPath();ctx.ellipse(lp.x+Math.cos(fa2)*fr*kl,lp.y+Math.sin(fa2)*fr*kl*sqL,0.017*kl*(0.6+wb*0.5),0.017*kl*sqL*(0.6+wb*0.5),0,0,TAU);ctx.fill();}}
-for(j=0;j<30;j++){var tb=ta0+hash2(j,3)*0.4,ag=u-tb,vu=0.8+hash2(j,5)*0.95,an2=hash2(j,7)*TAU,vh=0.12+hash2(j,11)*0.38;if(ag<0||ag>2*vu/G9)continue;var dp=P(lx+Math.cos(an2)*vh*ag,lw+vu*ag-G9/2*ag*ag,lz+Math.sin(an2)*vh*ag),dr=(0.0035+hash2(j,13)*0.0055)*dp.k;ctx.fillStyle=wrgb(wcl,0.9);ctx.beginPath();ctx.ellipse(dp.x,dp.y,Math.max(0.17,dr*0.8),Math.max(0.2,dr*1.15),0,0,TAU);ctx.fill();}
-if(lw===WL){for(j=0;j<3;j++){var ra=(u-ta0-j*0.2)/1.15;if(ra<=0||ra>=1)continue;var rmax=Math.min(0.42,-pondSDF(lx,lz)-0.02);if(rmax<0.05)break;var rk=0.05*kl,r2=Math.min(0.05+ra*0.4,rmax)*kl,cel=g.W/160;
+var u=shishiU(ts);if(u<7.4)return;
+// poured out: every bit leaves the lip as the bamboo tips, wherever the lip is at that moment, and flies on from there; the sheet draws together into
+// strands as it falls, and the strands into drops
+function off(tau){var an=shishiAngleU(tau),Q=shishiTube(an),Q2=shishiTube(shishiAngleU(tau+0.012)),v=0.12+0.7*clamp((an+0.05)/0.55);return{p:Q.edge,v:[-Q.D[0]*v+(Q2.edge[0]-Q.edge[0])/0.012*0.7,-Q.D[1]*v+(Q2.edge[1]-Q.edge[1])/0.012*0.7]};}
+var L0=off(7.72),lt9=0.24,lx=L0.p[0]+L0.v[0]*lt9,lz=L0.p[2],lw=F0.pond&&pondSDF(lx,lz)<0?WL:0.01,lp=P(lx,lw,lz),kl=lp.k,sqL=Math.max(0.2,gfs(lx,lw,lz));
+if(u<8.9){var hi=Pa(shishiTube(0.1).edge),FF=flowField(ctx,Math.min(lp.x,hi.x)-0.3*kl,hi.y-0.16*kl,Math.max(lp.x,hi.x)+0.3*kl,lp.y+0.14*kl);if(FF){
+var N=640,sh=1/62;
+for(i=0;i<N;i++){var h1=hash2(i,1),tau=7.475+0.55*Math.pow(h1,1.25),age=u-tau;if(age<=0||age>0.5)continue;
+var ql=1-Math.pow(h1,3),late=i%14===0,z0=(hash2(i,2)*2-1)*(0.62+0.38*hash2(i,3)),gn=Math.round(z0*2.4)/2.4,co=clamp(age/0.2),zz=lerp(z0,gn+0.12*(z0-gn),co*co*(3-2*co))*0.05*(1-0.3*clamp(age/0.12)),O=off(tau),gv=NZ.n2(tau*13+gn*7,gn*5+3)-0.5,vv=1+gv*0.3+(hash2(i,4)-0.5)*(late?0.5:0.05),jx=(hash2(i,5)-0.5)*(late?0.34:0.035),jy=(hash2(i,6)-0.5)*(late?0.5:0.05),jz=(hash2(i,7)-0.5)*(late?0.3:0.03);
+var at2=function(a){return[O.p[0]+(O.v[0]*vv+jx)*a,O.p[1]+(O.v[1]*vv+jy)*a-G9/2*a*a+0.004,O.p[2]+zz+jz*a];},a2=at2(age),b2=at2(Math.max(0,age-sh));if(a2[1]<lw){if(b2[1]<lw)continue;}
+var pa=Pa(a2),pb=Pa(b2),rr2=(late?0.0036+0.003*hash2(i,8):lerp(0.0112,0.0062,co)*(0.75+0.5*hash2(i,8))*(0.6+0.4*ql));FF.streak(pb,pa,rr2*pa.k,late?0.9:0.4*(1-0.2*co)*(0.55+0.9*NZ.n2(tau*21,z0*5+2)),clamp((late?0.25:0)+0.42*co*(NZ.n2(tau*24+3,gn*3+z0*4)-0.25)));}
+// where it falls: thrown up again in drops, and white with air
+var t0=7.73;
+if(u>t0){for(j=0;j<46;j++){var tb=t0+Math.pow(hash2(j,3),1.2)*0.46,ag=u-tb,cr=j%3===0,vu=cr?0.75+hash2(j,5)*0.35:0.55+hash2(j,5)*1.25,an2=hash2(j,7)*TAU,vh=cr?0.42+hash2(j,11)*0.16:0.08+hash2(j,11)*0.36;if(ag<0||ag>2*vu/G9)continue;var dpt=function(a){return P(lx+Math.cos(an2)*(0.02+vh*a),lw+vu*a-G9/2*a*a,lz+Math.sin(an2)*(0.02+vh*a));},d1=dpt(ag),d2=dpt(Math.max(0,ag-sh));FF.streak(d2,d1,(0.0028+0.0044*hash2(j,13)*hash2(j,14))*d1.k,0.95,0.35);}
+var fo=clamp((u-t0)/0.1)*clamp(1-(u-8.1)/0.7);
+if(fo>0.02)for(j=0;j<60;j++){var fa2=j*2.4+u*0.5*(j%2?1:-1),fr=Math.sqrt((j+0.5)/60)*(0.045+0.085*clamp((u-t0)/0.8)),wb=NZ.n2(u*9+j*3.7,j*1.3);if(wb<0.32+0.3*clamp((u-8)/0.6))continue;FF.add(lp.x+Math.cos(fa2)*fr*kl,lp.y+Math.sin(fa2)*fr*kl*sqL-0.004*kl*wb,(0.004+0.007*wb)*kl,0.7*fo*wb,0.55+0.4*wb);}}
+// the last drops from its lip
+for(j=0;j<6;j++){var td=8.12+j*0.13+0.03*j*j,ad=u-td;if(ad<0||ad>0.36)continue;var li=shishiTube(shishiAngleU(td)).edge,yy=li[1]-G9/2*ad*ad;if(yy<lw)continue;FF.streak(P(li[0],yy+G9*ad*sh,li[2]),P(li[0],yy,li[2]),0.0045*kl,0.95,0.2);}
+FF.paint(lt,night);}}
+if(u>7.7&&u<9.2&&lw===WL){for(j=0;j<3;j++){var ra=(u-7.73-j*0.2)/1.15;if(ra<=0||ra>=1)continue;var rmax=Math.min(0.42,-pondSDF(lx,lz)-0.02);if(rmax<0.05)break;var rk=0.05*kl,r2=Math.min(0.05+ra*0.4,rmax)*kl,cel=g.W/160;
 // (only over open water: not on a leaf, a stone or the bank)
 var ar=[],n9=40;for(i=0;i<=n9;i++){var a9=i/n9*TAU,qx=lp.x+Math.cos(a9)*r2,qy=lp.y+Math.sin(a9)*r2*sqL;ar.push([qx,qy,!g.wetPx||g.wetPx(qx,qy,true)&&g.wetPx(qx,qy+cel*0.5,true)]);}
 for(i=0;i<=n9;){if(!ar[i][2]){i++;continue;}var i9=i;while(i9<=n9&&ar[i9][2])i9++;if(i9-i<7)for(var j9=i;j9<i9;j9++)ar[j9][2]=false;i=i9;}
-[[deep,0.4,0.008*kl],[wcl,0.66,0]].forEach(function(c9){ctx.lineWidth=Math.max(0.22,0.011*kl*(1-ra*0.5));ctx.strokeStyle=wrgb(c9[0],c9[1]*(1-ra));ctx.beginPath();for(i=1;i<=n9;i++)if(ar[i][2]&&ar[i-1][2]){ctx.moveTo(ar[i-1][0],ar[i-1][1]+c9[2]);ctx.lineTo(ar[i][0],ar[i][1]+c9[2]);}ctx.stroke();});}}
-// the last drops from its lip
-for(j=0;j<4;j++){var td=8.2+j*0.21+0.05*j*j,ad=u-td;if(ad<0||ad>0.36)continue;var li=shishiTube(shishiAngleU(td)).edge,yy=li[1]-G9/2*ad*ad;if(yy<lw)continue;var d9=P(li[0],yy,li[2]);ctx.fillStyle=wrgb(wcl,0.9);ctx.beginPath();ctx.ellipse(d9.x,d9.y,Math.max(0.17,0.005*d9.k),Math.max(0.24,0.009*d9.k),0,0,TAU);ctx.fill();}
-}
+[[deep,0.4,0.008*kl],[wcl,0.5,0]].forEach(function(c9){ctx.lineWidth=Math.max(0.2,0.009*kl*(1-ra*0.5));ctx.strokeStyle=wrgb(c9[0],c9[1]*(1-ra));ctx.beginPath();for(i=1;i<=n9;i++)if(ar[i][2]&&ar[i-1][2]){ctx.moveTo(ar[i-1][0],ar[i-1][1]+c9[2]);ctx.lineTo(ar[i][0],ar[i][1]+c9[2]);}ctx.stroke();});}}
 }
 function drawAnchorLayer(ctx,g,t,still,sh){
 var F0=g.F,i,lt=g.tint,night=g.LIT.id==='night';
@@ -16131,8 +16149,8 @@ if(w<2||h<2)return;
 shc=shc||mkCanvas(2,2);sizeCanvas(shc,w,h);shc.X0=X0;shc.Y0=Y0;shc.on=true;
 var x=shc.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,w,h);
 g.wetPx=isWater;
-SHT=shishiTone(g);x.setTransform(sc,0,0,sc,-X0,-Y0);
-try{drawAnchorLayer(x,g,t,still,true);shishiSharp(g,t,still,bu);}finally{SHT=null;}
+SHT=shishiTone(g);SHBG=g.SEA.cold?null:shishiBg(g,bu);x.setTransform(sc,0,0,sc,-X0,-Y0);
+try{drawAnchorLayer(x,g,t,still,true);shishiSharp(g,t,still,bu);}finally{SHT=SHBG=null;}
 if(!cur.occ)return;
 if(!shOcc||shOcc.src!==cur.occ||shOcc.X0!==X0||shOcc.Y0!==Y0||shOcc.c.width!==w||shOcc.c.height!==h){
 var mc=mkCanvas(w,h),mx=mc.getContext('2d'),r=cur.occ.width/fv.width;mx.imageSmoothingEnabled=true;mx.imageSmoothingQuality='high';
@@ -16149,6 +16167,9 @@ var a=mkCanvas(w,h),b=mkCanvas(w,h),ax=a.getContext('2d',{willReadFrequently:tru
 var A=ax.getImageData(0,0,w,h).data,B=bx.getImageData(0,0,w,h).data,o={m:[1,1,1],a:[0,0,0],d:0},n=0;
 for(c=0;c<3;c++){var u=[],v=[];for(i=0;i<A.length;i+=4)if(A[i+3]>250){u.push(A[i+c]);v.push(B[i+c]);}if(u.length<8)return null;u.sort(function(q,z){return q-z;});v.sort(function(q,z){return q-z;});var uu=u[u.length>>1]||1,vv=v[v.length>>1];o.d=Math.max(o.d,Math.abs(vv-uu));if(vv<uu)o.m[c]=clamp(vv/uu,0.2,1);else o.a[c]=Math.min(70,vv-uu);}
 a.width=b.width=0;o.k=o.m.concat(o.a).map(function(v){return v.toFixed(2);}).join();return(cur.shTone=o.d>7?o:null);}catch(e){return null;}
+}
+function shishiBg(g,bu){   // the finished picture round it, kept small, for the water to bend
+if(cur.shBg!==undefined)return cur.shBg;cur.shBg=null;try{var I=cur.img,f=I.width/g.W,s=Math.min(f,6),w=Math.ceil((bu[2]-bu[0])*s),h=Math.ceil((bu[3]-bu[1])*s),c=mkCanvas(w,h),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(I,bu[0]*f,bu[1]*f,w/s*f,h/s*f,0,0,w,h);cur.shBg={d:x.getImageData(0,0,w,h).data,w:w,h:h,x:bu[0],y:bu[1],s:s};c.width=0;}catch(e){}return cur.shBg;
 }
 function shishiSharp(g,t,still,bu){
 if(!cv.width||cv.width<fv.width*1.15){if(svOn){svOn=false;sv.style.display='none';}return;}
