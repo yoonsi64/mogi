@@ -12957,7 +12957,7 @@
     function addLineNumbers(box) {
         if (!box || !box.isConnected) return;
         box.querySelectorAll('.line-no').forEach(function(n) { n.remove(); });
-        var skip = 'rt, rp, .reading-source, .notice-date, .notice-title, .notice-table, .notice-from, .mail-head, .line-no, .mk-note-mk';
+        var skip = 'rt, rp, .reading-source, .notice-date, .notice-title, .notice-table, .notice-from, .mail-head, .line-no, .mk-note-mk, .ab-label, .ab-box';          // (the label of a part is no line of it)
         // vertical when the box is, or when all of its text is set vertically (e.g. a 縦書き letter inside a normal box):
         // then the lines are columns, numbered right to left along the top
         var vertical = box.classList.contains('vertical');
@@ -12989,9 +12989,12 @@
             }
         }
         lines.sort(function(a, b) { return vertical ? b - a : a - b; });
-        var br = box.getBoundingClientRect();
-        lines.forEach(function(pos, idx) {
-            var num = idx + 1;
+        var br = box.getBoundingClientRect(), num = 0;
+        // the parts of a text (A | B | C) are counted each from 1 (the parts of a vertical one have a box each)
+        var from = vertical ? [] : [].map.call(box.querySelectorAll('.ab-label, .ab-box'), function(l) { return l.getBoundingClientRect().top; }).sort(function(a, b) { return a - b; });
+        lines.forEach(function(pos) {
+            while (from.length && pos > from[0]) { from.shift(); num = 0; }
+            num++;
             if (num !== 1 && num % 5 !== 0) return;
             var el = document.createElement('span');
             el.className = 'line-no';
