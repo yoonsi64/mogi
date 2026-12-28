@@ -5266,13 +5266,14 @@ html.dark .ka::before { background-image: var(--ka-pat-d); }
 #quiz-container .ka + .reading-speed { margin-top: 16px; }
 
 /* ===== 答えを取り消す: ↶ beside 次の問題へ once a question is answered (ansBtn) ===== */
-.ans-undo { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 52px; min-height: 52px; margin: 0; padding: 0; border: 1px solid var(--border-light); border-radius: 10px; background: var(--bg-paper); color: var(--text-main); cursor: pointer; }
+.ans-undo { --ai: #24507f; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 52px; min-height: 52px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--ai); cursor: pointer; }
+html.dark .ans-undo { --ai: #8fb8e6; }
 .ans-undo[hidden] { display: none; }
-.ans-undo svg { width: 24px; height: 24px; }
-.ans-undo:active { background: var(--surface-2); }
+.ans-undo svg { width: 28px; height: 28px; }
+.ans-undo:active { background: color-mix(in srgb, var(--ai) 9%, transparent); }
 .gx-qz-footer { gap: 8px; }
-.mk-foot .ans-undo { flex: none; width: 46px; min-height: 46px; border-color: var(--border-dark); border-radius: 0; }
-.tt-foot .ans-undo { position: absolute; left: 0; top: 0; z-index: 1; display: flex; width: 60px; min-height: 60px; margin: 0; padding: 0; border: 0; background: none; color: var(--ai); }
+.mk-foot .ans-undo { flex: none; width: 48px; min-height: 46px; border: 0; background: none; color: var(--ai); }
+.tt-foot .ans-undo { position: absolute; left: 6px; top: 0; z-index: 1; display: flex; width: 60px; min-height: 60px; margin: 0; padding: 0; border: 0; background: none; color: var(--ai); }
 .ans-tb { min-height: 40px; margin: -10px 0; padding: 0 6px; border: 0; background: none; color: var(--active-blue); font: inherit; font-weight: bold; cursor: pointer; }
 /* ===== 単語: 一覧の先頭へ, far down the list ===== */
 .wl-top { position: fixed; right: 16px; bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--border-light); border-radius: 10px; background: var(--bg-paper); color: var(--text-main); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity 0.18s, transform 0.18s, visibility 0s 0.18s; cursor: pointer; }

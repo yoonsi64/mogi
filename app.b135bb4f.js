@@ -485,7 +485,7 @@
         if (!done) return;
         if (activeDeck) localStorage.setItem('jlptWordList', JSON.stringify(myWordList)); else saveWordList();
     }
-    var ANS_ICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5L3.5 9l4 4M4 9h7.5a4.5 4.5 0 0 1 0 9H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var ANS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.6V11h7.4M4.4 10.6l4.2-4.2a5.8 5.8 0 0 1 8.2 8.2L10.4 21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     function ansBtn(show) { return '<button class="ans-undo" aria-label="答えを取り消す" title="答えを取り消す"' + (show ? '' : ' hidden') + '>' + ANS_ICON + '</button>'; }
     // an answered blank's sheet says it cannot be changed; the one answered last can still be taken back
     function ansNotice(can) { return '<div class="popup-notice">' + (can ? '解答済みです。<button class="ans-tb">この答えを取り消す</button>' : '解答済みのため、選択肢は変更できません。') + '</div>'; }
