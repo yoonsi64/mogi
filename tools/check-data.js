@@ -15,6 +15,8 @@
 //     (tools/word-types.js fills in the missing ones)
 //   - an entry of wordDefinitions has a Japanese meaning (jp), and its reading (r), where it has one, in ひらがな
 //   - every question of the 文字・語彙クイズ (wordbank.*.js) rests on a card of a word book and has all the app shows for it
+//   - a word of two readings (tworead.*.js): readings in ひらがな, the usual one first and without a pattern, the others with one,
+//     a Korean meaning wherever there is a Japanese one, no word twice
 //   - 君 without furigana after a word in kanji: a name must be in KUN_NAME (app.*.js), or the voice may say きみ for くん;
 //     any other word (主君, 今日君に) goes into KUN_NOT below
 // 漢検 questions (types starting with "Kanken") carry their explanation in q.note and are left out.
@@ -143,6 +145,19 @@ Object.keys(WD).forEach(w => {
       });
     });
   }
+}
+{
+  const src = fs.readFileSync(file('tworead'), 'utf8'), w = {}; vm.runInNewContext(src, { window: w });
+  const T = w.MOGI_TWO, keys = (src.match(/'[^'\n]+': \[\[/g) || []).map(k => k.slice(1, -5));
+  keys.filter((k, i) => keys.indexOf(k) !== i).forEach(k => out.push('tworead.*.js ' + k + ': there twice'));
+  for (const k in T) T[k].forEach((s, i) => {
+    const bad = m => out.push('tworead.*.js ' + k + ' ' + s[0] + ': ' + m);
+    if (!/^[ぁ-ゖー]+$/.test(s[0])) bad('the reading must be in ひらがな');
+    if (!i && s[3]) bad('the usual reading comes first and has no pattern');
+    if (i && !s[3] && T[k].slice(0, i).every(x => x[0] !== s[0]) && k !== '世論') bad('the pattern that chooses it is missing');
+    if (!s[1] !== !s[2]) bad('the Japanese and the Korean meaning go together');
+    if (/~$/.test(k) && !s[4]) bad('its 辞書形 is missing');
+  });
 }
 // (the files that hold spoken text, as text: what stands before each 君 that has no furigana of its own)
 const KUN_NAME = vm.runInNewContext((/var KUN_NAME = (\/.*\/);/.exec(fs.readFileSync(file('app'), 'utf8')) || [])[1] || '/^/');

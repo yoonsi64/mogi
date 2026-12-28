@@ -401,12 +401,12 @@
         var e = list.find(function(x) { return normWord(x.word) === k; });
         if (e) { addWordPlace(e, q.id, place, ctx); }
         else {
-            var note = wordNote(word, q);
+            var note = wordNote(word, q, ctx);
             e = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), added: Date.now(), qid: q.id, source: place,
                   word: word, meaning: note.t || hint, furigana: '', fromMiss: 1, dictFor: word };
             if (note.f) e.dictForm = note.f; e.ko = note.k;
             if (reading && hasKanji(word)) { e.reading = reading; e.readingChecked = true; }
-            else { e.reading = localReading(word); e.readingChecked = !!e.reading || !hasKanji(word); }
+            else { e.reading = localReading(word, ctx, q); e.readingChecked = !!e.reading || !hasKanji(word); }
             if (ctx) e.context = ctx;
             list.push(e);
             showToast('「' + word + '」を単語帳に入れました');
@@ -4208,8 +4208,9 @@
     // then for its 辞書形; the 解説 of the question it was missed in; what the 解説 say about it as a choice; the same word written in かな or in
     // 漢字. The Korean is the one that stands beside that meaning, else a word book's.
     // { t: the meaning in Japanese, f: the 辞書形, k: the meaning in Korean }
-    function wordNote(word, q) {
+    function wordNote(word, q, ctx, has) {
         word = String(word || '').trim();
+        var two = twoPick(word, ctx, q, has);
         var d = dictionaryForm(word), f = d && (d.sure || hasKanji(word)) ? d.form : '', sure = !!(d && d.sure), t = '', kr = '', named = false, src = '';
         var use = function(x, xk) {          // (xk: the Korean that goes with x)
             x = String(x || '').trim(); if (isKorean(x)) { if (!kr) kr = x; return; }          // a word book's meaning
@@ -4222,6 +4223,11 @@
         };
         var N = q && q.notes, dict = function(w) { if (w && wordDefinitions.hasOwnProperty(w)) { var had = t, D = wordDefinitions[w].g && wordDefinitions[w].g.jp ? wordDefinitions[w].g : wordDefinitions[w]; use(D.jp, D.kr); if (!had && t) src = w; } };
         if (N) for (var k in N) if (k === word || k.replace(/[なするだ]$/, '') === word) use(N[k]);
+        if (two && two.F.own) {          // of two readings, the meaning of the one it has here
+            if (two.F.form || two.s[4]) { f = two.s[4] || two.F.form; if (f === word) f = ''; else sure = named = true; }
+            else if (two.F.key === word) f = '';          // (中でも is no form of 中る)
+            if (!t && two.s[1]) { t = two.s[1]; if (!kr) kr = two.s[2]; src = f || word; }
+        }
         dict(word);
         if (t && !named && /[うくぐすつぬぶむる]$/.test(word)) f = '';          // いれる has a meaning of its own: it is no form of いる
         if (f && /[てでただ]$/.test(noteTail(t, f).split('\n')[0]) && wordDefinitions.hasOwnProperty(f)) t = kr = '';          // 落ち込んで is there as 気分が沈んで（落ち込む）: 落ち込む's own meaning reads better
@@ -4273,6 +4279,8 @@
         e.dictFor = e.word; delete e.dictForm; delete e.dictAlts; delete e.dictChecked;
         var d = dictionaryForm(e.word), nf = noteForm(e.word, String(e.meaning || ''));
         if (nf && nf[0]) { e.dictForm = plainForm(nf[0]); return; }
+        var two = twoPick(e.word, e.context, e.qid ? findQuestion(e.qid) : null, toHiragana(e.reading || '')), tf = two && two.F.own ? two.s[4] || two.F.form : '';          // 行った: 行く or 行う
+        if (tf && tf !== e.word) { e.dictForm = tf; return; }
         if (!d || ownForm(e.word, e.meaning || e.ko) && !naStem(e.word)) return;
         if (d.sure) e.dictForm = d.form; else e.dictAlts = d.alts;          // (not a word the app knows: checkDictForms asks)
     }
@@ -4331,13 +4339,14 @@
                 m = noteTail(m, e.dictForm);
                 if (m !== String(was.meaning || '').trim()) e.meaning = m;
                 if (!e.meaning && !e.noNote || !e.ko && !e.noKo) {
-                    var wn = wordNote(e.word, e.qid ? findQuestion(e.qid) : null);
+                    var wn = wordNote(e.word, e.qid ? findQuestion(e.qid) : null, e.context, toHiragana(e.reading || ''));
                     if (!e.meaning && !e.noNote && wn.t) { e.meaning = wn.t; n.m++; if (!e.dictForm && wn.f) e.dictForm = wn.f; }
                     if (!e.ko && !e.noKo && wn.k) { e.ko = wn.k; n.k++; }
                 }
                 if (hasKanji(e.word)) {
                     var sure = !e.reading || first ? sureReadings(e.word) : [], rd = toHiragana(e.reading || '');
                     if (!sure.length && !e.reading && e.dictForm) sure = sureReadings(e.dictForm).map(function(r) { return readingFrom(e.word, e.dictForm, r); }).filter(Boolean);
+                    if (!e.reading && (rd = localReading(e.word, e.context, e.qid ? findQuestion(e.qid) : null))) sure = [rd].concat(sure);
                     if (!e.reading ? sure[0] || localReading(e.word) : sure.length && sure.indexOf(rd) < 0 && (e.word.length < 2 || !wordReadsAs(e.word, rd))) {
                         e.reading = sure[0] || localReading(e.word); e.furigana = ''; e.readingChecked = true; n.r++;
                     }
@@ -4990,8 +4999,14 @@
     function lookUpMeaning(word) { return sheetNote(word).t; }
     function sheetNote(word) {          // the meaning and 辞書形 the sheet puts in by itself
         var qid = wordSheetState && (wordSheetState.qid || null);
-        return wordNote(word, qid ? findQuestion(qid) : null);
+        var ent = findWordEntry(word); return wordNote(word, qid ? findQuestion(qid) : null, wsPlace(), ent && toHiragana(ent.reading || ''));
     }
+    // the word's place, for the sheet: in the text it was pressed in, or the sentence kept with it (that of a 文の組み立て is longer than the piece)
+    function wsPlace() {
+        var st = wordSheetState; if (!st) return ''; if (!st.text) return st.context || '';
+        return st.context && st.context.length > st.text.length ? st.context : { t: st.text, s: st.start, e: st.end };
+    }
+    function wsReads(word) { var st = wordSheetState || {}; return localReading(word, wsPlace(), st.qid ? findQuestion(st.qid) : null); }
 
     function renderWordSheet() {
         var st = wordSheetState;
@@ -5071,7 +5086,8 @@
         state.plainOrig = word; state.readingEdited = false;
         var ent0 = state.editId ? wordList.find(function(e) { return e.id === state.editId; }) : null;
         var rdBox = document.getElementById('word-sheet-reading');
-        rdBox.value = br ? toHiragana(br.reading) : (ent0 && ent0.reading) || localReading(word) || '';
+        rdBox.value = br ? toHiragana(br.reading) : (ent0 && ent0.reading) || wsReads(word) || '';
+        state.reading0 = rdBox.value;
         if (!br && ent0 && ent0.reading) state.readingOrig = ent0.reading;
         rdBox.hidden = true; document.getElementById('ws-reading-edit').hidden = false;
         document.getElementById('word-sheet-word').value = word;
@@ -5252,7 +5268,7 @@
         var raw = document.getElementById('word-sheet-word').value.trim(), hasBr = !!parseBracketFurigana(raw);
         row.hidden = hasBr || !hasKanji(raw);
         if (row.hidden) return;
-        if (!st.readingEdited && raw !== st.plainOrig) box.value = localReading(raw) || '';
+        if (!st.readingEdited) box.value = raw === st.plainOrig ? st.reading0 : wsReads(raw) || '';
         var rd = box.value.trim();
         show.innerHTML = rd ? '<span class="ws-reading-k">読み</span>' + furiganaHtml(raw, rd) : '<span class="ws-reading-k">読み</span><span class="ws-reading-auto">自動で調べます</span>';
     }
@@ -5362,9 +5378,11 @@
         word = String(word || '').trim(); if (!hasKanji(word)) return [];
         if (!posIds) posLoad();
         var out = [], add = function(r) { r = toHiragana(r); if (r && !hasKanji(r) && out.indexOf(r) < 0) out.push(r); };
+        var two = !inner || twoHas(word) ? twoFind(word) : null; if (two) two.L.forEach(function(s) { add(two.read(s)); });          // (the usual one first)
         (posRead[word] || []).forEach(add);
         if (wordDefinitions.hasOwnProperty(word)) add(wordDefinitions[word].r);
         if (!out.length && bookNotes().rd.hasOwnProperty(word)) add(bookNotes().rd[word]);
+        if (two) return out;
         if (word.length > 1) add(readingMap()[word]); else if (!out.length) readsAlone(word).forEach(add);
         if (out.length || inner) return out;
         var d = dictionaryForm(word);
@@ -5379,12 +5397,89 @@
     }
     // a second reading that is right too (QUIZ_ALSO and the word books)
     function wordReadsAs(word, rd) { if (!quizBits) quizBitsLoad(); var d = dictionaryForm(word); return [word].concat(d ? d.alts : []).some(function(w) { var A = quizBits.also[w]; return !!A && Object.keys(A).some(function(r) { return w === word ? r === rd : readingFrom(word, w, r) === rd; }); }); }
-    // Reading from what the app knows, or '' if some kanji are still unknown
-    function localReading(word) {
+    // ---- words written alike and read in two ways: 人気 is にんき in 人気のある店 and ひとけ in 人気のない道 (MOGI_TWO, tworead.*.js) ----
+    var TWO = window.MOGI_TWO || {}, twoMemo = Object.create(null);
+    var TWO_TAIL = /^(?:さん|な|だった|らしい|を|と|や|へ|から|まで|だけ|しか|より|だ|です|のは|のが|(?:が|は|も|に|の|で|では|には|とは|にも|でも)(?:な[いくかし][ぁ-ゖ]*|あ[るりっ][ぁ-ゖ]*|い[いくるた][ぁ-ゖ]*)?)$/;
+    function twoHas(w) { return Object.prototype.hasOwnProperty.call(TWO, w); }
+    // the row of a word: L its readings; at, n the part of the word that 〓 stands for in the patterns; own: the meanings are the word's own
+    // (not so in 人気のない or 100万人); form: the 辞書形 of an inflected one; read(s): the word's reading with the reading s of the row
+    function twoFind(word) {
+        word = String(word || '').trim(); if (!hasKanji(word)) return null;
+        if (word in twoMemo) return twoMemo[word];
+        var F = twoFind0(word); if (window.MogiSeg && !segLoading) twoMemo[word] = F;          // (the 辞書形 are surer once the app's words are there)
+        return F;
+    }
+    function twoFind0(word) {
+        var n, a, z, m;
+        if (twoHas(word)) return { L: TWO[word], key: word, at: 0, n: word.length, own: true, form: '', read: function(s) { return s[0]; } };
+        for (n = word.length; n > 0; n--) if (twoHas(word.slice(0, n) + '~')) {
+            z = word.slice(n); if (hasKanji(z)) return null;
+            return { L: TWO[word.slice(0, n) + '~'], key: word.slice(0, n), at: 0, n: n, own: true, form: '', read: function(s) { return s[0] + toHiragana(z); } };
+        }
+        if (!posIds) posLoad();
+        var d = dictionaryForm(word), f = d && [d.form].concat(d.alts || []).filter(function(x) { return twoHas(x) && readingFrom(word, x, TWO[x][0][0]); })[0];
+        if (f) {
+            for (n = 0; n < word.length && word[n] === f[n];) n++;
+            return { L: TWO[f], key: f, at: 0, n: n, own: true, form: f, read: function(s) { return readingFrom(word, f, s[0]); } };
+        }
+        if ((posRead[word] || []).length || wordDefinitions.hasOwnProperty(word) && wordDefinitions[word].r) return null;          // the whole is a word of its own: 主に, 人気者
+        if ((m = /^([0-9０-９][0-9０-９.,．，]*|[おご])(..+)$/.exec(word)) && twoHas(m[2]) && hasKanji(m[2])) return { L: TWO[m[2]], key: m[2], at: m[1].length, n: m[2].length, own: false, form: '', read: function(s) { return m[1] + s[0]; } };
+        for (n = word.length - 1; n > 0; n--) {
+            a = word.slice(0, n); if (!twoHas(a) || !TWO_TAIL.test(word.slice(n))) continue;
+            z = word.slice(n); return { L: TWO[a], key: a, at: 0, n: n, own: false, form: '', read: function(s) { return s[0] + toHiragana(z); } };
+        }
+        return null;
+    }
+    // what the question says itself, the answer of a 漢字読み or the furigana over the word: the reading, or ''
+    function twoAsked(F, word, q) {
+        var um = q.type === 'Kanji Reading' && q.options ? /<u>([\s\S]*?)<\/u>/.exec(q.sentence || '') : null;
+        if (um && plainWord(um[1]) === word) return toHiragana(plainWord(q.options[q.correct]));
+        var kj = (/^[^ぁ-ゖ]+/.exec(F.key) || [''])[0], tail = F.key.slice(kj.length), hit = {}, m, re = /<ruby>((?:[^<]|<rt>[^<]*<\/rt>|<rp>[^<]*<\/rp>)*?)<\/ruby>/g;
+        [q.sentence, q.passage].concat(q.options || []).forEach(function(t) {
+            if (typeof t !== 'string') return;
+            re.lastIndex = 0;
+            while ((m = re.exec(t))) {
+                if (plainWord(m[1]) !== kj) continue;
+                var r = toHiragana(m[1].replace(/<rp>[^<]*<\/rp>/g, '').replace(/[^<]*<rt>([^<]*)<\/rt>/g, '$1'));
+                F.L.forEach(function(s) { if (s[0].slice(s[0].length - tail.length) === tail && s[0].slice(0, s[0].length - tail.length) === r) hit[F.read(s)] = 1; });
+            }
+        });
+        var H = Object.keys(hit); return H.length === 1 ? H[0] : '';
+    }
+    // ctx: the sentence, or { t: a text, s, e: where the word stands in it }; has: a reading it has already.
+    // → { r: the reading, s: its row, F, sure: the question or the sentence says so }
+    function twoPick(word, ctx, q, has) {
+        var F = twoFind(word); if (!F) return null;
+        word = String(word).trim();
+        if (has && !F.L.some(function(s) { return F.read(s) === has; })) has = '';
+        var rd = has || (q ? twoAsked(F, word, q) : ''), L = rd ? F.L.filter(function(s) { return F.read(s) === rd; }) : F.L, i = -1, a = '', z = '', j;
+        if (!L.length) return { r: rd, s: [rd, '', ''], F: F, sure: true };
+        if (L.length > 1 && ctx) {
+            var at = -1, t = ctx;
+            if (typeof ctx === 'object') { t = ctx.t; at = ctx.s; }
+            else {          // where it stands by itself, if it does: 方 in 「その方が」, not in 方法
+                for (j = t.indexOf(word); j >= 0; j = t.indexOf(word, j + 1)) {
+                    if (at < 0) at = j;
+                    if (!(hasKanji(word[0]) && hasKanji(t[j - 1] || '')) && !(hasKanji(word[word.length - 1]) && hasKanji(t[j + word.length] || ''))) { at = j; break; }
+                }
+            }
+            var len = word.length;          // (堪える kept with 「涙を堪えながら」: the part that is there)
+            for (j = len - 1; at < 0 && j > 0 && hasKanji(word.slice(0, j)) && !F.at && j >= F.n - 1; j--) { at = t.indexOf(word.slice(0, j)); if (at >= 0) len = j; }
+            if (at >= 0) {
+                a = t.slice(Math.max(0, at - 45), at).split(/[。！？\n]/).pop() + word.slice(0, F.at); z = word.slice(F.at + F.n, len) + t.slice(at + len, at + len + 45).split(/[。！？\n]/)[0];
+                if (typeof ctx === 'string' || /[。！？\n]/.test(t.slice(at + len, at + len + 45))) z += '。';
+                for (j = 0; j < L.length && i < 0; j++) if (L[j][3] && L[j][3].test(a + '〓' + z)) i = j;
+            }
+        }
+        var S = L[Math.max(i, 0)]; return { r: F.read(S), s: S, F: F, sure: i >= 0 || !!rd };
+    }
+    // Reading from what the app knows, or '' if some kanji are still unknown. ctx, q: the sentence and the question it stands in
+    function localReading(word, ctx, q) {
         word = String(word || '').trim();
         if (!hasKanji(word)) return '';
         var known = wordList.find(function(e) { return e.word === word && e.reading; });
         if (known) return known.reading;
+        var two = twoPick(word, ctx, q); if (two) return two.r;
         var sure = sureReadings(word)[0]; if (sure) return sure;
         if (word.length < 2) return '';
         var map = readingMap();
@@ -6092,7 +6187,7 @@
                 if (changed) saveWordList();
                 return;
             }
-            var local = localReading(e.word);
+            var local = localReading(e.word, e.context, e.qid ? findQuestion(e.qid) : null);
             var p = local ? Promise.resolve(local) : lookUpReadingOnline(e.word);
             p.then(function(r) {
                 if (r) { e.reading = r; changed = true; updateWordItemReading(e); }
@@ -6354,7 +6449,7 @@
         } else if (entry.furigana || oldWord !== word || !entry.reading) {
             entry.furigana = '';                     // automatic furigana (looked up online later if needed)
             entry.reading = '';
-            entry.reading = localReading(word);
+            entry.reading = wsReads(word);
             entry.readingChecked = !!entry.reading || !hasKanji(word);
         }
         if (!isNew && !st.editId) addWordPlace(entry, st.qid, (st.qid && findQuestion(st.qid)) ? qWhere(findQuestion(st.qid), '') + '・' + qTypeName(findQuestion(st.qid)) : (st.source || ''), st.context, st.wait);
@@ -6563,7 +6658,13 @@
         box.hidden = false; this.hidden = true; box.focus(); box.select();
     });
     document.getElementById('word-sheet-reading').addEventListener('input', function() {
-        if (wordSheetState) { wordSheetState.readingEdited = true; wsReadingRender(); }
+        if (!wordSheetState) return;
+        wordSheetState.readingEdited = true; wsReadingRender();
+        // the other reading of such a word: its meaning too, as long as what stands there is not yours
+        var w = document.getElementById('word-sheet-word').value.trim(), F = twoFind(w), rd = toHiragana(this.value.trim()), S = F && F.own ? F.L.filter(function(s) { return s[1] && F.read(s) === rd; })[0] : null;
+        var me = document.getElementById('word-sheet-meaning'), ko = document.getElementById('word-sheet-ko'), cur = me.value.trim();
+        if (S && !me.dataset.edited && (!cur || cur === ((wordDefinitions[w] || {}).jp || '') || F.L.some(function(s) { return s[1] === cur; }))) { me.value = S[1]; wsGrow(); }
+        cur = ko.value.trim(); if (S && !ko.dataset.edited && (!cur || cur === ((wordDefinitions[w] || {}).kr || '') || F.L.some(function(s) { return s[2] === cur; }))) ko.value = S[2];
     });
     // 意味から入れる: start the write-practice definition from the meaning
     document.getElementById('word-sheet-def-copy').addEventListener('click', function() {
