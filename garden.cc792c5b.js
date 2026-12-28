@@ -4479,7 +4479,7 @@ if(sil())return;var p=p3.map(Pa),lw=Math.max(0.42,w*p[0].k),lt=lightTint(0.75);c
 [[[26,20,16],1,1],[[74,58,42],0.45,0.85]].forEach(function(q){ctx.strokeStyle=srgb(mulc(q[0],lt),q[2]);ctx.lineWidth=lw*q[1];ctx.beginPath();p.forEach(function(v,i){if(i)ctx.lineTo(v.x,v.y);else ctx.moveTo(v.x,v.y);});ctx.stroke();});
 ctx.lineCap='butt';ctx.lineJoin='miter';
 }
-function snowPat(ctx,c,rx,ry){var p=Pa(c),lt=lightTint(1),s=Math.max(0.35,gfs(c[0],c[1],c[2]));ctx.fillStyle=srgb(mulc(SNOW,scl(lt,0.8)));ctx.beginPath();ctx.ellipse(p.x,p.y,rx*p.k,rx*p.k*s,0,0,TAU);ctx.fill();ctx.beginPath();ctx.ellipse(p.x,p.y-ry*p.k*0.55,rx*p.k,rx*p.k*s*0.9,0,0,TAU);ctx.fill();ctx.fillStyle=srgb(mulc(SNOW,lt));ctx.beginPath();ctx.ellipse(p.x+rx*p.k*0.08,p.y-ry*p.k*0.8,rx*p.k*0.86,rx*p.k*s*0.74,0,0,TAU);ctx.fill();}
+function snowPat(ctx,c,rx,ry){var p=Pa(c),lt=lightTint(1),s=Math.max(0.35,gfs(c[0],c[1],c[2])),sn=SHT&&SHT.sn;ctx.fillStyle=sn?rgb(scl(sn,0.8)):srgb(mulc(SNOW,scl(lt,0.8)));ctx.beginPath();ctx.ellipse(p.x,p.y,rx*p.k,rx*p.k*s,0,0,TAU);ctx.fill();ctx.beginPath();ctx.ellipse(p.x,p.y-ry*p.k*0.55,rx*p.k,rx*p.k*s*0.9,0,0,TAU);ctx.fill();ctx.fillStyle=sn?rgb(sn):srgb(mulc(SNOW,lt));ctx.beginPath();ctx.ellipse(p.x+rx*p.k*0.08,p.y-ry*p.k*0.8,rx*p.k*0.86,rx*p.k*s*0.74,0,0,TAU);ctx.fill();}
 function foot3(x,z,zf){   // where a post's foot is lost to sight: in the water, or behind the bank's edge if that lies before it
 if(!(F.pond&&pondSDF(x,z)<0.02))return-0.01;if(MODE!=='n'||CAM.vert)return WL;
 for(var y=WL;y<-0.005;y+=0.005){var p=P(x,y,zf===undefined?z:zf),g=groundAt(p.x,p.y,0);if(!g||pondSDF(g.x,g.z)<0)break;}return y;}
@@ -4554,8 +4554,9 @@ if(snow>0.2){   // (snow along its back)
 var i,N=26,top=[],bot=[],s0=0.2*k,s1=L-0.01,lt=lightTint(1),R=g.r,h=0.035*k*Math.min(1,snow),zs=s;
 for(i=0;i<=N;i++){var f=i/N,q=lerp(s0,s1,f),e=Math.sqrt(Math.max(0,1-Math.pow(f*2-1,8))),lu=NZ.n2(q*17+3,1.5),l2=NZ.n2(q*11+9,4.5),po=function(ph,rr){var c=Math.cos(ph),n=Math.sin(ph);return Pa([T.a[0]+T.D[0]*q+T.U[0]*c*rr,T.a[1]+T.D[1]*q+T.U[1]*c*rr,T.a[2]+n*rr*zs]);};
 top.push(po(-0.55,R+h*e*(0.75+0.5*l2)));bot.push(po(0.5+0.75*lu*e,R*1.01));}
-ctx.fillStyle=srgb(mulc(SNOW,scl(lt,0.74)));poly(ctx,top.concat(bot.slice().reverse()));ctx.fill();
-ctx.fillStyle=srgb(mulc(SNOW,lt));poly(ctx,top.concat(bot.map(function(p,j){var t=top[j];return{x:lerp(t.x,p.x,0.7),y:lerp(t.y,p.y,0.7),d:p.d};}).reverse()));ctx.fill();
+var sn9=SHT&&SHT.sn;   // (the snow on the post beside it, as the finished picture has it)
+ctx.fillStyle=sn9?rgb(scl(sn9,0.76)):srgb(mulc(SNOW,scl(lt,0.74)));poly(ctx,top.concat(bot.slice().reverse()));ctx.fill();
+ctx.fillStyle=sn9?rgb(sn9):srgb(mulc(SNOW,lt));poly(ctx,top.concat(bot.map(function(p,j){var t=top[j];return{x:lerp(t.x,p.x,0.7),y:lerp(t.y,p.y,0.7),d:p.d};}).reverse()));ctx.fill();
 }
 shishiSide(ctx,pv[0],pv[2]+s*0.115,'shF');shishiAxle(ctx,g,s,true);
 return{open:T.a,closed:T.b,T:T};
@@ -14006,9 +14007,9 @@ case'bridge':case'stone':o.perch=hit.perch;o.dir=rng()<0.5?1:-1;
 var fog=tapWx(g);
 if(fog==='rain'&&(g.season==='spring'||g.season==='summer')&&hit.perch[1]<0.4&&g.LIT.weather==='rain'&&rng()<0.65){o.kind='night';o.sea=g.season;o.dur=5.0;o.cr=[1.0,1.3,2.5,2.8];cue('kaeru');break;}   // (a rainy day in the warm months brings the tree frog)
 if(fog&&!(fog==='snow'&&g.LIT.id==='night')){tapWet(o,g,t,rng,cue,hit.perch,hit.id==='bridge'?0.5:hit.perch[1]>1?0.42:0.2);break;}
-if(g.LIT.id==='night'){   // (at night no bird comes: the season's night instead. Spring and summer a frog hops up onto it and croaks; autumn a cricket climbs out from under it and sings; winter its frost glitters in the dark)
+if(g.LIT.id==='night'){   // (at night no bird comes: the season's night instead. Spring and summer a frog hops up onto it and croaks; autumn a cricket climbs out from under it and sings; winter a breath of its snow goes up, glittering in the moonlight)
 o.kind='night';o.sea=g.season;
-if(o.sea==='winter'){o.dur=2.8;o.gl=[];for(i=0;i<7;i++)o.gl.push({dx:(rng()-0.5)*0.34,dz:(rng()-0.5)*0.2,d:rng()*1.4,s:0.6+rng()*0.6});}
+if(o.sea==='winter')puffNew(o,g,hit.id,rng);
 else if(o.sea==='autumn'){o.dur=5.6;o.ch=[0.9,1.9,2.9];o.song=['koorogi','koorogi','suzumushi','kirigirisu'][(rng()*4)|0];cue('mushi');}
 else{o.dur=5.0;o.cr=[1.0,1.3,2.5,2.8];cue('kaeru');}
 break;}
@@ -14176,6 +14177,66 @@ if(p.eat){var eu=u+o.t0-p.eat+0.1;for(j=0;j<2;j++){a=eu-j*0.22;if(a<0||a>1.2)con
 if(p.eat?u+o.t0<p.eat:pu<o.dur-1){x.fillStyle='rgba(20,18,14,0.3)';x.beginPath();x.ellipse(c.x+0.006*c.k,c.y+0.006*c.k,0.017*c.k,0.011*c.k,0,0,TAU);x.fill();x.fillStyle=rgb(mulc([156,108,62],g.tint));x.beginPath();x.ellipse(c.x,c.y,0.014*c.k,0.0105*c.k,0,0,TAU);x.fill();x.fillStyle=rgb(mulc([206,164,112],g.tint),0.8);x.beginPath();x.ellipse(c.x-0.004*c.k,c.y-0.004*c.k,0.006*c.k,0.004*c.k,0,0,TAU);x.fill();}
 });
 }
+/* A winter night: whoever touches a snowy stone lifts a breath of powder snow from it. The air stops it at once, it drifts off on the wind and
+   sinks, and every grain turns over as it goes: when a face of it lies right for the moon it shines for an instant, and goes out. Some come to rest shining.
+   Near a lantern its light warms them. Where no snow lies there is only a little rime to lift, and what stays on the stone catches the moon. */
+var PUFS={};
+function puffSpr(n){   // a point of light as the eye has it: a hard white heart, a small soft glare round it, no rays
+if(PUFS[n])return PUFS[n];var C=[[222,234,255],[178,214,255],[255,240,218],[238,220,255],[255,196,120]][n],N=64,c=mkCanvas(N,N),x=c.getContext('2d'),im=x.createImageData(N,N),D=im.data,i,j,k;
+for(j=0;j<N;j++)for(i=0;i<N;i++){var r=Math.hypot(i-31.5,j-31.5)/32,h=Math.exp(-r*r*330),g=(1/(1+r*r*60)-1/61)*0.5*clamp((1-r)*3),a=clamp(h+g),w=clamp(h*1.5);k=(j*N+i)*4;D[k]=lerp(C[0],255,w);D[k+1]=lerp(C[1],255,w);D[k+2]=lerp(C[2],255,w);D[k+3]=255*a;}
+x.putImageData(im,0,0);return PUFS[n]=c;
+}
+function puffLamps(g){
+if(!g.LIT.lit)return[];var F0=g.F,L=[];
+if(F0.lantern)L.push([LAY.lantern.x,1.27,LAY.lantern.z,1]);
+if(F0.smallLanterns)L.push([LX(-2.55),0.43,LZ(7.25),0.6],[LX(4.7),0.43,LZ(5.55),0.6]);
+if(F0.yukimi)L.push([YUKIMI.x,0.64,YUKIMI.z,0.85]);return L;
+}
+function puffWarm(L,x,y,z){   // how much of a lantern's light falls there (its roof keeps it from what is above)
+var w=0,i;for(i=0;i<L.length;i++){var q=L[i],h=Math.hypot(x-q[0],z-q[2]),d2=h*h+(y-q[1])*(y-q[1]);w+=q[3]*0.3/(d2+0.12)*clamp(1.2-(y-q[1]-0.12*h-0.1)*5);}return clamp(w,0,1);
+}
+function puffNew(o,g,id,rng){
+var S=g.SEA.snow||0,p=o.perch,r=mulberry32((rng()*1e9)|0),W9=g.wind||{x:0.5,s:0.3},roof=id!=='bridge'&&p[1]>1,slab=F.ishibashi&&id==='stone'&&p[0]===ISHI.x&&p[2]===ISHI.z,i,a,q;
+var bare=S<=0.12,pw=bare?0.2:0.5+0.5*clamp(S),R=id==='bridge'?[0.62,0.26]:roof?[0.4,0.4]:slab?[0.62,0.18]:[0.22,0.16],ux=slab?ISHI.ux:1,uz=slab?ISHI.uz:0;
+function top(x,z){return roof?lerp(1.05,0.9,clamp((Math.hypot(x-p[0],z-p[2])-0.1)/0.42)):p[1];}   // (the lantern's roof slopes)
+var wx=clamp(W9.x||0,-1,1)*(0.13+0.22*clamp(W9.s||0,0,1.2)),wz=-0.03;
+o.moon=(g.LIT.overcast||0)>0.5?0.5:1;o.lamps=puffLamps(g);o.G=[];o.M=[];o.K=[];o.dur=bare?4.2:5.4;
+function spot(m){a=r()*TAU;q=Math.sqrt(r())*m;var u=Math.cos(a)*q*R[0],v=Math.sin(a)*q*R[1];return[p[0]+u*ux-v*uz,p[2]+u*uz+v*ux];}
+function on(x,z){var u=(x-p[0])*ux+(z-p[2])*uz,v=-(x-p[0])*uz+(z-p[2])*ux;return u*u/(R[0]*R[0])+v*v/(R[1]*R[1])<1.25;}
+function fly(vy,vh,tau,vt,d){   // where a grain is t seconds after it left: thrown, stopped by the air, sinking
+var s=spot(0.95),b=r()*TAU,h=vh*(0.25+0.75*r());return{x:s[0],y:top(s[0],s[1])+0.01,z:s[1],vx:Math.cos(b)*h+(s[0]-p[0])*0.9,vy:vy*(0.14+0.86*r()),vz:Math.sin(b)*h*0.7+(s[1]-p[2])*0.6,T:tau,f:vt,wx:wx*(0.75+0.5*r()),wz:wz,d:d,ph:r()*TAU,am:0.02+0.035*r()};}
+for(i=0;i<Math.round(420*pw);i++){
+var late=i%5===0,f=fly(late?1.8:2.7,late?0.6:1.15,0.19+0.15*r(),0.17+0.2*r()*r(),late?0.2+r()*0.5:r()*0.1),t,e=null;
+for(t=0.1;t<5;t+=0.05){var c=puffAt(f,t);if(t>0.25&&on(c[0],c[2])&&c[1]<=top(c[0],c[2])){e=[c[0],top(c[0],c[2])+0.004,c[2],t,1];break;}
+var fl=id==='bridge'&&Math.abs(c[2]-BRIDGE.zc)<0.55?p[1]:pondSDF(c[0],c[2])<0?WL:0.03+(F.hill?Math.max(0,hillH(c[0],c[2])):0);if(c[1]<=fl){e=[c[0],fl,c[2],t,fl===WL?0:1];break;}}
+f.e=e||[0,0,0,9,0];f.w=(2.2+r()*4.6)*(r()<0.5?-1:1);f.s=0.55+Math.pow(r(),5)*1.5;f.b=0.35+0.65*r();f.c=r()<0.5?0:r()<0.5?1:r()<0.5?2:3;f.r=r()<0.3?0.5+r()*1.3:0;f.g=r();o.G.push(f);}
+for(i=0;i<Math.round(150*pw);i++){var m=fly(1.9,0.95,0.17+0.13*r(),0.07+0.1*r(),r()*0.2);m.s=0.03+0.05*r();m.gr=0.06+0.1*r();m.l=1.5+r()*1.9;o.M.push(m);}
+for(i=0;i<(bare?60:18);i++){var k=spot(1);o.K.push({x:k[0],y:top(k[0],k[1])+0.004,z:k[1],d:bare?0.1+r()*2.8:0.25+r()*2.4,l:0.2+0.35*r(),s:0.6+Math.pow(r(),3)*1.3,b:0.4+0.6*r(),c:r()<0.6?0:r()<0.6?1:2});}
+}
+function puffAt(f,t){var e=1-Math.exp(-t/f.T),s=clamp(t*1.1);return[f.x+f.wx*(t-f.T*e)+f.vx*f.T*e+Math.sin(t*1.7+f.ph)*f.am*s,f.y-f.f*(t-f.T*e)+f.vy*f.T*e+Math.sin(t*2.3+f.ph*1.7)*f.am*0.35*s,f.z+f.wz*(t-f.T*e)+f.vz*f.T*e+Math.cos(t*1.4+f.ph)*f.am*s];}
+function puffDraw(ctx,o,g,u){
+var p=o.perch,c0=P(p[0],Math.min(1,p[1])+0.15,p[2]),kk=c0.k;if(!(c0.d>0.5))return;var V=CRIT_V,px=V?1/V.k:0.4,x9=clamp((g.wind&&g.wind.x)||0,-1,1)*0.45*kk;
+sharpIn(ctx,c0.x+x9,c0.y,Math.max(16,1.2*kk),c0.d-0.45,function(c){
+var i,L=o.lamps,a,q,w,cool=[206,219,248],warm=[255,196,128];
+// the powder itself, a thin cloud that thins out as it spreads
+c.globalCompositeOperation='source-over';
+for(i=0;i<o.M.length;i++){var m=o.M[i],t=u-m.d;if(t<=0||t>m.l)continue;a=puffAt(m,t);q=P(a[0],Math.max(a[1],0.03),a[2]);w=puffWarm(L,a[0],a[1],a[2]);var n=Math.round(w*4)/4,v=t/m.l,rr=(m.s+m.gr*Math.sqrt(t))*q.k;
+stamp(c,tintedSprite(mixc(cool,warm,n*0.75).map(Math.round)),q.x,q.y,rr,rr*0.8,0.24*Math.min(1,t/0.07)*(1-v)*(1-v)*(0.75+0.5*n));}
+// its grains
+c.globalCompositeOperation='lighter';
+for(i=0;i<o.G.length;i++){var f=o.G[i],t2=u-f.d;if(t2<=0)continue;var on9=t2<f.e[3],b=0,dim=0;
+if(on9){a=puffAt(f,t2);var th=f.w*t2+f.ph,s=Math.abs(Math.sin(th));b=Math.pow(s,16)*f.b*(0.45+0.55*hash2(Math.floor(th/Math.PI+0.5),i));dim=0.5*Math.min(1,t2/0.05);}
+else{a=f.e;var ta=t2-f.e[3];if(!f.e[4]||!f.r||ta>f.r)continue;b=f.b*f.g*Math.pow(1-ta/f.r,1.6)*(0.72+0.28*Math.sin(ta*9+f.ph));}
+q=P(a[0],a[1],a[2]);w=puffWarm(L,a[0],a[1],a[2]);var cd=q.k*0.0062*f.s;
+if(dim>0){   // (hardly seen while it does not shine; drawn out where it still flies fast)
+var r1=Math.max(px*0.62,q.k*0.0032*Math.min(1.5,0.5+f.s*0.5)),e9=t2<0.3?puffAt(f,Math.max(0,t2-0.011)):null;c.globalAlpha=dim*(0.62+0.38*f.b)*(0.8+0.6*w);c.strokeStyle=c.fillStyle=rgb(mixc([176,192,226],[255,206,146],w*0.8));c.beginPath();
+if(e9){e9=P(e9[0],e9[1],e9[2]);c.lineCap='round';c.lineWidth=r1*1.7;c.moveTo(e9.x,e9.y);c.lineTo(q.x,q.y+0.01);c.stroke();}else{c.arc(q.x,q.y,r1,0,TAU);c.fill();}}
+b*=o.moon+0.5*w;if(b>0.03){var r2=Math.max(px*6.5,cd*8)*(0.5+0.85*Math.min(1,b))*Math.sqrt(f.s);stamp(c,puffSpr(w>0.45?4:f.c),q.x,q.y,r2,r2,Math.min(1,b*1.25));}}
+// and what is laid bare on the stone
+for(i=0;i<o.K.length;i++){var z=o.K[i],t3=(u-z.d)/z.l;if(t3<=0||t3>=1)continue;b=Math.pow(Math.sin(t3*Math.PI),2)*z.b*o.moon;q=P(z.x,z.y,z.z);var r3=Math.max(px*7,q.k*0.055)*(0.55+0.6*b)*Math.sqrt(z.s);stamp(c,puffSpr(z.c),q.x,q.y,r3,r3,Math.min(1,b*1.15));}
+c.globalCompositeOperation='source-over';c.globalAlpha=1;
+});
+}
 function drawTaps(ctx,list,g,t){
 var tint=g.tint;
 list.forEach(function(o){
@@ -14218,12 +14279,7 @@ ctx.globalAlpha=1;
 }
 if(o.kind==='night'){
 var pr=o.perch,pp=P(pr[0],pr[1],pr[2]),kk=pp.k,fwd=P(pr[0]+o.dir*0.3,pr[1],pr[2]),fc=fwd.x>=pp.x?1:-1;
-if(o.sea==='winter'){   // frost on the stone catching the moonlight: small glints that come and go
-var op=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';
-o.gl.forEach(function(q){var a=u-q.d;if(a<0||a>1.3)return;var e=Math.sin(a/1.3*Math.PI),sp=P(pr[0]+q.dx,pr[1]+0.01,pr[2]+q.dz),r=Math.max(1.2,0.035*sp.k)*q.s;
-stamp(ctx,sprite('soft'),sp.x,sp.y,r*2.2,r*2.2,0.35*e);ctx.globalAlpha=0.8*e;ctx.strokeStyle='rgba(236,244,255,1)';ctx.lineWidth=Math.max(0.4,r*0.22);
-ctx.beginPath();ctx.moveTo(sp.x-r*1.6,sp.y);ctx.lineTo(sp.x+r*1.6,sp.y);ctx.moveTo(sp.x,sp.y-r*1.6);ctx.lineTo(sp.x,sp.y+r*1.6);ctx.stroke();});
-ctx.globalCompositeOperation=op;ctx.globalAlpha=1;
+if(o.sea==='winter'){puffDraw(ctx,o,g,u);
 }else if(o.sea==='autumn'){   // a cricket: out from under the stone's edge, up onto it, its wings raised and shivering as it sings, then a hop away
 var c0=[pr[0]-o.dir*0.16,pr[1]-0.06,pr[2]+0.1],c1=[pr[0],pr[1]+0.005,pr[2]],c2=[pr[0]+o.dir*0.55,0.01,pr[2]+0.12],q,al=1,sing=0;
 if(u<0.8){var e0=u/0.8;q=arcPos(c0,c1,e0*e0*(3-2*e0),0.02);al=Math.min(1,u/0.3);}
@@ -16560,6 +16616,7 @@ try{var I=cur.img,S=shishiGeom(),T=S.tall,sc=I.width/g.W,p0=P(T[0],0.76*S.k,T[2]
 var a=mkCanvas(w,h),b=mkCanvas(w,h),ax=a.getContext('2d',{willReadFrequently:true}),bx=b.getContext('2d',{willReadFrequently:true}),m0=MODE,i,c;ax.setTransform(sc,0,0,sc,-X,-Y);MODE='n';shishiTall(ax,S);MODE=m0;bx.drawImage(I,-X,-Y);
 var A=ax.getImageData(0,0,w,h).data,B=bx.getImageData(0,0,w,h).data,o={m:[1,1,1],a:[0,0,0],d:0},n=0;
 for(c=0;c<3;c++){var u=[],v=[];for(i=0;i<A.length;i+=4)if(A[i+3]>250){u.push(A[i+c]);v.push(B[i+c]);}if(u.length<8)return null;u.sort(function(q,z){return q-z;});v.sort(function(q,z){return q-z;});var uu=u[u.length>>1]||1,vv=v[v.length>>1];o.d=Math.max(o.d,Math.abs(vv-uu));if(vv<uu)o.m[c]=clamp(vv/uu,0.2,1);else o.a[c]=Math.min(70,vv-uu);}
+if(SEA.snowT>0.2){var q0=Pa(T),rs=0.04*S.k*q0.k,sx=Math.floor((q0.x-rs)*sc),sy=Math.floor((q0.y-rs*1.6)*sc),sw=Math.max(2,Math.ceil(2*rs*sc)),sh=Math.max(2,Math.ceil(2*rs*sc));if(sx>=0&&sy>=0){b.width=sw;b.height=sh;bx.drawImage(I,-sx,-sy);var Q=bx.getImageData(0,0,sw,sh).data,L=[];for(i=0;i<Q.length;i+=4)L.push([Q[i],Q[i+1],Q[i+2]]);L.sort(function(q,z){return z[0]+z[1]+z[2]-q[0]-q[1]-q[2];});L=L.slice(0,Math.max(1,Math.round(L.length*0.25)));o.sn=[0,1,2].map(function(c){return L.reduce(function(s,v){return s+v[c];},0)/L.length;});}}
 a.width=b.width=0;o.k=o.m.concat(o.a).map(function(v){return v.toFixed(2);}).join();return(cur.shTone=o.d>7?o:null);}catch(e){return null;}
 }
 function shishiBg(g,bu){   // the finished picture round it, kept small, for the water to bend
