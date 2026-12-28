@@ -2627,9 +2627,11 @@
     }
 
     // ----- 続きから (ホーム): what was left in the middle in a book, the one opened last -----
-    // jlptLeftOff: the sets opened last, the latest first: [book, week, day, time] (day 'unit': まとめて解く; week and day 'all': 全範囲). A set is
-    // in the middle when some of it is answered and some is not; a text of a 読解 book when it has been begun and has parts left to do.
-    var LEFT_KEY = 'jlptLeftOff';
+    // jlptLeftSets: the sets opened on 学ぶ › 教材, the latest first: [book, week, day, time] (day 'unit': まとめて解く; week and day 'all': 全範囲).
+    // What 合格への道 opens is not among them (startDay). A set is in the middle when some of it is answered and some is not; a text of a 読解
+    // book when it has been begun and has parts left to do.
+    var LEFT_KEY = 'jlptLeftSets';
+    try { localStorage.removeItem('jlptLeftOff'); } catch (e) {}          // (of 29 December 2026: held the sets of 合格への道 too)
     function leftStatus(lib, w, d) {          // [answered, all] (a 文章の文法 counts by its blanks)
         var st = w === 'all' ? allModeAnswers : reportAnswers, n = 0, max = 0;
         (w === 'all' ? libQuestions(lib) : unitQuestions(lib, w, d === 'unit' ? undefined : d)).forEach(function(q) {
@@ -2640,16 +2642,18 @@
     }
     function leftSets() {
         var L = loadJSON(LEFT_KEY, null);
-        if (!Array.isArray(L)) {          // (not kept yet: the last day opened and the sets with a place saved in them, by their latest answer)
+        if (!Array.isArray(L)) {          // (not kept yet: the last day opened and the sets with a place saved in them, by their latest answer; none begun since there is a plan, as 合格への道 may have opened it)
+            var SP = loadJSON('jlptStudyPath', null), plan = SP && SP.start ? +new Date(SP.start + 'T00:00:00') : Infinity, first = {};
             var last = loadJSON('jlptLastSession', null), keys = Object.keys(resumeData).filter(function(k) { return resumeData[k] > 0; });
             if (last && last.week && last.day) keys.push(dayKey(last.lib || DEFAULT_LIB, last.week, last.day));
-            var when = {}; attemptLog.forEach(function(a) { if (a && a.t > (when[a.id] || 0)) when[a.id] = a.t; });
+            var when = {}; attemptLog.forEach(function(a) { if (!a) return; if (a.t > (when[a.id] || 0)) when[a.id] = a.t; if (!(a.t >= first[a.id])) first[a.id] = a.t; });
             L = keys.filter(function(k, i) { return keys.indexOf(k) === i; }).map(function(k) {
                 var m = /^(?:(.+)~)?(\w+)_(\w+)$/.exec(k); if (!m) return null;
-                var lib = m[1] || DEFAULT_LIB, t = 0;
-                (m[2] === 'all' ? libQuestions(lib) : unitQuestions(lib, m[2], m[3] === 'unit' ? undefined : m[3])).forEach(function(q) { t = Math.max(t, when[q.id] || 0); });
-                return [lib, m[2], m[3], t];
-            }).filter(Boolean).sort(function(a, b) { return b[3] - a[3]; });
+                var lib = m[1] || DEFAULT_LIB, t = 0, t0 = Infinity;
+                (m[2] === 'all' ? libQuestions(lib) : unitQuestions(lib, m[2], m[3] === 'unit' ? undefined : m[3])).forEach(function(q) { t = Math.max(t, when[q.id] || 0); t0 = Math.min(t0, first[q.id] || Infinity); });
+                return t0 < plan || plan === Infinity ? [lib, m[2], m[3], t] : null;
+            }).filter(Boolean).sort(function(a, b) { return b[3] - a[3]; }).slice(0, 12);
+            try { localStorage.setItem(LEFT_KEY, JSON.stringify(L)); } catch (e) { /* storage full */ }          // (once: from here on only what is opened there)
         }
         return L.filter(function(x) { return Array.isArray(x) && LIBRARIES.some(function(l) { return l.id === x[0]; }); });
     }
@@ -2681,7 +2685,7 @@
             bk.toc.forEach(function(sec) { sec.chapters.forEach(function(ch) { ch.items.forEach(function(k) { if (k.id === r.id) it = k; }); }); });
             return { say: (bk.short || bk.title) + '・' + (it ? (it.no ? '第' + it.no + '課 ' : '') + it.title : plainWord(READINGS[r.id].title || '')), n: r.pct ? r.pct + '%' : '', go: function() { openReading(r.id); } };
         }
-        return best && { say: leftPlace(best[0], best[1], best[2]), n: s[0] + ' / ' + s[1], go: function() { startDay(best[1] === 'all' ? 'all' : +best[1], /^(?:all|unit)$/.test(best[2]) ? best[2] : +best[2], best[0]); } };
+        return best && { say: leftPlace(best[0], best[1], best[2]), n: s[0] + ' / ' + s[1], go: function() { leftMark(best[0], best[1], best[2]); startDay(best[1] === 'all' ? 'all' : +best[1], /^(?:all|unit)$/.test(best[2]) ? best[2] : +best[2], best[0]); } };
     }
 
     function startDay(w, d, lib) {
@@ -2691,7 +2695,7 @@
         selectedWeek = String(w);
         selectedDay = String(d);
         setAnswerMode(w === 'all');
-        leftMark(selectedLib, w, d);
+        if (onLibraryNow()) leftMark(selectedLib, w, d);
         if (w !== 'all' && d !== 'unit') localStorage.setItem('jlptLastSession', JSON.stringify({ lib: selectedLib, week: w, day: d }));
         sessionOrigin = onLibraryNow() ? 'library' : 'home';
         startQuiz();
