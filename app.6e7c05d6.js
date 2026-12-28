@@ -9712,8 +9712,6 @@
             el.addEventListener('click', function(e) { e.stopPropagation(); showFootnote(el); });
             el.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showFootnote(el); } });
         });
-        var vbox = document.querySelector('.reading-box.vertical');
-        if (vbox) vbox.addEventListener('scroll', hideFootnote, { passive: true });
     }
     document.addEventListener('click', function(e) { if (footnoteFor && !e.target.closest('.footnote-pop')) hideFootnote(); });
     window.addEventListener('scroll', hideFootnote, { passive: true });
@@ -10217,7 +10215,7 @@
                 var gInfo = passageGroupInfo(q);
                 readingHtml = (gInfo ? '<div class="passage-tag">文章(' + gInfo.passageNo + ')　問' + q.qnum + ' / ' + gInfo.total + (q.qnum > 1 ? '　<span class="passage-tag-sub">前の問題と同じ文章です</span>' : '') + '</div>' : '') +
                     (q.intro ? '<div class="reading-intro">' + q.intro + '</div>' : '') +
-                    '<div class="reading-box passage-lined' + (q.vertical ? ' vertical' : '') + '">' + passageHtml + '</div>' +
+                    readingBoxHtml(passageHtml, q.vertical, true) +
                     (q.vertical ? '<div class="vertical-hint" id="vertical-hint" style="display:none;">縦書き：右から左へ読みます（横にスクロールできます）</div>' : '');
             }
             var rx = isAnswered ? readExFor(q) : null;          // 読解 in 今日の復習: where the answer is and why
@@ -10255,15 +10253,7 @@
         refreshLineNumbers();
         updateJumpButton();
 
-        var verticalBox = document.querySelector('.reading-box.vertical');
-        if (verticalBox) {
-            if (verticalBox.scrollWidth > verticalBox.clientWidth + 20) {
-                document.getElementById('vertical-hint').style.display = 'block';
-                // Vertical text begins on the right; make sure that's where the box starts
-                if (verticalBox.scrollLeft < 0 || verticalBox.scrollLeft === 0) { /* browsers that start at the right */ }
-                else verticalBox.scrollLeft = verticalBox.scrollWidth;
-            }
-        }
+        if (verticalBoxes(quizContainer)) { var vh = document.getElementById('vertical-hint'); if (vh) vh.style.display = 'block'; }
 
         document.querySelectorAll('.tappable-word').forEach(function(wordEl) {
             wordEl.addEventListener('click', function(e) { e.stopPropagation(); showDefinition(wordEl.dataset.word); });
@@ -12811,7 +12801,7 @@
     // highlight the spans in the passage: matched on its text without furigana and spaces, so ruby, footnote words and
     // line breaks inside a span don't matter
     function markReadEx(root, spans) {
-        var box = root.querySelector('.reading-box');
+        var box = root.querySelector('.reading-rows') || root.querySelector('.reading-box');
         if (!box || !spans || !spans.length) return;
         var text = '', map = [];
         var walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, null);
@@ -12930,6 +12920,33 @@
         return rows.length ? kaCard(kaTop(right === q.blanks.length, right === q.blanks.length ? '全問正解' : right + ' / ' + q.blanks.length + ' 問正解') + kaBlanks(rows), 'ka-pass') : '';
     }
 
+    // ---------- The box of a passage ----------
+    // A vertical text is scrolled sideways inside its box; the box fades at the side where more text is (vFade). One with an A and a B
+    // (統合理解) is two boxes, one under the other, each scrolled by itself.
+    function readingBoxHtml(html, vertical, lined) {
+        var cls = 'reading-box' + (lined ? ' passage-lined' : '') + (vertical ? ' vertical' : '');
+        if (!vertical) return '<div class="' + cls + '">' + html + '</div>';
+        var part = html.split(/(?=<p class="ab-label")/);
+        if (part.length > 1 && part[0].indexOf('ab-label') < 0) part.splice(0, 2, part[0] + part[1]);
+        part = part.map(function(h) { return '<div class="v-wrap"><div class="' + cls + '">' + h + '</div></div>'; });
+        return part.length > 1 ? '<div class="reading-rows">' + part.join('') + '</div>' : part[0];
+    }
+    function vFade(box) {          // --fl, --fr: how much of the fade there is at the left and at the right (0 at the end of the text)
+        var max = box.scrollWidth - box.clientWidth, at = arFromRight(box), k = function(d) { return max > 4 ? Math.max(0, Math.min(1, d / 40)).toFixed(2) : '0'; };
+        box.style.setProperty('--fl', k(max - at)); box.style.setProperty('--fr', k(at));
+    }
+    // drawn: every vertical box in root begins at its right end and is watched. true: there is something to scroll
+    function verticalBoxes(root) {
+        var any = false;
+        root.querySelectorAll('.reading-box.vertical').forEach(function(box) {
+            if (arFromRight(box) > 1 && !arIsNegScroll(box)) box.scrollLeft = box.scrollWidth;          // (browsers that count from the left)
+            if (box.scrollWidth > box.clientWidth + 20) any = true;
+            box.addEventListener('scroll', function() { hideFootnote(); vFade(box); }, { passive: true });
+            vFade(box);
+        });
+        return any;
+    }
+
     // ---------- Line numbers on passages (every 5 lines, as on screen): at the right edge; over the columns of vertical text ----------
     function addLineNumbers(box) {
         if (!box || !box.isConnected) return;
@@ -12980,6 +12997,7 @@
     }
     function refreshLineNumbers() {
         document.querySelectorAll('#quiz-container .passage-lined, .gx-qz .passage-lined').forEach(addLineNumbers);
+        document.querySelectorAll('.reading-box.vertical').forEach(vFade);
     }
     var lineNoTimer = null;
     window.addEventListener('resize', function() { clearTimeout(lineNoTimer); lineNoTimer = setTimeout(refreshLineNumbers, 200); });
@@ -15473,13 +15491,12 @@
             var q = p.q, passageHtml = rpPlainPassage(q.passage);
             if (q.vertical) passageHtml = uprightLatinInVertical(passageHtml);
             body.innerHTML = (q.intro ? '<div class="reading-intro">' + q.intro + '</div>' : '') +
-                '<div class="reading-box' + (q.vertical ? ' vertical' : '') + '">' + passageHtml + '</div>';
+                readingBoxHtml(passageHtml, q.vertical, false);
             foot.innerHTML = '<button class="rp-abort" id="rp-abort">やめる</button><button class="primary" id="rp-done">読み終わった</button>';
             document.getElementById('rp-done').addEventListener('click', rpFinish);
             document.getElementById('rp-abort').addEventListener('click', rpAbort);
             body.scrollTop = 0;
-            var vb = body.querySelector('.reading-box.vertical');
-            if (vb && vb.scrollLeft >= 0) vb.scrollLeft = vb.scrollWidth;
+            verticalBoxes(body);
             return;
         }
         // done
@@ -17604,7 +17621,7 @@
             if (q.vertical) ph = uprightLatinInVertical(ph);
             passage = (it.passageNo ? '<div class="mk-pno">(' + it.passageNo + ')</div>' : '') +
                 (q.intro ? '<div class="reading-intro">' + q.intro + '</div>' : '') +
-                '<div class="reading-box passage-lined' + (q.vertical ? ' vertical' : '') + '">' + ph + '</div>' + cn.notesHtml;
+                readingBoxHtml(ph, q.vertical, true) + cn.notesHtml;
             stem = q.sentence;
         } else if (q.type === 'Composition') {
             stem = boxMarks(q.sentence, '\\[(★|\\s*)\\]', function(s) { return s === '★' ? '<span class="mk-slot star">★</span>' : '<span class="mk-slot"></span>'; });
@@ -17639,8 +17656,7 @@
         else body.scrollTop = 0;
         requestAnimationFrame(function() {
             body.querySelectorAll('.passage-lined').forEach(addLineNumbers);
-            var vbox = body.querySelector('.reading-box.vertical');
-            if (vbox && vbox.scrollLeft > 0) vbox.scrollLeft = vbox.scrollWidth;
+            verticalBoxes(body);
         });
         renderMockFoot();
     }
