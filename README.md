@@ -102,6 +102,10 @@ Every animal stands in the garden itself, not on the picture of it.
 - What sits, sits on something that is painted there: petals are looked up in the picture (`petalSpots`), twigs, post tops and lantern tips in the depth map (`twigSeats`, `dfSeat`), open water in the water's mask (`openWater`). One visitor to a blossom, a perch or a piece of bark.
 - The koi are swimmers with a place, a heading and a depth of their own (`koiStep`): a beat and a glide, bows instead of turns on the spot, clear of the banks and of each other; at food three at a time, a grain, a ring, then away. The shape of their body stays as it is.
 
+## The flowers of the garden
+
+Seen from the veranda and in the 3D view (`CAM.yaw`) a flower is built, not drawn: petals and leaves are curved sheets in space (`flPetal`, `flSheet`, `leafW`, `tube3`), painted by `blmPaint` with the sun on them and through them and in each other's shadow. A new flower for these views is a list of such sheets. From the gate side, where a flower is a few points wide, the older drawing stays.
+
 ## How a list page looks
 
 教材, 誤答ノート, ブックマーク, 文型, 単語 and 記録 begin the same way, under the tabs: one line (`pgHead` in `app.*.js`) with what is listed and how many on the left, and on the right what can be chosen there.
