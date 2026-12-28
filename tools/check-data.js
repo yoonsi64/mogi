@@ -171,9 +171,11 @@ Object.keys(WD).forEach(w => {
   const load = p => { const g = { window: {} }; vm.createContext(g); vm.runInContext(fs.readFileSync(file(p), 'utf8'), g); return g.window; };
   const K = load('gramko').MogiGramKo.ko, seen = new Set(), ids = new Set(), bare = h => String(h || '').replace(/<rt>.*?<\/rt>/g, '').replace(/<[^>]+>/g, '');
   const parts = w => bare(w).replace(/&nbsp;/g, ' ').split(/／|…+|\//).map(p => p.trim().replace(/^[ab]\s+/, '').replace(/\s+/g, '').replace(/^[〜～]|。$/g, '')).filter(Boolean);
-  const need = (w, at) => parts(w).forEach(p => { ids.add(p + '@' + at); if (!/[가-힣]/.test(K[p] || '') && !seen.has(p)) { seen.add(p); out.push('gramko.*.js: no Korean for the choice 「' + p + '」 (' + at + ')'); } });
+  const need = (w, at) => { const P = parts(w), all = P.join('／'); if (P.length > 1) { ids.add(all + '@' + at); ids.add(all); if (/[가-힣]/.test(K[all] || '')) return; } P.forEach(p => { ids.add(p + '@' + at); if (!/[가-힣]/.test(K[p] || '') && !seen.has(p)) { seen.add(p); out.push('gramko.*.js: no Korean for the choice 「' + p + '」 (' + at + ')'); } }); };
   Q.forEach(q => { if (q.type === 'Grammar') q.options.forEach((o, i) => i !== q.correct && need(o, q.id)); if (q.type === 'Text Grammar') q.blanks.forEach((b, k) => b.options.forEach((o, i) => i !== b.correct && need(o, q.id + '_' + k))); });
-  Object.keys(K).forEach(k => { if (k.includes('@') && !/@[0-9a-z]{4,}$/.test(k) && !ids.has(k)) out.push('gramko.*.js: 「' + k + '」 names no wrong choice'); });
+  const B = load('grambank').MogiGramBank.f; Object.keys(B).forEach(n => B[n].forEach((r, k) => [3, 4, 5].forEach(i => need(r[i], '穴うめ ' + n + ' ' + (k + 1)))));
+  load('grampass').MogiGramPass.p.forEach((p, a) => p[3].forEach((b, k) => [1, 2, 3].forEach(i => need(b[i], 'p' + a + '_' + k))));
+  Object.keys(K).forEach(k => { if ((k.includes('@') || k.includes('／')) && !/@[0-9a-z]{4,}$/.test(k) && !ids.has(k)) out.push('gramko.*.js: 「' + k + '」 names no wrong choice'); });
 }
 // (the files that hold spoken text, as text: what stands before each 君 that has no furigana of its own)
 const KUN_NAME = vm.runInNewContext((/var KUN_NAME = (\/.*\/);/.exec(fs.readFileSync(file('app'), 'utf8')) || [])[1] || '/^/');

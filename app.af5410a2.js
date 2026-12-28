@@ -12324,11 +12324,13 @@
     function kaKoIn(k) { return k ? '\u2002' + kaKo(k.replace(/~/g, '~\u2060')) : ''; }
     // the Korean of a wrong choice of 文法 (gramko.*.js, loaded with the first 解説 that shows one; until then an empty place that is filled).
     // id: the question, for a choice with another sense there (choice@id)
-    var GKO_SRC = 'gramko.54b9e188.js', gkoAsked = false;
+    var GKO_SRC = 'gramko.52f4f5f0.js', gkoAsked = false;
     function gkoParts(w) { return String(w || '').replace(/&nbsp;/g, ' ').split(/／|…+|\//).map(function(p) { return p.trim().replace(/^[ab]\s+/, '').replace(/\s+/g, '').replace(/^[〜～]|。$/g, ''); }).filter(Boolean); }
     function gkoOf(w, id) {
         var K = window.MogiGramKo && window.MogiGramKo.ko; if (!K) return '';
-        var g = gkoParts(w).map(function(p) { return K[p + '@' + id] || K[p] || ''; });
+        var P = gkoParts(w), all = P.join('／');
+        if (P.length > 1 && (K[all + '@' + id] || K[all])) return K[all + '@' + id] || K[all];      // (なり／なり: ~든지 ~든지)
+        var g = P.map(function(p) { return K[p + '@' + id] || K[p] || ''; });
         return g.length && g.every(Boolean) ? g.join(' / ') : '';
     }
     function kaGko(w, id) {
@@ -16816,7 +16818,7 @@
                 var long = plainWord(full).replace(/\s/g, '') === rt.replace(/\s/g, ''), same = me && bare(me.n) === bare(rt);          // (the answer is the sentence itself, or the word itself: said once)
                 var opts = kaOpts(X.opts.map(function(o, k) {
                     if (o.ok || (!o.note && k !== pickK)) return null;
-                    var w = plainOpt(o); return { n: CIRCLED[k], mine: k === pickK, w: escapeHtml(w) + (t.kind !== 'v' && (X.qex) ? kaGko(w, X.q ? X.q.id : t.b >= 0 ? t.qid + '_' + t.b : t.qid) : ''), note: escapeHtml(eoSplit(w, o.note || '')[1]) };
+                    var w = plainOpt(o); return { n: CIRCLED[k], mine: k === pickK, w: escapeHtml(w) + (t.kind !== 'v' && (X.qex || X.g && X.g.t === 'cloze') ? kaGko(w, X.g ? X.g.key : X.q ? X.q.id : t.b >= 0 ? t.qid + '_' + t.b : t.qid) : ''), note: escapeHtml(eoSplit(w, o.note || '')[1]) };
                 }).filter(Boolean));
                 h = kaCard(kaTop(ok, '', say ? '<button class="speak-btn tt-say" data-say="' + escapeHtml(say) + '">' + VP_ICON + ' 読む</button>' : '') + (same && me.r ? '<div class="tt-nofuri">' : '<div>') + kaAns(CIRCLED[rk], long ? full : escapeHtml(rt), same ? (me.r ? escapeHtml(me.r) : '') + (me.lv || '') : '') + '</div>' +
                     (same ? '<div class="ka-why">' + mean + '</div>' : '') + kaWhy(X.qex && X.qex.point ? escapeHtml(plainWord(X.qex.point)) : '') + (full && !long ? kaPart('正しい文', '<div class="ka-full gx-ext">' + full + '</div>') : '') + opts[0] + (same ? '' : self) + opts[1] + pair + foot);
@@ -20800,7 +20802,7 @@
             if (o.ok) return null;
             var x = o.oi != null ? gidxE[o.oi] : null;          // (a quiz saved before the reasons came has no o.n / o.oi)
             var why = q.t === 'cloze' ? (W && o.n ? W[o.n - 1] : '') : q.t === 'conn' ? gidxConnWhy(q, o) : !x ? '' : q.t === 'm2p' ? '「' + x.j + '」という意味。' : 'これは「' + x.n + '」の意味。';
-            return { n: CIRCLED[i], mine: i === pickK, w: bareOpt(o), ko: x ? x.k : '', note: escapeHtml(why || '') };
+            return { n: CIRCLED[i], mine: i === pickK, w: bareOpt(o) + (q.t === 'cloze' ? kaGko(gidxPlain(bareOpt(o)), q.key) : ''), ko: x ? x.k : '', note: escapeHtml(why || '') };
         }).filter(Boolean));
         var name = '<b class="ka-pn">' + escapeHtml(e.n).replace(/／/g, '／<wbr>') + '</b>' + gidxLv(e), mean = '<div class="gx-ext">' + escapeHtml(e.j) + kaKo(e.k) + '</div>';
         var form = q.t === 'conn' && right && GIDX_FORM[right.fm] ? '「' + right.html + '」は<b>' + GIDX_FORM[right.fm] + '</b>' : '';
@@ -21049,7 +21051,7 @@
         var bl = p.bl[k], j = q.picks[k], wrong = j >= 0 && q.ord[k][j] !== 0;
         var opts = kaOpts(q.ord[k].map(function(o, x) {
             if (o === 0) return null;
-            return { n: CIRCLED[x], mine: wrong && x === j, w: escapeHtml(bl[o]), note: escapeHtml(gidxWhy && gidxWhy.p && gidxWhy.p[p.b] && gidxWhy.p[p.b][k] ? gidxWhy.p[p.b][k][o - 1] || '' : '') };
+            return { n: CIRCLED[x], mine: wrong && x === j, w: escapeHtml(bl[o]) + kaGko(bl[o], 'p' + p.b + '_' + k), note: escapeHtml(gidxWhy && gidxWhy.p && gidxWhy.p[p.b] && gidxWhy.p[p.b][k] ? gidxWhy.p[p.b][k][o - 1] || '' : '') };
         }).filter(Boolean));
         return { ans: escapeHtml(bl[0]), why: bl[4] ? escapeHtml(bl[4]) : '', mine: opts[0], others: opts[1], ok: !wrong };
     }
