@@ -6818,6 +6818,12 @@ if(GR.pd[k]<0.03)return null;return 1-GR.zone[k]*0.97;};
 function snowPart(tn,snv,d,m){if(m)return sstep(0.27+m*0.43,0.3+m*0.43,snv);var a0=d<0.5?0.25+0.6*d:0.62+0.2*(d-0.5);return a0+(1-a0)*sstep(0.3,0.9,tn)*(d<0.5?0.45:0.85);}
 function snowTn(x,z,gr){return NZ.n2(x*7+z*3,z*7-x*3)*0.6+NZ.n2(x*19-z*5+3,z*19+x*5)*0.4+(gr-0.5)*0.05;}
 function rampS(p,t,out){t=t<0?0:t>1?1:t;t*=p.length-1;var i=t|0;if(i>p.length-2)i=p.length-2;var f=t-i,a=p[i],b=p[i+1];out[0]=a[0]+(b[0]-a[0])*f;out[1]=a[1]+(b[1]-a[1])*f;out[2]=a[2]+(b[2]-a[2])*f;}
+// the edge of the snow under the eaves: metres into the snow (+) or out of it (-); hb: how far in under the eaves. snowLip: its rounded height, 0..1
+function eaveSnowAt(x,z,hb){
+var n=NZ.n2,a=x*0.8+z*0.6,b=z*0.8-x*0.6,c=x*0.28-z*0.96,d=z*0.28+x*0.96;
+return 0.03-hb+(n(a*1.7+3,b*1.7-5)-0.5)*0.36+Math.abs(2*n(c*3.6-2,d*3.6+6)-1)*0.16+Math.abs(2*n(a*9.1+9,b*9.1)-1)*0.05+(n(c*21+5,d*21-9)-0.5)*0.03;
+}
+function snowLip(t){if(t<=0)return 0;var q=t>0.09?1:t/0.09;return Math.sqrt(q*(2-q));}
 function groundRows(D,M,PW,y0,y1,S){
 var G=S.G,RR=S.RR,nR=RR.length,sp=S.sp,thr=S.thr,gi=S.gi,Lhx=S.Lh[0],Lhz=S.Lh[2],snow=S.snow,sky=S.sky;
 var s0=SEA.soil[0],s1=SEA.soil[1],g0=SEA.grass[0],g1=SEA.grass[1];
@@ -7007,17 +7013,21 @@ var snA=smelt?sstep(sth,sth+0.03,snv):sstep(0.27,0.3,snv);
 if(snA<1){var dorm=(1-snA)*(0.5+0.2*n2(x*9+2,z*9-7))*(0.8+0.4*hash2(px,py+3));r+=(106-r)*dorm;g+=(98-g)*dorm;bl+=(64-bl)*dorm;}
 if(snA<1){var wet=sstep(0.17,0.265,snv)*(1-snA)*0.22;r*=1-wet;g*=1-wet;bl*=1-wet*0.8;}
 if(mapleSnow){var dmp=Math.sqrt((x-mx)*(x-mx)+(z-mz)*(z-mz)*1.44);snA*=0.6+0.4*sstep(0.25,1.1,dmp);}
-if(teahouse&&z>thZE-0.8&&z<thZE+1.2&&x>thX0-1&&x<thX1+1){var hex=Math.min(x-thX0+0.42,thX1+0.42-x,z-thZE+0.42)+(n2(x*3.1+7,z*3.1)-0.5)*0.42+(n2(x*13,z*13+4)-0.5)*0.12;
-if(hex>-0.4){   // (under the eaves it thins out: a rounded lip, then the tips of the moss through it, then crumbs; lit on one side)
-var ewx=(n2(x*5.3+z*2.1,z*5.3-x*2.1+7)-0.5)*0.16,ewz=(n2(x*4.7-z*2.6+11,z*4.7+x*2.6)-0.5)*0.16,eu=x*0.8+z*0.6+ewx,ev=z*0.8-x*0.6+ewz,eu2=x*0.34-z*0.94+ewz,ev2=z*0.34+x*0.94-ewx,evf=clamp(1.5-fp*16);
-var ev0=(n2(eu*4.3+3,ev*4.3-5)-0.5)*0.2+(n2(eu2*13.7-2,ev2*13.7+6)-0.5)*0.13,evq=1-sstep(-0.34,0.6,hex)+ev0,lx2=Lhx*0.018,lz2=Lhz*0.018;
-var evn=((n2(eu*27+5,ev*27-9)-0.5)*0.3+(n2(eu2*64,ev2*64+4)-0.5)*0.24+(gr-0.5)*0.14)*evf,evw=0.075+clamp(fp*1.6)*0.25,evA=sstep(0.5-evw,0.5+evw,evq+evn*(1-0.5*sstep(0.55,0.85,evq)))*(0.7+0.3*sstep(0.5,0.86,evq));
-eLip=clamp((ev0-(n2((eu+lx2*0.8+lz2*0.6)*4.3+3,(ev+lz2*0.8-lx2*0.6)*4.3-5)-0.5)*0.2-(n2((eu2+lx2*0.34-lz2*0.94)*13.7-2,(ev2+lz2*0.34+lx2*0.94)*13.7+6)-0.5)*0.13)*7,-0.4,0.4)*(1-sstep(0.6,0.95,evq));
-var ecr=evf>0&&evA<0.5?sstep(0.72,0.8,n2(eu2*52+9,ev2*52)*0.7+gr*0.22+0.42*(evq-0.3))*0.62*evf:0;if(ecr>evA)evA=ecr;
-if(evA<1){var esh=sstep(0.32,0.5,evq)*(1-evA)*0.16;r*=1-esh;g*=1-esh;bl*=1-esh*0.7;}snA*=evA;}}
+if(teahouse&&z>thZE-0.9&&z<thZE+1.2&&x>thX0-1&&x<thX1+1){
+var esb=Math.min(x-thX0+0.42,thX1+0.42-x,z-thZE+0.42);
+if(esb>-0.62){   // (under the eaves the snow ends in a lip with some depth: rounded, lit on one side, its shade on the moss; tips of moss through it, crumbs before it)
+var es0=eaveSnowAt(x,z,esb),esk=clamp(1.6-fp*14),ea=x*0.8+z*0.6,eb=z*0.8-x*0.6,esg=es0>-0.3&&es0<0.2?((n2(ea*39,eb*39+3)-0.5)*0.62+(n2(eb*72+5,ea*72)-0.5)*0.42+(gr-0.5)*0.22)*esk:0,ese=0.012+fp*0.45,evA=sstep(-ese,ese,es0+esg*0.04);
+if(evA<1&&es0>-0.26&&esk>0)evA=Math.max(evA,0.5*esk*sstep(0.1,0.46,(n2(ea*66+7,eb*66)-0.5)*0.5+(gr-0.5)*0.3+(n2(eb*17,ea*17+8)-0.5)*0.55+0.52*sstep(-0.24,0.01,es0)-0.32));   // (and a dusting on the tips of the moss before it)
+if(es0>-0.09&&es0<0.17&&esk>0){
+var ex1=x+Lhx*0.024,ez1=z+Lhz*0.024,es1=eaveSnowAt(ex1,ez1,Math.min(ex1-thX0+0.42,thX1+0.42-ex1,ez1-thZE+0.42)),eh0=snowLip(es0),eh1=snowLip(es1);
+if(es0>-0.03)eLip=clamp((eh0-eh1)*0.4-0.85*(1-sstep(-0.01,0.085,es0+esg*0.012))+0.3*sstep(0.05,0.085,es0)*(1-sstep(0.085,0.15,es0)),-0.8,0.4)*esk;
+if(evA<1){var esh=Math.max(0.24*sstep(-0.03,0,es0),0.34*eh1)*(1-evA)*esk*snA;r*=1-esh;g*=1-esh*0.94;bl*=1-esh*0.8;}
+}
+snA*=evA;}}
 if(spart&&!smelt)snA*=snowPart(snowTn(x,z,gr),0,snow,0);
-var sf=clamp(0.6+(n2(x*4,z*4)-0.5)*0.32+gr*0.08+(snA<1?(snA-1)*0.5:0)+eLip);a=snA*(1-gA);
+var sf=clamp(0.6+(n2(x*4,z*4)-0.5)*0.32+gr*0.08+(snA<1?(snA-1)*0.5:0)+(eLip>0?eLip*0.7:0));a=snA*(1-gA);
 r+=(206+38*sf-r)*a;g+=(216+31*sf-g)*a;bl+=(232+20*sf-bl)*a;
+if(eLip<0){var els=-eLip*a;r*=1-els*0.31;g*=1-els*0.29;bl*=1-els*0.2;}
 snowCov=a;
 }
 var w=0,iceK=0,skimK=0;
@@ -16098,7 +16108,7 @@ if(o.label!==false){ctx.fillStyle='rgba(255,255,255,0.85)';ctx.font=Math.round(c
 return L;
 }finally{restoreState(st);}
 }
-var VERSION='1.5.7';
+var VERSION='1.5.8';
 var SEASON_KEYS=['spring','summer','autumn','winter'],LIGHT_KEYS=['morning','day','dusk','night'];
 function withScene(o,fn){
 var st=saveState();
