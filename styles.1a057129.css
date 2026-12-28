@@ -3181,7 +3181,8 @@
         .hm-line u { flex: none; text-decoration: none; color: var(--text-sub); }
         .hm-line > .hm-dash, .hm-line > .hm-bar { display: flex; gap: 4px; }
         .hm-dash i { flex: 1; height: 2px; background: var(--kei); }
-        .hm-dash i.on { background: var(--ai); }
+        .hm-dash i.on { background: #c0392b; }          /* (done: the red of 合格への道, --shu there) */
+        html.dark .hm-dash i.on { background: #ef8a7c; }
         .hm-line > .hm-bar { height: 2px; background: var(--kei); }
         .hm-bar i { height: 100%; background: var(--ai); }
         .opening-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
