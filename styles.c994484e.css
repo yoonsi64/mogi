@@ -4864,6 +4864,7 @@ html.dark #backup-card { --save-green: #6fd39a; }
 .gx-qz .explain-card.mx .gx-full.gx-pass-full { font-size: 1rem; }
 .gx-qz .gx-ko { margin: 0 0 6px; padding: 0; border: 0; border-radius: 0; background: none; font-size: 0.88rem; color: var(--text-sub); }
 .gx-qz .explain-card.mx .mx-head, #blank-popup[data-gx] .explain-card.mx .mx-head { margin: 8px 0 2px; padding-top: 12px; border-top: 1px solid var(--border-light); font-size: 1.25rem; line-height: 1.5; }
+.gx-qz .explain-card.mx > .mx-head > b, .tt-ehead > b { display: inline-block; max-width: 100%; font-size: 1.6rem; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }          /* (the word itself, large; a long one is set smaller to stand on one line: exWordFit) */
 .gx-qz .explain-card.mx .explain-title + .mx-head, .gx-qz .explain-card.mx .mx-blank .mx-head, #blank-popup[data-gx] .explain-card.mx .explain-title + .mx-head { margin-top: 0; padding-top: 0; border-top: 0; }
 .gx-qz .explain-card.mx .mx-blank .mx-head, #blank-popup[data-gx] .explain-card.mx .mx-head { font-size: 1.1rem; }
 .gx-qz .mx-head .vq-rd { margin-left: 10px; font-size: 0.86rem; }
@@ -4904,6 +4905,9 @@ html.dark .gx-next:disabled { color: var(--text-sub); }
 #quiz-container .mx-head + .mx-mean { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin: 0 0 4px; font-size: 1rem; }
 #quiz-container .mx-head + .mx-mean > .mx-k { display: none; }
 #quiz-container .mx-head + .mx-mean .explain-kr { font-size: 0.82rem; }
+#quiz-container .explain-card.mx .mx-head.tt-ehead { margin-bottom: 0; }
+.tt-ehead .tt-edict { margin-left: 10px; font-size: 0.86rem; color: var(--text-sub); }
+#quiz-container .tt-ehead + .mx-mean.tt-emean { display: block; margin-bottom: 6px; }
 #quiz-container .explain-card.mx .mx-point { padding: 2px 0 0; }
 #quiz-container .explain-card .explain-sub, #blank-popup .explain-card.mx .explain-sub { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--border-light); font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; font-size: 0.74rem; color: var(--text-sub); }
 #quiz-container .explain-card .gx-links { margin-top: 12px; padding-top: 4px; border-top: 1px solid var(--border-light); gap: 0 16px; }

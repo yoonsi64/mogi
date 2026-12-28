@@ -7471,6 +7471,7 @@
         }
         st.fontSize = z.toFixed(1) + 'px';
     }
+    function exWordFit(root) { root.querySelectorAll('.explain-card > .mx-head > b').forEach(function(b) { b.innerHTML = b.innerHTML.replace(/／(?!<wbr>)/g, '／<wbr>'); fitWord(b, 17); }); }          // (the word at the head of a 解説; A／B／C goes on to the next line after a ／)
     function fitWords() {
         [['.wq-tile.word span, .wq-match.reading .wq-tile span', 10], ['.mem-w, .mem-r', 11], ['.wq-prompt.word', 18], ['.flash-word', 22]].forEach(function(x) {
             document.querySelectorAll(x[0].replace(/(^|, )/g, '$1#flash-view ')).forEach(function(el) { fitWord(el, x[1]); });
@@ -16562,12 +16563,14 @@
                     return eoRow(k === pickK, CIRCLED[k], wn[0], (wn[0] ? ' ' : '') + escapeHtml(wn[1])); }).join('');
                 if (others) exh += '<div class="explain-sub">ほかの選択肢</div><ul class="explain-opts eo">' + others + '</ul>';
             }
-            var mean = t.kind === 'v' ? (t.def ? '<b>' + escapeHtml(t.word) + '</b>' + (t.dict ? '（辞書形 ' + escapeHtml(t.dict.w) + '）' : '') + '：' + escapeHtml(t.def.jp) + (t.def.kr && tutorKr() ? '<span class="explain-kr" lang="ko">' + escapeHtml(t.def.kr) + '</span>' : '') + (gairaiNote(t.word) ? '<span class="mx-gairai-in">語源：' + escapeHtml(gairaiNote(t.word)) + '</span>' : '') : '') : t.e >= 0 ? '<b>' + escapeHtml(gidxE[t.e].n) + '</b>：' + escapeHtml(gidxE[t.e].j) + (tutorKr() && gidxE[t.e].k ? '<span class="explain-kr" lang="ko">' + escapeHtml(gidxE[t.e].k) + '</span>' : '') : t.gl ? '<b>' + escapeHtml(tutorInfo(t.p)[0]) + '</b>：' + escapeHtml(t.gl) : '';
+            var exW = function(w, tail) { return '<div class="mx-head tt-ehead"><b>' + escapeHtml(w) + '</b>' + (tail || '') + '</div>'; };          // (the word itself, large, on a line of its own)
+            var mean = t.kind === 'v' ? (t.def ? exW(t.word, t.dict ? '<span class="tt-edict">辞書形 ' + escapeHtml(t.dict.w) + '</span>' : '') + '<div class="mx-mean tt-emean">' + escapeHtml(t.def.jp) + (t.def.kr && tutorKr() ? '<span class="explain-kr" lang="ko">' + escapeHtml(t.def.kr) + '</span>' : '') + (gairaiNote(t.word) ? '<span class="mx-gairai-in">語源：' + escapeHtml(gairaiNote(t.word)) + '</span>' : '') + '</div>' : '') : t.e >= 0 ? exW(gidxE[t.e].n) + '<div class="mx-mean tt-emean">' + escapeHtml(gidxE[t.e].j) + (tutorKr() && gidxE[t.e].k ? '<span class="explain-kr" lang="ko">' + escapeHtml(gidxE[t.e].k) + '</span>' : '') + '</div>' : t.gl ? exW(tutorInfo(t.p)[0]) + '<div class="mx-mean tt-emean">' + escapeHtml(t.gl) + '</div>' : '';
             if (cxPn) exh += tutorContrastHtml(t, cxPn);
-            box.querySelector('#tt-ex').innerHTML = '<div class="explain-card mx' + (X.fmt === 'read' ? '' : '') + '"><div class="explain-title">解説</div>' + (mean ? '<div class="mx-mean">' + mean + '</div>' : '') + exh + '</div>';
+            box.querySelector('#tt-ex').innerHTML = '<div class="explain-card mx' + (X.fmt === 'read' ? '' : '') + '"><div class="explain-title">解説</div>' + mean + exh + '</div>';
             tutorSay(box.querySelector('#tt-ex'));
             var card = box.querySelector('.tt-q'); if (card) card.classList.remove('tt-nofuri', 'tt-reading');          // answered: the readings may show now
             tutorFuriApply(box.querySelector('.tt-body'));
+            exWordFit(box.querySelector('#tt-ex'));
             go.parentNode.hidden = false; go.focus({ preventScroll: true });
         };
         go.addEventListener('click', function() { if (done) tutorNext(); });
@@ -20711,6 +20714,7 @@
                 (comp ? '' : gidxWhyHtml(q, pickK)) + gidxDetailHtml(e) + '</div>';
             gidxBindDetail(box, e, function(i) { gidxSheet(i); });
             gidxFullBind(box, full ? gidxRuby(full).replace(/<\/?b>/g, '') : '');
+            exWordFit(box);
             gidxWordCtx(q);
             next.disabled = false;
         };
@@ -21241,6 +21245,7 @@
             fb.innerHTML = ok ? '正解！' : x.t === 'u' ? '不正解… 正しい使い方は' + CIRCLED[q.ord.indexOf(0)] + 'です。' : '不正解… 正解は「' + escapeHtml(x.opts[0]) + '」です。';
             box.innerHTML = ex[0];
             gidxFullBind(box, ex[1]);
+            exWordFit(box);
             gidxWordCtx(q);
             next.disabled = false;
         };

@@ -7242,7 +7242,7 @@ ctx.fillStyle='rgba(14,22,24,'+(0.1*shallow)+')';outline(y,1.5);ctx.fill();outli
 if(AT.koi3&&AT.glOn&&AT.glOn()&&pxL>3){
 var yK=y-0.03*L,w3=function(f){var u=clamp(f/0.92)*(N-1),j=Math.min(N-2,Math.floor(u)),r=u-j,a=spine[j],b=spine[j+1],x=lerp(a.x,b.x,r),z=lerp(a.z,b.z,r),nx=lerp(a.nx,b.nx,r),nz=lerp(a.nz,b.nz,r),tx=lerp(a.tx,b.tx,r),tz=lerp(a.tz,b.tz,r);
 if(f>0.92){x-=tx*(f-0.92)*L;z-=tz*(f-0.92)*L;}else if(f<0){x-=tx*f*L;z-=tz*f*L;}return{p:[x,yK,z],n:[nx,0,nz]};};
-AT.koi3(ctx,function(X,Y,Z){return P(X,Y,Z);},{L:L,w3:w3},{pat:k.pat,t:t,ph:k.ph,beat:beat,amp:amp,air:false,halfW:koiHalfW,col:function(c){return mixc(mulc(c,tint),deep,dk);}},{ls:LS});
+if(g.koiSharp){var bb=k.bb=[1e9,1e9,-1e9,-1e9],mg=0.26*pxL;for(i=-1;i<=11;i++){var bp=at(i/10,0,yK);bb[0]=Math.min(bb[0],bp.x-mg);bb[1]=Math.min(bb[1],bp.y-mg);bb[2]=Math.max(bb[2],bp.x+mg);bb[3]=Math.max(bb[3],bp.y+mg);}}var veil=g.koiSharp?clamp(1-dk*(still?0.58:0.8),0.34,1):0;if(veil)k.va=veil;AT.koi3(ctx,function(X,Y,Z){return P(X,Y,Z);},{L:L,w3:w3},{pat:k.pat,t:t,ph:k.ph,beat:beat,amp:amp,air:false,halfW:koiHalfW,col:function(c){return mixc(mulc(c,tint),deep,veil?0.12+dk*0.3:dk);}},{ls:LS});
 if(k.surf){var su9=(t+k.soff)%k.surf;if(su9>1.5&&su9<4.3){var hp9=at(0,0,WL);(g.koiRings=g.koiRings||[]).push({x:hp9.x,y:hp9.y,k:hp9.k,a:su9-1.5});}}
 return;}
 var pat=k.pat,finCol=pat.fin,fs=still?0.9:2.1,finA=0.55+0.3*Math.sin(t*fs+k.ph);
@@ -15108,7 +15108,7 @@ sizeCanvas(tv,Math.min(cv.width,ovW()),Math.min(cv.height,ovH()));var tx=tv.getC
 tv.style.transition='none';tv.style.opacity='1';
 }
 sizeCanvas(cv,res.spec.bw,res.spec.bh);
-cv.getContext('2d').drawImage(res.img,0,0);
+var bx=cv.getContext('2d');bx.setTransform(1,0,0,1,0,0);bx.globalAlpha=1;bx.globalCompositeOperation='source-over';bx.drawImage(res.img,0,0);
 cur={spec:res.spec,img:res.img,mask:res.mask,occ:res.occ,sky:res.sky,swayData:res.sway,glows:res.glows,geo:makeGeo(res)};cur.geo.img=res.img;
 depthLend(pc);
 playMirror();setupFx();scheduleRake();
@@ -15259,6 +15259,19 @@ x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-o
 for(i=0;i<ivR.length;i+=4)x.clearRect(Math.floor((ivR[i]-V.X0)*k)-1,Math.floor((ivR[i+1]-V.Y0)*k)-1,Math.ceil((ivR[i+2]-ivR[i])*k)+3,Math.ceil((ivR[i+3]-ivR[i+1])*k)+3);
 ivR=[];x.setTransform(k,0,0,k,-V.X0*k,-V.Y0*k);CRIT_CTX=x;CRIT_REC=ivR;CRIT_V=V;if(!ivOn){ivOn=true;iv.style.display='block';}
 }
+var qt=null;
+// One koi as it is seen through the water: its picture laid down in thin strips that the surface sways to and fro, a little soft at its edges, the water over it
+function koiThrough(x,f,t,g,k,V,x0,y0,x1,y1,pk){
+var X0=Math.floor((x0-V.X0)*k),Y0=Math.floor((y0-V.Y0)*k),w=Math.ceil((x1-x0)*k)+1,h=Math.ceil((y1-y0)*k)+1;
+if(!qt)qt=mkCanvas(64,64);if(qt.width<w||qt.height<h){qt.width=Math.max(qt.width,Math.ceil(w/64)*64);qt.height=Math.max(qt.height,Math.ceil(h/64)*64);}
+var c=qt.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.clearRect(0,0,w,h);c.setTransform(k,0,0,k,-V.X0*k-X0,-V.Y0*k-Y0);f.va=0;f.bb=null;drawKoi(c,f,t,g.lum,g.tint,g);
+var bb=f.bb;if(!bb)return;var i0=Math.max(0,Math.floor((bb[1]-V.Y0)*k)-Y0),i1=Math.min(h,Math.ceil((bb[3]-V.Y0)*k)-Y0),j0=Math.max(0,Math.floor((bb[0]-V.X0)*k)-X0),j1=Math.min(w,Math.ceil((bb[2]-V.X0)*k)-X0);if(i1<=i0||j1<=j0)return;   // (only where the fish is)
+var a=f.va||1,dp=koiDepth(f,t,g),m=pk*k,A=m*(0.003+0.007*clamp(dp/0.4)),sf=perf.lvl<2?m*(0.004+0.014*clamp(dp/0.4)):0,s=Math.max(2,Math.round(m*0.009)),i,n=sf>0.3?2:1,q=n===2?1-Math.sqrt(1-a):a;
+x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=q;
+for(var j=0;j<n;j++){var ox=n===2?(j?sf:-sf):0,oy=ox*0.5;
+for(i=i0;i<i1;i+=s){var u=(Y0+i)/m,d=A*(Math.sin(u*14+t*1.7+f.ph)+0.6*Math.sin(u*27-t*2.3+f.ph*2));x.drawImage(qt,j0,i,j1-j0,Math.min(s,i1-i),X0+j0+d+ox,Y0+i+oy,j1-j0,Math.min(s,i1-i));}}
+x.restore();
+}
 function drawKoiLayer(g,t,on,keep){
 var ok=on&&g.koi&&g.koi.length&&cur.mask&&AT.koi3&&AT.glOn&&AT.glOn();g.koiSharp=!!ok;
 if(!ok){if(qvOn){qvOn=false;qv.style.display='none';}return;}
@@ -15268,7 +15281,7 @@ var k=V.k,w=Math.max(1,Math.round((V.X1-V.X0)*k)),h=Math.max(1,Math.round((V.Y1-
 if(qvV!==V||qv.width!==w||qv.height!==h){qv.width=w;qv.height=h;qvR=null;qvV=V;var S=qv.style;S.left=V.a*100+'%';S.top=V.b*100+'%';S.width=(V.c-V.a)*100+'%';S.height=(V.d-V.b)*100+'%';}
 x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';if(qvR)x.clearRect(qvR[0],qvR[1],qvR[2],qvR[3]);qvR=null;
 x.setTransform(k,0,0,k,-V.X0*k,-V.Y0*k);
-for(i=0;i<g.koi.length;i++){var f=g.koi[i],q=koiPose(f,t,g),p=P(q.x,WL,q.z),r=f.len*p.k*1.5+3,x0=Math.max(V.X0,p.x-r),y0=Math.max(V.Y0,p.y-r),x1=Math.min(V.X1,p.x+r),y1=Math.min(V.Y1,p.y+r);if(x1<=x0||y1<=y0)continue;b=[Math.min(b[0],x0),Math.min(b[1],y0),Math.max(b[2],x1),Math.max(b[3],y1)];drawKoi(x,f,t,g.lum,g.tint,g);}
+for(i=0;i<g.koi.length;i++){var f=g.koi[i],q=koiPose(f,t,g),p=P(q.x,WL,q.z),r=f.len*p.k*1.5+3,x0=Math.max(V.X0,p.x-r),y0=Math.max(V.Y0,p.y-r),x1=Math.min(V.X1,p.x+r),y1=Math.min(V.Y1,p.y+r);if(x1<=x0||y1<=y0)continue;b=[Math.min(b[0],x0),Math.min(b[1],y0),Math.max(b[2],x1),Math.max(b[3],y1)];koiThrough(x,f,t,g,k,V,x0,y0,x1,y1,p.k);}
 if(b[2]>b[0]){x.setTransform(1,0,0,1,0,0);var X0=Math.max(0,Math.floor((b[0]-V.X0)*k)-1),Y0=Math.max(0,Math.floor((b[1]-V.Y0)*k)-1),X1=Math.min(w,Math.ceil((b[2]-V.X0)*k)+1),Y1=Math.min(h,Math.ceil((b[3]-V.Y0)*k)+1),mk9=cur.mask.width/g.W,ml=cur.mask.height/g.H;qvR=[X0,Y0,X1-X0,Y1-Y0];
 x.globalAlpha=1;x.globalCompositeOperation='source-atop';x.fillStyle=rgb(mixc(g.SEA.pond,g.LIT.skyHor,0.3),0.12);x.fillRect(X0,Y0,X1-X0,Y1-Y0);
 x.save();x.beginPath();x.rect(X0,Y0,X1-X0,Y1-Y0);x.clip();x.globalCompositeOperation='destination-in';x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(cur.mask,(V.X0+X0/k)*mk9,(V.Y0+Y0/k)*ml,(X1-X0)/k*mk9,(Y1-Y0)/k*ml,X0,Y0,X1-X0,Y1-Y0);x.restore();x.globalCompositeOperation='source-over';
@@ -15670,7 +15683,7 @@ return n?[r[0]/n,r[1]/n,r[2]/n]:SNOW;
 }
 function trkPut(x,g,s,q,al){
 var ok=q[8]&&q[8].c===cur?q[8].v:trkOk(g,g.rp,q);q[8]={c:cur,v:ok};if(ok<0.35)return;
-x.setTransform(s,0,0,s,0,0);x.globalCompositeOperation='source-over';trkDraw(x,g,q,al*Math.min(1,ok*1.2),trkCol(g,q));x.globalAlpha=1;
+x.save();x.setTransform(s,0,0,s,0,0);x.globalCompositeOperation='source-over';trkDraw(x,g,q,al*Math.min(1,ok*1.2),trkCol(g,q));x.restore();
 var p=P(q[1],0,q[2]),m=0.75*p.k,B=tk.box;if(!B)tk.box=[p.x-m,p.y-m*0.6,p.x+m,p.y+m*0.6];else{B[0]=Math.min(B[0],p.x-m);B[1]=Math.min(B[1],p.y-m*0.6);B[2]=Math.max(B[2],p.x+m);B[3]=Math.max(B[3],p.y+m*0.6);}
 }
 function trkTick(g){

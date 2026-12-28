@@ -111,7 +111,7 @@ The garden is a picture from margin to margin, and what is under it is its label
 
 A box that explains or instructs looks the same wherever it is: 教材, the two クイズ, the チューター, 模擬試験, 文型さくいん.
 
-- The 解説 card and the instruction box (`.explain-card`, `.direction-box`, `.rationale-box`) are one frame: a thin box with 10px corners, the page's surface, and a 3px blue edge down the left. Nothing else has that edge.
+- The 解説 card and the instruction box (`.explain-card`, `.direction-box`, `.rationale-box`) are one frame: a thin box with 10px corners, the page's surface, and a 3px blue edge down the left. Nothing else has that edge. In the チューター, 文型クイズ and 文字・語彙クイズ the word or pattern stands at its head on a line of its own, large (`.mx-head > b`, 1.6rem), with its meaning under it; a long one is set smaller so that it stays on one line (`exWordFit`).
 - Inside a card: a small grey title, then parts divided by hairlines, each under a small grey label (`.explain-sub`, `.gx-key`). No box inside the box, no dashed lines, no coloured fills: what was yours is said by a red label (`.tt-mine`) or the tag あなたの答え.
 - The other choices are rows (`eoRow`: `ul.explain-opts.eo`): the number, the word in bold, the note. A choice that is a whole sentence, or a note that begins with the word, has the number only.
 - A pattern's details (`gidxDetailHtml`) are written once and look the same in the index, its sheet and the チューター's card; a look-alike pattern is a row with ›.
