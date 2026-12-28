@@ -1586,6 +1586,9 @@
         .flash-meaning.empty { color: var(--text-sub); }
         .flash-context { font-family: var(--reading-font); font-size: 0.9rem; color: var(--text-sub); line-height: 1.8; text-align: left; border-top: 1px dashed var(--border-light); padding-top: 12px; width: 100%; }
         .flash-speak { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: none; background: none; font-size: 1.2rem; }
+        /* the sentence of the card: its button stands in the column of the word's (30px from the card's edge), beside the first line */
+        .flash-context { position: relative; padding-right: 32px; }
+        .flash-say { position: absolute; right: -12px; top: calc(.9em - 22px); width: 44px; height: 44px; padding: 0; border: none; background: none; font-size: 1.05rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
         .flash-actions { display: flex; gap: 10px; margin-top: 14px; }
         .setting-note { font-size: 0.75rem; color: var(--text-sub); line-height: 1.6; padding: 2px 0 6px; }
         .srs-reset { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -2003,7 +2006,7 @@
         .flash-card.anki .flash-hint { margin-top: 18px; font-size: 0.76rem; opacity: .8; }
         .fc-answer { width: 88%; height: 0; border: none; border-top: 1px solid color-mix(in srgb, var(--text-main) 30%, transparent); margin: 16px auto 18px; }
         .flash-card.anki .flash-meaning { font-size: clamp(1.25rem, 5.4vw, 1.65rem); line-height: 1.5; font-weight: 500; }
-        .flash-card.anki .flash-context { margin-top: 18px; border-top: none; padding-top: 0; text-align: center; font-size: 0.95rem; }
+        .flash-card.anki .flash-context { margin-top: 18px; border-top: none; padding: 0 32px; text-align: center; font-size: 0.95rem; }
         .flash-view .srs-btns { gap: 0; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
         .flash-view .srs-btn { border: none; border-radius: 0; color: #fff; padding: 9px 2px 12px; }
         .flash-view .srs-btn small { color: rgba(255,255,255,.88); }

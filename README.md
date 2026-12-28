@@ -76,6 +76,8 @@ In any type: a scene note before the sentence and a source line under a passage 
 
 **A reading after は or へ.** The voice is given most furigana words in kana, and right after は or へ it took the two together (主人は目が高い: はめ・が). There a word of `SAY_HA` (`app.*.js`) stays in kanji and any other gets a comma before it. A word that is said wrong there: take it out of the list, or put it in as `kanji:reading`.
 
+**The sentence of a review card.** Both the word and its 例文 have a voice button, one under the other at the right edge (`flashContextHtml`). In the sentence the card's word is said by the card's own reading (`flashSayHtml`), but not where it is part of a longer word (市場 いちば, 株式市場). The voice stops when the card is turned, graded or closed.
+
 **君 after a name.** The voice is given くん for 君 after a name (`KUN_NAME` in `app.*.js`; names in katakana, 〇〇君 and K君 count by themselves), because it often says きみ there. The check stops at a kanji word before 君 that it does not know: add a name to `KUN_NAME`, any other word (主君, 今日君に) to `KUN_NOT` in `tools/check-data.js`. 君 that has furigana is said as the furigana says.
 
 **Furigana: no reading runs into another.** One word is one `<ruby>` with its whole reading, `<ruby>中堅<rt>ちゅうけん</rt></ruby>`, not one `<ruby>` for each kanji (the check refuses that). On screen (`rubyFit` in `app.*.js`) each kanji has its own reading where the readings fit side by side; where they would cross, the word has one reading, centred over it; and two words whose readings are longer than their kanji get a little space between them, never inside a word. In a reading book a word broken at the end of the book's line is written as two `{r|…}`; where the lines run on (横書き) it is one word again (`arLinesJoin`).

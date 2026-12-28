@@ -7101,12 +7101,13 @@
         if (v) { v.classList.remove('active'); v._gsPick = null; }          // the next game picks a new print
         flashUndoBtn(false);
         if (wq && wq.timer) clearInterval(wq.timer);
-        flash = null; wq = null; sceneStop();
+        flash = null; wq = null; sceneStop(); flashHush();
         var fx = document.querySelector('#flash-view .wq-fx'); if (fx) fx.innerHTML = '';
         if (wordlistView.style.display !== 'none') renderWordListItems();
         if (window.MogiStudyPath) MogiStudyPath.left('cards');          // (opened from 合格への道: back to its list)
     }
     function renderFlash() {
+        flashHush();
         var v = document.getElementById('flash-view'), body = v.querySelector('.flash-body');
         var remaining = flash.queue.length - flash.pos;
         flashUndoBtn(!!(flash.undo && flash.undo.length));
@@ -7147,7 +7148,7 @@
                 '<hr class="fc-answer">' +
                 dictFormHtml(e, 'flash-dict') +
                 '<div class="flash-meaning' + (meaningText(e) ? '' : ' empty') + '">' + (meaningText(e) ? escapeHtml(meaningText(e)) : '（意味・メモなし）') + '</div>' +
-                (e.context ? '<div class="flash-context">' + highlightIn(e.context, e.word) + '</div>' : '') +
+                flashContextHtml(e) +
                 '<button class="flash-speak" aria-label="読み上げ">' + VP_ICON + '</button>'
                 : '<div class="flash-hint">読みと意味を思い出したら、カードをタップしてめくる</div>') +
             '<div class="flash-stamp good" aria-hidden="true">普通</div><div class="flash-stamp again" aria-hidden="true">もう一度</div>' +
@@ -7160,12 +7161,35 @@
         if (flash.revealed) {
             body.querySelectorAll('.srs-btn').forEach(function(b) { b.addEventListener('click', function() { gradeCard(+b.dataset.g); }); });
             body.querySelector('.flash-speak').addEventListener('click', function(ev) { ev.stopPropagation(); speakText(escapeHtml(ttsWord(e.word, e.reading))); });
+            flashSayBind(body, e);
         } else {
             body.querySelector('.flash-reveal').addEventListener('click', function() { flashFlip(card); });
         }
         // a tap turns the card over, either way; a swipe grades it (flashSwipe)
         card.addEventListener('click', function(ev) { if (Date.now() < flashSwipeQuiet || ev.target.closest('button, a')) return; flashFlip(card); });
         flashSwipe(card);
+    }
+    // the card's sentence, and the button that reads it out: at the right, under that of the word, whatever the length of the sentence
+    function flashContextHtml(e) {
+        return e.context ? '<div class="flash-context">' + highlightIn(e.context, e.word) + '<button class="flash-say" aria-label="例文を読み上げ">' + VP_ICON + '</button></div>' : '';
+    }
+    // (the word in it is said by the reading of the card, but not inside a longer word: 人々, 株式市場)
+    function flashSayHtml(e) {
+        var K = /[\u3400-\u9fff々]/, w = String(e.word || ''), rd = toHiragana(e.reading || ''), out = '', s = String(e.context || ''), i, at = 0;
+        if (rd && hasKanji(w)) while ((i = s.indexOf(w, at)) >= 0) {
+            var j = i + w.length, inner = K.test(w[0]) && K.test(s[i - 1] || '') || K.test(w.slice(-1)) && K.test(s[j] || '');
+            out += escapeHtml(s.slice(at, i)) + (inner ? escapeHtml(w) : '<ruby>' + escapeHtml(w) + '<rt>' + escapeHtml(rd) + '</rt></ruby>'); at = j;
+        }
+        return out + escapeHtml(s.slice(at));
+    }
+    var flashSaid = 0;          // the reading of a sentence that was started here: it stops with its card
+    function flashSayBind(body, e) {
+        var b = body.querySelector('.flash-say');
+        if (b) b.addEventListener('click', function(ev) { ev.stopPropagation(); speakText(flashSayHtml(e)); flashSaid = speechSession; });
+    }
+    function flashHush() {
+        if (flashSaid && flashSaid === speechSession && window.speechSynthesis) { speechSession++; window.speechSynthesis.cancel(); }
+        flashSaid = 0;
     }
     // the card turns over with a quick 3D flip (none with reduced motion): front ⇄ back
     var flashSwipeQuiet = 0;
@@ -7344,7 +7368,7 @@
                 (meaningText(e) && meaningText(e) !== writeDefOf(e) ? '<div class="write-box"><small>単語帳の意味</small><div>' + escapeHtml(meaningText(e)) + '</div></div>' : '') +
                 (e[lastKey] && e[lastKey] !== mine ? '<div class="write-box"><small>前回の答え</small><div>' + escapeHtml(e[lastKey]) + '</div></div>' : '') +
             '</div>' +
-            (e.context ? '<div class="flash-context">' + highlightIn(e.context, e.word) + '</div>' : '') +
+            flashContextHtml(e) +
             '<button class="flash-speak" aria-label="読み上げ">' + VP_ICON + '</button>' +
             '</div>' +
             '<div class="flash-actions">' + srsButtonsHtml(e, right ? [2, 3, 4] : null) + '</div>' +
@@ -7352,6 +7376,7 @@
         fitWords();
         body.querySelectorAll('.srs-btn').forEach(function(b) { b.addEventListener('click', function() { gradeCard(+b.dataset.g); }); });
         body.querySelector('.flash-speak').addEventListener('click', function() { speakText(escapeHtml(ttsWord(e.word, e.reading))); });
+        flashSayBind(body, e);
     }
     function srsTomorrowNote() {
         var m = srsMode(), k = srsK(m), t = dateKey(addDays(new Date(), 1)), n = wordList.filter(function(e) { return e[k.srs] && !srsIsNew(e, m) && e[k.due] === t; }).length;
