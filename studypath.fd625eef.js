@@ -880,7 +880,7 @@ window.MogiStudyPath = (function() {
 
     // ----- drawing -----
     // ホーム: called when the page has been drawn and bound. With a plan the line of today (#home-goal) is the day: how many things are
-    // left, a dash for each, and a tap opens 今日; 今日の復習 keeps its line only when it is not one of them. Without a plan a line says
+    // left, a dash for each, and a tap opens 今日; 今日の復習 keeps its line only when it is not one of them, 続きから whenever there is one. Without a plan a line says
     // how to make one. Coming back from a thing of the plan, it is the plan's page that opens.
     function home() {
         try {
@@ -900,7 +900,7 @@ window.MogiStudyPath = (function() {
                 (T.R.rest ? '' : T.list.map(function() { return '<i' + (k++ < T.k ? ' class="on"' : '') + '></i>'; }).join('')) + '</span><u>›</u>';
             b.setAttribute('aria-label', '合格への道：' + (T.R.rest ? '今日は休みの日です' : left > 0 ? '今日の分はあと' + left + 'つ' : '今日の分は終わりました'));
             b.addEventListener('click', function() { page('today'); });
-            [].slice.call(rows.children).forEach(function(r) { if (r !== goal && (r !== rv || T.R.t.indexOf('review') >= 0 || r.disabled)) r.remove(); });
+            [].slice.call(rows.children).forEach(function(r) { if (r !== goal && r.id !== 'home-resume' && (r !== rv || T.R.t.indexOf('review') >= 0 || r.disabled)) r.remove(); });          // (続きから stays: README › How ホーム looks)
             goal.replaceWith(b);
         } catch (e) {}
     }

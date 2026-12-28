@@ -2626,6 +2626,64 @@
         return { lib: lib, week: last.week, day: last.day, status: st };
     }
 
+    // ----- 続きから (ホーム): what was left in the middle in a book, the one opened last -----
+    // jlptLeftOff: the sets opened last, the latest first: [book, week, day, time] (day 'unit': まとめて解く; week and day 'all': 全範囲). A set is
+    // in the middle when some of it is answered and some is not; a text of a 読解 book when it has been begun and has parts left to do.
+    var LEFT_KEY = 'jlptLeftOff';
+    function leftStatus(lib, w, d) {          // [answered, all] (a 文章の文法 counts by its blanks)
+        var st = w === 'all' ? allModeAnswers : reportAnswers, n = 0, max = 0;
+        (w === 'all' ? libQuestions(lib) : unitQuestions(lib, w, d === 'unit' ? undefined : d)).forEach(function(q) {
+            var a = st[q.id]; max += getMaxPoints(q);
+            if (typeof a === 'string') n += q.type === 'Text Grammar' ? Math.min(q.blanks.length, a.split('|').filter(Boolean).length) : 1;
+        });
+        return [n, max];
+    }
+    function leftSets() {
+        var L = loadJSON(LEFT_KEY, null);
+        if (!Array.isArray(L)) {          // (not kept yet: the last day opened and the sets with a place saved in them, by their latest answer)
+            var last = loadJSON('jlptLastSession', null), keys = Object.keys(resumeData).filter(function(k) { return resumeData[k] > 0; });
+            if (last && last.week && last.day) keys.push(dayKey(last.lib || DEFAULT_LIB, last.week, last.day));
+            var when = {}; attemptLog.forEach(function(a) { if (a && a.t > (when[a.id] || 0)) when[a.id] = a.t; });
+            L = keys.filter(function(k, i) { return keys.indexOf(k) === i; }).map(function(k) {
+                var m = /^(?:(.+)~)?(\w+)_(\w+)$/.exec(k); if (!m) return null;
+                var lib = m[1] || DEFAULT_LIB, t = 0;
+                (m[2] === 'all' ? libQuestions(lib) : unitQuestions(lib, m[2], m[3] === 'unit' ? undefined : m[3])).forEach(function(q) { t = Math.max(t, when[q.id] || 0); });
+                return [lib, m[2], m[3], t];
+            }).filter(Boolean).sort(function(a, b) { return b[3] - a[3]; });
+        }
+        return L.filter(function(x) { return Array.isArray(x) && LIBRARIES.some(function(l) { return l.id === x[0]; }); });
+    }
+    function leftMark(lib, w, d) {
+        var L = leftSets().filter(function(x) { return x[0] !== lib || String(x[1]) !== String(w) || String(x[2]) !== String(d); });
+        L.unshift([lib, w, d, Date.now()]);
+        try { localStorage.setItem(LEFT_KEY, JSON.stringify(L.slice(0, 12))); } catch (e) { /* storage full */ }
+    }
+    function leftPlace(lib, w, d) {
+        var L = getLib(lib), u = L.units && L.units[w - 1];
+        return (L.short || L.title) + '・' + (w === 'all' ? '全範囲' : d === 'unit' ? (u ? u.short || unitTitle(L, +w) : w + '週') : placeLabel(L, +w, +d));
+    }
+    // { say, n, go } or null
+    function leftOff() {
+        var best = null, L = leftSets(), s, i;
+        for (i = 0; i < L.length && !best; i++) {
+            if (L[i][1] !== 'all' && !unitQuestions(L[i][0], L[i][1], L[i][2] === 'unit' ? undefined : L[i][2]).length) continue;
+            s = leftStatus(L[i][0], L[i][1], L[i][2]);
+            if (s[0] > 0 && s[0] < s[1]) best = L[i];
+        }
+        var r = null, rt = best ? best[3] || 0 : 0;
+        if (typeof READINGS !== 'undefined') Object.keys(advStore).forEach(function(id) {
+            var x = advStore[id]; if (!x || !(x.at > rt) || !READINGS[id]) return;
+            var p = arProgress(id), pos = x.pos || {};
+            if (p.pct < 100 && (p.pct > 0 || p.answered || p.kanjiOk || p.kaiwaOk || Math.abs(pos.h || 0) > 120 || Math.abs(pos.v || 0) > 120)) { r = { id: id, pct: p.pct }; rt = x.at; }
+        });
+        if (r) {
+            var bk = arBookOf(READINGS[r.id]), it = null;
+            bk.toc.forEach(function(sec) { sec.chapters.forEach(function(ch) { ch.items.forEach(function(k) { if (k.id === r.id) it = k; }); }); });
+            return { say: (bk.short || bk.title) + '・' + (it ? (it.no ? '第' + it.no + '課 ' : '') + it.title : plainWord(READINGS[r.id].title || '')), n: r.pct ? r.pct + '%' : '', go: function() { openReading(r.id); } };
+        }
+        return best && { say: leftPlace(best[0], best[1], best[2]), n: s[0] + ' / ' + s[1], go: function() { startDay(best[1] === 'all' ? 'all' : +best[1], /^(?:all|unit)$/.test(best[2]) ? best[2] : +best[2], best[0]); } };
+    }
+
     function startDay(w, d, lib) {
         rememberHomeSpot(d === 'unit' || w === 'all' ? '.lib-card[data-lib="' + (lib || DEFAULT_LIB) + '"]' : '.day-cell[data-lib="' + (lib || DEFAULT_LIB) + '"][data-week="' + w + '"][data-day="' + d + '"]');
         isBookmarkMode = false; isMistakeMode = false;
@@ -2633,6 +2691,7 @@
         selectedWeek = String(w);
         selectedDay = String(d);
         setAnswerMode(w === 'all');
+        leftMark(selectedLib, w, d);
         if (w !== 'all' && d !== 'unit') localStorage.setItem('jlptLastSession', JSON.stringify({ lib: selectedLib, week: w, day: d }));
         sessionOrigin = onLibraryNow() ? 'library' : 'home';
         startQuiz();
@@ -2770,16 +2829,16 @@
 
         var todayRec = dailyStats[getTodayDateString()] || { answered: 0, correct: 0 };
         var rvToday = todaysReview();
-        var last = getLastSession();
+        var last = leftOff();
 
         // Home, top to bottom: the greeting, the garden, under it like the label of a picture the days left and a quote, a line of
         // advice, today, a row of tools (模擬試験 opens its panel below the row), today's word. The books are in 学ぶ › 教材 (showLibrary).
-        // Without a plan (合格への道) the things to do next are lines under today: 今日の復習, 続きから, making a plan.
+        // Under today, 続きから when something was left in the middle in a book. Without a plan (合格への道) also 今日の復習 and making a plan.
         var first = LIBRARIES[0], rvDone = rvToday.ids.length && !rvToday.remaining.length, goLeft = Math.max(0, dailyGoal - todayRec.answered);
         var rows = '<div class="hm-line" id="home-goal"><b>今日の目標</b><span class="say">' + (goLeft ? 'あと ' + goLeft + ' 問' : '達成') + '</span><span class="hm-bar"><i style="width:' + Math.min(100, Math.round(todayRec.answered / dailyGoal * 100)) + '%"></i></span><i>' + todayRec.answered + ' / ' + dailyGoal + '</i></div>' +
             (rvToday.ids.length ? '<button class="hm-line" id="home-review"' + (rvDone && !rvToday.more ? ' disabled' : '') + '><b>今日の復習</b><span></span><i>' +
                 (rvDone ? '完了' + (rvToday.more ? '・もう1回分' : '') : rvToday.done + ' / ' + rvToday.ids.length + '問') + '</i>' + (rvDone && !rvToday.more ? '' : '<u>›</u>') + '</button>' : '') +
-            (last ? '<button class="hm-line" id="home-resume"><b>続きから</b><span>' + (isMultiLib() ? escapeHtml(getLib(last.lib).short || getLib(last.lib).title) + '・' : '') + escapeHtml(placeLabel(getLib(last.lib), last.week, last.day)) + '</span><i>' + last.status.answered + ' / ' + last.status.max + '</i><u>›</u></button>'
+            (last ? '<button class="hm-line" id="home-resume"><b>続きから</b><span>' + escapeHtml(last.say) + '</span><i>' + last.n + '</i><u>›</u></button>'
                 : first ? '<button class="hm-line" id="home-start"><b>教材を選ぶ</b><span></span><u>›</u></button>' : '');
         var hasMock = mockLibs().length > 0;
         var lastR = readOnlyEntries().slice(-1)[0];
@@ -2815,7 +2874,7 @@
         bindMockSection(quizContainer);
         setTimeout(function() { checkNewBadges(); }, 350);
 
-        if (last) document.getElementById('home-resume').addEventListener('click', function() { startDay(last.week, last.day, last.lib); });
+        if (last) document.getElementById('home-resume').addEventListener('click', last.go);
         var startB = document.getElementById('home-start');
         if (startB) startB.addEventListener('click', function() { openSub('learn', 'library'); });
         document.getElementById('rp-home').addEventListener('click', openReadingPractice);
