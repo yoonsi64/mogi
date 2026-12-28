@@ -177,6 +177,22 @@ Object.keys(WD).forEach(w => {
   load('grampass').MogiGramPass.p.forEach((p, a) => p[3].forEach((b, k) => [1, 2, 3].forEach(i => need(b[i], 'p' + a + '_' + k))));
   Object.keys(K).forEach(k => { if ((k.includes('@') || k.includes('／')) && !/@[0-9a-z]{4,}$/.test(k) && !ids.has(k)) out.push('gramko.*.js: 「' + k + '」 names no wrong choice'); });
 }
+// the Korean of the wrong choices of 文字・語彙 in the 教材 (vocko.*.js: its head says what is kept how)
+{
+  const g = { window: {} }; vm.createContext(g); vm.runInContext(fs.readFileSync(file('vocko'), 'utf8'), g);
+  const K = g.window.MogiVocKo, han = /[가-힣]/, seen = new Set(), at = new Set(), bare = h => String(h || '').replace(/<rt>.*?<\/rt>/g, '').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const say = m => { if (!seen.has(m)) { seen.add(m); out.push('vocko.*.js: ' + m); } };
+  Q.forEach(q => (q.options || []).forEach((o, i) => {
+    if (i === q.correct || !/^(?:Context|Paraphrases|Word Formation|Usage|Kanji Reading|Orthography)$/.test(q.type)) return;
+    const w = bare(o), k = q.id + '_' + i, note = ((MX[q.id] || EX[q.id] || {}).opts || [])[i] || ''; at.add(k);
+    if (/^(?:Context|Paraphrases)$/.test(q.type) && !(K.ko[w] === '' || han.test(K.ko[w] || ''))) say('no Korean for the choice 「' + w + '」 (' + k + '; ko, or \'\' when there is no such word)');
+    if (q.type === 'Word Formation' && !han.test(K.f[w] || '')) say('no Korean for the choice 「' + w + '」 (' + k + '; f)');
+    if (q.type === 'Usage' && !(K.n[k] === '' || han.test(K.n[k] || ''))) say('no Korean for what belongs in the sentence (' + k + '; n)');
+    if (q.type === 'Kanji Reading' && !K.r[k] && new RegExp('^' + w + '[：＝]「[^」]*[一-鿿][^」]*」の読み(?:方)?$').test(note)) say('no Korean for the reading 「' + w + '」, a word of its own (' + k + '; r)');
+    if (K.n[k] && K.n[k].split('|')[0] && !note.includes(K.n[k].split('|')[0])) say('the word 「' + K.n[k].split('|')[0] + '」 does not stand in the note (' + k + ')');
+  }));
+  for (const m of ['r', 'n']) Object.keys(K[m]).forEach(k => { if (!at.has(k)) say(m + ' ' + k + ' names no wrong choice'); else if (K[m][k] && !han.test(K[m][k])) say(m + ' ' + k + ' has no Korean'); });
+}
 // (the files that hold spoken text, as text: what stands before each 君 that has no furigana of its own)
 const KUN_NAME = vm.runInNewContext((/var KUN_NAME = (\/.*\/);/.exec(fs.readFileSync(file('app'), 'utf8')) || [])[1] || '/^/');
 const KUN_NOT = /(?:^|[^一-鿿々])[主細姫父母若貴暴名大今皆私僕俺彼誰何時前後間度人]$|(?:諸|同|立憲|今日|昨日|明日|先日|今度|今回|大体|結局|当時|以前|今後|実際|正直|本当|将来|最近|最後|最初|全部|全然|絶対|当然|自分|彼女)$/, kunSeen = new Set();
