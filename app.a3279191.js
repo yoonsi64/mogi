@@ -12330,21 +12330,23 @@
     function kaEx(ex) { return ex ? kaPart('例文', '<div class="ka-ex gx-ext">' + String(ex).replace(/<(?!\/?b>)[^>]*>/g, '') + '</div>') : ''; }
     // a sentence of the 教材 has spaces round its blanks: once they are filled, nothing stands between two Japanese characters
     function kaTight(h) { return String(h).replace(/>\s+</g, '><').replace(/([ぁ-ゖァ-ヶー一-鿿々、。「」『』（）【】？！…〜～０-９>])[ \u00a0]+(?=[ぁ-ゖァ-ヶ一-鿿々「」『』（）【】、。…〜～０-９<])/g, '$1').trim(); }
-    // 和柄: today's of ホーム (crestOf), in its colour, so faint that it is read over; made for the light page and for the dark one. Only the open
-    // patterns of thin lines go under a text (KA_EASY): on a day with a close or a filled one, another of these takes its place, a flower in its season
-    var KA_EASY = ['asanoha', 'shippo', 'kikko', 'tatewaki', 'kagome', 'bishamonkikko', 'ume', 'baika'], kaPaperDay = '';
+    // 和柄: today's of ホーム (crestOf), the same pattern in the same colour, so faint that it is read over; made for the light page and for the
+    // dark one. Under a text a close pattern is drawn larger and a filled one paler (KA_PAPER: size of the tile, strength), until it is as open as 七宝
+    var KA_PAPER = { seigaiha: [1.5, 0.8], asanoha: [0.95, 1.05], shippo: [0.95, 1.1], kikko: [1.1, 1.05], tatewaki: [0.85, 1.1], kagome: [1.25, 1.05], kikkohanabishi: [1.2, 0.8], bishamonkikko: [0.85, 1.1],
+        uroko: [1.5, 0.42], ichimatsu: [1.25, 0.42], kanoko: [2.2, 0.5], hishi: [2.2, 0.5], kuginuki: [1.9, 0.5], sanshokuuroko: [0.42, 0.45],
+        sakura: [0.85, 0.8], ume: [0.72, 1.2], baika: [0.85, 1.1], kiku: [0.95, 0.7], kikuchirashi: [0.72, 0.6], kikumon: [1.3, 0.55] }, kaPaperDay = '';
+    function kaTint(hex) {          // the ink of the day in a clearer, lighter tone of its own hue: thinned as it is, 紺 or 松 would only look grey
+        var v = [1, 3, 5].map(function(i) { return parseInt(hex.substr(i, 2), 16) / 255; }), hi = Math.max.apply(null, v), lo = Math.min.apply(null, v), d = hi - lo || 0.01;
+        return '#' + v.map(function(x) { return ('0' + Math.round((0.27 + 0.31 * (x - lo) / d) * 255).toString(16)).slice(-2); }).join('');
+    }
     function kaPaper() {
         var day = getTodayDateString(); if (kaPaperDay === day || typeof WAGARA === 'undefined') return;
         kaPaperDay = day;
-        var date = parseYmd(day), c = crestOf(date), w = c.w;
-        if (KA_EASY.indexOf(w[0]) < 0) {
-            var pool = WAGARA.filter(function(x) { return KA_EASY.indexOf(x[0]) >= 0 && (!CREST_FLOWERS[x[0]] || CREST_FLOWERS[x[0]] === c.season); });
-            w = pool[Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5) % pool.length];
-        }
-        var k = (CREST_SIZE[w[0]] || 0.6) * (w[0] === 'kikko' ? 1.75 : 1.35), deep = CREST_FLOWERS[w[0]] ? 1.25 : 1.1, st = document.documentElement.style;
-        var url = function(fg, bg) { return 'url("data:image/svg+xml,' + encodeURIComponent(w[7].replace(/__F__/g, fg).replace(/__B__/g, bg)) + '")'; };
-        st.setProperty('--ka-pat', url(wgMix(c.ink, '#ffffff', 0.13 * deep), '#ffffff'));
-        st.setProperty('--ka-pat-d', url(wgMix(wgMix('#ffffff', c.ink, 0.45), '#1f2329', 0.15 * deep), '#1f2329'));
+        var c = crestOf(parseYmd(day)), w = c.w, how = KA_PAPER[w[0]] || [0.8, 0.8], k = how[0], deep = how[1], st = document.documentElement.style;
+        var url = function(fg, bg) { return 'url("data:image/svg+xml,' + encodeURIComponent(w[7].replace(/__F__/g, fg).replace(/__B__/g, bg)) + '")'; }, ink = kaTint(c.ink);
+        st.setProperty('--ka-pat', url(wgMix(ink, '#ffffff', 0.17 * deep), '#ffffff'));
+        st.setProperty('--ka-pat-d', url(wgMix(wgMix('#ffffff', ink, 0.3), '#1f2329', 0.17 * deep), '#1f2329'));
+        st.setProperty('--ka-line', wgMix(ink, '#ffffff', 0.34)); st.setProperty('--ka-line-d', wgMix(ink, '#1f2329', 0.5));
         st.setProperty('--ka-size', (w[5] * k).toFixed(2) + 'px ' + (w[6] * k).toFixed(2) + 'px');
     }
     // 組み立て方 (文の組み立て, 並べ替え): the four pieces in the order one can find them, the clue first (the piece with the pattern asked about), then
