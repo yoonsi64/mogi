@@ -8877,7 +8877,7 @@ function mountSky(el, opts) {
     var R = [], K = [], H = [], O = [], SH = [];
     B.forEach(function (b) {
       var pic = b.q.pic, pc = b.q.pc; x.drawImage(pic.canvas, b.x, 0);
-      if (pic.shishi && pic.shishi.W === b.Wp && pic.shishi.sheet && pic.shishi.occ) SH.push({ x: b.x, d: pic.shishi, pc: pc, Wp: b.Wp, last: -1 });   // (its bamboo, laid over it frame by frame: shishiStep)
+      if (pic.shishi && pic.shishi.W === b.Wp && pic.shishi.sheet && pic.shishi.occ) SH.push({ x: b.x, d: pic.shishi, pc: pc, Wp: b.Wp, Hp: b.Hp, sw: !!pic.sway, last: -1 });   // (its bamboo, laid over it frame by frame: shishiStep)
       if (pic.sway) { var t = mk(); t.width = b.hw; t.height = b.hh; var tx = t.getContext('2d'); tx.drawImage(pic.canvas, 0, 0, b.hw, b.hh); tx.globalCompositeOperation = 'destination-in'; tx.drawImage(pic.sway, 0, 0, b.hw, b.hh); x.drawImage(t, b.x, b.Hp + 2); t.width = t.height = 0; }
       if (pic.water) x.drawImage(pic.water, b.x + b.hw + 4, b.Hp + 2, b.hw, b.hh);
       var k = b.Wp / pc.W, tp = pc.th * D2R, ps = pc.psi * D2R;
@@ -9261,6 +9261,7 @@ function mountSky(el, opts) {
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (st.lights && (st.light === 'night' || st.light === 'dusk')) drawGlows(t);
     if (GS.feed) drawFeed(t);
+    if (GS.shed) drawShed(t);
     if (st.hl || st.event === 'tanabata') { projectLineStars(); drawTanabata(); drawHighlight(); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (st.weather === 'blizzard' || st.weather === 'typhoon') {
@@ -9425,9 +9426,13 @@ function mountSky(el, opts) {
   function shishiUAt(t) { var u = ((t % SH_T) + SH_T) % SH_T, f = SH_T - 2; return u < f ? u * 7.2 / f : u - f + 7.2; }
   function shishiNow(t, cold) {
     if (st.reduced) return 0;
-    if (cold) { var d = GS.shTap === undefined ? -1 : t - GS.shTap; return d >= 0 && d < 1.75 ? 7.45 + d : 0; }
+    if (cold) {   // (its snow is thrown off as it tips, and stays off; while it snows, new snow has gathered on it after a while)
+      var d = GS.shTap === undefined ? -1 : t - GS.shTap; if (d >= 0 && d < 1.75) return 7.45 + d + (GS.shWas && d < 0.85 ? 10 : 0);
+      return shishiBare(t) ? 9.5 : 0;
+    }
     return shishiUAt(t + (GS.shPh || 0));
   }
+  function shishiBare(t) { return GS.shOff !== undefined && t >= GS.shOff && !((st.weather === 'snow' || st.weather === 'blizzard') && t - GS.shOff > 80); }
   function shishiKnock(t) {   // its knock on the stone, wherever you stand in the garden (as in the garden's own view)
     if (st.world !== 'garden' || !GD.feat(st.stageRaw).shishi) { GS.shPrev = undefined; return; }
     var cold = st.season === 'winter', prev = GS.shPrev === undefined ? t : GS.shPrev; GS.shPrev = t;
@@ -9445,6 +9450,12 @@ function mountSky(el, opts) {
       y.clearRect(0, 0, d.w, d.h);
       if (r) { y.drawImage(d.sheet, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]); y.globalCompositeOperation = 'destination-out'; y.drawImage(d.occ, 0, 0); y.globalCompositeOperation = 'source-over'; x.drawImage(tl, 0, 0); }
       GLR.picPatch(e.x + d.X0, d.Y0, c);
+      if (e.sw) {   // (what sways behind it is laid over the picture: not where the bamboo is)
+        var hx = Math.floor(d.X0 / 2), hy = Math.floor(d.Y0 / 2), hw = Math.ceil((d.X0 + d.w) / 2) - hx, hh = Math.ceil((d.Y0 + d.h) / 2) - hy, sc = e.sc || (e.sc = mk()); if (sc.width !== hw || sc.height !== hh) { sc.width = hw; sc.height = hh; }
+        var z = sc.getContext('2d'); z.globalCompositeOperation = 'copy'; z.drawImage(At.c, e.x + hx, e.Hp + 2 + hy, hw, hh, 0, 0, hw, hh);
+        if (r) { z.globalCompositeOperation = 'destination-out'; z.drawImage(tl, d.X0 / 2 - hx, d.Y0 / 2 - hy, d.w / 2, d.h / 2); } z.globalCompositeOperation = 'source-over';
+        GLR.picPatch(e.x + hx, e.Hp + 2 + hy, sc);
+      }
     });
   }
   function shishiTap(x, y, t) {   // a tap on the 鹿威し: it tips now (not while it is tipping already)
@@ -9452,19 +9463,20 @@ function mountSky(el, opts) {
     // (only on the bamboo itself, a finger's width round it, found from where it stands in the garden: its tube, the post with
     // its spout, the two uprights at the pivot. The box its picture's frames fill was far larger and, from the 縁側, lay over the
     // stone lantern beside it, so a tap on the lantern tipped the bamboo instead)
-    var s = GD.LAY.shishi, m = -1, k = 1.25, sx = s.x, sz = s.z, pv = [sx + 0.12 * m * k, 0.42 * k], ang = -0.35, hit = false;
-    var segs = [[[pv[0] - 0.3 * k * Math.cos(ang) * m, pv[1] - 0.3 * k * Math.sin(ang), sz], [pv[0] + 0.62 * k * Math.cos(ang) * m, pv[1] + 0.62 * k * Math.sin(ang), sz]],
-      [[sx - 0.28 * m * k, 0, sz + 0.08], [sx - 0.28 * m * k, 0.98 * k, sz + 0.08]], [[pv[0], 0, sz], [pv[0], 0.5 * k, sz]]];
+    var s = GD.LAY.shishi, m = -1, k = 1.25, sx = s.x, sz = s.z, pv = [sx + 0.12 * m * k, 0.42 * k], ang = -0.47, hit = false;
+    var segs = [[[pv[0] - 0.3 * k * Math.cos(ang) * m, pv[1] - 0.3 * k * Math.sin(ang), sz], [pv[0] + 0.62 * k * Math.cos(ang) * m, pv[1] + 0.62 * k * Math.sin(ang), sz], 0.075],
+      [[sx - 0.28 * m * k, 0, sz + 0.08], [sx - 0.28 * m * k, 0.98 * k, sz + 0.08], 0.057], [[sx - 0.124 * m * k, 0.765 * k, sz + 0.05], [sx - 0.28 * m * k, 0.905 * k, sz + 0.08], 0.033],
+      [[pv[0], 0, sz - 0.115], [pv[0], 0.545 * k, sz - 0.115], 0.035], [[pv[0], 0, sz + 0.115], [pv[0], 0.545 * k, sz + 0.115], 0.035], [[sx + 0.485 * m * k, 0.08, sz + 0.03], [sx + 0.79 * m * k, 0.08, sz + 0.03], 0.09]];
     segs.forEach(function (sg) {
       if (hit) return; var p = cam.p(gP(sg[0][0], sg[0][1], sg[0][2])), q = cam.p(gP(sg[1][0], sg[1][1], sg[1][2])); if (!p || !q) return;
       var dx = q[0] - p[0], dy = q[1] - p[1], L2 = dx * dx + dy * dy || 1, u = clamp(((x - p[0]) * dx + (y - p[1]) * dy) / L2, 0, 1);
-      var dd = Math.hypot(x - p[0] - u * dx, y - p[1] - u * dy), rr = Math.max(11, 0.07 * cam.F / Math.max(0.3, p[2] + (q[2] - p[2]) * u));
+      var dd = Math.hypot(x - p[0] - u * dx, y - p[1] - u * dy), rr = Math.max(9, sg[2] * cam.F / Math.max(0.3, p[2] + (q[2] - p[2]) * u) + 5);
       if (dd < rr) hit = true;
     });
     if (!hit) return false;
     var cold = At.sh[0].d.cold, u = shishiNow(t, cold);
-    if (u > 7.2 && u < 9.2) return true;
-    if (cold) GS.shTap = t; else GS.shPh = ((SH_T - 1.75) - (t % SH_T) + SH_T) % SH_T;
+    if (cold ? GS.shTap !== undefined && t - GS.shTap < 1.75 : u > 7.2 && u < 9.2) return true;
+    if (cold) { GS.shWas = shishiBare(t); GS.shTap = t; if (!GS.shWas) { GS.shOff = t; GS.shed = !st.reduced && typeof o.shed === 'function' ? o.shed({ light: st.light, season: st.season }) : null; } } else GS.shPh = ((SH_T - 1.75) - (t % SH_T) + SH_T) % SH_T;
     camDirty = true; kick(); return true;
   }
   function gardenTap(x, y) {   // 見上げる in the garden: a lit lantern flares when tapped; a tap on the pond scatters food, and the koi come for it
@@ -9498,6 +9510,11 @@ function mountSky(el, opts) {
     if (S) S.cue('splash'); camDirty = true; kick(); return true;
   }
   function picPxJS(pc, r) { var ps = pc.psi * D2R, th = pc.th * D2R, X = r[0], Y = r[2], rz = -r[1], qx = X * Math.cos(ps) - rz * Math.sin(ps), qz = X * Math.sin(ps) + rz * Math.cos(ps), d = -Y * Math.sin(th) + qz * Math.cos(th); if (d <= 1e-4) return null; var px = pc.cx + pc.F * qx / d, py = pc.cy - pc.F * (Y * Math.cos(th) + qz * Math.sin(th)) / d; return px >= 0 && py >= 0 && px <= pc.W && py <= pc.H ? [px, py] : null; }
+  function drawShed(t) {   // the snow thrown off the 鹿威し (garden.*.js shed), seen from here
+    var u = t - GS.shOff; if (!(u >= 0 && u < GS.shed.dur) || st.world !== 'garden') { GS.shed = null; return; }
+    g.save(); try { GS.shed.draw(g, u, function (x, y, z) { var q = cam.p(gP(x, y, z)); return q ? { x: q[0], y: q[1], d: q[2], k: cam.F / q[2] } : { x: -1e5, y: -1e5, d: -1, k: 0.001 }; }, { x: GD.VX, y: -GZ, z: GD.VZ }); } catch (e) { GS.shed = null; } g.restore();
+    camDirty = true;
+  }
   function drawFeed(t) {   // the food on the water, the rings where it falls and where the koi take it
     var F2 = GS.feed; if (!F2) return; var u = t - F2.t0; if (u > F2.dur + 2) { GS.feed = null; return; }
     while (F2.nib.length && u > F2.nib[0]) { F2.nib.shift(); var S = sound(); if (S) S.cue('splash'); F2.rings.push({ x: F2.x + (Math.random() - 0.5) * 0.25, z: F2.z + (Math.random() - 0.5) * 0.18, t0: t, s: 1 }); if (F2.pel.length) F2.pel.shift(); }
