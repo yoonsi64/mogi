@@ -1521,7 +1521,7 @@ window.MogiStudyPath = (function() {
         var jr = '';
         if (hasLv && old.sd && !active()) {
             if (takeJlpt(old)) save(old);
-            if (old.jl && old.jl.date >= old.start) jr = '<div class="sr"><div class="sr-rows">' + jlptHtml(old) + '</div></div>';
+            if (old.jl && old.jl.date >= old.start) jr = '<div class="sr" style="margin-bottom: 22px"><div class="sr-rows">' + jlptHtml(old) + '</div></div>';
             if (!META && !F.jw) { F.jw = 1; metaLoad(function() { if (META && form === F && quizContainer.querySelector('.sp-modes')) setup(); }); }
         }
         var dows = [1, 2, 3, 4, 5, 6, 0], chips = function(attr, list, label) { return list.map(function(v) { return '<button class="gx-qs-chip" data-' + attr + '="' + v + '" aria-pressed="false">' + label(v) + '</button>'; }).join(''); };
