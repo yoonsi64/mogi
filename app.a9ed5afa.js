@@ -15716,10 +15716,10 @@
             (metaBits.length ? '<div class="result-meta">' + metaBits.join('　') + '</div>' : '') +
             '<p class="result-msg">' + msg.replace(/[^。！]+[。！]/g, '<span>$&</span>') + '</p>' +
             '</div>' +
-            (nextRound ? '<button class="practice-btn" id="review-next">次の' + nextSize + '問へ（あと' + nextRound + '問）</button>' : '') +
+            (nextRound ? '<button class="practice-btn" id="review-next">次の' + nextSize + '問へ<small>あと' + nextRound + '問</small></button>' : '') +
             (readLater ? '<p class="review-later">読解の問題 ' + readLater + '問は、疲れないように次の回に回しました。</p>' : '') +
             (tutorable ? '<button class="practice-btn tt-open' + (nextRound ? ' sub' : '') + '" id="tutor-open"><b>チューター</b><span>間違えた言葉と文型を学んで練習する</span></button>' : '') +
-            (missed.length ? '<button class="practice-btn' + (nextRound || tutorable ? ' sub' : '') + '" id="retry-missed">間違えた問題だけ解き直す（' + missed.length + '問）</button>' : '') +
+            (missed.length ? '<button class="practice-btn' + (nextRound || tutorable ? ' sub' : '') + '" id="retry-missed">間違えた問題だけ解き直す<small>' + missed.length + '問</small></button>' : '') +
             '<div class="stat-card"><div class="stat-card-title">分野別</div>' + typeRows + '</div>' +
             libTestReportHtml() +
             '<div class="stat-card"><div class="stat-card-title">間違えた問題</div>' + missedHtml + '</div>' +
@@ -17267,7 +17267,7 @@
             '<div class="tt-legend">' + (rev ? '○ 一度で　△ 間違えてから　✕ もう少し（明日もう一度）' : '○ 一度で　△ 間違えてから　✕ もう少し') + '</div>' +
             '<div class="gx-qz-list">' + rows + '</div>' +
             (rev ? '' : '<p class="stat-sub">覚えた項目は、ホームの「チューター」で1日後・3日後・1週間後…と復習します。</p>') +
-            (rev || !T.ids.length ? '' : '<button class="practice-btn tt-retry">間違えた問題をもう一度解く（' + T.ids.length + '問）</button>'),
+            (rev || !T.ids.length ? '' : '<button class="practice-btn tt-retry">間違えた問題をもう一度解く<small>' + T.ids.length + '問</small></button>'),
             tutorFoot('tt-back', tutorFromPath() ? '合格への道にもどる' : T.hub ? 'チューターにもどる' : '結果にもどる'));
         box.querySelector('.tt-back').addEventListener('click', tutorClose);
         var rt = box.querySelector('.tt-retry');
@@ -20151,7 +20151,7 @@
                 '</button><div class="gp-body" hidden></div></div>';
         });
         html += '</div>';
-        if (list.length > GRAM_TOP) html += '<button class="practice-btn sub" id="gp-more">すべて見る（' + list.length + '文型）</button>';
+        if (list.length > GRAM_TOP) html += '<button class="practice-btn sub" id="gp-more">すべて見る<small>' + list.length + '文型</small></button>';
         box.innerHTML = html;
         box.querySelectorAll('.gp-head').forEach(function(h) {
             h.addEventListener('click', function() {
@@ -20164,8 +20164,8 @@
                             gramPreview(q, u.b) + '</span><span class="gp-q-n">' + u.miss + '／' + u.att + '</span></div>';
                     }).join('') +
                         (us.length > 8 ? '<div class="stat-sub" style="padding-top:6px;">ほか' + (us.length - 8) + '問</div>' : '') +
-                        '<button class="practice-btn gp-go">この文型を練習（' + n + '問）</button>' +
-                        (gidxByPat && gidxByPat[s.p] !== undefined ? '<button class="practice-btn sub gp-idx">意味と例文を見る（文型さくいん）</button>' : '');
+                        '<button class="practice-btn gp-go">この文型を練習<small>' + n + '問</small></button>' +
+                        (gidxByPat && gidxByPat[s.p] !== undefined ? '<button class="practice-btn sub gp-idx">意味と例文を見る<small>文型さくいん</small></button>' : '');
                     var toIdx = body.querySelector('.gp-idx');
                     if (toIdx) toIdx.addEventListener('click', function() { showGrammarIndex(s.p); });
                     body.querySelector('.gp-go').addEventListener('click', function() {
@@ -20499,7 +20499,7 @@
             body.innerHTML = gidxDetailHtml(e, true) +
                 (c && c.att ? '<div class="gx-rec">あなたの解答：' + c.att + '回中' + c.miss + '回ミス（正答率' + Math.round((c.att - c.miss) / c.att * 100) + '%）</div>' : '') +
                 (ql ? '<div class="gx-rec' + (c && c.att ? ' two' : '') + '">文型クイズ：' + (ql[0] + ql[1]) + '回中' + ql[0] + '回正解</div>' : '') +
-                (ids.length ? '<button class="practice-btn gx-go">この文型を練習（' + ids.length + '問）</button>' : '') +
+                (ids.length ? '<button class="practice-btn gx-go">この文型を練習<small>' + ids.length + '問</small></button>' : '') +
                 (e.kd ? '' : '<button class="practice-btn sub gx-tt">💡 チューターで学ぶ</button>');
             gidxBindDetail(body, e, function(i) { gidxFocus(i); });
             var fgb = body.querySelector('.gx-fg');          // its 意味 group: the list by 意味, that group open, this entry in it
@@ -20561,7 +20561,7 @@
             if (!kgo || kgo.firstChild || !window.MogiGram) return;
             var kn = gidxPracticeIds([window.MogiGram.k]).length;
             if (kn) {
-                kgo.innerHTML = '<button class="practice-btn sub gx-kgo-btn">敬語の問題を練習（' + kn + '問）</button>';
+                kgo.innerHTML = '<button class="practice-btn sub gx-kgo-btn">敬語の問題を練習<small>' + kn + '問</small></button>';
                 kgo.firstChild.addEventListener('click', function() { gidxPractice([window.MogiGram.k], '敬語'); });
             }
         };
@@ -20997,7 +20997,7 @@
             // with 文章の文法 pressed the quiz closes with pw passages (five questions each); the rest are asked by pattern
             var pw = gidxPassWant(S, n > 0), pattN = Math.min(n, Math.max(0, S.n - 5 * pw)), total = pattN + 5 * pw;
             go.disabled = !total;
-            go.textContent = total ? 'はじめる（' + total + '問）' : S.types.length ? 'はじめる' : '出題形式をえらんでください';
+            go.innerHTML = total ? 'はじめる<small>' + total + '問</small>' : S.types.length ? 'はじめる' : '出題形式をえらんでください';
             // the 文章の文法 card says what it adds to this quiz, or why it adds nothing
             var passOn = S.types.indexOf('pass') >= 0, inRange = S.range === 'all' || S.range === '1';
             grammarContent.querySelector('.gx-qs-type[data-t="pass"] span').textContent = !passOn ? GIDX_QZ_TYPES[GIDX_QZ_IDS.indexOf('pass')][2]
@@ -21791,7 +21791,7 @@
             var pool = vqPool(S, S.range), total = Math.min(pool.length, S.n), go = grammarContent.querySelector('.gx-qs-go'), nt = document.getElementById('gx-qs-note');
             var free = pool.filter(function(x) { return gidxQRank(x.k, vqSeen)[0] < 3; }).length, restN = gidxRankN([3], vqSeen), wrongN = gidxRankN([0, 4], vqSeen);
             go.disabled = !total;
-            go.textContent = total ? 'はじめる（' + total + '問）' : S.types.length ? 'はじめる' : '出題形式をえらんでください';
+            go.innerHTML = total ? 'はじめる<small>' + total + '問</small>' : S.types.length ? 'はじめる' : '出題形式をえらんでください';
             nt.textContent = !S.types.length ? ''
                 : !total && S.range === 'weak' ? '苦手な言葉はまだありません。教材の文字・語彙の問題やこのクイズでまちがえると、ここから出題できます。'
                 : !total ? 'この組み合わせで出せる問題はありません。'
@@ -22144,7 +22144,7 @@
             '<span class="st-line"><i style="width:' + goalPct + '%"></i></span>' +
             '<div class="st-more"><span>正答率 <b>' + todayAcc + '</b></span><span>学習時間 <b>' + formatDuration(timeSpent[todayKey]) + '</b></span></div>' +
             '<button class="practice-btn" id="review-btn" ' + (reviewIds.length ? '' : 'disabled') + '>' +
-            (rvT.remaining.length ? '今日の復習を始める（あと' + rvT.remaining.length + '問／' + rvT.ids.length + '問）' : rvT.more ? '今日の分は完了・もう1回分復習する（' + Math.min(rvT.more, reviewPerDay()) + '問）' : '今日の復習はありません') +
+            (rvT.remaining.length ? '今日の復習を始める<small>あと' + rvT.remaining.length + '問／' + rvT.ids.length + '問</small>' : rvT.more ? 'もう1回分復習する<small>今日の分は完了・' + Math.min(rvT.more, reviewPerDay()) + '問</small>' : '今日の復習はありません') +
             '</button></div>';
 
         // ---------- 2. Study days + calendar ----------
@@ -22232,7 +22232,7 @@
         html += '<div class="stat-card">' +
             '<div class="stat-card-title">分野別の正答率</div>' + catRows +
             '<button class="practice-btn" id="weak-btn" ' + (weak.length ? '' : 'disabled') + '>' +
-            (weak.length ? '苦手を練習（' + weak.map(function(c) { return statCatName(c); }).join('・') + '）' : '各分野' + WEAK_MIN_ATTEMPTS + '問以上解くと苦手が表示されます') +
+            (weak.length ? '苦手を練習<small>' + weak.map(function(c) { return statCatName(c); }).join('・') + '</small>' : '<small>各分野' + WEAK_MIN_ATTEMPTS + '問以上解くと苦手が表示されます</small>') +
             '</button>' +
             '<div class="stat-sub" style="margin-top:8px;">全モードの解答が対象。（ ）内は解答数。練習の結果は成績表に影響しません。</div>' +
             '</div>';

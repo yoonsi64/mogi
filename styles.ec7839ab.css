@@ -117,8 +117,6 @@
         .timer-menu.open { display: flex; }
         .timer-menu-title { width: 100%; font-size: 0.75rem; font-weight: bold; color: var(--text-sub); padding: 2px 4px 4px; }
         .timer-menu button { flex: 1 0 28%; padding: 8px 4px; border: 1px solid var(--border-light); background: var(--surface); color: var(--text-main); border-radius: 8px; font-size: 0.82rem; font-weight: bold; }
-        .timer-menu button.active { background: var(--active-blue); border-color: var(--active-blue); color: #fff; }
-        html.dark .timer-menu button.active { color: #0d1117; }
         body.in-quiz .quiz-topbar { display: flex; }
         .quiz-close { width: 40px; height: 40px; border: 1px solid var(--border-light); background: var(--surface); font-size: 1.4rem; line-height: 1; color: var(--text-main); flex-shrink: 0; }
         .quiz-title { font-weight: bold; font-size: 1rem; }
@@ -266,8 +264,8 @@
         html.dark .inline-slot.awaiting, html.dark .drag-pool.awaiting-return, html.dark .blank-number.filled, html.dark .tappable-word:active { background-color: var(--accent-soft) !important; }
         html.dark .inline-slot.star-zone { background-color: rgba(245, 204, 74, 0.08); }
         html.dark .word-mark { background: #5c4d0c; color: #fff; }
-        html.dark .practice-btn, html.dark .confirm-actions .confirm-ok, html.dark .backup-actions button.primary, html.dark .check-btn { color: var(--bg-paper); }
-        html.dark .confirm-actions .confirm-ok.danger, html.dark .seg button.active, html.dark .home-actions button.primary,
+        html.dark .backup-actions button.primary { color: var(--bg-paper); }
+        html.dark .seg button.active, html.dark .home-actions button.primary,
         html.dark .sort-controls button.active { color: #0d1117; }
         html.dark .confirm-overlay { background: rgba(0, 0, 0, 0.6); }
         html.dark .heatmap-tooltip { background: #e8eaed; color: #16181c; }
@@ -442,10 +440,6 @@
         .blank-number.incorrect-blank { border-color: var(--incorrect-color); background: #ffe6e6; color: var(--incorrect-color); }
 
         .btn-group { display: flex; gap: 8px; margin-bottom: 16px; margin-top: 16px; }
-        .check-btn { flex: 1; padding: 14px; background: var(--text-main); color: var(--bg-paper); border: none; font-size: 1rem; font-weight: bold; cursor: pointer; border-radius: 4px; }
-        .check-btn:disabled { background: var(--border-light); color: var(--text-sub); }
-        .reset-btn { width: 100px; padding: 14px; background: #f0f0f0; color: var(--text-main); border: 1px solid var(--border-dark); font-size: 1rem; font-weight: bold; cursor: pointer; border-radius: 4px; }
-        .reset-btn:disabled { background: #e0e0e0; color: #999; cursor: default; border-color: #ccc; }
 
         .rationale-box { margin-top: 16px; padding: 12px; background: #f4f7f6; border: 1px solid var(--border-light); border-radius: 4px; }
         .rationale-title { font-weight: bold; font-size: 0.9rem; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
@@ -510,11 +504,7 @@
         .hm-cell { aspect-ratio: 1; border-radius: 2px; border: 1px solid #e3e3e3; background: #fff; cursor: pointer; }
         .hm-cell.future { visibility: hidden; }
         .hm-cell.today { outline: 1.5px solid var(--text-main); outline-offset: 0; }
-        .practice-btn { width: 100%; margin-top: 12px; padding: 12px; background: var(--text-main); color: #fff; border: none; font-weight: bold; font-size: 0.9rem; border-radius: 4px; }
-        .practice-btn.sub { background: transparent; color: var(--text-main); border: 1px solid var(--border-dark); }
-        html.dark .practice-btn.sub { color: var(--text-main); }
         .review-later { margin: 12px 2px 0; font-size: 0.82rem; color: var(--text-sub); text-align: center; }
-        .practice-btn:disabled { background: var(--border-light); color: var(--text-sub); }
         /* 苦手な文型 (統計): one row per grammar pattern, most missed first; a row opens to the questions missed */
         .gp-row { border-bottom: 1px solid var(--border-light); }
         .gp-row:last-child { border-bottom: none; }
@@ -962,8 +952,6 @@
         .ar-pagebar { overflow-y: hidden; }
         .ar-pagebar-label { font-size: 0.75rem; font-weight: bold; color: var(--text-sub); margin-right: 2px; white-space: nowrap; }
         .ar-pagebar button { flex-shrink: 0; min-width: 38px; height: 28px; padding: 0 9px; border: 1px solid var(--border-light); border-radius: 14px; background: var(--surface); color: var(--text-main); font-size: 0.8rem; font-weight: bold; cursor: pointer; font-variant-numeric: tabular-nums; }
-        .ar-pagebar button.active { background: var(--active-blue); border-color: var(--active-blue); color: #fff; }
-        html.dark .ar-pagebar button.active { background: var(--text-main); border-color: var(--text-main); color: var(--bg-paper); }
         .ar-hint-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; }
         .ar-hint-row .ar-hint { margin-top: 0; flex: 1 1 200px; }
         .ar-marks-toggle { flex-shrink: 0; width: 10.2em; text-align: center; white-space: nowrap; padding: 3px 0; border: 1px solid var(--border-light); border-radius: 12px; background: var(--surface); color: var(--text-sub); font-size: 0.68rem; font-weight: bold; cursor: pointer; }
@@ -1276,20 +1264,13 @@
         .rp-body { flex: 1; overflow-y: auto; padding: 14px var(--rp-side) 24px; -webkit-overflow-scrolling: touch; }
         .ar-view { position: fixed; }
         .ar-body { touch-action: pan-x pan-y; }   /* two-finger pinch is handled by the app (text size), not the browser */
-        .rp-foot { padding: 10px var(--rp-side) calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border-light); display: flex; gap: 10px; }
         @media (min-width: 900px) { .rp-body .reading-box:not(.vertical) { font-size: calc(1.15rem * var(--rs, 1)); padding: 22px 26px; } .rp-body .reading-box.vertical { font-size: calc(1.15rem * var(--rs, 1)); height: min(30em, 70vh); width: fit-content; min-width: 50%; margin-left: auto; margin-right: auto; padding: 22px 20px; } }
         .rp-foot:empty { display: none; }
-        .rp-foot button { flex: 1; padding: 13px 12px; font-size: 1rem; font-weight: bold; border-radius: var(--radius-sm, 8px); border: 1px solid var(--border-dark); background: var(--surface); color: var(--text-main); cursor: pointer; }
-        .rp-foot button.rp-abort { flex: 0 0 auto; padding: 13px 18px; font-size: 0.9rem; color: var(--text-sub); border-color: var(--border-light); }
-        .rp-foot button.primary, .rp-random { background: var(--active-blue); border-color: var(--active-blue); color: #fff; }
-        html.dark .rp-foot button.primary, html.dark .rp-random { background: var(--text-main); border-color: var(--text-main); color: var(--bg-paper); }
         .rp-intro { font-size: 0.85rem; color: var(--text-sub); line-height: 1.7; margin-bottom: 12px; }
         .rp-summary { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border-light); border-radius: var(--radius-sm, 8px); background: var(--surface-2); margin-bottom: 12px; font-size: 0.82rem; color: var(--text-sub); }
         .rp-summary b.big { font-size: 1.5rem; color: var(--text-main); font-variant-numeric: tabular-nums; }
         .rp-summary .rp-sum-text { flex: 1; line-height: 1.6; }
         .rp-link { background: none; border: none; padding: 0; color: var(--active-blue); font-weight: bold; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
-        .rp-random { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 12px; border: 1px solid; border-radius: var(--radius-sm, 8px); font-size: 1.05rem; font-weight: bold; cursor: pointer; margin-bottom: 12px; }
-        .rp-random small { font-weight: normal; font-size: 0.75rem; opacity: 0.85; }
         .rp-gauge { padding: 12px 14px 10px; border: 1px solid var(--border-light); border-radius: var(--radius-sm, 8px); background: var(--surface); }
         .rp-gauge-head { display: flex; align-items: baseline; gap: 5px; margin-bottom: 10px; }
         .rp-gauge-head b { font-size: 1.9rem; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -1300,7 +1281,6 @@
         .rp-gauge-bar em { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--active-blue); box-shadow: 0 0 0 2px var(--surface); }
         .rp-gauge-ax { position: relative; display: flex; justify-content: space-between; margin-top: 6px; font-size: 0.7rem; color: var(--text-sub); font-variant-numeric: tabular-nums; }
         @media (max-width: 380px) { .rp-gauge-ax { font-size: 0.62rem; } }
-        .rp-foot .rp-random { margin: 0; flex-direction: row; justify-content: center; align-items: baseline; gap: 10px; }
         .rp-books { margin-top: 12px; border: 1px solid var(--border-light); border-radius: var(--radius-sm, 8px); background: var(--surface); overflow: hidden; }
         .rp-books .rp-book { margin: 0; border: none; border-radius: 0; }
         .rp-books .rp-book + .rp-book { border-top: 1px solid var(--border-light); }
@@ -1539,7 +1519,6 @@
         .dict-paste-row { display: flex; gap: 6px; padding: 8px 10px 6px 12px; border-bottom: 1px solid var(--border-light); }
         .dict-paste-input { flex: 1; min-width: 0; padding: 9px 12px; font-size: 16px; border: 1px dashed var(--active-blue); border-radius: 10px; background: var(--surface, #fff); color: var(--text-main); }
         .dict-paste-input::placeholder { color: var(--text-sub); font-size: 0.85rem; }
-        .dict-paste-add { padding: 8px 14px; border: none; border-radius: 10px; background: var(--active-blue); color: #fff; font-weight: bold; font-size: 0.85rem; }
         .dict-panel-note { font-size: 0.7rem; color: var(--text-sub); padding: 4px 16px; background: var(--surface-2); }
         .dict-panel-frame { flex: 1; width: 100%; border: none; background: #fff; }
         .dict-row { display: flex; align-items: center; gap: 6px; margin: 8px 0 4px; flex-wrap: wrap; }
@@ -1610,11 +1589,6 @@
         .srs-btn.g4 { color: var(--active-blue); }
         .srs-kind { position: absolute; top: 34px; left: 16px; font-size: 0.7rem; font-weight: bold; padding: 2px 8px; border-radius: 8px; background: var(--bg-paper); border: 1px solid var(--border-light); color: var(--text-sub); }
         .srs-kind.fresh { color: var(--active-blue); } .srs-kind.learn { color: #b8312f; } .srs-kind.review { color: var(--correct-color); }
-        .flash-actions button { flex: 1; padding: 16px 10px; border-radius: 12px; font-size: 1.05rem; font-weight: bold; border: 1px solid var(--border-light); background: var(--surface); color: var(--text-main); }
-        .flash-actions .flash-reveal { background: var(--active-blue); border-color: var(--active-blue); color: #fff; }
-        .flash-actions .flash-again { color: var(--incorrect-color); border-color: var(--incorrect-color); }
-        .flash-actions .flash-know { background: var(--correct-color); border-color: var(--correct-color); color: #fff; }
-        html.dark .flash-actions .flash-reveal, html.dark .flash-actions .flash-know { color: #0d1117; }
         .flash-done { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
         .flash-done-mark { width: 72px; height: 72px; border-radius: 50%; background: var(--correct-color); color: #fff; font-size: 2.2rem; display: flex; align-items: center; justify-content: center; }
         .flash-done-title { font-size: 1.2rem; font-weight: bold; }
@@ -2032,10 +2006,6 @@
         .confirm-box { background: #fff; border: 2px solid var(--border-dark); width: 100%; max-width: 360px; padding: 20px; }
         .confirm-title { font-weight: bold; font-size: 1.05rem; margin-bottom: 10px; }
         .confirm-message { font-size: 0.9rem; line-height: 1.6; color: var(--text-main); white-space: pre-line; margin-bottom: 18px; }
-        .confirm-actions { display: flex; gap: 8px; }
-        .confirm-actions button { flex: 1; padding: 12px; font-weight: bold; font-size: 0.95rem; border: 1px solid var(--border-dark); background: var(--surface); color: var(--text-main); }   /* readable in dark mode too (キャンセル) */
-        .confirm-actions .confirm-ok { background: var(--text-main); color: #fff; border-color: var(--text-main); }
-        .confirm-actions .confirm-ok.danger { background: var(--incorrect-color); border-color: var(--incorrect-color); }
         .heatmap-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; font-size: 0.7rem; color: var(--text-sub); }
         .heatmap-legend-swatch { width: 14px; height: 14px; border: 1px solid var(--border-light); }
         .category-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 0.85rem; }
@@ -2464,8 +2434,6 @@
         .hj-prompt.small .hj-mean { font-size: 0.8rem; }
         .hj-prompt.small .hj-kind { display: none; }
         .hj-kp { margin-top: 10px; }
-        .hj-foot .hj-skip { flex: 0 0 auto; padding: 13px 16px; font-size: 0.9rem; color: var(--text-sub); border-color: var(--border-light); }
-        .hj-foot button:disabled { opacity: 0.45; cursor: default; }
         .hj-verdict { text-align: center; font-weight: bold; margin: 8px 0 0; }
         .hj-verdict span { font-weight: normal; font-size: 0.78rem; color: var(--text-sub); }
         .hj-body .kp-done { margin-top: 8px; }
@@ -2623,7 +2591,6 @@
         .mk-cell.ok { border-color: var(--correct-color); background: rgba(0, 102, 0, 0.1); }
         .mk-cell.ng { border-color: var(--incorrect-color); background: rgba(153, 0, 0, 0.1); }
         .mk-cell.cur { outline: 2px solid var(--text-main); outline-offset: 1px; }
-        .mk-finish { width: 100%; margin-top: 8px; min-height: 46px; border: none; background: var(--active-blue); color: #fff; font-weight: bold; font-size: 0.95rem; }
         .mk-score { text-align: center; margin: 6px 0 18px; }
         .mk-score-num { font-size: 1.1rem; }
         .mk-score-num b { font-size: 2.8rem; }
@@ -3125,9 +3092,6 @@
         .tour-title { font-size: 1.1rem; font-weight: bold; margin: 2px 0 6px; color: var(--active-blue); }
         .tour-text { font-size: 0.92rem; line-height: 1.6; }
         .tour-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-        .tour-actions button { padding: 10px 16px; border-radius: var(--radius-sm); font-weight: bold; border: 1px solid var(--border-light); background: var(--surface); color: var(--text-main); }
-        .tour-actions .tour-next { background: var(--active-blue); border-color: var(--active-blue); color: #fff; }
-        html.dark .tour-actions .tour-next { color: #0d1117; }
         .tour-target { position: relative; z-index: 960; background: var(--bg-paper) !important; border-radius: var(--radius-sm); box-shadow: 0 0 0 3px var(--active-blue); }
 
         /* Home touches */
@@ -4315,7 +4279,6 @@ button.gx-simrow { cursor: pointer; }
 .gx-qs-chip.on { color: var(--active-blue); }
 .gx-qs-chip.on::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 3px; background: var(--active-blue); border-radius: 3px 3px 0 0; }
 @media (max-width: 380px) { .gx-qs-chip.on::after { left: 3px; right: 3px; } }
-html.dark .gx-qs-resume-go { color: #0d1117; }
 /* 文字・語彙クイズ: the setup page under its tab, the reading beside a word */
 .vq-qs > :first-child { margin-top: 0; }
 .vq-fix { margin-top: 2px; color: var(--text-sub); }
@@ -4336,7 +4299,6 @@ html.dark .gx-qs-resume-go { color: #0d1117; }
 .gx-qs-bar { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); z-index: 5; margin: 2px -16px 0; padding: 6px 16px 10px; background: var(--bg-paper); box-shadow: 0 12px 0 var(--bg-paper); }          /* (to the edges of the screen: its own edge showed as a hairline) */
 .gx-qs-bar::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 12px; background: linear-gradient(transparent, var(--bg-paper)); pointer-events: none; }
 .gx-qs-note { font-size: 0.78rem; color: var(--text-main); line-height: 1.55; margin: 4px 0 8px; }
-.gx-qs-go { margin-top: 0; padding: 14px; font-size: 1rem; }
 
 /* 文型クイズ › a question: laid out like the question screen (the same top bar, progress, 問題文, choices, 解説; 次の問題へ fixed at the bottom) */
 body.gx-quiz-on #app { padding-bottom: 16px; }
@@ -4354,7 +4316,6 @@ body.gx-quiz-on header, body.gx-quiz-on .bottom-nav, body.gx-quiz-on #subnav { d
 .gx-qz .explain-card { margin-top: 12px; }
 .gx-qz .explain-card .gx-conn { padding-top: 8px; }
 .gx-qz .explain-sub .speak-btn { font-family: inherit; }
-.gx-qz .practice-btn { margin-top: 10px; }
 /* 解説 › 正しい文: the voice button 読む, ふりがな and 한국어 beside it; the readings over the sentence (shown by the ふりがな button, even when
    ふりがな is off in 設定), the Korean gloss under it */
 .gx-full-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -4588,8 +4549,6 @@ html.dark .sc-in.low input, html.dark .sc-in.bad input { color: #ef8a7c; }
 .tt-mine .explain-sub { margin-top: 0; }
 .tt-say { border: none; background: none; padding: 0 4px; font-size: 0.95rem; cursor: pointer; }
 .tt-ex li > span { flex: 1; }
-.practice-btn.tt-open { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.practice-btn.tt-open span { font-weight: normal; font-size: 0.8rem; opacity: 0.85; }
 .tt-legend { font-size: 0.8rem; color: var(--text-sub); margin: 2px 0 8px; }
 /* the strip at the foot of the screen (tutorFoot): it stands on the paper's edge, the text fades out above it and nothing shows under it; on a
    short page it is at the foot of the screen all the same */
@@ -4653,7 +4612,6 @@ html.no-furigana .tutor.tt-furi-on rt { display: revert; }       /* the チュ�
 .tt-hub { padding-top: 4px; }
 .tt-hub-meta { display: flex; gap: 12px; margin-left: auto; font-size: 0.78rem; font-weight: normal; letter-spacing: 0; color: var(--text-sub); }
 .tt-hub-meta b { color: var(--text-main, inherit); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
-.tt-hub-rv .practice-btn { margin: 0; }
 .tt-sess { display: block; cursor: pointer; border-top: 1px solid var(--border-light); padding: 10px 0; }
 .tt-sess:first-of-type { border-top: none; padding-top: 2px; }
 .tt-sess-main { width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 6px; border: none; background: none; padding: 0; margin: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
@@ -4718,8 +4676,6 @@ body.tt-on #quiz-topbar { display: none !important; }
 .tt-gp li::before { content: counter(gp); flex: none; width: 1.4em; color: var(--text-sub); font-size: 0.78rem; text-align: right; font-variant-numeric: tabular-nums; }
 .tt-gp li span { flex: 1; min-width: 0; }
 .tt-gp li em { flex: none; font-style: normal; font-size: 0.78rem; color: var(--incorrect-color); font-variant-numeric: tabular-nums; }
-.practice-btn.tt-go1 { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; margin: 4px 0 0; }
-.practice-btn.tt-go1 small { font-weight: normal; font-size: 0.78rem; opacity: 0.85; }
 .tt-field { display: block; margin-bottom: 10px; }
 .tt-field[hidden] { display: none; }
 .tt-field > span { display: block; margin-bottom: 4px; font-size: 0.78rem; font-weight: bold; color: var(--text-sub); }
@@ -4940,14 +4896,6 @@ html.dark #quiz-footer #next-btn:disabled { color: var(--text-sub); }
 /* ===== one look everywhere: the card with the blue edge, hairlines, plain grey labels, one main button ===== */
 /* the instruction box (教材, クイズ, チューター, 模擬試験): the same thin rounded box with the blue edge as the 解説 card */
 .direction-box, html.dark .direction-box { padding: 9px 14px 9px 12px; border: 1px solid var(--border-light); border-left: 3px solid var(--active-blue); border-radius: 10px; background: var(--surface); }
-/* the main button, wherever it is: blue, 10px corners; the second button beside it: a thin outline */
-.practice-btn, .check-btn { min-height: 48px; border-radius: 10px; background: var(--active-blue); color: #fff; }
-.practice-btn.sub { border: 1px solid var(--border-dark); background: transparent; color: var(--text-main); }
-.practice-btn:disabled, .check-btn:disabled { background: var(--border-light); color: var(--text-sub); }
-html.dark .practice-btn:disabled, html.dark .check-btn:disabled { color: var(--text-sub); }
-.reset-btn { border: 1px solid var(--border-dark); border-radius: 10px; background: var(--surface); }
-.reset-btn:disabled { border-color: var(--border-light); background: var(--surface); color: var(--text-sub); }
-.practice-btn:focus-visible, .check-btn:focus-visible { outline: 2px solid var(--active-blue); outline-offset: 2px; }
 /* チューター: the card of a word or a pattern */
 .tt-card .mx-mean.tt-m { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin: 0 0 4px; font-size: 1rem; }
 .tt-card .mx-mean.tt-m > .mx-k { display: none; }
@@ -5000,8 +4948,6 @@ html.dark .bs-bk .wl-my-cover span { color: var(--bg-paper); }
 .bs-days .wl-sd-sel { height: 40px; } .bs-days .wl-sd-clear { min-height: 40px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--active-blue); font-size: 0.8rem; font-weight: bold; }
 .wl-modes { margin: 6px 0 22px; }
 .wl-modes button { border: 0; background: none; color: var(--text-main); font: inherit; text-align: left; } .wl-modes button:disabled { opacity: 0.4; } .wl-modes button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#flash-start { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; min-height: 52px; padding: 8px 14px; border-radius: 10px; background: var(--active-blue); color: #fff; } html.dark #flash-start { color: var(--bg-paper); }
-#flash-start b { flex: none; font-size: 1rem; } #flash-start span { min-width: 0; font-size: 0.84rem; opacity: 0.92; font-variant-numeric: tabular-nums; }
 .bs-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 18px; border-top: 1px solid var(--border-light); }
 .bs-modes button { min-width: 0; min-height: 66px; padding: 12px 6px 12px 16px; border-bottom: 1px solid var(--border-light); } .bs-modes button:nth-child(odd) { padding-left: 2px; border-right: 1px solid var(--border-light); }
 .bs-modes b { display: block; font-size: 0.96rem; line-height: 1.4; } .bs-modes span { display: block; margin-top: 1px; font-size: 0.78rem; color: var(--text-sub); }
@@ -5123,14 +5069,10 @@ html .mset-seg button { flex: 1 1 auto; padding-left: 0; padding-right: 0; }
 html .mset-seg button.on::after { left: 0; right: 0; }
 @media (max-width: 380px) { html .mset-seg { column-gap: 8px; } html .mset-seg button { font-size: 0.8rem; letter-spacing: -0.03em; white-space: nowrap; } }
 
-/* what to press in a row: blue words; the one big button of a page is blue */
+/* what to press in a row: blue words */
 .mock-go, .mock-sub { min-height: 40px; padding: 0; border: 0; border-radius: 0; background: none; font-size: 0.86rem; font-weight: bold; text-align: right; color: var(--active-blue); }
 .mock-sub { min-height: 32px; font-weight: normal; color: var(--text-sub); }
 .mock-row-btns { gap: 0; }
-.unit-all-btn, html.dark .unit-all-btn { gap: 10px; min-height: 44px; margin-top: 10px; padding: 0 12px; border: 1px solid var(--active-blue); border-radius: 10px; background: none; color: var(--active-blue); }
-.unit-all-btn .ua-sub { opacity: 1; color: var(--text-sub); }
-.unit-all-btn:active { filter: none; opacity: 0.6; }
-
 /* × : on a page of its own in a box, on a sheet from below without one */
 .quiz-close, .flash-close, .mk-close, .tt-x { position: relative; flex: none; width: 40px; height: 40px; padding: 0; border: 1px solid var(--border-light); border-radius: 8px; font-size: 0; }
 .sc-x, .gx-sheet-x, .close-popup, .dict-panel-close { position: relative; display: block; flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: -6px -14px -6px 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--text-sub); font-size: 0; }
@@ -5157,11 +5099,6 @@ html .mset-seg button.on::after { left: 0; right: 0; }
 .go, .gx-link::after, .tt-sess:not(.end) .tt-sess-sub em::after, .tt-pick > em::after, .gx-qs-how-t::after, .mock-go::after { width: 5.5px; height: 10px; margin-left: 6px; vertical-align: -0.5px; }
 button.gx-simrow::after { background: var(--text-sub); }
 .lib-card.lib-card.lib-dragging { background: var(--bg-paper); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28); }
-.confirm-actions .confirm-ok:not(.danger) { background: var(--active-blue); border-color: var(--active-blue); color: #fff; }
-html.dark .confirm-actions .confirm-ok:not(.danger) { color: var(--bg-paper); }
-html.dark .rp-random { background: var(--active-blue); border-color: var(--active-blue); }
-.flash-actions #mset-go { background: var(--active-blue); border-color: var(--active-blue); color: #fff; }
-html.dark .flash-actions #mset-go { color: var(--bg-paper); }
 /* 設定: what is for what, at a glance: four headings, a small picture before each name (data-em), the rows of an open group set in under its blue title, a note at its row */
 #settings-view .set-sec { margin: 24px 0 0; padding: 0 0 8px; font-size: 0.78rem; font-weight: bold; color: var(--text-sub); border-bottom: 1px solid var(--kei); }
 #settings-view .pg-head + .set-sec { margin-top: 4px; }
@@ -5345,3 +5282,64 @@ html.dark #quiz-footer #next-btn, html.dark .gx-qz-footer .gx-next, html.dark .m
 .reading-box p.ab-box { margin-bottom: 0.45em; line-height: 1.6; } .reading-box.vertical p.ab-box { margin: 0 0 0 0.35em; }
 .reading-box .ab-box > span { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 1.5em; height: 1.5em; border: 1.3px solid currentColor; border-radius: 2px;
     writing-mode: horizontal-tb; -webkit-writing-mode: horizontal-tb; text-indent: 0; font: normal 1em/1 var(--mincho); color: var(--text-main); }
+
+/* ===== The buttons, all in the look of つぎへ (.tt-foot; README › How a list page looks): words in 明朝 in the deep blue on hairlines. No filled boxes. What belongs to
+   the name (how many) stands small beside it; a second button is the same strip in the colour of the text, with a hairline between the two. ===== */
+.practice-btn, .check-btn, .reset-btn, #flash-start, .unit-all-btn, .rp-foot, .flash-actions, .confirm-actions, .tour-actions, .mk-finish { --ai: #24507f; --kei: #dcdfe4; }
+html.dark .practice-btn, html.dark .check-btn, html.dark .reset-btn, html.dark #flash-start, html.dark .unit-all-btn, html.dark .rp-foot, html.dark .flash-actions, html.dark .confirm-actions, html.dark .tour-actions, html.dark .mk-finish { --ai: #8fb8e6; --kei: #363b44; }
+.practice-btn, .check-btn, .reset-btn, #flash-start, .unit-all-btn, html.dark .unit-all-btn, .rp-foot button, .rp-foot button.rp-abort, .hj-foot .hj-skip, .confirm-actions button, .tour-actions button, .mk-finish, .flash-actions .flash-reveal, .flash-actions .flash-know, .flash-actions .flash-again {
+    display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; justify-content: center; column-gap: 12px; min-width: 0; min-height: 60px; margin: 0; padding: 4px 8px; border: 0; border-radius: 0; background: none; box-shadow: none; filter: none;
+    color: var(--ai); font: bold 1.1rem/1.4 var(--mincho); letter-spacing: 0.08em; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.practice-btn[hidden], .confirm-actions button[hidden] { display: none; }
+.practice-btn small, .practice-btn > span, #flash-start span, .unit-all-btn .ua-sub, .rp-foot .rp-random small { min-width: 0; font: normal 0.8rem/1.5 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; letter-spacing: 0; color: var(--text-sub); opacity: 1; font-variant-numeric: tabular-nums; }
+.practice-btn b, #flash-start b, .unit-all-btn .ua-label, .rp-foot .rp-random span { font: inherit; }
+.practice-btn.sub, html.dark .practice-btn.sub, .reset-btn, .rp-foot button:not(.primary), .rp-foot button.rp-abort, .hj-foot .hj-skip, .confirm-actions button:not(.confirm-ok), .tour-actions .tour-skip { color: var(--text-main); font-size: 1rem; }
+.practice-btn:disabled, .check-btn:disabled, .reset-btn:disabled, #flash-start:disabled, .rp-foot button:disabled, .confirm-actions button:disabled, .flash-actions button:disabled { background: none; opacity: 0.35; cursor: default; }
+.practice-btn:active:not(:disabled), .check-btn:active:not(:disabled), .reset-btn:active:not(:disabled), #flash-start:active:not(:disabled), .unit-all-btn:active, .rp-foot button:active:not(:disabled), .confirm-actions button:active, .tour-actions button:active, .mk-finish:active { background: color-mix(in srgb, var(--ai) 9%, transparent); opacity: 1; }
+.practice-btn:focus-visible, .check-btn:focus-visible, #flash-start:focus-visible, .rp-foot button:focus-visible, .confirm-actions button:focus-visible { outline: 2px solid var(--ai); outline-offset: -2px; }
+/* in a page: a strip between two hairlines; several are one list */
+.practice-btn, #flash-start { width: 100%; margin-top: 14px; border: solid var(--kei); border-width: 1px 0; }
+.tt-hub-rv .practice-btn { margin-top: 0; }
+.gx-qz-list + .practice-btn { margin-top: -6px; border-top: 0; }
+.practice-btn + .practice-btn { margin-top: 0; border-top: 0; }
+#stats-view .stat-card > .practice-btn:last-child, .tt-hub .stat-card > .practice-btn:last-child, .tt-hub .tt-panel > .practice-btn:last-child { margin-bottom: -18px; border-bottom: 0; }          /* (the card's own hairline closes it) */
+.gx-body > .practice-btn:last-child { margin-bottom: -14px; border-bottom: 0; }
+.results-screen > .result-hero + .practice-btn { margin-top: 0; border-top: 0; } .results-screen > .practice-btn + .stat-card { margin-top: 0; border-top: 0; }
+#flash-start { margin: 6px 0 0; } .bs-modes { margin-top: 0; border-top: 0; }
+.unit-all-btn, html.dark .unit-all-btn { width: 100%; min-height: 52px; margin-top: 10px; border: solid var(--kei); border-width: 1px 0; font-size: 1rem; }
+/* はじめる of the two クイズ, on the bar over the tabs; the line of 最近の結果 closes it */
+.gx-qs-bar { padding: 6px 16px 0; box-shadow: none; }
+.gx-qs-bar .gx-qs-go { margin: 0; } .gx-qs-bar:has(+ .qh-recent) .gx-qs-go { border-bottom: 0; } .gx-qs-bar + .qh-recent { margin-top: 0; }
+/* 解答する and リセット */
+.btn-group { gap: 0; border: solid var(--kei); border-width: 1px 0; }
+.btn-group .check-btn { flex: 1; } .btn-group .reset-btn { flex: none; width: 124px; border-left: 1px solid var(--kei); }
+.kk-form { align-items: stretch; } .kk-form .check-btn { flex: none; min-height: 48px; padding: 0 4px 0 12px; }
+.kp-check { border: solid var(--kei); border-width: 1px 0; }
+/* the foot of 読む速さ and of the writing drills; the end of the 問題一覧 */
+.rp-foot { display: flex; gap: 0; padding: 0 0 env(safe-area-inset-bottom); border-top: 1px solid var(--kei); }
+.rp-foot button { flex: 1; } .rp-foot button + button { border-left: 1px solid var(--kei); }
+.rp-foot button.rp-abort, .hj-foot .hj-skip { flex: 0 0 32%; }
+.rp-foot .rp-random { flex-wrap: nowrap; align-items: center; gap: 0 12px; padding: 0 16px; }
+.mk-finish { width: calc(100% + 32px); margin: 16px -16px calc(-16px - env(safe-area-inset-bottom, 0px)); padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--kei); }
+/* a question to you (はい・いいえ), the sheet of a word, the first tour: the strip is the box's foot, cut in two by a hairline */
+.confirm-actions, .tour-actions { display: flex; gap: 0; justify-content: stretch; margin: 0 -20px -20px; border-top: 1px solid var(--kei); }
+.confirm-actions button, .tour-actions button { flex: 1; min-height: 56px; white-space: nowrap; letter-spacing: 0.04em; font-size: 1.05rem; }
+.confirm-actions button + button, .tour-actions button + button { border-left: 1px solid var(--kei); }
+.confirm-actions .confirm-ok.danger, html.dark .confirm-actions .confirm-ok.danger { color: #c0392b; } html.dark .confirm-actions .confirm-ok.danger { color: #ef8a7c; }
+.tour-actions { margin: 14px -16px -16px; }
+.flash-actions .flash-reveal, .flash-actions .flash-know, .flash-actions .flash-again { flex: 1; }
+/* on the patterned paper and the pictures of 単語 the strip lies on a slip of paper of its own, like the cards there; under the choices of a game it is the card's foot */
+.flash-actions .flash-reveal, .flash-actions .flash-know, .flash-actions .flash-again { border: 1px solid var(--border-light); border-radius: 12px; background: var(--surface); }
+.flash-actions .flash-reveal:active, .flash-actions .flash-know:active:not(:disabled), .flash-actions .flash-again:active { background: color-mix(in srgb, var(--ai) 9%, var(--surface)); }
+.wq-card.mset { border-bottom: 0; border-radius: 16px 16px 0 0; } .wq-card.mset + .flash-actions { position: relative; z-index: 1; margin-top: 0; } .wq-card.mset + .flash-actions #mset-go { border-top-color: var(--kei); border-radius: 0 0 16px 16px; opacity: 1; }
+.wq-card.mset + .flash-actions #mset-go:disabled { color: color-mix(in srgb, var(--ai) 35%, var(--surface)); }
+.flash-actions .srs-btns { min-height: 60px; }          /* (as high as 答えを見る: the card keeps its size when it turns) */
+.flash-actions .flash-again { color: #a23b36; } html.dark .flash-actions .flash-again { color: #ef8a7c; }
+/* in a row: a word */
+.gx-qs-resume-go, html.dark .gx-qs-resume-go, .dict-paste-add, .dict-panel-paste { min-height: 44px; padding: 0 4px; border: 0; border-radius: 0; background: none; font-size: 0.86rem; font-weight: bold; color: var(--active-blue); }
+.tt-sess:not(.end) .tt-sess-sub em { padding: 0; border: 0; border-radius: 0; line-height: 40px; }
+/* one of a few: the line under the word, as in the tabs */
+.timer-menu { gap: 0 6px; padding: 10px 12px 12px; } .timer-menu button, .ar-pagebar button { position: relative; border: 0; border-radius: 0; background: none; }
+.timer-menu button { min-height: 44px; color: var(--text-main); }
+.timer-menu button.active, html.dark .timer-menu button.active, .ar-pagebar button.active, html.dark .ar-pagebar button.active { background: none; color: var(--active-blue); }
+.timer-menu button.active::after, .ar-pagebar button.active::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--active-blue); }

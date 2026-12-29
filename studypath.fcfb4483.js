@@ -66,8 +66,7 @@ window.MogiStudyPath = (function() {
     var form = null;             // the plan being made or changed (kept while the 教材 are chosen)
     var CSS = [
         '.sp-page .stat-card { padding: 16px; }',
-        '.sp-page .stat-card > .practice-btn { margin-top: 14px; }',
-        '.sp-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 10px; align-items: center; column-gap: 12px; width: 100%; padding: 13px 0; border: 0; border-top: 1px solid var(--border-light); background: none; color: var(--text-main); font: inherit; text-align: left; }',
+                '.sp-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 10px; align-items: center; column-gap: 12px; width: 100%; padding: 13px 0; border: 0; border-top: 1px solid var(--border-light); background: none; color: var(--text-main); font: inherit; text-align: left; }',
         'button.sp-row { cursor: pointer; }',
         '.sp-row:first-child { border-top: 0; padding-top: 2px; }',
         '.sp-row:last-child { padding-bottom: 2px; }',
@@ -108,8 +107,8 @@ window.MogiStudyPath = (function() {
         '.sp-tb { display: block; min-height: 44px; margin: 14px auto 0; padding: 0 12px; border: 0; background: none; color: var(--active-blue); font: inherit; font-size: 0.86rem; font-weight: bold; cursor: pointer; }',
         '.sp-pt .option-btn.sp-on { border-color: var(--active-blue); box-shadow: 0 0 0 1px var(--active-blue); }',
         '.sp-pt .inline-slot { cursor: default; }',
-        '.sp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }',
-        '.sp-two .practice-btn { margin: 0; }',
+        '.sp-two { display: grid; grid-template-columns: 1fr 1fr; margin-top: 14px; border-top: 1px solid var(--kei); }',
+        '.sp-two .practice-btn { margin: 0; border: 0; } .sp-two .practice-btn + .practice-btn { border-left: 1px solid var(--kei); }',
         '.sp-mk { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; font-size: 0.84rem; }',
         '.sp-mk .sp-mk-t { position: relative; height: 10px; border-radius: 5px; background: var(--track); }',
         '.sp-mk .sp-mk-t u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--active-blue); }',
@@ -130,9 +129,8 @@ window.MogiStudyPath = (function() {
         '.sp-ph { display: block; }',
         '.sp-ph .sp-ph-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }',
         '.sp-ph .sp-ph-s { display: block; margin-top: 1px; font-size: 0.78rem; line-height: 1.5; color: var(--text-sub); text-align: left; }',
-        '.sp-page > .practice-btn { margin-top: 12px; }',
-        '.practice-btn.sp-ret { margin-bottom: 4px; }',
-        "@media (prefers-reduced-motion: reduce) { .sr-hero *, .sr-hero *::before { animation: none !important; } }",
+        '.sp-page > .practice-btn { margin-top: 22px; } .sp-page > .practice-btn + .practice-btn { margin-top: 0; }',
+                "@media (prefers-reduced-motion: reduce) { .sr-hero *, .sr-hero *::before { animation: none !important; } }",
         "/* 全体: no boxes; the mountain from edge to edge, the squares, the diamond, and rows with a hairline */",
         ".sr { --ai: #24507f; --shu: #c0392b; --sumi: #23272e; --usu: #636a75; --kei: #dcdfe4; --mn: var(--mincho, serif); color: var(--text-main); font-variant-numeric: tabular-nums; }",
         "html.dark .sr { --ai: #8fb8e6; --shu: #ef8a7c; --sumi: #eceef1; --usu: #9aa3af; --kei: #363b44; }",
@@ -197,7 +195,7 @@ window.MogiStudyPath = (function() {
         ".sr-wk .x { border: 1.2px solid var(--kei); } .sr-wk .k { border: 1.6px solid var(--ai); } .sr-wk .r { width: 7px; height: 7px; margin: 6.5px; border-radius: 50%; background: var(--kei); } .sr-wk .e { border-radius: 50%; background: var(--shu); } .sr-wk .o { width: 7px; height: 1.5px; margin: 9px 6.5px; border-radius: 0; background: var(--kei); }",
         ".sr-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin: 22px 0 0; font-size: 0.86rem; color: var(--usu); } .sr-meta b { font-weight: bold; color: var(--sumi); }",
         ".sr > .practice-btn { margin-top: 18px; }",
-        ".sr-catch { margin-top: 22px; padding: 16px 0 18px; border-top: 1px solid var(--kei); border-bottom: 1px solid var(--kei); } .sr-catch > b { display: block; margin-bottom: 4px; font: 600 1.02rem/1.5 var(--mn); color: var(--sumi); } .sr-catch .sr-tx { margin: 0; }",
+        ".sr-catch { margin-top: 22px; padding: 16px 0 0; border-top: 1px solid var(--kei); border-bottom: 1px solid var(--kei); } .sr-catch > b { display: block; margin-bottom: 4px; font: 600 1.02rem/1.5 var(--mn); color: var(--sumi); } .sr-catch .sr-tx { margin: 0; }",
         ".sr-list { margin-top: 4px; }",
         ".sr .sp-row { padding: 12px 0; border-top: 0; border-bottom: 1px solid var(--kei); }",
         ".sr .sp-row:first-child { padding-top: 12px; } .sr .sp-row:last-child { padding-bottom: 12px; }",
@@ -1614,7 +1612,7 @@ window.MogiStudyPath = (function() {
             [['漢字', '読み方', 'k'], ['語彙', '文脈規定・言い換え・用法', 'v'], ['文法', '例文の穴うめ・文の組み立て・文章の文法', 'g'], ['読解', '短い文章・中くらいの文章・統合理解', 'r']].map(function(x) { return '<div class="sp-ev"><b style="white-space:nowrap">' + x[0] + '</b><span>' + x[1] + '　<span style="white-space:nowrap;font-size:inherit">' + span(x[2]) + '</span></span></div>'; }).join('') +          // (on a narrow screen the kinds wrap; the name of the area and the number of questions do not break)
             '<p class="sp-note">問題は毎回ちがい、クイズでまだ答えていない問題から出ます。正解すると、つぎはすこしむずかしい問題が出て、まちがえるとやさしくなります。レベルがはっきりした分野は早く終わります。高いレベルは、むずかしい問題に正解してはじめて出ます。</p>' +
             '<p class="sp-note"><b>わからない問題は、あてずっぽうでえらばずに「わからない」をえらんでください。</b>そのほうがレベルが正しく出ます。これまでの答えがあれば、それを出発点にします。' + (n ? '' : jl) + '正解と解説は出ません。</p>' + (known || n ? '' : '<button class="sr-act sp-jl">JLPTの成績を' + (J ? '見る' : '記録する') + '</button>') + '</div>' +
-            '<button class="practice-btn sp-tgo">' + (n ? 'つづきから（' + (n + 1) + '問め）' : 'はじめる') + '</button>' + (n ? '<button class="practice-btn sub sp-tnew">はじめからやりなおす</button>' : ''));
+            '<button class="practice-btn sp-tgo">' + (n ? 'つづきから<small>' + (n + 1) + '問め</small>' : 'はじめる') + '</button>' + (n ? '<button class="practice-btn sub sp-tnew">はじめからやりなおす</button>' : ''));
         on('.sp-back', function() { setup(); });
         on('.sp-tgo', function() { testRun(); });
         on('.sp-jl', function() {          // (once it is closed the page is drawn again, with the result now there)
