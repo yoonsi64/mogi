@@ -126,6 +126,13 @@ From 29 December to 7 January (event `shogatsu`) the garden goes through the day
 
 Nothing of paper hangs where water would reach it. The pieces are built like the flowers and painted by `nyPaint`, which also knows lamps standing near (`NYL`) and things that give light themselves (`em`). What stands on the ground is in `rareObstacles`, so that the animals walk round it.
 
+## The days of 合格への道
+
+- **How long a thing takes** is never a fixed number of minutes. `sec` in `stateOf` is what is left of it in seconds: for questions of the 教材 the mean time you have needed for that kind (`typeSec`: the last 40, a fifth more for the 解説), for cards, quizzes and the チューター a usual pace. While a thing opened from the plan is on the screen a clock runs (`atWork`, `clockSave`); when it is done, what was thought and what it took go to `P.pace`, and the next estimate moves with them (`paceOf`). A row says what is left, a done row what it took. A new kind of thing needs its `sec`, and a line in `atWork`.
+- **After a 模擬試験** its wrong 語彙 and 文法 come back in the チューター (`mrev`), its wrong 読解 as questions, about six a day (`mread`, in the place of the day's 読解, for four weeks at most), and all of them three days later in 今日の復習: `reviewFsrs` reads them from the sittings (`mockMisses`), so 成績 and 誤答ノート stay as they are. Which test is taken is chosen by the user, never by the plan.
+- **時間を計って** (`timed`): once a week, three days after the weekday of the 模擬試験, 文法 (問題5–7) and a 長文 in turn, in the screen of the 模擬試験 with a clock of its own (`openTimed`, `mockStore.timed`). It is not in the history of the 模擬試験; its answers count as those of a practice set. The papers of the real test are not used for it.
+- **目標** (おまかせ): 100, 120 or 140 of 180. A higher one gives the level the minutes are shared by (`LV_GOAL`, `weights`); 合格の目安 itself (`LV_PASS`) does not move.
+
 ## How a list page looks
 
 教材, 誤答ノート, ブックマーク, 文型, 単語 and 記録 begin the same way, under the tabs: one line (`pgHead` in `app.*.js`) with what is listed and how many on the left, and on the right what can be chosen there.

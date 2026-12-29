@@ -17467,7 +17467,52 @@
         });
         return out;
     }
-    function mockLib(id) { return mockLibs().filter(function(l) { return l.id === id; })[0] || getLib(id); }
+    // 時間を計って: a short set of 合格への道 (studypath.*.js) in the screen of the 模擬試験, with a clock of its own. Its sitting is mockStore.timed, with
+    // part: { key (the day), k ('g' 文法, 'r' 読解), title, min, ids }. It is no 模擬試験: not in the history, but its answers count like those of a practice set
+    function timedLib() { var T = (mockStore.timed || {}).part || { ids: [], min: 1, title: '' }; return { id: 'timed', title: T.title, mockTitle: T.title, mockMinutes: T.min, part: T }; }
+    function timedItems() {
+        var T = timedLib().part, qs = T.ids.map(function(id) { return findQuestion(id); }).filter(Boolean), items = [], kinds = [], groups = [], tg = qs.filter(function(q) { return q.type === 'Text Grammar'; })[0];
+        var before = tg ? qs.indexOf(tg) : 0, n = tg ? Math.max(0, blankNum(tg, 0) - 1 - before) : 0, sec = T.k === 'r' ? '読解' : '文法';          // (numbered as on the test paper: 26–40, then the blanks from 41)
+        qs.forEach(function(q) {
+            var key = T.k === 'r' ? q.group || 'q' + q.id : q.type; if (kinds.indexOf(key) < 0) kinds.push(key);
+            var base = { q: q, mondai: kinds.indexOf(key) + (T.k === 'r' ? 1 : 5), sec: sec, passageNo: 0 };
+            if (q.type === 'Text Grammar') { q.blanks.forEach(function(b, i) { items.push(Object.assign({ key: q.id + '_' + i, blank: i, num: blankNum(q, i), opts: b.options, correct: b.correct, ab: !!b.ab }, base)); }); return; }
+            var it = Object.assign({ key: String(q.id), num: ++n }, base);
+            if (q.type === 'Composition') { it.opts = q.fragments; it.correct = q.correctOrder[q.starIndex]; } else { it.opts = q.options; it.correct = q.correct; }
+            if (q.type === 'Comprehension') it.pk = q.group || ('q' + q.id);
+            items.push(it);
+        });
+        return items;
+    }
+    function openTimed(part) {
+        var s = mockStore.timed, go = s && !s.done && s.part && s.part.key === part.key;
+        if (!go) { mockStore.timed = { a: {}, lock: {}, perm: {}, idx: 0, ms: 0, done: false, start: Date.now(), part: part }; saveMock(); }
+        openMock('timed', 'resume');
+    }
+    // its answers, kept as those of a practice set are: 成績, 今日の復習 and the levels of 合格への道 see them
+    function timedLog() {
+        var got = mk.items.filter(function(it) { return mk.s.a[it.key] !== undefined; }), ms = got.length ? Math.round(Math.min(mk.s.ms, mockLimitMs(mk.lib)) / got.length) : 0, key = getTodayDateString(), day = dailyStats[key] || (dailyStats[key] = { answered: 0, correct: 0 });
+        got.forEach(function(it) { var ok = mk.s.a[it.key] === it.correct; attemptLog.push({ id: it.q.id, b: it.blank >= 0 ? it.blank : -1, ok: ok ? 1 : 0, t: mk.s.end, ms: ms, m: 'p' }); day.answered++; if (ok) day.correct++; });
+        if (attemptLog.length > MAX_ATTEMPTS) rightOnceAdd(attemptLog.splice(0, attemptLog.length - MAX_ATTEMPTS).filter(function(a) { return a && a.ok; }).map(function(a) { return unitKey(a.id, a.b == null ? -1 : a.b); }));
+        try { localStorage.setItem('jlptAttempts', JSON.stringify(attemptLog)); localStorage.setItem('jlptDaily', JSON.stringify(dailyStats)); } catch (e) { /* storage full */ }
+    }
+    // What the finished 模擬試験 got wrong, as misses at the time each was finished, for 今日の復習 (reviewFsrs). Read from the sittings themselves, so nothing
+    // is written to 成績 or 誤答ノート. A test handed in with more than a third of it unanswered counts only what was answered.
+    function mockEnds() { var n = 0; Object.keys(mockStore).forEach(function(k) { var x = mockStore[k]; if (x && x.done && x.end && k !== 'timed') n += x.end; }); return n; }
+    var mockMissMemo = { k: -1, v: [] };
+    function mockMisses() {
+        var k = mockEnds(); if (mockMissMemo.k === k) return mockMissMemo.v;
+        var out = [];
+        if (k) mockLibs().forEach(function(lib) {
+            var x = mockStore[lib.id]; if (!x || !x.done || !x.end) return;
+            var its = mockItems(lib.id), blank = its.filter(function(it) { return (x.a || {})[it.key] === undefined; }).length > its.length / 3;
+            its.forEach(function(it) { var a = (x.a || {})[it.key]; if (a === it.correct || (a === undefined && blank)) return; out.push({ id: it.q.id, b: it.blank >= 0 ? it.blank : -1, ok: 0, t: x.end, m: 'e' }); });
+        });
+        out.sort(function(a, b) { return a.t - b.t; });
+        mockMissMemo = { k: k, v: out };
+        return out;
+    }
+    function mockLib(id) { return id === 'timed' ? timedLib() : mockLibs().filter(function(l) { return l.id === id; })[0] || getLib(id); }
     function mockLimitMs(lib) { return (lib.mockMinutes || 110) * 60000; }
     function mockRandomOrder() { return getSetting('mockOrder', 'book') === 'random'; }
     function mockFeedbackEach() { return getSetting('mockFeedback', 'end') === 'each'; }
@@ -17477,6 +17522,7 @@
     // One item per answer the real test asks for: each 文章の文法 blank is its own question (41–45),
     // and 文の組み立て asks only for the piece that goes in ★, as on the answer sheet.
     function mockItems(libId) {
+        if (libId === 'timed') return timedItems();
         var lib = mockLib(libId), items = [], passages = {};
         libQuestions(lib.base || libId).filter(function(q) { return !lib.base || (q.week > lib.wk0 && q.week <= lib.wkN); }).sort(function(a, b) { return a.week - b.week || a.day - b.day || a.id - b.id; }).forEach(function(q) {
             var base = { q: q, mondai: mockMondai(lib, q), sec: (lib.units[q.week - 1 - (lib.wk0 || 0)] || {}).short || '' };
@@ -17595,7 +17641,7 @@
         clock.style.display = '';
         var left = mockLimitMs(mk.lib) - mockElapsed();
         clock.textContent = '残り ' + mockClock(left);
-        clock.classList.toggle('low', left < 10 * 60000);
+        clock.classList.toggle('low', left < (mk.lib.part ? 2 : 10) * 60000);
         clock.classList.toggle('paused', !mk.since);
         if (left <= 0) mockFinish(true);
     }
@@ -17722,7 +17768,7 @@
                     return '<button class="' + cls + '" data-i="' + i + '">' + it.num + '</button>';
                 }).join('') + '</div></div>';
             }).join('') +
-            '<button class="mk-finish" id="mk-finish">試験を終了する</button>';
+            '<button class="mk-finish" id="mk-finish">' + (mk.lib.part ? '終わって採点する' : '試験を終了する') + '</button>';
         document.querySelectorAll('#mk-grid-sheet .mk-cell').forEach(function(b) {
             b.addEventListener('click', function() { closeMockGrid(); mockGo(parseInt(b.dataset.i, 10)); });
         });
@@ -17732,7 +17778,7 @@
     function closeMockGrid() { var g = document.getElementById('mk-grid'); if (g) g.classList.remove('active'); }
     function mockConfirmFinish() {
         var left = mk.items.length - mockAnswered();
-        showConfirm('試験を終了', (left ? '未解答の問題が' + left + '問あります。' : '') + '終了して採点しますか？', '終了する', false, function() { mockFinish(false); });
+        showConfirm(mk.lib.part ? '終わって採点' : '試験を終了', (left ? '未解答の問題が' + left + '問あります。' : '') + '終了して採点しますか？', '終了する', false, function() { mockFinish(false); });
     }
     function mockFinish(timeUp) {
         if (!mk || mk.s.done) return;
@@ -17747,12 +17793,13 @@
         var ms = Math.min(mk.s.ms, mockLimitMs(mk.lib));
         mk.s.done = true; mk.s.end = Date.now(); mk.s.timeUp = !!timeUp;
         mk.s.result = { ok: ok, n: mk.items.length, ms: ms, secs: secOrder.map(function(k) { return { name: k, ok: secs[k].ok, n: secs[k].n }; }) };
-        (mockHist[mk.lib.id] = mockHist[mk.lib.id] || []).push({ t: mk.s.end, ok: ok, n: mk.items.length, ms: ms, timeUp: !!timeUp,
+        if (mk.lib.part) timedLog();
+        else (mockHist[mk.lib.id] = mockHist[mk.lib.id] || []).push({ t: mk.s.end, ok: ok, n: mk.items.length, ms: ms, timeUp: !!timeUp,
             ans: mockAnswered(), lim: mockLimitMs(mk.lib), secs: mk.s.result.secs, st: mk.s.start || 0 });      // ans/lim/secs: for the 模擬試験 badges
         saveMock();
         renderMockResult();
         mk.items.forEach(function(it) { if (it.q.fragments) placesGet('q' + it.q.id, compWhole(it.q)); });          // (words saved from its 文の組み立て: see wordsAnswered)
-        if (timeUp) showToast('試験時間が終了しました');
+        if (timeUp) showToast(mk.lib.part ? '時間になりました' : '試験時間が終了しました');
         setTimeout(function() { checkNewBadges(); }, 600);
     }
     // JLPT-style score report (目安), shown once every question of the test is answered: 言語知識 and 読解 each
@@ -17903,12 +17950,12 @@
         var hist = (mockHist[lib.id] || []).slice().reverse();
         document.getElementById('mk-body').innerHTML = '<div class="mk-inner">' + mockReportHtml() +
             '<div class="mk-score"><div class="mk-score-num"><b>' + r.ok + '</b> / ' + r.n + '<span>（' + pct + '%）</span></div>' +
-            '<div class="mk-score-time">' + (mk.s.timeUp ? '時間切れ（制限時間 ' + mins + '分）' : '解答時間 ' + mockClock(r.ms) + '（制限時間 ' + mins + '分）') + '</div></div>' +
+            '<div class="mk-score-time">' + (mk.s.timeUp ? '時間切れ（制限時間 ' + mins + '分）' : '解答時間 ' + mockClock(r.ms) + '（制限時間 ' + mins + '分）') + (lib.part && r.n ? '<br>1問あたり ' + Math.round(r.ms / 1000 / Math.max(1, Object.keys(mk.s.a).length)) + '秒（目安 ' + Math.round(mins * 60 / r.n) + '秒）' : '') + '</div></div>' +
             '<div class="mk-secs">' + r.secs.map(function(s) {
                 var p = s.n ? Math.round(s.ok / s.n * 100) : 0;
                 return '<div class="mk-sec-row"><span class="mk-sec-name">' + escapeHtml(String(s.name).split(/\s+/).pop()) + '</span><span class="mk-bar"><i style="width:' + p + '%"></i></span><span class="mk-sec-num">' + s.ok + '/' + s.n + '</span></div>';
             }).join('') + '</div>' +
-            '<div class="mk-note">正答表です。番号は問題用紙（本）の選択肢の番号です。行をタップすると、その問題を見直せます（解説はありません。解説・単語の意味は、ホームの教材「' + escapeHtml(lib.title) + '」で確認できます）。</div>' +
+            '<div class="mk-note">' + (lib.part ? '正答表です。行をタップすると、その問題を見直せます。まちがえた問題は、あとで今日の復習に出ます。</div>' : '正答表です。番号は問題用紙（本）の選択肢の番号です。行をタップすると、その問題を見直せます（解説はありません。解説・単語の意味は、ホームの教材「' + escapeHtml(lib.title) + '」で確認できます）。</div>') +
             '<table class="mk-key"><thead><tr><th>問題</th><th>問</th><th>あなた</th><th>正答</th><th></th></tr></thead><tbody>' + key + '</tbody></table>' +
             (hist.length > 1 ? '<div class="mk-hist"><b>これまでの結果</b>' + hist.map(function(h) {
                 return '<div class="mk-hist-row"><span>' + mockDate(h.t) + '</span><span>' + h.ok + ' / ' + h.n + '（' + Math.round(h.ok / h.n * 100) + '%）</span><span>' + (h.timeUp ? '時間切れ' : mockClock(h.ms)) + '</span></div>';
@@ -17919,9 +17966,9 @@
             tr.addEventListener('click', function() { mk.s.idx = parseInt(tr.dataset.i, 10); renderMockItem(); });
         });
         armRepStamp(document.getElementById('mk-body'));
-        document.getElementById('mk-foot').innerHTML = '<button id="mk-close2">閉じる</button><button id="mk-again" class="primary">もう一度受ける</button>';
+        document.getElementById('mk-foot').innerHTML = lib.part ? '<button id="mk-close2" class="primary">閉じる</button>' : '<button id="mk-close2">閉じる</button><button id="mk-again" class="primary">もう一度受ける</button>';
         document.getElementById('mk-close2').addEventListener('click', closeMock);
-        document.getElementById('mk-again').addEventListener('click', function() {
+        if (!lib.part) document.getElementById('mk-again').addEventListener('click', function() {
             showConfirm('もう一度受ける', '新しく最初から始めます。今回の結果は「これまでの結果」に残ります。', '始める', false, function() { openMock(lib.id, 'new'); });
         });
     }
@@ -18815,8 +18862,9 @@
                 q.blanks.forEach(function(blank, i) { if (parts[i] && parts[i] !== blank.options[blank.correct]) miss(unitKey(q.id, i)); });
             } else if (getEarnedPoints(q).earned !== 1) miss(unitKey(q.id, -1));
         });
-        var seen = {};
-        attemptLog.forEach(function(at) {
+        var seen = {}, log = attemptLog, miss2 = mockMisses();          // (with what the 模擬試験 got wrong, at its time)
+        if (miss2.length) log = attemptLog.concat(miss2).sort(function(x, y) { return x.t - y.t; });
+        log.forEach(function(at) {
             var k = unitKey(at.id, at.b), st = out[k];
             if (!seen[k]) { seen[k] = true; if (st && st.seeded) { delete out[k]; st = null; } }     // the log replaces the old answer
             var g = at.ok && !at.u ? 3 : 1;
@@ -22554,7 +22602,7 @@
     var reviewMemoV = null, reviewMemoKey = '';
     function reviewMemo() {
         var tail = attemptLog.length ? attemptLog[attemptLog.length - 1] : null, key = attemptLog.length + ':' + (tail ? tail.t + ':' + tail.id + ':' + (tail.u || 0) : '') +
-            '|' + badgeDataVer;          // (and the saved answers: any save counts, see badgeDataVer; this is asked thousands of times, so nothing slower)
+            '|' + badgeDataVer + '|' + mockEnds();          // (and the saved answers: any save counts, see badgeDataVer; this is asked thousands of times, so nothing slower)
         if (key !== reviewMemoKey) { reviewMemoV = reviewFsrs(); reviewMemoKey = key; }
         return reviewMemoV;
     }
