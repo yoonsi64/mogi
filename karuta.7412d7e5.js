@@ -10,7 +10,8 @@
 // faces, in wool; kao2: six more moods). The last five were path traced. The cards are HTML over them. Sounds: audio/karuta-calls, every animal's calls one after another (CALLS says where each
 // begins; cut from real recordings, see README › The sounds of 正月かるた), and audio/karuta-koto, the music (made by script). Calls follow 設定 › 効果音, the music has its own button (S.mu).
 window.MogiKaruta = (function() {
-    var KEY = 'jlptKaruta', FIELD = 12, READ = 10, view = null, G = null, timers = [];
+    var KEY = 'jlptKaruta', FIELD = 12, READ = 10, SLOW = 0.85,          // SLOW: the cards are read at this part of the speed chosen in 設定 (they are short), and written out and waited for to match
+        view = null, G = null, timers = [];
     // hear: how much of the reading it needs, add ± var: seconds after that, doze: how often it looks away (seconds more), slip: how often it
     // touches a wrong card itself, and sits still for two seconds as you do
     var OPP = [
@@ -420,13 +421,13 @@ window.MogiKaruta = (function() {
         G.stage = 'read'; G.kind = 0; mood(calm()); left('あと' + (READ - G.at) + '枚'); read(false);
     }
     function read(again) {          // again: the same card from the beginning (the app had been left)
-        var c = G.order[G.at], y = view.querySelector('.kr-yomi'), t = view.querySelector('.kr-txt'), rate = +getSetting('ttsRate', 0.95) || 0.95, m = !c.s || (c.m && Math.random() < 0.5), txt = m ? c.m : c.s;
+        var c = G.order[G.at], y = view.querySelector('.kr-yomi'), t = view.querySelector('.kr-txt'), rate = (+getSetting('ttsRate', 0.95) || 0.95) * SLOW, m = !c.s || (c.m && Math.random() < 0.5), txt = m ? c.m : c.s;
         if (again && G.txt) { m = G.m; txt = G.txt; } G.m = m; G.txt = txt; G.cur = c; G.lock = 0; G.open = 1;
         G.tr = Date.now() + 500; y.classList.remove('up', 'got', 'lost'); t.textContent = ''; level(0.045, 0.2);
         later(function() {
             y.classList.add('up');
             var show = m ? txt : txt.replace(c.e.word, '\u0001'), n = 0, dur = Math.max(1500, show.replace(/[、。「」]/g, '').length * 158 / rate + (m ? 0 : 420)), L = show.length, step = dur / L;
-            speakText(esc(m ? txt : txt.replace(c.e.word, 'まるまる')));
+            speakText(esc(m ? txt : txt.replace(c.e.word, 'まるまる')), SLOW);
             var html = function(k) { return '<span class="kr-kind">' + (m ? '意味' : '文') + '</span>' + esc(show.slice(0, k)).replace('\u0001', '<span class="kr-blank">（　　　）</span>') + '<span class="kr-rest">' + esc(show.slice(k)).replace('\u0001', '（　　　）') + '</span>'; };
             (function type() { if (!G || G.cur !== c || !G.open) return; t.innerHTML = html(++n); if (n < L) later(type, step); })();
             var o = G.o, nap = Math.random() < o.doze[0], d = dur * o.hear + (o.add + (Math.random() * 2 - 1) * o.vary) * 1000 + (nap ? o.doze[1] * 1000 : 0);

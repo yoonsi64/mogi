@@ -11399,7 +11399,7 @@
         vpPress(b);
     }, true);
     var ttsDiag = [];          // what the speech engine did with the last reading (shown by the 設定 test)
-    function speakText(htmlText) {
+    function speakText(htmlText, slow) {          // slow: a factor on the chosen speed (the cards of 正月かるた)
         ttsDiag = [];
         var ss = window.speechSynthesis;
         ss.cancel();
@@ -11415,7 +11415,7 @@
             var chunk = chunks[i++];
             var utterance = new SpeechSynthesisUtterance(chunk.text);
             utterance.lang = 'ja-JP';
-            utterance.rate = getSetting('ttsRate', 0.95);
+            utterance.rate = getSetting('ttsRate', 0.95) * (slow > 0 ? slow : 1);
             applyVoice(utterance);
             var done = false;
             var proceed = function() {
