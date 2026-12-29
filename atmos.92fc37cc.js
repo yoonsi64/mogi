@@ -707,6 +707,9 @@ if(MODE==='n')dayMoonP={x:mx,y:my,r:mr,o:dmo};
 }
 }else if(L.id==='dusk'&&!L.overcast){
 paintDuskSun(ctx,sx,sy,8);
+}else if(L.nyd){   // (元日: the first sun of the year, coming up from behind the ridge)
+var ng=ctx.createRadialGradient(sx,sy,0,sx,sy,34);ng.addColorStop(0,'rgba(255,244,214,0.95)');ng.addColorStop(0.24,'rgba(255,226,170,0.6)');ng.addColorStop(1,'rgba(255,200,140,0)');ctx.fillStyle=ng;ctx.fillRect(sx-34,sy-34,68,68);
+ctx.fillStyle='rgb(255,252,238)';ctx.beginPath();ctx.arc(sx,sy,7,0,TAU);ctx.fill();
 }
 paintClouds(ctx,yo,yH);if(FW&&(night||L.id==='dusk'))paintFireworkHaze(ctx,yo,W);
 if(!drawEventMoon(ctx,yo)&&dayMoonP&&!MOONKEY)MOONP=dayMoonP;

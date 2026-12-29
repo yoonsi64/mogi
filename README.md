@@ -114,6 +114,18 @@ A flower is built, not drawn: petals and leaves are curved sheets in space (`flP
 
 The night pictures (garden and town) show the moon as it is: `moonAt` in atmos.*.js works out its phase, in 16 steps, and whether it is up, for the same place as 見上げる's sky. It is part of the picture's key (`~m0`…`~m15`, `~m-` none), so the picture is painted anew when the moon rises, sets or has moved on a step; `moonLit` makes the light and the shadows fainter with it. 見上げる's own pictures leave the moon to its sky.
 
+## The New Year in the garden
+
+From 29 December to 7 January (event `shogatsu`) the garden goes through the days in order. `nyPhase` in garden.*.js says which part of it a picture belongs to, `nySpots` where everything stands; the part is in the picture's key (`ny-…`).
+
+- `prep`, 29 December on: 門松, 注連飾り on the hut (and on the gate once it stands), 餅花, the rope round the tall stone. The 鏡餅 is still indoors: it is seen when the doors are open. No candles, no red bench.
+- `eve`, the night of the 31st until it is light: candles in cut bamboo along the stepping stones, a 篝火 by the pond, 迎春 lanterns at the gate, 年越しそば and a 火鉢 on the veranda. In rain neither candles nor fire.
+- `dawn`, the morning of the 1st when the sky is clear: the first sunrise, with its light (`nyLight`). 見上げる keeps its own sky.
+- `new`, until the 7th: the 鏡餅 on the veranda and the red bench with お屠蘇 and 重箱 (not in rain or snow).
+- An `n` behind the name is the night: whatever stood out has been taken in.
+
+Nothing of paper hangs where water would reach it. The pieces are built like the flowers and painted by `nyPaint`, which also knows lamps standing near (`NYL`) and things that give light themselves (`em`). What stands on the ground is in `rareObstacles`, so that the animals walk round it.
+
 ## How a list page looks
 
 教材, 誤答ノート, ブックマーク, 文型, 単語 and 記録 begin the same way, under the tabs: one line (`pgHead` in `app.*.js`) with what is listed and how many on the left, and on the right what can be chosen there.
