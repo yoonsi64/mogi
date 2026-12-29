@@ -9,7 +9,7 @@ The page loads these scripts in order (index.html); every `name.<hash>.js` is fi
 | `quiz.*.js` | quotes, `wordDefinitions`, `quizData` (and its pushes, incl. the dictionary add-blocks and the `// ===== Added meanings…` marker), `LIBRARIES` |
 | `words.*.js` | `WORD_DECKS`, `KANJI_READINGS`, `WAGARA` |
 | `meta.*.js` | `Q_DIFF = /*DIFF*/`, `P_DIFF = /*PDIFF*/`, `MOCK_EX = /*MOCKEX*/` |
-| `karuta.*.js`, `art/tatami-*.webp`, `art/paper-*.webp`, `art/byobu-*.webp`, `art/mochi-*.webp`, `art/mizuhiki-*.webp` | 正月かるた (`MogiKaruta`): a game from 元日 to 15 January (from 28 December as 稽古), one line on ホーム, one badge a year (cat `event`, 季節の催し). Its head says how it is played and kept |
+| `karuta.*.js`, `art/tatami-*.webp`, `art/paper-*.webp`, `art/byobu-*.webp`, `art/mochi-*.webp`, `art/mochis-*.webp`, `art/kagami-*.webp`, `art/kao-*.webp`, `art/mizuhiki-*.webp` | 正月かるた (`MogiKaruta`): a game from 元日 to 15 January (from 28 December as 稽古), one line on ホーム, one badge a year for a win against all four opponents (cat `event`, 季節の催し). Its head says how it is played and kept |
 | `colloc.*.js` | `MogiColloc`: what a word of the word books goes with (影響を与える), for the チューター's ことば card (made by `tools/colloc.js`); loaded with the チューター |
 | `traps.*.js` | `READ_TRAP`: the trap in each wrong choice of the 読解 questions (made by `tools/traps.js`) |
 | `readings.*.js` | `READING_BOOKS` and every `READINGS[...]` (読解 books) |
