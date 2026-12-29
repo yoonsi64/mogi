@@ -16285,7 +16285,7 @@
     var TUTOR_APPLY_SRC = 'applybank.a235571f.js', tutorApplyAsked = false;
     // ----- 用法: what a word goes with (影響を与える・台風の影響), from colloc.*.js (made by tools/colloc.js out of the app's own sentences), and 組み合わせ: three of the
     // sentences of its 用法 question in the 文字・語彙クイズ, its own and two in which another word belongs — in each, which of the two
-    var COLL_SRC = 'colloc.00000000.js', collAsked = false;
+    var COLL_SRC = 'colloc.0142adb2.js', collAsked = false;
     function collLoad(cb) {
         if (window.MogiColloc || collAsked) { cb(); return; } collAsked = true;
         var sc = document.createElement('script'); sc.src = COLL_SRC; sc.onload = function() { cb(); }; sc.onerror = function() { collAsked = false; if (sc.parentNode) sc.parentNode.removeChild(sc); cb(); };
