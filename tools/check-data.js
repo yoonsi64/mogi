@@ -197,7 +197,7 @@ Object.keys(WD).forEach(w => {
 // (the files that hold spoken text, as text: what stands before each 君 that has no furigana of its own)
 const KUN_NAME = vm.runInNewContext((/var KUN_NAME = (\/.*\/);/.exec(fs.readFileSync(file('app'), 'utf8')) || [])[1] || '/^/');
 const KUN_NOT = /(?:^|[^一-鿿々])[主細姫父母若貴暴名大今皆私僕俺彼誰何時前後間度人]$|(?:諸|同|立憲|今日|昨日|明日|先日|今度|今回|大体|結局|当時|以前|今後|実際|正直|本当|将来|最近|最後|最初|全部|全然|絶対|当然|自分|彼女)$/, kunSeen = new Set();
-for (const p of ['quiz', 'words', 'readings', 'gramidx', 'grambank', 'applybank', 'wordbank']) {
+for (const p of ['quiz', 'words', 'readings', 'gramidx', 'grambank', 'applybank', 'wordbank', 'story']) {
   const t = fs.readFileSync(file(p), 'utf8');
   for (let i = t.indexOf('君'); i >= 0; i = t.indexOf('君', i + 1)) {
     if (/^[^<>{}|]*(?:<rt|\|)/.test(t.slice(i + 1, i + 20))) continue;
@@ -205,6 +205,19 @@ for (const p of ['quiz', 'words', 'readings', 'gramidx', 'grambank', 'applybank'
     if (!w || KUN_NAME.test(b) || KUN_NOT.test(b) || kunSeen.has(w)) continue;
     kunSeen.add(w); out.push(p + '.*.js: 「' + b + '君' + t.slice(i + 1, i + 6) + '」: is ' + w + ' a name? → KUN_NAME in app.*.js (the voice then says くん); no name → KUN_NOT in tools/check-data.js');
   }
+}
+// 庭師の手帳 (story.*.js): see README.md › The story in thirty parts
+{
+  const g = { window: {}, READING_BOOKS: [], READINGS: {}, localStorage: { getItem: () => null, setItem() {} } }; vm.createContext(g); vm.runInContext(fs.readFileSync(file('story'), 'utf8'), g);
+  const N = {}, gi = { window: {} }; vm.createContext(gi); vm.runInContext(fs.readFileSync(file('gramidx'), 'utf8'), gi); gi.window.MogiGramIdx.e.forEach(e => { N[e[0]] = e; });
+  const bare = l => l.replace(/\{r\|([^|{}]+)\|[^{}]+\}/g, '$1');
+  g.window.MogiStory.parts.forEach((x, i) => {
+    const at = 'story.*.js: part ' + (i + 1) + ': ', T = bare(x.l.join(''));
+    x.l.forEach(l => { const b = bare(l); if (/^\{>/.test(b)) return; if (b.length > 29) out.push(at + 'a line of ' + b.length + ' characters 「' + b + '」'); if (/^[、。」』）？！ーゃゅょっ]/.test(b)) out.push(at + 'the line begins with 「' + b[0] + '」'); });
+    x.w.forEach(w => { if (w.length !== 4 || !w[2] || !/[가-힣]/.test(w[3]) || (/[一-鿿]/.test(w[0]) && !w[1])) out.push(at + 'the word 「' + w[0] + '」 needs its reading, meaning and Korean'); });
+    x.b.forEach(b => { const e = N[b[0]]; if (!e) out.push(at + '「' + b[0] + '」 is not in 文型さくいん'); else if (e[2] !== b[2] || e[3] !== b[1]) out.push(at + '「' + b[0] + '」 is explained another way in gramidx.*.js'); if (!T.includes(b[3].replace(/<[^>]+>/g, '').replace(/。$/, ''))) out.push(at + 'the quote 「' + b[3] + '」 is not in the text'); });
+    const o = [x.q[1]].concat(x.q[2]), L = o.map(s => s.length); if (o.length !== 4 || new Set(o).size !== 4 || !x.q[3]) out.push(at + 'the question needs four choices and its reason'); if (Math.max(...L) - Math.min(...L) > 9) out.push(at + 'the choices differ in length: ' + L.join());
+  });
 }
 if (out.length) { console.log(out.length + ' problem(s):\n' + out.join('\n') + (offStandard ? '\n→ node tools/format.js --write rewrites the ' + offStandard + ' string(s) off the standard' : '')); process.exit(1); }
 console.log('OK — ' + Q.length + ' questions checked');

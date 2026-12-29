@@ -579,6 +579,15 @@
         .aw-nw { white-space: nowrap; }
         .aw-kr { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: -0.1em; font-size: 0.55em; font-weight: normal; line-height: 1.2; white-space: nowrap; color: var(--text-sub); }   /* awFuriHtml: centred under its kanji */
         .aw-ko { flex: 1; font-size: 0.85rem; line-height: 1.45; color: var(--text-main); }
+        .aw-ko small { display: block; margin-top: 1px; font-size: 0.78rem; color: var(--text-sub); }
+        .st-home { margin: 0 0 14px; }
+        #quiz-container .kr-home + .st-home { margin-top: -14px; }
+        .st-foot { margin: 18px 0 4px; border-bottom: 1px solid var(--kei); }
+        .sr .st-next { margin: 18px 0 0; }
+        .ar-book.ar-onepage .ar-page::before, .ar-book.ar-onepage .ar-pgbadge { display: none; }
+        .kj-one .kj-opts { grid-template-columns: 1fr; gap: 7px; }
+        .kj-one .kj-opt { padding: 11px 13px; text-align: left; line-height: 1.55; word-break: auto-phrase; }
+        .kj-one .kj-note { line-height: 1.75; }
         .aw-add { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border-light); background: var(--bg-paper); color: var(--active-blue); font-size: 1rem; font-weight: bold; cursor: pointer; }
         .aw-add.in { color: var(--correct-color); border-color: var(--correct-color); }
         .ab-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }

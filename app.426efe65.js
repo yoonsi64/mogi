@@ -2693,7 +2693,7 @@
         if (r) {
             var bk = arBookOf(READINGS[r.id]), it = null;
             bk.toc.forEach(function(sec) { sec.chapters.forEach(function(ch) { ch.items.forEach(function(k) { if (k.id === r.id) it = k; }); }); });
-            return { say: (bk.short || bk.title) + '・' + (it ? (it.no ? '第' + it.no + '課 ' : '') + it.title : plainWord(READINGS[r.id].title || '')), n: r.pct ? r.pct + '%' : '', go: function() { openReading(r.id); } };
+            return { say: (bk.short || bk.title) + '・' + (it ? (it.no ? '第' + it.no + (bk.unit === '回' ? '回 ' : '課 ') : '') + it.title : plainWord(READINGS[r.id].title || '')), n: r.pct ? r.pct + '%' : '', go: function() { openReading(r.id); } };
         }
         return best && { say: leftPlace(best[0], best[1], best[2]), n: s[0] + ' / ' + s[1], go: function() { leftMark(best[0], best[1], best[2]); startDay(best[1] === 'all' ? 'all' : +best[1], /^(?:all|unit)$/.test(best[2]) ? best[2] : +best[2], best[0]); } };
     }
@@ -2862,6 +2862,7 @@
             '<div class="hm-lines hm-day" id="home-day">' + dayRow + '</div>' +
             gardenSlotHtml() +
             (window.MogiKaruta ? MogiKaruta.home() : '') +          // (正月かるた, from 28 December to 15 January)
+            (window.MogiStory ? MogiStory.home() : '') +          // (庭師の手帳, while a part of it waits to be read)
             examLabelHtml() +
             '<div class="hm-lines" id="home-rows">' + rows + '</div>' +
             backupReminderHtml() +
@@ -2889,6 +2890,7 @@
         restoreHomeSpot();          // in the same frame as the new page, so it never shows at the top first
         bindMockSection(quizContainer);
         if (window.MogiKaruta) MogiKaruta.bindHome();
+        if (window.MogiStory) MogiStory.bind(quizContainer);
         setTimeout(function() { checkNewBadges(); }, 350);
 
         if (last) document.getElementById('home-resume').addEventListener('click', last.go);
@@ -3058,7 +3060,7 @@
     // as on the book's card: a 読解 book, the mean of its readings' progress; a book, answered / all
     function libProgress(b) {
         var max = 0, done = 0;
-        if (b.toc) eachReading(b, function(id) { max += 100; done += arProgress(id).pct; });
+        if (b.toc) { eachReading(b, function(id) { max += 100; done += arProgress(id).pct; }); if (b.all) max = b.all * 100; }
         else for (var w = 1; w <= b.weeks; w++) for (var d = 1; d <= daysIn(b, w); d++) { var st = homeDayStatus(w, d, b.id); max += st.max; done += st.answered; }
         return max ? done / max : 0;
     }
@@ -7922,7 +7924,7 @@
         READING_BOOKS.forEach(function(b) {
             b.toc.forEach(function(sec) { sec.chapters.forEach(function(ch) { ch.items.forEach(function(it) {
                 if (!it.id || !READINGS[it.id]) return;
-                out.push({ key: 'ar:' + it.id, lib: b.id, libName: b.short || b.title, place: (it.no ? '第' + it.no + '課' : '') + '「' + it.title + '」', readingId: it.id, qs: [] });
+                out.push({ key: 'ar:' + it.id, lib: b.id, libName: b.short || b.title, place: (it.no ? '第' + it.no + (b.unit === '回' ? '回' : '課') : '') + '「' + it.title + '」', readingId: it.id, qs: [] });
             }); }); });
         });
         return out;
@@ -13360,12 +13362,12 @@
                 if (ch.title) body += '<div class="ar-ch"><span class="ar-ch-no">' + ch.no + '</span>' + escapeHtml(ch.title) + '</div>';
                 ch.items.forEach(function(it) {
                     if (!it.kind) total++;
-                    var label = it.no ? '<span class="ar-kind">第' + it.no + '課</span>' : it.kind ? '<span class="ar-kind">' + escapeHtml(it.kind) + '</span>'
+                    var label = it.no ? '<span class="ar-kind">第' + it.no + (b.unit === '回' ? '回' : '課') + '</span>' : it.kind ? '<span class="ar-kind">' + escapeHtml(it.kind) + '</span>'
                         : (it.genre ? '<span class="ar-genre">《' + escapeHtml(it.genre) + '》</span>' : '');
                     if (!it.id || !READINGS[it.id]) {
                         body += '<div class="ar-todo"><span class="ar-todo-main">' + label +
                             '<b>' + escapeHtml(it.title) + '</b>' + (it.author ? '<small>' + escapeHtml(it.author) + '</small>' : '') + '</span>' +
-                            '<span class="ar-todo-tag">未追加</span></div>';
+                            '<span class="ar-todo-tag">' + (it.wait || '未追加') + '</span></div>';
                         return;
                     }
                     var p = arProgress(it.id);
@@ -13381,6 +13383,7 @@
                 });
             });
         });
+        if (b.all) { n = b.all; total = b.all; }          // (庭師の手帳 opens part by part: measured against the whole)
         var pct = n ? Math.round(pctSum / n) : 0;
         return '<section class="lib-card ar-lib' + (open ? ' open' : '') + '" data-lib="' + b.id + '" style="--lib-color:' + b.color + '">' +
             '<button class="lib-head" aria-expanded="' + open + '">' + libCoverHtml(b, '') +
@@ -13489,6 +13492,7 @@
         if (v) v.classList.remove('active');
         ar = null;
         hideFootnote();
+        if (window.MogiStory) MogiStory.sync();
         if (navActiveTab() === 'home' && !document.body.classList.contains('in-quiz')) showHomePlaceholder();
         else if (onLibraryNow()) showLibrary();          // opened from 学ぶ › 教材 (the 読解 shelf): its chips show the new progress
     }
@@ -14115,17 +14119,17 @@
     function renderArText(body, r, st) {
         var mode = arLayout(st, r);
         var marksOn = getSetting('arMarks', true);
-        var pagebar = '<div class="ar-pagebar" role="navigation" aria-label="ページへ移動"><span class="ar-pagebar-label">ページ</span>' +
+        var pagebar = r.onePage ? '' : '<div class="ar-pagebar" role="navigation" aria-label="ページへ移動"><span class="ar-pagebar-label">ページ</span>' +
             r.pages.map(function(pg) { return '<button data-p="' + pg.p + '" aria-label="' + pg.p + 'ページへ">' + pg.p + '</button>'; }).join('') + '</div>';
-        var toggle = '<button class="ar-marks-toggle">問いの印：' + (marksOn ? '表示' : '非表示') + '</button>';
-        var hint = '<div class="ar-hint-row"><div class="ar-hint"><span class="nowrap">タップ：<span class="ar-mark-demo"></span>問い・下線・＊</span>　<span class="nowrap">' + (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches ? 'なぞる・長押し' : '長押し') + '：単語帳</span>　<span class="nowrap">ピンチ：文字の大きさ</span></div>' + toggle + '</div>';
+        var toggle = r.onePage ? '' : '<button class="ar-marks-toggle">問いの印：' + (marksOn ? '表示' : '非表示') + '</button>';
+        var hint = '<div class="ar-hint-row"><div class="ar-hint">' + (r.onePage ? '' : '<span class="nowrap">タップ：<span class="ar-mark-demo"></span>問い・下線・＊</span>　') + '<span class="nowrap">' + (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches ? 'なぞる・長押し' : '長押し') + '：単語帳</span>　<span class="nowrap">ピンチ：文字の大きさ</span></div>' + toggle + '</div>';
         body.innerHTML = pagebar + (mode === 'v'
             ? arBookHtml(r)
             : '<div class="ar-book ar-h">' + (r.isCol ? '<div class="ar-h-kicker">' + r.colLabel + '</div>' : '') + (arAboutPerson(r) ? arAuthorDiv(r, 'ar-h-author') : '') + (r.title ? '<h2 class="ar-h-title">' + arTitleHtml(r, arHTitleHtml(r.title)) + '</h2>' : '') + (arAboutPerson(r) ? '' : arAuthorDiv(r, 'ar-h-author')) + (r.intro ? arIntroHtml(r) : '') + arParagraphsHtml(r) + '</div>') +
             // at the end of the text: mark it read (the shelf's 未読 becomes 通読 ✓)
             (r.isCol ? '' : '<label class="ar-check ar-read-check"><input type="checkbox"' + (st.done.t1 ? ' checked' : '') + '> 最後まで読んだ（通読）</label>') + hint;
         var book = body.querySelector('.ar-book');
-        book.classList.toggle('no-marks', !marksOn);
+        book.classList.toggle('no-marks', !marksOn); book.classList.toggle('ar-onepage', !!r.onePage);
         if (mode === 'h') arPlacePageBadges(book);
         arFitRight(book);
         if (!r.isCol) body.querySelector('.ar-read-check input').addEventListener('change', function() { st.done.t1 = this.checked; saveAdv(); });
@@ -14135,7 +14139,7 @@
         var pageTimer = null, onScroll = function() { clearTimeout(pageTimer); pageTimer = setTimeout(arMarkCurrentPage, 80); };
         (mode === 'v' ? book : body).addEventListener('scroll', onScroll, { passive: true });
         setTimeout(arMarkCurrentPage, 0);
-        body.querySelector('.ar-marks-toggle').addEventListener('click', function() {
+        if (!r.onePage) body.querySelector('.ar-marks-toggle').addEventListener('click', function() {
             var on = !getSetting('arMarks', true);
             setSetting('arMarks', on);
             book.classList.toggle('no-marks', !on);
@@ -14886,7 +14890,7 @@
             (r.infoHtml ? '<div class="reading-box ar-info">' + r.infoHtml + '</div>' : '');
         r.kanji.forEach(function(sec, si) {
             html += '<section class="ar-sec"><h3 class="ar-sec-title"><span class="ar-qno">' + (si + 1) + '</span><span>' + arBlankNo(escapeHtml(sec.title)) + '</span></h3>';
-            if (sec.items) html += '<div class="' + (sec.yomi ? 'kj-yomi' : sec.wide ? 'kj-list' : 'kj-grid') + '">' + sec.items.map(function(it, i) { return arKanjiItemHtml(si + '-' + i, it, st); }).join('') + '</div>';
+            if (sec.items) html += '<div class="' + (sec.yomi ? 'kj-yomi' : sec.wide ? 'kj-list' + (sec.one ? ' kj-one' : '') : 'kj-grid') + '">' + sec.items.map(function(it, i) { return arKanjiItemHtml(si + '-' + i, it, st); }).join('') + '</div>';
             if (sec.pairs) html += '<div class="kj-pairs">' + sec.pairs.map(function(p, pi) {
                 return '<div class="kj-pair">' + p.map(function(it, j) { return arKanjiItemHtml(si + '-' + pi + '-' + j, it, st); }).join('') + '</div>';
             }).join('') + '</div>';
@@ -15072,7 +15076,7 @@
                     base = spells[0]; rd = rds[0];
                 }
                 return '<div class="aw-row"><button class="aw-say" data-s="' + si + '" data-i="' + i + '"><b class="aw-w">' + escapeHtml(lead) + (rd && rd !== base ? awFuriHtml(base, rd, Array.from(lead).length) : escapeHtml(base)) + escapeHtml(tail) + '</b>' + alt + '</button>' +
-                    '<span class="aw-ko" lang="' + (/[\uac00-\ud7a3]/.test(w[2]) ? 'ko' : 'ja') + '">' + escapeHtml(w[2]) + '</span>' +
+                    '<span class="aw-ko" lang="' + (/[\uac00-\ud7a3]/.test(w[2]) ? 'ko' : 'ja') + '">' + escapeHtml(w[2]) + (w[3] && getSetting('showKorean', true) ? '<small lang="ko">' + escapeHtml(w[3]) + '</small>' : '') + '</span>' +
                     '<button class="aw-add' + (inList ? ' in' : '') + '" data-s="' + si + '" data-i="' + i + '" aria-label="' + escapeHtml(w[0]) + 'を単語帳に追加">' + (inList ? '✓' : '＋') + '</button></div>';
             }).join('') + '</div></section>';
         });
@@ -15087,7 +15091,7 @@
                 var ctx = sentenceAround(passage, w[0]) || (stem.length > 0 && sentenceAround(passage, stem)) || '';
                 openWordSheet({ word: w[0], context: ctx || '', qid: null, source: arSource() });
                 var m = document.getElementById('word-sheet-meaning');
-                if (!findWordEntry(w[0])) { if (isKorean(w[2])) document.getElementById('word-sheet-ko').value = w[2]; else m.value = w[2]; }          // the book's own meaning
+                if (!findWordEntry(w[0])) { if (isKorean(w[2])) document.getElementById('word-sheet-ko').value = w[2]; else m.value = w[2]; if (w[3]) document.getElementById('word-sheet-ko').value = w[3]; }          // the book's own meaning
                 wordSheetState.origMeaning = m.value; wordSheetState.origKo = document.getElementById('word-sheet-ko').value; wsLayout();
             });
         });
@@ -20006,8 +20010,8 @@
             b.toc.forEach(function(sec) { sec.chapters.forEach(function(ch) { ch.items.forEach(function(it) { if (it.id && READINGS[it.id]) ids.push(it.id); }); }); });
             if (!ids.length) return;
             var done = ids.filter(function(id) { return arProgress(id).pct === 100; }).length;
-            badges.push({ id: 'rbook:' + b.id, cat: 'book', icon: '📕', name: b.short || b.title, value: Math.floor(done / ids.length * 100), unit: '%', noRemain: true, tiers: BOOK_TIERS.slice(0, 4), progress: done + ' / ' + ids.length,
-                hint: '「' + b.title + '」の追加済みの' + (b.unit || '編') + 'を100%にした割合（' + done + ' / ' + ids.length + '）' });
+            badges.push({ id: 'rbook:' + b.id, cat: 'book', icon: '📕', name: b.short || b.title, value: Math.floor(done / (b.all || ids.length) * 100), unit: '%', noRemain: true, tiers: BOOK_TIERS.slice(0, 4), progress: done + ' / ' + (b.all || ids.length),
+                hint: '「' + b.title + '」の追加済みの' + (b.unit || '編') + 'を100%にした割合（' + done + ' / ' + (b.all || ids.length) + '）' });
         });
         // コレクション: the opening screens
         badges = badges.concat([

@@ -1403,12 +1403,13 @@ window.MogiStudyPath = (function() {
                 return '<' + (s.done ? 'div' : 'button') + ' class="sp-row' + (s.done ? ' done' : '') + '" data-id="' + s.id + '"><span class="sp-st' + (s.done ? ' on" role="img" aria-label="済' : '') + '">' + (s.done ? '' : SEAL_AT) + '</span>' +
                     '<span class="sp-t"><b>' + escapeHtml(s.title) + '</b><span>' + escapeHtml(s.sub) + '</span></span><span class="sp-m">' + (s.done ? s.took ? s.took + '分' : '' : '約' + s.min + '分') + '</span><span class="sp-ch" aria-hidden="true"></span>' +
                     (s.pr ? '<span class="sp-pr" aria-hidden="true"><i style="width:' + Math.round(s.pr[0] / s.pr[1] * 1000) / 10 + '%"></i></span><span class="sp-pn">' + s.pr[0] + ' / ' + s.pr[1] + '</span>' : '') + '</' + (s.done ? 'div' : 'button') + '>';
-            }).join('') + '</div>') + '<button class="sr-act sp-edit">計画を変える</button></div>';
+            }).join('') + '</div>') + (window.MogiStory ? MogiStory.foot() : '') + '<button class="sr-act sp-edit">計画を変える</button></div>';
         show('<div class="pg-head"><h2>合格への道</h2><button class="pg-act sp-back">もどる</button></div>' +
             '<div class="sp-tabs" role="tablist">' + [['today', '今日'], ['all', '全体']].map(function(x) { return '<button role="tab" class="sp-tab' + (tab === x[0] ? ' on' : '') + '" data-tab="' + x[0] + '" aria-selected="' + (tab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
             body);
         watchHero();
         on('.sp-back', function() { returnHome(); });
+        if (window.MogiStory) MogiStory.bind(quizContainer);
         quizContainer.querySelectorAll('.sp-tab').forEach(function(b) { b.addEventListener('click', function() { page(b.getAttribute('data-tab')); }); });
         on('.sp-edit', function() { form = null; setup(); });
         on('.sp-goal', function() { form = null; setup(); var h = document.getElementById('sp-lg'); if (h) window.scrollTo(0, Math.max(0, h.getBoundingClientRect().top + window.pageYOffset - 90)); });
