@@ -9,6 +9,7 @@ The page loads these scripts in order (index.html); every `name.<hash>.js` is fi
 | `quiz.*.js` | quotes, `wordDefinitions`, `quizData` (and its pushes, incl. the dictionary add-blocks and the `// ===== Added meanings…` marker), `LIBRARIES` |
 | `words.*.js` | `WORD_DECKS`, `KANJI_READINGS`, `WAGARA` |
 | `meta.*.js` | `Q_DIFF = /*DIFF*/`, `P_DIFF = /*PDIFF*/`, `MOCK_EX = /*MOCKEX*/` |
+| `colloc.*.js` | `MogiColloc`: what a word of the word books goes with (影響を与える), for the チューター's ことば card (made by `tools/colloc.js`); loaded with the チューター |
 | `traps.*.js` | `READ_TRAP`: the trap in each wrong choice of the 読解 questions (made by `tools/traps.js`) |
 | `readings.*.js` | `READING_BOOKS` and every `READINGS[...]` (読解 books) |
 | `model3d-*.js` | a 3D model for a reading's figure (`figs[n].model`: file, key, cap, credit; `full`: a full-detail file offered as フル in the viewer), loaded only when opened |
@@ -37,6 +38,10 @@ It prints `OK` or lists what is missing, and exits with code 1 if anything is. F
 | a 解説 shown after answering (文字・語彙・文法, and each blank of 文章の文法 as `id_i`) | `EXPLAIN` in `explain.*.js`; 模擬試験 問1〜25 use `MOCK_EX` in `meta.*.js` |
 | 読解 help: the passage spans the answer rests on (`hl`, quoted exactly), `why`, and a note per choice | `READ_EX` in `readex.*.js` |
 | the trap in each wrong choice of a 読解 question, made from those notes by `node tools/traps.js --write` | `READ_TRAP` in `traps.*.js` |
+
+**Cutting Japanese into words.** There is no need for rules of one's own: kuromoji.js (with its IPADIC dictionary, all in https://github.com/takuyaa/kuromoji.js) runs from a clone, outside this repository. `wordseg.*.js` (the word under the finger) was cut with it, and `node tools/colloc.js <clone> --write` makes `colloc.*.js` with it out of the checked sentences of the cards and the 文字・語彙クイズ: run it after a word book or many sentences changed.
+
+**用法 in the チューター.** The ことば card shows what the word goes with (組み合わせ). The drill of the same name takes the word's 用法 row in `wordbank.*.js`: its own sentence and two of the wrong ones, each with the choice between the word and the one that belongs there. So the second field of a wrong 用法 sentence (the word that belongs there) must stand in the form the sentence needs.
 
 **とりちがえた組.** Which word or pattern was taken for which is gathered from every wrong answer (`mixSync` in `app.*.js`; kept in `jlptMix`): the attempts carry the choice taken (`c`), the quizzes their history, the チューター its own (`jlptTutor.c`). Three pairs a day join the チューター's 復習, the most mixed up first, and one mixed up again comes back. They are asked only in sentences whose question has the one as answer and the other among its wrong choices: that the other does not fit there has been checked, and the note says why. So a wrong choice in `grambank` or `wordbank` is best a real pattern or word with a note of its own.
 

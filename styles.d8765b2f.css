@@ -5364,3 +5364,6 @@ html.dark .practice-btn, html.dark .check-btn, html.dark .reset-btn, html.dark #
 .reading-box .tt-seg { text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--ai) 60%, transparent); } .reading-box .tt-seg.tt-was { text-decoration-color: var(--kei); }
 .tt-cxrow .tt-pick { border-top: 0; } .ka-pr .ka-ox { margin-top: 3px; line-height: 1.7; }
 .tt-prow .tt-pick { min-height: 0; padding: 0; border: 0; } .tt-prow:has(+ .btn-group), .tt-prow:last-child { border-bottom: 0; }
+/* 組み合わせ: what a word goes with, each pair on a line of its own when they do not stand side by side */
+.tt-cl { display: flex; flex-wrap: wrap; gap: 0 18px; min-width: 0; } .tt-cl b { color: var(--ai, var(--active-blue)); }
+.tt-coll { display: flex; align-items: baseline; }  .tt-coll .mx-k { flex: none; }

@@ -801,7 +801,7 @@ window.MogiStudyPath = (function() {
             s.done = ar === 'g' && n >= qn;          // (the two 文字・語彙 quizzes are done when their result is shown: see result)
             s.title = (ar === 'g' ? '文法　' : ar === 'k' ? '漢字　読み方 ' : '語彙　') + qn + '問'; s.short = (ar === 'g' ? '文法 ' : ar === 'k' ? '漢字の読み方 ' : '語彙 ') + qn + '問';
             s.pr = [ar === 'g' ? n : vqPr(ar === 'k', qn), qn];
-            s.sub = 'レベル' + lvR(P, ar) + '・' + (ar === 'g' ? '文型クイズ' : ar === 'k' ? '文字・語彙クイズ' : '文脈規定・言い換え・用法');
+            s.sub = 'レベル' + lvR(P, ar) + '・' + (ar === 'g' ? '文型クイズ' : ar === 'k' ? '文字・語彙クイズ' : { b: '文脈規定を多めに', i: '言い換え類義を多めに', u: '用法を多めに' }[weakKind()] || '文脈規定・言い換え・用法');
             s.sec = Math.max(0, qn - s.pr[0]) * (ar === 'g' ? 28 : ar === 'k' ? 11 : 15);
         } else if (id === 'rset') {
             n = answeredToday()[1];
@@ -860,6 +860,20 @@ window.MogiStudyPath = (function() {
     }
 
     // ----- opening the mode of a thing -----
+    // which of 文脈規定 (b), 言い換え類義 (i), 用法 (u) is answered worst: the last 200 answers to each, in the 教材 and in the 文字・語彙クイズ; '' while one has fewer
+    // than 25 or none is four points under the other two
+    var wkMemo = {};
+    function weakKind() {
+        var h = (loadJSON('jlptWordQuizHist', null) || {}).s || [], key = attemptLog.length + '|' + h.length + '|' + (h.length ? (h[h.length - 1].a || []).length : 0); if (wkMemo.k === key) return wkMemo.v;
+        var T = { Context: 'b', Paraphrases: 'i', Usage: 'u' }, L = { b: [], i: [], u: [] };
+        attemptLog.forEach(function(x) { var q = findQuestion(x.id), k = q && T[q.type]; if (k) L[k].push([x.t, x.ok ? 1 : 0]); });
+        h.forEach(function(q) { (q.a || []).forEach(function(x) { if (x && L[String(x[0])[0]]) L[String(x[0])[0]].push([q.at || 0, String(x[1])[x[2]] === '0' ? 1 : 0]); }); });
+        var ks = ['b', 'i', 'u'], sum = function(z) { return z.reduce(function(n, x) { return n + x[1]; }, 0); }, R = {};
+        ks.forEach(function(k) { L[k] = L[k].sort(function(x, y) { return y[0] - x[0]; }).slice(0, 200); R[k] = sum(L[k]) / Math.max(1, L[k].length); });
+        var w = ks.slice().sort(function(x, y) { return R[x] - R[y]; })[0], o = ks.filter(function(k) { return k !== w; });
+        wkMemo = { k: key, v: ks.some(function(k) { return L[k].length < 25; }) || (R[o[0]] + R[o[1]]) / 2 - R[w] < 0.04 ? '' : w, r: R };
+        return wkMemo.v;
+    }
     // 読解 of おまかせ: the passages of the 教材 nearest your level, one not read yet before one read, a passage with all its
     // questions; short passages only while 読解 is under 28, long ones, 統合理解 and 情報検索 from 36
     function readSet(P, n) {
@@ -949,12 +963,12 @@ window.MogiStudyPath = (function() {
             metaLoad(function() { vqLoad(function(failed) {
                 if (failed || !vqBank || navActiveTab() !== 'words') return;
                 if (vqSaved()) { if (vqResume()) mine(); else vqSetup(); return; }
-                var kinds = id === 'kquiz' ? ['y'] : ['b', 'i', 'u'], L = P.lv[id === 'kquiz' ? 'k' : 'v'], N = id === 'kquiz' ? R.qk : R.qv, cap = Math.ceil(N / kinds.length), got = {}, seen = {}, keys = [];
+                var kinds = id === 'kquiz' ? ['y'] : ['b', 'i', 'u'], L = P.lv[id === 'kquiz' ? 'k' : 'v'], N = id === 'kquiz' ? R.qk : R.qv, wk = id === 'wquiz' ? weakKind() : '', cap = function(t) { return !wk ? Math.ceil(N / kinds.length) : t === wk ? Math.ceil(N / 2) : Math.ceil(N / 4); }, got = {}, seen = {}, keys = [];          // (half of them of the kind answered worst)
                 var c = vqBank.list.filter(function(x) { return kinds.indexOf(x.t) >= 0; }).map(function(x) {
                     var r = gidxQRank(x.k, vqSeen)[0];
                     return [r === 0 ? 0 : r >= 3 ? 2 : 1, Math.abs(lvWord(x) - L) + Math.random() * 4, x];
                 }).sort(function(a, b) { return a[0] - b[0] || a[1] - b[1]; });
-                for (var i = 0; i < c.length && keys.length < N; i++) { var x = c[i][2], w = vqStem(x.c.word); if (seen[w] || (got[x.t] || 0) >= cap) continue; seen[w] = 1; got[x.t] = (got[x.t] || 0) + 1; keys.push(x.k); }
+                for (var i = 0; i < c.length && keys.length < N; i++) { var x = c[i][2], w = vqStem(x.c.word); if (seen[w] || (got[x.t] || 0) >= cap(x.t)) continue; seen[w] = 1; got[x.t] = (got[x.t] || 0) + 1; keys.push(x.k); }
                 if (!keys.length) { vqSetup(); return; }
                 gidxQuizCount(vqSeen, VQ_REST_KEY); vqStart(keys);
                 if (gidxQuiz) { gidxQuiz.retry = false; mine(); vqSave(); } else vqSetup();

@@ -15815,7 +15815,7 @@
         'Grammar': '次の文の（　）に入れるのに最もよいものを選びなさい。'
     };
     var TUTOR_APP_KIND = { next: ['後に続く文', '後に続くものとして最もよいものを選びなさい。'], para: ['意味の近い文', '次の文の意味に最も近いものを選びなさい。'], ctx: ['新しい文で', '（　）に入れるのに最もよいものを選びなさい。'], use: ['用法', '使い方として最もよいものを選びなさい。'] };
-    var TUTOR_FMT = { cx: '見分ける', again: 'もう一度', app: '応用', mean: '意味から選ぶ', def: '意味を選ぶ', read: '読み方', cloze: '文に入れる', q: '別の問題で', m2p: '意味から選ぶ', p2m: '意味を選ぶ', comp: '文の組み立て', use: '用法', pair: '使い分け', err: '誤用を直す' };
+    var TUTOR_FMT = { cx: '見分ける', again: 'もう一度', app: '応用', mean: '意味から選ぶ', def: '意味を選ぶ', read: '読み方', cloze: '文に入れる', q: '別の問題で', m2p: '意味から選ぶ', p2m: '意味を選ぶ', comp: '文の組み立て', use: '用法', co: '組み合わせ', pair: '使い分け', err: '誤用を直す' };
     var compNow = null;          // the 文の組み立て of the チューター on the screen: { full, wk, done }
     var tutor = null, tutorVIdx = null, tutorGIdx = null;
     // what a unit tests when the pattern list has nothing for it (a 接続詞, a 文の組み立て, a blank of 文章の文法 that turns on the
@@ -16236,7 +16236,9 @@
             t.def = def; t.sents = sents;
             // (recognition first, then mostly application: the written 応用問題, 用法, 使い分け, 誤用, with the plainer formats after them)
             if (def && wrongs.length >= 2) f.push('mean');
+            if (t.type === 'Usage' && collUse(t)) f.push('co');          // (missed in 用法: that first)
             if (ap[0]) f.push('app0');
+            if (t.type !== 'Usage' && collUse(t)) f.push('co');
             if (tutorUseSet(t)) f.push('use');
             if (ap[1]) f.push('app1');
             if (sents.length && wrongs.length >= 2) f.push('cloze');
@@ -16281,7 +16283,33 @@
     // most (more are added over time). { g: { pattern's name in 文型さくいん: [item] }, w: { word (dictionary form): [item] } };
     // item: [kind, prompt, [right, wrong ×3], [why ×3]], kind: next (what follows), para (closest in meaning), ctx (fill in), use (用法)
     var TUTOR_APPLY_SRC = 'applybank.a235571f.js', tutorApplyAsked = false;
-    function tutorKkLoad(cb0) {          // the kanji's 級 and the words' counts (for the level of a word), and the 応用問題
+    // ----- 用法: what a word goes with (影響を与える・台風の影響), from colloc.*.js (made by tools/colloc.js out of the app's own sentences), and 組み合わせ: three of the
+    // sentences of its 用法 question in the 文字・語彙クイズ, its own and two in which another word belongs — in each, which of the two
+    var COLL_SRC = 'colloc.00000000.js', collAsked = false;
+    function collLoad(cb) {
+        if (window.MogiColloc || collAsked) { cb(); return; } collAsked = true;
+        var sc = document.createElement('script'); sc.src = COLL_SRC; sc.onload = function() { cb(); }; sc.onerror = function() { collAsked = false; if (sc.parentNode) sc.parentNode.removeChild(sc); cb(); };
+        document.head.appendChild(sc);
+    }
+    function collForms(t) { var w = [t.dict ? t.dict.w : '', t.word], o = []; w.forEach(function(x) { if (!x) return; var b = x.replace(/(?:する|な|だ)$/, ''); [x, x + 'な', x + 'する', b, b + 'な', b + 'する'].forEach(function(y) { if (y && o.indexOf(y) < 0) o.push(y); }); }); return o; }
+    function collOf(t) {
+        var K = window.MogiColloc && MogiColloc.c, k = K && collForms(t).filter(function(x) { return K[x]; })[0]; if (!k) return '';
+        var b = k.replace(/な$/, '');
+        return K[k].split('/').map(function(p) { return '<span class="nobr">' + escapeHtml(p).replace('~', '<b>' + escapeHtml(b === k || /な$/.test(k) ? b : k) + '</b>').replace(/\*([^*]+)\*/, '<b>$1</b>') + '</span>'; }).join('');
+    }
+    function collUse(t) {          // its 用法 question, when the questions of the 文字・語彙クイズ are here
+        if (!vqBank) return null; if (!vqBank.use) { vqBank.use = {}; vqBank.list.forEach(function(x) { if (x.t !== 'u') return; [x.c.word, x.f].forEach(function(w) { (vqBank.use[w] || (vqBank.use[w] = [])).push(x); }); }); }
+        var k = collForms(t).filter(function(x) { return vqBank.use[x]; })[0]; return k ? vqBank.use[k] : null;
+    }
+    function collPair(t) {
+        var L = collUse(t), x = L[Math.floor(Math.random() * L.length)], rows = [], cut = function(o, w) { var m = /【([^】]*)】/.exec(o); return m ? { gap: escapeHtml(o).replace(m[0], '<span class="tt-blank">（　　）</span>'), html: escapeHtml(o).replace(m[0], '<b class="nobr">' + escapeHtml(w || m[1]) + '</b>'), w: m[1] } : null; };
+        var bad = shuffleInPlace([1, 2, 3]).filter(function(k) { return x.opts[k] && x.why[k - 1] && x.why[k - 1][1]; }), own = cut(x.opts[0]);
+        bad.slice(0, 2).forEach(function(k) { var c = cut(x.opts[k], x.why[k - 1][1]); if (c) rows.push({ s: c, ans: 'b', oa: c.w, ob: x.why[k - 1][1] }); });
+        rows.push({ s: own, ans: 'a', oa: own.w, ob: (x.why[(bad[2] || bad[0]) - 1] || [])[1] });
+        return { a: t.word, b: '', rows: shuffleInPlace(rows) };
+    }
+    function tutorKkLoad(cb1) {          // the kanji's 級 and the words' counts (for the level of a word), and the 応用問題
+        var cb0 = function() { collLoad(cb1); };
         var cb = function() {          // (the counts come with the word cutter, a few seconds after the app opens: wait for them a little)
             if (!window.MogiApplyBank && !tutorApplyAsked) { tutorApplyAsked = true; var sa = document.createElement('script'); sa.src = TUTOR_APPLY_SRC; sa.onload = sa.onerror = function() { if (!window.MogiApplyBank) tutorApplyAsked = false; cb(); }; document.head.appendChild(sa); return; }
             if (window.MogiSeg) { cb0(); return; }
@@ -16475,7 +16503,7 @@
             tutor = { mode: 'learn', s: s, hub: hub, items: items, queue: same && s.q ? s.q : tutorQueue(items), pos: same && s.q ? s.pos : 0, ids: s.m.map(function(x) { return x[0]; }) };
             tutorSave();
             if (s.end) tutorEnd(); else tutorRender();
-        }, mixNeedsWords(s.cx));
+        }, mixNeedsWords(s.cx) || !!(s.w || []).length || s.m.some(function(x) { var q = findQuestion(x[0]); return q && TUTOR_V[q.type]; }));
     }
     function mixNeedsWords(L) { var by = {}; mixLoad().l.forEach(function(x) { by[mixKey(x[0], x[1], x[2])] = x[5]; }); return (L || []).some(function(p) { return p[0] === 'v' && /(?:^| )b/.test(by[mixKey(p[0], p[1], p[2])] || ''); }); }
     function tutorSave() {
@@ -16556,7 +16584,7 @@
             if (!items.length) { tutor = { hub: true }; tutorClose(); return; }
             tutor = { mode: 'rev', hub: true, items: items, queue: items.map(function(t, i) { return { x: i }; }), pos: 0, ids: [] };
             tutorRender();
-        }, mixNeedsWords(tutorDueKeys().map(function(k) { return tutorStore().r[k].p; }).filter(Boolean)));
+        }, tutorDueKeys().some(function(k) { return /^v:/.test(k); }) || mixNeedsWords(tutorDueKeys().map(function(k) { return tutorStore().r[k].p; }).filter(Boolean)));
     }
     function tutorRevFmt(t) {
         var r = tutorStore().r[t.key] || {}, u = r.u || {}, c = t.fmts.filter(function(f) { return f !== r.f; });
@@ -17114,12 +17142,12 @@
     function tutorCard(t) {
         var q = t.qid ? findQuestion(t.qid) : null, ex = q ? explainFor(q, t.b >= 0 ? t.b : undefined) : null, html = '';
         if (t.kind === 'v') {
-            var rd = t.reading || (!q || q.type !== 'Kanji Reading' ? tutorReadingOf(t.word) : ''), dc = t.dict;
+            var rd = t.reading || (!q || q.type !== 'Kanji Reading' ? tutorReadingOf(t.word) : ''), dc = t.dict, coll = collOf(t);
             html = '<div class="tt-head tt-nofuri"><b class="tt-word">' + escapeHtml(t.word) + '</b>' + (rd && rd !== t.word ? '<span class="tt-read">' + escapeHtml(rd) + '</span>' : '') +
                 '<button class="speak-btn tt-say" data-say="' + escapeHtml(dc ? dc.w : t.word) + '">' + VP_ICON + '</button></div>' +
                 (dc ? '<div class="mx-mean tt-dict"><span class="mx-k">辞書形</span><b>' + escapeHtml(dc.w) + '</b>' + (dc.r ? '<span class="tt-read">' + escapeHtml(dc.r) + '</span>' : '') + '</div>' : '') +
                 (t.def ? '<div class="mx-mean tt-m"><span class="mx-k">意味</span>' + escapeHtml(t.def.jp) + (t.def.kr && tutorKr() ? '<span class="explain-kr" lang="ko">' + escapeHtml(t.def.kr) + '</span>' : '') + '</div>' : '') +
-                gairaiRow(dc ? dc.w : t.word) +
+                gairaiRow(dc ? dc.w : t.word) + (coll ? '<div class="mx-mean tt-coll"><span class="mx-k">組み合わせ</span><span class="tt-cl">' + coll + '</span></div>' : '') +
                 (t.type === 'Paraphrases' ? '<div class="mx-mean"><span class="mx-k">言い換え</span>≒ ' + escapeHtml(t.ans) + '</div>' : '') +
                 (ex && ex.point ? '<div class="mx-point">' + escapeHtml(plainWord(ex.point)) + '</div>' : '');
             var exs = []; if (ex && ex.ex) exs.push(ex.ex);
@@ -17288,6 +17316,7 @@
                 })));
                 X.full = U.right.html;
             }
+            else if (fmt === 'co') { X.pair = collPair(t); X.co = 1; }
             else if (fmt === 'pair') { var PW = tutorPairWord(t); X.pair = { a: PW.a, b: PW.b, rows: shuffleInPlace([{ s: PW.sa[Math.floor(Math.random() * PW.sa.length)], ans: 'a' }, { s: PW.sb[Math.floor(Math.random() * PW.sb.length)], ans: 'b' }]) }; }
             else if (fmt === 'err') {
                 var eq = findQuestion(tutorErrWord(t)), wi = eq.options.map(function(o, k) { return k; }).filter(function(k) { return k !== eq.correct; });
@@ -17443,8 +17472,8 @@
             else if (X.pair) {
                 var P3 = X.pair, nameOf = function(a, r) { return a === 'a' ? r.oa || P3.a : r.ob || P3.b; };
                 h = kaCard(kaTop(ok) + '<div class="ka-prs">' + P3.rows.map(function(r, k) { return '<div class="ka-pr"><span class="ka-n">' + (P3.rows.length > 1 ? CIRCLED[k] : '') + '</span><b class="ka-a s gx-ext">' + escapeHtml(nameOf(r.ans, r)) + '</b>' + (ok || picks[k] === r.ans ? '' : '<span class="ka-prm">あなたの答え：' + escapeHtml(nameOf(picks[k], r)) + '</span>') + '<div class="ka-full gx-ext">' + r.s.html + (r.note ? '<div class="ka-ox">' + escapeHtml(mixNote(r)) + '</div>' : '') + '</div></div>'; }).join('') + '</div>' +
-                    kaPart('使い分け', P3.ea ? [P3.ea, P3.eb].map(function(pe) { return '<div class="ka-two"><b class="ka-pn">' + escapeHtml(pe.n).replace(/／/g, '／<wbr>') + '</b><div class="gx-ext">' + escapeHtml(pe.j) + (tutorKr() ? kaKo(pe.k) : '') + '</div>' + (pe.sn ? '<div class="ka-gai">' + escapeHtml(pe.sn) + '</div>' : '') + '</div>'; }).join('')
-                        : [P3.a, P3.b].map(function(x) { var d = tutorDef(x); return d ? '<div class="ka-two"><b class="ka-pn">' + escapeHtml(x) + '</b><div class="gx-ext">' + escapeHtml(d.jp) + (tutorKr() ? kaKo(d.kr) : '') + '</div></div>' : ''; }).join('')) + foot);
+                    (X.co ? self + kaPart('組み合わせ', collOf(t) ? '<div class="tt-cl">' + collOf(t) + '</div>' : '') + foot : kaPart('使い分け', P3.ea ? [P3.ea, P3.eb].map(function(pe) { return '<div class="ka-two"><b class="ka-pn">' + escapeHtml(pe.n).replace(/／/g, '／<wbr>') + '</b><div class="gx-ext">' + escapeHtml(pe.j) + (tutorKr() ? kaKo(pe.k) : '') + '</div>' + (pe.sn ? '<div class="ka-gai">' + escapeHtml(pe.sn) + '</div>' : '') + '</div>'; }).join('')
+                        : [P3.a, P3.b].map(function(x) { var d = tutorDef(x); return d ? '<div class="ka-two"><b class="ka-pn">' + escapeHtml(x) + '</b><div class="gx-ext">' + escapeHtml(d.jp) + (tutorKr() ? kaKo(d.kr) : '') + '</div></div>' : ''; }).join('')) + foot));
             } else if (X.err) {
                 var E3 = X.err, note = E3.why || (E3.ex && E3.ex.opts ? plainWord(E3.ex.opts[E3.wi] || '') : ''), ri = E3.fix.indexOf(E3.right);
                 h = kaCard(kaTop(ok) + kaAns(CIRCLED[ri] || '', escapeHtml(E3.right)) + kaWhy('「' + escapeHtml(E3.wrong) + '」ではなく「' + escapeHtml(E3.right) + '」。' + (note ? escapeHtml(note) : '')) +
