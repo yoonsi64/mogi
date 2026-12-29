@@ -660,6 +660,7 @@
         if (ar && ar.classList.contains('active')) return 'read';
         var fv = document.getElementById('flash-view');
         if (fv && fv.classList.contains('active')) return 'quiz';
+        if (window.MogiKaruta && MogiKaruta.on()) return 'quiz';
         if (typeof hjOpen === 'function' && hjOpen()) return 'quiz';      // 書き取り練習: time only, never answers
         return null;
     }
@@ -2856,6 +2857,7 @@
             '<div class="home-hello" id="home-hello">' + escapeHtml(greetingWords()) + '</div>' +
             '<div class="hm-lines hm-day" id="home-day">' + dayRow + '</div>' +
             gardenSlotHtml() +
+            (window.MogiKaruta ? MogiKaruta.home() : '') +          // (正月かるた, from 28 December to 15 January)
             examLabelHtml() +
             '<div class="hm-lines" id="home-rows">' + rows + '</div>' +
             backupReminderHtml() +
@@ -2882,6 +2884,7 @@
         gdMountCard();
         restoreHomeSpot();          // in the same frame as the new page, so it never shows at the top first
         bindMockSection(quizContainer);
+        if (window.MogiKaruta) MogiKaruta.bindHome();
         setTimeout(function() { checkNewBadges(); }, 350);
 
         if (last) document.getElementById('home-resume').addEventListener('click', last.go);
@@ -17690,6 +17693,7 @@
         if (typeof focusOpen === 'function' && focusOpen()) d++;
         if (typeof zukanOpen === 'function' && zukanOpen()) d++;
         if (typeof fullOpen === 'function' && fullOpen()) d++;          // the 画廊 sits on top of the results (or 設定): Back closes it first
+        if (window.MogiKaruta && MogiKaruta.on()) d++;
         if (typeof hjOpen === 'function' && hjOpen()) d += hjListDetail() ? 2 : 1;
         if (typeof rpOpen === 'function' && rpOpen()) d += (rp && rp.state !== 'list') ? 2 : 1;
         if (typeof arOpen === 'function' && arOpen()) d++;
@@ -17716,6 +17720,7 @@
     function navBackOneLevel() {
         if (pickNow) { pickClose(true); return; }
         if (navWindows().length) { navCloseWindow(); return; }
+        if (window.MogiKaruta && MogiKaruta.on()) { MogiKaruta.back(); return; }
         if (zukanOpen()) { closeZukan(); return; }
         if (fullOpen()) { closeFullView(); return; }
         if (focusOpen()) { closeFocus(); return; }
@@ -19453,7 +19458,7 @@
             localStorage.setItem('jlptBadgeLog', JSON.stringify(lg)); } catch (e) {}
     })();
     var BADGE_SORTS = [['cat', '種類別'], ['date', '獲得順']];
-    var BADGE_CATS = [['habit', '習慣'], ['garden', '学びの庭'], ['skill', '実力'], ['gram', '文型クイズ'], ['goi', '文字・語彙クイズ'], ['qtype', '問題の種類'], ['qdiff', '難易度'], ['review', '誤答と復習'], ['speed', '読む速さ'], ['words', '単語'], ['write', '書き取り'], ['adv', '読解'], ['mock', '模擬試験'], ['exam', '本試験'], ['book', '教材'], ['collect', 'コレクション']];
+    var BADGE_CATS = [['habit', '習慣'], ['garden', '学びの庭'], ['event', '季節の催し'], ['skill', '実力'], ['gram', '文型クイズ'], ['goi', '文字・語彙クイズ'], ['qtype', '問題の種類'], ['qdiff', '難易度'], ['review', '誤答と復習'], ['speed', '読む速さ'], ['words', '単語'], ['write', '書き取り'], ['adv', '読解'], ['mock', '模擬試験'], ['exam', '本試験'], ['book', '教材'], ['collect', 'コレクション']];
     var TIER_NAMES = ['銅', '銀', '金', 'プラチナ', 'ダイヤ'];
     var TIER_COLORS = ['#a14a26', '#8a95a1', '#cf9c00', '#078780', '#3b9ad9'];
     // every tiered badge has five levels: 銅・銀・金・プラチナ・ダイヤ
@@ -19921,6 +19926,7 @@
             { id: 'kwclear', cat: 'adv', icon: '👂', name: '聞き取り', value: advIds.filter(function(id) { return advState(id).kaiwaClear; }).length, unit: '課', tiers: tiers([1, 3, 6, 10, 15], '課'), hint: '「会話」の（　）を、「答えを見る」を使わずに全部正解する（課の数）' },
             { id: 'advall', cat: 'adv', icon: '🏮', name: '一課修了', value: advP.filter(function(pr) { return pr.pct === 100; }).length, unit: '編', tiers: tiers([1, 3, 6, 10, 15], '編'), hint: '1編（1課）の本文・問い・練習・会話をすべて終える（進み具合100%）' }
         ];
+        if (window.MogiKaruta) badges = badges.concat(MogiKaruta.badges());          // (正月かるた: one for each year)
         // 書き取り: each deck's levels whose 漢字 have all been written ○ at least once
         wb.decks.forEach(function(d) {
             var n = d.lv.length, steps = [1, Math.round(n * 0.3), Math.round(n * 0.5), Math.round(n * 0.75), n];
