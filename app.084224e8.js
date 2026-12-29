@@ -1618,10 +1618,9 @@
         var f = JSON.stringify(featherOpts());
         if (f !== featherLast) { featherLast = f; featherPush(); }
     }
-    function featherCharge() {          // 正月かるた: ほうおう is beaten. 'new' (there was none yet), 'filled', or 'full' already
-        var r = featherRec(), how = !r ? 'new' : featherPower(r).full ? 'full' : 'filled';
-        if (how !== 'full') { featherSave({ day: r ? r.day : getTodayDateString(), used: 0, base: null }); featherLast = ''; featherTick(); }
-        return how;
+    function featherCharge() {          // 正月かるた: ほうおう is beaten, who comes only to those who have the feather. false: it was full already
+        var r = featherRec(); if (!r || featherPower(r).full) return false;
+        featherSave({ day: r.day, used: 0, base: null }); featherLast = ''; featherTick(); return true;
     }
     setInterval(featherTick, 60000);
     document.addEventListener('visibilitychange', function() { if (!document.hidden) featherTick(); });

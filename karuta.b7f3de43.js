@@ -1,7 +1,7 @@
 // ===== 正月かるた: a game for the New Year only (window.MogiKaruta) =====
 // Twelve words of a word book lie on the tatami. A card is read aloud (what a word means, or a sentence with まるまる in its place) and written out as it is
-// read; whoever touches its card first takes it, you or one of four animals of the garden, each quicker than the one before (and two who come only when the four are beaten;
-// a win over the last of them fills the town's 金の羽: featherCharge in app.*.js). Ten are read, two never (空札).
+// read; whoever touches its card first takes it, you or one of four animals of the garden, each quicker than the one before (and two who come only when the four are beaten:
+// たか, then ほうおう, who comes only to those who have the town's 金の羽; a win over it fills the feather, featherCharge in app.*.js). Ten are read, two never (空札).
 // Open from 元日 to 15 January (小正月): a win against each of the four in those days is the badge 正月かるた of that year (cat 'event', one-off); from 28 December
 // as 稽古, whose wins open the next opponent but do not count for the badge.
 // Kept in jlptKaruta: { v: 2, y: { 2027: { g: games, w: { tanuki: games won … }, p: { the same, won in 稽古 } } }, miss: { card id: times lost }, deck, opp }.
@@ -16,9 +16,9 @@ window.MogiKaruta = (function() {
         { id: 'neko', name: 'ねこ', say: '気まぐれで、時々よそ見をする', hear: 1, add: 4, vary: 1.6, doze: [0.25, 7] },
         { id: 'kitsune', name: 'きつね', say: '耳がよく、手も早い', hear: 1, add: 2, vary: 1, doze: [0, 0] },
         { id: 'tsuru', name: 'つる', say: '聞き終わる前に動く名人', hear: 0.72, add: 0.9, vary: 0.8, doze: [0, 0] },
-        // secret: not in the list until the one before is beaten, and not needed for the badge; strict: one お手つき gives the card away
+        // secret: not in the list until the one before is beaten (feather: and the 金の羽 is there), and not needed for the badge; strict: one お手つき gives the card away
         { id: 'taka', name: 'たか', say: '半分聞けば取る。お手つき厳禁', hear: 0.5, add: 0.8, vary: 0.5, doze: [0, 0], strict: 1, secret: 1, come: '<span class="nobr">一富士、二鷹、三茄子。</span><span class="nobr">たかが舞い降りました。</span>' },
-        { id: 'hoou', name: 'ほうおう', say: '一言で動く。お手つき厳禁', hear: 0.36, add: 0.75, vary: 0.4, doze: [0, 0], strict: 1, secret: 1, come: 'ほうおうが姿を現しました。' }
+        { id: 'hoou', name: 'ほうおう', say: '一言で動く。お手つき厳禁', hear: 0.36, add: 0.75, vary: 0.4, doze: [0, 0], strict: 1, secret: 1, feather: 1, come: 'ほうおうが姿を現しました。' }
     ], NEED = OPP.filter(function(o) { return !o.secret; });
     function md(d) { return (d.getMonth() + 1) * 100 + d.getDate(); }
     function phase() { var m = md(new Date()); return m >= 1228 ? 'pre' : m <= 115 ? 'on' : ''; }
@@ -27,6 +27,7 @@ window.MogiKaruta = (function() {
     function save(S) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
     function rec(S) { var y = year(), R = S.y[y] || (S.y[y] = { g: 0, w: {}, p: {} }); if (!R.p) R.p = {}; return R; }
     function beaten(R) { return NEED.filter(function(o) { return (R.w || {})[o.id]; }).length; }
+    function comes(i, S) { var o = OPP[i]; return !!o && (!o.secret || everWon(S, OPP[i - 1].id)) && (!o.feather || !!featherRec()); }          // is it in the list?
     function everWon(S, id) { return Object.keys(S.y).some(function(y) { return (S.y[y].w || {})[id] || (S.y[y].p || {})[id]; }); }
     function later(f, ms) { var t = setTimeout(function() { timers.splice(timers.indexOf(t), 1); f(); }, ms); timers.push(t); return t; }
     function hush() { timers.forEach(clearTimeout); timers = []; }
@@ -103,11 +104,11 @@ window.MogiKaruta = (function() {
     function setup() {
         hush(); voiceStop0(); G = null; left('');
         var S = load(), R = rec(S), dk = deckIdNow(S), won = function(i) { return everWon(S, OPP[i].id); };
-        var pick = OPP.map(function(o) { return o.id; }).indexOf(S.opp); if (pick < 0 || (pick > 0 && !won(pick - 1))) { pick = 0; while (pick < OPP.length - 1 && won(pick)) pick++; }
+        var pick = OPP.map(function(o) { return o.id; }).indexOf(S.opp); if (pick < 0 || !comes(pick, S) || (pick > 0 && !won(pick - 1))) { pick = 0; while (won(pick) && comes(pick + 1, S)) pick++; }
         var b = body('<div class="kr-cover"><div class="kr-byobu"></div><div class="kr-mat"></div><i class="kr-cv c1"></i><i class="kr-cv c2"></i><i class="kr-cv c3"></i><div class="kr-mochi" role="img" aria-label="鏡餅"><img src="art/mochi-ecf09f22.webp" alt="" draggable="false"></div></div>' +
             '<div class="kr-sheet"><p class="kr-lead">読まれる札を聞いて、合う言葉の札を<span class="nobr">相手より先に取ります。</span></p><p class="kr-when">' + when() + '</p>' + badgeLine(R) +
             '<h3>相手</h3><div class="kr-opps">' + OPP.map(function(o, i) {
-                if (o.secret && !won(i - 1)) return '';
+                if (!comes(i, S)) return '';
                 var ok = i === 0 || won(i - 1), w = (phase() === 'pre' ? R.p : R.w)[o.id] || 0;
                 return '<button class="kr-opp' + (i === pick ? ' on' : '') + '" data-i="' + i + '"' + (ok ? '' : ' disabled') + ' aria-pressed="' + (i === pick) + '">' + kao(o) + '<span><b>' + o.name + '</b><small>' + (ok ? o.say : OPP[i - 1].name + 'に勝つと、相手をしてくれます') + '</small></span><em>' + (w ? w + '勝' : '') + '</em></button>';
             }).join('') + '</div>' +
@@ -203,11 +204,11 @@ window.MogiKaruta = (function() {
     }
     function finish() {
         hush(); voiceStop0(); G.over = 1; clap();
-        var S = load(), R = rec(S), on = phase() === 'on', win = G.me > G.op, even = G.me === G.op, o = G.o, was = OPP[G.i + 1] && !everWon(S, o.id), W = on ? R.w : R.p;
+        var S = load(), R = rec(S), on = phase() === 'on', win = G.me > G.op, even = G.me === G.op, o = G.o, first = !everWon(S, o.id), top = o.id === 'hoou', W = on ? R.w : R.p;
         R.g++; if (win) W[o.id] = (W[o.id] || 0) + 1; save(S); left('');
-        var i = G.i, me = G.me, op = G.op, lost = G.lost.slice(), kor = getSetting('showKorean', true);
-        var b = body('<div class="result-hero kr-res"><div class="kr-mark ' + (win ? 'win' + (OPP[i + 1] ? '' : ' gold') : even ? 'even' : 'lose') + '">' + (win ? '勝ち' : even ? '引き分け' : '負け') + '</div>' + (win ? '<div class="kr-mizu' + (OPP[i + 1] ? '' : ' gold') + '"></div>' + leaf() : '') + '<div class="kr-score"><span><small>あなた</small><b>' + me + '</b></span><i>対</i><span><small>' + o.name + '</small><b>' + op + '</b></span></div>' +
-            (win && !OPP[i + 1] ? '<p>これより上の相手はいません。<br>' + { filled: '町の金の羽に、力が満ちました。', full: '町の金の羽は、もう力に満ちています。', 'new': '金の羽を授かりました。町の祠のそばにあります。' }[featherCharge()] + '</p>' : win && was && OPP[i + 1] ? '<p class="kr-new">' + kao(OPP[i + 1]) + '<span>' + (OPP[i + 1].come || OPP[i + 1].name + 'が相手をしてくれるようになりました。') + '</span></p>' : '<p>' + (G.ote ? 'お手つき ' + G.ote + '回' : 'お手つきなし') + '</p>') + '</div>' +
+        var i = G.i, nx = comes(i + 1, S) ? OPP[i + 1] : null, me = G.me, op = G.op, lost = G.lost.slice(), kor = getSetting('showKorean', true);
+        var b = body('<div class="result-hero kr-res"><div class="kr-mark ' + (win ? 'win' + (top ? ' gold' : '') : even ? 'even' : 'lose') + '">' + (win ? '勝ち' : even ? '引き分け' : '負け') + '</div>' + (win ? '<div class="kr-mizu' + (top ? ' gold' : '') + '"></div>' + leaf() : '') + '<div class="kr-score"><span><small>あなた</small><b>' + me + '</b></span><i>対</i><span><small>' + o.name + '</small><b>' + op + '</b></span></div>' +
+            (win && top ? '<p>これより上の相手はいません。<br>' + (featherCharge() ? '町の金の羽に、力が満ちました。' : '町の金の羽は、もう力に満ちています。') + '</p>' : win && first && nx ? '<p class="kr-new">' + kao(nx) + '<span>' + (nx.come || nx.name + 'が相手をしてくれるようになりました。') + '</span></p>' : '<p>' + (G.ote ? 'お手つき ' + G.ote + '回' : 'お手つきなし') + '</p>') + '</div>' +
             '<div class="kr-sheet">' + badgeLine(R) + (on ? '' : '<p class="kr-note">稽古なので、バッジの勝ちには数えません。元日から数えます。</p>') +
             (lost.length ? '<h3>取られた札<small>' + lost.length + '枚</small></h3><ul class="kr-lost">' + lost.map(function(e) { var j = jpMean(e); return '<li><b>' + entryWordHtml(e) + '</b><span>' + (j ? esc(j) : '') + (kor || !j ? '<small lang="ko">' + esc(String(e.ko || e.meaning || '').split('\n')[0]) + '</small>' : '') + '</span></li>'; }).join('') + '</ul><p class="kr-note">次に多めに出ます。</p>' : '<p class="kr-note">一枚も取られませんでした。</p>') + '</div>' +
             '<div class="kr-foot two"><button class="kr-back">相手をえらぶ</button><button class="kr-go">もう一番</button></div>', 'kr-set');
