@@ -5362,3 +5362,5 @@ html.dark .practice-btn, html.dark .check-btn, html.dark .reset-btn, html.dark #
 .tt-seg .kb { width: 1.16em; height: 1.16em; margin-right: 5px; vertical-align: -.2em; color: var(--ai); } .vertical .tt-seg .kb { margin: 0 0 4px; vertical-align: middle; }
 .option-prefix .kb { color: var(--ai); } .ka-n .kb, .ka-on .kb { display: block; } .ka-n .kb { transform: translateY(5px); } .ka-on .kb { width: 21px; height: 21px; transform: translateY(4px); }
 .reading-box .tt-seg { text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--ai) 60%, transparent); } .reading-box .tt-seg.tt-was { text-decoration-color: var(--kei); }
+.tt-cxrow .tt-pick { border-top: 0; } .ka-pr .ka-ox { margin-top: 3px; line-height: 1.7; }
+.tt-prow .tt-pick { min-height: 0; padding: 0; border: 0; } .tt-prow:has(+ .btn-group), .tt-prow:last-child { border-bottom: 0; }

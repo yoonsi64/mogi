@@ -364,7 +364,7 @@
         var at = { id: q.id, b: blankIdx, ok: isCorrect ? 1 : 0, t: now, ms: ms, m: modeCode };
         if (unsureNow[q.id]) at.u = 1;          // 自信なし: a right answer still counts for the 正答率, but the review treats it as a miss
         if (inReview) at.rv = 1;               // answered in 今日の復習
-        if (!isCorrect && q.type === 'Comprehension') { var oq = findQuestion(q.id), ck = oq ? oq.options.indexOf(userAnswers[q.id]) : -1; if (ck >= 0) at.c = ck; }          // (which choice you took: readTraps)
+        if (!isCorrect && /^(?:Comprehension|Grammar|Context|Paraphrases)$/.test(q.type)) { var oq = findQuestion(q.id), ck = oq ? oq.options.indexOf(userAnswers[q.id]) : -1; if (ck >= 0) at.c = ck; }          // (which choice you took: readTraps, mixSync)
         attemptLog.push(at);
         if (!isCorrect && blankIdx < 0) { try { missedWordToList(q); } catch (e) {} }
         setTimeout(function() { try { wordsAnswered(q); } catch (e) {} }, 0);          // (words saved from it: their sentence)
@@ -16227,6 +16227,7 @@
     function tutorFormats(t) {
         var f = [];
         if (t.kind === 'r') return tutorRFormats(t);
+        if (t.kind === 'c') return ['sw'];
         if (t.kind === 'v') {
             t.dict = tutorDict(t.word, t.reading || '');
             var def = tutorDef(t.word, t.qid) || (t.wmean ? { jp: t.wmean, kr: '' } : null), wrongs = tutorWrongWords(t, 3), sents = tutorSentences(t), ap = tutorApplyItems(t);
@@ -16346,7 +16347,7 @@
     }
     function tutorFuriApply(root) {
         if (!root) return;
-        var no = function(el) { return !!(el.closest && el.closest('.tt-nofuri, .tt-reading u, .question-header, .feedback, .explain-title, .explain-sub, .mx-k, .gx-key, .ka-top, .ka-l, .ka-asm, .ka-nx, .tt-rk, .ka-tr, .practice-btn')); };          // (not on the screen's labels)
+        var no = function(el) { return !!(el.closest && el.closest('.tt-nofuri, .tt-reading u, .question-header, .feedback, .explain-title, .explain-sub, .mx-k, .gx-key, .ka-top, .ka-l, .ka-asm, .ka-nx, .tt-rk, .ka-tr, .practice-btn, .check-btn, .reset-btn')); };          // (not on the screen's labels)
         root.querySelectorAll('ruby').forEach(function(rb) {
             if (!rb.classList.contains('tt-rb') && rb.closest('.reading-box')) return;          // (a text's own ふりがな stays)
             var base = ''; rb.childNodes.forEach(function(n) { if (!(n.nodeName === 'RT' || n.nodeName === 'RP')) base += n.textContent; });
@@ -16413,8 +16414,8 @@
         try { localStorage.setItem(TUTOR_KEY, JSON.stringify(S)); } catch (e) {}
     }
     function tutorDay(n) { return ymd(addDays(new Date(), n)); }
-    function tutorName(t) { return t.kind === 'r' ? tutorRName(t) : t.kind === 'v' ? t.word + (t.dict ? '（' + t.dict.w + '）' : '') : t.e >= 0 ? gidxE[t.e].n : tutorInfo(t.p)[0]; }
-    function tutorSub(t) { return t.kind === 'r' ? '読解　' + (getLib(findQuestion(t.qid).lib).short || getLib(findQuestion(t.qid).lib).title) : t.kind === 'v' ? (t.def ? t.def.jp : '') : t.e >= 0 ? gidxE[t.e].j : t.gl || ''; }
+    function tutorName(t) { return t.kind === 'c' ? mixName(t.a, t.b2) : t.kind === 'r' ? tutorRName(t) : t.kind === 'v' ? t.word + (t.dict ? '（' + t.dict.w + '）' : '') : t.e >= 0 ? gidxE[t.e].n : tutorInfo(t.p)[0]; }
+    function tutorSub(t) { return t.kind === 'c' ? '見分ける' + (t.n0 > 1 ? '　これまでに' + t.n0 + '回とりちがえた' : '') : t.kind === 'r' ? '読解　' + (getLib(findQuestion(t.qid).lib).short || getLib(findQuestion(t.qid).lib).title) : t.kind === 'v' ? (t.def ? t.def.jp : '') : t.e >= 0 ? gidxE[t.e].j : t.gl || ''; }
     // from a test's results: a new session (or the one already made from the same results, where it was left)
     function tutorStart(missed) {
         var title = ((document.getElementById('quiz-title') || {}).textContent || '').trim() || 'テスト';
@@ -16432,7 +16433,7 @@
             if (list.length > 1 && list[0] === lastX()) list.push(list.shift());
             list.forEach(function(i) { q.push(r ? { x: i, r: 1 } : { x: i }); });
         };
-        var nr = items.filter(function(t) { return t.kind !== 'r'; }).length;          // (読解 stands last: no card, its steps one after the other)
+        var nr = items.filter(function(t) { return t.kind !== 'r' && t.kind !== 'c'; }).length;          // (読解 and the pairs stand last: no card, their steps one after the other)
         for (var at = 0; at < nr; at += TUTOR_BATCH) {
             var idx = []; for (var i = at; i < Math.min(nr, at + TUTOR_BATCH); i++) idx.push(i);
             idx.forEach(function(i) { q.push({ c: i }); });
@@ -16445,11 +16446,12 @@
         for (var r = nr; r < items.length; r++) for (var k = 0; k < items[r].need; k++) q.push({ x: r });
         return q;
     }
-    function tutorPrep(read, f) {          // the data the チューター needs, with a line while it loads (the screen under it hidden)
+    function tutorPrep(read, f, needW) {          // the data the チューター needs, with a line while it loads (the screen under it hidden)
         var wait = document.createElement('div'); wait.className = 'tutor tt-wait'; wait.textContent = 'チューターを準備しています…';
         quizContainer.querySelectorAll('.results-screen, .tt-hub').forEach(function(x) { x.hidden = true; });
         quizContainer.appendChild(wait); window.scrollTo(0, 0);
-        var all = function() { gramLoad(function() { gidxLoad(function() { tutorKkLoad(function() { if (wait.parentNode) wait.parentNode.removeChild(wait); f(); }); }); }); };
+        var ready = function() { try { mixSync(); } catch (e) {} if (wait.parentNode) wait.parentNode.removeChild(wait); f(); };
+        var all = function() { gramLoad(function() { gidxLoad(function() { tutorKkLoad(function() { if (needW && !vqBank) vqLoad(ready); else ready(); }); }); }); };
         if (read) readExLoad(all); else all();
     }
     function tutorOpen(s, hub) {
@@ -16457,6 +16459,7 @@
             var T = tutorTargets(s.m.map(function(x) { return { id: x[0], a: x[1] }; })), by = {}, all = T.list.slice();
             (s.w || []).forEach(function(w) { var t = tutorWordTarget(w); if (t && !all.some(function(o) { return o.key === t.key; })) all.push(t); });          // (単語帳)
             (s.ge || []).forEach(function(n) { var t = tutorEntryTarget(n); if (t && !all.some(function(o) { return o.key === t.key; })) all.push(t); });          // (文型さくいん)
+            (s.cx || []).forEach(function(p) { var t = tutorCTarget(p); if (t) all.push(t); });          // (とりちがえた組)
             if (s.fk) all = all.filter(function(t) { return s.fk.indexOf(t.key) >= 0; });          // (苦手な文型: only those patterns)
             all.forEach(function(t) { by[t.key] = t; });
             var items = s.k ? s.k.map(function(k) { return by[k]; }).filter(Boolean) : all;
@@ -16472,8 +16475,9 @@
             tutor = { mode: 'learn', s: s, hub: hub, items: items, queue: same && s.q ? s.q : tutorQueue(items), pos: same && s.q ? s.pos : 0, ids: s.m.map(function(x) { return x[0]; }) };
             tutorSave();
             if (s.end) tutorEnd(); else tutorRender();
-        });
+        }, mixNeedsWords(s.cx));
     }
+    function mixNeedsWords(L) { var by = {}; mixLoad().l.forEach(function(x) { by[mixKey(x[0], x[1], x[2])] = x[5]; }); return (L || []).some(function(p) { return p[0] === 'v' && /(?:^| )b/.test(by[mixKey(p[0], p[1], p[2])] || ''); }); }
     function tutorSave() {
         var T = tutor; if (!T || T.mode !== 'learn' || !T.s) return;
         var s = T.s; s.q = T.queue; s.pos = T.pos; s.st = {};
@@ -16515,7 +16519,7 @@
         if (t.r0 !== undefined) return '';
         t.r0 = ok;
         var R = tutorStore().r, r = R[t.key]; if (!r) return '';
-        r.u = r.u || {}; r.u[fmt] = (r.u[fmt] || 0) + 1; r.f = fmt;
+        r.u = r.u || {}; r.u[fmt] = (r.u[fmt] || 0) + 1; r.f = fmt; if (t.kk) r.k = (r.k || []).concat(t.kk).slice(-8);
         var msg;
         if (ok) {
             r.s = (r.s || 0) + 1;
@@ -16532,19 +16536,19 @@
         var R = tutorStore().r, r = R[t.key] || (R[t.key] = { m: [] });
         (t.src || [{ id: t.qid }]).forEach(function(x) { if (x.id && !r.m.some(function(y) { return y[0] === x.id; })) r.m.push([x.id, A[x.id] || '']); });
         r.m = r.m.slice(-3);
-        if (t.wsrc) r.w = t.wsrc; if (t.gsrc) r.ge = t.gsrc;          // (a word of the 単語帳, an entry of 文型さくいん: made again from these)
+        if (t.wsrc) r.w = t.wsrc; if (t.gsrc) r.ge = t.gsrc; if (t.psrc) { r.p = t.psrc; r.c = mixN(t.key.slice(2)); r.k = (t.kk || []).slice(-8); }          // (a word of the 単語帳, an entry of 文型さくいん: made again from these)
         r.s = 0; r.d = tutorDay(TUTOR_INT[0]); r.n = tutorName(t); r.j = tutorSub(t); r.kind = t.kind;
         tutorStoreSave();
     }
-    function tutorDueKeys() { var R = tutorStore().r, today = getTodayDateString(); return Object.keys(R).filter(function(k) { return R[k].d && R[k].d <= today; }); }
+    function tutorDueKeys() { mixAdmit(); var R = tutorStore().r, today = getTodayDateString(); return Object.keys(R).filter(function(k) { return R[k].d && R[k].d <= today; }); }
     // a review: each item due once, in a format it has had least (a wrong answer brings it back once or twice in another)
     function tutorReviewStart() {
         tutorPrep(tutorDueKeys().some(function(k) { return /^r:/.test(k); }), function() {
             var R = tutorStore().r, keys = tutorDueKeys(), src = [], seen = {};
             keys.forEach(function(k) { (R[k].m || []).forEach(function(x) { if (!seen[x[0]]) { seen[x[0]] = 1; src.push({ id: x[0], a: x[1] }); } }); });
             var by = {}; tutorTargets(src).list.forEach(function(t) { by[t.key] = t; });
-            keys.forEach(function(k) { if (by[k]) return; var t = R[k].w ? tutorWordTarget(R[k].w) : R[k].ge ? tutorEntryTarget(R[k].ge) : null; if (t) by[k] = t; });
-            keys.forEach(function(k) { if (!by[k] && (typeof READ_EX !== 'undefined' || !/^r:/.test(k))) delete R[k]; });          // (a question no longer in the books)
+            keys.forEach(function(k) { if (by[k]) return; var t = R[k].p ? tutorCTarget(R[k].p) : R[k].w ? tutorWordTarget(R[k].w) : R[k].ge ? tutorEntryTarget(R[k].ge) : null; if (t) by[k] = t; });
+            keys.forEach(function(k) { if (!by[k] && (typeof READ_EX !== 'undefined' || !/^r:/.test(k)) && (vqBank || !/^c:v/.test(k))) delete R[k]; });          // (a question no longer in the books)
             var items = shuffleInPlace(keys.map(function(k) { return by[k]; }).filter(Boolean)).filter(function(t) {
                 t.fmts = tutorFormatsX(t); t.need = t.fmts.length ? 1 : 0; t.ok = {}; t.used = {}; t.tries = 0; t.lim = 3; return t.need;
             });
@@ -16552,7 +16556,7 @@
             if (!items.length) { tutor = { hub: true }; tutorClose(); return; }
             tutor = { mode: 'rev', hub: true, items: items, queue: items.map(function(t, i) { return { x: i }; }), pos: 0, ids: [] };
             tutorRender();
-        });
+        }, mixNeedsWords(tutorDueKeys().map(function(k) { return tutorStore().r[k].p; }).filter(Boolean)));
     }
     function tutorRevFmt(t) {
         var r = tutorStore().r[t.key] || {}, u = r.u || {}, c = t.fmts.filter(function(f) { return f !== r.f; });
@@ -16568,14 +16572,16 @@
     function tutorPairAdd(k, a, b) {
         if (!a || !b || a === b) return;
         var C = tutorPairs(), key = k + ':' + [a, b].sort().join('|'), p = C[key] || (C[key] = { k: k, a: a, b: b, n: 0 });
-        p.n++; p.at = Date.now(); tutorStoreSave();
+        p.n++; p.x = (p.x || 0) + 1; p.at = Date.now(); tutorStoreSave();
     }
     function tutorPartners(k, name) {
-        var C = tutorPairs();
+        var C = {}; mixLoad().l.forEach(function(x) { if (x[0] === k && (x[1] === name || x[2] === name)) C[mixKey(x[0], x[1], x[2])] = { k: x[0], a: x[1], b: x[2], n: x[3], at: x[4] }; });
+        var T0 = tutorPairs(); Object.keys(T0).forEach(function(x) { if (!C[x] || C[x].n < T0[x].n) C[x] = T0[x]; });
         return Object.keys(C).map(function(x) { return C[x]; }).filter(function(p) { return p.k === k && (p.a === name || p.b === name); })
             .sort(function(x, y) { return y.n - x.n || y.at - x.at; }).map(function(p) { return { n: p.a === name ? p.b : p.a, c: p.n }; });
     }
     function tutorPairFromTest(t) {
+        if (mixLoad().l.length) return;          // (gathered already, from the answers themselves)
         if (t.kind === 'v' && t.conf && t.conf !== t.word && tutorMeaningOf(t.conf)) tutorPairAdd('v', t.word, t.conf);
         if (t.kind === 'g' && t.e >= 0 && t.confE !== undefined && t.confE !== t.e) tutorPairAdd('g', gidxE[t.e].n, gidxE[t.confE].n);
     }
@@ -16656,6 +16662,128 @@
         if (tutorCanCx(t)) f.push('cx');
         return f;
     }
+    // ----- とりちがえた組: which word or pattern was taken for which, over everything answered: the 教材 (文法, 文脈規定), the 文型クイズ, the 文字・
+    // 語彙クイズ, and wrong choices here (jlptTutor.c). Gathered anew when the チューター opens (mixSync) and kept in jlptMix: { l: [[kind g|v, a, b, how many
+    // times, when last, where: 'q<question>_<choice>' or 'b<quiz key>']], w: the part of the 文字・語彙クイズ, made when its questions are loaded }, those
+    // worth doing first in front. Each day MIX_DAY of them join the 復習 (mixAdmit) as items of kind 'c': one or two sentences in which only one of the
+    // two is right. The sentences are questions of the 教材 and the quizzes that have the one as answer and the other among the wrong choices, so it is
+    // known that the other does not fit, and why. A pair taken wrong again comes back even when it had been learnt.
+    var MIX_KEY = 'jlptMix', MIX_DAY = 3, MIX = null, mixForms = null, mixMemo = {}, mixSig = '';
+    function mixLoad() { if (!MIX) { MIX = loadJSON(MIX_KEY, null); if (!MIX || !Array.isArray(MIX.l)) MIX = { v: 1, l: [], w: [] }; } return MIX; }
+    function mixKey(k, a, b) { return k + ':' + [a, b].sort().join('|'); }
+    function mixStore() { try { localStorage.setItem(MIX_KEY, JSON.stringify({ v: 1, l: MIX.l, w: MIX.w || [] })); } catch (e) {} }
+    // the pattern a choice is (にすぎません: 〜にすぎない): by name or reading, else by what the books call it, else by its beginning
+    function mixEntry(txt) {
+        if (!mixForms) { mixForms = {}; gidxE.forEach(function(e) { if (!e.kd) String(e.n).split('／').concat(String(e.y).split('／')).forEach(function(x) { var f = gidxFold(x); if (f.length > 1 && !mixForms[f]) mixForms[f] = e; }); }); }
+        var f = gidxFold(txt), G = window.MogiGram, c = G && G.a ? gramClean(txt) : '', p = c ? G.a[c] : undefined; if (mixForms[f]) return mixForms[f];
+        if (p !== undefined && gidxByPat && gidxByPat[p] !== undefined) return gidxE[gidxByPat[p]];
+        for (var n = 1; n <= 2 && f.length - n >= 3; n++) { var h = f.slice(0, -n), hit = ['い', 'だ', 'る', 'ない', 'う', 'は', 'に'].map(function(x) { return mixForms[h + x]; }).filter(Boolean)[0] || mixForms[h]; if (hit) return hit; }
+        return null;
+    }
+    function mixWords() {          // (called when the questions of the 文字・語彙クイズ are loaded)
+        if (!vqBank) return; var M = mixLoad(), P = {};
+        ((loadJSON('jlptWordQuizHist', null) || {}).s || []).forEach(function(s) { (s.a || []).forEach(function(a) {
+            var x = a && vqBank.by[a[0]], o = x && x.t === 'b' ? +String(a[1])[a[2]] : 0; if (!o || !x.opts[o]) return;
+            var k = mixKey('v', x.f, x.opts[o]), p = P[k] || (P[k] = [x.f, x.opts[o], 0, 0, a[0]]); p[2]++; p[3] = Math.max(p[3], s.at || 0);
+        }); });
+        var w = Object.keys(P).map(function(k) { return P[k]; }); if (JSON.stringify(w) !== JSON.stringify(M.w || [])) { M.w = w; mixStore(); mixSig = ''; }
+    }
+    function mixSync() {
+        if (!gidxE || !window.MogiGram) return;
+        var M = mixLoad(), C = tutorPairs(), lastA = attemptLog[attemptLog.length - 1] || {}, gh = (loadJSON('jlptGramQuizHist', null) || {}).s || [];
+        var sig = [attemptLog.length, lastA.t, gh.length, (gh[gh.length - 1] || {}).at, JSON.stringify(C).length, JSON.stringify(M.w || []).length].join('|'); if (sig === mixSig) return; mixSig = sig;
+        var P = {}, open = {}, done = {}, lastT = {};
+        var add = function(k, a, b, n, at, ref, live) {
+            if (!a || !b || a === b) return; var key = mixKey(k, a, b), p = P[key] || (P[key] = { k: k, a: a, b: b, n: 0, at: 0, ref: [], live: 0 });
+            p.n += n; p.at = Math.max(p.at, at || 0); if (ref && p.ref.length < 4 && p.ref.indexOf(ref) < 0) p.ref.push(ref); if (live) p.live = 1;
+        };
+        var pairOf = function(q, k) {          // the two of a 教材 question and the choice taken: [kind, a, b] or null
+            var id = q.id + '_' + k; if (id in mixMemo) return mixMemo[id];
+            var t = q.type === 'Context' ? tutorVTarget(q, q.options[k]) : tutorGTarget(q, -1, q.options[k]), r = null;
+            if (t && t.kind === 'v' && t.conf && t.conf.length <= 12) r = ['v', t.word, t.conf];
+            else if (t && t.kind === 'g' && t.e >= 0) { var o = t.confE !== undefined ? gidxE[t.confE] : mixEntry(plainWord(q.options[k])); if (o && o.i !== t.e) r = ['g', gidxE[t.e].n, o.n]; }
+            return mixMemo[id] = r;
+        };
+        var ask = function(q) { return q && (q.type === 'Grammar' || q.type === 'Context') && q.options; };
+        var took = function(q, k, at) { var r = pairOf(q, k); done[q.id + '_' + k] = 1; if (r) add(r[0], r[1], r[2], 1, at, 'q' + q.id + '_' + k, !(open[q.id] > 0)); };
+        attemptLog.forEach(function(x) { if (!(x.b >= 0)) { open[x.id] = x.ok ? 1 : 0; if (!x.ok) lastT[x.id] = x.t; } });          // (open: 0 when the last answer to it was wrong)
+        attemptLog.forEach(function(x) { if (x.ok || !(x.c >= 0)) return; var q = findQuestion(x.id); if (ask(q) && x.c !== q.correct) took(q, x.c, x.t); });
+        var text = function(id, o, at) { var q = findQuestion(+id); if (!ask(q) || typeof o !== 'string') return; var k = q.options.indexOf(o); if (k >= 0 && k !== q.correct && !done[id + '_' + k]) took(q, k, lastT[id] || at || 0); };
+        Object.keys(reportAnswers).forEach(function(id) { text(id, reportAnswers[id], mistakeTimestamps[id]); });
+        Object.keys(allModeMistakes).forEach(function(id) { text(id, (allModeMistakes[id] || {}).answer, (allModeMistakes[id] || {}).time); });
+        Object.keys(retakeMistakes).forEach(function(id) { text(id, (retakeMistakes[id] || {}).answer, (retakeMistakes[id] || {}).time); });
+        mockLibs().forEach(function(lib) { var x = mockStore[lib.id]; if (!x || !x.done || !x.a) return; mockItems(lib.id).forEach(function(it) { var v = x.a[it.key]; if (ask(it.q) && v !== undefined && v !== it.correct && !done[it.q.id + '_' + v]) took(it.q, v, x.end); }); });
+        gh.forEach(function(s) { (s.a || []).forEach(function(x) {          // (the 文型クイズ: its answers as quizhist.*.js keeps them)
+            if (!x) return;
+            if (x[0] === 'cloze') { var o = +String(x[3])[x[4]], e = o ? tutorEntryByName(x[1]) : null, row = e && (e.bf || []).filter(function(y) { return gidxBankKey(e, 'f', y) === x[2]; })[0], f = row ? mixEntry(row[2 + o]) : null; if (f) add('g', e.n, f.n, 1, s.at, '', 1); }
+            else if ((x[0] === 'm2p' || x[0] === 'p2m') && Array.isArray(x[2]) && x[2][x[4]] !== x[1]) add('g', x[1], x[2][x[4]], 1, s.at, '', 1);
+        }); });
+        (M.w || []).forEach(function(x) { add('v', x[0], x[1], x[2], x[3], 'b' + x[4], 1); });
+        Object.keys(C).forEach(function(k) { var p = C[k]; add(p.k, p.a, p.b, P[k] ? p.x || 0 : p.n, p.at, '', 1); });          // (x: wrong choices in the チューター itself; the rest of n came from a test, counted above)
+        // the most often first; of those equally often: still answered wrong, alike to look at or in 文型さくいん's 似ている文型, lately
+        var now = Date.now(), like = function(p) { if (p.k === 'v') return p.a.split('').some(function(ch) { return hasKanji(ch) && p.b.indexOf(ch) >= 0; }); var x = tutorEntryByName(p.a), y = tutorEntryByName(p.b); return !!(x && y && ((x.s >= 0 && x.s === y.s) || (x.rel || []).indexOf(y.i) >= 0 || gidxFold(x.n).slice(0, 2) === gidxFold(y.n).slice(0, 2))); };
+        var L = Object.keys(P).map(function(k) { var p = P[k]; return [p.n * 100 + (p.live ? 40 : 0) + (like(p) ? 30 : 0) + Math.max(0, 20 - (now - p.at) / 864e5), p]; }).sort(function(x, y) { return y[0] - x[0]; });
+        M.l = L.map(function(x) { var p = x[1]; return [p.k, p.a, p.b, p.n, p.at, p.ref.join(' ')]; });
+        mixStore();
+    }
+    function mixN(key) { var L = mixLoad().l; for (var i = 0; i < L.length; i++) if (mixKey(L[i][0], L[i][1], L[i][2]) === key) return L[i][3]; return 0; }
+    // once a day: up to MIX_DAY pairs join the reviews (fewer while some of yesterday's wait), and one mixed up again since comes back
+    function mixAdmit() {
+        var S = tutorStore(), today = getTodayDateString(), L = mixLoad().l, R = S.r; if (S.xd === today || !L.length) return;
+        S.xd = today;
+        var left = MIX_DAY - Object.keys(R).filter(function(k) { return /^c:/.test(k) && R[k].d && R[k].d <= today; }).length;
+        L.forEach(function(x) {
+            var key = 'c:' + mixKey(x[0], x[1], x[2]), r = R[key];
+            if (r) { if (x[3] > (r.c || 0)) { r.c = x[3]; r.s = 0; if (!r.d || r.d > today) r.d = today; } return; }
+            if (left <= 0 || !x[5]) return;
+            left--; R[key] = { m: [], p: [x[0], x[1], x[2]], s: 0, d: today, n: mixName(x[1], x[2]), j: '見分ける', kind: 'c', c: x[3] };
+        });
+        tutorStoreSave();
+    }
+    function mixName(a, b) { var s = function(x) { return '「' + String(x).split('／')[0] + '」'; }; return s(a) + 'と' + s(b); }
+    // the sentences in which only one of the two is right: [{ key, ans: 'a' | 'b', gap, html, oa, ob, note }]
+    function mixRows(t) {
+        var out = [], one = function(s) { return (String(s).match(/（[\s　]*）|\[[\s　]*\]/g) || []).length === 1; };
+        var put = function(key, ans, gap, html, right, wrong, note) { if (right && wrong && right !== wrong && !out.some(function(o) { return o.key === key; })) out.push({ key: key, ans: ans, gap: gap, html: String(html).replace(/<b>([^<]{1,12})<\/b>/, '<b class="nobr">$1</b>'), oa: ans === 'a' ? right : wrong, ob: ans === 'a' ? wrong : right, note: note || '' }); };
+        var book = function(q, k) {
+            if (!q || !q.options || !one(q.sentence) || q.options[k] === undefined) return;
+            var r = plainWord(q.options[q.correct]), w = plainWord(q.options[k]), ex = explainFor(q), side;
+            if (t.k === 'v') side = r === t.a ? 'a' : r === t.b ? 'b' : ''; else { var g = tutorGTarget(q, -1, q.options[k]); side = g && g.e >= 0 ? gidxE[g.e].n === t.a ? 'a' : gidxE[g.e].n === t.b ? 'b' : '' : ''; }
+            if (side) put('q' + q.id, side, tutorBlank(q.sentence), String(q.sentence).replace(/（[\s　]*）|\[[\s　]*\]/, '<b>' + r + '</b>'), r, w, ex && ex.opts ? plainWord(ex.opts[k] || '') : '');
+        };
+        var L = mixLoad().l, key = mixKey(t.k, t.a, t.b), E = L.filter(function(x) { return mixKey(x[0], x[1], x[2]) === key; })[0];
+        String(E ? E[5] : '').split(' ').forEach(function(r) { var m = /^q(\d+)_(\d+)$/.exec(r); if (m) book(findQuestion(+m[1]), +m[2]); });
+        if (t.k === 'g') [[t.ea, t.eb, 'a'], [t.eb, t.ea, 'b']].forEach(function(d) {
+            var n = 0; shuffleInPlace(tutorBankRows(d[0]).slice()).forEach(function(x) {
+                if (n >= 6) return; for (var k = 3; k <= 5; k++) { var e = mixEntry(x[k]); if (!e || e.i !== d[1].i) continue;
+                    var id = gidxBankKey(d[0], 'f', x), h = function(y) { return gidxFuri(gidxRuby(y), x[7]); }; n++;
+                    put('f' + id, d[2], h(x[1]).replace(/（　　）/, '<span class="tt-blank">（　　）</span>'), h(x[1].replace('（　　）', '<b>' + x[2] + '</b>')), x[2], x[k], gidxWhy && gidxWhy.f ? (gidxWhy.f[id] || [])[k - 3] : ''); break; }
+            });
+        });
+        else {
+            (tutorVIndex().byWord['v:' + normWord(t.a)] || []).concat(tutorVIndex().byWord['v:' + normWord(t.b)] || []).forEach(function(id) {
+                var q = findQuestion(id); if (!q || q.type !== 'Context') return; var o = q.options.map(plainWord), r = o[q.correct], w = o.indexOf(r === t.a ? t.b : t.a); if ((r === t.a || r === t.b) && w >= 0) book(q, w); });
+            if (vqBank) vqBank.list.forEach(function(x) {
+                if (x.t !== 'b' || (x.f !== t.a && x.f !== t.b)) return; var k = x.opts.indexOf(x.f === t.a ? t.b : t.a), s = x.c.context; if (k < 1 || s.indexOf(x.f) < 0) return;
+                put(x.k, x.f === t.a ? 'a' : 'b', escapeHtml(s).replace(x.f, '<span class="tt-blank">（　　）</span>'), escapeHtml(s).replace(x.f, '<b>' + x.f + '</b>'), x.f, x.opts[k], x.why[k - 1]); });
+        }
+        return out;
+    }
+    function tutorCTarget(p) {
+        var t = { kind: 'c', qid: 0, b: -1, e: -1, type: 'Pair', key: 'c:' + mixKey(p[0], p[1], p[2]), k: p[0], a: p[1], b2: p[2], ans: '', chose: '', ci: -1, src: [], psrc: p };
+        var u = { k: p[0], a: p[1], b: p[2] };
+        if (u.k === 'g') { u.ea = t.ea = tutorEntryByName(u.a); u.eb = t.eb = tutorEntryByName(u.b); if (!t.ea || !t.eb) return null; }
+        t.rows = mixRows(u); t.n0 = mixN(t.key.slice(2));
+        return t.rows.length ? t : null;
+    }
+    function mixNote(r) { var w = r.ans === 'a' ? r.ob : r.oa, n = String(r.note); return n.indexOf(w) >= 0 || /^「/.test(n) ? n : '「' + w + '」：' + n; }          // (what is wrong with the one that does not fit)
+    function tutorCMake(t, X) {          // two sentences, the one's and the other's when there are both; those longest not seen first
+        var r = tutorStore().r[t.key] || {}, was = (r.k || []).concat(t.kk || []), L = shuffleInPlace(t.rows.slice()).sort(function(x, y) { return was.lastIndexOf(x.key) - was.lastIndexOf(y.key); });
+        var f = L[0], s = L.filter(function(x) { return x.key !== f.key && x.ans !== f.ans; })[0] || L[1], two = shuffleInPlace([f, s].filter(Boolean));
+        t.kk = (t.kk || []).concat(two.map(function(x) { return x.key; }));
+        X.label = '見分ける'; X.pair = { a: t.a, b: t.b2, ea: t.ea, eb: t.eb, rows: two.map(function(x) { return { s: { gap: x.gap, html: x.html }, ans: x.ans, oa: x.oa, ob: x.ob, note: x.note, key: x.key }; }) };
+        return X;
+    }
     // ----- sessions from elsewhere: 誤答ノート, 苦手な文型 (統計), an entry of 文型さくいん, the 単語帳. A word of the 単語帳 or an entry is
     // an item without a test question behind it (made from what it is: t.wsrc, t.gsrc)
     function tutorWordTarget(w) {
@@ -16669,11 +16797,11 @@
     }
     function tutorSessionFor(title, m, opt) {          // the unfinished session of the same material, or a new one
         opt = opt || {};
-        var sig = title + '|' + m.map(function(x) { return x[0] + ':' + x[1]; }).join(',') + '|' + (opt.w || []).map(function(x) { return x.word; }).join(',') + '|' + (opt.ge || []).join(',') + '|' + (opt.fk || []).join(',');
+        var sig = title + '|' + m.map(function(x) { return x[0] + ':' + x[1]; }).join(',') + '|' + (opt.w || []).map(function(x) { return x.word; }).join(',') + '|' + (opt.ge || []).join(',') + '|' + (opt.fk || []).join(',') + (opt.cx ? '|' + opt.cx.map(function(p) { return p.join('/'); }).join(',') : '');
         var S = tutorStore(), s = S.s.filter(function(x) { return x.sig === sig && !x.end; })[0];
         if (!s) {
             s = { id: Date.now().toString(36), t: title, at: Date.now(), sig: sig, m: m, k: null, st: {}, q: null, pos: 0, n: 0, dn: 0 };
-            if (opt.w) s.w = opt.w; if (opt.ge) s.ge = opt.ge; if (opt.fk) s.fk = opt.fk;
+            if (opt.w) s.w = opt.w; if (opt.ge) s.ge = opt.ge; if (opt.fk) s.fk = opt.fk; if (opt.cx) s.cx = opt.cx;
             S.s.unshift(s); tutorStoreSave();
         }
         return s;
@@ -16748,7 +16876,14 @@
                 var mx = tutorMxGroups(), nAll = mx.reduce(function(n, g) { return n + g.m.length; }, 0);
                 if (!mx.length) { panel.innerHTML = lead('まちがえた語彙・文法・読解の問題がここに集まります。テストや練習を解くと、ここから学び直せます。'); return; }
                 panel.innerHTML = lead('まちがえた問題の言葉と文型はカードと練習で、読解は文章にもどって学び直します。') +
-                    (mx.length > 1 ? row('data-mx="all"', 'すべて', nAll + '問') : '') + mx.map(function(g, i) { return row('data-mx="' + i + '"', g.name, g.m.length + '問'); }).join('');
+                    (mx.length > 1 ? row('data-mx="all"', 'すべて', nAll + '問') : '') + mx.map(function(g, i) { return row('data-mx="' + i + '"', g.name, g.m.length + '問'); }).join('') + '<div class="tt-cxrow"></div>';
+                var cxRow = function() {          // the pairs not in the reviews yet, ten at a time
+                    var R = tutorStore().r, L = mixLoad().l.filter(function(x) { return x[5] && !R['c:' + mixKey(x[0], x[1], x[2])]; }), at = panel.querySelector('.tt-cxrow'); if (!at || !L.length) return;
+                    at.innerHTML = row('data-cx="1"', 'とりちがえた組', L.length + '組');
+                    at.querySelector('[data-cx]').addEventListener('click', function() { go('とりちがえた組', [], { cx: L.slice(0, 10).map(function(x) { return [x[0], x[1], x[2]]; }) }); });
+                };
+                cxRow();
+                if (!mixLoad().l.length) setTimeout(function() { gramLoad(function() { gidxLoad(function() { try { mixSync(); } catch (e) {} if (panel.isConnected && card.getAttribute('data-src') === 'mx') cxRow(); }); }); }, 400);
                 panel.querySelectorAll('[data-mx]').forEach(function(x) {
                     x.addEventListener('click', function() {
                         var k = x.getAttribute('data-mx'), g = k === 'all' ? null : mx[+k];
@@ -16829,7 +16964,7 @@
         return '<div class="tt-sess' + (s.end ? ' end' : '') + '" data-id="' + escapeHtml(s.id) + '"><button class="tt-sess-main">' +
             '<span class="tt-sess-top"><b>' + escapeHtml(s.t) + '</b><span>' + (d.getMonth() + 1) + '/' + d.getDate() + '</span></span>' +
             (s.end ? '' : '<span class="home-rv-track" aria-hidden="true"><i style="width:' + p + '%"></i></span>') +
-            '</button><div class="tt-sess-sub"><span>' + (s.n ? s.dn + ' / ' + s.n + '項目 覚えた' : s.m.length ? s.m.length + '問から' : 'まだ始めていません') + '</span><button class="tt-sess-del" aria-label="このセッションを削除">削除</button><em>' + (s.end ? '完了' : s.q ? '続ける' : '始める') + '</em></div></div>';
+            '</button><div class="tt-sess-sub"><span>' + (s.n ? s.dn + ' / ' + s.n + '項目 覚えた' : s.m.length ? s.m.length + '問から' : s.cx ? s.cx.length + '組' : 'まだ始めていません') + '</span><button class="tt-sess-del" aria-label="このセッションを削除">削除</button><em>' + (s.end ? '完了' : s.q ? '続ける' : '始める') + '</em></div></div>';
     }
     function tutorHub() {
         var S = tutorStore(), R = S.r, keys = Object.keys(R), today = getTodayDateString();
@@ -17114,6 +17249,7 @@
     function tutorMake(t, fmt) {
         var X = { fmt: fmt, opts: [] }, w = t.word, i;
         if (t.kind === 'r') return tutorRMake(t, X);
+        if (t.kind === 'c') return tutorCMake(t, X);
         if (/^app\d$/.test(fmt)) {          // a 応用問題 (app0, app1 … : each of the item's its own format)
             var AL = tutorApplyItems(t), A = AL[+fmt.slice(3) % AL.length], K = TUTOR_APP_KIND[A[0]];
             X.kindName = K[0]; X.dir = A[0] === 'use' ? '「' + A[1] + '」の' + K[1] : K[1];
@@ -17242,7 +17378,7 @@
             tutorMix(t, X);
             t.used[X.fmt] = (t.used[X.fmt] || 0) + 1;
         }
-        var body, headF = function() { return '<div class="question-header"><div style="display:flex;justify-content:space-between;align-items:center;width:100%"><span class="question-type">' + (t.kind === 'r' ? '読解' : t.kind === 'v' ? '語彙' : '文法') + ' - ' + (X.read ? X.label : X.kindName ? '応用・' + X.kindName : TUTOR_FMT[X.fmt]) + '</span></div>' +
+        var body, headF = function() { return '<div class="question-header"><div style="display:flex;justify-content:space-between;align-items:center;width:100%"><span class="question-type">' + (t.kind === 'r' ? '読解' : (t.kind === 'c' ? t.k : t.kind) === 'v' ? '語彙' : '文法') + ' - ' + (X.label ? X.label : X.kindName ? '応用・' + X.kindName : TUTOR_FMT[X.fmt]) + '</span></div>' +
             (X.dir || X.comp ? '<div class="direction-box">' + dirHtml(X.comp ? GIDX_QZ_DIR.comp : X.dir) + '</div>' : '') + '</div>'; };
         compNow = X.comp ? { full: gidxPlain(X.comp.full), wk: X.wk || (X.wk = 't' + Date.now().toString(36)), done: false } : null;
         if (X.comp) {
@@ -17252,10 +17388,10 @@
                 return '<span class="inline-slot drop-zone' + (star ? ' star-zone' : '') + '" data-slot="' + s + '">' + (star ? '<span class="star-mark">★</span>' : '') + '</span>';
             }) + '</div><div class="drag-pool" id="tt-pool"></div><div class="btn-group"><button class="check-btn" id="tt-check" disabled>解答する</button><button class="reset-btn" id="tt-reset" disabled>リセット</button></div></div>';
         } else if (X.pair) {          // 使い分け: each sentence, and the two to choose from under it
-            var P2 = X.pair; X.dir = '（　）に入るのはどちらですか。それぞれ選んでから「解答する」を押してください。';
+            var P2 = X.pair; X.dir = P2.rows.length > 1 ? '（　）に入るのはどちらですか。それぞれ選んでから「解答する」を押してください。' : '（　）に入るのはどちらですか。';
             body = '<div class="tt-pair">' + P2.rows.map(function(r, k) {
-                return '<div class="tt-prow" data-r="' + k + '"><div class="sentence-text"><span class="tt-pn">' + CIRCLED[k] + '</span>' + r.s.gap + '</div>' +
-                    '<div class="tt-pick"><button class="tt-chip" data-v="a">' + escapeHtml(P2.a) + '</button><button class="tt-chip" data-v="b">' + escapeHtml(P2.b) + '</button></div></div>';
+                return '<div class="tt-prow" data-r="' + k + '"><div class="sentence-text">' + (P2.rows.length > 1 ? '<span class="tt-pn">' + CIRCLED[k] + '</span>' : '') + r.s.gap + '</div>' +
+                    '<div class="tt-pick"><button class="tt-chip" data-v="a">' + escapeHtml(r.oa || P2.a) + '</button><button class="tt-chip" data-v="b">' + escapeHtml(r.ob || P2.b) + '</button></div></div>';
             }).join('') + '<div class="btn-group"><button class="check-btn" id="tt-check" disabled>解答する</button></div></div>';
         } else if (X.err) {          // 誤用: four underlined parts, one of them wrong; then what should be there
             var E2 = X.err, all = E2.segs || [{ w: E2.wrong, side: 2 }].concat(tutorOtherSegs(E2.before, E2.after) || []);          // (segs: drawn before, its answer taken back)
@@ -17286,12 +17422,13 @@
             if (cxPn) { tutorPairAdd(t.kind, tutorIdName(t), cxPn); if (t.fmts.indexOf('cx') < 0 && tutorCanCx(t)) t.fmts.push('cx'); }          // (taken for another: a pair to tell apart from now on)
             t.tries += ok ? 0 : 1; t.last = X.fmt;
             if (ok) t.ok[X.fmt] = 1;
-            else if (t.tries < (t.lim || TUTOR_TRIES)) { var me0 = tutor.items.indexOf(t), at0 = Math.min(tutor.queue.length, tutor.pos + 3); if (t.kind === 'r') { at0 = tutor.pos + 1; while (tutor.queue[at0] && tutor.queue[at0].x === me0) at0++; } tutor.queue.splice(at0, 0, { x: me0 }); }          // (読解: after its own steps, while its text is still in mind)
+            else if (t.kind === 'c') { tutorPairAdd(t.k, t.a, t.b2); var cr = tutorStore().r[t.key]; if (cr) cr.c = (cr.c || 0) + 1; }          // (counted; it comes again soon, not twice)
+            if (!ok && t.tries < (t.lim || TUTOR_TRIES)) { var me0 = tutor.items.indexOf(t), at0 = Math.min(tutor.queue.length, tutor.pos + 3); if (t.kind === 'r') { at0 = tutor.pos + 1; while (tutor.queue[at0] && tutor.queue[at0].x === me0) at0++; } tutor.queue.splice(at0, 0, { x: me0 }); }          // (読解: after its own steps, while its text is still in mind)
                      // back a few steps later, in another format
             var rvMsg = tutorAnswered(t, ok, X.fmt);
             // the 解説, in the order of all the others (see kaCard): the answer, why, the whole sentence, your answer, the word or pattern itself, the
             // others and the pair to tell apart folded, and last when it comes again
-            var learnt = ok && tutorLearnt(t) && tutor.mode !== 'rev' ? t.kind === 'r' ? 'この問題の読み直しは終わりです。' : '「' + (t.kind === 'v' ? t.word : t.e >= 0 ? gidxE[t.e].n : tutorInfo(t.p)[0]) + '」は覚えました。' : '';
+            var learnt = ok && tutorLearnt(t) && tutor.mode !== 'rev' ? t.kind === 'r' ? 'この問題の読み直しは終わりです。' : t.kind === 'c' ? 'この二つは、しばらくしてからもう一度出ます。' : '「' + (t.kind === 'v' ? t.word : t.e >= 0 ? gidxE[t.e].n : tutorInfo(t.p)[0]) + '」は覚えました。' : '';
             var next = [learnt, ok ? '' : 'もう少しあとで、別の形で出ます。', rvMsg || ''].filter(Boolean).map(function(x) { return escapeHtml(x); }).join('<br>');
             var plainOpt = function(o) { return plainWord(o.html.replace(/<span class="gx-qz-okr"[\s\S]*$/, '')); };
             // what is being learnt: its name, reading or 辞書形, meaning, gloss
@@ -17304,8 +17441,8 @@
             if (X.read) h = tutorRExplain(t, X, ok, pickK, foot);
             else if (X.comp) h = gidxExplain(X.comp, ok, -1, (X.userSlots || []).map(function(f) { return X.comp.order[f]; })).replace(/<\/div>$/, foot + '</div>');
             else if (X.pair) {
-                var P3 = X.pair, nameOf = function(a) { return a === 'a' ? P3.a : P3.b; };
-                h = kaCard(kaTop(ok) + '<div class="ka-prs">' + P3.rows.map(function(r, k) { return '<div class="ka-pr"><span class="ka-n">' + CIRCLED[k] + '</span><b class="ka-a s gx-ext">' + escapeHtml(nameOf(r.ans)) + '</b>' + (ok || picks[k] === r.ans ? '' : '<span class="ka-prm">あなたの答え：' + escapeHtml(nameOf(picks[k])) + '</span>') + '<div class="ka-full gx-ext">' + r.s.html + '</div></div>'; }).join('') + '</div>' +
+                var P3 = X.pair, nameOf = function(a, r) { return a === 'a' ? r.oa || P3.a : r.ob || P3.b; };
+                h = kaCard(kaTop(ok) + '<div class="ka-prs">' + P3.rows.map(function(r, k) { return '<div class="ka-pr"><span class="ka-n">' + (P3.rows.length > 1 ? CIRCLED[k] : '') + '</span><b class="ka-a s gx-ext">' + escapeHtml(nameOf(r.ans, r)) + '</b>' + (ok || picks[k] === r.ans ? '' : '<span class="ka-prm">あなたの答え：' + escapeHtml(nameOf(picks[k], r)) + '</span>') + '<div class="ka-full gx-ext">' + r.s.html + (r.note ? '<div class="ka-ox">' + escapeHtml(mixNote(r)) + '</div>' : '') + '</div></div>'; }).join('') + '</div>' +
                     kaPart('使い分け', P3.ea ? [P3.ea, P3.eb].map(function(pe) { return '<div class="ka-two"><b class="ka-pn">' + escapeHtml(pe.n).replace(/／/g, '／<wbr>') + '</b><div class="gx-ext">' + escapeHtml(pe.j) + (tutorKr() ? kaKo(pe.k) : '') + '</div>' + (pe.sn ? '<div class="ka-gai">' + escapeHtml(pe.sn) + '</div>' : '') + '</div>'; }).join('')
                         : [P3.a, P3.b].map(function(x) { var d = tutorDef(x); return d ? '<div class="ka-two"><b class="ka-pn">' + escapeHtml(x) + '</b><div class="gx-ext">' + escapeHtml(d.jp) + (tutorKr() ? kaKo(d.kr) : '') + '</div></div>' : ''; }).join('')) + foot);
             } else if (X.err) {
@@ -17347,7 +17484,7 @@
                 var ok = X.pair.rows.every(function(r, k) { return picks[k] === r.ans; });
                 box.querySelectorAll('.tt-prow').forEach(function(row) { var r = +row.getAttribute('data-r'), R = X.pair.rows[r];
                     row.querySelectorAll('.tt-chip').forEach(function(c) { c.disabled = true; if (c.getAttribute('data-v') === R.ans) c.classList.add('right'); else if (c.classList.contains('on')) c.classList.add('wrong'); });
-                    row.querySelector('.sentence-text').innerHTML = '<span class="tt-pn">' + CIRCLED[r] + '</span>' + R.s.html; });
+                    row.querySelector('.sentence-text').innerHTML = (X.pair.rows.length > 1 ? '<span class="tt-pn">' + CIRCLED[r] + '</span>' : '') + R.s.html; });
                 chk.parentNode.removeChild(chk);
                 finish(ok, -1);
             });
@@ -21858,6 +21995,7 @@
                     by[x.k] = x; list.push(x);
                 }); });
                 vqBank = { by: by, list: list };
+                try { mixWords(); } catch (e) {}          // (とりちがえた組)
             }
             if (sc.parentNode && failed) sc.parentNode.removeChild(sc);
             var w = vqWaiters; vqWaiters = []; w.forEach(function(f) { try { f(!vqBank); } catch (e) {} });
