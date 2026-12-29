@@ -9,6 +9,7 @@ The page loads these scripts in order (index.html); every `name.<hash>.js` is fi
 | `quiz.*.js` | quotes, `wordDefinitions`, `quizData` (and its pushes, incl. the dictionary add-blocks and the `// ===== Added meanings…` marker), `LIBRARIES` |
 | `words.*.js` | `WORD_DECKS`, `KANJI_READINGS`, `WAGARA` |
 | `meta.*.js` | `Q_DIFF = /*DIFF*/`, `P_DIFF = /*PDIFF*/`, `MOCK_EX = /*MOCKEX*/` |
+| `traps.*.js` | `READ_TRAP`: the trap in each wrong choice of the 読解 questions (made by `tools/traps.js`) |
 | `readings.*.js` | `READING_BOOKS` and every `READINGS[...]` (読解 books) |
 | `model3d-*.js` | a 3D model for a reading's figure (`figs[n].model`: file, key, cap, credit; `full`: a full-detail file offered as フル in the viewer), loaded only when opened |
 | `gramconn.*.js` | the 接続 questions of the 文型クイズ, loaded with the 文型さくいん. Made from the index's examples by `node tools/gramconn.js --write`, where the patterns, the verbs and the forms offered as wrong are decided by hand; a new pattern, verb or example is left out until it is added there |
@@ -35,6 +36,9 @@ It prints `OK` or lists what is missing, and exits with code 1 if anything is. F
 | a rating for every reading passage | `P_DIFF['p' + id]` (one-question passage) or `P_DIFF[group]` in `meta.*.js` |
 | a 解説 shown after answering (文字・語彙・文法, and each blank of 文章の文法 as `id_i`) | `EXPLAIN` in `explain.*.js`; 模擬試験 問1〜25 use `MOCK_EX` in `meta.*.js` |
 | 読解 help: the passage spans the answer rests on (`hl`, quoted exactly), `why`, and a note per choice | `READ_EX` in `readex.*.js` |
+| the trap in each wrong choice of a 読解 question, made from those notes by `node tools/traps.js --write` | `READ_TRAP` in `traps.*.js` |
+
+**The traps of 読解.** `READ_TRAP[id]` has a letter for each choice, in the book's order: `x` 本文と食いちがう, `n` 本文にない, `s` 言いすぎ, `z` 本文にあるが、答えではない, `j` 条件に合わない (情報検索), `-` none, `.` the answer. `tools/traps.js` reads them off the notes of `READ_EX`, so a note should say plainly what is wrong: 「…とは述べていない」, 「…ではなく、…である」, 「…とまでは言っていない」, 「…は例として出てくるだけ」. A capital letter means beyond doubt; only those are asked about in the チューター (わなを見ぬく). A note that misleads the tool is corrected in its `HAND`. The names and their one-line explanations stand once, in `TRAP` in `app.*.js`. A 読解 question missed outside 今日の復習 shows the answer, the trap and the note on your choice; くわしい解説と、答えの場所 opens the rest. The choice taken is kept with the attempt (`c`), and `readTraps()` adds them up with the older answers: 合格への道 › 全体 shows how often each kind was taken, and the 読解 of おまかせ prefers passages that set the one taken most.
 
 **Word books.** Every card of a book in `WORD_DECKS` (`words.*.js`) also needs its kind of word (品詞): one letter per card in the book's `pos` string, in the order of its `words`. The 四択クイズ and 穴埋め › 選ぶ take their wrong choices only from cards with the same letter: from the book in use first, then from the other books, never from マイ単語帳 (`quizOthers` in `app.*.js`). After adding a book or building one again, run `node tools/word-types.js --write`: cards that had a letter keep it, new ones get one from the other books or from their form, and the ones marked `?` in its list are to be read. The check refuses a book without them.
 

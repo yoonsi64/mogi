@@ -6,7 +6,7 @@
 //   - every reading passage: P_DIFF['p' + id] for a one-question passage, P_DIFF[group] for a group
 //   - a 解説 shown after answering: MOCK_EX[id] (模擬試験 問1〜25) or EXPLAIN[id] (explain.*.js);
 //     a 文章の文法 passage needs EXPLAIN[id + '_' + i] for every blank i
-//   - every 読解 question: READ_EX[id] (readex.*.js) with why, one opts note per choice ("" for the answer)
+//   - every 読解 question: READ_EX[id] (readex.*.js) with why, one opts note per choice ("" for the answer), and READ_TRAP[id] (traps.*.js) as those notes say
 //     and hl spans quoted exactly from the passage
 //   - a 模擬試験 (LIBRARIES practiceTest) also needs MOCK_EX for 問1〜25
 //   - written the way its type is written everywhere (tools/format.js; README › How a question is written):
@@ -24,9 +24,9 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const R = path.join(__dirname, '..');
 const file = p => { const f = fs.readdirSync(R).find(x => x.startsWith(p + '.') && x.endsWith('.js')); if (!f) throw new Error('no ' + p + '.*.js'); return path.join(R, f); };
 const g = { console, window: {}, navigator: {}, document: { addEventListener() {} } }; g.self = g; vm.createContext(g);
-for (const p of ['quiz', 'meta', 'explain', 'readex']) vm.runInContext(fs.readFileSync(file(p), 'utf8'), g, { filename: p });
+for (const p of ['quiz', 'meta', 'explain', 'readex', 'traps']) vm.runInContext(fs.readFileSync(file(p), 'utf8'), g, { filename: p });
 const get = n => vm.runInContext('typeof ' + n + ' !== "undefined" ? ' + n + ' : undefined', g);
-const Q = get('quizData'), LIBS = get('LIBRARIES'), QD = get('Q_DIFF') || {}, PD = get('P_DIFF') || {}, MX = get('MOCK_EX') || {}, EX = get('EXPLAIN') || {}, RX = get('READ_EX') || {};
+const Q = get('quizData'), LIBS = get('LIBRARIES'), QD = get('Q_DIFF') || {}, PD = get('P_DIFF') || {}, MX = get('MOCK_EX') || {}, EX = get('EXPLAIN') || {}, RX = get('READ_EX') || {}, TR = get('READ_TRAP') || {}, trap = require('./traps.js');
 const plain = h => String(h || '').replace(/<rt>.*?<\/rt>/g, '').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/[\s|]/g, '');
 const mock = new Set(LIBS.filter(l => l.practiceTest).map(l => l.id));
 const name = {}; LIBS.forEach(l => name[l.id] = l.short || l.title);
@@ -49,6 +49,7 @@ for (const q of Q) {
     const text = plain(q.passage);
     (r.hl || []).forEach(h => { if (text.indexOf(plain(h)) < 0) bad(q, 'READ_EX hl not found in the passage: ' + h); });
     if (!(r.hl || []).length) bad(q, 'READ_EX has no hl');
+    if (r.opts && r.opts.length === q.options.length && (TR[q.id] || '') !== trap.entry(q, r)) bad(q, 'READ_TRAP does not fit the notes: node tools/traps.js --write, then re-fingerprint traps.*.js');
   } else if (q.type === 'Text Grammar') {
     q.blanks.forEach((b, i) => { if (!EX[q.id + '_' + i]) bad(q, '空欄' + ((q.blankBase || 0) + i + 1) + ' has no 解説 (EXPLAIN["' + q.id + '_' + i + '"] in explain.*.js)'); });
   } else {

@@ -5349,3 +5349,16 @@ html.dark .practice-btn, html.dark .check-btn, html.dark .reset-btn, html.dark #
 .timer-menu button { min-height: 44px; color: var(--text-main); }
 .timer-menu button.active, html.dark .timer-menu button.active, .ar-pagebar button.active, html.dark .ar-pagebar button.active { background: none; color: var(--active-blue); }
 .timer-menu button.active::after, .ar-pagebar button.active::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--active-blue); }
+
+/* ===== 読解のわな: its name before the note on a choice; 読解 in the チューター ===== */
+.ka-tr { display: block; font-size: 1rem; font-weight: 600; line-height: 1.6; color: var(--text-main); } .ka-my .ka-tr { color: var(--shu); }
+.ka .rx-more::after { transform: rotate(90deg); } .rx-card .ka-ans + .ka-s { margin-top: 9px; }
+.mk-inner .ka.mk-trap { margin-top: 10px; } .ka.mk-trap .ka-s { border-top: 0; padding: 0; }
+.tt-rq { margin: 14px 0 12px; line-height: 1.75; } .tt-rk { margin-top: 8px; font-size: .74rem; line-height: 1.6; color: var(--text-sub); } .tt-rk:first-child { margin-top: 0; } .tt-rk.ng { color: var(--shu); }
+.tt-exc { padding-bottom: 12px; } .tt-exb { font-family: var(--reading-font, var(--mincho, serif)); line-height: 1.95; } .tt-exb * { font-family: inherit; } .tt-rdots { color: var(--text-sub); }
+.tt-whole { border-bottom: 1px solid var(--kei); } .tt-whole > summary::-webkit-details-marker { display: none; }
+.tt-ropt .option-text b { display: block; font-weight: bold; } .tt-ropt .option-text small { display: block; font-size: .82rem; line-height: 1.5; color: var(--text-sub); }
+.reading-box .tt-seg[data-n]::before { content: attr(data-n); margin-right: 5px; text-decoration: none; }
+.reading-box .tt-seg[data-n]::before, .tt-kn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 1.45em; height: 1.45em; border: 1px solid currentColor; border-radius: 4px; font: bold .74rem/1 var(--sans, sans-serif); text-indent: 0; color: var(--ai); }
+.option-prefix.tt-kn { flex: none; min-width: 0; width: 24px; height: 24px; padding: 0; border-right: 1px solid currentColor !important; font-size: .9rem; } .ka-ans .tt-kn { width: 24px; height: 24px; font-size: .9rem; transform: translateY(-2px); } .ka-on .tt-kn { color: var(--text-sub); }
+.reading-box .tt-seg { text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--ai) 60%, transparent); } .reading-box .tt-seg.tt-was { text-decoration-color: var(--kei); }

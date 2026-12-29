@@ -234,6 +234,7 @@ window.MogiStudyPath = (function() {
         ".sr-act { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: var(--active-blue); font: inherit; font-size: 0.9rem; font-weight: bold; } .sr .sp-pace { border-bottom: 0; }",
         ".sr-goal { margin-top: 14px; border-top: 1px solid var(--kei); } .sr-goal button.sr-row { width: 100%; align-items: center; min-height: 49px; padding: 0; border: 0; border-bottom: 1px solid var(--kei); background: none; color: inherit; font: inherit; font-size: 0.92rem; text-align: left; cursor: pointer; } .sr-goal .sr-tx { margin-top: 10px; }",
         ".sr-pt { display: grid; grid-template-columns: 5em minmax(0, 1fr) 4.6em; align-items: center; column-gap: 12px; min-height: 44px; border-bottom: 1px solid var(--kei); font-size: 0.92rem; } .sr-pt .t { position: relative; height: 4px; border-radius: 2px; background: var(--kei); } .sr-pt .t i { position: absolute; left: 0; top: 0; height: 4px; border-radius: 2px; background: var(--ai); } .sr-pt .t s { position: absolute; top: -5px; width: 2px; height: 14px; margin-left: -1px; background: var(--shu); } .sr-pt.ok .t i { background: var(--shu); }",
+        ".sr-trap .sr-pt { grid-template-columns: 9.2em minmax(0, 1fr) 2.8em; } .sr-trap .sr-pt > span:first-child { line-height: 1.45; padding: 6px 0; } .sr-trap .sr-pt .t i { background: var(--usu); } .sr-trap .sr-pt.top .t i { background: var(--shu); } .sr-trap .sr-pt.top > span:first-child { font-weight: bold; }",
         ".sr-pt .n { text-align: right; color: var(--usu); font-variant-numeric: tabular-nums; white-space: nowrap; } .sr-pt .n b { font-weight: bold; color: var(--sumi); } .sr-pts { margin-bottom: 12px; }",
         ".sp-set .sp-gh { grid-column: 1 / -1; padding-bottom: 0; } .sp-gl { grid-column: 1 / -1; margin: -8px 0 6px; } .sp-gl[hidden], .sp-cn[hidden] { display: none; } .sp-gl button { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; width: 100%; min-height: 56px; padding: 7px 0; border: 0; border-bottom: 1px solid var(--border-light); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }",
         ".sp-gl i { box-sizing: border-box; width: 16px; height: 16px; border: 1.5px solid var(--text-muted, #8a919b); border-radius: 50%; } .sp-gl b { display: block; font-size: 1rem; font-weight: bold; } .sp-gl small { display: block; margin-top: 1px; font-size: 0.8rem; color: var(--text-muted, #667); } .sp-gl u { text-decoration: none; font-size: 0.9rem; color: var(--text-muted, #667); white-space: nowrap; } .sp-gl .on i { border: 5px solid var(--active-blue); } .sp-gl .on b, .sp-gl .on u { color: var(--active-blue); } .sp-gl .on u { font-weight: bold; } .sp-set .sp-cn { grid-column: 1 / -1; margin: 8px 0 0; }",
@@ -783,7 +784,7 @@ window.MogiStudyPath = (function() {
             s.title = (R.au ? '文法　' : '文型　') + '新しい文型 ' + n + 'つ'; s.sub = R.ge ? R.ge.join('・') : R.au ? 'レベル' + lvR(P, 'g') + '・チューター' : 'チューター › 説明カードと確認'; s.short = '文型 ' + n + 'つ（チューター）'; s.pr = tutorPr(tutorTitle(key)) || [0, n]; s.sec = (s.pr[1] - s.pr[0]) * 165;
         } else if (id === 'trev') {
             var due = tutorDueKeys().length;
-            s.done = !due; s.title = '文型と言葉の復習' + (due ? '　' + due + '項目' : ''); s.sub = 'チューター › 復習'; s.short = 'チューターの復習'; s.sec = due * 32; if (!(R.tr >= due)) R.tr = due; s.pr = [R.tr - due, R.tr];          // (R.tr: as many as there were when the day began)
+            s.done = !due; s.title = (tutorDueKeys().some(function(k) { return /^r:/.test(k); }) ? '文型・言葉・読解の復習' : '文型と言葉の復習') + (due ? '　' + due + '項目' : ''); s.sub = 'チューター › 復習'; s.short = 'チューターの復習'; s.sec = due * 32 + tutorDueKeys().filter(function(k) { return /^r:/.test(k); }).length * 45; if (!(R.tr >= due)) R.tr = due; s.pr = [R.tr - due, R.tr];          // (R.tr: as many as there were when the day began)
         } else if (id === 'mrev') {
             s.done = tutorEnded(mrevTitle(R.mr.end)); if (s.done && P.mrev !== R.mr.end) { P.mrev = R.mr.end; save(P); }
             s.title = '模擬試験の見直し　' + R.mr.m.length + '問'; s.sub = R.mr.n > R.mr.m.length ? 'チューター › まちがえた' + R.mr.n + '問のうち' : 'チューター › まちがえた語彙・文法'; s.short = '模擬試験の見直し'; s.pr = tutorPr(mrevTitle(R.mr.end)) || [0, R.mr.m.length]; s.sec = (s.pr[1] - s.pr[0]) * 100;
@@ -864,8 +865,9 @@ window.MogiStudyPath = (function() {
     function readSet(P, n) {
         var L = P.lv.r, seen = {}, out = [], ok = L < 28 ? { short: 1 } : L < 36 ? { short: 1, mid: 1 } : null;
         attemptLog.forEach(function(a) { seen[a.id] = 1; });
+        var trap = readTraps().top, has = function(g) { return trap ? g.qs.filter(function(q) { return String(READ_TRAP[q.id] || '').toLowerCase().indexOf(trap) >= 0; }).length / g.qs.length : 0; };          // (the trap that catches you most: a passage whose questions set it comes sooner, as if four levels nearer)
         var list = readGroups().map(function(g) {
-            return [(g.qs.some(function(q) { return seen[q.id]; }) ? 100 : 0) + (ok && !ok[g.kind] ? 40 : 0) + (g.qs.length > Math.max(1, n) ? 50 : 0) + Math.abs(g.lv - L) + Math.random() * 3, g];
+            return [- 4 * has(g) + (g.qs.some(function(q) { return seen[q.id]; }) ? 100 : 0) + (ok && !ok[g.kind] ? 40 : 0) + (g.qs.length > Math.max(1, n) ? 50 : 0) + Math.abs(g.lv - L) + Math.random() * 3, g];
         }).sort(function(a, b) { return a[0] - b[0]; });
         for (var i = 0; i < list.length && out.length < n; i++) { if (out.length && out.length + list[i][1].qs.length > n + 1) continue; list[i][1].qs.forEach(function(q) { out.push(q.id); }); }
         return out;
@@ -1334,6 +1336,15 @@ window.MogiStudyPath = (function() {
     }
     // 目標, under the diamond: a tap opens the form where it is chosen; under it how far the points of 言語知識 and of 読解 are from what it takes: those of the last
     // 模擬試験 (scored as its own report is), or what the levels foretell when none has been taken. 聴解 is not in the app: what it has to bring is said
+    // the traps of 読解: how often each kind of wrong choice was taken, of the times it stood there (readTraps); from eight wrong answers on
+    function trapHtml() {
+        var V = readTraps(); if (V.n < 8) return '';
+        var ks = ['n', 'x', 's', 'z', 'j'].filter(function(t) { return V.seen[t] >= 10; }), pc = function(t) { return Math.round((V.got[t] || 0) / V.seen[t] * 100); }, mx = Math.max.apply(null, ks.map(pc).concat([1]));
+        ks.sort(function(x, y) { return (y === V.top) - (x === V.top) || pc(y) - pc(x); });
+        return '<div class="sr-hd"><h3>読解のわな</h3><span>選んでしまった割合</span></div><div class="sr-pts sr-trap">' + ks.map(function(t) {
+            return '<div class="sr-pt' + (t === V.top ? ' top' : '') + '"><span>' + TRAP[t][0].split('、').map(function(x, i, l) { return '<span class="nobr">' + x + (i < l.length - 1 ? '、' : '') + '</span>'; }).join('<wbr>') + '</span><span class="t" aria-hidden="true"><i style="width:' + Math.round(pc(t) / mx * 100) + '%"></i></span><span class="n"><b>' + pc(t) + '</b>%</span></div>'; }).join('') + '</div>' +
+            (V.top ? '<p class="sr-tx">いちばん引っかかりやすいのは「' + TRAP[V.top][0] + '」です。' + { n: '選ぶ前に、それが書いてある文を指でさしてみましょう。', x: '「だれが」「なぜ」が本文と同じか、もう一度くらべましょう。', s: '「必ず」「だけ」「すべて」があったら、本文にもあるか確かめましょう。', z: '本文にあっても、聞かれたことの答えかどうかを確かめましょう。' }[V.top] + (isAuto(active() || {}) ? '毎日の読解は、このわなのある文章を多めに出します。' : '') + '</p>' : '');
+    }
     function goalHtml(P) {
         var G = goalRow(P), M = lastMock(), W = G[3], N = M ? pointsOf(M) : foretell2(P.lv), top = function(n) { return Math.max(0, Math.min(60, n)); };
         var line = function(name, now, want) { return '<div class="sr-pt' + (now >= want ? ' ok' : '') + '"><span>' + name + '</span><span class="t" aria-hidden="true"><i style="width:' + Math.round(top(now) / 0.6) + '%"></i><s style="left:' + Math.round(want / 0.6) + '%"></s></span><span class="n"><b>' + now + '</b> → ' + want + '</span></div>'; };
@@ -1365,7 +1376,7 @@ window.MogiStudyPath = (function() {
         var offer = R.miss > 0 && !R.lc && !R.rest && R.t[0] !== 'mock' && T.k === 0;
         if (tab === 'all') {
             var s = spans(P), nm = nextMock(P);
-            body = '<div class="sr">' + heroHtml(P, s, ph) + daysHtml(P, s, ph) + (isAuto(P) ? diamondHtml(P) + goalHtml(P) : '') +
+            body = '<div class="sr">' + heroHtml(P, s, ph) + daysHtml(P, s, ph) + (isAuto(P) ? diamondHtml(P) + goalHtml(P) : '') + trapHtml() +
                 '<h3>これまでとこれから</h3><div class="sr-rows">' + jlptHtml(P) + mockHtml(P) + (nm ? row('次の模擬試験', mdw(parseYmd(nm[0]))) : '') + paceHtml(P, R) + '</div>' +
                 '<p class="sr-tx" style="margin-top:14px">聴解はこのアプリにありません。別に時間をとってください。</p><button class="sr-act sp-edit">計画を変える</button></div>';
         } else body = '<div class="sr">' + dawnHtml(T) + weekHtml(P) +
