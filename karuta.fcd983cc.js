@@ -10,7 +10,7 @@
 // faces, in wool; kao2: six more moods). The last five were path traced. The cards are HTML over them. Sounds: audio/karuta-calls, every animal's calls one after another (CALLS says where each
 // begins; cut from real recordings, see README › The sounds of 正月かるた), and audio/karuta-koto, the music (made by script). Calls follow 設定 › 効果音, the music has its own button (S.mu).
 window.MogiKaruta = (function() {
-    var KEY = 'jlptKaruta', FIELD = 12, READ = 10, SLOW = 0.9,          // SLOW: the cards are read at this part of the speed chosen in 設定 (they are short), and written out and waited for to match
+    var KEY = 'jlptKaruta', FIELD = 12, READ = 10, SLOW = 0.85,          // SLOW: the cards are read at this part of the speed chosen in 設定 (they are short), and written out and waited for to match
         view = null, G = null, timers = [];
     // hear: how much of the reading it needs, add ± var: seconds after that, doze: how often it looks away (seconds more), slip: how often it
     // touches a wrong card itself, and sits still for two seconds as you do
