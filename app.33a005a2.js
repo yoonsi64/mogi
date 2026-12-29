@@ -1583,7 +1583,7 @@
     // ---------- 金の羽: the golden feather. It is given after 13:00 on JLPT test day (the exam date you set, or JLPT's own
     // first Sundays of July and December) and waits on a small stand by the town's 祠. Touch it to call the 鳳凰 (once the
     // 五重塔 is built): when it lands, all bad weather clears and a rainbow forms. Then its power is spent until you have studied
-    // 10 more hours or answered 500 more questions (a new test day gives it back too).
+    // 10 more hours or answered 500 more questions (a new test day gives it back too, and so does a win over ほうおう in 正月かるた).
     var FEATHER_KEY = 'jlptGoldFeather', FEATHER_SEC = 36000, FEATHER_Q = 500;
     function featherRec() { var r = loadJSON(FEATHER_KEY, null); return r && r.day ? r : null; }
     function featherSave(r) { try { localStorage.setItem(FEATHER_KEY, JSON.stringify(r)); } catch (e) {} }
@@ -1617,6 +1617,11 @@
         }
         var f = JSON.stringify(featherOpts());
         if (f !== featherLast) { featherLast = f; featherPush(); }
+    }
+    function featherCharge() {          // 正月かるた: ほうおう is beaten. 'new' (there was none yet), 'filled', or 'full' already
+        var r = featherRec(), how = !r ? 'new' : featherPower(r).full ? 'full' : 'filled';
+        if (how !== 'full') { featherSave({ day: r ? r.day : getTodayDateString(), used: 0, base: null }); featherLast = ''; featherTick(); }
+        return how;
     }
     setInterval(featherTick, 60000);
     document.addEventListener('visibilitychange', function() { if (!document.hidden) featherTick(); });
