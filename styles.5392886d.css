@@ -5328,11 +5328,16 @@ html.dark .practice-btn, html.dark .check-btn, html.dark .reset-btn, html.dark #
 .confirm-actions .confirm-ok.danger, html.dark .confirm-actions .confirm-ok.danger { color: #c0392b; } html.dark .confirm-actions .confirm-ok.danger { color: #ef8a7c; }
 .tour-actions { margin: 14px -16px -16px; }
 .flash-actions .flash-reveal, .flash-actions .flash-know, .flash-actions .flash-again { flex: 1; }
-/* on the patterned paper and the pictures of 単語 the strip lies on a slip of paper of its own, like the cards there; under the choices of a game it is the card's foot */
+/* on the patterned paper and the pictures of 単語 the strip lies on a slip of paper of its own, like the cards there */
 .flash-actions .flash-reveal, .flash-actions .flash-know, .flash-actions .flash-again { border: 1px solid var(--border-light); border-radius: 4px; background: var(--surface); }
 .flash-actions .flash-reveal:active, .flash-actions .flash-know:active:not(:disabled), .flash-actions .flash-again:active { background: color-mix(in srgb, var(--ai) 9%, var(--surface)); }
-.wq-card.mset { border-bottom: 0; border-radius: 4px 4px 0 0; } .wq-card.mset + .flash-actions { position: relative; z-index: 1; margin-top: 0; } .wq-card.mset + .flash-actions #mset-go { border-top-color: var(--kei); border-radius: 0 0 4px 4px; opacity: 1; }
-.wq-card.mset + .flash-actions #mset-go:disabled { color: color-mix(in srgb, var(--ai) 35%, var(--surface)); }
+/* the setup of a word game: its card on the day's 和柄, and 始める as the bar at the foot of the screen, from edge to edge like つぎへ */
+.flash-view:has(.wq-card.mset) { padding-bottom: 0; } .wq-card.mset { margin-bottom: 16px; }
+.wq-card.mset + .flash-actions { flex: none; margin: auto -16px 0; padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--kei); background: var(--bg-paper); }
+@media (min-width: 900px) { .wq-card.mset + .flash-actions { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); } }
+.wq-card.mset .wq-note { word-break: auto-phrase; text-wrap: balance; }
+.wq-card.mset + .flash-actions #mset-go { border: 0; border-radius: 0; background: none; }
+.wq-card.mset + .flash-actions #mset-go:active:not(:disabled) { background: color-mix(in srgb, var(--ai) 9%, transparent); }
 .flash-actions .srs-btns { min-height: 60px; }          /* (as high as 答えを見る: the card keeps its size when it turns) */
 .flash-actions .flash-again { color: #a23b36; } html.dark .flash-actions .flash-again { color: #ef8a7c; }
 /* in a row: a word */
