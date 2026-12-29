@@ -1366,12 +1366,18 @@
         gdRenderView();
         gdSoundUpdate();
     }
+    function gdPlus(plus) { return '<svg class="gd-snd" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h13' + (plus ? 'M12 5.5v13' : '') + '" fill="none" stroke-width="1.9"/></svg>'; }
     // ---------- sound (ambience.js: window.MogiSound) ----------
+    // on: a loudspeaker with the waves of VP_ICON; off: struck through, as the ♪ of 正月かるた is
+    function gdSoundIcon(on) {
+        return '<svg class="gd-snd" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.4 9.7h2.9l4.6-3.7v12l-4.6-3.7H4.4z" fill="currentColor" stroke-width="1.7"/>' +
+            (on ? '<path d="M15 8.3a4.6 4.6 0 0 1 0 7.4M17.7 5.6a8.4 8.4 0 0 1 0 12.8" fill="none" stroke-width="1.7"/>' : '<path d="M15.4 9.4l5.2 5.2M20.6 9.4l-5.2 5.2" fill="none" stroke-width="1.8"/>') + '</svg>';
+    }
     function gdSoundUpdate() {
         if (!GD.view) return;
         var btn = GD.view.querySelector('.gd-sound'), on = getSetting('gdSound', true);
         btn.hidden = !window.MogiSound;
-        btn.textContent = on ? '🔊' : '🔇';
+        btn.innerHTML = gdSoundIcon(on);
         btn.setAttribute('aria-label', on ? '音を消す' : '音を出す');
         if (!window.MogiSound) return;
         if (!on || !gardenOpen() || document.hidden) { MogiSound.stop(true); return; }
@@ -1902,7 +1908,7 @@
             var el = document.createElement('div');
             el.className = 'gd-full';
             el.innerHTML = '<div class="gfv-zoom"><div class="gfv-inner"><div class="gf-scene gfv-scene"></div></div><button class="gd-zoom-reset" hidden>元の大きさ</button></div>' +
-                '<div class="gfv-bar"><button class="gfv-close" aria-label="閉じる">✕</button><span class="gfv-title"></span><span class="seg gfv-world" role="group" aria-label="場所"><button data-w="garden">庭</button><button data-w="town">町</button></span><button class="gfv-zout" aria-label="縮小">－</button><button class="gfv-zin" aria-label="拡大">＋</button><button class="gfv-sound" aria-label="音"></button></div>';
+                '<div class="gfv-bar"><button class="gfv-close" aria-label="閉じる">✕</button><span class="gfv-title"></span><span class="seg gfv-world" role="group" aria-label="場所"><button data-w="garden">庭</button><button data-w="town">町</button></span><button class="gfv-zout" aria-label="縮小">' + gdPlus(0) + '</button><button class="gfv-zin" aria-label="拡大">' + gdPlus(1) + '</button><button class="gfv-sound" aria-label="音"></button></div>';
             document.body.appendChild(el);
             GD.full = { el: el };
             el.querySelector('.gfv-close').addEventListener('click', closeFullView);
@@ -1977,7 +1983,7 @@
         ws.hidden = !window.MogiTown || !window.MogiGarden;
         ws.querySelectorAll('button').forEach(function(x) { x.classList.toggle('active', x.dataset.w === GD.full.world); });
         var b = GD.full.el.querySelector('.gfv-sound');
-        b.hidden = !window.MogiSound; b.textContent = getSetting('gdSound', true) ? '🔊' : '🔇';
+        b.hidden = !window.MogiSound; b.innerHTML = gdSoundIcon(getSetting('gdSound', true));
     }
     function fullWake() {
         var f = GD.full; if (!f) return;

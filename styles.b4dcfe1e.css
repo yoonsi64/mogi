@@ -762,7 +762,8 @@
         .gd-close { position: relative; flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 0; }
         .gd-world { margin-left: auto; }
         .gd-world[hidden], .gd-sound[hidden], .gd-lookup[hidden] { display: none !important; }
-        .gd-sound { flex: none; margin-left: auto; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.1); font-size: 1.05rem; }
+        .gd-sound { flex: none; margin-left: auto; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.1); color: #fff; padding: 0; }
+        .gd-snd { display: block; width: 23px; height: 23px; margin: auto; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
         .gd-sound + .gd-world { margin-left: 6px; }
         .gd-view.dev .gd-sound { margin-left: auto; }
         .gd-lookup { position: absolute; left: 8px; bottom: 8px; z-index: 4; border: 0; border-radius: 4px; padding: 4px 10px; font-size: 0.7rem; background: rgba(12, 16, 34, 0.34); color: #f3ead7; font-family: var(--mincho); font-weight: 700; letter-spacing: 0.1em; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
@@ -791,12 +792,12 @@
         .gfv-bar { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0)); transition: opacity 0.6s; }
         .gd-full.quiet .gfv-bar { opacity: 0; }
         .gfv-bar button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(0,0,0,0.4); color: #fff; font-size: 1rem; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+        .gfv-bar > button { position: relative; flex: none; padding: 0; } .gfv-bar > .gfv-close { font-size: 0; }
         .gfv-bar button[hidden] { display: none; }
         .gfv-title { flex: 1; font-family: var(--mincho); font-weight: 700; letter-spacing: 0.1em; text-shadow: 0 1px 6px rgba(0,0,0,0.6); font-size: 0.95rem; }
         .gd-full .gd-zoom-reset { position: absolute; right: 12px; bottom: 12px; }
         .gd-full .gfv-scene { left: 0; top: 0; width: 100%; height: 100%; transform: none; }
-        .gfv-bar .gfv-zin, .gfv-bar .gfv-zout { font-size: 1.25rem; line-height: 1; }
-        .gfv-world { display: inline-flex; border-radius: 4px; overflow: hidden; background: rgba(0,0,0,0.4); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+        .gfv-bar .gfv-world { display: inline-flex; border-radius: 4px; overflow: hidden; background: rgba(0,0,0,0.4); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
         .gfv-world[hidden] { display: none; }
         .gfv-bar .gfv-world button { width: auto; min-width: 44px; height: 36px; border-radius: 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; font-family: var(--mincho); font-weight: 700; font-size: 0.95rem; color: #efe7d8; padding: 0 12px; }
         .gfv-bar .gfv-world button.active { background: #e48a52; color: #fff; }
@@ -5086,7 +5087,7 @@ html .mset-seg button.on::after { left: 0; right: 0; }
 /* × : on a page of its own in a box, on a sheet from below without one */
 .quiz-close, .flash-close, .mk-close, .tt-x { position: relative; flex: none; width: 40px; height: 40px; padding: 0; border: 1px solid var(--border-light); border-radius: 4px; font-size: 0; }
 .sc-x, .gx-sheet-x, .close-popup, .dict-panel-close { position: relative; display: block; flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: -6px -14px -6px 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--text-sub); font-size: 0; }
-.quiz-close::before, .flash-close::before, .gd-close::before, .mk-close::before, .tt-x::before, .sc-x::before, .gx-sheet-x::before, .close-popup::before, .dict-panel-close::before {
+.quiz-close::before, .flash-close::before, .gd-close::before, .gfv-close::before, .mk-close::before, .tt-x::before, .sc-x::before, .gx-sheet-x::before, .close-popup::before, .dict-panel-close::before {
     content: ''; position: absolute; inset: 0; margin: auto; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--batsu) center / contain no-repeat; mask: var(--batsu) center / contain no-repeat; }
 
 /* the arrow */
