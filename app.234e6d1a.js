@@ -4765,14 +4765,18 @@
         }); });
         var clr = box.querySelector('.wl-sd-clear'); if (clr) clr.addEventListener('click', function() { set(''); });
     }
+    function shelfBooks(ids) {          // the books of a shelf, by their ids ('' = マイ単語帳)
+        return ids.map(function(id) {
+            var d = id ? deckById(id) : null, bk = (d && d.book) || {};
+            return '<button class="bs-bk" data-deck="' + id + '" aria-label="' + (d ? escapeHtml(d.title) : 'マイ単語帳') + '" style="--lib-color:' + (d ? bk.color || DECK_INK[WORD_DECKS.indexOf(d) % DECK_INK.length] : 'var(--active-blue)') + '"><span class="bs-in">' +
+                (!d ? '<span class="lib-cover wl-my-cover" aria-hidden="true"><span>マイ<br>単語帳</span></span>' : bk.cover ? libCoverHtml({ cover: bk.cover }, '') : '<span class="lib-cover" aria-hidden="true"><span>' + escapeHtml(d.title.slice(0, 2)) + '</span></span>') + '</span></button>';
+        }).join('');
+    }
     function shelfDraw() {
         var box = document.getElementById('wl-decks'), ids = [''].concat(deckOrdered().map(function(d) { return d.id; })), key = ids.join('|'), now = activeDeck || '';
         if (!shelf || shelf.key !== key || !shelf.el.isConnected) {
-            box.innerHTML = '<div class="bs"><div class="bs-track" role="group" aria-label="単語帳">' + ids.map(function(id, i) {
-                var d = id ? deckById(id) : null, bk = (d && d.book) || {};
-                return '<button class="bs-bk" data-deck="' + id + '" aria-label="' + (d ? escapeHtml(d.title) : 'マイ単語帳') + '" style="--lib-color:' + (d ? bk.color || DECK_INK[WORD_DECKS.indexOf(d) % DECK_INK.length] : 'var(--active-blue)') + '"><span class="bs-in">' +
-                    (!d ? '<span class="lib-cover wl-my-cover" aria-hidden="true"><span>マイ<br>単語帳</span></span>' : bk.cover ? libCoverHtml({ cover: bk.cover }, '') : '<span class="lib-cover" aria-hidden="true"><span>' + escapeHtml(d.title.slice(0, 2)) + '</span></span>') + '</span></button>';
-            }).join('') + '</div></div><div class="bs-say" aria-live="polite"></div><div class="bs-days" hidden></div>';
+            box.innerHTML = '<div class="bs"><div class="bs-track" role="group" aria-label="単語帳">' + shelfBooks(ids) +
+                '</div></div><div class="bs-say" aria-live="polite"></div><div class="bs-days" hidden></div>';
             shelf = shelfBind({ key: key, ids: ids, el: box.querySelector('.bs-track'), at: -1, held: false, timer: 0, raf: 0 });
         }
         var S = shelf, i = ids.indexOf(now);
@@ -4802,10 +4806,10 @@
         S.bk = [].slice.call(S.el.querySelectorAll('.bs-bk'));
         var settle = function() {          // (the finger is off and the shelf stands still: the book in the middle is the one in use)
             clearTimeout(S.timer); if (S.held || !S.mine || !S.el.isConnected) return;
-            S.mine = false; if (S.at >= 0) shelfPick(S.ids[S.at]);
+            S.mine = false; if (S.at >= 0) (S.pick || shelfPick)(S.ids[S.at]);
         };
         S.el.addEventListener('scroll', function() {
-            if (!S.raf) S.raf = requestAnimationFrame(function() { S.raf = 0; if (!S.el.isConnected) return; var i = shelfTurn(S); if (i !== S.at) { S.at = i; shelfSay(S.ids[i]); } });
+            if (!S.raf) S.raf = requestAnimationFrame(function() { S.raf = 0; if (!S.el.isConnected) return; var i = shelfTurn(S); if (i !== S.at) { S.at = i; (S.say || shelfSay)(S.ids[i]); } });
             clearTimeout(S.timer); S.timer = setTimeout(settle, 170);
         }, { passive: true });
         S.el.addEventListener('touchstart', function() { S.held = S.mine = true; }, { passive: true });
