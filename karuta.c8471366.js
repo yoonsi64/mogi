@@ -284,14 +284,17 @@ window.MogiKaruta = (function() {
     function names(e, t) {
         var w = String(e.word), c = w.replace(/(?:する|した|な|に|と|的|だ)$/, ''), h = hiraOf(t), r = hiraOf(e.furigana ? String(e.furigana).replace(/[一-鿿々]+\[([^\]]*)\]/g, '$1') : e.reading || ''), k = w.replace(/[ぁ-ゖ]+$/, '');
         if (c.length < 2) c = w;
+        var rc = r.replace(/(?:する|した|な|に|と|てきな|だ|らしい)$/, ''), neg = /(?:って|いて|んで|して|った|いた|んだ|[らかたまさばなわ]ない)$/, rs = neg.test(rc) ? rc.replace(neg, '') : /[いうくぐすつぬぶむるきぎしちびみり]$/.test(rc) ? rc.slice(0, -1) : rc;          // its reading without its ending
+        if (rs.length > 2 && h.indexOf(rs) >= 0) return true;
         return h.indexOf(hiraOf(w)) >= 0 || t.indexOf(c) >= 0 || (k.length > 0 && hasKanji(k) && t.indexOf(k) >= 0) || (r.length > 2 && h.indexOf(r) >= 0) || (r.length > 3 && /(?:って|いて|んで|して|った|いた|んだ|した)$/.test(r) && h.indexOf(r.slice(0, -2)) >= 0) || (r.length === 2 && h.split(/[^ぁ-ん]+/).indexOf(r) >= 0) ||
             (!hasKanji(w) && /[うくぐすつぬぶむるい]$/.test(w) && w.length > 3 && t.indexOf(w.slice(0, -1)) >= 0);
     }
     function hiraOf(t) { return String(t || '').replace(/[ァ-ヶ]/g, function(c) { return String.fromCharCode(c.charCodeAt(0) - 96); }); }
     // the parts of a meaning that say the word are left out （「まめ」：, （なつく）, なごり、）; if it is said all the same, the meaning is not used
     function unsaid(e, t) {
-        t = t.replace(/^「([^」]*)」：/, function(a, q) { return names(e, q) || hiraOf(e.word).indexOf(hiraOf(q).slice(0, 3)) === 0 ? '' : a; }).replace(/（([^（）]*)）/g, function(a, q) { return names(e, q) ? '' : a; });
+        var f = []; t = t.replace(/「([^」]*)」：/g, function(a, q) { var k = hasKanji(q); if (/[ぁ-ゖ]$/.test(q) && q.length > (k ? 1 : 3)) q = q.slice(0, -1); if (k || q.length > 2) f.push(q); return ''; }).replace(/（([^（）]*)）/g, function(a, q) { return names(e, q) ? '' : a; });          // 「極めて」：, （なつく）
         var L = t.match(/[^、。]+[、。]?/g) || [], bare = function(x) { return x.replace(/[、。]/g, '').trim(); };
+        if (f.length) L = (L.join('').match(/[^。]+。?/g) || []).filter(function(x) { return !f.some(function(q) { return x.indexOf(q) >= 0; }); }).join('').match(/[^、。]+[、。]?/g) || [];          // (the spelling that stood there comes no more in what follows)
         L = L.filter(function(x, i) { return !(names(e, x) && (!i || /。$/.test(L[i - 1])) && (/。$/.test(x) || i === L.length - 1 || hiraOf(bare(x)).length <= Math.max(String(e.word).length, (e.reading || '').length) + 1)); });          // (whole sentences, or a mere other spelling at the head)
         t = L.join('').replace(/^(?:また|さらに)、/, '').replace(/、$/, '').trim(); return names(e, t) ? '' : t;
     }
