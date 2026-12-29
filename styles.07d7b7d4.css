@@ -339,9 +339,9 @@
         .options { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 16px; }
         .option-btn { padding: 16px; border: 1px solid var(--border-light); background: var(--bg-paper); font-size: 1rem; text-align: left; transition: background-color 0.2s, border-color 0.2s; display: flex; align-items: center; min-height: 54px; user-select: none; }
         .option-btn:active:not(:disabled) { background: #f4f4f4; border-color: var(--border-dark); }
+        .option-btn:disabled { cursor: default; color: var(--text-sub); }          /* (not the browser's pale grey: they are compared with the answer) */
         .option-btn.correct { border-color: var(--correct-color); background: #e6ffe6; color: var(--correct-color); font-weight: bold; }
         .option-btn.incorrect { border-color: var(--incorrect-color); background: #ffe6e6; color: var(--incorrect-color); }
-        .option-btn:disabled { cursor: default; }
         .option-prefix { font-weight: bold; margin-right: 12px; color: var(--text-sub); border-right: 1px solid var(--border-light); padding-right: 10px; }
         .option-btn.correct .option-prefix { color: var(--correct-color); border-color: var(--correct-color); }
         .option-btn.incorrect .option-prefix { color: var(--incorrect-color); border-color: var(--incorrect-color); }
@@ -1352,7 +1352,7 @@
         .rp-ready-how { text-align: left; font-size: 0.85rem; line-height: 1.8; color: var(--text-sub); padding: 12px 14px; border: 1px solid var(--border-light); border-radius: var(--radius-sm, 8px); background: var(--surface-2); }
         .rp-passage-where { font-size: 0.75rem; color: var(--text-sub); margin-bottom: 8px; }
         .rp-result { text-align: center; padding: 10px 0 4px; }
-        .rp-result-cpm { font-size: 3rem; font-weight: bold; line-height: 1.1; font-variant-numeric: tabular-nums; }
+        .rp-result-cpm { font-family: var(--mincho); font-size: 3.4rem; font-weight: normal; line-height: 1.1; color: var(--ai); font-variant-numeric: tabular-nums; }
         .rp-result-cpm small { font-size: 1rem; margin-left: 4px; color: var(--text-sub); }
         .rp-result-sub { font-size: 0.85rem; color: var(--text-sub); margin-top: 4px; }
         .rp-result-prev { font-size: 0.82rem; margin-top: 6px; font-weight: bold; }
@@ -1573,14 +1573,19 @@
         .flash-card.settle { transition: transform .22s cubic-bezier(.2, .9, .3, 1.15); }
         .flash-card.fly { transition: transform .2s ease-in, opacity .2s ease-in; opacity: 0; }
         .flash-stamp { position: absolute; top: 16px; padding: 3px 12px; border: 3px solid currentColor; border-radius: 10px; font-weight: bold; font-size: 1.05rem; letter-spacing: .04em; opacity: 0; pointer-events: none; background: color-mix(in srgb, var(--surface) 80%, transparent); }
-        .flash-stamp.good { left: 16px; color: var(--correct-color); transform: rotate(-12deg); }
-        .flash-stamp.again { right: 16px; color: #b8312f; transform: rotate(12deg); }
+        .flash-stamp.good { left: 16px; color: #3d6b4c; transform: rotate(-12deg); }
+        html.dark .flash-stamp.good { color: #8cc29d; } html.dark .flash-stamp.again { color: #e58f88; }
+        .flash-stamp.again { right: 16px; color: #a23b36; transform: rotate(12deg); }
         .flash-swipe-hint { position: absolute; left: 16px; right: 16px; bottom: 11px; display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-sub); opacity: .7; pointer-events: none; }
         @media (prefers-reduced-motion: reduce) { .flash-card:not(.write-card), .flash-card.settle, .flash-card.fly { transition: none; } }
         .flash-source { position: absolute; top: 12px; left: 16px; font-size: 0.72rem; color: var(--text-sub); font-weight: bold; }
         .flash-word { font-family: var(--reading-font); font-size: 2.6rem; font-weight: bold; line-height: 1.6; }
         .flash-word rt { font-size: 0.42em; font-weight: normal; color: var(--text-sub); }
-        .flash-word ruby { ruby-position: under; -webkit-ruby-position: after; }
+        .flash-word ruby { ruby-position: under; -webkit-ruby-position: after; font-family: inherit; }          /* (else its kanji are set in gothic beside kana in 明朝) */
+        .flash-context .word-mark { font-family: inherit; }
+        /* する, い, な behind the word take no room, so that the word stays where it was when the card is turned; without room at its side the mark goes under it (typeRoom) */
+        .flash-word .word-type { position: absolute; margin: 1.6em 0 0 10px; letter-spacing: 0; white-space: nowrap; }
+        .flash-word .word-type.under { position: static; display: block; width: fit-content; margin: 6px auto 0; }
         .flash-hint { font-size: 0.82rem; color: var(--text-sub); }
         .flash-meaning { font-size: 1.05rem; line-height: 1.7; white-space: pre-line; }
         .flash-meaning.empty { color: var(--text-sub); }
@@ -2009,11 +2014,11 @@
         .flash-card.anki .flash-context { margin-top: 18px; border-top: none; padding: 0 32px; text-align: center; font-size: 0.95rem; }
         .flash-view .srs-btns { gap: 0; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
         .flash-view .srs-btn { border: none; border-radius: 0; color: #fff; padding: 9px 2px 12px; }
-        .flash-view .srs-btn small { color: rgba(255,255,255,.88); }
-        .flash-view .srs-btn.g1 { background: #d32f2f; color: #fff; }
-        .flash-view .srs-btn.g2 { background: #546e7a; color: #fff; }
-        .flash-view .srs-btn.g3 { background: #43a047; color: #fff; }
-        .flash-view .srs-btn.g4 { background: #039be5; color: #fff; }
+        .flash-view .srs-btn small { color: #fff; }
+        .flash-view .srs-btn.g1 { background: #a23b36; color: #fff; }
+        .flash-view .srs-btn.g2 { background: #5a626b; color: #fff; }
+        .flash-view .srs-btn.g3 { background: #3d6b4c; color: #fff; }
+        .flash-view .srs-btn.g4 { background: #24507f; color: #fff; }
         .fc-n { margin-left: 9px; font-size: 0.95rem; font-weight: bold; font-variant-numeric: tabular-nums; }
         .fc-n.fresh { color: #1e5fc4; } .fc-n.learn { color: #c62828; } .fc-n.review { color: #2e7d32; }
         html.dark .fc-n.fresh { color: #7fb0ff; } html.dark .fc-n.learn { color: #ff8a80; } html.dark .fc-n.review { color: #81c784; }
@@ -2770,11 +2775,6 @@
         .line-no { position: absolute; font-family: 'Helvetica Neue', Arial, sans-serif !important; font-size: 0.62rem; color: var(--text-sub); font-style: italic;
                    opacity: 0.75; user-select: none; pointer-events: none; line-height: 14px; writing-mode: horizontal-tb; }
 
-        /* Floating "問題へ" */
-        .jump-question { position: fixed; right: 16px; bottom: 96px; z-index: 60; padding: 10px 14px; border-radius: 22px; border: none; background: var(--active-blue);
-                         color: #fff; font-weight: bold; font-size: 0.85rem; box-shadow: 0 2px 10px rgba(0,0,0,0.2); opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .2s, transform .2s; }
-        .jump-question.show { opacity: 1; transform: none; pointer-events: auto; }
-        html.dark .jump-question { color: #0d1117; }
 
         /* Wide screens: comfortable line length, passage beside the question */
         #app { max-width: 720px; margin: 0 auto; }
@@ -2786,17 +2786,25 @@
 
         /* Results */
         .results-screen { text-align: left; padding: 6px 0 0; }
-        .result-hero { position: relative; text-align: center; padding: 26px 16px 18px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); border: 1px solid var(--border-light); overflow: hidden; }
-        .result-label { font-size: 0.8rem; font-weight: bold; color: var(--text-sub); letter-spacing: 2px; }
-        .result-score { font-family: var(--mincho); margin: 4px 0; }
-        .result-score b { font-size: 3.4rem; line-height: 1; }
+        .result-hero { position: relative; isolation: isolate; margin: 0 -16px; padding: 26px 16px 24px; border: solid var(--kei); border-width: 1px 0; text-align: center; overflow: hidden; }
+        .result-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ka-pat) center top / var(--ka-size); -webkit-mask: radial-gradient(ellipse 58% 62% at 50% 50%, rgba(0,0,0,.12) 40%, #000 100%); mask: radial-gradient(ellipse 58% 62% at 50% 50%, rgba(0,0,0,.12) 40%, #000 100%); pointer-events: none; }          /* (today's, as on the 解説: kaPaper) */
+        html.dark .result-hero::before { background-image: var(--ka-pat-d); }
+        .result-hero, .result-hero *, .result-hero .result-diff { font-family: var(--mincho); }
+        .result-label { font-size: 0.86rem; color: var(--text-sub); letter-spacing: 0.3em; text-indent: 0.3em; }
+        .result-score { margin: 2px 0 4px; color: var(--ai); }
+        .result-score b { font-size: 4rem; font-weight: normal; line-height: 1.15; font-variant-numeric: lining-nums; }
         .result-score span { font-size: 1.4rem; color: var(--text-sub); }
-        .result-pct { font-weight: bold; font-size: 1rem; display: flex; justify-content: center; align-items: center; gap: 10px; }
-        .result-diff { font-size: 0.8rem; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: var(--text-sub); }
+        .result-pct { font-size: 1.05rem; display: flex; justify-content: center; align-items: baseline; gap: 14px; }
+        .result-diff { font-size: 0.86rem; color: var(--text-sub); }
         .result-diff.up { color: var(--correct-color); }
         .result-diff.down { color: var(--incorrect-color); }
-        .result-meta { font-size: 0.8rem; color: var(--text-sub); margin-top: 6px; }
-        .result-msg { margin-top: 10px; font-weight: bold; color: var(--active-blue); line-height: 1.6; font-size: 0.92rem; }
+        .result-meta { font-size: 0.84rem; color: var(--text-sub); margin-top: 4px; }
+        .result-msg { margin: 14px 0 0; color: var(--ai); line-height: 1.7; font-size: 0.95rem; text-wrap: balance; } .result-msg span { display: inline-block; }          /* (a sentence is not broken while it fits on a line) */
+        .results-screen > .stat-card { margin: 0; padding: 18px 0; border: 0; border-top: 1px solid var(--kei); border-radius: 0; background: none; box-shadow: none; }
+        .results-screen > .result-hero + .stat-card { border-top: 0; } .results-screen > .practice-btn + .stat-card, .results-screen > .review-later + .stat-card { margin-top: 22px; }
+        html.dark .results-screen > .stat-card { background: none; }
+        .results-screen .missed-item { padding-left: 0; padding-right: 0; }
+        .results-screen > .stat-card > .stat-card-title { margin-bottom: 8px; padding: 0; border: 0; font-size: 1rem; letter-spacing: 0; }
         .result-stamp { position: absolute; top: 14px; right: 14px; color: var(--pen); border: 3px solid var(--pen); font-family: var(--mincho); font-weight: 800;
                         display: flex; align-items: center; justify-content: center; text-align: center; opacity: 0; animation: stampIn 0.45s cubic-bezier(.3,1.5,.5,1) 0.3s forwards; }
         .result-stamp.seal { width: 64px; height: 64px; font-size: 1.15rem; border-radius: 6px; letter-spacing: 1px; transform: rotate(-10deg); }
@@ -4371,7 +4379,7 @@ html.no-furigana .gx-full:not(.gx-furi-off) rt { display: revert; }
 /* 文型クイズ › the result page */
 .gx-qz-score { display: flex; align-items: baseline; gap: 8px; font-size: 1.05rem; margin: 6px 0 4px; }
 .gx-qz-score span { font-size: 0.8rem; color: var(--text-sub); font-weight: bold; margin-right: 4px; }
-.gx-qz-score b { font-size: 2rem; }
+.gx-qz-score b { font-family: var(--mincho); font-weight: normal; font-size: 2.6rem; line-height: 1.1; color: var(--ai); }
 .gx-qz-score i { font-style: normal; margin-left: auto; font-weight: bold; color: var(--text-sub); }
 .gx-qz-by { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; color: var(--text-sub); margin-bottom: 14px; }
 .gx-qz-by b { color: var(--text-main); }
@@ -5300,8 +5308,12 @@ body.in-quiz #quiz-footer::before, .gx-qz-footer::before { content: ''; position
 html.dark #quiz-footer #next-btn, html.dark .gx-qz-footer .gx-next, html.dark .mk-foot button.primary { color: var(--ai); }
 #quiz-footer #next-btn:disabled, .gx-qz-footer .gx-next:disabled, html.dark #quiz-footer #next-btn:disabled, html.dark .gx-qz-footer .gx-next:disabled { background: none; color: var(--ai); opacity: 0.35; }
 #quiz-footer #next-btn:active:not(:disabled), .gx-qz-footer .gx-next:active:not(:disabled), .mk-foot button:active:not(:disabled) { background: color-mix(in srgb, var(--ai) 9%, transparent); }
-#quiz-footer .unsure-btn { min-width: 112px; padding: 0 12px; border: 0; border-right: 1px solid var(--kei); border-radius: 0; background: none; }
+#quiz-footer .unsure-btn, #quiz-footer .jump-question { min-width: 116px; padding: 0 12px; border: 0; border-right: 1px solid var(--kei); border-radius: 0; background: none; }
 #quiz-footer .unsure-btn[aria-pressed="true"] { background: none; }
+/* 問題へ, while the question is still below the screen: in the place of 自信なし, which is about the question (updateJumpButton) */
+.jump-question { flex: none; display: flex; align-items: center; justify-content: center; color: var(--ai); font: bold 1rem/1.4 var(--mincho); letter-spacing: 0.06em; }
+.jump-question[hidden], #quiz-footer:has(.jump-question:not([hidden])) .unsure-btn { display: none; }
+.jump-question:active { background: color-mix(in srgb, var(--ai) 9%, transparent); } .jump-question .go { width: 7px; height: 12px; margin: 0 2px 0 11px; transform: rotate(90deg); }
 .ans-undo { width: 60px; min-height: 60px; border-radius: 0; }
 #quiz-footer .ans-undo, .gx-qz-footer .ans-undo { border-right: 1px solid var(--kei); }
 .mk-foot { gap: 0; padding: 0 0 env(safe-area-inset-bottom, 0px); border-top: 1px solid var(--kei); }

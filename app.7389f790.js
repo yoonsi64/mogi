@@ -7817,10 +7817,17 @@
         st.fontSize = z.toFixed(1) + 'px';
     }
     function exWordFit(root) { root.querySelectorAll('.explain-card > .mx-head > b, .ka-a:not(.m):not(.s)').forEach(function(b) { b.innerHTML = b.innerHTML.replace(/／(?!<wbr>)/g, '／<wbr>'); fitWord(b, 17); }); }          // (the word at the head of a 解説; A／B／C goes on to the next line after a ／)
+    function typeRoom() {          // the mark behind the word of a card (する …): under the word when it would leave the card
+        document.querySelectorAll('#flash-view .flash-word .word-type').forEach(function(t) {
+            t.classList.remove('under'); var w = t.parentNode, cd = t.closest('.flash-card') || w;
+            if (t.getBoundingClientRect().right > cd.getBoundingClientRect().right - 12 || w.style.textWrap) t.classList.add('under');
+        });
+    }
     function fitWords() {
         [['.wq-tile.word span, .wq-match.reading .wq-tile span', 10], ['.mem-w, .mem-r', 11], ['.wq-prompt.word', 18], ['.flash-word', 22]].forEach(function(x) {
             document.querySelectorAll(x[0].replace(/(^|, )/g, '$1#flash-view ')).forEach(function(el) { fitWord(el, x[1]); });
         });
+        typeRoom();
     }
     window.addEventListener('resize', function() { var v = document.getElementById('flash-view'); if (v && v.classList.contains('active')) fitWords(); });
     function wqOpen(title) {
@@ -7837,6 +7844,7 @@
         var v = document.getElementById('flash-view');
         if (!v.classList.contains('learn') || !v.classList.contains('active')) wagaraPick();
         v.classList.add('learn');
+        var gs = v.querySelector('.gs'); if (gs) gs.remove();          // (the picture of the last game: it lay over 答え合わせ and the four grades)
     }
     // ---------- 和柄: traditional patterns behind the game settings screen (nippon.com「日本の伝統文様」より) ----------
     // [id, name, reading, meaning, 'line' | 'fill', tile width, tile height, svg with __F__ / __B__ for the colors]
@@ -13011,17 +13019,13 @@
     var lineNoTimer = null;
     window.addEventListener('resize', function() { clearTimeout(lineNoTimer); lineNoTimer = setTimeout(refreshLineNumbers, 200); });
 
-    // ---------- Floating "問題へ↓" for long reading passages ----------
-    var jumpBtn = document.createElement('button');
-    jumpBtn.id = 'jump-question';
-    jumpBtn.className = 'jump-question';
-    jumpBtn.textContent = '問題へ ↓';
-    document.body.appendChild(jumpBtn);
+    // ---------- 問題へ, in the bar while the question of a long passage is below the screen ----------
+    var jumpBtn = document.getElementById('jump-question');
     function updateJumpButton() {
         var target = document.querySelector('#quiz-container .question-text');
-        if (!target || !document.body.classList.contains('in-quiz') || window.innerWidth >= 900) { jumpBtn.classList.remove('show'); return; }
+        if (!target || !document.body.classList.contains('in-quiz') || window.innerWidth >= 900) { jumpBtn.hidden = true; return; }
         var top = target.getBoundingClientRect().top;
-        jumpBtn.classList.toggle('show', top > window.innerHeight * 0.85);
+        jumpBtn.hidden = top <= window.innerHeight * 0.85;
     }
     jumpBtn.addEventListener('click', function() {
         var target = document.querySelector('#quiz-container .question-text');
@@ -15702,6 +15706,7 @@
         var nextLeft = reviewRound && !fromReplay ? todaysReview().remaining : [];         // 今日の復習: the next round
         var nextRound = nextLeft.length, nextSize = nextRound ? reviewRounds(nextLeft)[0].length : 0;
         var readLater = reviewRound && !fromReplay && !nextRound ? todaysReview().readLater : 0;
+        kaPaper();
         quizContainer.innerHTML = '<div class="results-screen">' +
             '<div class="result-hero">' +
             stampHtml(pct) +
@@ -15709,13 +15714,13 @@
             '<div class="result-score"><b>' + total + '</b><span> / ' + max + '</span></div>' +
             '<div class="result-pct">' + pct + '%' + diffHtml + '</div>' +
             (metaBits.length ? '<div class="result-meta">' + metaBits.join('　') + '</div>' : '') +
-            '<p class="result-msg">' + msg + '</p>' +
+            '<p class="result-msg">' + msg.replace(/[^。！]+[。！]/g, '<span>$&</span>') + '</p>' +
             '</div>' +
             (nextRound ? '<button class="practice-btn" id="review-next">次の' + nextSize + '問へ（あと' + nextRound + '問）</button>' : '') +
             (readLater ? '<p class="review-later">読解の問題 ' + readLater + '問は、疲れないように次の回に回しました。</p>' : '') +
             (tutorable ? '<button class="practice-btn tt-open' + (nextRound ? ' sub' : '') + '" id="tutor-open"><b>チューター</b><span>間違えた言葉と文型を学んで練習する</span></button>' : '') +
             (missed.length ? '<button class="practice-btn' + (nextRound || tutorable ? ' sub' : '') + '" id="retry-missed">間違えた問題だけ解き直す（' + missed.length + '問）</button>' : '') +
-            '<div class="stat-card" style="margin-top:14px;"><div class="stat-card-title">分野別</div>' + typeRows + '</div>' +
+            '<div class="stat-card"><div class="stat-card-title">分野別</div>' + typeRows + '</div>' +
             libTestReportHtml() +
             '<div class="stat-card"><div class="stat-card-title">間違えた問題</div>' + missedHtml + '</div>' +
             '</div>';
