@@ -47,7 +47,7 @@ It prints `OK` or lists what is missing, and exits with code 1 if anything is. F
 
 **とりちがえた組.** Which word or pattern was taken for which is gathered from every wrong answer (`mixSync` in `app.*.js`; kept in `jlptMix`): the attempts carry the choice taken (`c`), the quizzes their history, the チューター its own (`jlptTutor.c`). Three pairs a day join the チューター's 復習, the most mixed up first, and one mixed up again comes back. They are asked only in sentences whose question has the one as answer and the other among its wrong choices: that the other does not fit there has been checked, and the note says why. So a wrong choice in `grambank` or `wordbank` is best a real pattern or word with a note of its own.
 
-**The sounds of 正月かるた.** `audio/karuta-calls-*.mp3` holds every animal's calls one after another (`CALLS` in `karuta.*.js` says where each begins). They are cut from recordings under free licences; the ground noise was taken out, and most were cut short, tuned up or down and put together. A new call must come from a recording that is CC0 or CC BY, and is listed here; what is CC BY is also named at the foot of the game's first page.
+**The sounds of 正月かるた.** `audio/karuta-calls-*.mp3` holds every animal's calls one after another (`CALLS` in `karuta.*.js` says where each begins). They are cut from recordings under free licences; the ground noise was taken out, and most were cut short, tuned up or down and put together. A new call must come from a recording that is CC0 or CC BY, and is listed here; what is CC BY is also named in 設定 › 使用しているデータ.
 
 | Animal | Recording | By | Licence |
 | --- | --- | --- | --- |
