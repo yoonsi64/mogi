@@ -3145,6 +3145,7 @@
         .home .home-backup { margin: 2px 0 14px; }
         .hm-line { display: flex; align-items: center; gap: 14px; box-sizing: border-box; width: 100%; min-height: 46px; margin: 0; padding: 10px 0; border: 0; border-top: 1px solid var(--kei); border-radius: 0; background: none; font: 0.9rem/1.5 var(--mincho); text-align: left; color: var(--text-main); -webkit-tap-highlight-color: transparent; }
         button.hm-line { cursor: pointer; }
+        .hm-day { margin: 0 0 14px; border-bottom: 1px solid var(--kei); }          /* today, right after the greeting */
         .hm-line:disabled { cursor: default; }
         .hm-line b { flex: none; font-weight: normal; }
         .hm-line > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; color: var(--text-sub); }

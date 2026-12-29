@@ -2839,12 +2839,12 @@
         var rvToday = todaysReview();
         var last = leftOff();
 
-        // Home, top to bottom: the greeting, the garden, under it like the label of a picture the days left and a quote, a line of
-        // advice, today, a row of tools (模擬試験 opens its panel below the row), today's word. The books are in 学ぶ › 教材 (showLibrary).
-        // Under today, 続きから when something was left in the middle in a book. Without a plan (合格への道) also 今日の復習 and making a plan.
+        // Home, top to bottom: the greeting, today, the garden, under it like the label of a picture the days left and a quote, a line of
+        // advice, a row of tools (模擬試験 opens its panel below the row), today's word. The books are in 学ぶ › 教材 (showLibrary).
+        // Under the advice, 続きから when something was left in the middle in a book. Without a plan (合格への道) also 今日の復習 and making a plan.
         var first = LIBRARIES[0], rvDone = rvToday.ids.length && !rvToday.remaining.length, goLeft = Math.max(0, dailyGoal - todayRec.answered);
-        var rows = '<div class="hm-line" id="home-goal"><b>今日の目標</b><span class="say">' + (goLeft ? 'あと ' + goLeft + ' 問' : '達成') + '</span><span class="hm-bar"><i style="width:' + Math.min(100, Math.round(todayRec.answered / dailyGoal * 100)) + '%"></i></span><i>' + todayRec.answered + ' / ' + dailyGoal + '</i></div>' +
-            (rvToday.ids.length ? '<button class="hm-line" id="home-review"' + (rvDone && !rvToday.more ? ' disabled' : '') + '><b>今日の復習</b><span></span><i>' +
+        var dayRow = '<div class="hm-line" id="home-goal"><b>今日の目標</b><span class="say">' + (goLeft ? 'あと ' + goLeft + ' 問' : '達成') + '</span><span class="hm-bar"><i style="width:' + Math.min(100, Math.round(todayRec.answered / dailyGoal * 100)) + '%"></i></span><i>' + todayRec.answered + ' / ' + dailyGoal + '</i></div>';
+        var rows = (rvToday.ids.length ? '<button class="hm-line" id="home-review"' + (rvDone && !rvToday.more ? ' disabled' : '') + '><b>今日の復習</b><span></span><i>' +
                 (rvDone ? '完了' + (rvToday.more ? '・もう1回分' : '') : rvToday.done + ' / ' + rvToday.ids.length + '問') + '</i>' + (rvDone && !rvToday.more ? '' : '<u>›</u>') + '</button>' : '') +
             (last ? '<button class="hm-line" id="home-resume"><b>続きから</b><span>' + escapeHtml(last.say) + '</span><i>' + last.n + '</i><u>›</u></button>'
                 : first ? '<button class="hm-line" id="home-start"><b>教材を選ぶ</b><span></span><u>›</u></button>' : '');
@@ -2853,6 +2853,7 @@
 
         var html = '<div class="home">' +
             '<div class="home-hello" id="home-hello">' + escapeHtml(greetingWords()) + '</div>' +
+            '<div class="hm-lines hm-day" id="home-day">' + dayRow + '</div>' +
             gardenSlotHtml() +
             examLabelHtml() +
             '<div class="hm-lines" id="home-rows">' + rows + '</div>' +
