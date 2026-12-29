@@ -12978,10 +12978,14 @@
     // ---------- The box of a passage ----------
     // A vertical text is scrolled sideways inside its box; the box fades at the side where more text is (vFade). One with an A and a B
     // (統合理解) is two boxes, one under the other, each scrolled by itself.
+    // a letter in a box, as a picture (24 × 24): text in a box stands a little off its middle, by another amount in every typeface; here each letter is
+    // an outline (Noto Sans / Serif CJK JP) set in the middle by its own ink
+    var KBOX = {"ア": "M18.53 6.9 17.3 5.75C17.01 5.85 16.15 5.89 15.72 5.89C14.9 5.89 8.33 5.89 7.37 5.89C6.71 5.89 6.06 5.83 5.47 5.74V7.89C6.2 7.83 6.71 7.78 7.37 7.78C8.33 7.78 14.51 7.78 15.44 7.78C15.04 8.54 13.83 9.91 12.59 10.67L14.2 11.95C15.72 10.87 17.19 8.92 17.92 7.71C18.06 7.47 18.36 7.1 18.53 6.9ZM12.2 8.99H9.95C10.03 9.49 10.06 9.91 10.06 10.39C10.06 12.93 9.69 14.57 7.72 15.94C7.15 16.36 6.59 16.62 6.09 16.79L7.91 18.26C12.12 16 12.2 12.84 12.2 8.99Z", "イ": "M5.59 11.91 6.57 13.87C8.47 13.31 10.44 12.47 12.04 11.64V16.6C12.04 17.28 11.98 18.25 11.93 18.63H14.38C14.27 18.24 14.24 17.28 14.24 16.6V10.33C15.74 9.34 17.23 8.13 18.41 6.97L16.74 5.37C15.73 6.6 13.96 8.15 12.36 9.14C10.64 10.19 8.37 11.2 5.59 11.91Z", "ウ": "M18.19 8.5 16.84 7.68C16.58 7.77 16.21 7.85 15.56 7.85H12.86V6.65C12.86 6.22 12.89 5.89 12.97 5.23H10.58C10.69 5.89 10.71 6.22 10.71 6.65V7.85H7.39C6.8 7.85 6.33 7.83 5.81 7.77C5.87 8.14 5.89 8.76 5.89 9.1C5.89 9.68 5.89 11.29 5.89 11.78C5.89 12.2 5.85 12.7 5.81 13.09H7.95C7.92 12.78 7.9 12.29 7.9 11.94C7.9 11.46 7.9 10.22 7.9 9.68H15.59C15.4 11.05 15 12.53 14.21 13.66C13.34 14.91 11.98 15.83 10.69 16.31C10.05 16.56 9.2 16.79 8.5 16.91L10.12 18.77C12.88 18.06 15.2 16.42 16.44 14.12C17.2 12.71 17.62 11.23 17.88 9.74C17.94 9.43 18.07 8.84 18.19 8.5Z", "エ": "M5.4 15.01V17.25C5.92 17.19 6.47 17.18 6.93 17.18H17.15C17.5 17.18 18.15 17.19 18.6 17.25V15.01C18.2 15.07 17.7 15.13 17.15 15.13H13.04V8.81H16.31C16.76 8.81 17.3 8.84 17.77 8.87V6.75C17.32 6.79 16.77 6.84 16.31 6.84H7.88C7.44 6.84 6.81 6.81 6.4 6.75V8.87C6.79 8.84 7.46 8.81 7.88 8.81H10.87V15.13H6.93C6.45 15.13 5.89 15.08 5.4 15.01Z", "A": "M11.39 7.19 13.48 13.61H9.34ZM12.92 18.63H18.35V18.07L16.79 17.93L12.52 5.37H11.35L7.19 17.89L5.65 18.07V18.63H9.7V18.07L7.97 17.88L9.16 14.19H13.67L14.88 17.89L12.92 18.07Z", "B": "M6.71 5.97 8.51 6.11C8.54 7.91 8.54 9.7 8.54 11.5V12.38C8.54 14.23 8.54 16.07 8.51 17.87L6.71 18.03V18.59H12.02C15.92 18.59 17.29 16.84 17.29 14.99C17.29 13.24 16.12 11.95 13.26 11.62C15.67 11.17 16.59 9.93 16.59 8.53C16.59 6.69 15.26 5.41 12.22 5.41H6.71ZM10.38 12.02H11.6C14.23 12.02 15.4 13.03 15.4 15.01C15.4 16.93 14.11 17.98 11.89 17.98H10.43C10.38 16.14 10.38 14.25 10.38 12.02ZM10.43 6.04H11.69C13.91 6.04 14.79 6.98 14.79 8.56C14.79 10.38 13.66 11.44 11.42 11.44H10.38C10.38 9.59 10.38 7.81 10.43 6.04Z", "C": "M13.39 18.89C14.88 18.89 16.12 18.59 17.31 17.87V14.93H16.46L15.82 17.78C15.13 18.12 14.41 18.26 13.62 18.26C10.78 18.26 8.69 16.1 8.69 12.02C8.69 7.95 10.78 5.75 13.67 5.75C14.43 5.75 15.06 5.88 15.71 6.19L16.32 9.07H17.18L17.15 6.11C16 5.43 14.9 5.11 13.39 5.11C9.59 5.11 6.69 7.72 6.69 12.05C6.69 16.39 9.48 18.89 13.39 18.89Z", "D": "M5.97 5.97 7.77 6.11C7.81 7.91 7.81 9.73 7.81 11.62V12.14C7.81 14.25 7.81 16.09 7.77 17.87L5.97 18.03V18.59H11.17C15.44 18.59 18.03 16.07 18.03 12C18.03 7.82 15.56 5.41 11.44 5.41H5.97ZM9.7 17.98C9.68 16.14 9.68 14.29 9.68 12.14V11.62C9.68 9.7 9.68 7.86 9.7 6.04H11.21C14.32 6.04 16.07 8.11 16.07 12C16.07 15.73 14.34 17.98 11.05 17.98Z"};
+    function kbox(ch) { return '<svg class="kb" viewBox="0 0 24 24" role="img" aria-label="' + ch + '"><rect x=".75" y=".75" width="22.5" height="22.5" rx="3.5"/><path d="' + KBOX[ch] + '"/></svg>'; }
     // the A, B, C over its parts: the letter in a box (.ab-box); a label in words (相談者：) stays as it is
     function abBoxes(html) {
         return html.replace(/<p class="(ab-label|notice-h(?: ab-doc)?)">\s*(?:<span class="upright">)?\s*([A-DＡ-Ｄ])\s*(?:<\/span>)?\s*<\/p>/g, function(m, cls, c) {
-            return '<p class="' + cls + ' ab-box"><span>' + c.normalize('NFKC') + '</span></p>';
+            return '<p class="' + cls + ' ab-box">' + kbox(c.normalize('NFKC')) + '</p>';
         });
     }
     function readingBoxHtml(html, vertical, lined) {
@@ -17080,8 +17084,9 @@
     }
     function tutorRShow(box, X) {          // the text on the screen: the four sentences underlined and numbered, the words with a note, the lines counted
         var rb = box.querySelector('.reading-rows') || box.querySelector('.reading-box');
-        if (X.lines) markSpans(rb, X.lines, function(k, first) { var u = document.createElement('u'); u.className = 'tt-seg'; u.setAttribute('data-k', k); if (first) u.setAttribute('data-n', TT_KANA[k]); return u; });
+        if (X.lines) markSpans(rb, X.lines, function(k, first) { var u = document.createElement('u'); u.className = 'tt-seg'; u.setAttribute('data-k', k); if (first) u.className += ' tt-s1'; return u; });
         else markReadEx(box, X.ex.hl);
+        box.querySelectorAll('.tt-s1').forEach(function(u) { u.insertAdjacentHTML('afterbegin', kbox(TT_KANA[+u.getAttribute('data-k')])); });
         bindFootnotes();
         var w = box.querySelector('.tt-whole'); if (w) w.addEventListener('toggle', refreshLineNumbers);
         if (box.querySelector('.reading-box.vertical')) setTimeout(function() { verticalBoxes(box); }, 0);
@@ -17093,8 +17098,8 @@
     }
     function tutorRExplain(t, X, ok, pickK, foot) {
         var rk = X.opts.map(function(o) { return !!o.ok; }).indexOf(true), q = findQuestion(t.qid);
-        var mine = function(h) { return ok || !(pickK >= 0) ? '' : kaPart('あなたの答え', '<div class="ka-o"><span class="ka-on">' + (X.lines ? '<span class="tt-kn">' + TT_KANA[pickK] + '</span>' : CIRCLED[pickK]) + '</span><span class="ka-ot"><span class="ka-ow gx-ext">' + h + '</span></span></div>', 'ka-my'); };
-        if (X.lines) return kaCard(kaTop(ok) + kaAns('<span class="tt-kn">' + TT_KANA[rk] + '</span>', escapeHtml(X.opts[rk].full)) + kaWhy(escapeHtml(X.ex.why)) + mine(escapeHtml(X.opts[pickK >= 0 ? pickK : 0].html)) + foot);
+        var mine = function(h) { return ok || !(pickK >= 0) ? '' : kaPart('あなたの答え', '<div class="ka-o"><span class="ka-on">' + (X.lines ? kbox(TT_KANA[pickK]) : CIRCLED[pickK]) + '</span><span class="ka-ot"><span class="ka-ow gx-ext">' + h + '</span></span></div>', 'ka-my'); };
+        if (X.lines) return kaCard(kaTop(ok) + kaAns(kbox(TT_KANA[rk]), escapeHtml(X.opts[rk].full)) + kaWhy(escapeHtml(X.ex.why)) + mine(escapeHtml(X.opts[pickK >= 0 ? pickK : 0].html)) + foot);
         return kaCard(kaTop(ok) + kaAns(CIRCLED[rk], TRAP[X.kd][0]) + kaWhy(escapeHtml(X.note)) + kaPart('この問いの答え', '<div class="gx-ext">' + escapeHtml(plainWord(q.options[q.correct])) + '</div>') + mine(X.opts[pickK >= 0 ? pickK : 0].html.replace(/<small>.*/, '').replace(/<\/?b>/g, '')) + foot);
     }
     // ----- 3: the exercises
@@ -17268,7 +17273,7 @@
                 '<div class="tt-err2" hidden><div class="direction-box">「' + escapeHtml(E2.wrong) + '」のところに入るのに、最もよいものを選びなさい。</div><div class="options">' +
                 E2.fix.map(function(o, k) { return '<button class="option-btn" data-f="' + k + '"><span class="option-prefix">' + CIRCLED[k] + '</span><span class="option-text">' + escapeHtml(o) + '</span></button>'; }).join('') + '</div></div>';
         } else body = (X.read ? X.pre + X.prompt : '<div class="sentence"><span class="sentence-text tt-prompt" id="tt-prompt">' + X.prompt + '</span></div>') + '<div class="options' + (X.read ? ' tt-ropt' : '') + '">' + X.opts.map(function(o, k) {
-            return '<button class="option-btn" data-k="' + k + '"><span class="option-prefix' + (X.lines ? ' tt-kn' : '') + '">' + (X.lines ? TT_KANA : CIRCLED)[k] + '</span><span class="option-text">' + o.html + '</span></button>';
+            return '<button class="option-btn" data-k="' + k + '"><span class="option-prefix">' + (X.lines ? kbox(TT_KANA[k]) : CIRCLED[k]) + '</span><span class="option-text">' + o.html + '</span></button>';
         }).join('') + '</div>';
         var head = headF(), noRd = X.fmt === 'read' || (X.q && (X.q.type === 'Kanji Reading'));
         var box = tutorBox('<div class="question-card tt-q' + (X.fmt === 'read' ? ' tt-nofuri' : noRd ? ' tt-reading' : '') + '">' + head + body + '<div class="feedback" id="tt-fb"></div><div id="tt-ex"></div></div>', tutorFoot('tt-go', '次へ', 0, 0, true));

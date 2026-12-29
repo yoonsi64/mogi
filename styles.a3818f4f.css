@@ -5281,8 +5281,8 @@ html.dark #quiz-footer #next-btn, html.dark .gx-qz-footer .gx-next, html.dark .m
 .reading-box.passage-lined:not(.vertical) p.ab-label ~ p.ab-label, .reading-box.passage-lined .notice p.ab-doc { margin-right: -24px; }
 /* the letter over a part of a text, A | B | C: in a box, upright in a vertical text too */
 .reading-box p.ab-box { margin-bottom: 0.45em; line-height: 1.6; } .reading-box.vertical p.ab-box { margin: 0 0 0 0.35em; }
-.reading-box .ab-box > span { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 1.5em; height: 1.5em; border: 1.3px solid currentColor; border-radius: 2px;
-    writing-mode: horizontal-tb; -webkit-writing-mode: horizontal-tb; text-indent: 0; font: normal 1em/1 var(--mincho); color: var(--text-main); }
+.kb { flex: none; display: inline-block; width: 24px; height: 24px; fill: currentColor; } .kb rect { fill: none; stroke: currentColor; stroke-width: 1.3; }
+.reading-box .ab-box .kb { display: block; width: 1.5em; height: 1.5em; color: var(--text-main); }
 
 /* ===== The buttons, all in the look of つぎへ (.tt-foot; README › How a list page looks): words in 明朝 in the deep blue on hairlines. No filled boxes. What belongs to
    the name (how many) stands small beside it; a second button is the same strip in the colour of the text, with a hairline between the two. ===== */
@@ -5358,7 +5358,7 @@ html.dark .practice-btn, html.dark .check-btn, html.dark .reset-btn, html.dark #
 .tt-exc { padding-bottom: 12px; } .tt-exb { font-family: var(--reading-font, var(--mincho, serif)); line-height: 1.95; } .tt-exb * { font-family: inherit; } .tt-rdots { color: var(--text-sub); }
 .tt-whole { border-bottom: 1px solid var(--kei); } .tt-whole > summary::-webkit-details-marker { display: none; }
 .tt-ropt .option-text b { display: block; font-weight: bold; } .tt-ropt .option-text small { display: block; font-size: .82rem; line-height: 1.5; color: var(--text-sub); }
-.reading-box .tt-seg[data-n]::before { content: attr(data-n); margin-right: 5px; text-decoration: none; }
-.reading-box .tt-seg[data-n]::before, .tt-kn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 1.45em; height: 1.45em; border: 1px solid currentColor; border-radius: 4px; font: bold .74rem/1 var(--sans, sans-serif); text-indent: 0; color: var(--ai); }
-.option-prefix.tt-kn { flex: none; min-width: 0; width: 24px; height: 24px; padding: 0; border-right: 1px solid currentColor !important; font-size: .9rem; } .ka-ans .tt-kn { width: 24px; height: 24px; font-size: .9rem; transform: translateY(-2px); } .ka-on .tt-kn { color: var(--text-sub); }
+/* (ア–エ in the text: in the middle of the line, across or down; before a choice and in the 解説: level with the first line) */
+.tt-seg .kb { width: 1.16em; height: 1.16em; margin-right: 5px; vertical-align: -.2em; color: var(--ai); } .vertical .tt-seg .kb { margin: 0 0 4px; vertical-align: middle; }
+.option-prefix .kb { color: var(--ai); } .ka-n .kb, .ka-on .kb { display: block; } .ka-n .kb { transform: translateY(5px); } .ka-on .kb { width: 21px; height: 21px; transform: translateY(4px); }
 .reading-box .tt-seg { text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--ai) 60%, transparent); } .reading-box .tt-seg.tt-was { text-decoration-color: var(--kei); }
