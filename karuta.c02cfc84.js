@@ -7,7 +7,7 @@
 // Kept in jlptKaruta: { v: 2, y: { 2027: { g: games, w: { tanuki: games won … }, p: { the same, won in 稽古 } } }, miss: { card id: times lost }, deck, opp }.
 // Pictures (made by script, not photographs): art/tatami, paper, byobu (a gold screen with pine and plum), mizuhiki (mizugold: for a win over the last one), mochi (鏡餅 from the front), mochis (the same in 40 views,
 // 9 degrees apart, 8 in a row: it is turned with the finger) kagami (small, for ホーム) and kao (the four animals'
-// faces, in wool; kao2: six more moods). The last five were path traced. The cards are HTML over them. Sounds: audio/karuta-calls, every animal's calls one after another (CALLS says where each
+// faces, in wool; kao2: six more moods). The last five were path traced. The cards are HTML over them. Sounds: audio/karuta-calls, every animal's calls one after another, the hawk's in audio/karuta-hawk (CALLS says where each
 // begins; cut from real recordings, see README › The sounds of 正月かるた), and audio/karuta-koto, the music (made by script). Calls follow 設定 › 効果音, the music has its own button (S.mu).
 window.MogiKaruta = (function() {
     var KEY = 'jlptKaruta', FIELD = 12, READ = 10, SLOW = 0.85,          // SLOW: the cards are read at this part of the speed chosen in 設定 (they are short), and written out and waited for to match
@@ -249,7 +249,7 @@ window.MogiKaruta = (function() {
     }
 
     // ----- the animals' calls and the music -----
-    var CALLS = {'tanuki':{'hello':[0.12,1.33],'got':[1.57,0.95],'lost':[2.64,0.836],'slip':[3.596,0.64],'doze':[4.356,2.739],'laugh':[7.215,1.15],'corner':[8.485,0.875],'win':[9.479,2.05],'lose':[11.649,1.66],'got2':[13.429,1.05],'lost2':[14.599,0.761]},'neko':{'hello':[15.48,0.927],'got':[16.528,0.915],'lost':[17.563,1.323],'slip':[19.006,0.484],'doze':[19.61,2.85],'laugh':[22.58,1.016],'corner':[23.716,1.004],'win':[24.84,2.7],'lose':[27.66,1.32],'got2':[29.1,0.939],'lost2':[30.158,0.812]},'kitsune':{'hello':[31.09,0.696],'got':[31.907,0.593],'lost':[32.619,0.576],'slip':[33.315,0.291],'doze':[33.726,1.0],'laugh':[34.846,0.976],'corner':[35.943,0.709],'win':[36.772,1.59],'lose':[38.481,1.24],'got2':[39.841,0.38],'lost2':[40.342,0.714]},'tsuru':{'hello':[41.176,0.96],'got':[42.256,0.685],'lost':[43.061,0.428],'slip':[43.609,0.63],'doze':[44.359,1.119],'laugh':[45.598,0.804],'corner':[46.522,0.617],'win':[47.259,1.39],'lose':[48.769,1.537],'got2':[50.426,0.69],'lost2':[51.236,0.439]},'taka':{'hello':[51.794,1.28],'got':[53.194,0.715],'lost':[54.029,0.685],'slip':[54.834,0.55],'doze':[55.504,0.867],'laugh':[56.491,1.064],'corner':[57.675,0.968],'win':[58.763,2.093],'lose':[60.976,0.68],'got2':[61.776,0.747],'lost2':[62.644,0.344]},'hoou':{'hello':[63.107,1.14],'got':[64.368,0.95],'lost':[65.438,0.92],'slip':[66.478,0.79],'doze':[67.388,1.04],'laugh':[68.548,1.14],'corner':[69.809,1.12],'win':[71.049,2.32],'lose':[73.489,1.74],'got2':[75.349,0.86],'lost2':[76.33,0.94]}}, SN = { b: {}, w: {} };
+    var CALLS = {'tanuki':{'hello':[0.12,1.33],'got':[1.57,0.95],'lost':[2.64,0.836],'slip':[3.596,0.64],'doze':[4.356,2.739],'laugh':[7.215,1.15],'corner':[8.485,0.875],'win':[9.479,2.05],'lose':[11.649,1.66],'got2':[13.429,1.05],'lost2':[14.599,0.761]},'neko':{'hello':[15.48,0.927],'got':[16.528,0.915],'lost':[17.563,1.323],'slip':[19.006,0.484],'doze':[19.61,2.85],'laugh':[22.58,1.016],'corner':[23.716,1.004],'win':[24.84,2.7],'lose':[27.66,1.32],'got2':[29.1,0.939],'lost2':[30.158,0.812]},'kitsune':{'hello':[31.09,0.696],'got':[31.907,0.593],'lost':[32.619,0.576],'slip':[33.315,0.291],'doze':[33.726,1.0],'laugh':[34.846,0.976],'corner':[35.943,0.709],'win':[36.772,1.59],'lose':[38.481,1.24],'got2':[39.841,0.38],'lost2':[40.342,0.714]},'tsuru':{'hello':[41.176,0.96],'got':[42.256,0.685],'lost':[43.061,0.428],'slip':[43.609,0.63],'doze':[44.359,1.119],'laugh':[45.598,0.804],'corner':[46.522,0.617],'win':[47.259,1.39],'lose':[48.769,1.537],'got2':[50.426,0.69],'lost2':[51.236,0.439]},'taka':{'hello':[0.12,1.229],'got':[1.469,0.929],'lost':[2.518,0.823],'slip':[3.461,0.577],'doze':[4.159,1.133],'laugh':[5.412,0.953],'corner':[6.485,1.042],'win':[7.646,2.175],'lose':[9.942,1.75],'got2':[11.812,0.709],'lost2':[12.642,0.657]},'hoou':{'hello':[51.794,1.14],'got':[53.055,0.95],'lost':[54.125,0.92],'slip':[55.165,0.79],'doze':[56.075,1.04],'laugh':[57.235,1.14],'corner':[58.496,1.12],'win':[59.736,2.32],'lose':[62.176,1.74],'got2':[64.036,0.86],'lost2':[65.017,0.94]}}, SN = { b: {}, w: {} };
     function sound(n, url, then) {          // a sound file, fetched and decoded once
         if (SN.b[n]) { then(SN.b[n]); return; } if (SN.w[n]) { SN.w[n].push(then); return; }
         var c = omkCtx(true); if (!c || !window.fetch) return; SN.w[n] = [then];
@@ -257,7 +257,7 @@ window.MogiKaruta = (function() {
     }
     function call(o, k, v) {          // (a little higher or lower each time)
         try {
-            var c = omkCtx(), b = SN.b.calls, p = CALLS[o.id][Math.random() < 0.5 && CALLS[o.id][k + '2'] ? k + '2' : k]; if (!c || !b || !p) return; hushCall(); var s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = 0.95 + Math.random() * 0.11; g.gain.value = v || 0.8; s.connect(g); g.connect(c.destination); s.start(0, Math.max(0, p[0] - 0.01), p[1] + 0.05); SN.c = [s, g];
+            var c = omkCtx(), b = SN.b[o.id === 'taka' ? 'taka' : 'calls'], p = CALLS[o.id][Math.random() < 0.5 && CALLS[o.id][k + '2'] ? k + '2' : k]; if (!c || !b || !p) return; hushCall(); var s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = 0.95 + Math.random() * 0.11; g.gain.value = v || 0.8; s.connect(g); g.connect(c.destination); s.start(0, Math.max(0, p[0] - 0.01), p[1] + 0.05); SN.c = [s, g];
         } catch (e) {}
     }
     function hushCall() { try { if (SN.c) { var c = omkCtx(true); SN.c[1].gain.setTargetAtTime(0, c.currentTime, 0.04); SN.c[0].stop(c.currentTime + 0.2); } } catch (e) {} SN.c = null; }
@@ -369,7 +369,7 @@ window.MogiKaruta = (function() {
             document.addEventListener('visibilitychange', function() { if (!isOn() || !G || G.over) return; if (document.hidden) { hush(); voiceStop0(); G.away = 1; } else if (G.away) { G.away = 0; if (G.stage === 'learn') learn(); else if (G.stage === 'read') read(true); else if (G.stage === 'between') next(); } });
         }
         view.classList.add('on'); document.body.classList.add('kr-on'); kaPaper(); setup();
-        musicBtn(); SN.v = 0.18; music(); if (getSetting('omikujiSound', true)) sound('calls', 'audio/karuta-calls-560c2212.mp3', function() {}); (new Image()).src = 'art/kao3-5fe20b1c.webp'; (new Image()).src = 'art/kao2-27e41d63.webp';
+        musicBtn(); SN.v = 0.18; music(); if (getSetting('omikujiSound', true)) { sound('calls', 'audio/karuta-calls-a15a950a.mp3', function() {}); sound('taka', 'audio/karuta-hawk-096b0596.mp3', function() {}); } (new Image()).src = 'art/kao3-5fe20b1c.webp'; (new Image()).src = 'art/kao2-27e41d63.webp';
     }
     function isOn() { return !!(view && view.classList.contains('on')); }
     function voiceStop0() { try { speechSession++; window.speechSynthesis.cancel(); } catch (e) {} }
