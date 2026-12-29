@@ -12805,7 +12805,7 @@
     function trapTag(id, k) { var t = trapOf(id, k); return t ? '<span class="ka-tr">' + TRAP[t][0] + '</span>' : ''; }
     // which trap catches you: every wrong 読解 answer the app knows (the attempts, the answers kept of the 教材 and of 誤答ノート, the 模擬試験), each
     // choice counted once, against how often a choice of that kind stood before you. { n: wrong answers with a kind, got, seen, rate, top }
-    var trapMemo = { k: '' };
+    var trapMemo = { k: '' }, TRAP_MIN = 60;
     function readTraps() {
         var key = attemptLog.length + '|' + (attemptLog.length ? attemptLog[attemptLog.length - 1].t : 0) + '|' + mockEnds();
         if (trapMemo.k === key) return trapMemo.v;
@@ -12824,9 +12824,8 @@
             var x = mockStore[lib.id]; if (!x || !x.done || !x.a) return;
             mockItems(lib.id).forEach(function(it) { var v = x.a[it.key]; if (it.q.type !== 'Comprehension' || v === undefined) return; asked(it.q); if (v !== it.correct) took(it.q, v); });
         });
-        // (a kind met seldom is drawn toward the average of all, so that three misses in twenty do not count for more than forty in four hundred)
-        var ks = Object.keys(V.seen), S = 0, all; ks.forEach(function(t) { S += V.seen[t]; }); all = S ? V.n / S : 0;
-        ks.forEach(function(t) { V.rate[t] = ((V.got[t] || 0) + 60 * all) / (V.seen[t] + 60); });
+        var ks = Object.keys(V.seen).filter(function(t) { return V.seen[t] >= TRAP_MIN; });          // (a kind met less often has no rate yet: three misses in twenty say little)
+        ks.forEach(function(t) { V.rate[t] = (V.got[t] || 0) / V.seen[t]; });
         if (V.n >= 8) V.top = ks.filter(function(t) { return t !== 'j' && V.got[t] >= 3; }).sort(function(x, y) { return V.rate[y] - V.rate[x]; })[0] || '';
         trapMemo = { k: key, v: V };
         return V;
@@ -12868,7 +12867,7 @@
         var walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, null);
         for (var n = walk.nextNode(); n; n = walk.nextNode()) {
             if (n.parentNode.closest('rt, rp')) continue;
-            for (var i = 0; i < n.nodeValue.length; i++) { if (/[\s|]/.test(n.nodeValue[i])) continue; text += n.nodeValue[i]; map.push([n, i]); }
+            for (var i = 0; i < n.nodeValue.length; i++) { if (/[\s|\u2060]/.test(n.nodeValue[i])) continue; text += n.nodeValue[i]; map.push([n, i]); }
         }
         var segs = [], used = [];
         spans.forEach(function(h, hk) {
@@ -17086,7 +17085,7 @@
         var rb = box.querySelector('.reading-rows') || box.querySelector('.reading-box');
         if (X.lines) markSpans(rb, X.lines, function(k, first) { var u = document.createElement('u'); u.className = 'tt-seg'; u.setAttribute('data-k', k); if (first) u.className += ' tt-s1'; return u; });
         else markReadEx(box, X.ex.hl);
-        box.querySelectorAll('.tt-s1').forEach(function(u) { u.insertAdjacentHTML('afterbegin', kbox(TT_KANA[+u.getAttribute('data-k')])); });
+        box.querySelectorAll('.tt-s1').forEach(function(u) { var rb = u.closest('ruby'); (rb || u).insertAdjacentHTML(rb ? 'beforebegin' : 'afterbegin', kbox(TT_KANA[+u.getAttribute('data-k')]) + '\u2060'); });          // (U+2060: no line break between the box and its sentence)
         bindFootnotes();
         var w = box.querySelector('.tt-whole'); if (w) w.addEventListener('toggle', refreshLineNumbers);
         if (box.querySelector('.reading-box.vertical')) setTimeout(function() { verticalBoxes(box); }, 0);
