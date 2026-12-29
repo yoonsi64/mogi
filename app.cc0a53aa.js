@@ -788,9 +788,11 @@
         if (sky) GD_TSUKIMI[y] = day.getTime();
         return day;
     }
+    // what a label calls it: until the 31st the days of お正月 are still 年の瀬, as on the opening screen
+    function gdEventName(ev) { return ev === 'shogatsu' && new Date().getMonth() === 11 ? '年の瀬' : GD_EVENTS[ev]; }
     function gdEventFor(now) {
         var m = now.getMonth() + 1, d = now.getDate(), md = m * 100 + d;
-        if (md >= 1229 || md <= 107) return 'shogatsu';
+        if (md >= 1228 || md <= 107) return 'shogatsu';          // (from the 28th: 門松 put up on the 29th, 二重苦, or on the 31st, 一夜飾り, are bad luck)
         if (md >= 201 && md <= 203) return 'setsubun';
         if (md >= 220 && md <= 303) return 'hinamatsuri';
         if (md >= 420 && md <= 505) return 'kodomo';
@@ -1164,7 +1166,7 @@
         var s = gdState();
         GD.el.querySelector('.gd-info').innerHTML = gdCardInfoHtml(s);
         if (onHomeNow()) skyRecordState(s);
-        GD.el.querySelector('.gd-tag').textContent = GD_SEASON[s.season] + '・' + GD_LIGHT[s.light] + (s.weather && s.weather !== 'clear' ? '・' + GD_WEATHER[s.weather] : '') + (s.event ? '・' + GD_EVENTS[s.event] : '') + (s.fireworks ? '・花火' : '');
+        GD.el.querySelector('.gd-tag').textContent = GD_SEASON[s.season] + '・' + GD_LIGHT[s.light] + (s.weather && s.weather !== 'clear' ? '・' + GD_WEATHER[s.weather] : '') + (s.event ? '・' + gdEventName(s.event) : '') + (s.fireworks ? '・花火' : '');
         var o = { stage: s.stage, season: s.season, light: s.light, event: s.event, weather: s.weather, fireworks: s.fireworks, date: new Date(), quality: 'card', animate: true, weeds: gdWeeds(),
                   onCue: function(name, info) { if (name === 'rare' && GD.el && GD.el.isConnected && onHomeNow()) rareRecord(GD.ctrlWorld || worldActive(), info, false); } };
         gdPlayOpts(o, false);
@@ -1453,7 +1455,7 @@
     }
     function gdRenderView() {
         var w = gdViewWorld(), s = gdState(w), o = gdViewOpts(s), shown = o.stage, dev = !!GD.devMode, E = gdEngineFor(w);
-        GD.view.querySelector('.gd-top-title small').textContent = GD_SEASON[o.season] + '・' + GD_LIGHT[o.light] + (o.weather && o.weather !== 'clear' ? '・' + GD_WEATHER[o.weather] : '') + (o.event ? '・' + GD_EVENTS[o.event] : '');
+        GD.view.querySelector('.gd-top-title small').textContent = GD_SEASON[o.season] + '・' + GD_LIGHT[o.light] + (o.weather && o.weather !== 'clear' ? '・' + GD_WEATHER[o.weather] : '') + (o.event ? '・' + gdEventName(o.event) : '');
         GD.view.querySelector('.gd-top-name').textContent = gdWorld(w).title;
         GD.view.querySelector('.gd-list-title').textContent = gdWorld(w).k + 'の歩み';
         GD.view.querySelector('.gd-back button').textContent = 'いまの' + gdWorld(w).k + 'に戻る';
@@ -1962,7 +1964,7 @@
         var fxf = f.xf; o.onReady = function() { gdXfOff(fxf, 650); };
         f.ctrl = gdEngineFor(w).mount(box, o);
         f.el.querySelector('.gfv-title').textContent = gdWorld(w).title + '　' + GD_SEASON[o.season] + '・' + GD_LIGHT[o.light] +
-            (o.weather && o.weather !== 'clear' ? '・' + GD_WEATHER[o.weather] : '') + (o.event ? '・' + GD_EVENTS[o.event] : '');
+            (o.weather && o.weather !== 'clear' ? '・' + GD_WEATHER[o.weather] : '') + (o.event ? '・' + gdEventName(o.event) : '');
     }
     function fullDrawBar() {
         var ws = GD.full.el.querySelector('.gfv-world');
@@ -7839,7 +7841,7 @@
         wagaraPick();
         sceneStart();
     }
-    // 学習 (カード・書いて覚える): a 和柄 behind the whole session; a new one each time you start from the 単語帳
+    // 学習 (カード・書いて覚える): the day's 和柄 behind the whole session
     function learnBg() {
         var v = document.getElementById('flash-view');
         if (!v.classList.contains('learn') || !v.classList.contains('active')) wagaraPick();
@@ -7857,9 +7859,7 @@
     function wagaraPick() {
         var v = document.getElementById('flash-view');
         if (!v) return;
-        var last = getSetting('wgLast', ''), pool = WAGARA.filter(function(w) { return w[0] !== last; });
-        var w = pool[Math.floor(Math.random() * pool.length)], ink = WAGARA_INKS[Math.floor(Math.random() * WAGARA_INKS.length)];
-        setSetting('wgLast', w[0]);
+        var c = crestOf(parseYmd(getTodayDateString())), w = c.w, ink = c.ink;          // the day's pattern in the day's colour, as on ホーム and the 解説 (never a flower of another season)
         var dark = document.documentElement.classList.contains('dark');
         var bg = dark ? '#1c1f26' : '#f3ecdc';
         var fg = dark ? wgMix(wgMix('#ffffff', ink, 0.55), bg, w[4] === 'fill' ? 0.16 : 0.24) : wgMix(ink, bg, w[4] === 'fill' ? 0.17 : 0.3);

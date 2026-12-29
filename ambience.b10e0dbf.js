@@ -8113,13 +8113,13 @@ function skyCSS() {
   var s = document.createElement('style');
   s.textContent = '.mogisky{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;border-radius:inherit}' +
     '.mogisky canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}' +
-    '.mogisky-lab{position:absolute;max-width:240px;padding:9px 12px 10px;border-radius:10px;background:rgba(14,18,34,0.72);color:#f2efe6;' +
+    '.mogisky-lab{position:absolute;max-width:240px;padding:9px 12px 10px;border-radius:4px;background:rgba(14,18,34,0.72);color:#f2efe6;' +
     'box-shadow:0 4px 18px rgba(0,0,0,0.3);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none;opacity:0;transform:translateY(4px);' +
     'transition:opacity .35s ease,transform .35s ease;font:12px/1.55 system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK JP","Noto Sans JP",sans-serif;border:1px solid rgba(255,240,210,0.16)}' +
     '.mogisky-lab.on{opacity:1;transform:none}.mogisky-lab b{display:block;font:600 15px/1.35 "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif;letter-spacing:.04em;color:#fff6e2}' +
     '.mogisky-lab i{display:block;font-style:normal;font-size:10.5px;opacity:.7;margin:1px 0 4px}' +
     '.mogisky-day .mogisky-lab{background:rgba(255,255,255,0.78);color:#27324a;border-color:rgba(40,60,90,0.12)}.mogisky-day .mogisky-lab b{color:#1d2a44}' +
-    '.mogisky-msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:3px 10px;border-radius:99px;white-space:nowrap;pointer-events:none;' +
+    '.mogisky-msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:3px 10px;border-radius:4px;white-space:nowrap;pointer-events:none;' +
     'background:rgba(255,255,255,0.32);color:#2c3e5c;font:500 11px/1.4 "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;letter-spacing:.08em;transition:opacity .6s}' +
     '.mogisky-x{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(10,14,30,0.42);color:#fff;font:20px/36px system-ui,sans-serif;' +
     'text-align:center;cursor:pointer;padding:0}.mogisky-day .mogisky-x{background:rgba(255,255,255,0.6);color:#2c3e5c}' +
@@ -8134,20 +8134,20 @@ function skyCSS() {
     '.mogisky-bar:not(.open) .mogisky-chips button[aria-pressed=true]{background:rgba(12,16,28,0.34);color:rgba(255,249,236,0.82);box-shadow:none}' +
     '.mogisky-day .mogisky-bar:not(.open) .mogisky-chips button[aria-pressed=true]{background:rgba(255,255,255,0.4);color:#22304a}' +
     '.mogisky-spots .mogisky-bar{max-width:none}.mogisky-spots .mogisky-chips{overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}' +
-    '.mogisky-bar.open{border-radius:16px}.mogisky-bar.open .mogisky-chips{flex-direction:column;overflow:visible;border-radius:14px}.mogisky-bar.open .mogisky-chips button{text-align:left}' +
+    '.mogisky-bar.open{border-radius:4px}.mogisky-bar.open .mogisky-chips{flex-direction:column;overflow:visible;border-radius:4px}.mogisky-bar.open .mogisky-chips button{text-align:left}' +
     '.mogisky-spots.mogisky-idle{opacity:0;transform:translateY(8px);visibility:hidden;transition:opacity 1.2s ease,transform 1.2s ease,visibility 0s 1.2s}' +
     '.mogisky-here{display:flex;align-items:center;gap:9px;font:500 12px/1.3 "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif;letter-spacing:.2em;' +
     'color:rgba(255,249,236,0.92);text-shadow:0 1px 4px rgba(0,0,0,0.55)}.mogisky-here::before,.mogisky-here::after{content:"";width:22px;height:1px;background:currentColor;opacity:.5}' +
-    '.mogisky-bar{display:flex;max-width:calc(100% - 24px);padding:2px;border-radius:99px;pointer-events:auto;background:rgba(12,16,28,0.24);border:1px solid rgba(255,244,222,0.12);' +
+    '.mogisky-bar{display:flex;max-width:calc(100% - 24px);padding:2px;border-radius:4px;pointer-events:auto;background:rgba(12,16,28,0.24);border:1px solid rgba(255,244,222,0.12);' +
     'box-shadow:0 2px 10px rgba(0,0,0,0.12);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}' +
     /* (kept small and low: the place's name is on its chip, so the line naming it above the bar is left out) */
     '.mogisky-here{display:none!important}' +
-    '.mogisky-chips{position:relative;display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 28px;border-radius:99px;touch-action:pan-x}' +
+    '.mogisky-chips{position:relative;display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 28px;border-radius:4px;touch-action:pan-x}' +
     '.mogisky-chips::-webkit-scrollbar{display:none}' +
     '.mogisky-chips.ovl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px);mask-image:linear-gradient(90deg,transparent,#000 26px)}' +
     '.mogisky-chips.ovr{-webkit-mask-image:linear-gradient(270deg,transparent,#000 26px);mask-image:linear-gradient(270deg,transparent,#000 26px)}' +
     '.mogisky-chips.ovl.ovr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)}' +
-    '.mogisky-chips button{flex:none;scroll-snap-align:center;border:0;border-radius:99px;min-height:27px;padding:0 10px;background:transparent;color:rgba(255,249,236,0.8);cursor:pointer;' +
+    '.mogisky-chips button{flex:none;scroll-snap-align:center;border:0;border-radius:4px;min-height:27px;padding:0 10px;background:transparent;color:rgba(255,249,236,0.8);cursor:pointer;' +
     'font:500 11px/27px "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif;letter-spacing:.08em;white-space:nowrap;-webkit-tap-highlight-color:transparent;' +
     'transition:background .3s,color .3s,box-shadow .3s}' +
     '.mogisky-chips button:hover{background:rgba(255,249,236,0.1)}' +

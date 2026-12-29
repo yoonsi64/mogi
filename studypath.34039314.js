@@ -138,7 +138,7 @@ window.MogiStudyPath = (function() {
         ".sr-hero { position: relative; max-width: 620px; margin: -15px -16px 0; overflow: hidden; background: linear-gradient(#dfe8f1, #f4efe8 55%, var(--bg-paper)); --glow: #f6c9b8; --mist: 255,255,255; }",
         "html.dark .sr-hero { background: linear-gradient(#141d2b, #2a2f3d 55%, var(--bg-paper)); --glow: #d9694f; --mist: 143,166,194; }",
         ".sr-hero.sr-m { aspect-ratio: 411 / 318; } .sr-hero.sr-d { aspect-ratio: 411 / 196; }",
-        "@media (min-width: 652px) { .sr-hero { margin: 0 auto; border-radius: 12px; } .sr-days, .sr-lv { max-width: 480px; margin-left: auto; margin-right: auto; } }",
+        "@media (min-width: 652px) { .sr-hero { margin: 0 auto; border-radius: 4px; } .sr-days, .sr-lv { max-width: 480px; margin-left: auto; margin-right: auto; } }",
         ".sr-l { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; }",
         ".sr-l .paper, .sr-hero .paper { stop-color: var(--bg-paper); }",
         ".sr-hero .a0 { stop-color: #bccbdb; } .sr-hero .b0 { stop-color: #93abc4; } .sr-hero .c0 { stop-color: #2f5580; } .sr-hero .c1 { stop-color: #7e9cba; } .sr-hero .d0 { stop-color: #dbe4ec; } .sr-hero .fade { stop-color: #f4efe8; stop-opacity: 0; } .sr-hero .fade2 { stop-color: #dfe7ee; } .sr-hero .haze { stop-color: #f4efe8; }",
@@ -1847,7 +1847,7 @@ window.MogiStudyPath = (function() {
     function dvStyle() {
         if (document.getElementById('dv-style')) return;
         var st = document.createElement('style'); st.id = 'dv-style';
-        st.textContent = '.dv-find{flex-wrap:wrap;align-items:center}.dv-find input{min-width:0;padding:8px;border:1px solid var(--border-light);border-radius:8px;background:var(--surface);color:var(--text-main);font:inherit;font-size:0.85rem}' +
+        st.textContent = '.dv-find{flex-wrap:wrap;align-items:center}.dv-find input{min-width:0;padding:8px;border:1px solid var(--border-light);border-radius:4px;background:var(--surface);color:var(--text-main);font:inherit;font-size:0.85rem}' +
             '.dv-find .dv-q{flex:1 1 100%}.dv-find .dv-n{flex:0 0 4.4em;width:4.4em}.dv-find .dv-rg{display:flex;align-items:center;gap:6px;font-size:0.85rem;color:var(--text-sub)}.dv-find select{flex:1 1 0}.dv-info{font-size:0.75rem;color:var(--text-sub);margin:0 0 10px}';
         document.head.appendChild(st);
     }

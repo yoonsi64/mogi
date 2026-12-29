@@ -6481,7 +6481,7 @@ get:function(t,k){if(k==='createLinearGradient'||k==='createRadialGradient')retu
 set:function(t,k,v){t[k]=k==='fillStyle'||k==='strokeStyle'?m(v):v;return true;}
 });
 }
-// ===== お正月: what stands in the garden from 29 December to 7 January, and when (README: The New Year in the garden) =====
+// ===== お正月: what stands in the garden from 28 December to 7 January, and when (README: The New Year in the garden) =====
 // NY, the part of it a picture belongs to: 'prep' the decorations are up, the 鏡餅 still indoors; 'eve' the night of 大晦日, until it is light: candles, a fire, 年越しそば;
 // 'dawn' the first sunrise; 'new' the 鏡餅 on the veranda and the red bench out; an 'n' behind it: the night of such a day, when whatever stood out has been taken in.
 var NY=null,NYW='clear';
