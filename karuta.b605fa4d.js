@@ -298,13 +298,20 @@ window.MogiKaruta = (function() {
         L = L.filter(function(x, i) { return !(names(e, x) && (!i || /。$/.test(L[i - 1])) && (/。$/.test(x) || i === L.length - 1 || hiraOf(bare(x)).length <= Math.max(String(e.word).length, (e.reading || '').length) + 1)); });          // (whole sentences, or a mere other spelling at the head)
         t = L.join('').replace(/^(?:また|さらに)、/, '').replace(/、$/, '').trim(); return names(e, t) ? '' : t;
     }
+    // What is read out is short: a meaning of at most 20 letters (of a longer one its first sentence, or as many as fit; else it is not read), a sentence of at most 24
+    function clue(e) {
+        var t = jpMean(e); if (t.length <= 20) return t;
+        var L = t.replace(/（[^）]*）/g, '').split('／')[0].match(/[^。]+。?/g) || [], r = '';
+        for (var i = 0; i < L.length && (r + L[i]).replace(/。$/, '').length <= 20; i++) r += L[i];
+        return r.length >= 5 ? r : '';
+    }
     function jpMean(e) {          // a meaning in Japanese that does not name the word
         var d = wordDefinitions[e.word], t = d && d.jp || (/[ぁ-ゖ]/.test(e.meaning || '') && !/[가-힣]/.test(e.meaning) ? e.meaning : ''), k = String(e.word).replace(/[ぁ-ゖ]+$/, '');
         t = unsaid(e, String(t).split(/[\n]/)[0].replace(/^（[^）]*）/, '').trim());
         return t && t.length >= 5 && t.length <= 46 && t.indexOf(e.word) < 0 && !(k.length && hasKanji(k) && t.indexOf(k) >= 0) ? t : '';
     }
     function sentence(e) {
-        var c = clozeContexts(e).filter(function(s) { return s.length >= 9 && s.length <= 44 && s.split(e.word).length === 2 && !/[（）()]/.test(s) && !names(e, s.replace(e.word, '＿')); });
+        var c = clozeContexts(e).filter(function(s) { return s.length >= 9 && s.length <= 24 + e.word.length && s.split(e.word).length === 2 && !/[（）()]/.test(s) && !names(e, s.replace(e.word, '＿')); });
         return c.length ? c[Math.floor(Math.random() * c.length)] : '';
     }
     function bits(e) { return String((e.meaning || '') + ' ' + (e.ko || '')).split(/[^가-힣ぁ-んァ-ヶ一-鿿]+/).filter(function(x) { return x.length > 1; }); }
@@ -313,7 +320,7 @@ window.MogiKaruta = (function() {
         // the ones lost before, then those being learnt, then learnt, then new
         var L = all.map(function(e) { var w = S.miss[e.id] ? 6 : wordStudied(e) ? isLearned(e) ? 1.6 : 3 : 0.35; return [Math.pow(Math.random(), 1 / w), e]; }).sort(function(a, b) { return b[0] - a[0]; });
         for (var i = 0; i < L.length && out.length < FIELD; i++) {
-            var e = L[i][1], m = jpMean(e), s = sentence(e); if ((!m && !s) || seen[e.word]) continue;
+            var e = L[i][1], m = clue(e), s = sentence(e); if ((!m && !s) || seen[e.word]) continue;
             var b = bits(e); if (b.some(function(x) { return said[x]; })) continue;          // (two cards with one meaning: which is read would be a guess)
             if (s && out.some(function(o) { return s.indexOf(o.e.word) >= 0 || (o.s && o.s.indexOf(e.word) >= 0); })) s = '';
             if (!m && !s) continue;
