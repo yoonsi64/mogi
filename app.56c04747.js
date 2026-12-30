@@ -3411,7 +3411,7 @@
     // (data-em, data-pic), so that the name stays the name. The pictures stand in one sheet, nine to a row: the calendar with the days 1 to 31 (試験日 shows
     // its own day), then SET_PICS in this order; a new one goes at the end of both. The emoji of SET_EM is what a setting without a picture shows, and all
     // of them where the sheet cannot be had (no internet before it was ever seen)
-    var SET_SHEET = 'art/setpics-6c31aa53.webp';
+    var SET_SHEET = 'art/setpics-0447a70d.webp';
     var SET_PICS = ('set-g-goal set-exam-start set-scores-open set-goal-value set-review-day set-rsgoal set-g-solve set-autonext set-timer set-explain set-tts set-vibrate set-rep-score set-g-cards set-srs-new set-srs-rev set-srs-ret set-srs-reset set-g-display set-size set-font set-option-font set-furigana set-stroke-style set-korean set-theme set-g-fun set-opening-onoff set-path-view set-omikuji-sound set-game-scene set-g-you set-nickname set-honorific backup-card gist-state backup-save backup-copy data-check-btn set-g-reset reset-progress reset-all-data set-g-credits dev-card set-opening dev-gallery dev-world dev-diff dev-level dev-explain dev-games dev-clock').split(' ');
     var SET_EM = {
         'set-g-goal': '🎯', 'set-exam-date': '📅', 'set-exam-start': '⏰', 'set-scores-open': '🏅', 'set-goal-value': '✅', 'set-review-day': '🔁', 'set-rsgoal': '📖',
