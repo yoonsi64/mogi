@@ -187,6 +187,15 @@
     // ---------------- 2. sound (off unless turned on in 設定): a 鈴, paper, the 判子 ----------------
     var omkAC = null, omkNoise = null;
     // force: play even with sound turned off (the 試す buttons in the developer menu)
+    // Music that goes round without a seam (正月かるた, the seasonal games, the night of 除夜の鐘). The file holds a circle of `len` seconds, whose end rings on into its beginning, from
+    // LOOP_PRE on, and a little of it before and after, so that a decoder's delay does no harm; the last 30 ms before the jump are laid over those before the start, once, and nothing clicks.
+    var LOOP_PRE = 0.5;
+    function loopSource(c, b, len) {
+        var r = b.sampleRate, A = Math.round(LOOP_PRE * r), B = A + Math.round(len * r), n = Math.min(A, Math.round(0.03 * r));
+        if (!b.round && B <= b.length) { b.round = 1; for (var k = 0; k < b.numberOfChannels; k++) for (var x = b.getChannelData(k), i = 0; i < n; i++) { var w = (i + 1) / n; x[B - n + i] = x[B - n + i] * (1 - w) + x[A - n + i] * w; } }
+        var s = c.createBufferSource(); s.buffer = b; s.loop = true; if (B <= b.length) { s.loopStart = A / r; s.loopEnd = B / r; } return s;
+    }
+    function loopAt(t, len) { return t < LOOP_PRE ? LOOP_PRE : LOOP_PRE + (t - LOOP_PRE) % len; }          // where in the file it is after t seconds of playing
     function omkCtx(force) {
         if (!force && !getSetting('omikujiSound', true)) return null;
         var AC = window.AudioContext || window.webkitAudioContext;

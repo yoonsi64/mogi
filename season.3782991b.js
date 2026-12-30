@@ -55,19 +55,19 @@ window.MogiSeason = (function() {
         } catch (e) {}
     }
 
-    // ----- the music of a game (its `song`, played round and round, at `vol`); ♪ in the head stops it, for all of them -----
+    // ----- the music of a game (its `song`, a circle of `ring` seconds, played round and round at `vol`: loopSource); ♪ in the head stops it, for all of them -----
     var SN = { b: {}, at: {}, m: null }, NOTE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 17.6V5.4l9.6-1.9v12.2"/><ellipse cx="6.6" cy="17.7" rx="2.7" ry="2.1" transform="rotate(-16 6.6 17.7)" fill="currentColor"/><ellipse cx="16.2" cy="15.8" rx="2.7" ry="2.1" transform="rotate(-16 16.2 15.8)" fill="currentColor"/><path class="sg-off" d="M3.5 3.5l17 17.5"/></svg>';
     function musicOn() { return real(function() { var m = load().mu; return m === undefined ? !!getSetting('omikujiSound', true) : !!m; }); }
     function music() {
         if (!isOn() || !D || !D.song || document.hidden || !musicOn()) { musicStop(); return; } if (SN.m && SN.m.id === D.id) return; musicStop(); var d = D, c = omkCtx(true); if (!c || !window.fetch) return;
         var go = function(b) {
             SN.b[d.id] = b; if (SN.m || D !== d || !isOn() || document.hidden || !musicOn()) return;
-            try { var s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(c.destination); s.start(0, SN.at[d.id] || 0); g.gain.setTargetAtTime(d.vol || .2, c.currentTime, .8); SN.m = { id: d.id, s: s, g: g, t: c.currentTime - (SN.at[d.id] || 0), d: b.duration }; } catch (e) {}
+            try { var s = loopSource(c, b, d.ring), g = c.createGain(), at = SN.at[d.id] || LOOP_PRE; g.gain.value = 0; s.connect(g); g.connect(c.destination); s.start(0, at); g.gain.setTargetAtTime(d.vol || .2, c.currentTime, .8); SN.m = { id: d.id, s: s, g: g, t: c.currentTime - at, d: d.ring }; } catch (e) {}
         };
         if (SN.b[d.id]) { go(SN.b[d.id]); return; } if (SN.w === d.id) return; SN.w = d.id;
         fetch(d.song).then(function(r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function(a) { return new Promise(function(ok, no) { c.decodeAudioData(a, ok, no); }); }).then(function(b) { if (SN.w === d.id) SN.w = ''; go(b); }).catch(function() { if (SN.w === d.id) SN.w = ''; });
     }
-    function musicStop() { var m = SN.m; if (!m) return; SN.m = null; try { var c = omkCtx(true); SN.at[m.id] = (c.currentTime - m.t) % m.d; m.g.gain.setTargetAtTime(0, c.currentTime, .18); m.s.stop(c.currentTime + .9); } catch (e) {} }
+    function musicStop() { var m = SN.m; if (!m) return; SN.m = null; try { var c = omkCtx(true); SN.at[m.id] = loopAt(c.currentTime - m.t, m.d); m.g.gain.setTargetAtTime(0, c.currentTime, .18); m.s.stop(c.currentTime + .9); } catch (e) {} }
     function musicBtn() { var b = $('.sg-mu'), on = musicOn(); b.hidden = !D.song; b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on); }
 
     // ----- questions: those of the 誤答ノート, then what was ever missed, answered, new -----
@@ -180,7 +180,7 @@ window.MogiSeason = (function() {
             later(function() { finish(true, '鬼は外、福は内。', kan(M.n) + 'つの言葉で、<span class="nobr">鬼を追い払いました。</span>', list('福に当てた言葉', M.miss.map(function(q) { return [plain(q.sentence), filledUse(q)]; }))); }, calm() ? 300 : 1400);
         }
         function filledUse(q) { return q.options[q.correct]; }
-        def({ id: 'mame', song: 'audio/season-mame-a12492a5.mp3', vol: .22, name: '豆まき', emoji: '👹', icon: 'art/sg-oni-c7128d1d.webp', from: 201, to: 203, dark: 1, cover: 'art/sg-men-cc92104a.webp', cover2: 'art/sg-masu-a4643608.webp', alt: '赤い鬼の面', lead: '使い方の違う文に、<br>豆を投げる。', sub: '十五回当てると、<span class="nobr">鬼は逃げていきます。</span><br>正しい文は福。<span class="nobr">当てると、鬼が元気になります。</span>', need: '鬼を追い払う', done: '鬼を追い払いました', play: play });
+        def({ id: 'mame', song: 'audio/season-mame-5283461c.mp3', ring: 57.77778, vol: .22, name: '豆まき', emoji: '👹', icon: 'art/sg-oni-c7128d1d.webp', from: 201, to: 203, dark: 1, cover: 'art/sg-men-cc92104a.webp', cover2: 'art/sg-masu-a4643608.webp', alt: '赤い鬼の面', lead: '使い方の違う文に、<br>豆を投げる。', sub: '十五回当てると、<span class="nobr">鬼は逃げていきます。</span><br>正しい文は福。<span class="nobr">当てると、鬼が元気になります。</span>', need: '鬼を追い払う', done: '鬼を追い払いました', play: play });
     })();
 
     // ===== 貝合わせ (25 February to 3 March, ひな祭り): twelve shells face down, six pairs that mean the same (the 言い換え questions). All of them within sixteen turns =====
@@ -212,7 +212,7 @@ window.MogiSeason = (function() {
             later(function() { pr.forEach(function(x) { el(x).classList.add('took'); }); K.lock = 0; if (K.got === 6) later(end, 900); }, 950);
         }
         function end() { var ok = K.n <= MAX; finish(ok, ok ? '六組、そろいました。' : '六組そろいましたが、手が多すぎました。', kan(K.n) + '手。' + (ok ? '' : '<span class="nobr">十六手以内でバッジです。</span>'), list('合わせた貝', K.L.map(function(p) { return [esc(p.w) + '　＝　' + esc(p.a), EXPLAIN[p.q.id].meaning]; }))); }
-        def({ id: 'kai', song: 'audio/season-kai-8a8d62da.mp3', vol: .17, name: '貝合わせ', emoji: '🐚', icon: 'art/sg-kaii-447c9e7a.webp', from: 225, to: 303, cover: 'art/sg-kai-cover-4404162b.webp', alt: '緋毛氈に並べた蛤の貝', lead: '同じ意味の貝を、<br>二枚ずつ合わせる。', sub: '伏せた貝を二枚めくります。<br>十六手以内に、<span class="nobr">六組そろえましょう。</span>', need: '十六手以内に六組そろえる', done: '六組、そろえました', play: play });
+        def({ id: 'kai', song: 'audio/season-kai-6a9d7587.mp3', ring: 71.11111, vol: .17, name: '貝合わせ', emoji: '🐚', icon: 'art/sg-kaii-447c9e7a.webp', from: 225, to: 303, cover: 'art/sg-kai-cover-4404162b.webp', alt: '緋毛氈に並べた蛤の貝', lead: '同じ意味の貝を、<br>二枚ずつ合わせる。', sub: '伏せた貝を二枚めくります。<br>十六手以内に、<span class="nobr">六組そろえましょう。</span>', need: '十六手以内に六組そろえる', done: '六組、そろえました', play: play });
     })();
     // ===== 曲水の宴 (1 to 14 April): a 文法 question while the cup comes down the stream on its wooden bird: the bird is the clock. Five cups; all five taken is the badge =====
     (function() {
@@ -243,7 +243,7 @@ window.MogiSeason = (function() {
             $('.ks-r').textContent = ok ? kan(Q.got) + '杯目を、いただきました' : late ? '杯は、流れていきました' : '杯は、取れませんでした'; after(function() { return buildExplanation(q, q.options[late ? q.correct : i], ok || late); }, Q.n === 5 ? end : cup, Q.n === 5 ? '宴の終わり' : '次の杯');
         }
         function end() { var ok = Q.got === 5, L = Q.miss; finish(ok, ok ? '五つの杯、すべて。' : kan(Q.got) + 'つの杯を、いただきました。', ok ? '杯が前を過ぎる前に、<span class="nobr">五つとも答えました。</span>' : '五つとも取ると、<span class="nobr">今年のバッジです。</span>', list('流れていった杯', L.map(function(q) { return [q.options[q.correct], filled(q, q.correct)]; }))); }
-        def({ id: 'kyoku', song: 'audio/season-kyoku-c20b2967.mp3', vol: .19, name: '曲水の宴', emoji: '🍶', icon: 'art/sg-torii-9a7ccd0f.webp', from: 401, to: 414, cover: 'art/sg-kyoku-cover-6f50f5e0.webp', art: [WAY, 'art/sg-yarimizu-678f02eb.webp'], alt: '桜の下の遣水を、杯をのせた木の鳥が流れてくる', lead: '杯が流れ過ぎるまでに、<br>文の続きを選ぶ。', sub: '平安の人は、杯が来る前に<span class="nobr">歌を一首よみました。</span><br>ここでは、文法の問題を一つ。', need: '五つの杯をすべて取る', done: '五つの杯を、すべて取りました', play: play });
+        def({ id: 'kyoku', song: 'audio/season-kyoku-0787e95f.mp3', ring: 56.47059, vol: .19, name: '曲水の宴', emoji: '🍶', icon: 'art/sg-torii-9a7ccd0f.webp', from: 401, to: 414, cover: 'art/sg-kyoku-cover-6f50f5e0.webp', art: [WAY, 'art/sg-yarimizu-678f02eb.webp'], alt: '桜の下の遣水を、杯をのせた木の鳥が流れてくる', lead: '杯が流れ過ぎるまでに、<br>文の続きを選ぶ。', sub: '平安の人は、杯が来る前に<span class="nobr">歌を一首よみました。</span><br>ここでは、文法の問題を一つ。', need: '五つの杯をすべて取る', done: '五つの杯を、すべて取りました', play: play });
     })();
 
     // ===== 花合わせ (15 to 30 April): 花札 on a cushion: words that go together (耳を ＋ 澄ます). A card of the hand on a card of the field; the pair that fits comes into flower. All six with one
@@ -301,7 +301,7 @@ window.MogiSeason = (function() {
         }
         function petals(f) { if (calm()) return; var pr = $('.hn-pr'), h = ''; for (var i = 0; i < 16; i++) h += '<i style="' + at(95 + Math.random() * 200, 290 + Math.random() * 90) + ';--x:' + (Math.random() * 90 - 45).toFixed(0) + 'px;--y:' + (30 + Math.random() * 70).toFixed(0) + 'px;--a:' + (Math.random() * 360).toFixed(0) + 'deg;--d:' + (Math.random() * .35).toFixed(2) + 's;--c:' + { ume: '#c22f3d', sakura: '#f3c3cd', fuji: '#a987d6', ayame: '#4a4fae', susuki: '#e9d59a', momiji: '#d2542c' }[f] + '"></i>'; pr.innerHTML = h; }
         function end() { var ok = H.bad <= 1; finish(ok, ok ? '六つの花が咲きました。' : '六つの花が咲きました。', ok ? (H.bad ? 'お手つきは、一回だけでした。' : 'お手つきなしでした。') : 'お手つき' + kan(H.bad) + '回。<span class="nobr">一回までで、バッジです。</span>', list('咲いた花', H.won.map(function(w) { return [w[0][0] + w[0][1], FN[w[1]] + '　' + w[0][2]]; }))); }
-        def({ id: 'hana', song: 'audio/season-hana-d3d9794d.mp3', vol: .19, name: '花合わせ', emoji: '🌸', icon: 'art/sg-hanai-2c45b14d.webp', from: 415, to: 430, cover: 'art/sg-hana-cover-e4183163.webp', alt: '座布団に並べた花の札', lead: '合う言葉を重ねて、<br>花を咲かせる。', sub: '「耳を」には「澄ます」。<span class="nobr">よく一緒に使う言葉を、</span><span class="nobr">手の札と場の札から合わせます。</span>', need: '間違い一回以内でそろえる', done: '六つの花を咲かせました', play: play, pairs: P, clash: clash });
+        def({ id: 'hana', song: 'audio/season-hana-ce44ba28.mp3', ring: 63.75, vol: .19, name: '花合わせ', emoji: '🌸', icon: 'art/sg-hanai-2c45b14d.webp', from: 415, to: 430, cover: 'art/sg-hana-cover-e4183163.webp', alt: '座布団に並べた花の札', lead: '合う言葉を重ねて、<br>花を咲かせる。', sub: '「耳を」には「澄ます」。<span class="nobr">よく一緒に使う言葉を、</span><span class="nobr">手の札と場の札から合わせます。</span>', need: '間違い一回以内でそろえる', done: '六つの花を咲かせました', play: play, pairs: P, clash: clash });
     })();
     // ===== 流鏑馬 (1 to 10 May, 端午の節句): from the saddle, three targets with readings go by; the arrow is let go when the right one is before it. Three arrows; three hits (皆中) are the badge.
     // The field is drawn row by row, each at the pace of its own distance (F: the picture's focal length, CAM: the eye's height, HZ: the row of the horizon, one pattern every L metres) =====
@@ -354,7 +354,7 @@ window.MogiSeason = (function() {
             $('.yb-t').innerHTML = '<p class="yb-w"><ruby>' + esc(word(q)) + '<rt>' + esc(plain(q.options[q.correct])) + '</rt></ruby></p><p class="yb-q' + (ok ? ' in' : '') + '">' + say + '</p><p class="sgs yb-h">' + (me.meaning || '') + '</p>'; after(function() { return buildExplanation(q, q.options[i < 0 ? q.correct : i], ok || i < 0); }, Y.n === 3 ? end : ask, Y.n === 3 ? '馬を降りる' : '次の矢');
         }
         function end() { var ok = Y.hit === 3; finish(ok, ok ? '三本とも的中。皆中です。' : Y.hit ? kan(Y.hit) + '本、的中。' : '的を、外しました。', ok ? 'すべて当てることを、<span class="nobr">「皆中」と言います。</span>' : '三本とも当てると、<span class="nobr">今年のバッジです。</span>', list('外した読み', Y.miss.map(function(q) { return [esc(word(q)) + '　' + esc(plain(q.options[q.correct])), (EXPLAIN[q.id] || {}).meaning || '']; }))); }
-        def({ id: 'yabu', name: '流鏑馬', song: 'audio/season-yabu-e194c196.mp3', vol: .17, emoji: '🏹', icon: 'art/sg-yabi-35b3092a.webp', from: 501, to: 510, cover: 'art/sg-yabu-cover-28c5b981.webp', art: ['art/sg-yb-pole-a02117d9.webp', 'art/sg-yb-board-383ad903.webp', 'art/sg-yb-fence-aa368837.webp', SRC.g, SRC.t], alt: '馬上から見た三つの的と弓', lead: '馬上から、<br>正しい読みの的を射る。', sub: '的は、次々に通り過ぎます。<br>矢は三本。<span class="nobr">三本とも当てると「皆中」です。</span>', need: '三本とも的に当てる', done: '三本とも、当てました', play: play });
+        def({ id: 'yabu', name: '流鏑馬', song: 'audio/season-yabu-b07cbf7d.mp3', ring: 44.74576, vol: .17, emoji: '🏹', icon: 'art/sg-yabi-35b3092a.webp', from: 501, to: 510, cover: 'art/sg-yabu-cover-28c5b981.webp', art: ['art/sg-yb-pole-a02117d9.webp', 'art/sg-yb-board-383ad903.webp', 'art/sg-yb-fence-aa368837.webp', SRC.g, SRC.t], alt: '馬上から見た三つの的と弓', lead: '馬上から、<br>正しい読みの的を射る。', sub: '的は、次々に通り過ぎます。<br>矢は三本。<span class="nobr">三本とも当てると「皆中」です。</span>', need: '三本とも的に当てる', done: '三本とも、当てました', play: play });
     })();
     // ===== 七夕の短冊 (1 to 7 July): a 文の組み立て question: the four strips hung on the bamboo from right to left, in their order. A sentence hung wrong comes back; seven sentences and the night is done =====
     (function() {
@@ -387,7 +387,7 @@ window.MogiSeason = (function() {
         }
         function whole(q) { var p = parts(q); return esc(p[0]) + '<b class="sg-fill">' + q.correctOrder.map(function(f) { return esc(plain(q.fragments[f])); }).join('') + '</b>' + esc(p[1]); }
         function end() { finish(true, '七つの短冊、つるしました。', T.miss.length ? '間違えた文も、<span class="nobr">もう一度つるしました。</span>' : '七つとも、一度で。', list('一度間違えた文', T.miss.map(function(q) { return [whole(q), plain((EXPLAIN[q.id] || {}).point || '').replace(/。[\s\S]*$/, '。')]; }))); }
-        def({ id: 'tana', name: '七夕の短冊', song: 'audio/season-tana-7315ed8b.mp3', vol: .17, emoji: '🎋', icon: 'art/sg-tanai-b4c7ed50.webp', from: 701, to: 707, dark: 1, cover: 'art/sg-tana-cover-cdc81c6f.webp', art: ['art/sg-take-26f7bcec.webp'], alt: '天の川の下、笹につるした短冊', lead: '短冊をつるして、<br>文を組み立てる。', sub: '右から左へ、<span class="nobr">正しい順に四枚。</span><br>間違えた文は、<span class="nobr">あとでもう一度出ます。</span>', need: '七つの文を完成させる', done: '七つの文を、完成させました', play: play });
+        def({ id: 'tana', name: '七夕の短冊', song: 'audio/season-tana-f3dd19d8.mp3', ring: 61.93549, vol: .17, emoji: '🎋', icon: 'art/sg-tanai-b4c7ed50.webp', from: 701, to: 707, dark: 1, cover: 'art/sg-tana-cover-cdc81c6f.webp', art: ['art/sg-take-26f7bcec.webp'], alt: '天の川の下、笹につるした短冊', lead: '短冊をつるして、<br>文を組み立てる。', sub: '右から左へ、<span class="nobr">正しい順に四枚。</span><br>間違えた文は、<span class="nobr">あとでもう一度出ます。</span>', need: '七つの文を完成させる', done: '七つの文を、完成させました', play: play });
     })();
 
     // ===== 百物語 (10 to 16 August, お盆): ten short tales by candlelight, a question to each. A right answer puts out ten of the hundred candles; a tale answered wrong is told again at the end =====
@@ -423,7 +423,7 @@ window.MogiSeason = (function() {
         }
         function blow() { snd('blow'); buzz(20); later(function() { $$('.hy-i').forEach(function(i) { var n = +i.getAttribute('data-i'); if (n === T.out) { if (!i.getAttribute('src')) i.src = A[n]; i.classList.add('on'); } }); say(); }, 180); }
         function dark() { foot('……'); $('.sg-body').classList.add('all'); snd('blow', .7); later(function() { finish(true, '夜が明けました。', '百本のろうそくが、すべて消えました。<br><span class="nobr">怪しいものは、出ませんでした。</span>' + (T.miss.length ? '' : '<br>十話とも、一度で答えました。'), list('二度語った話', T.miss.map(function(k) { return [W[k][1], W[k][2][0]]; }))); }, calm() ? 600 : 2600); }
-        def({ id: 'hyaku', name: '百物語', song: 'audio/season-hyaku-dfeb434c.mp3', vol: .19, emoji: '🕯️', icon: 'art/sg-rosokui-7ecc294f.webp', from: 810, to: 816, dark: 1, cover: 'art/sg-rosoku0-708d9320.webp', cover2: 'art/sg-yoake-a2bc1238.webp', alt: '暗い座敷に並ぶ百本のろうそく', lead: '短い怪談を十話、<br>読んで答える。', sub: '正しく答えるたびに、<span class="nobr">ろうそくが十本消えます。</span><br>百本消えたら……。', need: '百本のろうそくをすべて消す', done: '十話、語り終えました', play: play, tales: W });
+        def({ id: 'hyaku', name: '百物語', song: 'audio/season-hyaku-0d4cf55d.mp3', ring: 55, vol: .19, emoji: '🕯️', icon: 'art/sg-rosokui-7ecc294f.webp', from: 810, to: 816, dark: 1, cover: 'art/sg-rosoku0-708d9320.webp', cover2: 'art/sg-yoake-a2bc1238.webp', alt: '暗い座敷に並ぶ百本のろうそく', lead: '短い怪談を十話、<br>読んで答える。', sub: '正しく答えるたびに、<span class="nobr">ろうそくが十本消えます。</span><br>百本消えたら……。', need: '百本のろうそくをすべて消す', done: '十話、語り終えました', play: play, tales: W });
     })();
     // ===== 源氏香 (1 to 7 November; the first is 古典の日): five incenses, read here as five sentences with one word in them. Those that use it in the same sense are joined by a line at the top;
     // each of the 52 figures there can be is named after a chapter of the 源氏物語, and the right one is the answer =====
@@ -467,7 +467,7 @@ window.MogiSeason = (function() {
         }
         function senses(w, right) { return '<div class="gj-m">' + w[1].map(function(s, k) { var L = R.five.map(function(x, i) { return x.s === k ? KN[i] : ''; }).filter(Boolean); return L.length ? '<p><b>' + L.join('・') + '</b><span>' + s[0] + '<small>' + R.five.filter(function(x) { return x.s === k; }).map(function(x) { return esc(x.t.replace(/\|/g, '')); }).join('<br>') + '</small></span></p>' : ''; }).join('') + '</div>'; }
         function end() { var ok = R.ok === 5; finish(ok, ok ? '五番とも、聞き当てました。' : kan(R.ok) + '番、聞き当てました。', ok ? '香を「かぐ」とは言わず、<br><span class="nobr">「聞く」と言います。</span>' : '五番とも当てると、<span class="nobr">今年のバッジです。</span>', list('聞きもらした言葉', R.miss.map(function(m) { return [m[0][0] + '　' + m[1].n, m[0][1].map(function(s) { return s[0]; }).join('／')]; }))); }
-        def({ id: 'genji', name: '源氏香', song: 'audio/season-genji-5b9ded87.mp3', vol: .15, emoji: '📜', icon: 'art/sg-kouroi-eec437d8.webp', from: 1101, to: 1107, cover: 'art/sg-kou-a9489ad8.webp', alt: '香炉と香札をのせた盆', lead: '同じ意味で使われた言葉を、<br>線で結ぶ。', sub: '五つの香を聞き分ける、<span class="nobr">江戸のころからの遊びです。</span><br>図には、源氏物語の<span class="nobr">巻の名が付いています。</span>', need: '五番すべてを聞き当てる', done: '五番とも、聞き当てました', play: play });
+        def({ id: 'genji', name: '源氏香', song: 'audio/season-genji-3f080963.mp3', ring: 51.42857, vol: .15, emoji: '📜', icon: 'art/sg-kouroi-eec437d8.webp', from: 1101, to: 1107, cover: 'art/sg-kou-a9489ad8.webp', alt: '香炉と香札をのせた盆', lead: '同じ意味で使われた言葉を、<br>線で結ぶ。', sub: '五つの香を聞き分ける、<span class="nobr">江戸のころからの遊びです。</span><br>図には、源氏物語の<span class="nobr">巻の名が付いています。</span>', need: '五番すべてを聞き当てる', done: '五番とも、聞き当てました', play: play });
     })();
 
     // ----- ホーム: one line on those days; the badges -----

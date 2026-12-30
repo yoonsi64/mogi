@@ -67,12 +67,12 @@ window.MogiJoya = (function() {
     var KIND = ['前に間違えた問題', '前に間違えたことのある問題', '前に解いた問題', 'はじめての問題'];
 
     // ----- the night behind it: wind over the snow, a watch-fire, an owl far off (made by script); the button beside the count stops it (`mu` in jlptJoya) -----
-    var NIGHT = 'audio/joya-yoru-cc4b295b.mp3', AM = { b: null, w: 0, m: null };
+    var NIGHT = 'audio/joya-yoru-72f5df8b.mp3', AM = { b: null, w: 0, m: null };
     function nightOn() { return real(function() { var m = load().mu; return m === undefined ? !!getSetting('omikujiSound', true) : !!m; }); }
     function night() {
         if (!isOn() || document.hidden || !nightOn()) { nightStop(); return; } if (AM.m) return; var c = omkCtx(true); if (!c || !window.fetch) return;
         if (!AM.b) { if (AM.w) return; AM.w = 1; fetch(NIGHT).then(function(r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function(a) { return new Promise(function(ok, no) { c.decodeAudioData(a, ok, no); }); }).then(function(b) { AM.b = b; AM.w = 0; night(); }).catch(function() { AM.w = 0; }); return; }
-        try { var s = c.createBufferSource(), g = c.createGain(); s.buffer = AM.b; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(c.destination); s.start(); g.gain.setTargetAtTime(.26, c.currentTime, 1.6); AM.m = { s: s, g: g }; } catch (e) {}
+        try { var s = loopSource(c, AM.b, 54), g = c.createGain(); g.gain.value = 0; s.connect(g); g.connect(c.destination); s.start(0, LOOP_PRE); g.gain.setTargetAtTime(.26, c.currentTime, 1.6); AM.m = { s: s, g: g }; } catch (e) {}
     }
     function nightStop() { var m = AM.m; if (!m) return; AM.m = null; try { var c = omkCtx(true); m.g.gain.setTargetAtTime(0, c.currentTime, .25); m.s.stop(c.currentTime + 1.3); } catch (e) {} }
     function nightBtn() { var b = $('.jy-mu'), on = nightOn(); b.innerHTML = gdSoundIcon(on); b.setAttribute('aria-pressed', on); }

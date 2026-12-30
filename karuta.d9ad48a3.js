@@ -269,11 +269,11 @@ window.MogiKaruta = (function() {
     function musicOn() { var m = load().mu; return m === undefined ? !!getSetting('omikujiSound', true) : !!m; }
     function music() {
         if (!isOn() || document.hidden || !musicOn()) { musicStop(); return; }
-        sound('koto', 'audio/karuta-koto-a01771d5.mp3', function(b) {
-            if (SN.m || !isOn() || document.hidden || !musicOn()) return; try { var c = omkCtx(true), s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(c.destination); s.start(0, SN.at || 0); SN.m = { s: s, g: g, t: c.currentTime - (SN.at || 0), d: b.duration }; level(SN.v || 0.18, 0.8); } catch (e) {}
+        sound('koto', 'audio/karuta-koto-cc8598b3.mp3', function(b) {
+            if (SN.m || !isOn() || document.hidden || !musicOn()) return; try { var c = omkCtx(true), s = loopSource(c, b, 89.52381), g = c.createGain(), at = SN.at || LOOP_PRE; g.gain.value = 0; s.connect(g); g.connect(c.destination); s.start(0, at); SN.m = { s: s, g: g, t: c.currentTime - at, d: 89.52381 }; level(SN.v || 0.18, 0.8); } catch (e) {}
         });
     }
-    function musicStop() { var m = SN.m; if (!m) return; SN.m = null; try { var c = omkCtx(true); SN.at = (c.currentTime - m.t) % m.d; m.g.gain.setTargetAtTime(0, c.currentTime, 0.18); m.s.stop(c.currentTime + 0.9); } catch (e) {} }
+    function musicStop() { var m = SN.m; if (!m) return; SN.m = null; try { var c = omkCtx(true); SN.at = loopAt(c.currentTime - m.t, m.d); m.g.gain.setTargetAtTime(0, c.currentTime, 0.18); m.s.stop(c.currentTime + 0.9); } catch (e) {} }
     function level(v, s) { SN.v = v; try { if (SN.m) SN.m.g.gain.setTargetAtTime(v, omkCtx(true).currentTime, s || 0.25); } catch (e) {} }
     var NOTE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 17.6V5.4l9.6-1.9v12.2"/><ellipse cx="6.6" cy="17.7" rx="2.7" ry="2.1" transform="rotate(-16 6.6 17.7)" fill="currentColor"/><ellipse cx="16.2" cy="15.8" rx="2.7" ry="2.1" transform="rotate(-16 16.2 15.8)" fill="currentColor"/><path class="kr-off" d="M3.5 3.5l17 17.5"/></svg>';
     function musicBtn() { var b = view.querySelector('.kr-mu'), on = musicOn(); b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on); }
