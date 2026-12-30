@@ -6918,7 +6918,7 @@
         var hl = wordHighlight;
         if (!hl || !q || q.id !== hl.qid || !hl.word) return;
         var box = document.getElementById('quiz-container');
-        var skip = 'rt, rp, script, style, .line-no, .q-progress-label, .direction-box, .question-type, .explain-title, .ka-top, .ka-l';
+        var skip = 'rt, rp, script, style, .line-no, .q-progress-label, .direction-box, .question-type, .explain-title, .ka-top, .ka-l, .ka-cl';
         var walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, {
             acceptNode: function(n) { return n.parentElement && n.parentElement.closest(skip) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }
         });
@@ -7874,7 +7874,7 @@
         }
         st.fontSize = z.toFixed(1) + 'px';
     }
-    function exWordFit(root) { root.querySelectorAll('.explain-card > .mx-head > b, .ka-a:not(.m):not(.s)').forEach(function(b) { b.innerHTML = b.innerHTML.replace(/／(?!<wbr>)/g, '／<wbr>'); fitWord(b, 17); }); }          // (the word at the head of a 解説; A／B／C goes on to the next line after a ／)
+    function exWordFit(root) { root.querySelectorAll('.explain-card > .mx-head > b').forEach(function(b) { b.innerHTML = b.innerHTML.replace(/／(?!<wbr>)/g, '／<wbr>'); fitWord(b, 17); }); }          // (the word at the head of a 解説; A／B／C goes on to the next line after a ／)
     function typeRoom() {          // the mark behind the word of a card (する …): under the word when it would leave the card
         document.querySelectorAll('#flash-view .flash-word .word-type').forEach(function(t) {
             t.classList.remove('under'); var w = t.parentNode, cd = t.closest('.flash-card') || w;
@@ -10209,8 +10209,7 @@
             var typed = userAnswers[q.id], okT = isAnswered && typed === q.options[0], kpOn = q.input === 'kanji' && !kpadKeyboard[q.id];
             var fbT = !isAnswered ? '' : '<div class="feedback ' + (okT ? 'correct' : 'incorrect') + '" id="feedback">' + (okT ? '正解！' : '不正解… 正解は「' + q.options[0] + '」です。') + '</div>';
             // (the note begins 「偉大」の読みは「いだい」。: that is the answer already; what comes after it says of the kanji)
-            var noteP = String(q.note || '').split('<br>'), noteW = /^「([^」]*)」の(?:読み|書き)/.exec(plainWord(noteP[0])), noteT = isAnswered && q.note && explainOn() ? kaCard(kaTop(okT) + kaAns('', q.options[0], noteW ? '← ' + escapeHtml(noteW[1]) : '') +
-                (okT ? '' : kaPart('あなたの答え', '<div class="gx-ext">' + escapeHtml(typed || '') + '</div>', 'ka-my')) + kaPart(noteW ? '漢字' : '', '<div class="gx-ext">' + (noteW ? noteP.slice(1) : noteP).join('<br>') + '</div>')) : '';
+            var noteP = String(q.note || '').split('<br>'), noteW = /^「([^」]*)」の(?:読み|書き)/.exec(plainWord(noteP[0])), noteT = isAnswered && q.note && explainOn() ? kaCard(kaTop(okT) + kaCmp({ w: q.options[0], side: noteW ? '← ' + escapeHtml(noteW[1]) : '' }, okT ? null : { w: escapeHtml(typed || '') }) + kaPart(noteW ? '漢字' : '', '<div class="gx-ext">' + (noteW ? noteP.slice(1) : noteP).join('<br>') + '</div>')) : '';
             if (noteT) fbT = '';
             quizContainer.innerHTML = '<div class="question-card">' +
                 renderHeader(q, qTypeName(q)) +
@@ -12600,23 +12599,38 @@
         return m ? [word, note.slice(word.length + m[0].length)] : ['', note];
     }
 
-    // ---------- 解説: the answer first ----------
-    // One card (.ka) and one order for every kind of question: right or wrong, the answer, why, your answer and what is wrong with it, the
-    // meaning, an example; whatever is long (ほかの選択肢, 組み立て方, the pattern's page) is folded to a line. The result stands in the card,
-    // so the line above it (.feedback) is only for a question without a 解説. The pieces:
-    var KA_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/></svg>', KA_NG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
-    function kaCard(html, cls) { kaPaper(); return '<div class="ka' + (cls ? ' ' + cls : '') + '">' + html + '</div>'; }
+    // ---------- 解説: the sentence, the answer beside yours, the point ----------
+    // One card (.ka) and one order for every kind of question: right or wrong (with the buttons for the sentence); the sentence with the answer in it;
+    // the right answer beside yours, each with its meaning, its Korean and its level (kaCmp: one under the other where they are long); ポイント; and folded to
+    // a line each 組み立て方, 例文, ほかの選択肢. Each thing is said once. The card is mounted on today's 和柄 (kaPaper): the pattern goes round the sheet and is
+    // never behind a text. The result stands in the card, so the line above it (.feedback) is only for a question without a 解説. The pieces:
+    var KA_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/></svg>', KA_NG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>', KA_CUT = '\u0002';
+    function kaCard(html, cls) {          // what kaTop makes stands on the pattern, the rest on the sheet
+        kaPaper(); var i = html.indexOf(KA_CUT), top = i < 0 ? '' : html.slice(0, i), rest = i < 0 ? html : html.slice(i + 1);
+        return '<div class="ka' + (cls ? ' ' + cls : '') + (top ? '' : ' ka-bare') + '">' + top + '<div class="ka-b">' + rest + '</div></div>';
+    }
     // the first line: ○ 正解 or ✕ 不正解 (words: anything else to say, 6 / 7 問正解), and on the right what can be pressed (読む, ふりがな, 한국어)
     function kaTop(ok, words, tools) {
-        return '<div class="ka-top"><span class="ka-res ' + (ok ? 'ok' : 'ng') + '" role="status">' + (ok ? KA_OK : KA_NG) + '<span>' + (words || (ok ? '正解' : '不正解')) + '</span></span>' + (tools ? '<span class="ka-tools">' + tools + '</span>' : '') + '</div>';
+        return '<div class="ka-top"><span class="ka-res ' + (ok ? 'ok' : 'ng') + '" role="status">' + (ok ? KA_OK : KA_NG) + '<span>' + (words || (ok ? '正解' : '不正解')) + '</span></span>' + (tools ? '<span class="ka-tools">' + tools + '</span>' : '') + '</div>' + KA_CUT;
     }
-    // the answer: its number, itself (a sentence is set smaller), and beside it its reading, or the word it was asked for
-    function kaAns(n, html, side) {
-        var len = String(html).replace(/<rt>.*?<\/rt>/g, '').replace(/<[^>]+>/g, '').length;
-        return '<div class="ka-ans">' + (n ? '<span class="ka-n">' + n + '</span>' : '') + '<b class="ka-a gx-ext' + (len > 9 ? len > 16 ? ' m' : ' s' : '') + '">' + html + '</b>' + (side ? '<span class="ka-r">' + side + '</span>' : '') + '</div>';
+    // the sentence with the answer in it (.ka-in: the answer itself)
+    function kaSen(html, cls) { return html ? '<div class="ka-sen gx-ext' + (cls ? ' ' + cls : '') + '">' + html + '</div>' : ''; }
+    function kaFill(html) { return '<span class="ka-in' + (kaLen(html) <= 12 ? ' nobr' : '') + '">' + html + '</span>'; }
+    // a word that stands above its sentences (用法): its name, reading, level, meaning
+    function kaWord(name, side, mean) { return '<div class="ka-wd"><b class="gx-ext">' + name + '</b>' + (side || '') + (mean ? '<div class="ka-wm">' + mean + '</div>' : '') + '</div>'; }
+    function kaLen(h) { return String(h || '').replace(/<rt>[\s\S]*?<\/rt>/g, '').replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, 'x').replace(/[\x20-\x7e]/g, function(c) { return /[ilj.,' ]/.test(c) ? '' : c; }).length; }
+    // the right answer (r) and, when it was missed, yours (m): { w: the words (html), side: reading or level, d: meaning or note (html), n: its number, for
+    // choices that are sentences, lab: another label }. Beside each other as long as both are short
+    function kaCmp(r, m, long) {
+        var note = function(d) { return String(d || '').replace(/<(div|span) class="(?:ka-gai|explain-kr)"[\s\S]*?<\/\1>/g, ''); };          // (without the Korean and the 語源)
+        var L = Math.max(kaLen(r.w), m ? kaLen(m.w) : 0), v = !m || long || L > 9 || Math.max(kaLen(note(r.d)), kaLen(note(m.d))) > 44, big = !long && L <= 12;
+        var cell = function(x, c, lab) {
+            return '<div class="ka-c ' + c + '">' + (m || x.lab ? '<div class="ka-cl">' + (x.lab || lab) + (x.n ? '<span>' + x.n + '</span>' : '') + '</div>' : '') + '<div class="ka-cw gx-ext' + (big ? '' : ' m') + '" style="--n:' + Math.max(4, kaLen(x.w)) + '">' + (kaLen(x.w) <= 9 && !long ? '<span class="nobr">' + x.w + '</span>' : x.w) + (x.side ? ' <span class="ka-cs">' + x.side + '</span>' : '') + '</div>' + (x.d ? '<div class="ka-cd gx-ext">' + x.d + '</div>' : '') + '</div>';
+        };
+        return '<div class="ka-cmp' + (v ? ' v' : '') + (m ? '' : ' one') + '">' + cell(r, 'ok', '正しい答え') + (m ? cell(m, 'ng', 'あなたの答え') : '') + '</div>';
     }
-    function kaWhy(html) { return html ? '<div class="ka-why gx-ext">' + html + '</div>' : ''; }
     function kaPart(label, html, cls) { return html ? '<div class="ka-s' + (cls ? ' ' + cls : '') + '">' + (label ? '<div class="ka-l">' + label + '</div>' : '') + html + '</div>' : ''; }
+    function kaWhy(html, label) { return html ? kaPart(label || 'ポイント', '<div class="ka-why gx-ext">' + html + '</div>') : ''; }
     function kaFold(title, small, html, open) { return html ? '<details class="ka-f"' + (open ? ' open' : '') + '><summary><span>' + title + (small ? '<small>' + small + '</small>' : '') + '</span></summary><div class="ka-fb">' + html + '</div></details>' : ''; }
     function kaKo(k) { return k ? '<span class="explain-kr" lang="ko">' + escapeHtml(k) + '</span>' : ''; }
     // the Korean in the line of its word, after a space where the line may break (never inside a word of either)
@@ -12685,14 +12699,33 @@
         sc.onerror = function() { vkoAsked = false; if (sc.parentNode) sc.parentNode.removeChild(sc); };
         document.head.appendChild(sc);
     }
-    // the choices: list = [{ n: number, w: the choice (html), ko, note (html), mine }] without the right one. [your answer, the others folded]
+    // the choices but the right one: list = [{ n: number, w: the choice (html), side, k: its Korean (html), ko (text), note (html), mine }]. { mine: for kaCmp, others: the rest, folded }
     function kaOpts(list) {
+        list.forEach(function(o) { var m = /^「([^」]*)」は「([\s\S]*)」という意味。?$/.exec(o.note || ''); if (m && m[1] === plainWord(o.w)) o.note = m[2]; });          // (the word stands above it already)
         var mine = list.filter(function(o) { return o.mine; })[0], rest = list.filter(function(o) { return !o.mine; });
-        var row = function(o) { return '<span class="ka-on">' + o.n + '</span><span class="ka-ot">' + (o.w ? '<span class="ka-ow gx-ext">' + o.w + kaKoIn(o.ko) + '</span>' : '') + (o.note ? '<span class="ka-ox gx-ext">' + o.note + '</span>' : '') + '</span>'; };
-        return [mine ? kaPart('あなたの答え', '<div class="ka-o">' + row(mine) + '</div>', 'ka-my') : '',
-            rest.length ? kaFold('ほかの選択肢', rest.map(function(o) { return o.n; }).join(' '), '<ul class="ka-os">' + rest.map(function(o) { return '<li class="ka-o">' + row(o) + '</li>'; }).join('') + '</ul>') : ''];
+        var row = function(o) { return '<span class="ka-on">' + o.n + '</span><span class="ka-ot">' + (o.w ? '<span class="ka-ow gx-ext">' + o.w + (o.side ? '<span class="eo-rd">' + o.side + '</span>' : '') + (o.k || '') + kaKoIn(o.ko) + '</span>' : '') + (o.note ? '<span class="ka-ox gx-ext">' + o.note + '</span>' : '') + '</span>'; };
+        var one = mine && /^「([^「」]*)」$/.exec(mine.note || '');          // (a note that is a mere word needs no marks round it)
+        return { mine: mine ? { w: mine.w, side: mine.side || '', n: mine.long ? mine.n : '', d: (mine.note ? '<span class="ka-nt">' + (one ? one[1] : mine.note) + '</span>' : '') + (mine.k || '') + kaKo(mine.ko) } : null,
+            others: rest.length ? kaFold('ほかの選択肢', rest.map(function(o) { return o.n; }).join(' '), '<ul class="ka-os">' + rest.map(function(o) { return '<li class="ka-o">' + row(o) + '</li>'; }).join('') + '</ul>') : '' };
     }
-    function kaEx(ex) { return ex ? kaPart('例文', '<div class="ka-ex gx-ext">' + String(ex).replace(/<(?!\/?b>)[^>]*>/g, '') + '</div>') : ''; }
+    function kaEx(ex) { return ex ? kaFold('例文', '', '<div class="ka-ex gx-ext">' + String(ex).replace(/<(?!\/?b>)[^>]*>/g, '') + '</div>') : ''; }
+    // the sentence of a question of the 教材 with its answer in it: in the blank, over the word (読み, 表記), or the word marked. '' where there is none
+    function kaSentence(q) {
+        var t = q.type, s = String(q.sentence || '').replace(/<\/?(?:p|div|span)\b[^>]*>/g, ''), a = q.options[q.correct], n = 0;
+        if (/\[\s*\]|\(\s*\)/.test(s) && /^(?:Context|Word Formation|Grammar)$/.test(t)) {
+            var P = t === 'Grammar' ? answerParts(a) : [a];
+            return kaTight(s.replace(/\[\s*\]|\(\s*\)/g, function() { return kaFill(P.length > 1 ? P[n++] || P[0] : P[0]); }));
+        }
+        if (!/<u>/.test(s) || t === 'Usage') return '';
+        return kaTight(s.replace(/<u>([\s\S]*?)<\/u>/g, function(m, w) {
+            return t === 'Kanji Reading' ? '<ruby class="ka-in">' + plainWord(w) + '<rt>' + plainWord(a) + '</rt></ruby>' : t === 'Orthography' ? '<ruby class="ka-in">' + plainWord(a) + '<rt>' + plainWord(w) + '</rt></ruby>' : kaFill(w);
+        }));
+    }
+    // the book's line 「～というもの：その間ずっと」: the pattern is named again only where the answer is another form or a part of it
+    function kaMean(line, ans) {
+        var m = /^([〜～][^：]{1,30})：([\s\S]+)$/.exec(String(line || '')), bare = function(x) { return String(x).replace(/[〜～\s…・／\/()（）]/g, ''); };
+        return !m ? escapeHtml(line || '') : (bare(m[1]) === bare(ans) ? '' : '<b>' + escapeHtml(m[1]) + '</b><br>') + escapeHtml(m[2]);
+    }
     // a sentence of the 教材 has spaces round its blanks: once they are filled, nothing stands between two Japanese characters
     function kaTight(h) { return String(h).replace(/>\s+</g, '><').replace(/([ぁ-ゖァ-ヶー一-鿿々、。「」『』（）【】？！…〜～０-９>])[ \u00a0]+(?=[ぁ-ゖァ-ヶ一-鿿々「」『』（）【】、。…〜～０-９<])/g, '$1').trim(); }
     // 和柄: today's of ホーム (crestOf), the same pattern in the same colour, so faint that it is read over; made for the light page and for the
@@ -12711,6 +12744,8 @@
         var url = function(fg, bg) { return 'url("data:image/svg+xml,' + encodeURIComponent(w[7].replace(/__F__/g, fg).replace(/__B__/g, bg)) + '")'; }, ink = kaTint(c.ink);
         st.setProperty('--ka-pat', url(wgMix(ink, '#ffffff', 0.17 * deep), '#ffffff'));
         st.setProperty('--ka-pat-d', url(wgMix(wgMix('#ffffff', ink, 0.3), '#1f2329', 0.17 * deep), '#1f2329'));
+        // (the head of the 解説: clearer behind the result, thinner behind the sentence, see .ka::before)
+        st.setProperty('--ka-mat', url(wgMix(ink, '#ffffff', 0.27 * deep), '#ffffff')); st.setProperty('--ka-mat-d', url(wgMix(wgMix('#ffffff', ink, 0.3), '#1f2329', 0.23 * deep), '#1f2329'));
         st.setProperty('--ka-line', wgMix(ink, '#ffffff', 0.34)); st.setProperty('--ka-line-d', wgMix(ink, '#1f2329', 0.5));
         st.setProperty('--ka-size', (w[5] * k).toFixed(2) + 'px ' + (w[6] * k).toFixed(2) + 'px');
     }
@@ -12771,12 +12806,17 @@
     function kaOrder(user, right, name, same) {
         return kaPart('あなたの順番', '<div class="ka-ord gx-ext">' + user.map(function(f, i) { return '<span' + (same(f, right[i]) ? '' : ' class="ng"') + '>' + name(f) + '</span>'; }).join('<i>→</i>') + '</div>', 'ka-my');
     }
-    // the gloss and the level of the pattern a 文法 question asks about, from the 文型さくいん (filled in as soon as that is loaded, with its links)
-    function kaGramKo(q, b) { return gramIsQ(q) ? '<span class="ka-gk" data-q="' + q.id + '" data-b="' + (b >= 0 ? b : -1) + '">' + kaGramKoIn(q, b) + '</span>' : ''; }
-    function kaGramKoIn(q, b) {
+    // the gloss (p: 'ko') or the level ('lv') of the pattern a 文法 question asks about, from the 文型さくいん (filled in as soon as that is loaded, with its
+    // links); of a blank (b) only where the answer is the pattern
+    function kaGramKo(q, b, p) { return gramIsQ(q) ? '<span class="ka-gk" data-q="' + q.id + '" data-b="' + (b >= 0 ? b : -1) + '" data-p="' + p + '">' + kaGramKoIn(q, b, p) + '</span>' : ''; }
+    function kaGramKoIn(q, b, p) {
         if (!gidxE || !window.MogiGram) return '';
         var i = gidxLinkEntries(q, b)[0], e = i === undefined ? null : gidxE[i]; if (!e) return '';
-        return gidxLv(e) + (getSetting('showKorean', true) ? kaKo(e.k) : '');
+        if (b >= 0) {
+            var bare = function(x) { return plainWord(x).replace(/[〜～\s（）()…]/g, ''); }, a = bare(q.blanks[b].options[q.blanks[b].correct]);
+            if (!e.n.split('／').some(function(n) { n = bare(n); return n.length > 1 && (n === a || a.indexOf(n) >= 0 || a.length > 2 && n.indexOf(a) >= 0); })) return '';
+        }
+        return p === 'lv' ? gidxLv(e) : getSetting('showKorean', true) ? kaKo(e.k) : '';
     }
 
     // ---------- Explanation card for every option question ----------
@@ -12809,29 +12849,27 @@
         return lang + ' ' + src + (note === '略' ? ' の略' : note ? '（' + note + '）' : '');
     }
     function gairaiRow(w) { var g = gairaiNote(w); return g ? '<div class="mx-mean mx-gairai"><span class="mx-k">語源</span><span lang="ja">' + escapeHtml(g) + '</span></div>' : ''; }
-    // 模擬試験 問題1–4: a written explanation for every question (reading or meaning, why the answer fits, what each
+    // 模擬試験 問題1–4, the 教材: a written explanation for every question (reading or meaning, why the answer fits, what each
     // other choice is, and an example sentence), keyed by question id
     function buildMockExplanation(q, ex, selectedText, isCorrect, plain, bare) {
-        var orig = findQuestion(q.id) || q, t = q.type, kr = getSetting('showKorean', true);
+        var orig = findQuestion(q.id) || q, t = q.type, kr = getSetting('showKorean', true), use = t === 'Usage', gram = t === 'Grammar';
         var correct = plain(q.options[q.correct]), target = plain((q.sentence.match(/<u>(.*?)<\/u>/) || [])[1]), picked = plain(selectedText);
-        // the answer: 用法 the whole sentence, its word in blue; beside a word its reading, or what it was asked for
-        var ans = t === 'Usage' ? String(q.options[q.correct]).replace(/<rt>.*?<\/rt>/g, '').replace(/<(?!\/?u>)[^>]+>/g, '') : correct.replace(/\//g, '…');
-        var side = t === 'Kanji Reading' || t === 'Orthography' ? '← ' + target : t === 'Paraphrases' ? '≒ ' + target : t === 'Context' ? localReading(correct, '', q) : '';
-        // 文法: the book's one-line meaning of the pattern stays as the 意味 line, with the level and the gloss of the 文型さくいん
-        var meaning = ex.meaning || (t === 'Grammar' ? orig.meaning : ''), gloss = t === 'Grammar' ? kaGramKo(q) : '', mean = meaning ? '<div>' + escapeHtml(meaning) + (ex.kr && kr ? kaKo(ex.kr) : gloss) + '</div>' : '';
-        if (t === 'Context' || t === 'Paraphrases' || t === 'Usage') {
+        var words = function(o) { return use ? String(o).replace(/<rt>.*?<\/rt>/g, '').replace(/<(?!\/?u>)[^>]+>/g, '') : escapeHtml(plain(o).replace(/\//g, '…')); };
+        // 文法: the book's one-line meaning of the pattern, with the level and the gloss of the 文型さくいん
+        var line = ex.meaning || (gram ? orig.meaning : ''), mean = (gram ? kaMean(line, correct) : escapeHtml(line || '')) + (ex.kr && kr ? kaKo(ex.kr) : gram ? kaGramKo(q, -1, 'ko') : '');
+        if (t === 'Context' || t === 'Paraphrases' || use) {
             var gw = t === 'Context' ? [correct] : t === 'Paraphrases' ? [target, correct] : [target];
             gw.filter(function(w, i) { return w && gw.indexOf(w) === i; }).forEach(function(w) { var g = gairaiNote(w); if (g) mean += '<div class="ka-gai">語源：' + (gw.length > 1 ? escapeHtml(w) + '：' : '') + escapeHtml(g) + '</div>'; });
         }
-        var opts = !ex.opts ? ['', ''] : kaOpts(q.options.map(function(o, i) {
+        var opts = kaOpts(q.options.map(function(o, i) {
             if (i === q.correct) return null;
-            var k = orig.options.indexOf(o), note = k > -1 ? ex.opts[k] : '', mine = !isCorrect && plain(o) === picked;
+            var k = orig.options.indexOf(o), note = k > -1 && ex.opts ? ex.opts[k] : '', mine = !isCorrect && plain(o) === picked;
             if (!note && !mine) return null;
             var wn = eoSplit(plain(o), note || ''), og = t === 'Context' || t === 'Paraphrases' ? gairaiNote(plain(o)) : '';          // (a choice in katakana: where it comes from)
-            return { n: optLabel(q, i), mine: mine, w: t === 'Usage' ? String(o).replace(/<rt>.*?<\/rt>/g, '').replace(/<(?!\/?u>)[^>]+>/g, '') : escapeHtml(plain(o)) + (t === 'Grammar' ? kaGko(plain(o), q.id) : kaVko(t, plain(o), q.id + '_' + k)), note: vkoNote(t, wn[1], q.id + '_' + k) + (og ? '<span class="ka-gai">語源：' + escapeHtml(og) + '</span>' : '') };
+            return { n: optLabel(q, i), long: use, mine: mine, w: words(o), k: use ? '' : gram ? kaGko(plain(o), q.id) : kaVko(t, plain(o), q.id + '_' + k), note: vkoNote(t, wn[1], q.id + '_' + k) + (og ? '<span class="ka-gai">語源：' + escapeHtml(og) + '</span>' : '') };
         }).filter(Boolean));
-        return kaCard((bare ? '' : kaTop(isCorrect)) + kaAns(optLabel(q, q.correct), ans, side) + kaWhy(ex.point ? escapeHtml(ex.point) : '') + opts[0] +
-            kaPart(t === 'Paraphrases' || t === 'Usage' ? '「' + target + '」の意味' : '意味', mean) + opts[1] + kaEx(ex.ex) + gidxLinksHtml(orig));
+        var right = { w: words(q.options[q.correct]), side: gram ? kaGramKo(q, -1, 'lv') : t === 'Context' ? escapeHtml(localReading(correct, '', q) || '') : '', d: use ? '' : mean, n: use ? optLabel(q, q.correct) : '' };
+        return kaCard((bare ? '' : kaTop(isCorrect)) + (use ? kaWord(escapeHtml(target), '', mean) : kaSen(kaSentence(q))) + kaCmp(right, opts.mine, use) + kaWhy(ex.point ? escapeHtml(ex.point) : '') + kaEx(ex.ex) + opts.others + gidxLinksHtml(orig));
     }
     // 読解 help: a reading question answered in 今日の復習 (何度もまちがえた問題 when missed there 3 times or more) shows the part(s) of the
     // passage the answer rests on (highlighted) and why the answer is right and the others are not. The notes are in
@@ -12889,8 +12927,7 @@
     function readTrapHtml(q, selectedText) {
         var orig = findQuestion(q.id) || q, k = orig.options.indexOf(selectedText), ex = k >= 0 && k !== orig.correct && explainOn() ? readExGet(orig) : null, plain = function(h) { return escapeHtml(plainWord(h)); };
         if (!ex || !ex.opts[k]) return '';
-        return kaCard(kaTop(false) + kaAns(optLabel(q, q.correct), plain(q.options[q.correct])) +
-            kaPart('あなたの答え', '<div class="ka-o"><span class="ka-on">' + optLabel(q, q.options.indexOf(selectedText)) + '</span><span class="ka-ot">' + trapTag(q.id, k) + '<span class="ka-ox gx-ext">' + escapeHtml(ex.opts[k]) + '</span></span></div>', 'ka-my') +
+        return kaCard(kaTop(false) + kaCmp({ w: plain(q.options[q.correct]), n: optLabel(q, q.correct) }, { w: plain(selectedText), n: optLabel(q, q.options.indexOf(selectedText)), d: trapTag(q.id, k) + escapeHtml(ex.opts[k]) }, true) +
             '<button type="button" class="rx-jump rx-more">くわしい解説と、答えの場所</button>', 'rx-card');
     }
     function readExHtml(q, ex, selectedText, isCorrect) {
@@ -12899,10 +12936,11 @@
         // the notes are in the book's order; the choices on screen are shuffled, so match them by text
         var opts = kaOpts(q.options.map(function(o, i) {
             var k = orig.options.indexOf(o), note = k > -1 ? ex.opts[k] : '', mine = !isCorrect && plain(o) === picked;
-            return i === q.correct || (!note && !mine) ? null : { n: optLabel(q, i), mine: mine, w: mine ? escapeHtml(plain(o)) : '', note: trapTag(q.id, k) + escapeHtml(note || '') };
+            return i === q.correct || (!note && !mine) ? null : { n: optLabel(q, i), long: 1, mine: mine, w: mine ? escapeHtml(plain(o)) : '', note: trapTag(q.id, k) + escapeHtml(note || '') };
         }).filter(Boolean));
-        return kaCard(kaTop(isCorrect, '', reviewMisses(q.id) >= 3 ? '<span class="rx-tag">何度もまちがえた問題</span>' : '') + kaAns(optLabel(q, q.correct), escapeHtml(plain(q.options[q.correct]))) + kaWhy(escapeHtml(ex.why)) +
-            (ex.hl.length ? '<button type="button" class="rx-jump ka-go">本文の答えの場所を見る</button>' : '') + opts[0] + opts[1], 'rx-card');
+        return kaCard(kaTop(isCorrect, '', reviewMisses(q.id) >= 3 ? '<span class="rx-tag">何度もまちがえた問題</span>' : '') +
+            kaCmp({ w: escapeHtml(plain(q.options[q.correct])), n: optLabel(q, q.correct), d: escapeHtml(ex.why), lab: isCorrect ? '答え' : '' }, opts.mine, true) +
+            (ex.hl.length ? '<button type="button" class="rx-jump ka-go">本文の答えの場所を見る</button>' : '') + opts.others, 'rx-card');
     }
     // highlight the spans in the passage: matched on its text without furigana and spaces, so ruby, footnote words and
     // line breaks inside a span don't matter
@@ -12946,26 +12984,21 @@
         var written = q.type !== 'Comprehension' && explainFor(q);
         if (written && q.options) return buildMockExplanation(q, written, selectedText, isCorrect, plain);
         // without a written explanation: what the word lists say of the word and of the choices
-        var correct = plain(q.options[q.correct]), target = plain((q.sentence.match(/<u>(.*?)<\/u>/) || [])[1]), picked = plain(selectedText), t = q.type;
+        var correct = plain(q.options[q.correct]), target = plain((q.sentence.match(/<u>(.*?)<\/u>/) || [])[1]), picked = plain(selectedText), t = q.type, use = t === 'Usage';
         var orig = findQuestion(q.id) || q, whyFor = function(o) { var k = orig.options.indexOf(o); return orig.why && k > -1 ? orig.why[k] : ''; };
-        var others = function() {
-            return kaOpts(q.options.map(function(o, i) {
-                if (i === q.correct) return null;
-                var w = plain(o), mine = !isCorrect && w === picked, d = t === 'Usage' ? whyFor(o) : defLine(w);
-                return d || mine ? { n: optLabel(q, i), mine: mine, w: escapeHtml(w), note: d || '' } : null;
-            }).filter(Boolean));
-        };
-        var side = '', why = '', mean = '', label = '意味', opts = ['', ''];
-        if (t === 'Kanji Reading' && target) { side = '← ' + target; mean = defLine(target); }
-        else if (t === 'Context') { mean = defLine(correct); opts = others(); }
-        else if (t === 'Paraphrases' && target) { side = '≒ ' + target; mean = defLine(target); label = '「' + target + '」の意味'; opts = others(); }
-        else if (t === 'Usage' && target) { mean = defLine(target); label = '「' + target + '」の意味'; opts = others(); }
-        else if (t === 'Grammar' && q.meaning) mean = q.meaning + kaGramKo(q);
+        var opts = kaOpts(q.options.map(function(o, i) {
+            if (i === q.correct) return null;
+            var w = plain(o), mine = !isCorrect && w === picked, d = use ? whyFor(o) : t === 'Context' || t === 'Paraphrases' ? defLine(w) : '';
+            return d || mine ? { n: optLabel(q, i), long: use, mine: mine, w: escapeHtml(w), note: d || '' } : null;
+        }).filter(Boolean));
+        var mean = '';
+        if ((t === 'Kanji Reading' || t === 'Paraphrases' || use) && target) mean = defLine(target);
+        else if (t === 'Context') mean = defLine(correct);
+        else if (t === 'Grammar' && q.meaning) mean = kaMean(q.meaning, correct) + kaGramKo(q, -1, 'ko');
         else if (!q.note) return '';
-        if (q.note) why = q.note;
-        return kaCard(kaTop(isCorrect) + kaAns(optLabel(q, q.correct), escapeHtml(correct.replace(/\//g, '…')), side) + kaWhy(why) + opts[0] + kaPart(label, mean) + opts[1]);
+        return kaCard(kaTop(isCorrect) + (use && target ? kaWord(escapeHtml(target), '', mean) : kaSen(kaSentence(q))) + kaCmp({ w: escapeHtml(correct.replace(/\//g, '…')), side: t === 'Grammar' ? kaGramKo(q, -1, 'lv') : '', d: use ? '' : mean, n: use ? optLabel(q, q.correct) : '' }, opts.mine, use) + kaWhy(q.note || '') + opts.others);
     }
-    // 文の組み立て: the ★ piece, the sentence whole, the written point, your order, and how the pieces are found (組み立て方, open when you
+    // 文の組み立て: the sentence whole, the ★ piece beside yours, your order, the written point, and how the pieces are found (組み立て方, open when you
     // missed it). bare: without the result (解説リーダー)
     function compUser(q) {          // your order in this screen's pieces; two pieces with the same words count for each other
         var a = userAnswers[q.id]; if (typeof a !== 'string') return null;
@@ -12976,7 +13009,7 @@
     function buildCompExplanation(q, bare, isCorrect) {
         var ex = explainFor(q) || {}, right = q.correctOrder, piece = function(f) { return q.fragments[f]; };
         var parts = String(q.sentence).split(/\[\s*\]|\[★\]/), full = '';
-        parts.forEach(function(p, k) { full += p + (k < right.length ? (k === q.starIndex ? '<b>' + piece(right[k]) + '</b>' : piece(right[k])) : ''); });
+        parts.forEach(function(p, k) { full += p + (k < right.length ? (k === q.starIndex ? kaFill(piece(right[k])) : piece(right[k])) : ''); });
         full = kaTight(full);
         if (q.id === 140) full = full.replace('はおろか', 'はおろか、');
         if (q.id === 136) full = full.replace('送っていると', '送っていると、').replace('なるが', 'なるが、');
@@ -12985,11 +13018,22 @@
         var plainParts = parts.map(function(x) { return plainWord(x); }), reasons = window.MogiCompWhy && window.MogiCompWhy[q.id];
         var asm = parts.length === 5 && reasons ? kaAsm({ pre: plainParts[0], mids: plainParts.slice(1, 4), post: plainParts[4], parts: right.map(function(f) { return plainWord(piece(f)); }), star: q.starIndex, why: reasons,
             hint: (String(ex.point || q.rationale || '').match(/「[^」]*」/g) || [ex.point || '']).join(' ') }) : ex.steps ? '<div class="gx-ext">' + escapeHtml(ex.steps) + '</div>' : '';
+        var st = q.starIndex, us = off && !samePiece(q, ua[st], right[st]) ? { w: piece(ua[st]), lab: '★ あなたの答え' } : null;
         return kaCard((bare ? '' : kaTop(isCorrect, '', '<button class="speak-btn rat-say" id="speak-comp-btn">' + VP_ICON + ' 正解を読む</button>')) +
-            kaAns('★', piece(right[q.starIndex])) + kaPart('正しい文', '<div class="ka-full gx-ext">' + full + '</div>') + kaPart('なぜ', why ? '<div class="gx-ext">' + why + '</div>' : '') +
-            (off ? kaOrder(ua, right, piece, function(a, b) { return samePiece(q, a, b); }) : '') + kaFold('組み立て方', '手がかりの順', asm, bare || !isCorrect) + kaEx(ex.ex) + gidxLinksHtml(q));
+            kaSen(full) + kaCmp({ w: piece(right[st]), lab: us ? '★ 正しい答え' : '★ に入る言葉' }, us) + (off ? kaOrder(ua, right, piece, function(a, b) { return samePiece(q, a, b); }) : '') +
+            kaWhy(why) + kaFold('組み立て方', '手がかりの順', asm, bare || !isCorrect) + kaEx(ex.ex) + gidxLinksHtml(q));
     }
-    // 文章の文法: one blank (bi) of the passage; picked = the learner's choice (text), if any. [the answer and why, your answer, the rest]
+    // the sentence of a passage (text) that holds blank k, with the answer in it. mark(i): how the text writes blank i (its places a, b …); parts: the
+    // answer in its places; name(i): how another blank is named
+    function passSen(text, k, re, parts, name) {
+        var L = String(text || '').replace(/<\/?(?:p|br|div|h\d|li)\b[^>]*>|¶/g, '\n').replace(/<(?!\/?(?:ruby|rt|rp)\b)[^>]*>/g, '').match(/[^。！？\n]*[。！？]?[」』）]*\n?/g) || [];
+        for (var i = 0; i < L.length; i++) {
+            var hit = false, h = L[i].replace(re, function(m, d, p) { if (+d - 1 !== k) return '（' + name(+d - 1) + '）'; hit = true; return kaFill(parts[p ? 'abc'.indexOf(p) : 0] || parts[0]); });
+            if (hit) return kaTight(h);
+        }
+        return '';
+    }
+    // 文章の文法: one blank (bi) of the passage; picked = the learner's choice (text), if any. r: the right answer and mine: yours, both for kaCmp
     function blankParts(q, bi, picked) {
         var b = q.blanks[bi], ex = explainFor(q, bi);
         if (!b || !ex) return null;
@@ -13000,21 +13044,22 @@
         var opts = kaOpts(b.options.map(function(o, i) {
             var k = ob.options.indexOf(o), note = k > -1 && ex.opts ? ex.opts[k] : '', mine = wrong && o === picked, w = plain(o);
             if (i === b.correct || (!note && !mine)) return null;
-            return { n: CIRCLED[i] || String(i + 1), mine: mine, w: escapeHtml(w) + kaGko(w, q.id + '_' + bi), note: escapeHtml(eoSplit(w.replace(/^[a-z]\s*/, ''), note || '')[1]) };
+            return { n: CIRCLED[i] || String(i + 1), mine: mine, w: escapeHtml(w), k: kaGko(w, q.id + '_' + bi), note: escapeHtml(eoSplit(w.replace(/^[a-z]\s*/, ''), note || '')[1]) };
         }).filter(Boolean));
-        return { ans: escapeHtml(plain(correct)), why: ex.point ? escapeHtml(ex.point) : '', mine: opts[0], others: opts[1], ex: kaEx(ex.ex), links: gidxLinksHtml(q, bi), ok: !wrong };
+        return { r: { w: escapeHtml(plain(correct)), side: kaGramKo(q, bi, 'lv'), d: kaGramKo(q, bi, 'ko') }, why: ex.point ? escapeHtml(ex.point) : '', mine: opts.mine, others: opts.others, ex: kaEx(ex.ex), links: gidxLinksHtml(q, bi), ok: !wrong,
+            sen: passSen(q.sentence, bi, /\[\[(\d+)([bc]?)\]\]/g, (b.ab ? correct.split('／') : [correct]).map(function(x) { return x.replace(/^[a-z]\s+/, ''); }), function(i) { return blankNum(q, i); }) };
     }
     // the 解説 of one blank by itself: under the passage while the others are still open, in the sheet of an answered blank, in the 解説リーダー
     function buildBlankExplanation(q, bi, picked, bare) {
         var p = blankParts(q, bi, picked); if (!p) return '';
-        return kaCard((bare ? '' : kaTop(p.ok, '空欄' + blankNum(q, bi) + '　' + (p.ok ? '正解' : '不正解'))) + kaAns('<i class="ka-q">' + blankNum(q, bi) + '</i>', p.ans) + kaWhy(p.why) + p.mine + p.others + p.ex + p.links);
+        return kaCard((bare ? '' : kaTop(p.ok, '空欄' + blankNum(q, bi) + '　' + (p.ok ? '正解' : '不正解'))) + kaSen(p.sen) + kaCmp(p.r, p.mine) + kaWhy(p.why) + p.ex + p.others + p.links);
     }
-    // every blank of a passage on one screen: its number, the answer, why, and yours where it was another; of a
+    // every blank of a passage on one screen: its number, the answer (beside yours where it was another) and why; of a
     // blank you had right the reason keeps to two lines, and a tap opens the whole of it with the other choices
-    // rows = [{ num, ok, ans, why, mine, more }]
+    // rows = [{ num, ok, r, mine, why, more }]
     function kaBlanks(rows) {
         return '<div class="ka-bls">' + rows.map(function(r) {
-            var head = '<i class="ka-q">' + r.num + '</i><div class="ka-bt"><div class="ka-ba"><b class="gx-ext">' + r.ans + '</b><span class="ka-mk ' + (r.ok ? 'ok' : 'ng') + '" role="img" aria-label="' + (r.ok ? '正解' : '不正解') + '">' + (r.ok ? KA_OK : KA_NG) + '</span></div>' + (r.why ? '<div class="ka-bw gx-ext">' + r.why + '</div>' : '') + r.mine + '</div>';
+            var head = '<i class="ka-q">' + r.num + '</i><div class="ka-bt">' + (r.mine ? kaCmp(r.r, r.mine) : '<div class="ka-ba"><b class="gx-ext">' + r.r.w + '</b><span class="ka-mk ' + (r.ok ? 'ok' : 'ng') + '" role="img" aria-label="' + (r.ok ? '正解' : '不正解') + '">' + (r.ok ? KA_OK : KA_NG) + '</span></div>') + (r.why ? '<div class="ka-bw gx-ext">' + r.why + '</div>' : '') + '</div>';
             return r.more ? '<details class="ka-bl ' + (r.ok ? 'ok' : 'ng') + '"><summary>' + head + '</summary><div class="ka-bm">' + r.more + '</div></details>' : '<div class="ka-bl ng"><div class="ka-bh">' + head + '</div></div>';
         }).join('') + '</div>';
     }
@@ -13023,7 +13068,7 @@
         if (!explainOn()) return '';
         var right = 0, rows = q.blanks.map(function(b, i) {
             var ok = answers[i] === b.options[b.correct], p = blankParts(q, i, answers[i]); if (ok) right++;
-            return p ? { num: blankNum(q, i), ok: ok, ans: p.ans, why: p.why, mine: p.mine, more: p.others.replace('<details class="ka-f">', '<details class="ka-f" open>') + p.ex + p.links } : null;
+            return p ? { num: blankNum(q, i), ok: ok, r: p.r, why: p.why, mine: p.mine, more: p.others.replace('<details class="ka-f">', '<details class="ka-f" open>') + p.ex + p.links } : null;
         }).filter(Boolean);
         return rows.length ? kaCard(kaTop(right === q.blanks.length, right === q.blanks.length ? '全問正解' : right + ' / ' + q.blanks.length + ' 問正解') + kaBlanks(rows), 'ka-pass') : '';
     }
@@ -16431,7 +16476,7 @@
     }
     function tutorFuriApply(root) {
         if (!root) return;
-        var no = function(el) { return !!(el.closest && el.closest('.tt-nofuri, .tt-reading u, .question-header, .feedback, .explain-title, .explain-sub, .mx-k, .gx-key, .ka-top, .ka-l, .ka-asm, .ka-nx, .tt-rk, .ka-tr, .practice-btn, .check-btn, .reset-btn')); };          // (not on the screen's labels)
+        var no = function(el) { return !!(el.closest && el.closest('.tt-nofuri, .tt-reading u, .question-header, .feedback, .explain-title, .explain-sub, .mx-k, .gx-key, .ka-top, .ka-l, .ka-cl, .ka-asm, .ka-nx, .tt-rk, .ka-tr, .practice-btn, .check-btn, .reset-btn')); };          // (not on the screen's labels)
         root.querySelectorAll('ruby').forEach(function(rb) {
             if (!rb.classList.contains('tt-rb') && rb.closest('.reading-box')) return;          // (a text's own ふりがな stays)
             var base = ''; rb.childNodes.forEach(function(n) { if (!(n.nodeName === 'RT' || n.nodeName === 'RP')) base += n.textContent; });
@@ -17316,9 +17361,9 @@
     }
     function tutorRExplain(t, X, ok, pickK, foot) {
         var rk = X.opts.map(function(o) { return !!o.ok; }).indexOf(true), q = findQuestion(t.qid);
-        var mine = function(h) { return ok || !(pickK >= 0) ? '' : kaPart('あなたの答え', '<div class="ka-o"><span class="ka-on">' + (X.lines ? kbox(TT_KANA[pickK]) : CIRCLED[pickK]) + '</span><span class="ka-ot"><span class="ka-ow gx-ext">' + h + '</span></span></div>', 'ka-my'); };
-        if (X.lines) return kaCard(kaTop(ok) + kaAns(kbox(TT_KANA[rk]), escapeHtml(X.opts[rk].full)) + kaWhy(escapeHtml(X.ex.why)) + mine(escapeHtml(X.opts[pickK >= 0 ? pickK : 0].html)) + foot);
-        return kaCard(kaTop(ok) + kaAns(CIRCLED[rk], TRAP[X.kd][0]) + kaWhy(escapeHtml(X.note)) + kaPart('この問いの答え', '<div class="gx-ext">' + escapeHtml(plainWord(q.options[q.correct])) + '</div>') + mine(X.opts[pickK >= 0 ? pickK : 0].html.replace(/<small>.*/, '').replace(/<\/?b>/g, '')) + foot);
+        var num = function(k) { return X.lines ? kbox(TT_KANA[k]) : CIRCLED[k]; }, mine = function(h) { return ok || !(pickK >= 0) ? null : { w: h, n: num(pickK) }; };
+        if (X.lines) return kaCard(kaTop(ok) + kaCmp({ w: escapeHtml(X.opts[rk].full), n: num(rk), lab: ok ? '答え' : '' }, mine(escapeHtml(X.opts[pickK >= 0 ? pickK : 0].full)), true) + kaWhy(escapeHtml(X.ex.why)) + foot);
+        return kaCard(kaTop(ok) + kaCmp({ w: TRAP[X.kd][0], n: num(rk), lab: ok ? '答え' : '' }, mine(X.opts[pickK >= 0 ? pickK : 0].html.replace(/<small>.*/, '').replace(/<\/?b>/g, '')), true) + kaWhy(escapeHtml(X.note)) + kaPart('この問いの答え', '<div class="gx-ext">' + escapeHtml(plainWord(q.options[q.correct])) + '</div>') + foot);
     }
     // ----- 3: the exercises
     function tutorPickFmt(t, want) {          // a format not yet answered right, the least used (not the one just missed, if there is another);
@@ -17511,7 +17556,7 @@
             if (!ok && t.tries < (t.lim || TUTOR_TRIES)) { var me0 = tutor.items.indexOf(t), at0 = Math.min(tutor.queue.length, tutor.pos + 3); if (t.kind === 'r') { at0 = tutor.pos + 1; while (tutor.queue[at0] && tutor.queue[at0].x === me0) at0++; } tutor.queue.splice(at0, 0, { x: me0 }); }          // (読解: after its own steps, while its text is still in mind)
                      // back a few steps later, in another format
             var rvMsg = tutorAnswered(t, ok, X.fmt);
-            // the 解説, in the order of all the others (see kaCard): the answer, why, the whole sentence, your answer, the word or pattern itself, the
+            // the 解説, in the order of all the others (see kaCard): the whole sentence, the answer beside yours, the word or pattern itself, ポイント, the
             // others and the pair to tell apart folded, and last when it comes again
             var learnt = ok && tutorLearnt(t) && tutor.mode !== 'rev' ? t.kind === 'r' ? 'この問題の読み直しは終わりです。' : t.kind === 'c' ? 'この二つは、しばらくしてからもう一度出ます。' : '「' + (t.kind === 'v' ? t.word : t.e >= 0 ? gidxE[t.e].n : tutorInfo(t.p)[0]) + '」は覚えました。' : '';
             var next = [learnt, ok ? '' : 'もう少しあとで、別の形で出ます。', rvMsg || ''].filter(Boolean).map(function(x) { return escapeHtml(x); }).join('<br>');
@@ -17524,7 +17569,7 @@
             var self = me ? kaPart(t.kind === 'v' ? '言葉' : '文型', '<div class="ka-pat' + (me.r ? ' tt-nofuri' : '') + '"><b class="ka-pn">' + escapeHtml(me.n).replace(/／/g, '／<wbr>') + '</b>' + (me.r ? '<span class="vq-rd">' + escapeHtml(me.r) + '</span>' : '') + (me.lv || '') + '</div>' + mean) : '';
             var pair = cxPn ? kaFold('まちがえやすい' + (t.kind === 'v' ? '言葉' : '文型'), '並べて見る', tutorContrastHtml(t, cxPn).replace(/^<div class="explain-sub tt-cxh">.*?<\/div>/, '')) : '', foot = next ? '<div class="ka-nx">' + next + '</div>' : '', h = '', say = '';
             if (X.read) h = tutorRExplain(t, X, ok, pickK, foot);
-            else if (X.comp) h = gidxExplain(X.comp, ok, -1, (X.userSlots || []).map(function(f) { return X.comp.order[f]; })).replace(/<\/div>$/, foot + '</div>');
+            else if (X.comp) h = gidxExplain(X.comp, ok, -1, (X.userSlots || []).map(function(f) { return X.comp.order[f]; }), foot);
             else if (X.pair) {
                 var P3 = X.pair, nameOf = function(a, r) { return a === 'a' ? r.oa || P3.a : r.ob || P3.b; };
                 h = kaCard(kaTop(ok) + '<div class="ka-prs">' + P3.rows.map(function(r, k) { return '<div class="ka-pr"><span class="ka-n">' + (P3.rows.length > 1 ? CIRCLED[k] : '') + '</span><b class="ka-a s gx-ext">' + escapeHtml(nameOf(r.ans, r)) + '</b>' + (ok || picks[k] === r.ans ? '' : '<span class="ka-prm">あなたの答え：' + escapeHtml(nameOf(picks[k], r)) + '</span>') + '<div class="ka-full gx-ext">' + r.s.html + (r.note ? '<div class="ka-ox">' + escapeHtml(mixNote(r)) + '</div>' : '') + '</div></div>'; }).join('') + '</div>' +
@@ -17532,9 +17577,9 @@
                         : [P3.a, P3.b].map(function(x) { var d = tutorDef(x); return d ? '<div class="ka-two"><b class="ka-pn">' + escapeHtml(x) + '</b><div class="gx-ext">' + escapeHtml(d.jp) + (tutorKr() ? kaKo(d.kr) : '') + '</div></div>' : ''; }).join('')) + foot));
             } else if (X.err) {
                 var E3 = X.err, note = E3.why || (E3.ex && E3.ex.opts ? plainWord(E3.ex.opts[E3.wi] || '') : ''), ri = E3.fix.indexOf(E3.right);
-                h = kaCard(kaTop(ok) + kaAns(CIRCLED[ri] || '', escapeHtml(E3.right)) + kaWhy('「' + escapeHtml(E3.wrong) + '」ではなく「' + escapeHtml(E3.right) + '」。' + (note ? escapeHtml(note) : '')) +
-                    kaPart('正しい文', '<div class="ka-full gx-ext">' + escapeHtml(E3.before) + '<b>' + escapeHtml(E3.right) + '</b>' + escapeHtml(E3.after) + '</div>') +
-                    (!ok && pickF >= 0 && pickF !== ri ? kaPart('あなたの答え', '<div class="ka-o"><span class="ka-on">' + CIRCLED[pickF] + '</span><span class="ka-ot"><span class="ka-ow gx-ext">' + escapeHtml(E3.fix[pickF]) + '</span></span></div>', 'ka-my') : '') + self + foot);
+                h = kaCard(kaTop(ok) + kaSen(escapeHtml(E3.before) + kaFill(escapeHtml(E3.right)) + escapeHtml(E3.after)) +
+                    kaCmp({ w: escapeHtml(E3.right) }, !ok && pickF >= 0 && pickF !== ri ? { w: escapeHtml(E3.fix[pickF]) } : null) +
+                    kaWhy('「' + escapeHtml(E3.wrong) + '」ではなく「' + escapeHtml(E3.right) + '」。' + (note ? escapeHtml(note) : '')) + self + foot);
             } else {
                 var right = X.opts.filter(function(o) { return o.ok; })[0], rk = X.opts.indexOf(right), rt = plainOpt(right), kk = 0, full = '', bare = function(x) { return String(x || '').replace(/[〜～\s]/g, ''); };
                 if (X.g && X.g.t === 'cloze') full = gidxFuri(gidxRuby(X.g.sent.replace(/\u0001/g, function() { return '<b>' + X.g.parts[kk++] + '</b>'; })), X.g.fu);
@@ -17543,10 +17588,12 @@
                 var long = plainWord(full).replace(/\s/g, '') === rt.replace(/\s/g, ''), same = me && bare(me.n) === bare(rt);          // (the answer is the sentence itself, or the word itself: said once)
                 var opts = kaOpts(X.opts.map(function(o, k) {
                     if (o.ok || (!o.note && k !== pickK)) return null;
-                    var w = plainOpt(o); return { n: CIRCLED[k], mine: k === pickK, w: escapeHtml(w) + (t.kind !== 'v' && (X.qex || X.g && X.g.t === 'cloze') ? kaGko(w, X.g ? X.g.key : X.q ? X.q.id : t.b >= 0 ? t.qid + '_' + t.b : t.qid) : X.q ? kaVko(X.q.type, w, X.q.id + '_' + k) : t.kind === 'v' ? tutorKoOf(t, X.fmt, w) : ''), note: X.q ? vkoNote(X.q.type, eoSplit(w, o.note || '')[1], X.q.id + '_' + k) : t.kind === 'v' && /^(?:use|def)$/.test(X.fmt) ? tutorKoNote(o.note || '') : escapeHtml(eoSplit(w, o.note || '')[1]) };
+                    var w = plainOpt(o); return { n: CIRCLED[k], long: long, mine: k === pickK, w: escapeHtml(w), k: (t.kind !== 'v' && (X.qex || X.g && X.g.t === 'cloze') ? kaGko(w, X.g ? X.g.key : X.q ? X.q.id : t.b >= 0 ? t.qid + '_' + t.b : t.qid) : X.q ? kaVko(X.q.type, w, X.q.id + '_' + k) : t.kind === 'v' ? tutorKoOf(t, X.fmt, w) : ''), note: X.q ? vkoNote(X.q.type, eoSplit(w, o.note || '')[1], X.q.id + '_' + k) : t.kind === 'v' && /^(?:use|def)$/.test(X.fmt) ? tutorKoNote(o.note || '') : escapeHtml(eoSplit(w, o.note || '')[1]) };
                 }).filter(Boolean));
-                h = kaCard(kaTop(ok, '', say ? '<button class="speak-btn tt-say" data-say="' + escapeHtml(say) + '">' + VP_ICON + ' 読む</button>' : '') + (same && me.r ? '<div class="tt-nofuri">' : '<div>') + kaAns(CIRCLED[rk], long ? full : escapeHtml(rt), same ? (me.r ? escapeHtml(me.r) : '') + (me.lv || '') : '') + '</div>' +
-                    (same ? '<div class="ka-why">' + mean + '</div>' : '') + kaWhy(X.qex && X.qex.point ? escapeHtml(plainWord(X.qex.point)) : '') + (full && !long ? kaPart('正しい文', '<div class="ka-full gx-ext">' + full + '</div>') : '') + opts[0] + (same ? '' : self) + opts[1] + pair + foot);
+                var side = same ? (me.lv || '') + (me.r ? escapeHtml(me.r) : '') : '';
+                h = kaCard(kaTop(ok, '', say ? '<button class="speak-btn tt-say" data-say="' + escapeHtml(say) + '">' + VP_ICON + ' 読む</button>' : '') + (full && !long ? kaSen(full) : '') +
+                    '<div' + (same && me.r ? ' class="tt-nofuri"' : '') + '>' + kaCmp({ w: long ? full : escapeHtml(rt), side: side, d: same ? mean : '', n: long ? CIRCLED[rk] : '' }, opts.mine, long) + '</div>' +
+                    (same ? '' : self) + kaWhy(X.qex && X.qex.point ? escapeHtml(plainWord(X.qex.point)) : '') + opts.others + pair + foot);
             }
             var exBox = box.querySelector('#tt-ex'); exBox.innerHTML = h;
             tutorSay(exBox);
@@ -21591,28 +21638,28 @@
         var takers = gidxConnTakers(q.e, o.fm);
         return name + '。' + (takers.length ? name + 'に付くのは' + takers.map(function(t) { return '「' + t.n + '」'; }).join('') + 'など。' : '');
     }
-    // the 解説 of a 文型クイズ question (all kinds but the passages). user: the pieces as you placed them (並べ替え)
-    function gidxExplain(q, ok, pickK, user) {
-        var e = q.e, comp = q.t === 'comp', k = 0, W = q.t === 'cloze' && gidxWhy && gidxWhy.f ? gidxWhy.f[q.key] : null;
-        var full = comp ? q.tpl.replace(/\u0001/g, function() { var s = k++; return s === q.star ? '<b>' + q.frags[s] + '</b>' : q.frags[s]; }) : q.sent ? q.sent.replace(/\u0001/g, function() { return '<b>' + q.parts[k++] + '</b>'; }) : '';
+    // the 解説 of a 文型クイズ question (all kinds but the passages). user: the pieces as you placed them (並べ替え); foot: what the チューター adds at its end
+    function gidxExplain(q, ok, pickK, user, foot) {
+        var e = q.e, comp = q.t === 'comp', k = 0, W = q.t === 'cloze' && gidxWhy && gidxWhy.f ? gidxWhy.f[q.key] : null, long = q.t === 'p2m', bold = function(x) { return '<b' + (kaLen(x) <= 12 ? ' class="nobr"' : '') + '>' + x + '</b>'; };
+        var full = comp ? q.tpl.replace(/\u0001/g, function() { var s = k++; return s === q.star ? bold(q.frags[s]) : q.frags[s]; }) : q.sent ? q.sent.replace(/\u0001/g, function() { return bold(q.parts[k++]); }) : '';
         var F = full ? gidxFullParts(gidxFuri(gidxRuby(full), q.fu), q.ko ? escapeHtml(q.ko) : '') : ['', ''];
         var bareOpt = function(o) { return o.html.replace(/<span class="gx-qz-okr"[\s\S]*$/, ''); }, right = comp ? null : q.opts.filter(function(o) { return o.ok; })[0], rk = comp ? -1 : q.opts.indexOf(right);
         // each wrong choice, with why it is wrong (穴うめ: gramwhy; 接続: which form it is, and patterns that do take it; the other two: the other pattern)
-        var opts = comp ? ['', ''] : kaOpts(q.opts.map(function(o, i) {
+        var opts = comp ? { mine: null, others: '' } : kaOpts(q.opts.map(function(o, i) {
             if (o.ok) return null;
             var x = o.oi != null ? gidxE[o.oi] : null;          // (a quiz saved before the reasons came has no o.n / o.oi)
-            var why = q.t === 'cloze' ? (W && o.n ? W[o.n - 1] : '') : q.t === 'conn' ? gidxConnWhy(q, o) : !x ? '' : q.t === 'm2p' ? '「' + x.j + '」という意味。' : 'これは「' + x.n + '」の意味。';
-            return { n: CIRCLED[i], mine: i === pickK, w: bareOpt(o) + (q.t === 'cloze' ? kaGko(gidxPlain(bareOpt(o)), q.key) : ''), ko: x ? x.k : '', note: escapeHtml(why || '') };
+            var why = q.t === 'cloze' ? (W && o.n ? W[o.n - 1] : '') : q.t === 'conn' ? gidxConnWhy(q, o) : !x ? '' : q.t === 'm2p' ? x.j : 'これは「' + x.n + '」の意味。';
+            return { n: CIRCLED[i], long: long, mine: i === pickK, w: bareOpt(o), k: q.t === 'cloze' ? kaGko(gidxPlain(bareOpt(o)), q.key) : '', ko: x ? x.k : '', note: escapeHtml(why || '') };
         }).filter(Boolean));
-        var name = '<b class="ka-pn">' + escapeHtml(e.n).replace(/／/g, '／<wbr>') + '</b>' + gidxLv(e), mean = '<div class="gx-ext">' + escapeHtml(e.j) + kaKo(e.k) + '</div>';
-        var form = q.t === 'conn' && right && GIDX_FORM[right.fm] ? '「' + right.html + '」は<b>' + GIDX_FORM[right.fm] + '</b>' : '';
-        var ans = comp ? kaAns('★', gidxRuby(q.frags[q.star])) : kaAns(CIRCLED[rk], bareOpt(right), q.t === 'm2p' ? gidxLv(e) : '');
-        var tp = comp ? gidxPlain(q.tpl).split('\u0001') : null, off = comp && user && user.some(function(f, i) { return f !== i; });
+        var name = escapeHtml(e.n).replace(/／/g, '／<wbr>'), mean = escapeHtml(e.j) + kaKo(e.k);
+        var form = q.t === 'conn' && right && GIDX_FORM[right.fm] ? '<b>' + GIDX_FORM[right.fm] + '</b>' : '', tr = function(f) { return gidxRuby(q.frags[f]); };
+        var tp = comp ? gidxPlain(q.tpl).split('\u0001') : null, off = comp && user && user.some(function(f, i) { return f !== i; }), us = off && user[q.star] !== q.star && q.frags[user[q.star]] !== q.frags[q.star] ? { w: tr(user[q.star]), lab: '★ あなたの答え' } : null;
         var asm = comp && window.MogiCompWhy ? kaAsm({ pre: tp[0], mids: tp.slice(1, 4), post: tp[4], parts: q.frags.map(gidxPlain), star: q.star, why: window.MogiCompWhy['c:' + gidxPlain(q.full)], hint: '「' + e.n + '」' }) : '';
-        return kaCard(kaTop(ok, '', F[0]) + ans + (q.t === 'm2p' ? '<div class="ka-why">' + mean + '</div>' : q.t === 'p2m' ? '<div class="ka-why">' + name + ' の意味' + kaKo(e.k) + '</div>' : kaWhy(form)) +
-            kaPart(F[1] ? '正しい文' : '', F[1]) + (off ? kaOrder(user, [0, 1, 2, 3], function(f) { return gidxRuby(q.frags[f]); }, function(a, b) { return a === b; }) : '') +
-            (q.t === 'cloze' ? opts[0] : '') + (q.t === 'm2p' || q.t === 'p2m' ? '' : kaPart('文型', '<div class="ka-pat">' + name + '</div>' + mean)) + (q.t === 'cloze' ? '' : opts[0]) +
-            kaFold('組み立て方', '手がかりの順', asm, !ok) + opts[1] + kaFold(escapeHtml(e.n).replace(/／/g, '／<wbr>'), '接続・例・似た文型', gidxDetailHtml(e)));
+        return kaCard(kaTop(ok, '', F[0]) + (F[1] ? '<div class="ka-sen">' + F[1] + '</div>' : q.t === 'p2m' ? kaWord(name, gidxLv(e)) : '') +
+            (comp ? kaCmp({ w: tr(q.star), lab: us ? '★ 正しい答え' : '★ に入る言葉' }, us) + (off ? kaOrder(user, [0, 1, 2, 3], tr, function(a, b) { return a === b; }) : '')
+                : kaCmp(q.t === 'm2p' ? { w: name, side: gidxLv(e), d: mean } : long ? { w: escapeHtml(e.j), d: kaKo(e.k), n: CIRCLED[rk], lab: ok ? '意味' : '' } : { w: bareOpt(right), d: form }, opts.mine, long)) +
+            (q.t === 'm2p' || long ? '' : kaPart('文型', '<div class="ka-pat"><b class="ka-pn">' + name + '</b>' + gidxLv(e) + '</div><div class="gx-ext">' + mean + '</div>')) +
+            kaFold('組み立て方', '手がかりの順', asm, !ok) + opts.others + kaFold(name, '接続・例・似た文型', gidxDetailHtml(e)) + (foot || ''));
     }
     function gidxQuizSentence(q, answered) {
         var e = q.e;
@@ -21866,18 +21913,18 @@
             picks: p.bl.map(function() { return -1; }) };                                                                             // picks[blank] = the shown place chosen, -1 not yet
     }
     function gidxPassParas(text, each) { return String(text).split('¶').map(function(par, j) { return '<p class="gx-ext">' + each(escapeHtml(par.replace(/^[　\s]+/, '')), j) + '</p>'; }).join(''); }
-    // the 解説 of one blank of a passage: [the answer, why, your answer, the other choices]
+    // the 解説 of one blank of a passage: r, mine for kaCmp, why, the sentence it stands in, the other choices folded
     function gidxPassParts(p, q, k) {
         var bl = p.bl[k], j = q.picks[k], wrong = j >= 0 && q.ord[k][j] !== 0;
         var opts = kaOpts(q.ord[k].map(function(o, x) {
             if (o === 0) return null;
-            return { n: CIRCLED[x], mine: wrong && x === j, w: escapeHtml(bl[o]) + kaGko(bl[o], 'p' + p.b + '_' + k), note: escapeHtml(gidxWhy && gidxWhy.p && gidxWhy.p[p.b] && gidxWhy.p[p.b][k] ? gidxWhy.p[p.b][k][o - 1] || '' : '') };
+            return { n: CIRCLED[x], mine: wrong && x === j, w: escapeHtml(bl[o]), k: kaGko(bl[o], 'p' + p.b + '_' + k), note: escapeHtml(gidxWhy && gidxWhy.p && gidxWhy.p[p.b] && gidxWhy.p[p.b][k] ? gidxWhy.p[p.b][k][o - 1] || '' : '') };
         }).filter(Boolean));
-        return { ans: escapeHtml(bl[0]), why: bl[4] ? escapeHtml(bl[4]) : '', mine: opts[0], others: opts[1], ok: !wrong };
+        return { r: { w: escapeHtml(bl[0]) }, why: bl[4] ? escapeHtml(bl[4]) : '', mine: opts.mine, others: opts.others, ok: !wrong, sen: passSen(escapeHtml(p.t), k, /【([1-5])()】/g, [escapeHtml(bl[0])], function(i) { return i + 1; }) };
     }
     function gidxPassNote(p, q, k, bare) {
         var r = gidxPassParts(p, q, k);
-        return kaCard((bare ? '' : kaTop(r.ok, '空欄' + (k + 1) + '　' + (r.ok ? '正解' : '不正解'))) + kaAns('<i class="ka-q">' + (k + 1) + '</i>', r.ans) + kaWhy(r.why) + r.mine + r.others);
+        return kaCard((bare ? '' : kaTop(r.ok, '空欄' + (k + 1) + '　' + (r.ok ? '正解' : '不正解'))) + kaSen(r.sen) + kaCmp(r.r, r.mine) + kaWhy(r.why) + r.others);
     }
     function gidxPassRender() {
         var Q = gidxQuiz, at = Q.view != null ? Q.view : Q.pos, was = Q.past[at], item = Q.items[at], p = gidxPass[item.b], nb = p.bl.length;          // was: already answered, shown again
@@ -21909,7 +21956,7 @@
             var right = q.picks.filter(function(j, k) { return j >= 0 && okAt(k); }).length, answer = function(h) { return h.replace(/【([1-5])】/g, function(m, d) { return '<b>' + escapeHtml(p.bl[+d - 1][0]) + '</b>'; }); };
             var F = gidxFullParts(gidxPassParas(p.t, function(h, j) { return gidxFuri(answer(h), p.fu && p.fu[j]); }).replace(/<p class="gx-ext">/g, '<p>'), p.ko ? gidxPassParas(p.ko, function(h) { return h; }).replace(/<p class="gx-ext">/g, '<p>') : '', 'gx-pass-full');
             box.innerHTML = kaCard(kaTop(right === nb, right === nb ? '全問正解' : right + ' / ' + nb + ' 問正解') + kaBlanks(p.bl.map(function(bl, k) {
-                var r = gidxPassParts(p, q, k); return { num: k + 1, ok: okAt(k), ans: r.ans, why: r.why, mine: r.mine, more: r.others.replace('<details class="ka-f">', '<details class="ka-f" open>') };
+                var r = gidxPassParts(p, q, k); return { num: k + 1, ok: okAt(k), r: r.r, why: r.why, mine: r.mine, more: r.others.replace('<details class="ka-f">', '<details class="ka-f" open>') };
             })) + kaFold('全文を読む', p.ko ? 'ふりがな・한국어' : 'ふりがな', '<div class="ka-tools">' + F[0] + '</div>' + F[1]), 'ka-pass');
             gidxFullBind(box, String(p.t).split('¶').map(function(par) { return escapeHtml(par.replace(/【([1-5])】/g, function(m, d) { return p.bl[+d - 1][0]; })); }).join('\n'));
         };
@@ -22284,14 +22331,14 @@
         return '<span class="gx-ext">' + (x.t === 'y' || x.t === 'i' ? a + '<u>' + escapeHtml(x.f) + '</u>' + z
             : boxMarks(a + '\u0001' + z, '\\u0001', function() { return answered ? '<span class="context-fill">' + escapeHtml(x.f) + '</span>' : BLANK_HTML; })) + '</span>';
     }
-    // the 解説: the answer, ポイント, the sentence whole (its word with its reading; 読む, 한국어), your answer, the word in its 辞書形 with its
-    // reading, level and meaning, and the other choices with the gloss of the word (MogiWordBank.ko; 言い換え類義: of the word it says the same as). [html, what 読む reads]
+    // the 解説: the sentence whole (its word with its reading; 読む, 한국어), the answer beside yours, with the level and the meaning of the word (and its
+    // 辞書形 where it stands in another form), ポイント, and the other choices with the gloss of the word (MogiWordBank.ko; 言い換え類義: of the word it says the same as). [html, what 読む reads]
     function vqExplain(x, q, pick) {
         var c = x.c, i = c.context.indexOf(x.f), fu = furiganaHtml(x.f, x.rd), kr = getSetting('showKorean', true), ko = !c.meaning ? '' : !x.jp ? '<span lang="ko">' + escapeHtml(c.meaning) + '</span>' : kr ? kaKo(c.meaning) : '';
-        var full = escapeHtml(c.context.slice(0, i)) + '<b>' + fu + '</b>' + escapeHtml(c.context.slice(i + x.f.length)), KO = kr && window.MogiWordBank && window.MogiWordBank.ko || {}, K = function(w) { return KO[w + '@' + x.k] || KO[w] || ''; };          // word@question: the sense it has there, where that is not its usual one
+        var full = escapeHtml(c.context.slice(0, i)) + '<b class="nobr">' + fu + '</b>' + escapeHtml(c.context.slice(i + x.f.length)), KO = kr && window.MogiWordBank && window.MogiWordBank.ko || {}, K = function(w) { return KO[w + '@' + x.k] || KO[w] || ''; };          // word@question: the sense it has there, where that is not its usual one
         var opts = kaOpts(q.ord.map(function(o, k) {
             if (o === 0) return null;
-            var why = x.why[o - 1], w = x.opts[o], r = { n: CIRCLED[k], mine: k === pick };
+            var why = x.why[o - 1], w = x.opts[o], r = { n: CIRCLED[k], long: x.t === 'u', mine: k === pick };
             // 用法: the word that belongs in that sentence; 言い換え類義: the word this choice says the same as
             if (x.t === 'u') { r.w = vqOpt(x, o); r.note = '「<b>' + escapeHtml(why[1]) + '</b>」' + (why[2] ? '（' + escapeHtml(why[2]) + '）' : '') + '<span class="nobr">が合う</span>' + kaKoIn(K(why[1])); return r; }
             r.w = escapeHtml(w);
@@ -22300,18 +22347,18 @@
             if (x.t === 'y') { why.split('。').forEach(function(s) { var y = /^(?:「([^」]*)」は)?「([^」]*)」の読み方$/.exec(s); if (y && (!y[1] || y[1] === w)) r.ko = K(y[2].replace(/（[^）]*）/g, '')); }); r.note = escapeHtml(why); return r; }
             // 文脈規定: the word's reading and meaning; a word that stands in another form in the choice is named in its own
             var m = /^([^（＝]+)(?:（([^）]*)）)?＝([\s\S]*)$/.exec(why); r.ko = m ? K(m[1]) : '';
-            if (m && m[1] === w && m[2]) r.w += '<span class="eo-rd">' + escapeHtml(m[2]) + '</span>';
+            if (m && m[1] === w && m[2]) r.side = escapeHtml(m[2]);
             r.note = !m ? escapeHtml(why) : m[1] === w ? escapeHtml(m[3]) : escapeHtml(m[1]) + (m[2] ? '（' + escapeHtml(m[2]) + '）' : '') + '：' + escapeHtml(m[3]);
             return r;
         }).filter(Boolean));
-        var F = gidxFullParts(full, c.ctxTr ? escapeHtml(c.ctxTr) : ''), rk = CIRCLED[q.ord.indexOf(0)], right = q.ord[pick] === 0;
-        var side = x.t === 'y' ? '← ' + escapeHtml(x.f) : x.t === 'i' ? '≒ ' + escapeHtml(x.f) : x.t === 'b' && x.rd && hasKanji(x.f) ? escapeHtml(x.rd) : '';
+        var F = gidxFullParts(full, c.ctxTr ? escapeHtml(c.ctxTr) : ''), rk = CIRCLED[q.ord.indexOf(0)], right = q.ord[pick] === 0, use = x.t === 'u';
         // (読む and 한국어 are for the sentence: in 用法 it is the answer itself)
-        return [kaCard(kaTop(right, '', F[0]) + (x.t === 'u' ? '<div class="ka-ans"><span class="ka-n">' + rk + '</span><div class="ka-a m">' + F[1] + '</div></div>' : kaAns(rk, escapeHtml(x.opts[0]), side)) + kaWhy(x.pt ? escapeHtml(x.pt) : '') +
-            (x.t === 'u' ? '' : kaPart('正しい文', F[1])) + opts[0] +
-            kaPart('言葉', '<div class="ka-pat"><b class="ka-pn">' + escapeHtml(c.word) + '</b>' + (hasKanji(c.word) && c.reading ? '<span class="vq-rd">' + escapeHtml(c.reading) + '</span>' : '') + gidxLv(x) + '</div><div class="gx-ext">' + escapeHtml(x.jp || '') + ko + '</div>' +
-                (hasKanji(c.word) || !gairaiNote(c.word) ? '' : '<div class="ka-gai">語源：' + escapeHtml(gairaiNote(c.word)) + '</div>')) + opts[1]),
-            full.replace(/<\/?b>/g, '')];
+        var gai = hasKanji(c.word) || !gairaiNote(c.word) ? '' : '<div class="ka-gai">語源：' + escapeHtml(gairaiNote(c.word)) + '</div>', rd = hasKanji(c.word) && c.reading ? escapeHtml(c.reading) : '', mean = escapeHtml(x.jp || '') + ko + gai;
+        // what the word is: named with its reading where the answer is not the word as the word book has it
+        var self = c.word === (x.t === 'y' ? x.f : x.opts[0]) ? '' : '<div class="ka-self"><b>' + escapeHtml(c.word) + '</b>' + (rd ? '<span class="vq-rd">' + rd + '</span>' : '') + '</div>';
+        return [kaCard(kaTop(right, '', F[0]) + (use ? kaWord(escapeHtml(c.word), gidxLv(x) + (rd ? '<span class="vq-rd">' + rd + '</span>' : ''), mean) : '<div class="ka-sen">' + F[1] + '</div>') +
+            kaCmp(use ? { w: F[1], n: rk } : { w: escapeHtml(x.opts[0]), side: gidxLv(x) + (x.t === 'b' && x.rd && hasKanji(x.f) ? escapeHtml(x.rd) : ''), d: self + mean }, opts.mine, use) + kaWhy(x.pt ? escapeHtml(x.pt) : '') + opts.others),
+            full.replace(/<\/?b\b[^>]*>/g, '')];
     }
     function vqRender() {
         var Q = gidxQuiz;
@@ -22419,7 +22466,7 @@
         if (!ready) {
             var fill = function() {
                 if (!gidxE || !window.MogiGram) return;
-                document.querySelectorAll('.ka-gk[data-q]').forEach(function(d) { var g = !d.firstChild && findQuestion(+d.getAttribute('data-q')); if (g) d.innerHTML = kaGramKoIn(g, +d.getAttribute('data-b')); });
+                document.querySelectorAll('.ka-gk[data-q]').forEach(function(d) { var g = !d.firstChild && findQuestion(+d.getAttribute('data-q')); if (g) d.innerHTML = kaGramKoIn(g, +d.getAttribute('data-b'), d.getAttribute('data-p')); });
                 document.querySelectorAll('.gx-links[data-q]').forEach(function(d) {
                     if (d.firstChild) return;
                     var qq = findQuestion(+d.getAttribute('data-q')); if (qq) d.innerHTML = gidxLinksInner(qq, +d.getAttribute('data-b'));

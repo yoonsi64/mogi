@@ -5142,42 +5142,48 @@ button.gx-simrow::after { background: var(--text-sub); }
 #settings-view #gist-off, #settings-view #gist-on { padding-left: 42px; }
 #settings-view #nickname-preview { padding-left: 42px; border-bottom: 0; }
 
-/* ===== 解説 (.ka): the answer first. One card for every kind of question (kaCard in app.*.js): a sheet of paper with today's 和柄 of ホーム in it,
-   so faint that it is read over, and fainter still from the middle down. On it, from the top: the result, the answer large in 明朝, why, your
-   answer under a red label, the meaning, an example, each between hairlines with a small label; what is long is a line that opens. No box in the
-   box, no fills. ===== */
-.ka { --shu: #b3372a; --sans: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; position: relative; isolation: isolate; margin-top: 16px; padding: 12px 16px 6px; border: 1px solid var(--ka-line, var(--kei)); border-radius: 4px; background: var(--surface); color: var(--text-main); line-height: 1.75; text-align: left; overflow: hidden; }
+/* ===== 解説 (.ka): one card for every kind of question (kaCard in app.*.js), a sheet with today's 和柄 of ホーム at its head: clear behind the result, thinner
+   behind the sentence, gone where the reading begins. From the top: the result, and what can be pressed; the sentence with its answer; the right answer
+   beside yours; ポイント; what is long is a line that opens. Between hairlines, with small labels; no box in the box, no fills. ===== */
+.ka { --shu: #b3372a; --sans: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; position: relative; isolation: isolate; margin-top: 16px; border: 1px solid var(--ka-line, var(--kei)); border-radius: 4px; background: var(--surface); color: var(--text-main); line-height: 1.75; text-align: left; }
 html.dark .ka { --shu: #ef8a7c; border-color: var(--ka-line-d, var(--kei)); }
-.ka::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ka-pat) center top / var(--ka-size); -webkit-mask: linear-gradient(#000 0, #000 90px, rgba(0,0,0,.42) 330px); mask: linear-gradient(#000 0, #000 90px, rgba(0,0,0,.42) 330px); pointer-events: none; }
-html.dark .ka::before { background-image: var(--ka-pat-d); }
+.ka::before { content: ''; position: absolute; left: 0; right: 0; top: 0; z-index: -1; height: min(100%, 224px); border-radius: 3px 3px 0 0; background: var(--ka-mat) center top / var(--ka-size); -webkit-mask: linear-gradient(#000 0, #000 54px, rgba(0,0,0,.46) 104px, transparent); mask: linear-gradient(#000 0, #000 54px, rgba(0,0,0,.46) 104px, transparent); pointer-events: none; }
+html.dark .ka::before { background-image: var(--ka-mat-d); } .ka-bare::before { top: -54px; clip-path: inset(54px 0 0 0); }
+.ka-b { container-type: inline-size; padding: 4px 16px 5px; } .ka-bare > .ka-b { padding-top: 13px; }
 .ka, .ka * { font-family: var(--reading-font, var(--mincho, serif)); }
-.ka .ka-l, .ka small, .ka .ka-top *, .ka .ka-tools *, .ka .ka-nx, .ka .ka-on, .ka .ka-n, .ka .gx-key, .ka .explain-kr, .ka .explain-kr *, .ka [lang=ko], .ka [lang=ko] * { font-family: var(--sans); }
-.ka .gx-ext { flex: 0 1 auto; line-height: inherit; } .ka { text-wrap: pretty; }
-.ka-top { display: flex; align-items: center; gap: 16px; min-height: 32px; }
-.ka-res { display: inline-flex; align-items: center; gap: 7px; font-size: .92rem; font-weight: bold; white-space: nowrap; }
+.ka .ka-l, .ka .ka-cl, .ka .ka-cl *, .ka small, .ka .ka-top *, .ka .ka-tools *, .ka .ka-nx, .ka .ka-on, .ka .ka-n, .ka .gx-key, .ka .ka-in rt, .ka .explain-kr, .ka .explain-kr *, .ka [lang=ko], .ka [lang=ko] * { font-family: var(--sans); }
+.ka .gx-ext { flex: 0 1 auto; line-height: inherit; } .ka { text-wrap: pretty; } .ka-sen:not(:has(ruby:not(.ka-in))), .ka-c, .ka-wd { word-break: auto-phrase; }
+.ka-top { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 16px; }
+.ka-res, .ka-tools { display: inline-flex; align-items: center; } .ka-tools { min-height: 34px; margin-right: -8px; padding: 0 10px; border-radius: 4px; background: color-mix(in srgb, var(--surface) 82%, transparent); }
+.ka-res { gap: 8px; font-size: .96rem; font-weight: bold; white-space: nowrap; }
 .ka-res svg, .ka-mk svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 .ka-res.ok, .ka-mk.ok { color: var(--ai); } .ka-res.ng, .ka-mk.ng { color: var(--shu); }
-.ka-tools { display: flex; align-items: center; gap: 16px; margin-left: auto; }
-.ka .ka-tools > button { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; margin: -6px 0; padding: 0; border: 0; border-radius: 0; background: none; font-size: .82rem; font-weight: normal; color: var(--text-sub); white-space: nowrap; }
+.ka-tools { gap: 15px; margin-left: auto; }
+.ka .ka-tools > button { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; margin: -5px 0; padding: 0; border: 0; border-radius: 0; background: none; font-size: .82rem; font-weight: normal; color: var(--text-sub); white-space: nowrap; }
 .ka .ka-tools > .speak-btn, .ka .ka-tools > button.on, .ka .ka-tools > .speak-btn.vp-on { font-weight: bold; color: var(--ai); background: none; }
 .ka .ka-tools .rx-tag { margin: 0; }
-/* the answer */
-.ka-ans { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 11px; margin-top: 2px; }
-.ka .ka-n { flex: none; font-size: 1.3rem; line-height: 1; color: var(--ai); }
-.ka-a { min-width: 0; font-size: 1.9rem; font-weight: 600; line-height: 1.45; letter-spacing: .02em; overflow-wrap: anywhere; }
-.ka-a.s { font-size: 1.5rem; line-height: 1.5; } .ka .ka-a.m { flex: 1; font-size: 1.17rem; line-height: 1.7; font-weight: 600; letter-spacing: 0; }
-.ka-a u, .ka-ow u { text-decoration: none; color: var(--ai); } .ka-a.m b { color: var(--ai); font-weight: 600; }
-.ka-a.m .mx-ex { padding: 0; } .ka-a .gx-ko { font-weight: normal; }
-.ka-r { font-size: .98rem; color: var(--text-sub); } .ka-r .lv-mark { margin: 0; vertical-align: -1px; }
-.ka .ka-r .explain-kr { display: inline; }
+/* the sentence; a word above its sentences (用法) */
+.ka-sen { padding-bottom: 12px; font-size: 1.13rem; line-height: 1.9; } .ka .ka-sen:has(rt), .ka .ka-sen .gx-full:not(.gx-furi-off):has(rt) { line-height: 2.2; } html.no-furigana .ka .ka-sen:not(:has(.ka-in rt)) { line-height: 1.9; }
+.ka-in, .ka-sen b, .ka .ka-sen .mx-ex b { color: var(--ai); font-weight: 600; border-bottom: 1.5px solid var(--ai); padding-bottom: 1px; -webkit-box-decoration-break: clone; box-decoration-break: clone; } html.no-furigana .ka ruby.ka-in rt { display: revert; } .ka ruby.ka-in rt { font-weight: 600; }
+.ka-sen .gx-full { padding: 0; font-size: inherit; }
+.ka-wd { padding-bottom: 12px; } .ka-wd > b { font-size: 1.42rem; line-height: 1.45; } .ka-wd .lv-mark { margin-left: 9px; vertical-align: 2px; } .ka-wd .vq-rd { margin-left: 10px; font-size: .9rem; color: var(--text-sub); } .ka-wm { font-size: .98rem; line-height: 1.7; }
+/* the right answer beside yours; one under the other where they are long (.v) */
+.ka-cmp { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--kei); } .ka-b > .ka-cmp:first-child, .ka-b > div:first-child > .ka-cmp:first-child { margin-top: -7px; border-top: 0; }
+.ka-c { min-width: 0; padding: 9px 0 12px; } .ka-cmp:not(.v) > .ka-c:first-child { padding-right: 12px; } .ka-cmp:not(.v) > .ka-c + .ka-c { padding-left: 13px; border-left: 1px solid var(--kei); }
+.ka-cmp.v { display: block; } .ka-cmp.v > .ka-c + .ka-c { border-top: 1px solid var(--kei); }
+.ka-cl { font-size: .74rem; font-weight: bold; line-height: 1.7; } .ka-c.ok .ka-cl { color: var(--ai); } .ka-c.ng .ka-cl { color: var(--shu); } .ka-cl > span { margin-left: 6px; font-size: .88rem; font-weight: normal; line-height: 1; }
+.ka-cw { font-size: 1.32rem; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; } .ka-cmp:not(.v) .ka-cw { font-size: clamp(.92rem, calc((50cqw - 16px) / var(--n)), 1.32rem); } .ka-cmp.one .ka-cw:not(.m) { font-size: 1.5rem; } .ka .ka-cw.m { font-size: 1.05rem; line-height: 1.75; } .ka-c.ng .ka-cw { font-weight: normal; color: var(--shu); }
+.ka-cw u { text-decoration-thickness: 1px; text-underline-offset: 4px; } .ka-cw .gx-full { padding: 0; font-size: inherit; line-height: inherit; } .ka-cw .gx-ko { font-weight: normal; }
+.ka-cs { margin-left: 2px; font-size: .92rem; font-weight: normal; color: var(--text-sub); white-space: nowrap; } .ka .ka-cs .lv-mark { margin: 0 5px 0 0; vertical-align: 1px; } .ka-c.ng .ka-cs { color: var(--text-sub); }
+.ka-cd { margin-top: 1px; font-size: .94rem; line-height: 1.65; } .ka-cd > b { font-size: 1rem; } .ka-cd .ka-gw, .ka-cd .ka-vw { display: block; margin-left: -.5em; } .ka-cd .ka-nt .explain-kr, .ka-cd .ka-gw .explain-kr, .ka-cd .ka-vw .explain-kr { display: inline; }
 .ka .ka-q { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 4px; border: 1px solid var(--ai); border-radius: 4px; font: normal 600 .88rem/1 var(--mincho, serif); color: var(--ai); }
-.ka-ans .ka-q { transform: translateY(-3px); }
-.ka-why { margin-top: 2px; padding-bottom: 12px; font-size: 1rem; line-height: 1.85; }
-.ka-ans:nth-last-child(2) { padding-bottom: 8px; }
-/* the parts under it */
-.ka-s { padding: 11px 0 12px; border-top: 1px solid var(--kei); font-size: .97rem; }
-.ka-l { font-size: .74rem; line-height: 1.6; color: var(--text-sub); }
-.ka-my .ka-l { color: var(--shu); }
+.ka .ka-n { flex: none; font-size: 1.3rem; line-height: 1; color: var(--ai); } .ka-pr .ka-a { min-width: 0; font-size: 1.4rem; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.ka-why { font-size: 1rem; line-height: 1.85; }
+/* the parts below, each under a hairline */
+.ka-s { padding: 10px 0 12px; border-top: 1px solid var(--kei); font-size: .97rem; }
+.ka-l { font-size: .74rem; line-height: 1.7; color: var(--text-sub); }
+.ka-my .ka-l { color: var(--shu); font-weight: bold; }
+.ka-self { line-height: 1.6; } .ka-self b { font-size: 1.02rem; } .ka-self .vq-rd { margin-left: 8px; font-size: .84rem; color: var(--text-sub); }
 .ka .explain-kr { display: block; font-size: .85rem; line-height: 1.6; color: var(--text-sub); }
 .ka b { font-weight: 600; } .ka-full b, .ka .mx-ex b, .ka-ex b, .ka .gx-ex b { color: var(--ai); }
 .ka .mx-ex { padding: 0; line-height: 1.85; } .ka .mx-ex p { margin: 0; }
@@ -5366,8 +5372,8 @@ html.dark .practice-btn, html.dark .check-btn, html.dark .reset-btn, html.dark #
 
 /* ===== 読解のわな: its name before the note on a choice; 読解 in the チューター ===== */
 .ka-tr { display: block; font-size: 1rem; font-weight: 600; line-height: 1.6; color: var(--text-main); } .ka-my .ka-tr { color: var(--shu); }
-.ka .rx-more::after { transform: rotate(90deg); } .rx-card .ka-ans + .ka-s { margin-top: 9px; }
-.mk-inner .ka.mk-trap { margin-top: 10px; } .ka.mk-trap .ka-s { border-top: 0; padding: 0; }
+.ka .rx-more::after { transform: rotate(90deg); } .ka-cd .ka-tr { margin-top: 3px; font-size: .98rem; }
+.mk-inner .ka.mk-trap { margin-top: 10px; } .ka.mk-trap .ka-s { border-top: 0; padding: 0 0 6px; }
 .tt-rq { margin: 14px 0 12px; line-height: 1.75; } .tt-rk { margin-top: 8px; font-size: .74rem; line-height: 1.6; color: var(--text-sub); } .tt-rk:first-child { margin-top: 0; } .tt-rk.ng { color: var(--shu); }
 .tt-exc { padding-bottom: 12px; } .tt-exb { font-family: var(--reading-font, var(--mincho, serif)); line-height: 1.95; } .tt-exb * { font-family: inherit; } .tt-rdots { color: var(--text-sub); }
 .tt-whole { border-bottom: 1px solid var(--kei); } .tt-whole > summary::-webkit-details-marker { display: none; }
@@ -5378,6 +5384,8 @@ html.dark .practice-btn, html.dark .check-btn, html.dark .reset-btn, html.dark #
 .reading-box .tt-seg { text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--ai) 60%, transparent); } .reading-box .tt-seg.tt-was { text-decoration-color: var(--kei); }
 .tt-cxrow .tt-pick { border-top: 0; } .ka-pr .ka-ox { margin-top: 3px; line-height: 1.7; }
 .tt-prow .tt-pick { min-height: 0; padding: 0; border: 0; } .tt-prow:has(+ .btn-group), .tt-prow:last-child { border-bottom: 0; }
+.ka-ow u { text-decoration: none; color: var(--ai); }
+.ka-cl .kb { display: inline-block; width: 19px; height: 19px; vertical-align: -5px; } .ka-bl .ka-cmp { border-top: 0; margin: -5px 0 4px; } .ka-bl .ka-c { padding-bottom: 6px; } .ka-bl .ka-cmp .ka-cw { font-size: 1.1rem; } .ka-bl .ka-cmp:not(.v) .ka-cw { font-size: clamp(.98rem, calc((50cqw - 36px) / var(--n)), 1.1rem); } .ka-bl:first-child { border-top: 0; } .ka .ka-ord span { display: inline-block; }
 /* 組み合わせ: what a word goes with, each pair on a line of its own when they do not stand side by side */
 .tt-cl { display: flex; flex-wrap: wrap; gap: 0 18px; min-width: 0; } .tt-cl b { color: var(--ai, var(--active-blue)); }
 .tt-coll { display: flex; align-items: baseline; }  .tt-coll .mx-k { flex: none; }
