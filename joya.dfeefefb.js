@@ -21,7 +21,7 @@ window.MogiJoya = (function() {
     function rec(S) { var y = year(), R = S.y[y] || (S.y[y] = { n: 0, d: [], m: {} }); if (!R.d) R.d = []; if (!R.m) R.m = {}; return R; }
     function phase() { var m = md(new Date()); return m === 1230 ? 'pre' : m === 1231 ? 'eve' : m >= 101 && m <= 103 && ((load().y[year()] || {}).n || 0) > 0 ? 'new' : ''; }
     function cap() { var p = phase(); return p === 'eve' ? ALL - 1 : ALL; }          // (the last one belongs to the new year)
-    function rung() { return G && G.pre ? G.pre.n : rec(load()).n; }
+    function rung() { if (G && G.pre) return G.pre.n; var R = rec(load()); return phase() === 'pre' ? R.t || 0 : R.n; }          // (t: the strokes of the trial, three in all and only once)
     function kan(n) { var D = '〇一二三四五六七八九'; if (n === 0) return D[0]; var h = Math.floor(n / 100), t = Math.floor(n % 100 / 10), o = n % 10; return (h ? (h > 1 ? D[h] : '') + '百' : '') + (t ? (t > 1 ? D[t] : '') + '十' : '') + (o ? D[o] : ''); }
     function esc(s) { return escapeHtml(String(s == null ? '' : s)); }
     function calm() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
@@ -159,7 +159,7 @@ window.MogiJoya = (function() {
     }
     function close() { clearInterval(tick); tick = 0; still(); G = null; if (view) { view.classList.remove('on'); $('.jy-body').innerHTML = ''; sheet(''); } document.body.classList.remove('jy-on'); syncNavHistory(); if (navActiveTab() === 'home') returnHome(); }
     function back() { if (!$('.jy-sheet').hidden) { sheet(''); return; } if (G) { G = null; clearInterval(tick); tick = 0; front(); } else close(); }
-    function count() { var n = rung(), a = G && G.pre || (!G && phase() === 'pre') ? TRY : ALL; $('.jy-n').innerHTML = kan(G || a === ALL ? n : 0) + '<small>／' + kan(a) + '</small>'; }
+    function count() { var n = rung(), a = G && G.pre || (!G && phase() === 'pre') ? TRY : ALL; $('.jy-n').innerHTML = kan(n) + '<small>／' + kan(a) + '</small>'; }
     function put(h) { var b = $('.jy-body'); b.innerHTML = '<div class="jy-col">' + h + '</div>'; b.scrollTop = 0; count(); place(); return b; }
     // the picture stands so that the bell hangs clear above what is written
     function place() {
@@ -171,15 +171,15 @@ window.MogiJoya = (function() {
     function badgeLine() { var b = badge(year(), rec(load())); return '<div class="jy-badge"><span class="jy-medal">' + badgeMedal(b, b.ok ? 1 : 0, true) + '</span><span><b>' + b.name + '</b><small>' + (b.ok ? '百八つ、鳴らしました' : '百八つ鳴らすともらえます') + '</small></span></div>'; }
     function front() {          // before it begins, and between
         clearInterval(tick); tick = 0; var p = phase(), n = rec(load()).n, over = n >= ALL && p !== 'pre';
-        if (over) { finale(true); return; }
+        if (over) { finale(true); return; } var t = p === 'pre' ? rung() : 0; if (t >= TRY) { enough(true); return; }
         var b = put(ring('<p class="jy-lead">前に間違えた問題に、<br>もう一度。</p><p class="jy-lead2">正しく答えるたびに、鐘が一つ鳴ります。</p>') +
-            '<p class="jy-say2">' + (p === 'pre' ? '今日は試し撞き。三つまで鳴らせます。<br>本番は、あすの大晦日です。' : p === 'eve' ? (n ? 'あと' + kan(ALL - n) + '。' : '') + '百八つ目は、<span class="nobr">年が明けてから鳴らします。</span>' : 'あと' + kan(ALL - n) + '。<span class="nobr">1月3日まで鳴らせます。</span>') + '</p>' + badgeLine() +
-            '<div class="jy-foot"><button class="jy-go">' + (n && p !== 'pre' ? '続ける' : '始める') + '</button></div>');
+            '<p class="jy-say2">' + (p === 'pre' ? '今日は試し撞き。' + (t ? 'あと' + kan(TRY - t) + 'つ' : '三つまで') + '鳴らせます。<br>本番は、あすの大晦日です。' : p === 'eve' ? (n ? 'あと' + kan(ALL - n) + '。' : '') + '百八つ目は、<span class="nobr">年が明けてから鳴らします。</span>' : 'あと' + kan(ALL - n) + '。<span class="nobr">1月3日まで鳴らせます。</span>') + '</p>' + badgeLine() +
+            '<div class="jy-foot"><button class="jy-go">' + ((p === 'pre' ? t : n) ? '続ける' : '始める') + '</button></div>');
         $('.jy-go').addEventListener('click', start);
     }
     function start() {
         omkCtx(); fetchBell(); var R = rec(load()), done = {}; if (phase() !== 'pre') R.d.forEach(function(id) { done[id] = 1; });
-        G = { done: done, pool: null, again: [], shown: 0, last: [], pre: phase() === 'pre' ? { n: 0 } : null }; G.pool = gather(done);
+        G = { done: done, pool: null, again: [], shown: 0, last: [], pre: phase() === 'pre' ? { n: R.t || 0 } : null }; G.pool = gather(done);
         step(); syncNavHistory();
     }
     function step() {          // the next question, or the wait for midnight, or the end
@@ -211,7 +211,7 @@ window.MogiJoya = (function() {
         var S = load(), R = rec(S);
         if (ok) { G.done[G.id] = 1; if (G.pre) G.pre.n++; else { R.n++; if (R.d.indexOf(G.id) < 0) R.d.push(G.id); if (R.n >= ALL) R.end = Date.now(); } }
         else { G.again.push({ id: G.id, at: G.shown + 5, kind: G.kind }); if (!G.pre) R.m[G.id] = (R.m[G.id] || 0) + 1; }
-        if (!G.pre) save(S);
+        if (G.pre) R.t = G.pre.n; save(S);
         view.querySelectorAll('.jy-o').forEach(function(b, k) { b.disabled = true; if (k === q.correct) b.classList.add('ok'); else if (k === i) b.classList.add('no'); });
         var rg = $('.jy-ring'), h0 = rg.offsetHeight; rg.style.minHeight = h0 + 'px';          // (the frame stays as it is, unless the answer needs more room)
         if (/\[\s*\]|\(\s*\)/.test(q.sentence)) { var a = String(q.options[q.correct]).split(/[\/／]/), g = view.querySelectorAll('.jy-gap'); g.forEach(function(x, k) { x.outerHTML = '<b class="jy-fill">' + (g.length > 1 && a.length === g.length ? a[k] : k ? '' : q.options[q.correct]) + '</b>'; }); splitGroupRubyIn($('.jy-in')); if (rg.offsetHeight !== h0) place(); }
@@ -231,7 +231,7 @@ window.MogiJoya = (function() {
         if (h) { $('.jy-sx').addEventListener('click', function() { sheet(''); }); splitGroupRubyIn(s); }
         if (was !== !!h && isOn()) syncNavHistory();
     }
-    function enough() { G = null; put(ring('<p class="jy-lead">よい音でした。</p><p class="jy-lead2">百八つの本番は、あすの大晦日に。</p>') + badgeLine() + '<div class="jy-foot"><button class="jy-go">閉じる</button></div>'); $('.jy-n').textContent = ''; $('.jy-go').addEventListener('click', close); syncNavHistory(); }
+    function enough(was) { G = null; put(ring('<p class="jy-lead">' + (was ? '試し撞きは済みました。' : 'よい音でした。') + '</p><p class="jy-lead2">百八つの本番は、あすの大晦日に。</p>') + badgeLine() + '<div class="jy-foot"><button class="jy-go">閉じる</button></div>'); $('.jy-n').textContent = ''; $('.jy-go').addEventListener('click', close); syncNavHistory(); }
 
     // ----- a hundred and seven are rung: the wait for the new year -----
     function hold() {
@@ -257,7 +257,7 @@ window.MogiJoya = (function() {
     // ----- ホーム: one line on those days -----
     function home() {
         var p = phase(); if (!p) return ''; var n = rec(load()).n, over = n >= ALL;
-        return '<div class="hm-lines kr-home jy-home"><button class="hm-line" id="home-joya"><b>除夜の鐘</b><img class="kr-ic jy-ic" src="art/kane-7efa5dc5.webp" alt="" width="28" height="38"><span>' + (p === 'pre' ? '本番はあす、大晦日' : over ? '百八つ、鳴りました' : n >= ALL - 1 ? (p === 'eve' ? '最後の一つは年明けに' : '最後の一つが残っています') : p === 'eve' ? '大晦日だけ' : '1月3日まで') + '</span><i>' + (p === 'pre' ? '試し撞き' : over ? '獲得' : n + ' / ' + ALL) + '</i><u>›</u></button></div>';
+        return '<div class="hm-lines kr-home jy-home"><button class="hm-line" id="home-joya"><b>除夜の鐘</b><img class="kr-ic jy-ic" src="art/kane-7efa5dc5.webp" alt="" width="28" height="38"><span>' + (p === 'pre' ? '本番はあす、大晦日' : over ? '百八つ、鳴りました' : n >= ALL - 1 ? (p === 'eve' ? '最後の一つは年明けに' : '最後の一つが残っています') : p === 'eve' ? '大晦日だけ' : '1月3日まで') + '</span><i>' + (p === 'pre' ? (rung() >= TRY ? '' : '試し撞き') : over ? '獲得' : n + ' / ' + ALL) + '</i><u>›</u></button></div>';
     }
     function bindHome() { var b = document.getElementById('home-joya'); if (b) b.addEventListener('click', open); }
     function badges() { var S = load(), p = phase(), y0 = p && p !== 'pre' ? year() : 0; if (y0) rec(S); return Object.keys(S.y).filter(function(y) { return +y === y0 || S.y[y].n >= ALL; }).sort().map(function(y) { return badge(y, S.y[y]); }); }

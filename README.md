@@ -2,7 +2,7 @@
 
 ## Files
 
-The page loads these scripts in order (index.html); every `name.<hash>.js` is fingerprinted, so a change re-downloads only that file (sw.js keeps unchanged ones from the old cache).
+The page loads these scripts in order (index.html); every `name.<hash>.js` is fingerprinted, so a change re-downloads only that file (sw.js keeps unchanged ones from the old cache). For some minutes after an update GitHub may hand out the page of one version and the files of another: sw.js therefore keeps the changed files of the version before (`mogi-prev`), and a page that misses a script says 新しい版を受け取っています and fetches itself again (the first script in index.html).
 
 | File | Holds |
 |---|---|
@@ -61,7 +61,7 @@ It prints `OK` or lists what is missing, and exits with code 1 if anything is. F
 
 Made by script: たぬき's belly drum, the cat's purr, the wings, the fox's whistle, the voice of the 鳳凰 (short calls in the town's own voice, `snHoouSyl` in `ambience.*.js`; it only ever calls: no chimes, no sparkles, no wings) and the music, `audio/karuta-koto-*.mp3`.
 
-**除夜の鐘.** A hundred and eight strokes, one for each missed question answered right (`gather`: the 誤答ノート first), a bead alight for each. The hundred and eighth is not given before midnight (`cap`); with it the night turns into the first morning (`.asa`, the pictures `-a`). The scene is three layers so that it can move: the belfry behind, the bell, the beam with its ropes (`swing`; the blow is `HIT` ms after the answer). They were path traced by script, and so were the beads and the tassel; the small bell of ホーム is the same one. An answer is written into the 成績 as one of 誤答の復習 is, and can be taken back.
+**除夜の鐘.** A hundred and eight strokes, one for each missed question answered right (`gather`: the 誤答ノート first), a bead alight for each. The hundred and eighth is not given before midnight (`cap`); with it the night turns into the first morning (`.asa`, the pictures `-a`). The scene is three layers so that it can move: the belfry behind, the bell, the beam with its ropes (`swing`; the blow is `HIT` ms after the answer). They were path traced by script, and so were the beads and the tassel; the small bell of ホーム is the same one. An answer is written into the 成績 as one of 誤答の復習 is, and can be taken back. The 試し撞き is three strokes in all, once (`t` in `jlptJoya`).
 
 **The sound of 除夜の鐘.** `audio/joya-*.mp3` is made by script, no recording: sixteen partials of a big temple bell (its lowest 111 Hz), each a pair a little apart so that it swells and sinks, the high ones gone within a second or two, the wood of the beam, a few returns from the hill.
 
