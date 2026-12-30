@@ -4786,7 +4786,10 @@ html.dark #settings-view .dev-card { --dev-gold: #e8c766; --dev-gold-line: #8d74
 #settings-view .dev-card .stat-card-title[role=button]::after { border-color: var(--dev-gold); }
 #settings-view .dev-card .stat-card-title, #settings-view .dev-card .setting-row { border-bottom-color: color-mix(in srgb, var(--dev-gold-line) 45%, transparent); }
 #settings-view .dev-card .dev-btn, #settings-view .dev-card .opening-preview { color: var(--dev-gold); }
-#settings-view .dev-gm > span { line-height: 44px; } #settings-view .dev-gm .rsgoal-note { margin-bottom: 0; } #settings-view .dev-games { flex: 0 0 100%; margin: -8px 0 -2px; } #settings-view .dev-games div { display: flex; align-items: center; } #settings-view .dev-games img { width: 30px; height: 30px; object-fit: contain; margin: 0 12px 0 0; } #settings-view .dev-games span { flex: 1; font-weight: normal; } #settings-view .dev-games div + div { background: linear-gradient(var(--kei), var(--kei)) right 0 / calc(100% - 42px) 1px no-repeat; }
+#settings-view .dev-gt { flex: 1; display: flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; } #settings-view .dev-gt span { flex: 1; font-weight: bold; }
+#settings-view .dev-card .dev-gt::after { margin: 0 4px 0 0; background: var(--dev-gold); } #settings-view .dev-gt[aria-expanded="true"]::after { transform: rotate(90deg); } #settings-view .dev-gt[aria-expanded="true"] { color: var(--dev-gold); }
+#settings-view .dev-gm .rsgoal-note { margin-bottom: 0; } #settings-view .dev-games { flex: 0 0 calc(100% - 42px); margin: 0 0 -6px 42px; } #settings-view .dev-games[hidden] { display: none; }
+#settings-view .dev-game { display: flex; align-items: center; width: 100%; min-height: 50px; padding: 0; border: 0; border-top: 1px solid var(--kei); background: none; font: inherit; color: inherit; text-align: left; } #settings-view .dev-game img { width: 30px; height: 30px; object-fit: contain; margin: 0 12px 0 0; } #settings-view .dev-game span { flex: 1; font-weight: normal; } #settings-view .dev-game i { font-style: normal; font-weight: bold; color: var(--dev-gold); }
 /* 設定 › データ（バックアップ）: オンライン保存 is a row that says 保存済み in green with a tick (grey while off or at work, red when a save
    failed); when a way of saving was last used stands under its name */
 #backup-card { --save-green: #18794a; }
@@ -5097,7 +5100,7 @@ html .mset-seg button.on::after { left: 0; right: 0; }
 .lib-card.open .lib-chevron, .rp-books .rp-book.open .rp-book-chev { transform: translateX(-2.5px) rotate(90deg); }
 .go { display: inline-block; font-style: normal; }
 .go, .gx-link::after, .tt-sess:not(.end) .tt-sess-sub em::after, .tt-pick > em::after, button.gx-simrow::after,
-.pk::after, .stat-card-title[role=button]::after, #settings-view .stat-card-title[role=button]::after, .gx-qs-how-t::after, .part-sheet > summary::after, .gx-caret, .mock-go::after {
+.pk::after, #settings-view .dev-gt::after, .stat-card-title[role=button]::after, #settings-view .stat-card-title[role=button]::after, .gx-qs-how-t::after, .part-sheet > summary::after, .gx-caret, .mock-go::after {
     content: ''; display: inline-block; flex: none; width: 7px; height: 12px; border: 0; background: currentColor; -webkit-mask: var(--go) center / contain no-repeat; mask: var(--go) center / contain no-repeat; }
 .pk::after { width: 5.5px; height: 10px; margin: 0 3px 0 9px; transform: rotate(90deg); vertical-align: -0.5px; }
 .pk[aria-expanded="true"]::after { transform: rotate(-90deg); }

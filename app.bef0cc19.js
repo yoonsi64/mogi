@@ -3464,6 +3464,7 @@
             say(sm, t);
         });
     }
+    function devGamesFold(on) { document.getElementById('dev-games').hidden = on; document.getElementById('dev-games-t').setAttribute('aria-expanded', String(!on)); }          // 季節のゲーム: a menu in the 開発者メニュー
     function setFold(card, on) { card.classList.toggle('collapsed', on); var t = card.querySelector('.stat-card-title'); if (t) t.setAttribute('aria-expanded', String(!on)); }
     function setCards() { return [].slice.call(settingsView.children).filter(function(el) { return el.classList.contains('stat-card') && el.style.display !== 'none'; }); }
     function setFoldAllSay() { var b = document.getElementById('set-foldall'); if (b) b.textContent = setCards().some(function(k) { return !k.classList.contains('collapsed'); }) ? 'すべてたたむ' : 'すべて開く'; }
@@ -3542,6 +3543,7 @@
     function setFaceEnter(anew) {
         setFaceBuild();
         if (anew) [].forEach.call(settingsView.children, function(k) { if (k.classList.contains('stat-card')) setFold(k, true); });
+        if (anew) devGamesFold(true);
         setFaceSay(); setFoldAllSay(); setPicsLoad();
     }
     (function() {
@@ -3746,9 +3748,10 @@
         document.getElementById('dev-world').addEventListener('click', function() { if (window.MogiGarden || window.MogiTown) openGarden(true); else showToast('庭の絵を読み込み中です'); });
         // the games that come only on certain days of the year: a new one is added here, with its own free() and its symbol of ホーム
         [['正月かるた', 'MogiKaruta', 'art/kagami-b77cec61.webp'], ['除夜の鐘', 'MogiJoya', 'art/kane-7efa5dc5.webp']].forEach(function(g) {
-            var d = document.createElement('div'), b = document.createElement('button'); d.innerHTML = '<img src="' + g[2] + '" alt=""><span>' + g[0] + '</span>'; b.className = 'dev-btn'; b.type = 'button'; b.textContent = '遊ぶ'; b.setAttribute('aria-label', g[0] + 'で遊ぶ');
-            b.addEventListener('click', function() { if (window[g[1]]) { saveTime(); window[g[1]].free(); syncNavHistory(); } }); d.appendChild(b); document.getElementById('dev-games').appendChild(d);
+            var b = document.createElement('button'); b.type = 'button'; b.className = 'dev-game'; b.innerHTML = '<img src="' + g[2] + '" alt=""><span>' + g[0] + '</span><i>遊ぶ</i>';
+            b.addEventListener('click', function() { if (window[g[1]]) { saveTime(); window[g[1]].free(); syncNavHistory(); } }); document.getElementById('dev-games').appendChild(b);
         });
+        document.getElementById('dev-games-t').addEventListener('click', function() { devGamesFold(!document.getElementById('dev-games').hidden); });
         document.getElementById('dev-hide').addEventListener('click', function() {
             setSetting('devMenu', false);
             document.getElementById('dev-card').style.display = 'none';
