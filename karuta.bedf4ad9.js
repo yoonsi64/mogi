@@ -525,8 +525,8 @@ window.MogiKaruta = (function() {
         var z = Math.random, d = G.me - G.op, half = G.at === 4 && d !== 0,
             k = mine ? G.me === 5 && G.op < 5 && !end ? 'corner' : Date.now() - G.tr < 2300 && (G.quick = (G.quick || 0) + 1) % 4 === 1 ? 'fast' : d === 0 && G.op > 1 || d === 1 && G.op > 2 && G.run > 1 ? 'back' : half && z() < 0.7 ? d > 0 ? 'trail' : 'lead' : G.run >= 3 && G.run % 2 ? 'lost3' : 'lost'
                 : G.op === 5 && G.me < 5 && !end ? 'edge' : half && z() < 0.7 ? d > 0 ? 'trail' : 'lead' : G.run <= -3 && G.run % 2 ? 'got3' : z() < 0.3 ? 'word' : 'got';
-        say(k, mine ? 2300 : 3000, c.e.word); later(function() { call(G.o, mine ? 'lost' : 'got', 0.75); }, mine ? 180 : 60);
-        view.querySelectorAll('.kr-card.no').forEach(function(x) { x.classList.remove('no'); }); mood(mine ? 2 : 1); el.classList.add('gone', mine ? 'mine' : 'theirs');
+        say(k, mine ? 2300 : 3000, c.e.word); var six = mine && G.me === 6; later(function() { call(G.o, six ? 'corner' : mine ? 'lost' : 'got', 0.75); }, mine ? 180 : 60);          // (your sixth card: the match is decided, and it trembles)
+        view.querySelectorAll('.kr-card.no').forEach(function(x) { x.classList.remove('no'); }); mood(six ? 7 : mine ? 2 : 1); el.classList.add('gone', mine ? 'mine' : 'theirs');
         y.classList.add(mine ? 'got' : 'lost');
         var w = '<b>' + entryWordHtml(c.e) + '</b>', full = G.m ? '<span class="kr-kind">意味</span>' + esc(G.txt) + '<span class="kr-ans">' + w + '</span>' : '<span class="kr-kind">文</span>' + esc(G.txt.replace(c.e.word, '\u0001')).replace('\u0001', w);
         t.innerHTML = full + '<span class="kr-who">' + (mine ? '取りました' : G.o.name + 'が取りました') + '</span>';
