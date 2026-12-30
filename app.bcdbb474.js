@@ -630,7 +630,7 @@
         startTime = now;
         if (elapsed <= 0) return;
         if (document.hidden || now - lastActivity > IDLE_LIMIT_MS) return;
-        if (window.MogiKaruta && MogiKaruta.isFree() || window.MogiJoya && MogiJoya.isFree()) return;          // (a game from the 開発者メニュー leaves no record)
+        if (window.MogiKaruta && MogiKaruta.isFree() || window.MogiJoya && MogiJoya.isFree() || window.MogiSeason && MogiSeason.isFree()) return;          // (a game from the 開発者メニュー leaves no record)
         elapsed = Math.min(elapsed, 15);
         var todayStr = getTodayDateString();
         timeSpent[todayStr] = (timeSpent[todayStr] || 0) + elapsed;
@@ -663,6 +663,7 @@
         if (fv && fv.classList.contains('active')) return 'quiz';
         if (window.MogiKaruta && MogiKaruta.on()) return MogiKaruta.isFree() ? null : 'quiz';          // (opened from the 開発者メニュー: no study time)
         if (window.MogiJoya && MogiJoya.on()) return MogiJoya.isFree() ? null : 'quiz';
+        if (window.MogiSeason && MogiSeason.on()) return MogiSeason.isFree() ? null : 'quiz';
         if (typeof hjOpen === 'function' && hjOpen()) return 'quiz';      // 書き取り練習: time only, never answers
         return null;
     }
@@ -2869,6 +2870,7 @@
             '<div class="home-hello" id="home-hello">' + escapeHtml(greetingWords()) + '</div>' +
             '<div class="hm-lines hm-day" id="home-day">' + dayRow + '</div>' +
             gardenSlotHtml() +
+            (window.MogiSeason ? MogiSeason.home() : '') +          // (豆まき, 貝合わせ …: each on its own days)
             (window.MogiJoya ? MogiJoya.home() : '') +          // (除夜の鐘, on 31 December)
             (window.MogiKaruta ? MogiKaruta.home() : '') +          // (正月かるた, from 28 December to 15 January)
             (window.MogiStory ? MogiStory.home() : '') +          // (庭師の手帳, while a part of it waits to be read)
@@ -2898,6 +2900,7 @@
         gdMountCard();
         restoreHomeSpot();          // in the same frame as the new page, so it never shows at the top first
         bindMockSection(quizContainer);
+        if (window.MogiSeason) MogiSeason.bindHome();
         if (window.MogiJoya) MogiJoya.bindHome();
         if (window.MogiKaruta) MogiKaruta.bindHome();
         if (window.MogiStory) MogiStory.bind(quizContainer);
@@ -3747,9 +3750,9 @@
         document.getElementById('dev-explain').addEventListener('click', function() { openExplainReader(); });
         document.getElementById('dev-world').addEventListener('click', function() { if (window.MogiGarden || window.MogiTown) openGarden(true); else showToast('庭の絵を読み込み中です'); });
         // the games that come only on certain days of the year: a new one is added here, with its own free() and its symbol of ホーム
-        [['正月かるた', 'MogiKaruta', 'art/kagami-b77cec61.webp'], ['除夜の鐘', 'MogiJoya', 'art/kane-7efa5dc5.webp']].forEach(function(g) {
+        [['正月かるた', function() { MogiKaruta.free(); }, 'art/kagami-b77cec61.webp']].concat(window.MogiSeason ? MogiSeason.list.map(function(d) { return [d.name, function() { MogiSeason.free(d.id); }, d.icon]; }) : [], [['除夜の鐘', function() { MogiJoya.free(); }, 'art/kane-7efa5dc5.webp']]).forEach(function(g) {
             var b = document.createElement('button'); b.type = 'button'; b.className = 'dev-game'; b.innerHTML = '<img src="' + g[2] + '" alt=""><span>' + g[0] + '</span><i>遊ぶ</i>';
-            b.addEventListener('click', function() { if (window[g[1]]) { saveTime(); window[g[1]].free(); syncNavHistory(); } }); document.getElementById('dev-games').appendChild(b);
+            b.addEventListener('click', function() { saveTime(); g[1](); syncNavHistory(); }); document.getElementById('dev-games').appendChild(b);
         });
         document.getElementById('dev-games-t').addEventListener('click', function() { devGamesFold(!document.getElementById('dev-games').hidden); });
         document.getElementById('dev-hide').addEventListener('click', function() {
@@ -17725,6 +17728,7 @@
         if (typeof fullOpen === 'function' && fullOpen()) d++;          // the 画廊 sits on top of the results (or 設定): Back closes it first
         if (window.MogiKaruta && MogiKaruta.on()) d++;
         if (window.MogiJoya && MogiJoya.on()) d += MogiJoya.deep();
+        if (window.MogiSeason && MogiSeason.on()) d += MogiSeason.deep();
         if (typeof hjOpen === 'function' && hjOpen()) d += hjListDetail() ? 2 : 1;
         if (typeof rpOpen === 'function' && rpOpen()) d += (rp && rp.state !== 'list') ? 2 : 1;
         if (typeof arOpen === 'function' && arOpen()) d++;
@@ -17751,6 +17755,7 @@
     function navBackOneLevel() {
         if (pickNow) { pickClose(true); return; }
         if (navWindows().length) { navCloseWindow(); return; }
+        if (window.MogiSeason && MogiSeason.on()) { MogiSeason.back(); return; }
         if (window.MogiJoya && MogiJoya.on()) { MogiJoya.back(); return; }
         if (window.MogiKaruta && MogiKaruta.on()) { MogiKaruta.back(); return; }
         if (zukanOpen()) { closeZukan(); return; }
@@ -19959,6 +19964,7 @@
             { id: 'advall', cat: 'adv', icon: '🏮', name: '一課修了', value: advP.filter(function(pr) { return pr.pct === 100; }).length, unit: '編', tiers: tiers([1, 3, 6, 10, 15], '編'), hint: '1編（1課）の本文・問い・練習・会話をすべて終える（進み具合100%）' }
         ];
         if (window.MogiKaruta) badges = badges.concat(MogiKaruta.badges());          // (正月かるた: one for each year)
+        if (window.MogiSeason) badges = badges.concat(MogiSeason.badges());
         if (window.MogiJoya) badges = badges.concat(MogiJoya.badges());          // (除夜の鐘: the same)
         // 書き取り: each deck's levels whose 漢字 have all been written ○ at least once
         wb.decks.forEach(function(d) {
