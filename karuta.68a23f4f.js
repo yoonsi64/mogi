@@ -590,8 +590,8 @@ window.MogiKaruta = (function() {
     }
     var SEATS = 8;
     function keep(T) { var S = load(), R = rec(S); if (R.t && R.t.o.join() === T.o.join()) { R.t = T; save(S); } }
-    function duel(T, k) {
-        var s = sides(T, k), d = POW[T.o[s[0]]] - POW[T.o[s[1]]], w = Math.random() < 1 / (1 + Math.exp(-d * 0.55)), up = (d > 0) === w, n = Math.random() < 0.14 ? 0 : Math.min(9, 6 + Math.floor(Math.random() * (up ? 1 + Math.min(3, Math.abs(d)) : 1.6)));
+    function duel(T, k) {          // (0.25: ほうおう wins four 大会 in ten that you do not, たぬき three in a hundred; more makes the strong surer)
+        var s = sides(T, k), d = POW[T.o[s[0]]] - POW[T.o[s[1]]], w = Math.random() < 1 / (1 + Math.exp(-d * 0.25)), up = (d > 0) === w, n = Math.random() < 0.14 ? 0 : Math.min(9, 6 + Math.floor(Math.random() * (up ? 1 + Math.min(3, Math.abs(d)) : 1.6)));
         var x = n ? [n, 10 - n] : [6, 5]; T.m[k] = [w ? s[0] : s[1], x[w ? 0 : 1], x[w ? 1 : 0]];
     }
     function others(T, k) {          // yours (k) is over: the rest of the round, or of the whole 大会 when you are out
