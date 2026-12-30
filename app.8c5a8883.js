@@ -332,6 +332,7 @@
     var MAX_ATTEMPTS = 6000;
     var attemptLog = loadJSON('jlptAttempts', []);
     if (!Array.isArray(attemptLog)) attemptLog = [];
+    if (!window.MogiClock && localStorage.getItem('mogiClockSort')) { localStorage.removeItem('mogiClockSort'); attemptLog.sort(function(a, b) { return (a.t || 0) - (b.t || 0); }); }          // (昨日の続き: what was answered in that hour stands before what had been answered today)
     var dailyStats = loadJSON('jlptDaily', {});
     var dailyGoal = parseInt(localStorage.getItem('jlptDailyGoal'), 10) || 20;
     var questionShownAt = Date.now();
@@ -3421,7 +3422,7 @@
         'set-g-you': '🙂', 'set-nickname': '🏷️', 'set-honorific': '🎀',
         'backup-card': '💾', 'gist-state': '☁️', 'backup-save': '📁', 'backup-copy': '📋', 'data-check-btn': '🔍',
         'set-g-reset': '🗑️', 'reset-progress': '📊', 'reset-all-data': '⚠️',
-        'set-g-credits': '📚', 'dev-card': '🛠️', 'set-opening': '🎬', 'dev-gallery': '🖼️', 'dev-world': '🏡', 'dev-diff': '📶', 'dev-level': '🪜', 'dev-explain': '📝', 'dev-games': '🪀'
+        'set-g-credits': '📚', 'dev-card': '🛠️', 'set-opening': '🎬', 'dev-gallery': '🖼️', 'dev-world': '🏡', 'dev-diff': '📶', 'dev-level': '🪜', 'dev-explain': '📝', 'dev-games': '🪀', 'dev-clock': '⏰'
     };
     function setPic(at, n) { at.setAttribute('data-pic', n); at.style.setProperty('--c', n % 9); at.style.setProperty('--r', Math.floor(n / 9)); }
     function setExamPic() { setPic(document.getElementById('set-exam-date').closest('.setting-row'), (parseYmd(getSetting('examDate', '')) || nextJlptDate()).getDate() - 1); }
@@ -3437,6 +3438,7 @@
             var el = document.getElementById(id), at = el && (el.classList.contains('stat-card') ? el.querySelector('.stat-card-title') : el.closest('.setting-row'));
             if (at) at.setAttribute('data-em', SET_EM[id]);
             if (at && SET_PICS.indexOf(id) >= 0) setPic(at, 31 + SET_PICS.indexOf(id));
+            if (id === 'dev-clock' && at) setPic(at, 31 + SET_PICS.indexOf('set-exam-start'));          // (the same clock)
         });
         settingsView.style.setProperty('--sheet', 'url("' + SET_SHEET + '")');
         setExamPic();
@@ -3467,6 +3469,23 @@
             say(sm, t);
         });
     }
+    // 昨日の続き: the clock set back is in index.html, before everything else
+    function clockSay() {
+        var C = window.MogiClock, b = document.getElementById('dev-clock'), n = document.getElementById('dev-clock-note'), m = C ? Math.min(60, Math.ceil((3600000 - (RealDate.now() - C.a)) / 60000)) : 0; b.textContent = C ? '今の時刻に戻す' : '23時に戻す';
+        n.textContent = !C ? 'アプリの時計だけを、昨日の23時に戻します。0時になるまで、あと一時間、昨日の分として記録されます。' : m > 0 ? 'アプリの時計は、昨日のままです。0時まで、あと' + m + '分。' : 'アプリの時計は0時を過ぎました。次に開くと、今の時刻に戻ります。';
+    }
+    function clockTurn() {
+        try {
+            if (window.MogiClock) { localStorage.removeItem('mogiClock'); sessionStorage.setItem('mogiClockSay', 'end'); }
+            else { var t = RealDate.now(), d = new RealDate(t); d.setHours(0, 0, 0, 0); localStorage.setItem('mogiClock', JSON.stringify({ a: t, o: t - d.getTime() + 3600000 })); localStorage.setItem('mogiClockSort', '1'); sessionStorage.setItem('mogiClockSay', 'on'); }
+        } catch (e) { showToast('時計を変えられませんでした'); return; }
+        location.reload();
+    }
+    (function() {
+        var s = null; try { s = sessionStorage.getItem('mogiClockSay'); sessionStorage.removeItem('mogiClockSay'); } catch (e) {} if (s) setTimeout(function() { showToast(s === 'on' ? '昨日の23時です' : '今の時刻に戻りました', 5000); }, 3200);
+        // left open past the app's midnight: the phone's clock again when the app is next looked at from ホーム
+        document.addEventListener('visibilitychange', function() { var C = window.MogiClock; if (C && !document.hidden && RealDate.now() - C.a >= 3600000 && navActiveTab() === 'home') location.reload(); });
+    })();
     function devGamesFold(on) { document.getElementById('dev-games').hidden = on; document.getElementById('dev-games-t').setAttribute('aria-expanded', String(!on)); }          // 季節のゲーム: a menu in the 開発者メニュー
     function setFold(card, on) { card.classList.toggle('collapsed', on); var t = card.querySelector('.stat-card-title'); if (t) t.setAttribute('aria-expanded', String(!on)); }
     function setCards() { return [].slice.call(settingsView.children).filter(function(el) { return el.classList.contains('stat-card') && el.style.display !== 'none'; }); }
@@ -3547,6 +3566,7 @@
         setFaceBuild();
         if (anew) [].forEach.call(settingsView.children, function(k) { if (k.classList.contains('stat-card')) setFold(k, true); });
         if (anew) devGamesFold(true);
+        clockSay();
         setFaceSay(); setFoldAllSay(); setPicsLoad();
     }
     (function() {
@@ -3745,6 +3765,7 @@
             card.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
         document.getElementById('dev-gallery').addEventListener('click', function() { openGallery(0); });
+        document.getElementById('dev-clock').addEventListener('click', clockTurn);
         document.getElementById('dev-diff').addEventListener('click', function() { openDiffView(); });
         document.getElementById('dev-level').addEventListener('click', function() { if (window.MogiStudyPath) MogiStudyPath.levels(); });
         document.getElementById('dev-explain').addEventListener('click', function() { openExplainReader(); });
