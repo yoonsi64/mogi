@@ -630,6 +630,7 @@
         startTime = now;
         if (elapsed <= 0) return;
         if (document.hidden || now - lastActivity > IDLE_LIMIT_MS) return;
+        if (window.MogiKaruta && MogiKaruta.isFree() || window.MogiJoya && MogiJoya.isFree()) return;          // (a game from the 開発者メニュー leaves no record)
         elapsed = Math.min(elapsed, 15);
         var todayStr = getTodayDateString();
         timeSpent[todayStr] = (timeSpent[todayStr] || 0) + elapsed;
@@ -660,8 +661,8 @@
         if (ar && ar.classList.contains('active')) return 'read';
         var fv = document.getElementById('flash-view');
         if (fv && fv.classList.contains('active')) return 'quiz';
-        if (window.MogiKaruta && MogiKaruta.on()) return 'quiz';
-        if (window.MogiJoya && MogiJoya.on()) return 'quiz';
+        if (window.MogiKaruta && MogiKaruta.on()) return MogiKaruta.isFree() ? null : 'quiz';          // (opened from the 開発者メニュー: no study time)
+        if (window.MogiJoya && MogiJoya.on()) return MogiJoya.isFree() ? null : 'quiz';
         if (typeof hjOpen === 'function' && hjOpen()) return 'quiz';      // 書き取り練習: time only, never answers
         return null;
     }
@@ -3400,14 +3401,14 @@
         'backup-card': function() { return [backupSummary()]; },
         'set-g-reset': function() { return ['成績表・全データ']; },
         'set-g-credits': function() { return ['KanjiVG・AnimCJK・kuromoji.js ほか']; },
-        'dev-card': function() { return ['起動画面・画廊・庭と町・難易度・レベル・解説']; }
+        'dev-card': function() { return ['起動画面・画廊・庭と町・ゲーム・難易度・レベル・解説']; }
     };
     // What each group and each row is, told at a glance: a small picture before its name (by the id of its control). Drawn by the styles
     // (data-em, data-pic), so that the name stays the name. The pictures stand in one sheet, nine to a row: the calendar with the days 1 to 31 (試験日 shows
     // its own day), then SET_PICS in this order; a new one goes at the end of both. The emoji of SET_EM is what a setting without a picture shows, and all
     // of them where the sheet cannot be had (no internet before it was ever seen)
-    var SET_SHEET = 'art/setpics-fd37ed20.webp';
-    var SET_PICS = ('set-g-goal set-exam-start set-scores-open set-goal-value set-review-day set-rsgoal set-g-solve set-autonext set-timer set-explain set-tts set-vibrate set-rep-score set-g-cards set-srs-new set-srs-rev set-srs-ret set-srs-reset set-g-display set-size set-font set-option-font set-furigana set-stroke-style set-korean set-theme set-g-fun set-opening-onoff set-path-view set-omikuji-sound set-game-scene set-g-you set-nickname set-honorific backup-card gist-state backup-save backup-copy data-check-btn set-g-reset reset-progress reset-all-data set-g-credits dev-card set-opening dev-gallery dev-world dev-diff dev-level dev-explain').split(' ');
+    var SET_SHEET = 'art/setpics-ee91036e.webp';
+    var SET_PICS = ('set-g-goal set-exam-start set-scores-open set-goal-value set-review-day set-rsgoal set-g-solve set-autonext set-timer set-explain set-tts set-vibrate set-rep-score set-g-cards set-srs-new set-srs-rev set-srs-ret set-srs-reset set-g-display set-size set-font set-option-font set-furigana set-stroke-style set-korean set-theme set-g-fun set-opening-onoff set-path-view set-omikuji-sound set-game-scene set-g-you set-nickname set-honorific backup-card gist-state backup-save backup-copy data-check-btn set-g-reset reset-progress reset-all-data set-g-credits dev-card set-opening dev-gallery dev-world dev-diff dev-level dev-explain dev-games').split(' ');
     var SET_EM = {
         'set-g-goal': '🎯', 'set-exam-date': '📅', 'set-exam-start': '⏰', 'set-scores-open': '🏅', 'set-goal-value': '✅', 'set-review-day': '🔁', 'set-rsgoal': '📖',
         'set-g-solve': '✏️', 'set-autonext': '⏩', 'set-timer': '⏱️', 'set-explain': '💡', 'set-tts': '🗣️', 'set-vibrate': '📳', 'set-rep-score': '💯',
@@ -3417,7 +3418,7 @@
         'set-g-you': '🙂', 'set-nickname': '🏷️', 'set-honorific': '🎀',
         'backup-card': '💾', 'gist-state': '☁️', 'backup-save': '📁', 'backup-copy': '📋', 'data-check-btn': '🔍',
         'set-g-reset': '🗑️', 'reset-progress': '📊', 'reset-all-data': '⚠️',
-        'set-g-credits': '📚', 'dev-card': '🛠️', 'set-opening': '🎬', 'dev-gallery': '🖼️', 'dev-world': '🏡', 'dev-diff': '📶', 'dev-level': '🪜', 'dev-explain': '📝'
+        'set-g-credits': '📚', 'dev-card': '🛠️', 'set-opening': '🎬', 'dev-gallery': '🖼️', 'dev-world': '🏡', 'dev-diff': '📶', 'dev-level': '🪜', 'dev-explain': '📝', 'dev-games': '🪀'
     };
     function setPic(at, n) { at.setAttribute('data-pic', n); at.style.setProperty('--c', n % 9); at.style.setProperty('--r', Math.floor(n / 9)); }
     function setExamPic() { setPic(document.getElementById('set-exam-date').closest('.setting-row'), (parseYmd(getSetting('examDate', '')) || nextJlptDate()).getDate() - 1); }
@@ -3743,6 +3744,11 @@
         document.getElementById('dev-level').addEventListener('click', function() { if (window.MogiStudyPath) MogiStudyPath.levels(); });
         document.getElementById('dev-explain').addEventListener('click', function() { openExplainReader(); });
         document.getElementById('dev-world').addEventListener('click', function() { if (window.MogiGarden || window.MogiTown) openGarden(true); else showToast('庭の絵を読み込み中です'); });
+        // the games that come only on certain days of the year: a new one is added here, with its own free() and its symbol of ホーム
+        [['正月かるた', 'MogiKaruta', 'art/kagami-b77cec61.webp'], ['除夜の鐘', 'MogiJoya', 'art/kane-7efa5dc5.webp']].forEach(function(g) {
+            var d = document.createElement('div'), b = document.createElement('button'); d.innerHTML = '<img src="' + g[2] + '" alt=""><span>' + g[0] + '</span>'; b.className = 'dev-btn'; b.type = 'button'; b.textContent = '遊ぶ'; b.setAttribute('aria-label', g[0] + 'で遊ぶ');
+            b.addEventListener('click', function() { if (window[g[1]]) { saveTime(); window[g[1]].free(); syncNavHistory(); } }); d.appendChild(b); document.getElementById('dev-games').appendChild(d);
+        });
         document.getElementById('dev-hide').addEventListener('click', function() {
             setSetting('devMenu', false);
             document.getElementById('dev-card').style.display = 'none';

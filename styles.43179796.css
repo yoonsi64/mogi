@@ -4786,6 +4786,7 @@ html.dark #settings-view .dev-card { --dev-gold: #e8c766; --dev-gold-line: #8d74
 #settings-view .dev-card .stat-card-title[role=button]::after { border-color: var(--dev-gold); }
 #settings-view .dev-card .stat-card-title, #settings-view .dev-card .setting-row { border-bottom-color: color-mix(in srgb, var(--dev-gold-line) 45%, transparent); }
 #settings-view .dev-card .dev-btn, #settings-view .dev-card .opening-preview { color: var(--dev-gold); }
+#settings-view .dev-gm > span { line-height: 44px; } #settings-view .dev-gm .rsgoal-note { margin-bottom: 0; } #settings-view .dev-games { flex: 0 0 100%; margin: -8px 0 -2px; } #settings-view .dev-games div { display: flex; align-items: center; } #settings-view .dev-games img { width: 30px; height: 30px; object-fit: contain; margin: 0 12px 0 0; } #settings-view .dev-games span { flex: 1; font-weight: normal; } #settings-view .dev-games div + div { background: linear-gradient(var(--kei), var(--kei)) right 0 / calc(100% - 42px) 1px no-repeat; }
 /* 設定 › データ（バックアップ）: オンライン保存 is a row that says 保存済み in green with a tick (grey while off or at work, red when a save
    failed); when a way of saving was last used stands under its name */
 #backup-card { --save-green: #18794a; }
