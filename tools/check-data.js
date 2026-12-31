@@ -13,6 +13,7 @@
 //     `node tools/format.js --write` rewrites what a rule can; a missing underline or slot is added by hand
 //   - every card of a word book (WORD_DECKS in words.*.js) has its letter in the book's pos string: what kind of word it is
 //     (tools/word-types.js fills in the missing ones)
+//   - and a short meaning in Japanese (wordja.*.js, else wordDefinitions)
 //   - an entry of wordDefinitions has a Japanese meaning (jp), and its reading (r), where it has one, in ひらがな
 //   - every question of the 文字・語彙クイズ (wordbank.*.js) rests on a card of a word book and has all the app shows for it
 //   - a word of two readings (tworead.*.js): readings in ひらがな, the usual one first and without a pattern, the others with one,
@@ -65,6 +66,16 @@ decks.forEach(d => {
   if (p.length !== d.words.length || [...p].some(c => !types.KINDS.includes(c))) out.push(d.title + ' (words.*.js): pos has ' + p.length + ' letters for ' + d.words.length + ' cards → node tools/word-types.js --write');
 });
 const WD = get('wordDefinitions') || {};
+// every card of a word book (but the 漢検 characters) has a short meaning in Japanese (wordja.*.js, else wordDefinitions)
+{
+  const g2 = { window: {} }; vm.createContext(g2); vm.runInContext(fs.readFileSync(file('wordja'), 'utf8'), g2); const J = g2.window.MogiWordJa, used = new Set();
+  decks.filter(d => !/^k/.test(d.pos || '')).forEach(d => d.words.forEach(w => {
+    const k = ['#' + w.id, w.word + '@' + w.reading, w.word].find(k => J[k] !== undefined); if (k) used.add(k);
+    const j = k ? J[k] : (WD[w.word] || {}).jp || '';
+    if (!j.trim() || /[가-힣]/.test(j)) out.push(d.title + ' 「' + w.word + '」 [' + w.id + ']: no meaning in Japanese → wordja.*.js');
+  }));
+  Object.keys(J).forEach(k => { if (!used.has(k)) out.push('wordja.*.js 「' + k + '」: no card has it'); else if (/。$/.test(J[k]) || J[k].length > 40) out.push('wordja.*.js 「' + k + '」: at most 40 characters, no 。 at the end'); });
+}
 Object.keys(WD).forEach(w => {
   const d = WD[w] || {};
   if (!String(d.jp || '').trim()) out.push('wordDefinitions["' + w + '"] has no meaning (jp)');

@@ -1609,7 +1609,7 @@
         .wq-dir { font-size: 0.75rem; font-weight: bold; color: var(--text-sub); }
         .wq-prompt { text-align: center; padding: 10px 4px 6px; }
         .wq-prompt.word { font-family: var(--reading-font); font-size: 1.8rem; font-weight: bold; line-height: 1.5; }
-        .wq-prompt.meaning { font-size: 1.2rem; line-height: 1.7; }
+        .wq-prompt.meaning { font-size: 1.2rem; line-height: 1.7; white-space: pre-line; }
         .wq-opts { display: flex; flex-direction: column; gap: 8px; }
         .wq-opt { display: flex; align-items: flex-start; gap: 12px; text-align: left; padding: 12px 14px; border: 1px solid var(--border-light); border-radius: 4px; background: var(--bg-paper); color: var(--text-main); font: inherit; font-size: 1.05rem; line-height: 1.5; }
         .wq-opt.word { font-family: var(--reading-font); font-weight: bold; }

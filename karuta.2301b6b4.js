@@ -398,9 +398,9 @@ window.MogiKaruta = (function() {
         return r.length >= 5 ? r : '';
     }
     function jpMean(e) {          // a meaning in Japanese that does not name the word
-        var d = wordDefinitions[e.word], t = d && d.jp || (/[ぁ-ゖ]/.test(e.meaning || '') && !/[가-힣]/.test(e.meaning) ? e.meaning : ''), k = String(e.word).replace(/[ぁ-ゖ]+$/, '');
+        var d = wordDefinitions[e.word], own = /[ぁ-ゖ]/.test(e.meaning || '') && !/[가-힣]/.test(e.meaning) ? e.meaning : '', t = e.ko && /-/.test(e.id) && own || d && d.jp || own, k = String(e.word).replace(/[ぁ-ゖ]+$/, '');
         t = unsaid(e, String(t).split(/[\n]/)[0].replace(/^（[^）]*）/, '').trim());
-        return t && t.length >= 5 && t.length <= 46 && t.indexOf(e.word) < 0 && !(k.length && hasKanji(k) && t.indexOf(k) >= 0) ? t : '';
+        return t && t.length >= 5 && t.length <= 46 && t.indexOf('…') < 0 && t.indexOf(e.word) < 0 && !(k.length && hasKanji(k) && t.indexOf(k) >= 0) ? t : '';
     }
     function sentence(e) {
         var c = clozeContexts(e).filter(function(s) { return s.length >= 9 && s.length <= 24 + e.word.length && s.split(e.word).length === 2 && !/[（）()]/.test(s) && !names(e, s.replace(e.word, '＿')); });

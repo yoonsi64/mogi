@@ -4453,6 +4453,8 @@
             var x = w ? String(tutorNotes()[w] || '').split('。')[0] : ''; if (!x || /読み|言わない|使わない|合わない|つながらない|ではない|反対の意味|文意|文脈|ここでは|「〜|～|の字$/.test(x)) return;
             if (hasKanji(w) || /^[ァ-ヺー]{2,}$/.test(w) || w === word && !f && /^「[^「」]{1,8}」$/.test(x)) use(x);
         });
+        // what its card in a word book says
+        if (!t) [word, f, f && f + 'な', f && /..する$/.test(f) && f.slice(0, -2)].forEach(function(w) { if (w && WORD_JA.hasOwnProperty(w)) use(WORD_JA[w]); });
         // ねたんで: 妬む, 煌めく: きらめく, when a word book has only one word read so
         var twin = function(w) {
             if (!w || hasKanji(w) || w.length < 3 || /^(?:くれる|もらう|しまう|できる|なれる|いえる|いける|やれる|あげる|かかる|かける|つける|とれる|きれる|いれる|だせる|みえる|きける|おける|いただく|くださる)$/.test(w)) return '';
@@ -4606,6 +4608,17 @@
     // of the 5 million or so a browser keeps). Such a save (also one from an old backup or another device) is still read,
     // and deckTidy writes it anew as the changes only.
     var activeDeck = null, myWordList = null;
+    // The word books print Korean only. Each card (not the 漢検 ones, which are characters) gets a short meaning in Japanese as well: by card, by word and
+    // reading or by word from MogiWordJa (wordja.*.js), else from wordDefinitions; the book's Korean stands in the Korean field, as in マイ単語帳.
+    var WORD_JA = window.MogiWordJa || {};
+    function wordJa(id, word, reading) {
+        var k = ['#' + id, word + '@' + reading, word].filter(function(k) { return WORD_JA.hasOwnProperty(k); })[0];
+        return k ? WORD_JA[k] : wordDefinitions.hasOwnProperty(word) ? wordDefinitions[word].jp : '';
+    }
+    WORD_DECKS.forEach(function(d) {
+        if (/^k/.test(d.pos || '')) return;
+        d.words.forEach(function(w) { var j = w.ko || !w.meaning ? '' : wordJa(w.id, w.word, w.reading); if (j) { w.ko = w.meaning; w.meaning = j; } });
+    });
     function myWords() { return activeDeck ? (myWordList || []) : wordList; }
     function deckById(id) { return WORD_DECKS.filter(function(d) { return d.id === id; })[0] || null; }
     function deckStoreKey(id) { return 'jlptDeck_' + id; }
@@ -4628,7 +4641,7 @@
             }
             if (whole && k === 'meaning') {
                 if (e.dictForm && v.indexOf(e.dictForm + '\n') === 0) v = v.slice(e.dictForm.length + 1);
-                if (v === w.meaning || (w.wtype && v === w.meaning + '\u3000（' + w.wtype + '）')) return;
+                if (v === w.meaning || v === w.ko || (w.wtype && (v === w.meaning + '\u3000（' + w.wtype + '）' || v === w.ko + '\u3000（' + w.wtype + '）'))) return;
             }
             if (was.length && (k === 'word' || k === 'reading' || k === 'meaning') && was.indexOf(v) >= 0) return;
             own[k] = v;
@@ -4637,13 +4650,15 @@
     }
     function deckSaved(d) { var l = loadJSON(deckStoreKey(d.id), []); return Array.isArray(l) ? l : []; }
     function deckIsWhole(e) { return !!e && e.context !== undefined; }          // (the changes alone never have the book's sentence)
+    // a Korean meaning you wrote while the books had nothing but Korean: it belongs in the Korean field
+    function deckKo(k) { if (!k.meaning || k.ko || !isKorean(k.meaning)) return k; k = Object.assign({}, k, { ko: k.meaning }); delete k.meaning; return k; }
     // the book's cards with what was kept put in
     function deckCards(d, saved) {
         var byId = {};
         saved.forEach(function(e) { if (e && e.id) byId[e.id] = e; });
         return d.words.map(function(w) {
             var e = JSON.parse(JSON.stringify(w)), k = byId[w.id];
-            return k ? Object.assign(e, deckIsWhole(k) ? deckOwn(w, k, true) : k) : e;
+            return k ? Object.assign(e, deckKo(deckIsWhole(k) ? deckOwn(w, k, true) : k)) : e;
         });
     }
     // what is to be kept of these cards
@@ -7158,8 +7173,8 @@
         sel.value = wlWeek; wlWeekSay();
     }
     // In a book deck every word can be practised straight away: without its own 書く練習の定義 it uses the book's meaning
-    function writeDefOf(e) { return e.writeDef || (activeDeck ? String(e.meaning || '').trim() : ''); }
-    function writeDefLabel(e) { return e.writeDef ? '書く練習の定義' : '本の意味'; }
+    function writeDefOf(e) { return e.writeDef || (activeDeck ? meaningText(e).trim() : ''); }
+    function writeDefLabel(e) { return e.writeDef ? '書く練習の定義' : '意味'; }
     function writeWords() { return studyWords().filter(function(e) { return writeDefOf(e); }); }
     function flashDueWords(write) {
         return srsTodayQueue(write || 'card').all;
@@ -7439,7 +7454,7 @@
         v.querySelector('.flash-body').innerHTML = '<div class="write-pick">' +
             '<button id="wp-def"' + (n ? '' : ' disabled') + '><b>意味を書く</b><span>言葉を見て、定義を書く' + (n ? '・' + (dDef ? cnt(qD) : '今日の分は完了 ✓') : '') + '</span></button>' +
             '<button id="wp-word"' + (n ? '' : ' disabled') + '><b>言葉を書く</b><span>定義を見て、日本語の言葉を書く（自動で採点）' + (n ? '・' + (dWord ? cnt(qW) : '今日の分は完了 ✓') : '') + '</span></button>' +
-            (n ? '<div class="write-pick-note">' + (activeDeck ? '本の意味（または書く練習の定義）で ' + n + '語 を練習します' : '書く練習の定義がある ' + n + '語 で練習します') + '（カードと同じFSRS・それぞれ別のスケジュール）。単語帳の単語をタップすると、定義を追加・変更できます。</div>'
+            (n ? '<div class="write-pick-note">' + (activeDeck ? 'カードの意味（または書く練習の定義）で ' + n + '語 を練習します' : '書く練習の定義がある ' + n + '語 で練習します') + '（カードと同じFSRS・それぞれ別のスケジュール）。単語帳の単語をタップすると、定義を追加・変更できます。</div>'
                : '<div class="write-pick-note">どちらも「書く練習の定義」がある単語で練習します。該当する単語はまだありません。<br>単語帳の単語をタップして、「書く練習の定義」に短い定義を入れてください（「意味から入れる」で今の意味を写せます）。</div>' +
                  '<button id="wp-back"><b>単語帳にもどる</b></button>') +
             '</div>';
@@ -7579,6 +7594,7 @@
         if (!t) { var d = wordDefinitions[e.word] || (e.dictForm && wordDefinitions[e.dictForm]); if (d) t = d.jp + (d.kr && getSetting('showKorean', true) ? ' / ' + d.kr : ''); }
         return t;
     }
+    function wqBrief(t, n) { return wqClip(t.length > n && t.indexOf(' / ') > 0 ? t.split(' / ')[0] : t, n); }
     function wqClip(t, n) { return t.length > n ? t.slice(0, n - 1) + '…' : t; }
     // The meaning as a question, a choice or a hint shows it: without what names the word itself and so gives the answer away.
     // 「板に付く」：… and a bracket with the word in it, （強いて）…, 원고(原告), （⊕ 人事異動 …）, are left out; inside a sentence the
@@ -7640,7 +7656,7 @@
         posIds = {}; posWords = {}; posGloss = {}; posRead = {}; posKana = {};
         WORD_DECKS.forEach(function(d) {
             d.words.forEach(function(w, i) {
-                if (!posGloss.hasOwnProperty(w.word)) posGloss[w.word] = w.meaning;
+                if (!posGloss.hasOwnProperty(w.word)) posGloss[w.word] = w.ko || w.meaning;
                 if (w.reading && /^[ぁ-ゖァ-ヺー〜～・、。]+$/.test(w.reading)) {
                     var h = toHiragana(w.reading), L = posRead.hasOwnProperty(w.word) ? posRead[w.word] : (posRead[w.word] = []); if (L.indexOf(h) < 0) L.push(h);
                     if (hasKanji(w.word)) { L = posKana.hasOwnProperty(h) ? posKana[h] : (posKana[h] = []); if (L.indexOf(w.word) < 0) L.push(w.word); }
@@ -8687,7 +8703,7 @@
             var k = (side === 'L' ? wq.left : wq.right).indexOf(e);
             return '<button class="wq-tile' + (side === 'L' ? ' word' : '') + (wq.done[e.id] ? ' done' : '') + (String(justNow) === String(e.id) ? ' pop' : '') + (sel ? ' sel' : '') + (wq.enter ? ' enter' : '') + '"' +
                 (wq.enter ? ' style="animation-delay:' + (k * 45 + (side === 'R' ? 20 : 0)) + 'ms"' : '') + ' data-side="' + side + '" data-id="' + e.id + '"' + (wq.done[e.id] ? ' disabled' : '') + '>' +
-                '<span>' + escapeHtml(side === 'L' ? e.word : wq.opts && wq.opts.side === 'reading' ? toHiragana(e.reading) : wqClip(quizNote(e), 46)) + '</span></button>';
+                '<span>' + escapeHtml(side === 'L' ? e.word : wq.opts && wq.opts.side === 'reading' ? toHiragana(e.reading) : wqBrief(quizNote(e), 46)) + '</span></button>';
         };
         var justNow = wq.just; wq.just = null;
         var reading = wq.opts && wq.opts.side === 'reading';
@@ -8823,7 +8839,7 @@
         document.querySelector('#flash-view .flash-progress').textContent = wq.ta ? '第' + (wq.board + 1) + '面' : '';
         var face = function(c) {
             if (c.side === 'L') return '<span class="mem-w">' + escapeHtml(c.e.word) + '</span>';
-            return o.side === 'reading' ? '<span class="mem-r">' + escapeHtml(toHiragana(c.e.reading)) + '</span>' : '<span class="mem-m">' + escapeHtml(wqClip(quizNote(c.e), 40)) + '</span>';
+            return o.side === 'reading' ? '<span class="mem-r">' + escapeHtml(toHiragana(c.e.reading)) + '</span>' : '<span class="mem-m">' + escapeHtml(wqBrief(quizNote(c.e), 40)) + '</span>';
         };
         var rows = Math.ceil(cards.length / 4);
         body.innerHTML = '<div class="wq-card mem-wrap"><div class="mem-grid rows-' + rows + '">' + cards.map(function(c, i) {
@@ -9194,7 +9210,7 @@
         document.getElementById('flash-start-sub').textContent = !wordList.length ? '' : studyDayTag() + (sq.all.length ? '新' + sq.fresh.length + '・学習' + sq.learn.length + '・復習' + sq.review.length : '今日の分は完了 ✓');
         document.getElementById('flash-start').disabled = !wordList.length;
         var nDef = writeWords().length;
-        document.getElementById('write-start-sub').textContent = !wordList.length ? '' : studyDayTag() + (nDef ? (activeDeck ? nDef + '語・本の意味で' : '定義あり ' + nDef + '語') : '定義を追加して使う');
+        document.getElementById('write-start-sub').textContent = !wordList.length ? '' : studyDayTag() + (nDef ? (activeDeck ? nDef + '語・カードの意味で' : '定義あり ' + nDef + '語') : '定義を追加して使う');
         document.getElementById('write-start').disabled = !wordList.length;
         var withMeaning = wqPool(true).length, allMeaning = wqPool(false).length;
         var mco = matchOpts && mcOpts();
@@ -22334,7 +22350,7 @@
     // the 解説: the sentence whole (its word with its reading; 読む, 한국어), the answer beside yours, with the level and the meaning of the word (and its
     // 辞書形 where it stands in another form), ポイント, and the other choices with the gloss of the word (MogiWordBank.ko; 言い換え類義: of the word it says the same as). [html, what 読む reads]
     function vqExplain(x, q, pick) {
-        var c = x.c, i = c.context.indexOf(x.f), fu = furiganaHtml(x.f, x.rd), kr = getSetting('showKorean', true), ko = !c.meaning ? '' : !x.jp ? '<span lang="ko">' + escapeHtml(c.meaning) + '</span>' : kr ? kaKo(c.meaning) : '';
+        var c = x.c, i = c.context.indexOf(x.f), fu = furiganaHtml(x.f, x.rd), kr = getSetting('showKorean', true), ck = c.ko || c.meaning, ko = !ck ? '' : !x.jp ? '<span lang="ko">' + escapeHtml(ck) + '</span>' : kr ? kaKo(ck) : '';
         var full = escapeHtml(c.context.slice(0, i)) + '<b class="nobr">' + fu + '</b>' + escapeHtml(c.context.slice(i + x.f.length)), KO = kr && window.MogiWordBank && window.MogiWordBank.ko || {}, K = function(w) { return KO[w + '@' + x.k] || KO[w] || ''; };          // word@question: the sense it has there, where that is not its usual one
         var opts = kaOpts(q.ord.map(function(o, k) {
             if (o === 0) return null;
@@ -22415,7 +22431,7 @@
             }).join('') + '</div><div class="gx-qz-list">' + Q.log.map(function(l, p) {
                 var x = vqBank.by[l.k], c = x.c;
                 return '<button class="gx-qz-item ' + (l.ok ? 'ok' : 'ng') + '" data-p="' + p + '"><i>' + (l.ok ? '○' : '✕') + '</i><span><b>' + escapeHtml(c.word) + (hasKanji(c.word) && c.reading ? '<span class="vq-rd">' + escapeHtml(c.reading) + '</span>' : '') + '</b>' +
-                    '<span' + (x.jp ? '' : ' lang="ko"') + '>' + escapeHtml(x.jp || c.meaning) + '</span></span></button>';
+                    '<span' + (x.jp ? '' : ' lang="ko"') + '>' + escapeHtml(x.jp || c.ko || c.meaning) + '</span></span></button>';
             }).join('') + '</div>' +
             (wrong.length ? '<button class="practice-btn gx-qz-redo">まちがえた' + wrong.length + '問をもう一度</button>' : '') +
             '<button class="practice-btn' + (wrong.length ? ' sub' : '') + ' gx-qz-again">同じ設定でもう一度</button><button class="practice-btn sub gx-qz-set">設定を変える</button><button class="practice-btn sub gx-qz-back">単語帳にもどる</button></div>';
