@@ -2696,7 +2696,7 @@
         .option-btn { font-size: calc(1rem * var(--rs)); }
         .comp-sentence { font-size: calc(1.1rem * var(--rs)); }
         html.no-furigana rt { display: none; }
-        html.no-furigana ruby:not(#mock-view ruby, .gx-full ruby, .tutor ruby) { margin-inline: 0 !important; }      /* (those three can show their readings all the same) */
+        html.no-furigana ruby:not(#mock-view ruby, .ka ruby, .tutor ruby) { margin-inline: 0 !important; }      /* (those three can show their readings all the same) */
 
         /* Circled answer numbers + ○/× marks */
         .option-prefix { border-right: none !important; padding-right: 0; margin-right: 12px; font-size: 1.25em; line-height: 1; position: relative;
@@ -4335,13 +4335,11 @@ body.gx-quiz-on header, body.gx-quiz-on .bottom-nav, body.gx-quiz-on #subnav { d
 /* 解説 › 正しい文: the voice button 読む, ふりがな and 한국어 beside it; the readings over the sentence (shown by the ふりがな button, even when
    ふりがな is off in 設定), the Korean gloss under it */
 .gx-full-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.gx-full-h .speak-btn, .gx-ko-btn, .gx-furi-btn { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border: 1px solid var(--border-light); border-radius: 4px; background: var(--surface); color: var(--text-main); font: inherit; font-size: 0.8rem; font-weight: bold; cursor: pointer; margin: 0; width: auto; }
-.gx-ko-btn.on, .gx-furi-btn.on { border-color: var(--active-blue); color: var(--active-blue); background: var(--accent-soft); }
+.gx-full-h .speak-btn, .gx-ko-btn { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border: 1px solid var(--border-light); border-radius: 4px; background: var(--surface); color: var(--text-main); font: inherit; font-size: 0.8rem; font-weight: bold; cursor: pointer; margin: 0; width: auto; }
+.gx-ko-btn.on { border-color: var(--active-blue); color: var(--active-blue); background: var(--accent-soft); }
 .gx-full ruby { ruby-position: over; }
 .gx-full rt { font-size: 0.5em; font-weight: normal; color: var(--text-sub); letter-spacing: 0; user-select: none; -webkit-user-select: none; }
-.explain-card.mx .gx-full:not(.gx-furi-off) { line-height: 2.25; }
-.gx-full.gx-furi-off rt { display: none; }
-html.no-furigana .gx-full:not(.gx-furi-off) rt { display: revert; }
+.explain-card.mx .gx-full { line-height: 2.25; }
 .gx-ko { margin: 6px 0 2px; padding: 8px 10px; border-left: 3px solid var(--active-blue); background: var(--accent-soft); border-radius: 0 4px 4px 0; font-size: 0.9rem; line-height: 1.6; color: var(--text-main); }
 
 /* 文型クイズ › 文章の文法: set like the 文章の文法 of the problem sets (.passage-text, .blank-number, .inline-slot, the
@@ -4844,9 +4842,9 @@ html.dark #backup-card { --save-green: #6fd39a; }
 .gx-qz .gx-full-h { margin: 12px 0 0; padding-top: 4px; border-top: 1px solid var(--border-light); gap: 16px; font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; font-size: 0.74rem; }
 .gx-qz .explain-title + .gx-full-h { position: absolute; top: 0; right: 16px; height: 44px; margin: 0; padding: 0; border: 0; flex-wrap: nowrap; }
 .gx-qz .explain-title + .gx-full-h .gx-full-l { display: none; }
-.gx-qz .gx-full-h .speak-btn, .gx-qz .gx-ko-btn, .gx-qz .gx-furi-btn { min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; font-size: 0.84rem; font-weight: normal; color: var(--text-sub); }
+.gx-qz .gx-full-h .speak-btn, .gx-qz .gx-ko-btn { min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; font-size: 0.84rem; font-weight: normal; color: var(--text-sub); }
 .gx-qz .gx-full-h .speak-btn, .gx-qz .gx-full-h .speak-btn.vp-on { gap: 5px; background: none; font-weight: bold; color: var(--active-blue); }
-.gx-qz .gx-ko-btn.on, .gx-qz .gx-furi-btn.on { background: none; font-weight: bold; color: var(--active-blue); }
+.gx-qz .gx-ko-btn.on { background: none; font-weight: bold; color: var(--active-blue); }
 .gx-qz .explain-card.mx .gx-full { padding: 0 0 4px; font-size: 1.08rem; }
 .gx-qz .explain-card.mx .gx-full.gx-pass-full { font-size: 1rem; }
 .gx-qz .gx-ko { margin: 0 0 6px; padding: 0; border: 0; border-radius: 0; background: none; font-size: 0.88rem; color: var(--text-sub); }
@@ -5168,7 +5166,7 @@ html.dark .ka::before { background-image: var(--ka-mat-d); } .ka-bare::before { 
 .ka .ka-tools > .speak-btn, .ka .ka-tools > button.on, .ka .ka-tools > .speak-btn.vp-on { font-weight: bold; color: var(--ai); background: none; }
 .ka .ka-tools .rx-tag { margin: 0; }
 /* the sentence; a word above its sentences (用法) */
-.ka-sen { padding-bottom: 12px; font-size: 1.13rem; line-height: 1.9; } .ka .ka-sen:has(rt), .ka .ka-sen .gx-full:not(.gx-furi-off):has(rt) { line-height: 2.2; } html.no-furigana .ka .ka-sen:not(:has(.ka-in rt)) { line-height: 1.9; }
+.ka-sen { padding-bottom: 12px; font-size: 1.13rem; line-height: 1.9; } .ka .ka-sen:has(rt) { line-height: 2.2; }
 .ka-in, .ka-sen b, .ka .ka-sen .mx-ex b { color: var(--ai); font-weight: 600; border-bottom: 1.5px solid var(--ai); padding-bottom: 1px; -webkit-box-decoration-break: clone; box-decoration-break: clone; } html.no-furigana .ka ruby.ka-in rt { display: revert; } .ka ruby.ka-in rt { font-weight: 600; }
 .ka-sen .gx-full { padding: 0; font-size: inherit; }
 .ka-wd { padding-bottom: 12px; } .ka-wd > b { font-size: 1.42rem; line-height: 1.45; } .ka-wd .lv-mark { margin-left: 9px; vertical-align: 2px; } .ka-wd .vq-rd { margin-left: 10px; font-size: .9rem; color: var(--text-sub); } .ka-wm { font-size: .98rem; line-height: 1.7; }
@@ -5192,7 +5190,7 @@ html.dark .ka::before { background-image: var(--ka-mat-d); } .ka-bare::before { 
 .ka .explain-kr { display: block; font-size: .85rem; line-height: 1.6; color: var(--text-sub); }
 .ka b { font-weight: 600; } .ka-full b, .ka .mx-ex b, .ka-ex b, .ka .gx-ex b { color: var(--ai); }
 .ka .mx-ex { padding: 0; line-height: 1.85; } .ka .mx-ex p { margin: 0; }
-.ka .ka-full { line-height: 1.9; } .ka .ka-full:has(rt), .ka .gx-full:not(.gx-furi-off):has(rt) { line-height: 2.25; } html.no-furigana .ka .ka .ka-full { line-height: 1.9; }
+.ka .ka-full { line-height: 1.9; } .ka .ka-full:has(rt) { line-height: 2.25; }
 .ka .gx-ko { margin: 2px 0 0; padding: 0; border: 0; background: none; font-size: .86rem; line-height: 1.65; color: var(--text-sub); } .ka .gx-ko p { margin: 0 0 4px; }
 .ka-gai { font-size: .85rem; color: var(--text-sub); } span.ka-gai { display: block; }
 .ka-pat { line-height: 1.6; } .ka-pn { font-size: 1.18rem; } .ka-pat .vq-rd { margin-left: 10px; font-size: .86rem; color: var(--text-sub); } .ka-pat .lv-mark, .ka-why > .lv-mark { margin-left: 10px; vertical-align: -1px; }
@@ -5512,3 +5510,13 @@ html.dark .flash-view .wq-result { border-color: var(--ka-line-d, var(--kei)); }
 .word-sheet .ws-hw-word, .word-sheet .ws-hw-word * { font-family: var(--reading-font, var(--mincho)); }
 .word-sheet .word-sheet-def-row { margin-top: 12px; } .word-sheet .word-sheet-def-row .word-adjust, .word-sheet .ws-more button { min-height: 40px; padding: 0; border: 0; border-radius: 0; background: none; font-size: .86rem; font-weight: bold; color: var(--active-blue); }
 .word-sheet .dict-row { gap: 0; margin: 10px -20px 0; padding: 0 20px; border-top: 1px solid var(--kei); } .word-sheet .dict-row .dict-btn { flex: 1; min-height: 48px; padding: 0; border: 0; background: none; font-size: .86rem; } .word-sheet .dict-row .dict-label { margin-right: 10px; }
+
+/* ===== ふりがな of the 解説 cards (kfCard): .kf while the readings show, .kf-off while they do not. The lines stand further apart, all alike, so that no
+   reading touches the line above ===== */
+.ka ruby { ruby-position: over; } .ka rt { font-size: .5em; font-weight: normal; line-height: 1.1; letter-spacing: 0; text-decoration: none; color: var(--text-sub); user-select: none; -webkit-user-select: none; } .ka .ka-in rt, .ka .ng rt { color: inherit; }
+.ka.kf-off ruby:not(.ka-in) rt { display: none; } .ka.kf-off ruby:not(.ka-in) { margin-inline: 0 !important; } html.no-furigana .ka.kf rt { display: revert; }
+.ka.kf .ka-sen { line-height: 2.2; } .ka.kf-off .ka-sen:not(:has(.ka-in rt)) { line-height: 1.9; }
+.ka.kf .ka-cw, .ka.kf .ka-wd > b, .ka.kf .ka-pr .ka-a { line-height: 1.95; } .ka.kf .ka-cw.m { line-height: 2.15; }
+.ka.kf .ka-why, .ka.kf .ka-wm, .ka.kf .ka-cd, .ka.kf .ka-ox, .ka.kf .ka-ow, .ka.kf .ka-bw, .ka.kf .ka-ba, .ka.kf .ka-j, .ka.kf .ka-w, .ka.kf .ka-ord, .ka.kf .ka-self, .ka.kf .ka-pat, .ka.kf .ka-gai, .ka.kf .ka-full, .ka.kf .ka-ex, .ka.kf .mx-ex, .ka.kf .gx-full, .ka.kf .gx-ext:not(.ka-cw, .ka-wd > b) { line-height: 2.15; }
+.ka.kf .kf-dup { display: none; } .ka.kf .ka-cw .gx-full { line-height: inherit; } .ka .ka-furi { min-width: 0; } .tutor .ka-furi, .tutor .ka-tools:not(:has(> :not(.ka-furi))) { display: none !important; }
+.ka.kf .ka-asm > li::before { line-height: 2.05; } .ka.kf .ka-bl.ok .ka-q { top: 16px; } .ka.kf .ka-bl > summary::after { top: 22px; } .ka.kf .gx-ex li::before { top: 17px; } .ka.kf-off .gx-ex li::before { top: 10px; }

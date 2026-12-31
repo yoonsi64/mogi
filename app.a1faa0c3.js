@@ -11627,7 +11627,7 @@
     function applyReadingSettings() {
         var size = getSetting('textSize', 'm');
         document.documentElement.style.setProperty('--rs', size === 's' ? '0.9' : size === 'l' ? '1.15' : '1');
-        document.documentElement.classList.toggle('no-furigana', getSetting('furigana', true) === false);
+        document.documentElement.classList.toggle('no-furigana', getSetting('furigana', true) === false); kfAll();
         [['font', 'data-font'], ['optionFont', 'data-option-font']].forEach(function(f) {
             var font = fontSetting(f[0]);
             if (font === 'mincho') document.documentElement.removeAttribute(f[1]);
@@ -12641,12 +12641,158 @@
     // never behind a text. The result stands in the card, so the line above it (.feedback) is only for a question without a 解説. The pieces:
     var KA_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/></svg>', KA_NG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>', KA_CUT = '\u0002';
     function kaCard(html, cls) {          // what kaTop makes stands on the pattern, the rest on the sheet
-        kaPaper(); var i = html.indexOf(KA_CUT), top = i < 0 ? '' : html.slice(0, i), rest = i < 0 ? html : html.slice(i + 1);
+        kfNext(); kaPaper(); var i = html.indexOf(KA_CUT), top = i < 0 ? '' : html.slice(0, i), rest = i < 0 ? html : html.slice(i + 1);
         return '<div class="ka' + (cls ? ' ' + cls : '') + (top ? '' : ' ka-bare') + '">' + top + '<div class="ka-b">' + rest + '</div></div>';
+    }
+    // ---------- ふりがな on the 解説 cards ----------
+    // Every text of a card (.ka) has its readings. They are not kept with the texts: furi.*.js (its head says how it is made) holds how words are read,
+    // and kfRead looks a text up in it, the longest piece first. One switch in the first line of every card, remembered; until it is pressed it follows
+    // 設定's ふりがな. The チューター has a switch of its own (tutorFuriApply): its cards are left alone. (README › 解説)
+    var KF_SRC = 'furi.846b6cc6.js', KF_KEY = 'jlptKaFuri', kfSet = null, kfAsked = false, kfSoon = false, kfMap = null;
+    try { kfSet = localStorage.getItem(KF_KEY); } catch (e) {}
+    function kfOn() { return kfSet === null ? getSetting('furigana', true) !== false : kfSet === '1'; }
+    function kfBtn() { var on = kfOn(); return '<button class="ka-furi' + (on ? ' on' : '') + '" aria-pressed="' + on + '">ふりがな</button>'; }
+    document.addEventListener('click', function(e) {
+        var b = e.target.closest && e.target.closest('.ka-furi'); if (!b) return;
+        kfSet = kfOn() ? '0' : '1'; gidxStore(KF_KEY, kfSet);
+        kfAll();
+    });
+    // the data: 'key:reading.reading;…', a reading for each run of kanji in the key (none: it is not to be given one)
+    function kfLoad() {
+        if (kfAsked) return;
+        kfAsked = true;
+        var sc = document.createElement('script');
+        sc.src = KF_SRC;
+        sc.onload = function() { kfAll(); };
+        sc.onerror = function() { kfAsked = false; if (sc.parentNode) sc.parentNode.removeChild(sc); };
+        document.head.appendChild(sc);
+    }
+    setTimeout(function() { if (kfOn()) kfLoad(); }, 5000);          // (there before the first card is)
+    function kfDict() {
+        if (kfMap || !window.MogiFuri) return kfMap;
+        kfMap = { d: new Map(), f: new Set(), n: 0, days: window.MogiFuri.days, after: window.MogiFuri.after, two: new Set(window.MogiFuri.two.match(/../g)) };
+        window.MogiFuri.words.split(';').forEach(function(x) { var i = x.indexOf(':'), k = x.slice(0, i); kfMap.d.set(k, x.slice(i + 1)); kfMap.f.add(k[0]); if (k.length > kfMap.n) kfMap.n = k.length; });
+        window.MogiFuri.words = '';
+        return kfMap;
+    }
+    // where the runs begin that need no reading: it stands right behind them （大勢（おおぜい））, or the text speaks of the kanji itself （「固」は「こ」と読む）
+    function kfSaid(t) {
+        var o = {}, m, re;
+        if (/[（(]/.test(t)) {
+            re = /((?:[一-鿿々]+[ぁ-ん]{0,3}){1,3})[」』]?[（(]\s*([ぁ-んァ-ヶー]{1,14})[）)]/g;
+            while ((m = re.exec(t))) {
+                var rs = [], g, rn = /[一-鿿々]+/g, rd = toHiragana(m[2]); while ((g = rn.exec(m[1]))) rs.push(g.index);
+                for (var z = 0; z < rs.length; z++) if (new RegExp('^' + m[1].slice(rs[z]).replace(/[一-鿿々]+/g, '.+') + '$').test(rd)) { for (var y = z; y < rs.length; y++) o[m.index + rs[y]] = 1; break; }
+            }
+        }
+        if (/読|音|訓|漢字|字/.test(t)) {
+            re = /「([一-鿿])」|(^|[、。・／ 　（])([一-鿿])(?=：|＝|（[ァ-ヶー・]+）)/g;
+            while ((m = re.exec(t))) { o[m.index + (m[1] ? 1 : m[2].length)] = 1; if (m[1]) re.lastIndex = m.index + 2; }
+        }
+        return o;
+    }
+    // the readings of a text: [[from, to, reading], …], one for a word (what is put before or behind a word goes with it: 高齢者, 新製品; not over
+    // cut, where a tag begins or ends: 終始<b>和やか</b>)
+    var KF_SUF = '者人員会社語的化所性感力家学式品店点物界業法論文書案場室院部署長代用製型風系流派率費料金賃税額量数度値気体心地国県市町村区駅線道路橋港川山島湖海族類種権罪犯師士手役側面層圏帯期末後前中内外上下間時日年月週歳際別制策戦争党団隊軍校館園庁省局課科寺城証状票券札箱袋具器機車船服着食酒茶水火油薬液剤病症炎死像画図曲歌劇詞題集誌紙版号巻章節項等達様君殿氏';
+    var KF_NUM = '一二三四五六七八九十百千万億', KF_PRE = '御新不無未再非最各全諸総高低大小多少長短好悪名超反半両某毎同別前元旧現今来翌昨先';
+    function kfRead(t, cut) {
+        var K = kfDict(), n = t.length, i = 0, out = [], KJ = /[㐀-䶿一-鿿々〆]+/g, m, L, k, v;
+        while (i < n) {
+            if (/[0-9０-９]/.test(t[i]) && !(i && /[0-9０-９.．,，]/.test(t[i - 1]))) {          // 2日, 20日, 1人: read as one with the number
+                m = /^([0-9０-９]+)([日人])/.exec(t.substr(i, 5)); v = m && K.days[m[1].replace(/[０-９]/g, function(c) { return String.fromCharCode(c.charCodeAt(0) - 65248); }) + m[2]];
+                if (v) { k = t[i + m[0].length] === '間' ? 1 : 0; out.push([i, i + m[0].length + k, v + (k ? 'かん' : ''), 1]); i += m[0].length + k; continue; }
+            }
+            // after a figure what counts is read as such: 100人, 10月15日 (分: by the figure)
+            if (i && /[0-9０-９]/.test(t[i - 1]) && (v = K.after[t[i]]) && !/[㐀-䶿一-鿿々]/.test(t[i + 1] || '')) { out.push([i, i + 1, t[i] === '分' && /[13468０１３４６８0]/.test(t[i - 1]) ? 'ぷん' : v]); i++; continue; }
+            L = 0;
+            if (K.f.has(t[i]) && !(/[0-9０-９]/.test(t[i]) && i && /[0-9０-９.．]/.test(t[i - 1])))
+                for (L = Math.min(K.n, n - i); L > 0; L--) if ((v = K.d.get(k = t.substr(i, L))) !== undefined && !(/[㐀-䶿一-鿿々〆]$/.test(k) && /[㐀-䶿一-鿿々〆]/.test(t[i + L] || '') && /[^㐀-䶿一-鿿々〆]/.test(k))) break;          // (a key with kana in it does not end inside a run: い方 in よい方法)
+            if (!L) { i++; continue; }
+            v = v.split('.'); KJ.lastIndex = 0; var z = 0;
+            while ((m = KJ.exec(k))) out.push([i + m.index, i + m.index + m[0].length, v[z++] || '']);
+            i += L;
+        }
+        var said = {}, res = [], last = null, one = false, at0 = 0;
+        t.split('¶').forEach(function(l) { var S = kfSaid(l), z; for (z in S) said[at0 + +z] = 1; at0 += l.length + 1; });
+        for (i = 0; i < out.length; i++) {
+            var p = out[i], b = last && last[1] === p[0] && !last[3] && !p[3] && !(cut && cut[p[0]]);
+            var p1 = last && last[6]; one = p[1] - p[0] === 1;
+            if (!b) { last = said[p[0]] ? [p[0], p[1], '', 0, 1] : [p[0], p[1], p[2], p[3] || 0, p[1] - p[0]]; res.push(last); if (said[p[0]]) last[5] = 1; }
+            else if (last[5]) last[1] = p[1];
+            else if (last[2] && p[2] && (p[1] - p[0] === 1 && (p1 && K.two.has(t[p[0] - 1] + t[p[0]]) || KF_SUF.indexOf(t[p[0]]) >= 0) || KF_NUM.indexOf(t[p[0] - 1]) >= 0 && KF_NUM.indexOf(t[p[0]]) > 8 || last[4] === 1 && KF_PRE.indexOf(t[last[0]]) >= 0)) { last[1] = p[1]; last[2] += p[2]; last[4] = p[1] - last[0]; }
+            else { last = [p[0], p[1], p[2], 0, p[1] - p[0]]; res.push(last); }
+            last[6] = one;
+        }
+        return res.filter(function(p) { return p[2]; });
+    }
+    var KF_NOT = 'rt, rp, button, script, style, svg, .ka-top, .ka-l, .ka-cl, .ka-cs, .ka-tr, .ka-nx, .ka-tools, .ka-nf, .gx-key, .lv-mark, .vq-rd, .eo-rd, .explain-kr, .gx-ko, [lang=ko], .ka-f > summary', KF_IN = { B: 1, U: 1, I: 1, EM: 1, STRONG: 1, SMALL: 1, MARK: 1, RUBY: 1, RB: 1, A: 1, SPAN: 1 };
+    function kfCard(c) {
+        if (c.closest('.tutor')) { c.setAttribute('data-kf', 't'); return; }
+        var on = kfOn(); c.classList.toggle('kf', on); c.classList.toggle('kf-off', !on); c.setAttribute('data-kf', on ? '1' : '0');
+        if (!on) { c.querySelectorAll('ruby[data-kr]').forEach(function(x) { x.querySelectorAll('rt').forEach(function(z) { z.remove(); }); x.replaceWith(document.createTextNode(x.textContent)); }); c.normalize(); if (kfOb) kfOb.takeRecords(); return; }
+        if (!kfDict()) { c.setAttribute('data-kf', 'w'); kfLoad(); return; }
+        // the card's texts, those of one line of thought together (a word can go on behind a tag: 見<b>込み</b>)
+        var w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, null), n, s = '', was = null, at = [], cut = {}, skip = new Map();
+        while ((n = w.nextNode())) {
+            if (n.nodeType === 1) { if (n.nodeName === 'BR') was = null; continue; }
+            var pe = n.parentNode, no = skip.get(pe); if (no === undefined) skip.set(pe, no = !!pe.closest(KF_NOT)); if (no) { if (!pe.closest('rt, rp')) was = null; continue; }
+            var bl = pe; while (KF_IN[bl.nodeName] && !/\bka-(?:o[wtx]|gai|prm|cs)\b/.test(bl.className)) bl = bl.parentNode;
+            if (bl !== was) { s += '¶¶'; was = bl; }          // (¶: where a text begins or ends, in the data too)
+            cut[s.length] = 1; at.push([s.length, n, !!pe.closest('ruby')]); s += n.data;
+        }
+        if (!at.length) return;
+        var R = [], r = 0;
+        kfRead(s + '¶', cut).forEach(function(p) {          // a word with a tag inside it: a reading for each part
+            var c1 = []; for (var z = p[0] + 1; z < p[1]; z++) if (cut[z]) c1.push(z);
+            if (!c1.length) { R.push(p); return; }
+            var sp = kanjiSplitGuess(s.slice(p[0], p[1]), p[2]), L = [p[0]].concat(c1, p[1]);
+            if (sp && sp.length === p[1] - p[0]) L.slice(1).forEach(function(e, i) { R.push([L[i], e, sp.slice(L[i] - p[0], e - p[0]).map(function(x) { return x[1]; }).join('')]); });
+            else L.slice(1).forEach(function(e, i) { kfRead(s.slice(L[i], e)).forEach(function(q) { R.push([L[i] + q[0], L[i] + q[1], q[2]]); }); });
+        });
+        at.forEach(function(x, q) {
+            var a = x[0], tn = x[1], t = tn.data, b = a + t.length, out = null, k = 0;
+            while (r < R.length && R[r][1] <= a) r++;
+            for (var z = r; z < R.length && R[z][0] < b; z++) {
+                var p = R[z]; if (x[2] || p[0] < a || p[1] > b) continue;
+                if (!out) out = document.createDocumentFragment();
+                if (p[0] - a > k) out.appendChild(document.createTextNode(t.slice(k, p[0] - a)));
+                var rb = document.createElement('ruby'), rt = document.createElement('rt'); rb.setAttribute('data-kr', '1'); rt.textContent = p[2]; rb.appendChild(document.createTextNode(t.slice(p[0] - a, p[1] - a))); rb.appendChild(rt); out.appendChild(rb); k = p[1] - a;
+            }
+            if (!out) return;
+            if (k < t.length) out.appendChild(document.createTextNode(t.slice(k)));
+            tn.parentNode.replaceChild(out, tn);
+        });
+        kfTwice(c);
+        splitGroupRubyIn(c);
+        if (kfOb) { kfOb.observe(c, { childList: true, subtree: true }); kfMore(kfOb.takeRecords(), c); }
+    }
+    // a word whose reading is printed beside it: one of the two is enough. The app's own reading is the right one, should they differ
+    function kfTwice(c) {
+        c.querySelectorAll('.ka-cs, .vq-rd, .eo-rd').forEach(function(e) {
+            var rd = e.textContent.replace(/[\s（）()]/g, ''), w = e.closest('.ka-cw, .ka-ow, .ka-self, .ka-pat, .ka-wd'); if (!w || e.classList.contains('kf-dup') || !/^[ぁ-ゖァ-ヶー]+$/.test(rd)) return;
+            var s = '', rb = [], x, tw = document.createTreeWalker(w, NodeFilter.SHOW_TEXT, null);
+            while ((x = tw.nextNode()) && !e.contains(x)) { var r = x.parentNode.closest('ruby'); if (!r) s += x.data; else if (rb.indexOf(r) < 0) { rb.push(r); r.querySelectorAll('rt').forEach(function(z) { s += z.textContent; }); } }
+            if (toHiragana(s.replace(/[\s〜～…]/g, '')) === toHiragana(rd)) e.classList.add('kf-dup');
+            else rb.forEach(function(r) { if (r.classList.contains('ka-in')) return; r.querySelectorAll('rt').forEach(function(z) { z.remove(); }); r.replaceWith(document.createTextNode(r.textContent)); });
+        });
+    }
+    // what is filled in later (the Korean of the choices comes with its sentence) gets its readings too
+    var kfOb = window.MutationObserver ? new MutationObserver(function(L) { kfMore(L); }) : null;
+    function kfMore(L, but) {
+        var S = []; L.forEach(function(x) { var c = x.target.isConnected && x.target.closest && x.target.closest('.ka'); if (c && c !== but && S.indexOf(c) < 0) S.push(c); });
+        S.forEach(kfCard);
+    }
+    function kfAll(fresh) { if (!fresh) document.querySelectorAll('.ka-furi').forEach(function(x) { gidxPressed(x, kfOn()); }); document.querySelectorAll(fresh ? '.ka:not([data-kf])' : '.ka').forEach(kfCard); }
+    // a new card is put on the page right after kaCard has made it: before it is painted, and once more for one that comes later
+    function kfNext() {
+        if (kfSoon) return;
+        kfSoon = true;
+        Promise.resolve().then(function() { kfSoon = false; kfAll(true); [0, 80, 400].forEach(function(ms) { setTimeout(function() { kfAll(true); }, ms); }); });
     }
     // the first line: ○ 正解 or ✕ 不正解 (words: anything else to say, 6 / 7 問正解), and on the right what can be pressed (読む, ふりがな, 한국어)
     function kaTop(ok, words, tools) {
-        return '<div class="ka-top"><span class="ka-res ' + (ok ? 'ok' : 'ng') + '" role="status">' + (ok ? KA_OK : KA_NG) + '<span>' + (words || (ok ? '正解' : '不正解')) + '</span></span>' + (tools ? '<span class="ka-tools">' + tools + '</span>' : '') + '</div>' + KA_CUT;
+        var kb = String(tools = tools || '').indexOf('<button class="gx-ko-btn"'); tools = kb < 0 ? tools + kfBtn() : tools.slice(0, kb) + kfBtn() + tools.slice(kb);
+        return '<div class="ka-top"><span class="ka-res ' + (ok ? 'ok' : 'ng') + '" role="status">' + (ok ? KA_OK : KA_NG) + '<span>' + (words || (ok ? '正解' : '不正解')) + '</span></span>' + '<span class="ka-tools">' + tools + '</span></div>' + KA_CUT;
     }
     // the sentence with the answer in it (.ka-in: the answer itself)
     function kaSen(html, cls) { return html ? '<div class="ka-sen gx-ext' + (cls ? ' ' + cls : '') + '">' + html + '</div>' : ''; }
@@ -20743,28 +20889,17 @@
         }
         return out;
     }
-    // the ふりがな button beside 正しい文 in the quiz's 解説: shows or hides the readings over that sentence. One switch
-    // for every kind of question, remembered; it also shows them when ふりがな is off in 設定.
-    var GIDX_FURI_KEY = 'jlptGramQuizFuri', gidxFuriOn = false;
-    try { gidxFuriOn = localStorage.getItem(GIDX_FURI_KEY) === '1'; } catch (e) {}
-    function gidxFuriBtn() { return '<button class="gx-furi-btn' + (gidxFuriOn ? ' on' : '') + '" aria-pressed="' + gidxFuriOn + '">ふりがな</button>'; }
-    // the whole sentence in the 解説 and what goes on the card's first line for it: 読む, ふりがな (when it has readings) and 한국어 (when it has a
-    // gloss, which opens under it). [buttons, sentence]
+    // the whole sentence in the 解説 and what goes on the card's first line for it: 読む and 한국어 (when it has a gloss, which opens under it;
+    // ふりがな is there on every card, kfBtn). [buttons, sentence]
     function gidxFullParts(html, ko, cls) {
-        return ['<button class="speak-btn gx-say-all">' + VP_ICON + ' 読む</button>' + (html.indexOf('<rt>') >= 0 ? gidxFuriBtn() : '') + (ko ? '<button class="gx-ko-btn" aria-expanded="false">한국어</button>' : ''),
-            '<div class="mx-ex gx-ext' + (cls ? ' ' + cls : '') + ' gx-full' + (gidxFuriOn ? '' : ' gx-furi-off') + '">' + html + '</div>' + (ko ? '<div class="gx-ko" lang="ko" hidden>' + ko + '</div>' : '')];
+        return ['<button class="speak-btn gx-say-all">' + VP_ICON + ' 読む</button>' + (ko ? '<button class="gx-ko-btn" aria-expanded="false">한국어</button>' : ''),
+            '<div class="mx-ex gx-ext' + (cls ? ' ' + cls : '') + ' gx-full">' + html + '</div>' + (ko ? '<div class="gx-ko" lang="ko" hidden>' + ko + '</div>' : '')];
     }
-    // its buttons in box: the voice button reads sayHtml, ふりがな shows or hides the readings (remembered), 한국어 opens the gloss
+    // its buttons in box: the voice button reads sayHtml, 한국어 opens the gloss
     function gidxFullBind(box, sayHtml) {
-        var say = box.querySelector('.gx-say-all'), b = box.querySelector('.gx-furi-btn'), full = box.querySelector('.gx-full');
+        var say = box.querySelector('.gx-say-all');
         var koBtn = box.querySelector('.gx-ko-btn'), ko = box.querySelector('.gx-ko');
         if (say) say.addEventListener('click', function() { speakText(sayHtml); });
-        if (b && full) b.addEventListener('click', function() {
-            gidxFuriOn = !gidxFuriOn;
-            gidxStore(GIDX_FURI_KEY, gidxFuriOn ? '1' : '0');
-            gidxPressed(b, gidxFuriOn);
-            full.classList.toggle('gx-furi-off', !gidxFuriOn);
-        });
         if (koBtn && ko) koBtn.addEventListener('click', function() {
             ko.hidden = !ko.hidden;
             koBtn.setAttribute('aria-expanded', ko.hidden ? 'false' : 'true'); koBtn.classList.toggle('on', !ko.hidden);
@@ -21992,7 +22127,7 @@
             var F = gidxFullParts(gidxPassParas(p.t, function(h, j) { return gidxFuri(answer(h), p.fu && p.fu[j]); }).replace(/<p class="gx-ext">/g, '<p>'), p.ko ? gidxPassParas(p.ko, function(h) { return h; }).replace(/<p class="gx-ext">/g, '<p>') : '', 'gx-pass-full');
             box.innerHTML = kaCard(kaTop(right === nb, right === nb ? '全問正解' : right + ' / ' + nb + ' 問正解') + kaBlanks(p.bl.map(function(bl, k) {
                 var r = gidxPassParts(p, q, k); return { num: k + 1, ok: okAt(k), r: r.r, why: r.why, mine: r.mine, more: r.others.replace('<details class="ka-f">', '<details class="ka-f" open>') };
-            })) + kaFold('全文を読む', p.ko ? 'ふりがな・한국어' : 'ふりがな', '<div class="ka-tools">' + F[0] + '</div>' + F[1]), 'ka-pass');
+            })) + kaFold('全文を読む', p.ko ? '한국어' : '', '<div class="ka-tools">' + F[0] + '</div>' + F[1]), 'ka-pass');
             gidxFullBind(box, String(p.t).split('¶').map(function(par) { return escapeHtml(par.replace(/【([1-5])】/g, function(m, d) { return p.bl[+d - 1][0]; })); }).join('\n'));
         };
         // the sheet of choices for blank k (the one the problem sets use); for an answered blank it only shows, with the 解説

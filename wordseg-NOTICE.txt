@@ -1,6 +1,7 @@
 wordseg.*.js (モギ): the app's own sentences cut into words with kuromoji.js
 (https://github.com/takuyaa/kuromoji.js, Copyright 2014 Takuya Asano, Apache License 2.0) and its dictionary.
 colloc.*.js was cut out of them with the same (tools/colloc.js).
+furi.*.js (how the words of the 解説 are read) was made with the same (tools/furi).
 The files hold words and cuts of the app's text, not the dictionary; kuromoji.js's notice for the dictionary follows.
 
 Library dependencies
