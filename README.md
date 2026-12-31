@@ -197,6 +197,7 @@ From 28 December to 7 January (event `shogatsu`; its label says 年の瀬 until 
 - `dawn`, the morning of the 1st when the sky is clear: the first sunrise, with its light (`nyLight`). 見上げる keeps its own sky.
 - `new`, until the 7th: the 鏡餅 on the veranda and the red bench with お屠蘇 and 重箱 (not in rain or snow).
 - An `n` behind the name is the night: whatever stood out has been taken in.
+- The flames of the 篝火 are 125 pictures (`art/kagaribi-*.webp`, own work) of a fire that was worked out in three dimensions, burning gas in still night air. `kagAt` plays them in stretches from ever other places, each fading into the next, so that no loop is seen; `L` says how bright each is, and the light on the air and the ground (`kagHalo`), the reflection in the pond (`kagMirror`), the sparks and the smoke go with them. They are not in any painted picture: the garden paints them each moment (`drawNyFx`), 見上げる lays them over its pictures (`kagariStep`; where, and what stands before them: `picKagari`). `nyFlame` (noise) only stands in until the sheet is there.
 
 Nothing of paper hangs where water would reach it. The pieces are built like the flowers and painted by `nyPaint`, which also knows lamps standing near (`NYL`) and things that give light themselves (`em`). What stands on the ground is in `rareObstacles`, so that the animals walk round it.
 

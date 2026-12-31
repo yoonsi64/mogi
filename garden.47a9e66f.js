@@ -6485,6 +6485,7 @@ set:function(t,k,v){t[k]=k==='fillStyle'||k==='strokeStyle'?m(v):v;return true;}
 // NY, the part of it a picture belongs to: 'prep' the decorations are up, the 鏡餅 still indoors; 'eve' the night of 大晦日, until it is light: candles, a fire, 年越しそば;
 // 'dawn' the first sunrise; 'new' the 鏡餅 on the veranda and the red bench out; an 'n' behind it: the night of such a day, when whatever stood out has been taken in.
 var NY=null,NYW='clear';
+function nyTag(n){return n==='eve'?'eve2':n;}
 function nyPhase(ev,light,d,w){
 if(ev!=='shogatsu')return null;
 var ok=d&&!isNaN(d.getTime()),md=ok?(d.getMonth()+1)*100+d.getDate():102,h=ok?d.getHours():12,n=light==='night';
@@ -6709,7 +6710,7 @@ var bars=[],back=[];for(i=0;i<14;i++){var a2=i/14*TAU;(Math.sin(a2)>0.05?back:ba
 [0.35,1].forEach(function(t){var rr=lerp(r0,r1,t),yy=lerp(y0+0.02*s,y1,t);bars.push(nySheet(40,5,function(u,v,q){var a=u*TAU,b=v*Math.PI,w=0.011*s;q[0]=x+Math.cos(a)*(rr+Math.cos(b)*w);q[1]=yy+Math.sin(b)*w;q[2]=z+Math.sin(a)*(rr+Math.cos(b)*w);},nyFlat(iron),{em:[0.4,0.12,0.03]}));});
 var logs=[];for(i=0;i<8;i++){var a3=rng()*TAU,l=0.2*s;logs.push(nyTube([[x+Math.cos(a3)*l,y0+0.1*s+rng()*0.1*s,z+Math.sin(a3)*l*0.8],[x,y0+(0.14+rng()*0.1)*s,z],[x-Math.cos(a3)*l,y0+0.13*s+rng()*0.16*s,z-Math.sin(a3)*l*0.8]],0.034*s,6,7,function(u,v,o){var g=nyN(Math.floor(u*9)*3.1+Math.floor(v*4)*5.7+i);var c=g>0.45?[255,120,40]:[70,44,34];o[0]=c[0];o[1]=c[1];o[2]=c[2];},{em:[1.6,0.75,0.2]}));}
 nyPaint(ctx,L.concat(back,logs),{ns:140,sf:0.5});
-if(!sil()&&(MODE==='m'||MODE==='n'&&CAM.yaw)&&!SILK){var c=P(x,y0+0.2*s,z);ctx.save();ctx.globalCompositeOperation='lighter';nyFlame(ctx,c,c.k*s,0,0,120,NYFC2);ctx.restore();}
+if(!sil()&&CAM.yaw&&(MODE==='m'||MODE==='n'&&!CAM.pic)&&!SILK){var c=P(x,y0+0.2*s,z);if(KAG.ok&&MODE==='n')kagFlames(ctx,kagMeta(x,z,y0),1.1,0);else{ctx.save();ctx.globalCompositeOperation='lighter';nyFlame(ctx,c,c.k*s,0,0,120,NYFC2);ctx.restore();}}
 nyPaint(ctx,bars,{ns:100,sf:0.6});
 if(MODE==='n'&&!SILK){var g=P(x,y0+0.4*s,z);GLOWS.push({x:g.x,y:g.y,r:1.5*s*g.k,a:0.6});var f=P(x,0.02,z-0.1);GLOWS.push({x:f.x,y:f.y,r:2.5*s*f.k,a:0.62,pool:1/Math.max(0.25,gfs(x,0,z)*0.9)});}
 else if(MODE==='m'){var q=P(x,y0+0.4*s,z);GLOWS.push({x:q.x,y:q.y,r:1.0*q.k,a:0.5,refl:true});}
@@ -6726,13 +6727,66 @@ var i=(y*w+x)*4;D[i]=255;D[i+1]=Math.round(lerp(52,244,Math.pow(e,0.85)));D[i+2]
 fx.putImageData(im,0,0);}
 ctx.save();ctx.translate(c.x,c.y+0.1*k*up);ctx.scale(1,up);ctx.imageSmoothingEnabled=true;ctx.drawImage(cv,-fw/2,-fh,fw,fh);ctx.restore();
 }
+// ----- the 篝火's flames: 125 pictures, a thirtieth of a second apart, of a fire worked out as a gas (work/bico213/sim), on one sheet. They are played
+// in stretches that begin now here, now there, now the other way round, each fading into the next: no loop to be seen. L: how bright each is, for the
+// light it throws. Everything about the fire is painted here, for the garden and for 見上げる's pictures. m: { x, y (the bottom of the basket), ty (1.857
+// m higher), k (points a metre there), gx, gy, gr (the ground under it; how far it is squashed) }
+var KAG={src:'art/kagaribi-7180441f.webp',n:125,c:14,w:96,h:154,L:[72,70,70,71,71,71,70,67,63,58,53,47,43,41,39,39,40,41,42,43,44,46,47,49,51,54,58,60,63,65,65,64,62,59,55,49,42,37,32,28,26,24,22,22,21,20,20,21,22,23,25,26,28,31,34,36,38,40,42,45,48,50,52,53,54,53,52,50,48,46,44,44,43,44,45,46,47,48,49,50,50,50,51,51,51,51,52,52,52,54,57,60,62,65,67,69,71,71,71,70,68,65,63,61,60,58,55,54,53,52,52,52,51,51,51,51,52,53,55,56,57,57,58,59,58],im:null,ok:0,then:null},KAGS=2.8,KAGF=0.35;
+function kagLoad(){if(KAG.im||typeof Image==='undefined')return;var i=KAG.im=new Image();i.onload=function(){var go=function(){KAG.ok=1;var f=KAG.then;KAG.then=null;if(f)try{f();}catch(e){}};if(i.decode)i.decode().then(go,go);else go();};i.onerror=function(){KAG.im=null;};i.src=KAG.src;}
+function kagAt(t){   // which pictures now: [number, how much, turned round]
+var n=Math.floor(t/KAGS),u=t-n*KAGS,room=KAG.n-1-Math.ceil((KAGS+KAGF)*30),st=function(m){return Math.floor(nyN(m*7.31+1.7)*(room+0.999));},tr=function(m){return nyN(m*3.77+0.9)>0.5;},a=st(n)+Math.floor((u+KAGF)*30),o=[[Math.min(KAG.n-1,a),1,tr(n)]];
+if(u>KAGS-KAGF){var v=(u-(KAGS-KAGF))/KAGF,w=v*v*(3-2*v);o[0][1]=1-w;o.push([st(n+1)+Math.floor(v*KAGF*30),w,tr(n+1)]);}
+return o;
+}
+function kagBright(t){if(!KAG.ok)return 1+0.25*(NZ.n2(t*7,1.3)-0.5);var s=0;kagAt(t).forEach(function(q){s+=KAG.L[q[0]]/50*q[1];});return s;}
+// the light about it: on the air, on the ground
+function kagHalo(x,m,t){
+var spr=sprite('warm'),b=kagBright(t),k=m.k;x.save();x.globalCompositeOperation='lighter';
+stamp(x,spr,m.x,m.y-0.62*k,1.25*k,1.35*k,0.10+0.15*b);stamp(x,spr,m.x,m.y-0.30*k,0.46*k,0.42*k,0.18+0.20*b);
+if(m.gr)stamp(x,spr,m.gx,m.gy,2.3*k,2.3*k*m.gr,Math.max(0,0.05+0.20*b));x.restore();
+}
+function kagFlames(x,m,t,lean,al){
+if(!KAG.ok)return false;var sc=(m.y-m.ty)/1.8571,y1=m.y-0.0696*sc,y0=m.y-1.8571*sc,yb=m.y-0.35*sc,s=(lean||0)*0.42+0.035*Math.sin(t*0.9)+0.02*Math.sin(t*2.3);
+x.save();x.globalCompositeOperation='lighter';x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.transform(1,0,-s,1,s*yb,0);
+kagAt(t).forEach(function(q){var f=q[2]?-1:1;x.globalAlpha=q[1]*(al==null?1:al);x.save();x.translate(m.x,0);x.scale(f,1);x.drawImage(KAG.im,q[0]%KAG.c*KAG.w,Math.floor(q[0]/KAG.c)*KAG.h,KAG.w,KAG.h,-0.5571*m.k,y0,1.1143*m.k,y1-y0);x.restore();});
+x.restore();return true;
+}
+// sparks: thin short streaks that rise, wander and go out; now and then the wood cracks and throws a handful
+function kagSparks(x,m,t,lean){
+var k=m.k,i,sc=(m.y-m.ty)/1.8571;x.save();x.globalCompositeOperation='lighter';x.lineCap='round';
+function one(f,u,T,w){var a=f(u),b=f(Math.max(0,u-0.020/T)),v=1-u,al=Math.min(1,u*9)*Math.pow(v,0.7)*w;if(al<0.02)return;x.strokeStyle='rgba(255,'+Math.round(96+130*v)+','+Math.round(28+90*v*v)+','+al.toFixed(2)+')';x.lineWidth=Math.max(0.35,0.0105*k*(0.45+0.55*v));x.beginPath();x.moveTo(b[0],b[1]);x.lineTo(a[0]+0.01,a[1]);x.stroke();}
+for(i=0;i<13;i++){var T=1.15+0.22*(i%6),z=t/T+i*0.618,h=Math.floor(z),r=nyN(h*3.1+i*1.7),r2=nyN(h*5.3+i*2.9),r3=nyN(h*1.9+i*4.1);if(r3<0.28)continue;
+one(function(u){var y=0.42+(1.35+1.15*r2)*(1-Math.pow(1-u,1.6));return[m.x+((r-0.5)*0.34+Math.sin(u*(5+4*r2)+i*2)*0.055*(0.3+u)+(r-0.5)*0.42*u+(lean||0)*0.8*u*u)*k,m.y-y*sc];},z-h,T,0.95);}
+var P9=3.3,n=Math.floor(t/P9),q=nyN(n*9.7+2.3);if(q>0.42){var t0=t-n*P9-(0.3+1.4*nyN(n*4.9)),bx=(nyN(n*2.7)-0.5)*0.26;if(t0>0&&t0<1.1)for(i=0;i<9;i++){var a9=-0.95+1.9*nyN(n*7.1+i*3.3),sp=1.1+1.5*nyN(n*1.3+i*6.1),life=0.55+0.5*nyN(n*8.8+i*1.1);if(t0<life)one(function(u){var s=u*life,d=(1-Math.exp(-s*2.4))/2.4;return[m.x+(bx+Math.sin(a9)*sp*d+(lean||0)*0.3*s*s)*k,m.y-(0.40+Math.cos(a9)*sp*d*1.35-0.5*s*s)*sc];},t0/life,life,1);}}
+x.restore();
+}
+function kagSmoke(x,m,t,lean){var sm=tintedSprite([104,92,98]),sc=(m.y-m.ty)/1.8571,i;x.save();x.globalCompositeOperation='source-over';for(i=0;i<8;i++){var u=(t*0.17+i/8)%1,w=(NZ.n2(t*0.25+i,3.3)-0.5)*0.22+Math.sin(t*0.6+i*2.1)*0.05,r=(0.10+0.34*u)*m.k;stamp(x,sm,m.x+((lean||0)*(0.5+u)+w)*u*1.5*m.k,m.y-(1.05+1.75*u)*sc,r,r*0.9,0.085*Math.sin(Math.PI*Math.min(1,u*1.1+0.06)));}x.restore();}
+function kagMeta(x,z,y0){var b=P(x,y0,z),T=P(x,y0+1.8571,z),g=P(x,0.02,z-0.1);return{x:b.x,y:b.y,ty:T.y,k:b.k,gx:g.x,gy:g.y,gr:Math.max(0.16,gfs(x,0,z)*0.9),d:b.d};}
+// in the pond: the same flames upside down, broken up by the water
+function kagMirror(x,g,t){
+var S=g.nyx,q=S&&S.mir;if(!q||!KAG.ok)return;var L=kagAt(t),i,n=30,H9=q.ty-q.y,b=kagBright(t);x.save();x.globalCompositeOperation='lighter';x.imageSmoothingEnabled=true;
+L.forEach(function(e){for(i=0;i<n;i++){var v0=i/n,sy=KAG.h*(1-v0-1/n),y=q.y+0.0696/1.8571*H9+v0*(H9-0.0696/1.8571*H9),dy=(H9-0.0696/1.8571*H9)/n,wob=(Math.sin(y*0.9-t*3.1)*0.5+Math.sin(y*2.3+t*4.7)*0.5)*(0.018+0.05*v0)*q.k;x.globalAlpha=e[1]*0.55*(1-0.55*v0)*(0.7+0.3*Math.sin(y*1.7+t*5));var f=e[2]?-1:1;x.save();x.translate(q.x+wob,0);x.scale(f,1);x.drawImage(KAG.im,e[0]%KAG.c*KAG.w,Math.floor(e[0]/KAG.c)*KAG.h+sy,KAG.w,KAG.h/n,-0.5571*q.k,y,1.1143*q.k,dy+0.3);x.restore();}});
+stamp(x,sprite('warm'),q.x,q.y+0.45*q.k,0.34*q.k,1.0*q.k,0.10+0.14*b);x.restore();x.globalAlpha=1;
+}
+// a place's picture of 見上げる: its flames are not in it, 見上げる paints them over it moment by moment. Where, and what stands before them (the bars of the basket too)
+function picKagari(scene,bw,bh){
+if(NY!=='eve')return null;var S=nySpots();if(!S.fire)return null;var x=S.fire[0],z=S.fire[1],m=kagMeta(x,z,KAGY),hi=P(x,KAGY+2.75,z).y,lo=P(x,0.25,z-0.2).y;if(!(m.d>0.5))return null;kagLoad();
+var X0=Math.max(0,Math.floor((m.x-1.0*m.k)*KS)),X1=Math.min(bw,Math.ceil((m.x+1.0*m.k)*KS)),Y0=Math.max(0,Math.floor(hi*KS)),Y1=Math.min(bh,Math.ceil(lo*KS)),w=X1-X0,h=Y1-Y0;if(w<8||h<8)return null;
+var oc=mkCanvas(w,h),ox=oc.getContext('2d'),kf=P(x,0,z).d,j;ox.setTransform(KS,0,0,KS,-X0,-Y0);MODE='k';for(j=0;j<scene.up.length;j++){var su=scene.up[j];if(su.key<kf-0.02)safeDraw(su,ox);}MODE='n';
+ox.setTransform(KS,0,0,KS,-X0,-Y0);ox.globalAlpha=1;ox.globalCompositeOperation='source-over';kagBars(ox,x,z,m.k,'rgba(0,0,0,0.86)');
+return{X0:X0,Y0:Y0,w:w,h:h,x:m.x*KS-X0,y:m.y*KS-Y0,ty:m.ty*KS-Y0,k:m.k*KS,gx:m.gx*KS-X0,gy:m.gy*KS-Y0,gr:m.gr,occ:oc,W:bw,H:bh};
+}
+var KAGY=0.713;
+function kagBarLines(fx,fz){   // (the bars of the basket before the flames)
+var q=1.15,y0=0.62*q,y1=0.98*q,r0=0.13*q,r1=0.25*q,i,j,o=[];
+for(i=0;i<14;i++){var a=i/14*TAU,ca=Math.cos(a),sa=Math.sin(a),dx=fx-(CAM.yaw?CAM.x:fx),dz=fz-(CAM.yaw?CAM.z:fz-1),dl=Math.hypot(dx,dz)||1;if(-(ca*dx+sa*dz)/dl*(CAM.yaw?1:1)<=0.05)continue;o.push([[r0,y0+0.02*q],[(r0+r1)/2,(y0+y1)/2+0.01*q],[r1,y1],[r1*1.12,y1+0.06*q]].map(function(v){return P(fx+ca*v[0],v[1],fz+sa*v[0]);}));}
+return o;
+}
+function kagBars(x,fx,fz,k,col){x.strokeStyle=col;x.lineWidth=0.021*1.15*k;x.lineCap='round';kagBarLines(fx,fz).forEach(function(L){x.beginPath();L.forEach(function(q,n){if(n)x.lineTo(q.x,q.y);else x.moveTo(q.x,q.y);});x.stroke();});}
 // what moves on the night of 大晦日: the fire with its sparks, the steam of the kettle and of the bowls (the candles flicker with every other lamp: drawFlicker)
 function nyFxSetup(){
 if(NY!=='eve')return null;var S=nySpots(),o={fire:S.fire,steam:[]};
-if(S.fire){o.f=P(S.fire[0],0.72*1.15,S.fire[1]);o.d=P(S.fire[0],0,S.fire[1]).d-0.3;
-var q=1.15,fx=S.fire[0],fz=S.fire[1],y0=0.62*q,y1=0.98*q,r0=0.13*q,r1=0.25*q,i,j;o.bars=[];   // (the bars of the basket before the flames)
-for(i=0;i<14;i++){var a=i/14*TAU,ca=Math.cos(a),sa=Math.sin(a);if(sa<=0.05)o.bars.push([[r0,y0+0.02*q],[(r0+r1)/2,(y0+y1)/2+0.01*q],[r1,y1],[r1*1.12,y1+0.06*q]].map(function(v){return P(fx+ca*v[0],v[1],fz+sa*v[0]);}));}
-[0.35,1].forEach(function(t){var L=[];for(j=0;j<=16;j++){var b=Math.PI*(1+j/16),rr=lerp(r0,r1,t);L.push(P(fx+Math.cos(b)*rr,lerp(y0+0.02*q,y1,t),fz+Math.sin(b)*rr));}o.bars.push(L);});}
+if(S.fire){kagLoad();o.m=kagMeta(S.fire[0],S.fire[1],KAGY);o.f=P(S.fire[0],0.72*1.15,S.fire[1]);o.d=P(S.fire[0],0,S.fire[1]).d-0.3;o.bars=kagBarLines(S.fire[0],S.fire[1]);var md=MODE;MODE='m';try{o.mir=kagMeta(S.fire[0],S.fire[1],KAGY);}finally{MODE=md;}}
 if(S.soba){var vy=TH.FH;o.steam=[[S.hiba[0]+0.2,vy+0.17*1.35*1.95,S.hiba[1],0.3],[S.soba[0]-0.15,vy+0.12,S.soba[1],0.26],[S.soba[0]+0.16,vy+0.12,S.soba[1],0.26]].map(function(q){return[P(q[0],q[1],q[2]),q[3]];});}
 return o;
 }
@@ -6740,14 +6794,16 @@ function drawNyFx(ctx,g,t,Z,sc){
 var b=g.nyx,i,j;if(!b)return;var Wd=g.wind||{x:0,s:0.3},lean=(Wd.x||0)*(0.25+0.5*(Wd.s||0));
 if(!g.cam.yaw&&b.steam.length){var sm=tintedSprite([236,224,206]);ctx.globalCompositeOperation='source-over';b.steam.forEach(function(q,n){for(i=0;i<6;i++){var u=(t*0.16+i/6+n*0.37)%1,k=q[0].k,r=(0.012+0.07*u)*k;stamp(ctx,sm,q[0].x+(Math.sin(t*0.7+i*2.1+n)*0.02+(NZ.n2(t*0.3+i,n+2.3)-0.5)*0.06+lean*0.05)*u*k*1.6,q[0].y-q[1]*u*k,r,r*1.25,0.2*Math.sin(Math.PI*Math.min(1,u*1.15+0.05)));}});ctx.globalAlpha=1;}
 if(!b.fire||g.cam.yaw)return;
-var f=b.f,k9=f.k*1.15,bw=1.5*k9,bh=2.1*k9,bx=f.x-bw/2,by=f.y-1.8*k9,x=ctx,own=!!(Z&&sc>0),cw,ch,fx=null;
+var f=b.f,m=b.m,k9=f.k*1.15,bw=1.9*k9,bh=2.9*k9,bx=f.x-bw/2,by=f.y-2.55*k9,x=ctx,own=!!(Z&&sc>0),cw,ch,fx=null;
+kagHalo(ctx,m,t);kagSmoke(ctx,m,t,lean);ctx.globalAlpha=1;
 if(own){cw=Math.max(2,Math.ceil(bw*sc));ch=Math.max(2,Math.ceil(bh*sc));fx=b.fc||(b.fc=mkCanvas(cw,ch));if(fx.width!==cw||fx.height!==ch){fx.width=cw;fx.height=ch;}x=fx.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.clearRect(0,0,cw,ch);x.setTransform(sc,0,0,sc,-bx*sc,-by*sc);}
-x.globalCompositeOperation='lighter';nyFlame(x,f,k9,t,clamp(lean*0.8,-0.9,0.9),72,NYFC);
-for(i=0;i<12;i++){var a=(t*(0.3+0.05*(i%4))+i*0.618)%1,h9=Math.floor(t*(0.3+0.05*(i%4))+i*0.618),sx=(nyN(h9*3.1+i)-0.5)*0.3+Math.sin(t*2.3+i*4)*0.06*a+lean*a*a*0.7,sy=0.35+a*(1.0+0.3*nyN(h9+i*7));x.fillStyle='rgba(255,'+Math.round(200-110*a)+',84,'+(0.9*(1-a)*Math.min(1,a*8)).toFixed(2)+')';x.beginPath();x.arc(f.x+sx*k9,f.y-sy*k9,Math.max(0.2,0.0075*k9*(1.1-0.6*a)),0,TAU);x.fill();}
-if(own){x.globalCompositeOperation='destination-out';x.strokeStyle='rgba(0,0,0,0.86)';x.lineWidth=0.021*k9;x.lineCap='round';b.bars.forEach(function(L){x.beginPath();L.forEach(function(q,n){if(n)x.lineTo(q.x,q.y);else x.moveTo(q.x,q.y);});x.stroke();});
-if(b.Z!==Z){b.Z=Z;b.m=depthMask(Z,b.d,bx,by,bw,bh,{});}
-if(b.m){var m=b.m;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-out';x.drawImage(m.c,m.sx,m.sy,m.sw,m.sh,(m.x-bx)*sc,(m.y-by)*sc,m.w*sc,m.h*sc);}
-ctx.globalCompositeOperation='lighter';ctx.globalAlpha=1;ctx.drawImage(fx,bx,by,cw/sc,ch/sc);}
+if(!kagFlames(x,m,t,clamp(lean*0.8,-0.9,0.9))){x.globalCompositeOperation='lighter';nyFlame(x,f,k9,t,clamp(lean*0.8,-0.9,0.9),72,NYFC);}
+if(own){x.globalAlpha=1;x.globalCompositeOperation='destination-out';x.strokeStyle='rgba(0,0,0,0.86)';x.lineWidth=0.021*k9;x.lineCap='round';b.bars.forEach(function(L){x.beginPath();L.forEach(function(q,n){if(n)x.lineTo(q.x,q.y);else x.moveTo(q.x,q.y);});x.stroke();});
+kagSparks(x,m,t,lean);
+if(b.Z!==Z){b.Z=Z;b.dm=depthMask(Z,b.d,bx,by,bw,bh,{});}
+if(b.dm){var q9=b.dm;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='destination-out';x.drawImage(q9.c,q9.sx,q9.sy,q9.sw,q9.sh,(q9.x-bx)*sc,(q9.y-by)*sc,q9.w*sc,q9.h*sc);}
+ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.drawImage(fx,bx,by,cw/sc,ch/sc);}
+else kagSparks(x,m,t,lean);
 ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
 }
 // 火鉢 and 年越しそば on the veranda
@@ -7876,8 +7932,9 @@ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='destinati
 if(skm){var sx2=skm.getContext('2d');sx2.setTransform(1,0,0,1,0,0);sx2.globalCompositeOperation='destination-out';sx2.drawImage(gc,0,0,qw,qh);sx2.drawImage(obj,0,0,qw,qh);try{var skd=sx2.getImageData(0,0,qw,qh),sdd2=skd.data;for(var q9=3;q9<sdd2.length;q9+=4){var a9=(sdd2[q9]-140)*2.2;sdd2[q9]=a9<0?0:a9>255?255:a9;}sx2.putImageData(skd,0,0);}catch(e){}}
 freeTmps();mark('mask');
 var shf=null;if(PIC&&F.shishi){try{shf=picShishi(scene,bw,bh,out);}catch(e){shf=null;}}
+var kgf=null;if(PIC&&NY==='eve'){try{kgf=picKagari(scene,bw,bh);}catch(e){kgf=null;MODE='n';}}
 DOOROPEN=false;
-return{shishi:shf,canvas:out,sway:sway,mask:wm,occ:occ,sky:skm,glows:glows.filter(function(g){return!g.pool;}),grass:engGrassCull(SWAYG.slice()),ms:now()-t0,phases:PH};
+return{shishi:shf,fire:kgf,canvas:out,sway:sway,mask:wm,occ:occ,sky:skm,glows:glows.filter(function(g){return!g.pool;}),grass:engGrassCull(SWAYG.slice()),ms:now()-t0,phases:PH};
 }
 function goldLight(ctx,gc,obj,bw,bh){
 var L=LIT,k=(L.gold===2?1:0.65)*(L.overcast?1-L.overcast*0.8:1),yo=hYo(),i;
@@ -16509,7 +16566,7 @@ var dq=q==='full'?clamp(ks/2.7,1,1.9):clamp(ks/2,0.6,1.25);
 var qn=q==='full'?'full':'card';
 var ev=so.event===undefined?o.event:so.event,cd=conditions({season:so.season,light:so.light,event:ev||null});
 var lampOff=so.light==='dusk',vw=engawaOk(so.stage)?'engawa':null;
-return{lampOff:lampOff,view:vw,key:[VERSION,so.stage,so.season,so.light,ev||'none',cd.tag,qn,bw+'x'+bh+(wk>1?'|w'+wk:'')].join('|')+(lampOff?'|lo':'')+(vw?'|e':'')+(cd.mo?'|'+cd.mo.tag:'')+(cd.ny?'|ny-'+cd.ny:''),mo:cd.mo,ny:cd.ny,stage:so.stage,season:so.season,light:so.light,event:ev||null,cal:cd.cal,flw:cd.flw,weather:cd.w,after:cd.after,atm:cd.atm,windSide:cd.side,fw:cd.fwStatic,W:Wl,H:Hl,KS:ks,DQ:dq,bw:bw,bh:bh,q:qn};
+return{lampOff:lampOff,view:vw,key:[VERSION,so.stage,so.season,so.light,ev||'none',cd.tag,qn,bw+'x'+bh+(wk>1?'|w'+wk:'')].join('|')+(lampOff?'|lo':'')+(vw?'|e':'')+(cd.mo?'|'+cd.mo.tag:'')+(cd.ny?'|ny-'+nyTag(cd.ny):''),mo:cd.mo,ny:cd.ny,stage:so.stage,season:so.season,light:so.light,event:ev||null,cal:cd.cal,flw:cd.flw,weather:cd.w,after:cd.after,atm:cd.atm,windSide:cd.side,fw:cd.fwStatic,W:Wl,H:Hl,KS:ks,DQ:dq,bw:bw,bh:bh,q:qn};
 }
 var PICM=[];   // 見上げる's painted places: each place's picture (picCam), painted once and kept on the phone; the faces are cut from it
 function picBase(){if(cur&&cur.spec)return cur.spec;if(size&&!dead){try{return specFor('preview');}catch(e){}}return null;}
@@ -16522,14 +16579,14 @@ var urgent=!q.ahead,bw=Math.round(pc.W*ks),bh=Math.round(pc.H*ks),J={cancelled:f
 if(urgent){PICURG++;if(PICRUN&&PICRUN.ahead&&PICRUN.key!==key)PICRUN.J.cancelled=true;}
 var run=function(){return enqueue(function(){if(J.cancelled)throw CANCEL;PICRUN={J:J,ahead:!urgent,key:key};var sv=saveState();
 return renderStatic(jobFor(sp,{pic:pc,cube:null,W:pc.W,H:pc.H,KS:ks,DQ:q.DQ||(store?1:0.6),bw:bw,bh:bh,mask:false,view:null,get cancelled(){return J.cancelled||dead;},budget:q.budget||24})).then(function(r){restoreState(sv);PICRUN=null;
-if(store)setTimeout(function(){var sh=r.shishi;Promise.all([toBlob(r.canvas,'image/png'),r.sway?toBlob(r.sway,'image/png'):null,r.mask?toBlob(r.mask,'image/png'):null,sh?toBlob(sh.sheet,'image/png'):null,sh?toBlob(sh.occ,'image/png'):null]).then(function(b){if(b[0])return cachePut(key,{img:b[0],sway:b[1],water:b[2],shs:b[3],sho:b[4],shm:shishiMeta(sh),t:Date.now(),v:VERSION});}).catch(function(){});},60);
-return{canvas:r.canvas,sway:r.sway,water:r.mask,shishi:r.shishi||null,src:store?'paint':'draft',draft:!store,phases:r.phases,ms:r.ms};},function(e){restoreState(sv);PICRUN=null;throw e;});});};
+if(store)setTimeout(function(){var sh=r.shishi;Promise.all([toBlob(r.canvas,'image/png'),r.sway?toBlob(r.sway,'image/png'):null,r.mask?toBlob(r.mask,'image/png'):null,sh?toBlob(sh.sheet,'image/png'):null,sh?toBlob(sh.occ,'image/png'):null,r.fire?toBlob(r.fire.occ,'image/png'):null]).then(function(b){if(b[0])return cachePut(key,{img:b[0],sway:b[1],water:b[2],shs:b[3],sho:b[4],shm:shishiMeta(sh),kgo:b[5],kgm:r.fire?Object.assign({},r.fire,{occ:null}):null,t:Date.now(),v:VERSION});}).catch(function(){});},60);
+return{canvas:r.canvas,sway:r.sway,water:r.mask,shishi:r.shishi||null,fire:r.fire||null,src:store?'paint':'draft',draft:!store,phases:r.phases,ms:r.ms};},function(e){restoreState(sv);PICRUN=null;throw e;});});};
 var p=urgent?run():picGate().then(run);
 if(urgent){var dn=function(){PICURG--;};p.then(dn,dn);}
 return p;
 }
 function picGet(q){   // the place's picture: kept on the phone; asked for as a draft, a quick rough one (a tenth of the work) while the full one is not yet painted
-var base=q.base||cur.spec,sp=picSpec(q,base),pc=q.pic,ks=pc.ks||2,kp=String(base.key).split('|');kp[2]=sp.season;kp[3]=sp.light;if(sp.ny)kp=kp.filter(function(v){return v.indexOf('ny-')!==0;}).concat('ny-'+sp.ny);
+var base=q.base||cur.spec,sp=picSpec(q,base),pc=q.pic,ks=pc.ks||2,kp=String(base.key).split('|');kp[2]=sp.season;kp[3]=sp.light;if(sp.ny)kp=kp.filter(function(v){return v.indexOf('ny-')!==0;}).concat('ny-'+nyTag(sp.ny));
 var key=kp.slice(0,6).join('|')+'|pic4|'+[pc.x,pc.y,pc.z].map(function(v){return(+v).toFixed(2);}).join(',')+'|'+[pc.psi,pc.th,pc.F,pc.W,pc.H,pc.cx,pc.cy,ks].map(function(v){return(+v).toFixed(1);}).join(',')+(pc.eng?'|e':'')+(pc.door?'|d1':'')+'|'+(pc.rmin||0)+(pc.skipHouse?'|h':'');
 var mem=function(k){for(var i=0;i<PICM.length;i++)if(PICM[i].key===k)return PICM[i];return null;};
 var m=mem(key);if(m&&(m.done||!q.draft))return m.p;
@@ -16539,9 +16596,9 @@ if(m&&q.draft&&!m.done){if(PICRUN&&PICRUN.key===key)return m.p;   // (its full p
 return dm?dm.p:keep(key+'|d',picPaint(sp,pc,0.5,q,key,false));}
 var p=cacheGet(key).then(function(rec){
 if(!rec||!rec.img)return null;
-return Promise.all([blobToCanvas(rec.img),rec.sway?blobToCanvas(rec.sway):null,rec.water?blobToCanvas(rec.water):null,rec.shs?blobToCanvas(rec.shs):null,rec.sho?blobToCanvas(rec.sho):null]).then(function(a){
+return Promise.all([blobToCanvas(rec.img),rec.sway?blobToCanvas(rec.sway):null,rec.water?blobToCanvas(rec.water):null,rec.shs?blobToCanvas(rec.shs):null,rec.sho?blobToCanvas(rec.sho):null,rec.kgo?blobToCanvas(rec.kgo):null]).then(function(a){var kg=rec.kgm&&a[5]?Object.assign({},rec.kgm,{occ:a[5]}):null;if(kg)kagLoad();
 var sh=rec.shm&&a[3]&&a[4]?Object.assign({},rec.shm,{sheet:a[3],occ:a[4]}):null;
-return a[0]&&a[0].width===bw?{canvas:a[0],sway:a[1],water:a[2],shishi:sh,src:'cache'}:null;}).catch(function(){return null;});
+return a[0]&&a[0].width===bw?{canvas:a[0],sway:a[1],water:a[2],shishi:sh,fire:kg,src:'cache'}:null;}).catch(function(){return null;});
 });
 if(q.draft)return p.then(function(got){if(got){keep(key,Promise.resolve(got),true);return got;}if(q.cacheOnly)return null;var d=mem(key+'|d');return d?d.p:keep(key+'|d',picPaint(sp,pc,0.5,q,key,false));});
 return keep(key,p.then(function(got){if(got||q.cacheOnly)return got;return picPaint(sp,pc,ks,q,key,true);}),true);
@@ -16575,19 +16632,20 @@ if(!any)return{blank:true,c:out};
 ox.putImageData(od,0,0);return{c:out};
 }
 function shishiRest(r){   // a face cut from the picture (where 見上げる cannot lay the frames over it): its bamboo painted in, at rest
-var s=r.shishi;if(!s||!s.rects||!s.rects[0])return r.canvas;if(r.restC)return r.restC;
+var s=r.shishi;if((!s||!s.rects||!s.rects[0])&&!r.fire)return r.canvas;if(r.restC)return r.restC;
 var c=mkCanvas(r.canvas.width,r.canvas.height),x=c.getContext('2d');x.drawImage(r.canvas,0,0);
+if(r.fire){var kf=r.fire,kc=mkCanvas(kf.w,kf.h),kx=kc.getContext('2d');API.kagari(kx,kf,1.1,0,2);kx.globalCompositeOperation='destination-out';kx.drawImage(kf.occ,0,0);x.save();x.translate(kf.X0,kf.Y0);API.kagari(x,kf,1.1,0,1);x.restore();x.drawImage(kc,kf.X0,kf.Y0);if(!s||!s.rects||!s.rects[0]){if(KAG.ok)r.restC=c;return c;}}
 var t=mkCanvas(s.w,s.h),tx=t.getContext('2d'),q=s.rects[0];tx.drawImage(s.sheet,q[0],q[1],q[2],q[3],q[4],q[5],q[2],q[3]);tx.globalCompositeOperation='destination-out';tx.drawImage(s.occ,0,0);
 x.drawImage(t,s.X0,s.Y0);r.restC=c;return c;}
 function shishiMeta(s){return s?{X0:s.X0,Y0:s.Y0,w:s.w,h:s.h,u:s.u,cold:s.cold,rects:s.rects,W:s.W,H:s.H}:null;}
 function picFace(q){
 return picWait(now()).then(function(b){if(!b)return null;q.base=b;return picGet(q);}).then(function(r){
-if(!r||!r.canvas)return null;if(window.__mogiDebug)window.__picLast=r.canvas;if(q.picOnly)return{draft:!!r.draft,pic:{canvas:r.canvas,sway:r.sway||null,water:r.water||null,shishi:r.shishi||null},src:r.src,ms:r.ms};   // (a picture to the side: wanted whole, no face cut from it)
+if(!r||!r.canvas)return null;if(window.__mogiDebug)window.__picLast=r.canvas;if(q.picOnly)return{draft:!!r.draft,pic:{canvas:r.canvas,sway:r.sway||null,water:r.water||null,shishi:r.shishi||null,fire:r.fire||null},src:r.src,ms:r.ms};   // (a picture to the side: wanted whole, no face cut from it)
 var pc=q.pic,ks=pc.ks||2,N=q.N||1024,pt=q.part||[0,1,0,1],bw=Math.round((pt[1]-pt[0])*N),bh=Math.round((pt[3]-pt[2])*N);
 var t0=now(),c=picCut(shishiRest(r),pc.W,pc.H,ks,pc,q,1,bw,bh);if(!c)return null;
 var s=r.sway?picCut(r.sway,pc.W,pc.H,ks,pc,q,0.5,Math.max(1,Math.round(bw/2)),Math.max(1,Math.round(bh/2))):null;
 var wq=r.water?picCut(r.water,pc.W,pc.H,ks,pc,q,0.5,Math.max(1,Math.round(bw/2)),Math.max(1,Math.round(bh/2))):null;
-return{draft:!!r.draft,pic:{canvas:r.canvas,sway:r.sway||null,water:r.water||null,shishi:r.shishi||null},canvas:c.c,sway:s&&!s.blank?s.c:null,water:wq&&!wq.blank?wq.c:null,blank:!!c.blank,src:r.src,ms:r.ms,phases:r.phases,cutMs:now()-t0};
+return{draft:!!r.draft,pic:{canvas:r.canvas,sway:r.sway||null,water:r.water||null,shishi:r.shishi||null,fire:r.fire||null},canvas:c.c,sway:s&&!s.blank?s.c:null,water:wq&&!wq.blank?wq.c:null,blank:!!c.blank,src:r.src,ms:r.ms,phases:r.phases,cutMs:now()-t0};
 });
 }
 var jobs={};
@@ -17085,7 +17143,7 @@ wx.setTransform(1,0,0,1,0,0);wx.globalCompositeOperation='source-over';wx.clearR
 wx.save();wx.beginPath();wx.rect(wb[0],wb[1],wb[2],wb[3]);wx.clip();          // (only inside the water's box: anything drawn outside it was never cleared, and built up into a line of light at its edge)
 wx.setTransform(ws,0,0,ws,0,0);drawWaterLayer(wx,g,t);if(petals)drawFloatPetals(wx,petals,g,ws);
 if(rare&&rare.refl&&rareNearWater(g)){var md0=MODE;MODE='m';wx.globalAlpha=g.light==='night'?0.35:0.5;try{drawRare(wx,rare,g);}catch(e){}MODE=md0;wx.globalAlpha=1;wx.globalCompositeOperation='source-over';RARE_LAST=null;}
-if(leafs)drawLeafFloats(wx,leafs,g,ws);if(wfx){drawRainRipples(wx,wfx,g);drawWhitecaps(wx,wfx,g);}if(fws){wx.save();wx.setTransform(1,0,0,1,0,0);wx.beginPath();wx.rect(wb[0]+2,wb[1]+2,wb[2]-4,wb[3]-4);wx.clip();wx.setTransform(ws,0,0,ws,0,0);drawFireworkPond(wx,fws,g);wx.restore();}if(taps&&taps.length)drawTapsWater(wx,taps,g,clock);
+if(leafs)drawLeafFloats(wx,leafs,g,ws);if(wfx){drawRainRipples(wx,wfx,g);drawWhitecaps(wx,wfx,g);}if(fws){wx.save();wx.setTransform(1,0,0,1,0,0);wx.beginPath();wx.rect(wb[0]+2,wb[1]+2,wb[2]-4,wb[3]-4);wx.clip();wx.setTransform(ws,0,0,ws,0,0);drawFireworkPond(wx,fws,g);wx.restore();}if(g.nyx&&g.nyx.fire&&!g.cam.yaw)kagMirror(wx,g,t);if(taps&&taps.length)drawTapsWater(wx,taps,g,clock);
 if(g.mistW)drawMistDrift(wx,g,t);
 wx.restore();
 wx.setTransform(1,0,0,1,0,0);wx.save();wx.beginPath();wx.rect(wb[0],wb[1],wb[2],wb[3]);wx.clip();wx.globalCompositeOperation='destination-in';wx.drawImage(fitted(cur.mask,wl.width,wl.height),wb[0],wb[1],wb[2],wb[3],wb[0],wb[1],wb[2],wb[3]);wx.restore();wx.globalCompositeOperation='source-over';
@@ -17119,7 +17177,7 @@ ctx.setTransform(sc,0,0,sc,0,0);
 if(g.event==='kodomo')drawKoinobori(ctx,g,still?0:t);
 else if(g.event==='tanabata')drawTanabata(ctx,g,still?0:t);
 else if(g.event==='obon')drawBonFx(ctx,g,still?0:t,cur.depth,sc);
-else if(g.nyx)drawNyFx(ctx,g,still?0:t,cur.depth,sc);
+else if(g.nyx){if(still&&g.nyx.fire&&!KAG.ok)KAG.then=function(){if(!dead&&cur&&cur.geo===g&&!running())drawFrame(true);};drawNyFx(ctx,g,still?0:t,cur.depth,sc);}
 if(motion){
 drawMist(ctx,g,t);
 drawFlicker(ctx,g,t);
@@ -18271,7 +18329,7 @@ cubeFace:function(q){   // (part of) one face of the 3D view's cube map, painted
 if(q.pic)return picFace(q);   // (a place's picture needs only the garden's state, not its picture: 見上げる may open before that is painted)
 if(!cur||!cur.spec)return Promise.resolve(null);var N=q.N||1024,ks=2,pt=q.part||[0,1,0,1],SS=['spring','summer','autumn','winter'];
 var sp=cur.spec;if((q.light&&q.light!==sp.light&&LIGHTS[q.light])||(q.season&&q.season!==sp.season&&SS.indexOf(q.season)>=0)){sp=Object.assign({},sp);if(LIGHTS[q.light])sp.light=q.light;if(SS.indexOf(q.season)>=0)sp.season=q.season;sp.ny=nyPhase(sp.event,sp.light,hasDate()?flowerNow():null,sp.weather);}   // (the sky's own hour and season, if it has moved on)
-var kp=String(cur.spec.key).split('|').filter(function(v){return v.indexOf('~m')!==0;});kp[2]=sp.season;kp[3]=sp.light;if(sp.ny)kp=kp.filter(function(v){return v.indexOf('ny-')!==0;}).concat('ny-'+sp.ny);
+var kp=String(cur.spec.key).split('|').filter(function(v){return v.indexOf('~m')!==0;});kp[2]=sp.season;kp[3]=sp.light;if(sp.ny)kp=kp.filter(function(v){return v.indexOf('ny-')!==0;}).concat('ny-'+nyTag(sp.ny));
 var key=kp.join('|')+'|cube2|'+[q.x,q.y,q.z].map(function(v){return(+v).toFixed(2);}).join(',')+'|'+q.psi+','+q.th+'|'+pt.join(',')+'|'+N+'|'+(q.rmin||0)+(q.skipHouse?'|h':'');
 var bw=Math.round((pt[1]-pt[0])*N),bh=Math.round((pt[3]-pt[2])*N);
 return cacheGet(key).then(function(rec){
@@ -18349,6 +18407,8 @@ MOMENTS:[{id:'hanafubuki',name:'花吹雪',season:'spring',desc:'満開の桜か
 drawRarePortrait:function(canvas,id,opts){return rarePortrait(canvas,id,opts);},
 WEATHERS:WEATHERS.slice(),
 windAt:function(date){return windAt(toDate(date));},
+// the 篝火 of 大晦日 over a picture of 見上げる (m: its `fire`): 1 the light about it, 2 the flames, the sparks and the smoke
+kagari:function(x,m,t,lean,part){if(part===1){kagHalo(x,m,t);return;}kagSmoke(x,m,t,lean);if(!kagFlames(x,m,t,lean)){x.save();x.globalCompositeOperation='lighter';nyFlame(x,{x:m.x,y:m.y-0.115*m.k},m.k*1.15,t,lean||0,72,NYFC);x.restore();}kagSparks(x,m,t,lean);x.globalAlpha=1;x.globalCompositeOperation='source-over';},
 weatherAt:function(date){return weatherAt(toDate(date));},
 fireworksAt:function(date){return fireworksAt(toDate(date));},
 stageFor:stageFor,

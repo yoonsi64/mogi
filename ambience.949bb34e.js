@@ -8874,17 +8874,18 @@ function mountSky(el, opts) {
     var dp = st.doorOpen ? P.dpics || [] : [], L = [{ pic: dp[0] || P.main, pc: pv.pics[0] }]; (P.side || []).forEach(function (q, i) { if (q && q.pic) L.push({ pic: dp[i + 1] || q.pic, pc: pv.pics[i + 1] }); });   // (the teahouse's door open: its open pictures where they are painted)
     var x0 = 0, Hm = 0, B = L.map(function (q) { var c0 = q.pic.canvas, Wp = c0.width, Hp = c0.height, hw = Math.ceil(Wp / 2), hh = Math.ceil(Hp / 2), bw = Math.max(Wp, hw * 2 + 4), b = { q: q, Wp: Wp, Hp: Hp, hw: hw, hh: hh, x: x0 }; x0 += bw + 4; Hm = Math.max(Hm, Hp + 2 + hh); return b; });
     var a = P.atlasC || (P.atlasC = mk()); a.width = x0; a.height = Hm; var x = a.getContext('2d'); x.clearRect(0, 0, a.width, a.height);
-    var R = [], K = [], H = [], O = [], SH = [];
+    var R = [], K = [], H = [], O = [], SH = [], KG = [];
     B.forEach(function (b) {
       var pic = b.q.pic, pc = b.q.pc; x.drawImage(pic.canvas, b.x, 0);
       if (pic.shishi && pic.shishi.W === b.Wp && pic.shishi.sheet && pic.shishi.occ) SH.push({ x: b.x, d: pic.shishi, pc: pc, Wp: b.Wp, Hp: b.Hp, sw: !!pic.sway, last: -1 });   // (its bamboo, laid over it frame by frame: shishiStep)
+      if (pic.fire && pic.fire.W === b.Wp && pic.fire.occ) KG.push({ x: b.x, d: pic.fire, Hp: b.Hp, sw: !!pic.sway });   // (大晦日's 篝火: kagariStep)
       if (pic.sway) { var t = mk(); t.width = b.hw; t.height = b.hh; var tx = t.getContext('2d'); tx.drawImage(pic.canvas, 0, 0, b.hw, b.hh); tx.globalCompositeOperation = 'destination-in'; tx.drawImage(pic.sway, 0, 0, b.hw, b.hh); x.drawImage(t, b.x, b.Hp + 2); t.width = t.height = 0; }
       if (pic.water) x.drawImage(pic.water, b.x + b.hw + 4, b.Hp + 2, b.hw, b.hh);
       var k = b.Wp / pc.W, tp = pc.th * D2R, ps = pc.psi * D2R;
       R.push(Math.cos(ps), Math.sin(ps), Math.sin(tp), Math.cos(tp)); K.push(pc.F * k, pc.cx * k, pc.cy * k, b.Wp); H.push(b.hw, b.hh, b.Hp, 0); O.push(b.x, 0, 0, 0);
     });
     while (R.length < 12) { R.push(1, 0, 0, 1); K.push(1, 0, 0, 0); H.push(1, 1, 0, 0); O.push(0, 0, 0, 0); }
-    P.atlas = { c: a, n: B.length, R: R, K: K, H: H, O: O, A: [a.width, a.height, B.length, 0], v: (P.atlas && P.atlas.v || 0) + 1, sh: SH };
+    P.atlas = { c: a, n: B.length, R: R, K: K, H: H, O: O, A: [a.width, a.height, B.length, 0], v: (P.atlas && P.atlas.v || 0) + 1, sh: SH, kg: KG };
     if (typeof window !== 'undefined' && window.__mogiDebug) window.__picAtlas = a;
     var pce = PCACHE.filter(function (q) { return q.key === P.key; })[0]; if (pce) { pce.atlas = P.atlas; pce.atlasDraft = P.atlasDraft; pce.main = P.main; pce.side = P.side; pce.dpics = P.dpics; }
     GS.picKey = null;
@@ -9252,6 +9253,7 @@ function mountSky(el, opts) {
     if (GS.pnt && GS.pnt.atlas && GS.pv && GS.pv.pic && GLR.picTex) {   // (its picture straight from its own texture, once it is there)
       var At = GS.pnt.atlas; if (GS.picKey !== At) { GS.picOK = GLR.picTex(At.c); GS.picKey = At; (At.sh || []).forEach(function (e) { e.last = -1; }); }
       if (GS.picOK && At.sh && At.sh.length && GLR.picPatch) shishiStep(At, st.now);
+      if (GS.picOK && At.kg && At.kg.length && GLR.picPatch) kagariStep(At, st.now);
       shishiKnock(st.now);
       if (GS.picOK) { F.push('F_PICT'); U.uPicR = At.R; U.uPicK = At.K; U.uPicA = At.A; U.uPicH = At.H; U.uPicO = At.O; }
     }   // (a place's picture paints its own water)
@@ -9456,6 +9458,20 @@ function mountSky(el, opts) {
         var z = sc.getContext('2d'); z.globalCompositeOperation = 'copy'; z.drawImage(At.c, e.x + hx, e.Hp + 2 + hy, hw, hh, 0, 0, hw, hh);
         if (r) { z.globalCompositeOperation = 'destination-out'; var gp = st.weather === 'typhoon' || st.weather === 'blizzard' ? 9 : 2.5; [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]].forEach(function (v) { z.drawImage(tl, d.X0 / 2 - hx + v[0] * gp, d.Y0 / 2 - hy + v[1] * gp, d.w / 2, d.h / 2); }); }   // (and as far round it as the wind carries them)
         z.globalCompositeOperation = 'source-over';
+        GLR.picPatch(e.x + hx, e.Hp + 2 + hy, sc);
+      }
+    });
+  }
+  function kagariStep(At, t) {   // the 篝火 of 大晦日: its flames, painted over the picture some thirty times a second
+    var G = window.MogiGarden; if (!G || !G.kagari || (GS.kgA === At && Math.abs(t - GS.kgT) < 0.030 && GS.kgV === GS.picKey)) return; GS.kgA = At; GS.kgT = t; GS.kgV = GS.picKey; var tt = st.reduced ? 1.1 : t;
+    At.kg.forEach(function (e) {
+      var d = e.d, c = e.cv || (e.cv = mk()), tl = e.tl || (e.tl = mk()); if (c.width !== d.w || c.height !== d.h) { c.width = tl.width = d.w; c.height = tl.height = d.h; }
+      var x = c.getContext('2d'), y = tl.getContext('2d'); x.globalAlpha = 1; x.globalCompositeOperation = 'copy'; x.drawImage(At.c, e.x + d.X0, d.Y0, d.w, d.h, 0, 0, d.w, d.h); x.globalCompositeOperation = 'source-over';
+      y.globalAlpha = 1; y.globalCompositeOperation = 'source-over'; y.clearRect(0, 0, d.w, d.h); G.kagari(x, d, tt, 0, 1); G.kagari(y, d, tt, 0, 2); y.globalCompositeOperation = 'destination-out'; y.drawImage(d.occ, 0, 0); y.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.drawImage(tl, 0, 0);
+      GLR.picPatch(e.x + d.X0, d.Y0, c);
+      if (e.sw) {   // (what sways behind it is laid over the picture: not over the flames)
+        var hx = Math.floor(d.X0 / 2), hy = Math.floor(d.Y0 / 2), hw = Math.ceil((d.X0 + d.w) / 2) - hx, hh = Math.ceil((d.Y0 + d.h) / 2) - hy, sc = e.sc || (e.sc = mk()); if (sc.width !== hw || sc.height !== hh) { sc.width = hw; sc.height = hh; }
+        var z = sc.getContext('2d'); z.globalCompositeOperation = 'copy'; z.drawImage(At.c, e.x + hx, e.Hp + 2 + hy, hw, hh, 0, 0, hw, hh); z.globalCompositeOperation = 'destination-out'; z.drawImage(tl, d.X0 / 2 - hx, d.Y0 / 2 - hy, d.w / 2, d.h / 2); z.globalCompositeOperation = 'source-over';
         GLR.picPatch(e.x + hx, e.Hp + 2 + hy, sc);
       }
     });
