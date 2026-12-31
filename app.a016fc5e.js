@@ -7289,18 +7289,15 @@
         var label = textbookLabel(e.qid) || e.source || '';
         if (flash.write) { renderWriteCard(e, label, body); return; }
         body.innerHTML = '<div class="flash-card anki' + (flash.revealed ? ' revealed' : '') + '">' +
-            (label ? '<div class="flash-source">' + escapeHtml(label) + '</div>' : '') +
-            srsKindHtml(e) +
+            cardTop(e, flash.revealed) +
             '<div class="flash-word">' + (flash.revealed ? entryWordHtml(e) + wordTypeHtml(e) : escapeHtml(e.word)) + '</div>' +
             (flash.revealed ?
-                '<hr class="fc-answer">' +
                 dictFormHtml(e, 'flash-dict') +
-                '<div class="flash-meaning' + (meaningText(e) ? '' : ' empty') + '">' + (meaningText(e) ? meanHtml(meaningText(e)) : '（意味・メモなし）') + '</div>' +
-                flashContextHtml(e) +
-                '<button class="flash-speak" aria-label="読み上げ">' + VP_ICON + '</button>'
+                cardPart('意味', '<div class="flash-meaning' + (meaningText(e) ? '' : ' empty') + '">' + (meaningText(e) ? meanHtml(meaningText(e)) : '（意味・メモなし）') + '</div>') +
+                (e.context ? cardPart('例文', flashContextHtml(e)) : '')
                 : '<div class="flash-hint">読みと意味を思い出したら、カードをタップしてめくる</div>') +
             '<div class="flash-stamp good" aria-hidden="true">普通</div><div class="flash-stamp again" aria-hidden="true">もう一度</div>' +
-            '<div class="flash-swipe-hint" aria-hidden="true"><span>← もう一度</span><span>普通 →</span></div>' +
+            cardFrom(label) + '<div class="flash-swipe-hint" aria-hidden="true"><span><i class="go"></i>もう一度</span><span>普通<i class="go"></i></span></div>' +
             '</div>' +
             '<div class="flash-actions">' + (flash.revealed ? srsButtonsHtml(e) : '<button class="flash-reveal">答えを見る</button>') + '</div>';
         var card = body.querySelector('.flash-card');
@@ -7458,12 +7455,12 @@
         v.querySelector('.flash-title').textContent = '書いて覚える';
         v.querySelector('.flash-progress').textContent = '';
         var qD = srsTodayQueue('def'), qW = srsTodayQueue('word'), dDef = qD.all.length, dWord = qW.all.length;
-        var cnt = function(q) { return '新' + q.fresh.length + '・学習' + q.learn.length + '・復習' + q.review.length; };
+        var cnt = function(q) { return '<small>' + ['新' + q.fresh.length, '学習' + q.learn.length, '復習' + q.review.length].join('・') + '</small>'; }, all0 = '<small>今日の分は完了</small>';
         // both directions are always shown; until a word has a 書く練習の定義 they are greyed out
         v.querySelector('.flash-body').innerHTML = '<div class="write-pick">' +
-            '<button id="wp-def"' + (n ? '' : ' disabled') + '><b>意味を書く</b><span>言葉を見て、定義を書く' + (n ? '・' + (dDef ? cnt(qD) : '今日の分は完了 ✓') : '') + '</span></button>' +
-            '<button id="wp-word"' + (n ? '' : ' disabled') + '><b>言葉を書く</b><span>定義を見て、日本語の言葉を書く（自動で採点）' + (n ? '・' + (dWord ? cnt(qW) : '今日の分は完了 ✓') : '') + '</span></button>' +
-            (n ? '<div class="write-pick-note">' + (activeDeck ? 'カードの意味（または書く練習の定義）で ' + n + '語 を練習します' : '書く練習の定義がある ' + n + '語 で練習します') + '（カードと同じFSRS・それぞれ別のスケジュール）。単語帳の単語をタップすると、定義を追加・変更できます。</div>'
+            '<button id="wp-def"' + (n ? '' : ' disabled') + '><b>意味を書く</b><span>言葉を見て、意味を書く</span>' + (n ? (dDef ? cnt(qD) : all0) : '') + '<i class="go"></i></button>' +
+            '<button id="wp-word"' + (n ? '' : ' disabled') + '><b>言葉を書く</b><span>意味を見て、言葉を書く</span>' + (n ? (dWord ? cnt(qW) : all0) : '') + '<i class="go"></i></button>' +
+            (n ? '<div class="write-pick-note">' + (activeDeck ? n + '語の意味で練習します。' : '書く練習の定義がある' + n + '語で練習します。') + '定義は、単語をタップすると自分で書けます。</div>'
                : '<div class="write-pick-note">どちらも「書く練習の定義」がある単語で練習します。該当する単語はまだありません。<br>単語帳の単語をタップして、「書く練習の定義」に短い定義を入れてください（「意味から入れる」で今の意味を写せます）。</div>' +
                  '<button id="wp-back"><b>単語帳にもどる</b></button>') +
             '</div>';
@@ -7486,12 +7483,12 @@
         var toWord = flash.write === 'word';
         if (!flash.revealed) {
             body.innerHTML = '<div class="flash-card write-card">' +
-                (label ? '<div class="flash-source">' + escapeHtml(label) + '</div>' : '') + srsKindHtml(e) +
-                (toWord ? '<div class="wq-dir">' + (e.writeDef ? 'この定義の言葉は？' : 'この意味の言葉は？') + '</div><div class="wq-prompt meaning">' + meanHtml(writeDefOf(e)) + '</div>'
+                cardTop(e) +
+                (toWord ? '<div class="cs-s cs-ask"><small class="cs-l">' + (e.writeDef ? 'この定義の言葉は？' : 'この意味の言葉は？') + '</small><div class="flash-meaning">' + meanHtml(writeDefOf(e)) + '</div></div>'
                         : '<div class="flash-word">' + escapeHtml(e.word) + '</div>') +
-                (toWord ? '<input class="write-input" id="write-input" style="min-height:0" lang="ja" autocomplete="off" placeholder="日本語の言葉（漢字でもかなでも）" aria-label="言葉">'
-                        : '<textarea class="write-input" id="write-input" rows="3" placeholder="定義を書いてください（日本語でも韓国語でも）" aria-label="定義"></textarea>') +
-                '<div class="flash-hint">' + (toWord ? '書いたら「答え合わせ」。自動で採点します' : '書いたら「答え合わせ」。わからなければ空のままで大丈夫です') + '</div>' +
+                (toWord ? '<input class="write-input" id="write-input" style="min-height:0" lang="ja" autocomplete="off" placeholder="日本語の言葉" aria-label="言葉">'
+                        : '<textarea class="write-input" id="write-input" rows="2" placeholder="意味（日本語でも韓国語でも）" aria-label="定義"></textarea>') +
+                '<div class="flash-hint">' + (toWord ? '漢字でも、かなでも' : 'わからなければ、空のままで') + '</div>' + cardFrom(label) +
                 '</div>' +
                 '<div class="flash-actions"><button class="flash-reveal" id="write-check">答え合わせ</button></div>';
             fitWords();
@@ -7507,20 +7504,16 @@
         var mine = (flash.typed || '').trim(), right = toWord && writeWordMatches(e, mine);
         var lastKey = toWord ? 'wroteWord' : 'wrote';
         body.innerHTML = '<div class="flash-card write-card revealed">' +
-            (label ? '<div class="flash-source">' + escapeHtml(label) + '</div>' : '') + srsKindHtml(e) +
-            (toWord ? '<div class="write-mark ' + (right ? 'ok">◯ 正解' : 'ng">✕') + '</div>' : '') +
+            cardTop(e, true, toWord ? cardRes(right) : '') +
             '<div class="flash-word">' + entryWordHtml(e) + '</div>' + dictFormHtml(e, 'flash-dict') +
-            '<div class="write-compare">' +
-                '<div class="write-box mine"><small>あなたの答え</small><div' + (mine ? '>' + escapeHtml(mine) : ' class="empty">（空欄）') + '</div></div>' +
-                '<div class="write-box"><small>' + writeDefLabel(e) + '</small><div>' + meanHtml(writeDefOf(e)) + '</div></div>' +
-                (meaningText(e) && meaningText(e) !== writeDefOf(e) ? '<div class="write-box"><small>単語帳の意味</small><div>' + meanHtml(meaningText(e)) + '</div></div>' : '') +
-                (e[lastKey] && e[lastKey] !== mine ? '<div class="write-box"><small>前回の答え</small><div>' + escapeHtml(e[lastKey]) + '</div></div>' : '') +
+            cardPart('あなたの答え', '<div class="cs-t' + (mine ? '' : ' empty') + '">' + (mine ? escapeHtml(mine) : '（空欄）') + '</div>', toWord ? (right ? 'mine ok' : 'mine ng') : 'mine') +
+            cardPart(writeDefLabel(e), '<div class="flash-meaning">' + meanHtml(writeDefOf(e)) + '</div>') +
+            (meaningText(e) && meaningText(e) !== writeDefOf(e) ? cardPart('単語帳の意味', '<div class="flash-meaning">' + meanHtml(meaningText(e)) + '</div>') : '') +
+            (e[lastKey] && e[lastKey] !== mine ? cardPart('前回の答え', '<div class="cs-t">' + escapeHtml(e[lastKey]) + '</div>') : '') +
+            (e.context ? cardPart('例文', flashContextHtml(e)) : '') + cardFrom(label) +
             '</div>' +
-            flashContextHtml(e) +
-            '<button class="flash-speak" aria-label="読み上げ">' + VP_ICON + '</button>' +
-            '</div>' +
-            '<div class="flash-actions">' + srsButtonsHtml(e, right ? [2, 3, 4] : null) + '</div>' +
-            (toWord && !right ? '<div class="write-override">合っていたなら「難しい」〜「簡単」を選んでください</div>' : '');
+            (toWord && !right ? '<div class="write-override">合っていたなら「難しい」〜「簡単」を選んでください</div>' : '') +
+            '<div class="flash-actions">' + srsButtonsHtml(e, right ? [2, 3, 4] : null) + '</div>';
         fitWords();
         body.querySelectorAll('.srs-btn').forEach(function(b) { b.addEventListener('click', function() { gradeCard(+b.dataset.g); }); });
         body.querySelector('.flash-speak').addEventListener('click', function() { speakText(escapeHtml(ttsWord(e.word, e.reading))); });
@@ -7531,7 +7524,14 @@
         return n ? '<br>明日の復習：' + n + '枚' : '';
     }
     function srsKind(e) { var m = srsMode(); return srsIsNew(e, m) ? 'fresh' : e[srsK(m).srs].state === 'review' ? 'review' : 'learn'; }
-    function srsKindHtml(e) { return flash.practiceAll ? '' : '<div class="srs-kind ' + srsKind(e) + '">' + { fresh: '新しいカード', learn: '学習中', review: '復習' }[srsKind(e)] + '</div>'; }
+    // A card of カードで復習 and 書いて覚える. At its head what it is (or how it went) and the voice; at its foot where the word comes from (it breaks after ・)
+    function cardTop(e, say, res) {
+        return '<div class="cs-top">' + (res || srsKindHtml(e)) + (say ? '<button class="flash-speak" aria-label="読み上げ">' + VP_ICON + '</button>' : '') + '</div>';
+    }
+    function cardFrom(label) { return label ? '<div class="flash-source">' + label.split('・').map(function(p, i, a) { return '<span>' + escapeHtml(p + (i < a.length - 1 ? '・' : '')) + '</span>'; }).join('<wbr>') + '</div>' : ''; }
+    function cardRes(ok) { return '<span class="cs-res ' + (ok ? 'ok' : 'ng') + '" role="status">' + (ok ? KA_OK : KA_NG) + '<span>' + (ok ? '正解' : '不正解') + '</span></span>'; }
+    function cardPart(name, html, cls) { return '<div class="cs-s' + (cls ? ' ' + cls : '') + '"><small class="cs-l">' + name + '</small>' + html + '</div>'; }
+    function srsKindHtml(e) { return flash.practiceAll ? '<div class="srs-kind">おさらい</div>' : '<div class="srs-kind ' + srsKind(e) + '">' + { fresh: '新しいカード', learn: '学習中', review: '復習' }[srsKind(e)] + '</div>'; }
     function srsButtonsHtml(e, grades) {
         var names = ['', 'もう一度', '難しい', '普通', '簡単'], o = flash.practiceAll ? null : srsOutcomes(e, srsMode());
         return '<div class="srs-btns' + (grades && grades.length === 3 ? ' three' : '') + '">' + (grades || [1, 2, 3, 4]).map(function(g) {
@@ -7926,7 +7926,7 @@
     function learnBg() {
         var v = document.getElementById('flash-view');
         if (!v.classList.contains('learn') || !v.classList.contains('active')) wagaraPick();
-        v.classList.add('learn');
+        v.classList.add('learn'); kaPaper();
         var gs = v.querySelector('.gs'); if (gs) gs.remove();          // (the picture of the last game: it lay over 答え合わせ and the four grades)
     }
     // ---------- 和柄: traditional patterns behind the game settings screen (nippon.com「日本の伝統文様」より) ----------
@@ -8310,7 +8310,7 @@
     function sceneStart() {
         var v = document.getElementById('flash-view');
         if (!v) return;
-        var el = v.querySelector('.gs');
+        var el = v.querySelector('.gs'); if (el) el.style.bottom = '';
         if (!sceneOn()) { v.classList.remove('game'); v.style.removeProperty('--gs-paper'); if (el) el.remove(); return; }
         v.classList.add('game');
         if (!el) { el = document.createElement('div'); el.className = 'gs'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<div class="gs-art"></div>'; v.insertBefore(el, v.firstChild); }
@@ -8396,45 +8396,47 @@
         return { isNew: better && old != null, first: old == null, old: old };
     }
     // r: { title, pct, big, bigLabel, chips: [[label, value]], missed: [entries], best: html, note, again }
+    // the print of a game ends where the caption with the result begins, so that all of it is seen
+    function wqFrame() {
+        var v = document.getElementById('flash-view'), gs = v && v.querySelector('.gs'), res = v && v.querySelector('.wq-result'); if (!gs) return;
+        gs.style.bottom = res && v.classList.contains('game') ? Math.max(0, v.getBoundingClientRect().bottom - res.getBoundingClientRect().top) + 'px' : '';
+    }
+    window.addEventListener('resize', function() { if (document.querySelector('#flash-view.game .wq-result')) wqFrame(); });
     function wqResult(r) {
         var body = document.querySelector('#flash-view .flash-body');
         document.querySelector('#flash-view .flash-progress').textContent = '';
         var pct = Math.max(0, Math.min(100, Math.round(r.pct)));
         var grade = pct === 100 ? ['満点', 'perfect'] : pct >= 80 ? ['お見事', 'great'] : pct >= 60 ? ['いい調子', 'good'] : pct >= 40 ? ['あと一歩', 'ok'] : ['伸びしろ十分', 'low'];
-        var C = 2 * Math.PI * 54;
-        flashUndoBtn(false);
+        flashUndoBtn(false); kaPaper();
         body.innerHTML = '<div class="wq-result ' + grade[1] + '">' +
-            '<div class="wq-res-title">' + escapeHtml(r.title) + '</div>' +
-            '<div class="wq-ring"><svg viewBox="0 0 128 128" aria-hidden="true"><circle class="wq-ring-bg" cx="64" cy="64" r="54"/>' +
-                '<circle class="wq-ring-fg" cx="64" cy="64" r="54" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + C.toFixed(1) + '"/></svg>' +
-                '<div class="wq-ring-num"><b id="wq-count">' + (r.big != null ? r.big : 0) + '</b><small>' + escapeHtml(r.bigLabel || '%') + '</small></div>' +
-                (pct === 100 ? '<div class="wq-stamp">満点</div>' : '') + '</div>' +
-            '<div class="wq-grade">' + grade[0] + '</div>' +
+            '<div class="wq-res-title"><span>' + escapeHtml(r.title) + (/^\d+秒/.test(r.note || '') ? ' ' + r.note.match(/^\d+秒/)[0] : '') + '</span></div>' +
+            '<div class="wq-score"><div class="wq-num"><b id="wq-count">' + (r.big != null ? r.big : 0) + '</b><small>' + escapeHtml(r.bigLabel || '%') + '</small></div>' +
+                '<div class="wq-grade">' + (pct === 100 ? '' : grade[0]) + '</div>' + (pct === 100 ? '<div class="wq-stamp">満点</div>' : '') + '</div>' +
+            '<div class="wq-line"><i></i></div>' +
             (r.best ? '<div class="wq-best">' + r.best + '</div>' : '') +
             '<div class="wq-chips">' + (r.chips || []).map(function(c) { return '<div class="wq-chip"><small>' + c[0] + '</small><b>' + c[1] + '</b></div>'; }).join('') + '</div>' +
-            (r.missed && r.missed.length ? '<div class="wq-missed"><small>まちがえた語（タップで読み上げ）</small><div>' +
+            (r.missed && r.missed.length ? '<div class="wq-missed"><small>まちがえた語<span>（タップで読み上げ）</span></small><div>' +
                 r.missed.map(function(e) { return '<button class="wq-miss" data-id="' + e.id + '">' + entryWordHtml(e) + '</button>'; }).join('') + '</div></div>' : '') +
             (r.note ? '<div class="flash-done-note">' + r.note + '</div>' : '') +
-            '<div class="wq-res-actions">' + (r.again ? '<button class="flash-done-btn wq-again">もう一度</button>' : '') + '<button class="flash-done-btn wq-back">' + (window.MogiStudyPath && MogiStudyPath.opened('cards') ? '合格への道' : '単語帳') + 'にもどる</button></div>' +
-            '</div>';
+            '</div><div class="flash-actions wq-res-actions">' + (r.again ? '<button class="flash-done-btn wq-again">もう一度</button>' : '') + '<button class="flash-done-btn wq-back">' + (window.MogiStudyPath && MogiStudyPath.opened('cards') ? '合格への道' : '単語帳') + 'にもどる</button></div>';
         if (r.again) body.querySelector('.wq-again').addEventListener('click', r.again);
         body.querySelector('.wq-back').addEventListener('click', closeFlashcards);
         // the print behind the results: tap it (anywhere off the panels) for its title, artist and year
         var art = wq && wq.art, artIdx = art ? GS_ART.indexOf(art) : -1;
         if (artIdx > -1 && document.getElementById('flash-view').classList.contains('game')) {
             var res = body.querySelector('.wq-result'), hint = document.createElement('button');
-            hint.className = 'wq-arthint'; hint.innerHTML = '<span>' + escapeHtml(art.title) + '</span> 絵をタップで作品の解説';
-            res.appendChild(hint); res.classList.add('art-tap');
+            hint.className = 'wq-arthint'; hint.innerHTML = '<span>' + escapeHtml(art.title) + '</span><i class="go"></i>'; hint.setAttribute('aria-label', art.title + '：作品の解説');
+            res.querySelector('.wq-res-title').appendChild(hint); wqFrame();
             var openArt = function() { openGallery(artIdx); };
             hint.addEventListener('click', openArt);
-            res.addEventListener('click', function(ev) { if (ev.target === res) openArt(); });
+            body.onclick = function(ev) { if (ev.target === body && res.isConnected) openArt(); };
         }
         body.querySelectorAll('.wq-miss').forEach(function(b) {
             b.addEventListener('click', function() { var e = wordList.find(function(w) { return String(w.id) === b.dataset.id; }); if (e) speakText(escapeHtml(ttsWord(e.word, e.reading))); });
         });
-        // the ring fills and the number counts up
-        var fg = body.querySelector('.wq-ring-fg'), num = document.getElementById('wq-count'), target = r.big != null ? r.big : pct;
-        requestAnimationFrame(function() { requestAnimationFrame(function() { fg.style.strokeDashoffset = (C * (1 - pct / 100)).toFixed(1); }); });
+        // the line fills and the number counts up
+        var fg = body.querySelector('.wq-line > i'), num = document.getElementById('wq-count'), target = r.big != null ? r.big : pct;
+        requestAnimationFrame(function() { requestAnimationFrame(function() { fg.style.width = pct + '%'; }); });
         if (typeof target === 'number' && !wqCalm()) {
             var t0 = performance.now();
             (function step(t) { var k = Math.min(1, (t - t0) / 900); num.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(t0);
@@ -8528,9 +8530,9 @@
             var cls = 'wq-opt' + (it.toWord || it.ask === 'reading' ? ' word' : '');
             if (done && o.id === e.id) cls += ' correct';
             else if (done && i === wq.answered) cls += ' wrong';
-            return '<button class="' + cls + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '>' + wqNo(i) + '<span>' + (it.ask === 'meaning' ? meanHtml(wqClip(it.txt[i], 70)) : escapeHtml(it.txt[i])) + '</span></button>';
+            return '<button class="' + cls + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '>' + wqNo(i) + '<span>' + (it.ask === 'meaning' ? meanHtml(wqClip(it.txt[i], 70)) : escapeHtml(it.txt[i])) + '</span>' + (/correct$/.test(cls) ? KA_OK : /wrong$/.test(cls) ? KA_NG : '') + '</button>';
         }).join('');
-        body.innerHTML = '<div class="wq-card">' +
+        body.innerHTML = '<div class="wq-card one">' +
             '<div class="wq-dir">' + (it.toWord ? 'この意味の言葉は？' : it.ask === 'reading' ? 'この言葉の読み方は？' : 'この言葉の意味は？') + '</div>' +
             '<div class="wq-prompt ' + (it.toWord ? 'meaning' : 'word') + '">' + (it.toWord ? meanHtml(wqClip(quizNote(e), 120)) : escapeHtml(e.word)) + '</div>' +
             '<div class="wq-opts">' + opts + '</div>' +
@@ -8720,8 +8722,8 @@
             '<div class="wq-col">' + wq.left.map(function(e) { return tile(e, 'L'); }).join('') + '</div>' +
             '<div class="wq-col">' + wq.right.map(function(e) { return tile(e, 'R'); }).join('') + '</div>' +
             '</div><div class="wq-hud">' + (wq.ta ? '<span class="ta-score">スコア <b>' + wq.score + '</b></span>' : '') + '<span>まちがい <b>' + wq.miss + '</b></span><span>コンボ <b>' + wq.combo + '</b></span>' +
-            (wq.ta ? (function() { var left = wq.deadline - Date.now(); return '<span>⏳ <b id="wq-clock"' + (left <= 10000 ? ' class="low"' : '') + '>' + taClock(left) + '</b></span>'; })()
-                : '<span>⏱ <b id="wq-clock">' + wqClock(Date.now() - wq.start) + '</b></span>') + '</div></div>';
+            (wq.ta ? (function() { var left = wq.deadline - Date.now(); return '<span>残り <b id="wq-clock"' + (left <= 10000 ? ' class="low"' : '') + '>' + taClock(left) + '</b></span>'; })()
+                : '<span>時間 <b id="wq-clock">' + wqClock(Date.now() - wq.start) + '</b></span>') + '</div></div>';
         fitWords(); meanFit(body);
         body.querySelectorAll('.wq-tile').forEach(function(b) {
             b.addEventListener('click', function() {
@@ -8855,9 +8857,9 @@
                 return '<button class="mem-card' + (c.side === 'L' ? ' word' : '') + '" data-i="' + i + '" style="animation-delay:' + (i * 30) + 'ms" aria-label="カード"><span class="mem-inner"><span class="mem-back" aria-hidden="true"></span><span class="mem-front">' + face(c) + '</span></span></button>';
             }).join('') + '</div>' +
             '<div class="wq-hud"><span>手数 <b id="mem-moves">' + wq.moves + '</b></span>' +
-                (wq.ta ? '<span class="ta-score">ペア <b id="mem-found">' + wq.total + '</b></span>' : '<span>ペア <b id="mem-found">0</b>/' + words.length + '</span>') +
+                (wq.ta ? '<span class="ta-score">ペア <b id="mem-found">' + wq.total + '</b></span>' : '<span>ペア <em><b id="mem-found">0</b> / ' + words.length + '</em></span>') +
                 '<span>コンボ <b id="mem-combo">' + wq.combo + '</b></span>' +
-                (wq.ta ? '<span>⏳ <b id="wq-clock"' + (memLeft() <= 10000 ? ' class="low"' : '') + '>' + taClock(memLeft()) + '</b></span>' : '<span>⏱ <b id="wq-clock">0:00</b></span>') + '</div>' +
+                (wq.ta ? '<span>残り <b id="wq-clock"' + (memLeft() <= 10000 ? ' class="low"' : '') + '>' + taClock(memLeft()) + '</b></span>' : '<span>時間 <b id="wq-clock">0:00</b></span>') + '</div>' +
             (o.peek ? '<div class="wq-note" id="mem-peek">よく見て覚えてください…</div>' : '') + '</div>';
         fitWords(); meanFit(body);
         var els = body.querySelectorAll('.mem-card');
@@ -9109,7 +9111,7 @@
         var it = wq.items[wq.pos], e = it.e, a = wq.answered, done = !!a, hint = wq.opts.hint;
         flashUndoBtn(done);
         var label = textbookLabel(e.qid) || e.source || '';
-        var html = '<div class="wq-card cloze-card">' +
+        var html = '<div class="wq-card cloze-card one">' +
             (label ? '<div class="wq-dir">' + escapeHtml(label) + '</div>' : '') +
             '<div class="cloze-sentence">' + clozeSentence(it, done, done && a.right) + (done ? '<button class="wq-say" data-s="1" aria-label="文を聞く">' + VP_ICON + '</button>' : '') + '</div>' +
             (!done && hint === 'meaning' && quizNote(e) ? '<div class="cloze-hint"><small>意味</small>' + meanHtml(wqClip(quizNote(e), 90)) + '</div>' : '');
@@ -9117,7 +9119,7 @@
             html += '<div class="wq-opts">' + it.opts.map(function(x, i) {
                 var cls = 'wq-opt word';
                 if (done && x.id === e.id) cls += ' correct'; else if (done && a.pick === i) cls += ' wrong';
-                return '<button class="' + cls + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '>' + wqNo(i) + '<span>' + escapeHtml(x.word) + '</span></button>';
+                return '<button class="' + cls + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '>' + wqNo(i) + '<span>' + escapeHtml(x.word) + '</span>' + (/correct$/.test(cls) ? KA_OK : /wrong$/.test(cls) ? KA_NG : '') + '</button>';
             }).join('') + '</div>';
         } else if (it.bank) {
             // 語群: the answers of this block of 10, in a fixed shuffled order; words already placed are crossed out
@@ -9130,10 +9132,9 @@
                 return '<button class="' + cls + '" data-id="' + x.id + '"' + (done || used ? ' disabled' : '') + '>' + escapeHtml(x.word) + '</button>';
             }).join('') + '</div></div>';
         } else if (!done) {
-            html += '<div class="wq-note">空欄をタップして書いてください（漢字でも、かなでも）' + (hint === 'first' ? '。最初の字は書かなくて大丈夫です' : '') + '</div>';
+            html += '<div class="wq-note">漢字でも、かなでも' + (hint === 'first' ? '。最初の字は書かずに' : '') + '</div>';
         } else {
-            html += '<div class="write-mark ' + (a.right ? 'ok">◯ 正解' : 'ng">✕') + '</div>' +
-                '<div class="write-box mine"><small>あなたの答え</small><div' + (a.typed ? '>' + escapeHtml(a.typed) : ' class="empty">（空欄）') + '</div></div>';
+            html += cardPart('あなたの答え', '<div class="cs-t' + (a.typed ? '' : ' empty') + '">' + (a.typed ? escapeHtml(a.typed) : '（空欄）') + cardRes(a.right) + '</div>', 'mine ' + (a.right ? 'ok' : 'ng'));
         }
         if (done) html += wqAfterHtml(e);
         html += '</div><div class="flash-actions">' + (done ? (!a.right && !it.opts && !it.bank ? '<button class="flash-again" id="cloze-ok">実は合っていた</button>' : '') + '<button class="flash-know" id="wq-next">' + (wq.pos + 1 < wq.items.length ? '次へ' : '結果を見る') + '</button>'
@@ -9313,7 +9314,7 @@
                 '<div class="word-item-word"><span class="word-item-no" aria-hidden="true">' + (i + 1) + '</span>' + entryWordHtml(e) + wordTypeHtml(e) + '<button class="word-item-speak" aria-label="「' + escapeHtml(e.word) + '」を読み上げ" title="読み上げ">' + VP_ICON + '</button>' + (isLearned(e) ? '<span class="word-learned" title="カードで3回続けて覚えた">覚えた</span>' : '') + '</div>' +
                 dictFormHtml(e, 'word-item-dict') +
                 '<div class="word-item-meaning' + (meaningText(e) ? '' : ' empty') + '">' + (meaningText(e) ? meanHtml(meaningText(e)) : 'タップして意味・メモを追加') + '</div>' +
-                '<div class="word-item-def' + (e.writeDef ? '' : ' empty') + '">' + (e.writeDef ? '<b>書く練習</b>' + escapeHtml(e.writeDef) : PEN_ICON + 'タップして書く練習の定義を追加') + '</div>' +
+                (e.writeDef ? '<div class="word-item-def"><b>書く練習</b>' + escapeHtml(e.writeDef) + '</div>' : '') +
                 (e.context ? '<div class="word-item-context">' + highlightIn(e.context, e.word) + (e.ctxTr ? '<div class="word-item-tr">' + escapeHtml(e.ctxTr) + '</div>' : '') + '</div>' : '') +
                 '<div class="word-item-meta"><span>' + (textbookLabel(e.qid) ? '<b class="word-item-qnum">' + escapeHtml(textbookLabel(e.qid)) + '</b>' : escapeHtml(e.source || '')) + (e.qid || e.source ? '・' : '') + d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() + '</span>' +
                 (e.qid && findQuestion(e.qid) ? '<button class="word-item-open" data-qid="' + e.qid + '">問題を見る</button>' : '') + '</div>' +
