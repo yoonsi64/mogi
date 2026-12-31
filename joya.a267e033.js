@@ -11,7 +11,7 @@
 window.MogiJoya = (function() {
     var KEY = 'jlptJoya', ALL = 108, TRY = 3, view = null, G = null, tick = 0, art = '', $ = function(s) { return view.querySelector(s); };
     var TYPES = { 'Kanji Reading': 1, 'Orthography': 1, 'Word Formation': 1, 'Context': 1, 'Paraphrases': 1, 'Usage': 1, 'Grammar': 1 };
-    var ART = { u: 'art/joya-ushiro-4a1b0960.webp', k: 'art/joya-kane-47bb075c.webp', s: 'art/joya-shumoku-5de63e73.webp', au: 'art/joya-ushiro-a-b4806fe7.webp', ak: 'art/joya-kane-a-f1ee1608.webp', as: 'art/joya-shumoku-a-46723ec1.webp', t: 'art/joya-tama-4fc2a8a0.webp', f: 'art/joya-fusa-ea9fd902.webp' }, SND = 'audio/joya-cd5748e7.mp3';
+    var ART = { u: 'art/joya-ushiro-4a1b0960.webp', k: 'art/joya-kane-47bb075c.webp', s: 'art/joya-shumoku-5de63e73.webp', au: 'art/joya-ushiro-a-b4806fe7.webp', ak: 'art/joya-kane-a-f1ee1608.webp', as: 'art/joya-shumoku-a-46723ec1.webp', t: 'art/joya-tama-4fc2a8a0.webp', f: 'art/joya-fusa-ea9fd902.webp' }, SND = 'audio/joya-c8c07a65.mp3';
 
     // ----- when, and what is kept -----
     function md(d) { return (d.getMonth() + 1) * 100 + d.getDate(); }
@@ -83,11 +83,14 @@ window.MogiJoya = (function() {
         if (buf || wait || !window.fetch) return; var c = omkCtx(true); if (!c) return; wait = 1;
         fetch(SND).then(function(r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function(a) { return new Promise(function(ok, no) { c.decodeAudioData(a, ok, no); }); }).then(function(b) { buf = b; wait = 0; }).catch(function() { wait = 0; });
     }
+    function limiter(c) {          // the new stroke over the echo of the last one must not crackle
+        var m = c.createDynamicsCompressor(); m.threshold.value = -2; m.knee.value = 2; m.ratio.value = 18; m.attack.value = .002; m.release.value = .2; var o = c.createGain(); o.gain.value = .94; m.connect(o); o.connect(c.destination); return m;
+    }
     function toll(ms, v) {
         if (!getSetting('omikujiSound', true) || !buf) return;
         try {
             var c = omkCtx(), t; if (!c) return; t = c.currentTime + ms / 1000; ringing.forEach(function(r) { r.g.gain.setTargetAtTime(.0001, t, 2.8); }); ringing = ringing.slice(-1);          // (the last stroke dies away under the new one)
-            var s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.playbackRate.value = .994 + Math.random() * .012; g.gain.value = v || .8; s.connect(g); g.connect(c.destination); s.start(t); ringing.push({ s: s, g: g });
+            var s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.playbackRate.value = .994 + Math.random() * .012; g.gain.value = v || .8; s.connect(g); g.connect(c._lim || (c._lim = limiter(c))); s.start(t); ringing.push({ s: s, g: g });
         } catch (e) {}
     }
     function still(q) { ringing.forEach(function(r) { try { var t = omkCtx(true).currentTime; r.g.gain.setTargetAtTime(.0001, t, q || .35); r.s.stop(t + (q || .35) * 7); } catch (e) {} }); ringing = []; }
@@ -95,7 +98,7 @@ window.MogiJoya = (function() {
     // ----- the beam swings, the bell sways -----
     var HIT = 640;          // ms from the answer to the blow
     function swing(cb) {
-        var hit = calm() ? 0 : HIT; toll(hit, G && G.last108 ? .95 : .8);
+        var hit = calm() ? 0 : HIT; toll(hit, G && G.last108 ? 1 : .95);
         if (!hit) { cb(); return; }
         var K = 44, T = 3200, dx = function(t) {          // the beam's end, in points of the picture (390 wide): drawn back, let go, thrown off
             if (t < 330) { var a = t / 330; return 15 * a * a * (3 - 2 * a); }
