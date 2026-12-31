@@ -9706,6 +9706,15 @@
         } while (joins > 1 && ++n < 200);
         return o;
     }
+    // The choices of a question in a new order. When it comes back (missed, or in the next round) every choice stands in another place than
+    // the last time, so that the place says nothing; key: the question (and blank), L: the choices as { …, at: number in the data }
+    var choiceWas = {};
+    function mixChoices(key, L) {
+        var was = choiceWas[key], t = 0;
+        do shuffleInPlace(L); while (was && was.length === L.length && L.length > 1 && t++ < 80 && L.some(function(o, i) { return was[i] === o.at; }));
+        choiceWas[key] = L.map(function(o) { return o.at; }); return L;
+    }
+    function mixPlaces(key) { return mixChoices(key, [0, 1, 2, 3].map(function(i) { return { at: i }; })).map(function(o) { return o.at; }); }          // [shown place] = which choice
     function shuffleOptions(question) {
         if (question.type === 'Composition') {
             var result = Object.assign({}, question);
@@ -9722,11 +9731,11 @@
         }
         if (question.type === 'Text Grammar') {
             var tgResult = Object.assign({}, question);
-            tgResult.blanks = question.blanks.map(function(blank) {
+            tgResult.blanks = question.blanks.map(function(blank, bi) {
                 var opts = blank.options.map(function(opt, index) {
-                    return { text: opt, isCorrect: index === blank.correct };
+                    return { text: opt, isCorrect: index === blank.correct, at: index };
                 });
-                shuffleInPlace(opts);
+                mixChoices(question.id + '_' + bi, opts);
                 return Object.assign({}, blank, {      // keep flags like ab
                     options: opts.map(function(o) { return o.text; }),
                     correct: opts.findIndex(function(o) { return o.isCorrect; })
@@ -9736,9 +9745,9 @@
         }
         if (!question.options || (question.optPrefix && question.optPrefix[0] === '〇')) return Object.assign({}, question);     // 〇 and × each stand for one choice: their order stays
         var optionsWithCorrectFlag = question.options.map(function(opt, index) {
-            return { text: opt, isCorrect: index === question.correct };
+            return { text: opt, isCorrect: index === question.correct, at: index };
         });
-        shuffleInPlace(optionsWithCorrectFlag);
+        mixChoices(question.id, optionsWithCorrectFlag);
         var res = Object.assign({}, question);
         res.options = optionsWithCorrectFlag.map(function(o) { return o.text; });
         res.correct = optionsWithCorrectFlag.findIndex(function(o) { return o.isCorrect; });
@@ -21935,7 +21944,7 @@
     // and goes into the log when its last blank is answered.
     function gidxPassMake(item) {
         var p = gidxPass[item.b];
-        return { t: 'pass', b: item.b, key: gidxPassKey(p), ord: p.bl.map(function() { return shuffleInPlace([0, 1, 2, 3]); }),          // ord[blank][shown place] = which choice (0 is the right one)
+        return { t: 'pass', b: item.b, key: gidxPassKey(p), ord: p.bl.map(function(x, bi) { return mixPlaces('p:' + gidxPassKey(p) + '_' + bi); }),          // ord[blank][shown place] = which choice (0 is the right one)
             picks: p.bl.map(function() { return -1; }) };                                                                             // picks[blank] = the shown place chosen, -1 not yet
     }
     function gidxPassParas(text, each) { return String(text).split('¶').map(function(par, j) { return '<p class="gx-ext">' + each(escapeHtml(par.replace(/^[　\s]+/, '')), j) + '</p>'; }).join(''); }
@@ -22390,7 +22399,7 @@
         var Q = gidxQuiz;
         if (Q.view == null && Q.pos >= Q.items.length) { vqForget(); vqResult(); return; }
         var at = Q.view != null ? Q.view : Q.pos, was = Q.past[at], it = Q.items[at], x = vqBank.by[it.k];          // was: already answered, looked at again
-        var q = was ? was.q : Q.cur || (Q.cur = { w: 1, t: it.t, k: it.k, ord: shuffleInPlace([0, 1, 2, 3]) });          // ord[shown place] = which choice (0 is the right one)
+        var q = was ? was.q : Q.cur || (Q.cur = { w: 1, t: it.t, k: it.k, ord: mixPlaces('v:' + it.k) });          // ord[shown place] = which choice (0 is the right one)
         if (!was) { Q.answered = false; vqSave(); }
         grammarContent.innerHTML = gidxQzFrame(' vq', it.t, x.d, '<div class="sentence"><span class="sentence-text" id="gx-qz-sent">' + vqSentence(x, false) + '</span></div><div class="options">' + q.ord.map(function(o, k) {
             return '<button class="option-btn" data-k="' + k + '"><span class="option-prefix">' + CIRCLED[k] + '</span><span class="option-text">' + vqOpt(x, o) + '</span></button>';

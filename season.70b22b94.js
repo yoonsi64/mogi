@@ -502,7 +502,7 @@ window.MogiSeason = (function() {
             if (!gone && M.nap) { M.nap = 0; if (!M.hunt) return; if (M.c > 1 && !$('.mm-item')) drop(null); foot(left()); later(turnUp, 1300); }
         }
         function ask() {
-            var q, a_, n_ = 0; M.back = 0; if (M.debt.length && M.n + 1 >= M.debt[0].at && M.f < FUKU) { q = M.debt.shift().q; M.back = 1; } else do { q = M.next(); a_ = q && plain(q.options[q.correct]); } while (q && M.had[a_] && ++n_ < 20); M.q = q; if (q) M.had[a_] = 1; if (!q) { finish(false, '豆が尽きました', '問題が足りません。'); return; } M.n++; M.o = mix([0, 1, 2, 3]); M.t = 0; M.hunt = 0;
+            var q, a_, n_ = 0; M.back = 0; if (M.debt.length && M.n + 1 >= M.debt[0].at && M.f < FUKU) { q = M.debt.shift().q; M.back = 1; } else do { q = M.next(); a_ = q && plain(q.options[q.correct]); } while (q && M.had[a_] && ++n_ < 20); M.q = q; if (q) M.had[a_] = 1; if (!q) { finish(false, '豆が尽きました', '問題が足りません。'); return; } M.n++; M.o = mixPlaces(q.id); M.t = 0; M.hunt = 0;
             $('.mm-q').innerHTML = '<div class="sg-text"><p class="mm-s">' + q.sentence.replace(/(?:\[\s*\]|\(\s*\))([^<\[(（「『]{0,2})/, '<span class="nobr"><span class="mm-k"></span>$1</span>') + '</p></div><div class="sg-os">' + M.o.map(function(i, k) { return '<button class="sg-o" data-k="' + k + '"><span>' + q.options[i] + '</span></button>'; }).join('') + '</div>';
             splitGroupRubyIn($('.mm-q')); $$('.mm-q .sg-o').forEach(function(b) { b.addEventListener('click', function() { take(+b.getAttribute('data-k')); }); }); M.on = 1; M.w8 = 0; M.said = 0; if (M.sh < 5) M.sh = 5 + Math.random() * 6; quick(1 + .011 * M.got); ready(); if (M.away) gust(function() { M.away = 0; M.d = 5; M.low = 0; pose(); }); if (M.back) say('この言葉で、福を取ったのだったな。'); else if (M.n > 1) say(one(M.got > 5 ? LATE : SAY));
         }
@@ -860,7 +860,7 @@ window.MogiSeason = (function() {
         function play() { Q = { next: picker('Grammar', fits, asked('kyoku')), n: 0, got: 0, miss: [], away: false }; G.away = function(h) { Q.away = h; Q.last = 0; }; if (!img) { img = new Image(); img.src = WAY; } cup(); }
         function secs(q) { return Math.max(16, Math.min(30, 9 + .30 * (plain(q.sentence).length + plain(q.options.join('')).length))); }
         function cup() {
-            var q = Q.q = Q.next(); if (!q) { finish(false, '杯が尽きました', '問題が足りません。'); return; } Q.n++; Q.on = 1; Q.t = -.05; Q.T = secs(q); Q.last = 0; Q.v = 1; Q.o = mix([0, 1, 2, 3]);
+            var q = Q.q = Q.next(); if (!q) { finish(false, '杯が尽きました', '問題が足りません。'); return; } Q.n++; Q.on = 1; Q.t = -.05; Q.T = secs(q); Q.last = 0; Q.v = 1; Q.o = mixPlaces(q.id);
             put(scene(430, 264, 'art/sg-yarimizu-678f02eb.webp', '<canvas class="ks-b"></canvas>', .42) + '<div class="sg-text ks-t"><p class="ks-q">' + q.sentence.replace(/\[\s*\]|\(\s*\)/, '<span class="ks-k"></span>') + '</p><p class="ks-r">&#8203;</p></div><div class="sg-os">' + Q.o.map(function(i, k) { return '<button class="sg-o" data-k="' + k + '"><span>' + q.options[i] + '</span></button>'; }).join('') + '</div>');
             count(kan(Q.n) + 'の杯<small>／五</small>'); foot('杯が流れ過ぎるまでに、続きを選ぶ'); splitGroupRubyIn($('.sg-body')); $$('.sg-o').forEach(function(b) { b.addEventListener('click', function() { take(+b.getAttribute('data-k')); }); });
             Q.c = $('.ks-b'); var d = Math.min(3, window.devicePixelRatio || 1); Q.c.width = Q.c.height = 150 * d; Q.x = Q.c.getContext('2d'); Q.d = d; if (frame) cancelAnimationFrame(frame); frame = requestAnimationFrame(flow);
