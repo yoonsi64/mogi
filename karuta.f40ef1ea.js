@@ -472,8 +472,7 @@ window.MogiKaruta = (function() {
             '<div class="kr-sheet"><p class="kr-lead">読まれる札を聞いて、合う言葉の札を<span class="nobr">相手より先に取ります。</span></p><p class="kr-when">' + when() + '</p>' + badgeLine(R) + cupLine(S, R) +
             '<h3>相手</h3><div class="kr-opps">' + OPP.map(function(o, i) {
                 if (!comes(i, S)) return '';
-                var ok = i === 0 || won(i - 1) || won(i) || S.opp === o.id || (i === 2 && won(0)),          // (おにの子 came later: he keeps nobody from ねこ)
-                    w = (phase() === 'pre' ? R.p : R.w)[o.id] || 0;
+                var ok = i === 0 || won(i - 1) || won(i) || S.opp === o.id, w = (phase() === 'pre' ? R.p : R.w)[o.id] || 0;
                 return '<button class="kr-opp' + (i === pick ? ' on' : '') + '" data-i="' + i + '"' + (ok ? '' : ' disabled') + ' aria-pressed="' + (i === pick) + '">' + kao(o) + '<span><b>' + o.name + '</b><small>' + (ok ? o.say : OPP[i - 1].name + 'に勝つと、相手をしてくれます') + '</small></span><em>' + (w ? w + '勝' : '') + '</em></button>';
             }).join('') + '</div>' +
             '<h3>札</h3><div class="kr-shelf"><div class="bs"><div class="bs-track" role="group" aria-label="単語帳">' + shelfBooks(books) + '</div></div><div class="bs-say" aria-live="polite"></div></div>' +
