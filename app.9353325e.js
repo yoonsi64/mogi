@@ -4488,6 +4488,15 @@
     }
     // a saved word's meaning as it is shown: the Japanese, and the Korean under it (設定 › 単語の韓国語訳)
     function meaningText(e) { return [e.meaning, getSetting('showKorean', true) ? e.ko : ''].filter(Boolean).join('\n'); }
+    // A meaning as the screens show it: Japanese and Korean on lines of their own; the Japanese breaks between phrases, the Korean between words
+    function meanHtml(t) {
+        return String(t || '').replace(/ \/ (?=[^ぁ-んァ-ヶ一-鿿]*[가-힣])/, '\n').split('\n').map(function(l) {
+            var ko = (l.match(/[가-힣]/g) || []).length > (l.match(/[ぁ-んァ-ヶ一-鿿]/g) || []).length;
+            return '<span class="mn ' + (ko ? 'mn-ko" lang="ko">' : 'mn-ja">') + (escapeHtml(l) || '&nbsp;') + '</span>';
+        }).join('');
+    }
+    // where a small card has no room for both, the Japanese stands alone, in smaller type if it must
+    function meanFit(root) { root.querySelectorAll('.wq-tile > span, .mem-m').forEach(function(x) { var over = function() { return x.scrollHeight > x.clientHeight + 2; }; if (over()) x.querySelectorAll('.mn-ja ~ .mn-ko').forEach(function(k) { k.remove(); }); if (over()) x.classList.add('mn-small'); }); }
     // The 辞書形 goes into its field once per spelling of the word; one you typed or cleared yourself stays.
     function fillDictForm(e) {
         if (!e || !e.word || e.dictFor === e.word) return;
@@ -7286,7 +7295,7 @@
             (flash.revealed ?
                 '<hr class="fc-answer">' +
                 dictFormHtml(e, 'flash-dict') +
-                '<div class="flash-meaning' + (meaningText(e) ? '' : ' empty') + '">' + (meaningText(e) ? escapeHtml(meaningText(e)) : '（意味・メモなし）') + '</div>' +
+                '<div class="flash-meaning' + (meaningText(e) ? '' : ' empty') + '">' + (meaningText(e) ? meanHtml(meaningText(e)) : '（意味・メモなし）') + '</div>' +
                 flashContextHtml(e) +
                 '<button class="flash-speak" aria-label="読み上げ">' + VP_ICON + '</button>'
                 : '<div class="flash-hint">読みと意味を思い出したら、カードをタップしてめくる</div>') +
@@ -7478,7 +7487,7 @@
         if (!flash.revealed) {
             body.innerHTML = '<div class="flash-card write-card">' +
                 (label ? '<div class="flash-source">' + escapeHtml(label) + '</div>' : '') + srsKindHtml(e) +
-                (toWord ? '<div class="wq-dir">' + (e.writeDef ? 'この定義の言葉は？' : 'この意味の言葉は？') + '</div><div class="wq-prompt meaning">' + escapeHtml(writeDefOf(e)) + '</div>'
+                (toWord ? '<div class="wq-dir">' + (e.writeDef ? 'この定義の言葉は？' : 'この意味の言葉は？') + '</div><div class="wq-prompt meaning">' + meanHtml(writeDefOf(e)) + '</div>'
                         : '<div class="flash-word">' + escapeHtml(e.word) + '</div>') +
                 (toWord ? '<input class="write-input" id="write-input" style="min-height:0" lang="ja" autocomplete="off" placeholder="日本語の言葉（漢字でもかなでも）" aria-label="言葉">'
                         : '<textarea class="write-input" id="write-input" rows="3" placeholder="定義を書いてください（日本語でも韓国語でも）" aria-label="定義"></textarea>') +
@@ -7503,8 +7512,8 @@
             '<div class="flash-word">' + entryWordHtml(e) + '</div>' + dictFormHtml(e, 'flash-dict') +
             '<div class="write-compare">' +
                 '<div class="write-box mine"><small>あなたの答え</small><div' + (mine ? '>' + escapeHtml(mine) : ' class="empty">（空欄）') + '</div></div>' +
-                '<div class="write-box"><small>' + writeDefLabel(e) + '</small><div>' + escapeHtml(writeDefOf(e)) + '</div></div>' +
-                (meaningText(e) && meaningText(e) !== writeDefOf(e) ? '<div class="write-box"><small>単語帳の意味</small><div>' + escapeHtml(meaningText(e)) + '</div></div>' : '') +
+                '<div class="write-box"><small>' + writeDefLabel(e) + '</small><div>' + meanHtml(writeDefOf(e)) + '</div></div>' +
+                (meaningText(e) && meaningText(e) !== writeDefOf(e) ? '<div class="write-box"><small>単語帳の意味</small><div>' + meanHtml(meaningText(e)) + '</div></div>' : '') +
                 (e[lastKey] && e[lastKey] !== mine ? '<div class="write-box"><small>前回の答え</small><div>' + escapeHtml(e[lastKey]) + '</div></div>' : '') +
             '</div>' +
             flashContextHtml(e) +
@@ -8484,7 +8493,7 @@
     // a choice's number: a badge beside the text, so that it can't be taken for the ①② inside a definition (柄: ① 무늬　② 몸집)
     function wqNo(i) { return '<span class="wq-no" aria-hidden="true">' + (i + 1) + '</span>'; }
     // under an answered question: the word with its reading, a button to hear it again, and its meaning
-    function wqAfterHtml(e) { return '<div class="wq-after"><div class="wq-word"><b>' + entryWordHtml(e) + '</b><button class="wq-say" aria-label="もう一度聞く">' + VP_ICON + '</button></div>' + escapeHtml(wqMeaning(e) || '') + '</div>'; }
+    function wqAfterHtml(e) { return '<div class="wq-after"><div class="wq-word"><b>' + entryWordHtml(e) + '</b><button class="wq-say" aria-label="もう一度聞く">' + VP_ICON + '</button></div>' + meanHtml(wqMeaning(e)) + '</div>'; }
     function wqSayBind(body, e, sentence) {
         body.querySelectorAll('.wq-say').forEach(function(b) { b.addEventListener('click', function() { var w = ttsWord(e.word, e.reading); speakText(escapeHtml(b.dataset.s ? String(sentence || '').replace(e.word, function(m, at, s) { return ttsAfterHa(s.slice(0, at), m, w); }) : w)); }); });
     }
@@ -8519,11 +8528,11 @@
             var cls = 'wq-opt' + (it.toWord || it.ask === 'reading' ? ' word' : '');
             if (done && o.id === e.id) cls += ' correct';
             else if (done && i === wq.answered) cls += ' wrong';
-            return '<button class="' + cls + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '>' + wqNo(i) + '<span>' + escapeHtml(it.ask === 'meaning' ? wqClip(it.txt[i], 70) : it.txt[i]) + '</span></button>';
+            return '<button class="' + cls + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '>' + wqNo(i) + '<span>' + (it.ask === 'meaning' ? meanHtml(wqClip(it.txt[i], 70)) : escapeHtml(it.txt[i])) + '</span></button>';
         }).join('');
         body.innerHTML = '<div class="wq-card">' +
             '<div class="wq-dir">' + (it.toWord ? 'この意味の言葉は？' : it.ask === 'reading' ? 'この言葉の読み方は？' : 'この言葉の意味は？') + '</div>' +
-            '<div class="wq-prompt ' + (it.toWord ? 'meaning' : 'word') + '">' + escapeHtml(it.toWord ? wqClip(quizNote(e), 120) : e.word) + '</div>' +
+            '<div class="wq-prompt ' + (it.toWord ? 'meaning' : 'word') + '">' + (it.toWord ? meanHtml(wqClip(quizNote(e), 120)) : escapeHtml(e.word)) + '</div>' +
             '<div class="wq-opts">' + opts + '</div>' +
             (done ? wqAfterHtml(e) : '') +
             '</div>' + (done ? '<div class="flash-actions"><button class="flash-know" id="wq-next">' + (wq.pos + 1 < wq.items.length ? '次へ' : '結果を見る') + '</button></div>' : '');
@@ -8703,7 +8712,7 @@
             var k = (side === 'L' ? wq.left : wq.right).indexOf(e);
             return '<button class="wq-tile' + (side === 'L' ? ' word' : '') + (wq.done[e.id] ? ' done' : '') + (String(justNow) === String(e.id) ? ' pop' : '') + (sel ? ' sel' : '') + (wq.enter ? ' enter' : '') + '"' +
                 (wq.enter ? ' style="animation-delay:' + (k * 45 + (side === 'R' ? 20 : 0)) + 'ms"' : '') + ' data-side="' + side + '" data-id="' + e.id + '"' + (wq.done[e.id] ? ' disabled' : '') + '>' +
-                '<span>' + escapeHtml(side === 'L' ? e.word : wq.opts && wq.opts.side === 'reading' ? toHiragana(e.reading) : wqBrief(quizNote(e), 46)) + '</span></button>';
+                '<span>' + (side === 'L' ? escapeHtml(e.word) : wq.opts && wq.opts.side === 'reading' ? escapeHtml(toHiragana(e.reading)) : meanHtml(wqBrief(quizNote(e), 46))) + '</span></button>';
         };
         var justNow = wq.just; wq.just = null;
         var reading = wq.opts && wq.opts.side === 'reading';
@@ -8713,7 +8722,7 @@
             '</div><div class="wq-hud">' + (wq.ta ? '<span class="ta-score">スコア <b>' + wq.score + '</b></span>' : '') + '<span>まちがい <b>' + wq.miss + '</b></span><span>コンボ <b>' + wq.combo + '</b></span>' +
             (wq.ta ? (function() { var left = wq.deadline - Date.now(); return '<span>⏳ <b id="wq-clock"' + (left <= 10000 ? ' class="low"' : '') + '>' + taClock(left) + '</b></span>'; })()
                 : '<span>⏱ <b id="wq-clock">' + wqClock(Date.now() - wq.start) + '</b></span>') + '</div></div>';
-        fitWords();
+        fitWords(); meanFit(body);
         body.querySelectorAll('.wq-tile').forEach(function(b) {
             b.addEventListener('click', function() {
                 if (!wq || wq.kind !== 'match' || wq.over) return;
@@ -8839,7 +8848,7 @@
         document.querySelector('#flash-view .flash-progress').textContent = wq.ta ? '第' + (wq.board + 1) + '面' : '';
         var face = function(c) {
             if (c.side === 'L') return '<span class="mem-w">' + escapeHtml(c.e.word) + '</span>';
-            return o.side === 'reading' ? '<span class="mem-r">' + escapeHtml(toHiragana(c.e.reading)) + '</span>' : '<span class="mem-m">' + escapeHtml(wqBrief(quizNote(c.e), 40)) + '</span>';
+            return o.side === 'reading' ? '<span class="mem-r">' + escapeHtml(toHiragana(c.e.reading)) + '</span>' : '<span class="mem-m">' + meanHtml(wqBrief(quizNote(c.e), 40)) + '</span>';
         };
         var rows = Math.ceil(cards.length / 4);
         body.innerHTML = '<div class="wq-card mem-wrap"><div class="mem-grid rows-' + rows + '">' + cards.map(function(c, i) {
@@ -8850,7 +8859,7 @@
                 '<span>コンボ <b id="mem-combo">' + wq.combo + '</b></span>' +
                 (wq.ta ? '<span>⏳ <b id="wq-clock"' + (memLeft() <= 10000 ? ' class="low"' : '') + '>' + taClock(memLeft()) + '</b></span>' : '<span>⏱ <b id="wq-clock">0:00</b></span>') + '</div>' +
             (o.peek ? '<div class="wq-note" id="mem-peek">よく見て覚えてください…</div>' : '') + '</div>';
-        fitWords();
+        fitWords(); meanFit(body);
         var els = body.querySelectorAll('.mem-card');
         var go = function() {
             if (!wq || wq.kind !== 'memory' || wq.over) return;
@@ -9103,7 +9112,7 @@
         var html = '<div class="wq-card cloze-card">' +
             (label ? '<div class="wq-dir">' + escapeHtml(label) + '</div>' : '') +
             '<div class="cloze-sentence">' + clozeSentence(it, done, done && a.right) + (done ? '<button class="wq-say" data-s="1" aria-label="文を聞く">' + VP_ICON + '</button>' : '') + '</div>' +
-            (!done && hint === 'meaning' && quizNote(e) ? '<div class="cloze-hint"><small>意味</small>' + escapeHtml(wqClip(quizNote(e), 90)) + '</div>' : '');
+            (!done && hint === 'meaning' && quizNote(e) ? '<div class="cloze-hint"><small>意味</small>' + meanHtml(wqClip(quizNote(e), 90)) + '</div>' : '');
         if (it.opts) {
             html += '<div class="wq-opts">' + it.opts.map(function(x, i) {
                 var cls = 'wq-opt word';
@@ -9303,7 +9312,7 @@
             return '<div class="word-item" data-id="' + e.id + '">' +
                 '<div class="word-item-word"><span class="word-item-no" aria-hidden="true">' + (i + 1) + '</span>' + entryWordHtml(e) + wordTypeHtml(e) + '<button class="word-item-speak" aria-label="「' + escapeHtml(e.word) + '」を読み上げ" title="読み上げ">' + VP_ICON + '</button>' + (isLearned(e) ? '<span class="word-learned" title="カードで3回続けて覚えた">覚えた</span>' : '') + '</div>' +
                 dictFormHtml(e, 'word-item-dict') +
-                '<div class="word-item-meaning' + (meaningText(e) ? '' : ' empty') + '">' + (meaningText(e) ? escapeHtml(meaningText(e)) : 'タップして意味・メモを追加') + '</div>' +
+                '<div class="word-item-meaning' + (meaningText(e) ? '' : ' empty') + '">' + (meaningText(e) ? meanHtml(meaningText(e)) : 'タップして意味・メモを追加') + '</div>' +
                 '<div class="word-item-def' + (e.writeDef ? '' : ' empty') + '">' + (e.writeDef ? '<b>書く練習</b>' + escapeHtml(e.writeDef) : PEN_ICON + 'タップして書く練習の定義を追加') + '</div>' +
                 (e.context ? '<div class="word-item-context">' + highlightIn(e.context, e.word) + (e.ctxTr ? '<div class="word-item-tr">' + escapeHtml(e.ctxTr) + '</div>' : '') + '</div>' : '') +
                 '<div class="word-item-meta"><span>' + (textbookLabel(e.qid) ? '<b class="word-item-qnum">' + escapeHtml(textbookLabel(e.qid)) + '</b>' : escapeHtml(e.source || '')) + (e.qid || e.source ? '・' : '') + d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() + '</span>' +
