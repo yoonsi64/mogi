@@ -1544,10 +1544,10 @@
         .flash-close { width: 40px; height: 40px; border: 1px solid var(--border-light); background: var(--surface); font-size: 1.1rem; color: var(--text-main); border-radius: 4px; }
         .flash-names { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
         .flash-title { font-weight: bold; line-height: 1.35; }
-        .flash-scope { display: flex; gap: 6px; font-size: 0.72rem; line-height: 1.4; color: var(--text-sub); }          /* the word book gives way first, the unit stays readable */
+        .flash-scope { display: flex; font-size: 0.72rem; line-height: 1.4; color: var(--text-sub); }          /* the word book gives way first, the unit stays readable */
         .flash-scope > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .fs-deck { flex: 0 1 auto; min-width: 3em; }
-        .fs-unit { flex: 0 0 auto; max-width: 62%; color: var(--text-main); }
+        .fs-deck { flex: 0 1 auto; min-width: 0; }
+        .fs-unit { flex: 0 0 auto; max-width: 70%; font-weight: normal; }
         .flash-progress { font-size: 0.85rem; color: var(--text-sub); font-weight: bold; }
         .flash-body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
         .flash-card { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px 20px; border: 1px solid var(--border-light); border-radius: 4px; background: var(--surface); box-shadow: var(--shadow); text-align: center; overflow-y: auto; cursor: pointer; }
@@ -1565,7 +1565,6 @@
         .flash-stamp.good { left: 16px; color: #3d6b4c; transform: rotate(-12deg); }
         html.dark .flash-stamp.good { color: #8cc29d; } html.dark .flash-stamp.again { color: #e58f88; }
         .flash-stamp.again { right: 16px; color: #a23b36; transform: rotate(12deg); }
-        .flash-swipe-hint { position: absolute; left: 16px; right: 16px; bottom: 11px; display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-sub); opacity: .7; pointer-events: none; }
         @media (prefers-reduced-motion: reduce) { .flash-card:not(.write-card), .flash-card.settle, .flash-card.fly { transition: none; } }
         .flash-source { position: absolute; top: 12px; left: 16px; font-size: 0.72rem; color: var(--text-sub); font-weight: bold; }
         .flash-word { font-family: var(--reading-font); font-size: 2.6rem; font-weight: bold; line-height: 1.6; }
@@ -2008,10 +2007,10 @@
         .flash-view .srs-btn.g2 { background: #5a626b; color: #fff; }
         .flash-view .srs-btn.g3 { background: #3d6b4c; color: #fff; }
         .flash-view .srs-btn.g4 { background: #24507f; color: #fff; }
-        .fc-n { margin-left: 9px; font-size: 0.95rem; font-weight: bold; font-variant-numeric: tabular-nums; }
-        .fc-n.fresh { color: #1e5fc4; } .fc-n.learn { color: #c62828; } .fc-n.review { color: #2e7d32; }
-        html.dark .fc-n.fresh { color: #7fb0ff; } html.dark .fc-n.learn { color: #ff8a80; } html.dark .fc-n.review { color: #81c784; }
-        .fc-n.cur { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+        .flash-progress:has(.fc-n) { display: flex; gap: 12px; margin-left: 2px; }
+        .fc-n { --n: #1e5fc4; position: relative; display: grid; justify-items: center; gap: 1px; padding-bottom: 5px; font: normal 1.1rem/1.15 var(--mincho); font-variant-numeric: lining-nums tabular-nums; color: var(--n); } .fc-n small { font: normal .66rem/1.3 var(--sans); color: var(--text-sub); white-space: nowrap; }
+        .fc-n.learn { --n: #c62828; } .fc-n.review { --n: #2e7d32; } html.dark .fc-n.fresh { --n: #7fb0ff; } html.dark .fc-n.learn { --n: #ff8a80; } html.dark .fc-n.review { --n: #81c784; }
+        .fc-n.cur { font-weight: 700; } .fc-n.cur small { font-weight: bold; color: var(--n); } .fc-n.cur::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 1px; background: var(--n); }
         #wordlist-view.deck-on .word-item-delete, #wordlist-view.deck-on #wordlist-export { display: none; }
         .word-item-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem; color: #999; font-weight: bold; gap: 8px; }
         .word-item-open { background: none; border: 1px solid var(--border-light); color: var(--active-blue); font-size: 0.75rem; font-weight: bold; padding: 4px 8px; white-space: nowrap; flex-shrink: 0; }
@@ -5405,7 +5404,7 @@ html.dark .practice-btn, html.dark .check-btn, html.dark .reset-btn, html.dark #
 .flash-view .flash-actions { flex: none; gap: 0; margin: auto -16px 0; padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--kei); background: var(--bg-paper); }
 .flash-actions:empty { display: none !important; }
 .flash-actions .flash-reveal, .flash-actions .flash-know, .flash-actions .flash-again { border: 0; border-radius: 0; background: none; } .flash-view .flash-actions button + button { border-left: 1px solid var(--kei); }
-.flash-view .srs-btns { min-height: 62px; border-radius: 0; box-shadow: none; }
+.flash-view .srs-btns, .flash-view .flash-actions .flash-reveal { height: 65px; min-height: 0; border-radius: 0; box-shadow: none; }          /* (one height: the card keeps its size when it turns) */
 .flash-view .srs-btn { gap: 3px; padding: 10px 2px 11px; background: none; color: var(--g); font: bold 1.06rem/1.3 var(--mincho); letter-spacing: .02em; } .flash-view .srs-btn + .srs-btn { border-left: 1px solid var(--kei); }
 .flash-view .srs-btn small { font: normal .74rem/1.2 var(--sans); color: var(--text-sub); letter-spacing: 0; }
 .flash-view .srs-btn.g1 { --g: #a23b36; background: none; color: var(--g); } .flash-view .srs-btn.g2 { --g: #5a626b; background: none; color: var(--g); } .flash-view .srs-btn.g3 { --g: #3d6b4c; background: none; color: var(--g); } .flash-view .srs-btn.g4 { --g: #24507f; background: none; color: var(--g); }
@@ -5425,10 +5424,10 @@ html.dark .flash-view.learn .flash-card::before { background-image: var(--ka-mat
 .cs-res svg, .wq-opt > svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 .cs-top .flash-speak { position: static; margin: 0 -10px 0 auto; }
 .cs-top .ka-furi { min-height: 44px; margin: 0 6px 0 auto; padding: 0; border: 0; background: none; font-size: .82rem; color: var(--text-sub); white-space: nowrap; } .cs-top .ka-furi.on { font-weight: bold; color: var(--ai); } .cs-top .ka-furi + .flash-speak { margin-left: 0; }
-.flash-context .fx-t, .flash-context .fx-t * { font-family: inherit; } .cs-s .flash-context.kf, .flash-card.anki .cs-s .flash-context.kf { line-height: 2.5; } .flash-context.kf .word-mark { line-height: 1.9; } html.no-furigana .flash-context.kf rt { display: revert; }
-.flash-card .flash-word, .flash-card.anki .flash-word { margin: clamp(20px, 6.4vh, 76px) 0 clamp(22px, 7vh, 80px); font-size: clamp(2.6rem, 12.4vw, 3.7rem); font-weight: 600; line-height: 1.45; text-align: center; }
+.flash-context .fx-t, .flash-context .fx-t * { font-family: inherit; } .cs-s .flash-context.kf, .flash-card.anki .cs-s .flash-context.kf { line-height: 2.4; } .flash-context.kf .word-mark { display: inline; line-height: inherit; } html.no-furigana .flash-context.kf rt { display: revert; }
+.flash-card .flash-word, .flash-card.anki .flash-word { margin: clamp(20px, 6.4vh, 76px) 0 0; font-size: clamp(2.6rem, 12.4vw, 3.7rem); font-weight: 600; line-height: 1.45; text-align: center; }
 .flash-card .flash-word { word-break: auto-phrase; } .flash-card .flash-word[style*="text-wrap"] { line-height: 1.85; }
-.write-card .flash-word { margin: 8px 0 20px; }
+.flash-card.write-card .flash-word { margin: 8px 0 0; } .fw-r { min-height: 1.6em; margin: -2px 0 clamp(14px, 5vh, 56px); font: normal 1.12rem/1.6 var(--reading-font, var(--mincho)); letter-spacing: .05em; text-align: center; text-wrap: balance; color: var(--text-sub); } .write-card .fw-r { margin-bottom: 14px; }
 .cs-s { position: relative; padding: 11px 0 14px; border-top: 1px solid var(--kei); } .cs-ask { margin-top: 4px; border-top: 0; }
 .cs-l { display: block; margin-bottom: 2px; font: bold .74rem/1.7 var(--sans); color: var(--text-sub); }
 .cs-s .flash-meaning, .flash-card.anki .flash-meaning { font-family: var(--reading-font, var(--mincho)); font-size: 1.22rem; font-weight: normal; line-height: 1.65; } .flash-meaning.empty { color: var(--text-sub); }
@@ -5440,7 +5439,7 @@ html.dark .flash-view.learn .flash-card::before { background-image: var(--ka-mat
 .flash-dict { margin: -14px 0 18px; }
 .flash-card .flash-source { position: static; margin-top: auto; padding-top: 14px; font-size: .72rem; font-weight: normal; line-height: 1.5; text-align: center; text-wrap: balance; color: var(--text-sub); } .flash-source span { display: inline-block; }
 .write-card .flash-hint { text-align: left; } .flash-card .flash-hint, .flash-card.anki .flash-hint { margin: 0; font-size: .8rem; line-height: 1.7; opacity: 1; } .flash-card.anki .flash-hint { text-align: center; }
-.flash-card > * { flex: none; } .flash-swipe-hint { position: static; margin-top: auto; padding-top: 10px; } .flash-source + .flash-swipe-hint { margin-top: 0; padding-top: 6px; } .flash-swipe-hint .go { margin: 0 0 0 6px; } .flash-swipe-hint span:first-child .go { margin: 0 6px 0 0; transform: scaleX(-1); }
+.flash-card > * { flex: none; } 
 /* writing: on a line */
 .flash-card .write-input { min-height: 0; margin: 14px 0 10px; padding: 6px 2px; border: 0; border-bottom: 2px solid var(--kei); border-radius: 0; background: none; font-family: var(--reading-font, var(--mincho)); font-size: 1.3rem; resize: none; }
 .flash-card .write-input:focus { outline: 0; border-bottom-color: var(--ai); } .write-input::placeholder { color: var(--text-sub); font-size: 1rem; opacity: .8; }
@@ -5522,3 +5521,5 @@ html.dark .flash-view .wq-result { border-color: var(--ka-line-d, var(--kei)); }
 .ka.kf .ka-why, .ka.kf .ka-wm, .ka.kf .ka-cd, .ka.kf .ka-ox, .ka.kf .ka-ow, .ka.kf .ka-bw, .ka.kf .ka-ba, .ka.kf .ka-j, .ka.kf .ka-w, .ka.kf .ka-ord, .ka.kf .ka-self, .ka.kf .ka-pat, .ka.kf .ka-gai, .ka.kf .ka-full, .ka.kf .ka-ex, .ka.kf .mx-ex, .ka.kf .gx-full, .ka.kf .gx-ext:not(.ka-cw, .ka-wd > b) { line-height: 2.15; }
 .ka.kf .kf-dup { display: none; } .ka.kf .ka-cw .gx-full { line-height: inherit; } .ka .ka-furi { min-width: 0; } .tutor .ka-furi, .tutor .ka-tools:not(:has(> :not(.ka-furi))) { display: none !important; }
 .ka.kf .ka-asm > li::before { line-height: 2.05; } .ka.kf .ka-bl.ok .ka-q { top: 16px; } .ka.kf .ka-bl > summary::after { top: 22px; } .ka.kf .gx-ex li::before { top: 17px; } .ka.kf-off .gx-ex li::before { top: 10px; }
+
+.flash-card .flash-hint { word-break: auto-phrase; text-wrap: balance; }

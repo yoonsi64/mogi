@@ -3411,12 +3411,12 @@
     // (data-em, data-pic), so that the name stays the name. The pictures stand in one sheet, nine to a row: the calendar with the days 1 to 31 (試験日 shows
     // its own day), then SET_PICS in this order; a new one goes at the end of both. The emoji of SET_EM is what a setting without a picture shows, and all
     // of them where the sheet cannot be had (no internet before it was ever seen)
-    var SET_SHEET = 'art/setpics-0447a70d.webp';
-    var SET_PICS = ('set-g-goal set-exam-start set-scores-open set-goal-value set-review-day set-rsgoal set-g-solve set-autonext set-timer set-explain set-tts set-vibrate set-rep-score set-g-cards set-srs-new set-srs-rev set-srs-ret set-srs-reset set-g-display set-size set-font set-option-font set-furigana set-stroke-style set-korean set-theme set-g-fun set-opening-onoff set-path-view set-omikuji-sound set-game-scene set-g-you set-nickname set-honorific backup-card gist-state backup-save backup-copy data-check-btn set-g-reset reset-progress reset-all-data set-g-credits dev-card set-opening dev-gallery dev-world dev-diff dev-level dev-explain dev-games dev-clock').split(' ');
+    var SET_SHEET = 'art/setpics-dd19c2e7.webp';
+    var SET_PICS = ('set-g-goal set-exam-start set-scores-open set-goal-value set-review-day set-rsgoal set-g-solve set-autonext set-timer set-explain set-tts set-vibrate set-rep-score set-g-cards set-srs-new set-srs-rev set-srs-ret set-srs-reset set-g-display set-size set-font set-option-font set-furigana set-stroke-style set-korean set-theme set-g-fun set-opening-onoff set-path-view set-omikuji-sound set-game-scene set-g-you set-nickname set-honorific backup-card gist-state backup-save backup-copy data-check-btn set-g-reset reset-progress reset-all-data set-g-credits dev-card set-opening dev-gallery dev-world dev-diff dev-level dev-explain dev-games dev-clock set-srs-order').split(' ');
     var SET_EM = {
         'set-g-goal': '🎯', 'set-exam-date': '📅', 'set-exam-start': '⏰', 'set-scores-open': '🏅', 'set-goal-value': '✅', 'set-review-day': '🔁', 'set-rsgoal': '📖',
         'set-g-solve': '✏️', 'set-autonext': '⏩', 'set-timer': '⏱️', 'set-explain': '💡', 'set-tts': '🗣️', 'set-vibrate': '📳', 'set-rep-score': '💯',
-        'set-g-cards': '🗂️', 'set-srs-new': '🌱', 'set-srs-rev': '🌳', 'set-srs-ret': '🧠', 'set-srs-reset': '🧹',
+        'set-g-cards': '🗂️', 'set-srs-new': '🌱', 'set-srs-rev': '🌳', 'set-srs-order': '🔀', 'set-srs-ret': '🧠', 'set-srs-reset': '🧹',
         'set-g-display': '👓', 'set-size': '🔠', 'set-font': '📄', 'set-option-font': '🔘', 'set-furigana': '🈂️', 'set-stroke-style': '🖌️', 'set-korean': '🇰🇷', 'set-theme': '🌗',
         'set-g-fun': '🎆', 'set-opening-onoff': '🌸', 'set-path-view': '🥾', 'set-omikuji-sound': '🔔', 'set-game-scene': '🗻',
         'set-g-you': '🙂', 'set-nickname': '🏷️', 'set-honorific': '🎀',
@@ -3616,6 +3616,7 @@
         markSeg('set-srs-new', String(getSetting('srsNewPerDay', 20)));
         markSeg('set-srs-rev', String(getSetting('srsMaxReviews', 200)));
         markSeg('set-srs-ret', String(srsRetention()));
+        markSeg('set-srs-order', getSetting('srsOrder', 'mix'));
         refreshReadingGoalSetting();
         document.getElementById('set-nickname').value = getSetting('nickname', '');
         markSeg('set-honorific', getSetting('honorific', 'さん'));
@@ -3677,6 +3678,9 @@
         document.querySelectorAll('#' + cfg[0] + ' button').forEach(function(b) {
             b.addEventListener('click', function() { setSetting(cfg[1], parseFloat(b.dataset.v)); markSeg(cfg[0], b.dataset.v); });
         });
+    });
+    document.querySelectorAll('#set-srs-order button').forEach(function(b) {
+        b.addEventListener('click', function() { setSetting('srsOrder', b.dataset.v); markSeg('set-srs-order', b.dataset.v); });
     });
     document.querySelectorAll('#set-korean button').forEach(function(b) {
         b.addEventListener('click', function() { setSetting('showKorean', b.dataset.v === 'on'); markSeg('set-korean', b.dataset.v); });
@@ -7152,7 +7156,14 @@
         fresh.sort(function(a, b) { return a.added - b.added; });
         var nNew = studyDay() ? Infinity : srsNewLeftToday(mode);      // a day picked on purpose: all of that day's new words
         fresh = fresh.slice(0, nNew === Infinity ? fresh.length : nNew);
-        return { learn: learn, review: review, fresh: fresh, all: learn.concat(review, fresh) };
+        return { learn: learn, review: review, fresh: fresh, all: learn.concat(srsOrdered(review, fresh)) };
+    }
+    // カードの順番 (設定): how the new cards stand among the reviews. 混ぜる: one after every two reviews, more often where there are more of them
+    function srsOrdered(R, N) {
+        var how = getSetting('srsOrder', 'mix'); if (how === 'after') return R.concat(N); if (how === 'before') return N.concat(R);
+        var out = [], j = 0, k = N.length ? Math.min(2, R.length / N.length) : 0;
+        N.forEach(function(e, i) { for (var to = Math.floor((i + 1) * k); j < to; j++) out.push(R[j]); out.push(e); });
+        return out.concat(R.slice(j));
     }
     var flash = null;
     // 意味を書く keeps its own schedule (wbox / wdue), so writing and the cards don't move each other's words on
@@ -7223,12 +7234,20 @@
     function studyScope() {
         var dk = deckById(activeDeck), bk = (dk && dk.book) || {}, sch = bk.schedule || [], d = deckDaySel().map(Number).sort(function(a, b) { return a - b; }), n = d.length;
         var nm = function(x) { return (sch[x - 1] && sch[x - 1].label) || x + (bk.unit || '日目'); }, th = n === 1 && sch[d[0] - 1] && sch[d[0] - 1].pos;
-        return { deck: dk ? dk.title : 'マイ単語帳', unit: !n ? 'すべて' : n === 1 ? nm(d[0]) + (th ? ' ' + th : '') : n > 2 && d[n - 1] - d[0] === n - 1 ? nm(d[0]) + '〜' + nm(d[n - 1]) :
+        return { deck: dk ? deckShort(dk) : 'マイ単語帳', unit: !n ? 'すべて' : n === 1 ? nm(d[0]) + (th ? ' ' + th : '') : n > 2 && d[n - 1] - d[0] === n - 1 ? nm(d[0]) + '〜' + nm(d[n - 1]) :
             n <= 3 ? d.map(nm).join('・') : d.slice(0, 2).map(nm).join('・') + ' ほか' + (n - 2) };
+    }
+    // a book's short name: what all its cards are said to come from begins with it (N1単語3000・1-1 肉親 1)
+    var deckShorts = {};
+    function deckShort(d) {
+        if (deckShorts[d.id]) return deckShorts[d.id];
+        var w = d.words, L = [w[0], w[w.length >> 1], w[w.length - 1]].map(function(x) { return String(x.source || '').split('・'); }), n = 0;
+        while (L.every(function(x) { return x.length > n + 1 && x[n] === L[0][n]; })) n++;
+        return (deckShorts[d.id] = n ? L[0].slice(0, n).join('・') : d.title);
     }
     function flashScope() {
         var v = document.getElementById('flash-view'), x = studyScope(); if (!v) return;
-        v.querySelector('.fs-deck').textContent = x.deck; v.querySelector('.fs-unit').textContent = x.unit;
+        v.querySelector('.fs-deck').textContent = x.deck; v.querySelector('.fs-unit').textContent = '・' + x.unit;
     }
     function startFlashcards(write) {
         if (write === true) { pickWriteDirection(); return; }
@@ -7267,7 +7286,7 @@
                 var w = wordList.find(function(x) { return x.id === id; }); if (!w) return;
                 var kd = srsKind(w); nQ[kd]++; if (i === 0) curQ = kd;
             });
-            prog.innerHTML = ['fresh', 'learn', 'review'].map(function(kd) { return '<span class="fc-n ' + kd + (kd === curQ ? ' cur' : '') + '">' + nQ[kd] + '</span>'; }).join('');
+            prog.innerHTML = ['fresh', 'learn', 'review'].map(function(kd) { return '<span class="fc-n ' + kd + (kd === curQ ? ' cur' : '') + '">' + nQ[kd] + '<small>' + { fresh: '新', learn: '学習', review: '復習' }[kd] + '</small></span>'; }).join('');
             prog.setAttribute('aria-label', '新' + nQ.fresh + '・学習' + nQ.learn + '・復習' + nQ.review);
         } else { prog.textContent = remaining > 0 ? '残り ' + remaining : ''; prog.removeAttribute('aria-label'); }
         if (remaining <= 0) {
@@ -7290,18 +7309,18 @@
         if (flash.write) { renderWriteCard(e, label, body); return; }
         body.innerHTML = '<div class="flash-card anki' + (flash.revealed ? ' revealed' : '') + '">' +
             cardTop(e, flash.revealed) +
-            '<div class="flash-word">' + (flash.revealed ? entryWordHtml(e) + wordTypeHtml(e) : escapeHtml(e.word)) + '</div>' +
+            '<div class="flash-word">' + escapeHtml(e.word) + (flash.revealed ? wordTypeHtml(e) : '') + '</div>' + cardReading(e, flash.revealed) +
             (flash.revealed ?
                 dictFormHtml(e, 'flash-dict') +
                 cardPart('意味', '<div class="flash-meaning' + (meaningText(e) ? '' : ' empty') + '">' + (meaningText(e) ? meanHtml(meaningText(e)) : '（意味・メモなし）') + '</div>') +
                 (e.context ? cardPart('例文', flashContextHtml(e)) : '')
                 : '<div class="flash-hint">読みと意味を思い出したら、カードをタップしてめくる</div>') +
             '<div class="flash-stamp good" aria-hidden="true">普通</div><div class="flash-stamp again" aria-hidden="true">もう一度</div>' +
-            cardFrom(label) + '<div class="flash-swipe-hint" aria-hidden="true"><span><i class="go"></i>もう一度</span><span>普通<i class="go"></i></span></div>' +
+            cardFrom(label) +
             '</div>' +
             '<div class="flash-actions">' + (flash.revealed ? srsButtonsHtml(e) : '<button class="flash-reveal">答えを見る</button>') + '</div>';
         var card = body.querySelector('.flash-card');
-        if (!flash.revealed) body.querySelector('.flash-word')._later = entryWordHtml(e) + wordTypeHtml(e);
+        if (!flash.revealed) body.querySelector('.flash-word')._later = escapeHtml(e.word) + wordTypeHtml(e);
         fitWords();
         if (flash.revealed) {
             body.querySelectorAll('.srs-btn').forEach(function(b) { b.addEventListener('click', function() { gradeCard(+b.dataset.g); }); });
@@ -7316,7 +7335,7 @@
     }
     // the card's sentence, and the button that reads it out: at the right, under that of the word, whatever the length of the sentence
     function flashContextHtml(e) {
-        return e.context ? '<div class="flash-context" data-id="' + escapeHtml(String(e.id)) + '"><span class="fx-t">' + highlightIn(e.context, e.word) + '</span><button class="flash-say" aria-label="例文を読み上げ">' + VP_ICON + '</button></div>' : '';
+        return e.context ? '<div class="flash-context" data-id="' + escapeHtml(String(e.id)) + '"><span class="fx-t">' + flashCtxOwn(e) + '</span><button class="flash-say" aria-label="例文を読み上げ">' + VP_ICON + '</button></div>' : '';
     }
     // ふりがな over the sentence (the switch in the card's first line: the one of the 解説 cards, kfOn). The word of the card has the card's own reading, in
     // an ending of its own too (名付ける: 名付けた); the rest is read as on the 解説 cards (kfPut). Called when a card is shown, the switch is pressed or the data has come
@@ -7324,27 +7343,43 @@
         document.querySelectorAll('#flash-view .flash-context').forEach(function(c) {
             var t = c.querySelector('.fx-t'), e = wordList.find(function(w) { return String(w.id) === c.dataset.id; }), on = kfOn(); if (!t || !e) return;
             if (on && !kfDict()) { kfLoad(); on = false; }
-            c.classList.toggle('kf', on); t.innerHTML = on ? flashCtxOwn(e) : highlightIn(e.context, e.word); if (!on) return;
+            c.classList.toggle('kf', on); t.innerHTML = flashCtxOwn(e, on); if (!on) return;
             kfPut(t); splitGroupRubyIn(t);
         });
     }
-    function flashCtxOwn(e) {
-        var s = String(e.context), w = String(e.word || ''), K = /[\u3400-\u9fff々]/, i = s.indexOf(w), d, n = 0, out = '', free = function(a, b) { return !(K.test(s[a]) && K.test(s[a - 1] || '')) && !(K.test(s[b - 1]) && K.test(s[b] || '')); };
-        if (!w || !/^[ぁ-んァ-ヶー]+$/.test(e.reading || '') || !hasKanji(w) || i >= 0 && !free(i, i + w.length)) return highlightIn(s, w);
-        if (i >= 0) return escapeHtml(s.slice(0, i)) + '<mark class="word-mark">' + entryWordHtml(e) + '</mark>' + escapeHtml(s.slice(i + w.length));
-        // another ending: as much of the word as stands there. One kanji alone only before an ending of the word (懐いた of 懐く; 出した is not of 出る); 来る, 行く: as ever
-        var b = w.replace(/[ぁ-ん]$/, ''), m = b.length, fl = { く: 'かきけこい', ぐ: 'がぎげごい', す: 'さしせそ', つ: 'たちてとっ', ぬ: 'なにねのん', ぶ: 'ばびべぼん', む: 'まみめもん', う: 'わいえおっ', る: 'らりれろったてなまよ', い: 'くかけさそ' }[w.slice(-1)];
-        if (/[来行][るく]$/.test(w)) return escapeHtml(s);
-        if (m === 1) { for (i = -1; (i = s.indexOf(b, i + 1)) >= 0 && !(free(i, i + 1) && fl && s[i + 1] && fl.indexOf(s[i + 1]) >= 0);); if (i < 0 || w.length !== 2) return escapeHtml(s); }
-        else while (m > 1 && ((i = s.indexOf(b.slice(0, m))) < 0 || !free(i, i + m))) { if (K.test(b[m - 1])) return escapeHtml(s); m--; }
-        if (i < 0 || m < 2 && b.length > 1) return escapeHtml(s);
-        d = document.createElement('div'); d.innerHTML = entryWordHtml(e);
-        [].some.call(d.childNodes, function(x) {          // the pieces of the word, as far as they go
-            var t = x.nodeType === 1 ? [].map.call(x.childNodes, function(y) { return y.nodeName === 'RT' ? '' : y.textContent; }).join('') : x.textContent;
-            if (x.nodeType === 1 && n + t.length <= m) { out += x.outerHTML; n += t.length; } else { var k = Math.min(t.length, m - n); out += escapeHtml(t.slice(0, k)); n += k; }
-            return n >= m;
-        });
-        return escapeHtml(s.slice(0, i)) + out + escapeHtml(s.slice(i + m));
+    // where the word stands in the sentence: [from, to, to with its ending], the piece in the middle being as much of the word as is written as in the word.
+    // One kanji alone counts only before an ending of the word (懐いた of 懐く; 出した is not of 出る). own: not inside a longer word (人々, 株式市場)
+    var CTX_FL = { く: 'かきけこい', ぐ: 'がぎげごい', す: 'さしせそ', つ: 'たちてとっ', ぬ: 'なにねのん', ぶ: 'ばびべぼん', む: 'まみめもん', う: 'わいえおっ', る: 'らりれろったてなまよ', い: 'くかけさそ', な: 'にでだ' };
+    var CTX_END = /^(?:ませんでした|ませんか|ません|ましょう|ました|まして|ます|なかった|なければ|なくて|なくな|なく|ない|ず|かった|ければ|くない|くて|く|さ|そう|たかった|たい|たく|たら|たり|て(?:い(?:ない|なかった|ました|ます|る|た|て|く)?)?|た|だら|だり|で(?:い(?:ない|なかった|ました|ます|る|た|て|く)?)?|だ|れば|ば|よう|ろ|う|る)/;
+    function flashCtxAt(s, w) {
+        var K = /[\u3400-\u9fff々]/, i = s.indexOf(w), free = function(a, b) { return !(K.test(s[a]) && K.test(s[a - 1] || '')) && !(K.test(s[b - 1]) && K.test(s[b] || '')); };
+        if (!w) return null; if (i >= 0) return { at: [i, i + w.length, i + w.length], own: free(i, i + w.length) };
+        if (!K.test(w) || /[来行][るく]$/.test(w)) return null;
+        var sr = /[\u3400-\u9fffァ-ヶーをくに](?:する|な)$/.exec(w), b = sr ? w.slice(0, sr.index + 1) : w.replace(/[ぁ-ん]$/, ''), m = b.length, last = w.slice(-1), fl = sr ? (last === 'な' ? 'にでだ' : 'しすせさ') : CTX_FL[last];
+        if (m === 1 || sr) { for (i = -1; (i = s.indexOf(b, i + 1)) >= 0 && !(free(i, i + m) && fl && s[i + m] && fl.indexOf(s[i + m]) >= 0);); if (i < 0 || m === 1 && !sr && w.length !== 2) return null; }
+        else while (m > 1 && ((i = s.indexOf(b.slice(0, m))) < 0 || !free(i, i + m))) { if (K.test(b[m - 1])) return null; m--; }
+        if (i < 0 || m < 2 && b.length > 1) return null;
+        // the ending: one kana of the verb's own row, a れ or せ (される, させる), then a common ending
+        var z = i + m, t = s.slice(z), q = 0, x;
+        if (fl && t && m === b.length && fl.indexOf(t[0]) >= 0 && !(last === 'る' && /[たてなまよ]/.test(t[0]))) q = 1;
+        if ((x = /^(?:られ|させられ|させ|され|れ|せ)(?=[たてなまずばるよぬ])/.exec(t.slice(q)))) q += x[0].length;
+        if ((x = CTX_END.exec(t.slice(q)))) q += x[0].length;
+        if (sr && (x = /^す[っらりろ](?:て|た|ない|ます)?/.exec(t))) q = x[0].length;          // 揺する: 揺すって
+        return { at: [i, i + m, z + q], own: true };
+    }
+    function flashCtxOwn(e, on) {
+        var s = String(e.context), w = String(e.word || ''), f = flashCtxAt(s, w); if (!f) return escapeHtml(s);
+        var a = f.at, n = 0, out = '', d, m = a[1] - a[0], mid = escapeHtml(s.slice(a[0], a[1]));
+        if (on && f.own && /^[ぁ-んァ-ヶー]+$/.test(e.reading || '') && hasKanji(w)) {          // the card's own reading over it, as far as the word goes
+            d = document.createElement('div'); d.innerHTML = entryWordHtml(e);
+            [].some.call(d.childNodes, function(x) {
+                var t = x.nodeType === 1 ? [].map.call(x.childNodes, function(y) { return y.nodeName === 'RT' ? '' : y.textContent; }).join('') : x.textContent;
+                if (x.nodeType === 1 && n + t.length <= m) { out += x.outerHTML; n += t.length; } else { var k = Math.min(t.length, m - n); out += escapeHtml(t.slice(0, k)); n += k; }
+                return n >= m;
+            });
+            mid = out;
+        }
+        return escapeHtml(s.slice(0, a[0])) + '<mark class="word-mark">' + mid + escapeHtml(s.slice(a[1], a[2])) + '</mark>' + escapeHtml(s.slice(a[2]));
     }
     // (the word in it is said by the reading of the card, but not inside a longer word: 人々, 株式市場)
     function flashSayHtml(e) {
@@ -7533,7 +7568,7 @@
         var lastKey = toWord ? 'wroteWord' : 'wrote';
         body.innerHTML = '<div class="flash-card write-card revealed">' +
             cardTop(e, true, toWord ? cardRes(right) : '') +
-            '<div class="flash-word">' + entryWordHtml(e) + '</div>' + dictFormHtml(e, 'flash-dict') +
+            '<div class="flash-word">' + escapeHtml(e.word) + '</div>' + cardReading(e, true) + dictFormHtml(e, 'flash-dict') +
             cardPart('あなたの答え', '<div class="cs-t' + (mine ? '' : ' empty') + '">' + (mine ? escapeHtml(mine) : '（空欄）') + '</div>', toWord ? (right ? 'mine ok' : 'mine ng') : 'mine') +
             cardPart(writeDefLabel(e), '<div class="flash-meaning">' + meanHtml(writeDefOf(e)) + '</div>') +
             (meaningText(e) && meaningText(e) !== writeDefOf(e) ? cardPart('単語帳の意味', '<div class="flash-meaning">' + meanHtml(meaningText(e)) + '</div>') : '') +
@@ -7555,6 +7590,10 @@
     // A card of カードで復習 and 書いて覚える. At its head what it is (or how it went) and the voice; at its foot where the word comes from (it breaks after ・)
     function cardTop(e, say, res) {
         return '<div class="cs-top">' + (res || srsKindHtml(e)) + (say && e.context && hasKanji(e.context) ? kfBtn() : '') + (say ? '<button class="flash-speak" aria-label="読み上げ">' + VP_ICON + '</button>' : '') + '</div>';
+    }
+    function cardReading(e, say) {
+        var rd = String(e.reading || ''); if (!rd && e.furigana) rd = (parseBracketFurigana(e.furigana) || {}).reading || '';
+        return '<div class="fw-r">' + (say && hasKanji(e.word) ? escapeHtml(rd) : '') + '</div>';
     }
     function cardFrom(label) { return label ? '<div class="flash-source">' + label.split('・').map(function(p, i, a) { return '<span>' + escapeHtml(p + (i < a.length - 1 ? '・' : '')) + '</span>'; }).join('<wbr>') + '</div>' : ''; }
     function cardRes(ok) { return '<span class="cs-res ' + (ok ? 'ok' : 'ng') + '" role="status">' + (ok ? KA_OK : KA_NG) + '<span>' + (ok ? '正解' : '不正解') + '</span></span>'; }
