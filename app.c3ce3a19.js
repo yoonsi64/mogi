@@ -411,7 +411,7 @@
             else { e.reading = localReading(word, ctx, q); e.readingChecked = !!e.reading || !hasKanji(word); }
             if (ctx) e.context = ctx;
             list.push(e);
-            showToast('「' + word + '」を単語帳に入れました');
+            showToast('「' + word + '」を単語帳に追加しました');
         }
         if (activeDeck) { try { localStorage.setItem('jlptWordList', JSON.stringify(myWordList)); } catch (err) {} }
         else saveWordList();
@@ -950,21 +950,21 @@
         'garden:shika': ['秋の朝や夕方、もみじのそばに現れます', '秋の朝夕、もみじが色づくころに…'],
         'garden:sagi': ['夏の朝や昼、池の浅瀬をゆっくり歩きます', '夏の明るいうちに、池の浅いところを見ていると…'],
         'garden:mejiro': ['春の晴れた朝や昼、桜の花の蜜を吸いに来ます', '春の晴れた日、桜の花のあいだに…'],
-        'garden:uguisu': ['春の朝から夕方まで、ツツジの茂みにちらりと姿を見せます', '春、茂みの奥から聞こえる声の主は…'],
+        'garden:uguisu': ['春の朝から夕方、つつじの茂みにちらりと姿を見せます', '春、茂みの奥から聞こえる声の主は…'],
         'garden:hotaru': ['6月から7月の雨のない夜、池のほとりを舞います。めったに見られません', '初夏の雨のない夜、池のほとりに小さな光が…'],
         'garden:tsuru': ['冬の朝、雪の庭にまれに舞い降ります。とてもめずらしいお客さんです', '冬の朝早く、雪の庭を見ていると、いつか…'],
         'town:shironeko': ['一年じゅう、朝から夕方まで。商家の屋根の上を歩きます', '朝から夕方、商家の屋根の上を見上げて…'],
         'town:mikeneko': ['一年じゅう、朝や昼に。茶屋の縁台で昼寝をしています', 'のんびりした昼下がり、茶屋の縁台に…'],
         'town:kitsune': ['一年じゅう、夕方や夜に。祠のそばにそっと現れます', '日が暮れたら、祠のあたりを見て…'],
-        'town:shirasagi': ['夏の朝から夕方まで、青田に舞い降ります', '夏、青々とした田んぼを見ていると…'],
-        'town:tancho': ['冬の朝や昼、雪の田んぼにまれに舞い降ります。めったに見られません', '冬の明るいうちに、雪の田んぼで、いつか…'],
+        'town:shirasagi': ['夏の朝から夕方、青田に舞い降ります', '夏、青々とした田んぼを見ていると…'],
+        'town:tancho': ['冬の朝や昼、ごくまれに、雪の田んぼに舞い降ります', '冬の明るいうちに、雪の田んぼで、いつか…'],
         'town:tsubame': ['春の朝や昼、川面すれすれに飛び、軒先にとまります', '春の明るいうちに、川の上や軒先を見ていると…'],
         'town:shika': ['一年じゅう、朝から夕方まで。寺の木立から現れます', '寺の木立のあたりを、静かに見守っていると…'],
         'town:usagi': ['冬の朝から夕方まで、雪の野原を跳ねていきます', '冬、雪の野原に小さな足あとが…'],
         'town:kawasemi': ['春から秋の朝や昼、川面を青い光のように横切ります', '春から秋の明るいうちに、川の杭のあたりを…'],
         'town:tanuki': ['春から秋の夜、夜道をとことこ歩きます', '暖かい季節の夜、通りを見ていると…'],
-        'town:nishikigoi': ['春から秋の朝から夕方まで、石橋の近くの川で高く跳ねます', '春から秋、石橋のあたりの川面を見ていると…'],
-        'town:inu': ['一年じゅう、朝から夕方まで。通りや橋をとことこ駆けていきます', '朝から夕方、にぎやかな通りを見ていると…']
+        'town:nishikigoi': ['春から秋、朝から夕方まで、橋の近くの川で高く跳ねます', '春から秋、橋のあたりの川面を見ていると…'],
+        'town:inu': ['一年じゅう、朝から夕方まで。通りや橋を軽やかに駆けていきます', '朝から夕方、にぎやかな通りを見ていると…']
     };
     function rareText(w, r, hint) {
         var t = RARE_TEXT[w + ':' + r.id];
@@ -1132,7 +1132,7 @@
             if (!t) return '<div class="zk-card locked" data-id="' + escapeHtml(r.id) + '">' + rarePicTag(w, r.id, true) + '<b>？？？</b><small>' + escapeHtml(rareText(w, r, true)) + '</small></div>';
             var d = new Date(t), c = Math.max(1, (counts[k] || 0));
             return '<div class="zk-card' + (GD.zkNew && GD.zkNew[k] ? ' new' : '') + '" data-id="' + escapeHtml(r.id) + '">' + rarePicTag(w, r.id, false) +
-                '<b>' + escapeHtml(r.name) + '</b><span class="zk-meta">' + (d.getFullYear() !== now.getFullYear() ? d.getFullYear() + '年' : '') + (d.getMonth() + 1) + '月' + d.getDate() + '日に出会った・' + c + '回</span>' +
+                '<b>' + escapeHtml(r.name) + '</b><span class="zk-meta">' + (d.getFullYear() !== now.getFullYear() ? d.getFullYear() + '年' : '') + (d.getMonth() + 1) + '月' + d.getDate() + '日に初めて・全' + c + '回</span>' +
                 '<small>' + escapeHtml(rareText(w, r, false)) + '</small></div>';
         }).join('');
         el.querySelector('.zk-main').scrollTop = 0;
@@ -1204,14 +1204,14 @@
             GD.shown = s.stage + s.season + s.light + s.event + s.weather;
             setTimeout(function() { GD.revealing = false; }, 2800);
         }, 400);
-        showToast(gdWorld().title + '：' + gdLabel(s.stages[s.stage]) + 'ができました');
+        showToast(gdWorld().title + '：' + s.stages[s.stage].desc, 4500);
     }
     // while studying: a quiet note when the garden grows (the reveal waits for the home screen)
     function gardenNoteGrowth(beforeMin, afterMin) {
         var E = gdEngine();
         if (!E) return;
         var a = E.stageFor(beforeMin), b = E.stageFor(afterMin);
-        if (b > a) showToast('🌱 ' + gdWorld().title + '：' + gdLabel(E.STAGES[b]) + 'ができました');
+        if (b > a) showToast('🌱 ' + gdWorld().title + '：' + E.STAGES[b].desc, 4500);
     }
     // the animation rests whenever the card is not on screen (another page, a reading or quiz on top, the full view)
     setInterval(function() {
@@ -1446,7 +1446,7 @@
         GD.preview = null;
         if (!localStorage.getItem(gdWorld().seen)) localStorage.setItem(gdWorld().seen, String(gdState().stage));
         gdMountView(true); gdRenderView(); gdSkySwitch(); fullSwitch();
-        showToast('これからの学習時間で' + gdWorld().title.slice(2) + 'が育ちます');
+        showToast('これから学習した時間で、' + gdWorld().k + 'が育ちます');
         return true;
     }
     function gdSkySwitch() { // the sky view follows a change of world without closing: the same sky, the other world dissolving in
@@ -1477,7 +1477,7 @@
         ws.hidden = !window.MogiTown || !window.MogiGarden;
         ws.querySelectorAll('button').forEach(function(b) { b.classList.toggle('active', b.dataset.w === (dev ? gdViewWorld() : worldActive())); });
         GD.view.querySelector('.gd-info').innerHTML = gdInfoHtml(s, shown, dev) +
-            (dev ? '' : '<div class="gd-today">今日 ' + gdFmt(s.today) + '　問題・読解・模試・単語帳のゲーム・文型や文字・語彙のクイズを開いて手を動かしている時間だけを数えます。' +
+            (dev ? '' : '<div class="gd-today">今日 ' + gdFmt(s.today) + '　問題・読解・模擬試験・単語帳・クイズ・書き取りで手を動かしている時間と、集中モードの時間を数えます。' +
             (window.MogiTown ? '育つのは選んでいる方だけです（上の「庭・町」で切り替え。もう一方はそのまま残ります）。' : '') + '</div>');
         GD.view.querySelector('.gd-back').hidden = dev || GD.preview == null;
         // only what has been reached is shown; the stages still to come are ？？？ with the time they need
@@ -1641,7 +1641,7 @@
         if (ctrl && ctrl.hoouBusy && ctrl.hoouBusy()) { showToast('鳳凰はいま町に来ています'); return; }
         if (!f.charged) {
             var p = featherPower(featherRec()), h = Math.max(0, (FEATHER_SEC - p.sec) / 3600), q = Math.max(0, FEATHER_Q - p.q);
-            showToast('金の羽は力をためています。あと ' + (Math.ceil(h * 10) / 10) + '時間の学習か ' + q + '問で満ちます', 4500); return;
+            showToast('金の羽は力をためています。あと ' + (Math.ceil(h * 10) / 10) + '時間の学習か、' + q + '問の解答で満ちます', 4500); return;
         }
         var ok = false; try { ok = !!(ctrl && ctrl.summonHoou && ctrl.summonHoou(true)); } catch (e) { ok = false; }
         if (!ok) { showToast('鳳凰は五重塔が建ってから来ます', 3000); return; }
@@ -1770,7 +1770,7 @@
             el.innerHTML = '<div class="gf-scene"></div><div class="gf-shade"></div>' +
                 '<div class="gf-ui"><div class="gf-phase"></div><div class="gf-time"></div><div class="gf-sub"></div>' +
                 '<div class="gf-plans"></div>' +
-                '<div class="gf-btns"><button class="gf-go">はじめる</button><button class="gf-pause" hidden>一時停止</button><button class="gf-stop">終わる</button></div></div>';
+                '<div class="gf-btns"><button class="gf-go">始める</button><button class="gf-pause" hidden>一時停止</button><button class="gf-stop">終わる</button></div></div>';
             document.body.appendChild(el);
             GD.focus = { el: el };
             el.querySelector('.gf-plans').innerHTML = FOCUS_PLANS.map(function(p, i) { return '<button data-i="' + i + '">' + p[2] + '</button>'; }).join('');
@@ -1859,8 +1859,8 @@
         }
         el.querySelector('.gf-time').textContent = t;
         el.querySelector('.gf-phase').textContent = !f.running ? gdWorld(f.world).title + '・集中モード' : f.paused ? '一時停止中' : f.phase === 'work' ? '集中' : '休憩';
-        el.querySelector('.gf-sub').textContent = !f.running ? '紙の教材で勉強するときにも。集中した時間は学習時間に加わります。' :
-            '今日の学習 ' + gdFmt(Math.floor((studyTotals().days[getTodayDateString()] || 0) / 60)) + (f.worked ? '　・この集中 ' + f.worked + '分' : '');
+        el.querySelector('.gf-sub').textContent = !f.running ? '紙の教材で勉強するときにも使えます。集中した時間の分も、庭や町が育ちます。' :
+            '今日の学習 ' + gdFmt(Math.floor((studyTotals().days[getTodayDateString()] || 0) / 60)) + (f.worked ? '　・今回の集中 ' + f.worked + '分' : '');
         el.querySelector('.gf-plans').hidden = f.running;
         el.querySelectorAll('.gf-plans button').forEach(function(b, i) { b.classList.toggle('active', i === (getSetting('focusPlan', 0) || 0)); });
         el.querySelector('.gf-go').hidden = f.running;
@@ -2028,7 +2028,7 @@
         f.el.classList.remove('active');
         if (!gardenOpen()) document.body.classList.remove('gd-on');
         if (window.MogiSound) { if (gardenOpen()) gdSoundUpdate(); else MogiSound.stop(true); }
-        if (mins > 0) showToast('おつかれさまでした。集中 ' + mins + '分');
+        if (mins > 0) showToast('お疲れさまでした。集中 ' + mins + '分');
         syncNavHistory();
         if (gardenOpen()) gdRenderView(); else if (onHomeNow()) showHomePlaceholder();
     }
@@ -2805,7 +2805,7 @@
                 if (!nDays) {
                     var shE = secHead(unitTitle(lib, w), lib.units[w - 1].sub);
                     weeksHtml += '<div class="week-row toc-empty"><div class="week-head">' + shE.title +
-                        '<span class="toc-page">未追加</span></div>' + shE.line + '</div>';
+                        '<span class="toc-page">未収録</span></div>' + shE.line + '</div>';
                     continue;
                 }
             }
@@ -3057,7 +3057,7 @@
     // the shelf shown and how many books it has, their order, 編集
     function libHeadHtml(shelves, shelf, cur) {
         var sh = shelves.filter(function(x) { return x[0] === shelf; })[0];
-        return pgHead(shelves.length > 1 ? pkBtn('lib-shelf', sh[1], '教材の種類') : sh[1], sh[2], pkBtn('lib-order', sortWords(LIB_SORTS, cur), '並び替え') +
+        return pgHead(shelves.length > 1 ? pkBtn('lib-shelf', sh[1], '教材の種類') : sh[1], sh[2], pkBtn('lib-order', sortWords(LIB_SORTS, cur), '並べ替え') +
             '<button class="pg-act" id="lib-edit" aria-pressed="' + libEditing + '">' + (libEditing ? '完了' : '編集') + '</button>') +
             (libEditing ? '<div class="lib-edit-note">≡ をドラッグして本の並びを変えると、それが「標準」の順になります。表紙のない本は「表紙」で柄を選べます。</div>' : '');
     }
@@ -3649,7 +3649,7 @@
     document.querySelectorAll('#set-omikuji-sound button').forEach(function(b) {
         b.addEventListener('click', function() { setSetting('omikujiSound', b.dataset.v === 'on'); markSeg('set-omikuji-sound', b.dataset.v); if (b.dataset.v === 'on') omkSound('bell', 0.8); });
     });
-    // スケジュールをリセット: back to new cards for one practice (or all of them)
+    // 復習の予定をリセット: back to new cards for one practice (or all of them)
     function resetSrs(modes) {
         var before = wordBegin();
         wordList.forEach(function(e) {
@@ -3661,15 +3661,15 @@
         });
         modes.forEach(function(m) { setSetting(srsK(m).newDay, null); });
         saveWordList();
-        wordCommit(before, 'スケジュールのリセット');
+        wordCommit(before, '復習の予定のリセット');
     }
     document.querySelectorAll('#set-srs-reset button').forEach(function(b) {
         b.addEventListener('click', function() {
             var v = b.dataset.v, modes = v === 'all' ? ['card', 'def', 'word'] : [v];
             var name = { card: 'カード', def: '意味を書く', word: '言葉を書く', all: 'すべての練習' }[v];
-            showConfirm('スケジュールをリセット', '「' + name + '」の記録を消して、' + wordList.length + '語すべてを新しいカードに戻します。\n単語・意味・定義は消えません。', 'リセットする', true, function() {
+            showConfirm('復習の予定をリセット', '「' + name + '」の記録を消して、' + wordList.length + '語すべてを新しいカードに戻します。\n単語・意味・定義は消えません。', 'リセットする', true, function() {
                 resetSrs(modes);
-                showToast('「' + name + '」のスケジュールをリセットしました');
+                showToast('「' + name + '」の復習の予定をリセットしました');
             });
         });
     });
@@ -3701,8 +3701,8 @@
         document.getElementById('set-rsgoal-value').textContent = cpm + '字/分';
         var rg = standardPaceRange();
         document.getElementById('rsgoal-note').textContent = cpm
-            ? 'すべての本の内容理解で、1分に' + cpm + '字のペースを目標にします。'
-            : 'すべての文章で最低' + READ_GOAL_FLOOR + '字/分（本番のJLPTの時間配分の目安）。本の目標解答時間から計算したペースのほうが速い場合は、そちらに合わせます' + (rg ? '（いまは約' + rg[0] + (rg[1] !== rg[0] ? '〜' + rg[1] : '') + '字/分）' : '') + '。';
+            ? 'すべての本の読解で、1分に' + cpm + '字のペースを目標にします。'
+            : 'すべての文章で、最低' + READ_GOAL_FLOOR + '字/分を目標にします（本番のJLPTの時間配分の目安）。本の目標解答時間から計算したペースのほうが速い場合は、そちらに合わせます' + (rg ? '（いまは約' + rg[0] + (rg[1] !== rg[0] ? '〜' + rg[1] : '') + '字/分）' : '') + '。';
     }
     function setReadingGoal(cpm) {
         setSetting('readingGoal', cpm ? Math.max(READ_GOAL_MIN, Math.min(READ_GOAL_MAX, cpm)) : 0);
@@ -3954,7 +3954,7 @@
     }
 
     resetProgressBtn.addEventListener('click', function() {
-        showConfirm('成績表をリセット', 'すべての解答が消去され、誤答ノートも空になります。\n（統計とブックマークは残ります）', 'リセットする', true, function() {
+        showConfirm('成績表をリセット', '成績表の解答がすべて削除され、誤答ノートも空になります。元には戻せません。\n（統計・ブックマーク・単語帳は残ります）', 'リセットする', true, function() {
             reportAnswers = {};
             localStorage.removeItem('jlptHeldScores');
             localStorage.removeItem('jlptDayTimer'); dayTimes = {}; timerRun = null;
@@ -4588,7 +4588,7 @@
             saveMyWords();
             if (!activeDeck && wordlistView && wordlistView.style.display === 'block') renderWordListItems();
             var got = [n.r && '読み' + n.r + '語', n.m && '意味' + n.m + '語', n.k && '韓国語' + n.k + '語', n.d && '辞書形' + n.d + '語'].filter(Boolean);
-            if (got.length && typeof showToast === 'function') showToast('単語帳に入れました：' + got.join('・'), 3500);
+            if (got.length && typeof showToast === 'function') showToast('単語帳の言葉に書き足しました：' + got.join('・'), 3500);
         }
         setTimeout(checkDictForms, 1500); setTimeout(fillMissingReadings, 0);
     }
@@ -4788,8 +4788,8 @@
     }
     function deckSortHtml() {
         var cur = deckSortGet();
-        return pgHead('単語帳', WORD_DECKS.length + '冊', pkBtn('wl-order', sortWords(DECK_SORTS, deckEditing ? 'std' : cur), '並び替え') +
-            '<button class="pg-act" id="wl-edit" aria-pressed="' + deckEditing + '">' + (deckEditing ? '完了' : '編集') + '</button><button class="pg-act" id="wl-close">もどる</button>') +
+        return pgHead('単語帳', WORD_DECKS.length + '冊', pkBtn('wl-order', sortWords(DECK_SORTS, deckEditing ? 'std' : cur), '並べ替え') +
+            '<button class="pg-act" id="wl-edit" aria-pressed="' + deckEditing + '">' + (deckEditing ? '完了' : '編集') + '</button><button class="pg-act" id="wl-close">戻る</button>') +
             (deckEditing ? '<div class="lib-edit-note">≡ をドラッグして単語帳の並びを変えると、それが「標準」の順になります。</div>' : '');
     }
     function deckSaveOrder(sh) {
@@ -5255,7 +5255,7 @@
         if (st.text) input.value = st.text.slice(st.start, st.end);
         var word = sheetWordAndReading().word;
         var existing = !st.editId && findWordEntry(word);
-        document.getElementById('word-sheet-title').textContent = st.editId ? '単語を編集' : (existing ? '単語帳に登録済み' : '単語帳に追加');
+        document.getElementById('word-sheet-title').textContent = st.editId ? '単語を編集' : (existing ? '単語帳に追加済み' : '単語帳に追加');
         // Editing from the 単語帳 saves by itself when the sheet closes: one 閉じる button, no キャンセル
         document.getElementById('word-sheet-save').textContent = st.editId ? '閉じる' : (existing ? '更新する' : '単語帳に追加');
         document.getElementById('word-sheet-cancel').hidden = !!st.editId;
@@ -6565,7 +6565,7 @@
         var input = document.getElementById('dict-paste-input');
         var fallback = function() {
             if (input) { input.focus(); input.select && input.select(); }
-            showToast('下の欄を長押しして「貼り付け」を選んでください', 3500);
+            showToast('貼り付け欄を長押しして「貼り付け」を選んでください', 3500);
         };
         if (!navigator.clipboard || !navigator.clipboard.readText) { fallback(); return; }
         try { window.focus(); } catch (e) {}
@@ -6765,7 +6765,7 @@
     // 実力チェック, 模擬試験: a word is not looked up or saved in the middle of it (the sheet shows its meaning); in the 見直し of a 模擬試験 it is
     function noWordHere(el) {
         if (!el.closest('.sp-pt') && !(el.closest('#mock-view') && !(mk && mk.s.done))) return false;
-        showToast('単語は保存できません');
+        showToast('試験中は単語を追加できません');
         return true;
     }
     function handleLongPress(x, y, target) {
@@ -7172,7 +7172,7 @@
     function studyDayTag() { return ''; }   // the chosen days are said once, under the shelf (範囲), so the buttons keep their size
     function wlScopeLabel() {
         if (shelf && shelf.el.isConnected && shelf.ids[shelf.at] === (activeDeck || '')) shelfSay(activeDeck || '');
-        var all = document.getElementById('wl-all-sub'); if (all) all.textContent = WORD_DECKS.length + '冊・並び替え';
+        var all = document.getElementById('wl-all-sub'); if (all) all.textContent = WORD_DECKS.length + '冊・並べ替え';
     }
     // the filter menu shows a multi-day pick as one extra option
     function syncDaySelect() {
@@ -7211,7 +7211,7 @@
             '<feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="11" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.6 2.95" result="sp"/><feComposite in="r" in2="sp" operator="in" result="s"/>' +
             '<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="17" result="p"/><feColorMatrix in="p" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.4 0.3" result="pr"/><feComposite in="s" in2="pr" operator="in"/></filter></svg>' +
             '<div class="flash-head"><button class="flash-close" aria-label="閉じる">✕</button>' +
-            '<span class="flash-names"><span class="flash-title">カードで復習</span><span class="flash-scope"><span class="fs-deck"></span><b class="fs-unit"></b></span></span><button class="flash-undo" hidden aria-label="ひとつ前の採点をやり直す">' + ANS_ICON + '<span>やり直す</span></button><span class="flash-progress"></span></div>' +
+            '<span class="flash-names"><span class="flash-title">カードで復習</span><span class="flash-scope"><span class="fs-deck"></span><b class="fs-unit"></b></span></span><button class="flash-undo" hidden aria-label="ひとつ前の採点を取り消す">' + ANS_ICON + '<span>やり直す</span></button><span class="flash-progress"></span></div>' +
             '<div class="flash-body"></div>';
         v.querySelector('.flash-close').addEventListener('click', closeFlashcards);
         v.querySelector('.flash-undo').addEventListener('click', flashUndo);
@@ -7269,18 +7269,18 @@
             });
             prog.innerHTML = ['fresh', 'learn', 'review'].map(function(kd) { return '<span class="fc-n ' + kd + (kd === curQ ? ' cur' : '') + '">' + nQ[kd] + '</span>'; }).join('');
             prog.setAttribute('aria-label', '新' + nQ.fresh + '・学習' + nQ.learn + '・復習' + nQ.review);
-        } else { prog.textContent = remaining > 0 ? 'のこり ' + remaining : ''; prog.removeAttribute('aria-label'); }
+        } else { prog.textContent = remaining > 0 ? '残り ' + remaining : ''; prog.removeAttribute('aria-label'); }
         if (remaining <= 0) {
             var tot = flash.known + flash.again, missedE = (flash.missedIds || []).map(function(id) { return wordList.find(function(w) { return w.id === id; }); }).filter(Boolean);
-            wqResult({ title: flash.practiceAll ? 'ひととおり復習しました' : '今日の復習はおわりです', pct: tot ? flash.known / tot * 100 : 100,
+            wqResult({ title: flash.practiceAll ? 'ひととおり復習しました' : '今日の復習は終わりです', pct: tot ? flash.known / tot * 100 : 100,
                 chips: [['正解', flash.known], ['もう一度', flash.again], ['時間', wqClock(Date.now() - (flash.start || Date.now()))]],
-                missed: missedE, note: flash.practiceAll ? 'おさらいなので、次に出てくる日は変わりません。' : '次に出てくる日は、FSRS-7で決まります。' + srsTomorrowNote() });
+                missed: missedE, note: flash.practiceAll ? 'おさらいなので、次に出てくる日は変わりません。' : '次に出てくる日は、覚え具合に合わせて自動で決まります。' + srsTomorrowNote() });
             return;
             body.innerHTML = '<div class="flash-done"><div class="flash-done-mark">✓</div>' +
-                '<div class="flash-done-title">' + (flash.practiceAll ? 'ひととおり復習しました' : '今日の復習はおわりです') + '</div>' +
+                '<div class="flash-done-title">' + (flash.practiceAll ? 'ひととおり復習しました' : '今日の復習は終わりです') + '</div>' +
                 '<div class="flash-done-stats">' + (flash.write ? '合っていた' : '覚えた') + ' <b>' + flash.known + '</b>　' + (flash.write ? '違った' : 'まだ') + ' <b>' + flash.again + '</b></div>' +
                 '<div class="flash-done-note">覚えた単語は 1日→2日→4日… と間隔をあけてまた出てきます。</div>' +
-                '<button class="flash-done-btn">単語帳にもどる</button></div>';
+                '<button class="flash-done-btn">単語帳に戻る</button></div>';
             body.querySelector('.flash-done-btn').addEventListener('click', closeFlashcards);
             return;
         }
@@ -7433,7 +7433,7 @@
         flash.typed = s.typed; flash.revealed = true;
         if (!flash.practiceAll) saveWordList();
         renderFlash();
-        showToast('ひとつ前の採点を取り消しました。もう一度えらんでください');
+        showToast('ひとつ前の採点を取り消しました。もう一度選んでください');
     }
     // on a keyboard: space / Enter turns the card, → 普通, ← もう一度, 1–4 the four grades once it is turned, Backspace or Z takes the last grade back
     document.addEventListener('keydown', function(ev) {
@@ -7462,7 +7462,7 @@
             '<button id="wp-word"' + (n ? '' : ' disabled') + '><b>言葉を書く</b><span>意味を見て、言葉を書く</span>' + (n ? (dWord ? cnt(qW) : all0) : '') + '<i class="go"></i></button>' +
             (n ? '<div class="write-pick-note">' + (activeDeck ? n + '語の意味で練習します。' : '書く練習の定義がある' + n + '語で練習します。') + '定義は、単語をタップすると自分で書けます。</div>'
                : '<div class="write-pick-note">どちらも「書く練習の定義」がある単語で練習します。該当する単語はまだありません。<br>単語帳の単語をタップして、「書く練習の定義」に短い定義を入れてください（「意味から入れる」で今の意味を写せます）。</div>' +
-                 '<button id="wp-back"><b>単語帳にもどる</b></button>') +
+                 '<button id="wp-back"><b>単語帳に戻る</b></button>') +
             '</div>';
         v.classList.add('active');
         var on = function(id, fn) { var b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
@@ -7512,7 +7512,7 @@
             (e[lastKey] && e[lastKey] !== mine ? cardPart('前回の答え', '<div class="cs-t">' + escapeHtml(e[lastKey]) + '</div>') : '') +
             (e.context ? cardPart('例文', flashContextHtml(e)) : '') + cardFrom(label) +
             '</div>' +
-            (toWord && !right ? '<div class="write-override">合っていたなら「難しい」〜「簡単」を選んでください</div>' : '') +
+            (toWord && !right ? '<div class="write-override">合っていたら「難しい」〜「簡単」から選んでください</div>' : '') +
             '<div class="flash-actions">' + srsButtonsHtml(e, right ? [2, 3, 4] : null) + '</div>';
         fitWords();
         body.querySelectorAll('.srs-btn').forEach(function(b) { b.addEventListener('click', function() { gradeCard(+b.dataset.g); }); });
@@ -7976,7 +7976,7 @@
     ];
     // ---------- 難易度 (開発者メニュー): every question rated 1–5, with the reason ----------
     var DIFF_COLORS = ['#3c9a5f', '#6aa84f', '#c4960f', '#d46a2c', '#b8312f'];
-    var DIFF_NAMES = ['やさしい', 'ややかんたん', 'N1標準', 'むずかしい', 'とてもむずかしい'];
+    var DIFF_NAMES = ['やさしい', '少しやさしい', 'N1標準', '難しい', 'とても難しい'];
     // A question's difficulty beside it (文型クイズ, 文字・語彙クイズ): the word in a box like the level mark's, as a picture and not
     // text (.diff-mark in the styles), so that it is the same on every screen and phone. (The 開発者メニュー list keeps its numbers.)
     function diffMark(d) { return d >= 1 && d <= 5 ? '<span class="diff-mark d' + d + '" role="img" aria-label="難易度：' + DIFF_NAMES[d - 1] + '"></span>' : ''; }
@@ -8030,7 +8030,7 @@
             }).join('') + '</div>' +
             '<div class="df-filters"><select class="df-lib" aria-label="教材"><option value="all">すべての教材</option>' + LIBRARIES.map(function(l) { return '<option value="' + l.id + '"' + (df.lib === l.id ? ' selected' : '') + '>' + escapeHtml(l.short || l.title) + '</option>'; }).join('') + '</select>' +
             '<select class="df-type" aria-label="問題の種類"><option value="all">すべての種類</option>' + types.map(function(t) { return '<option value="' + t + '"' + (df.type === t ? ' selected' : '') + '>' + escapeHtml(statCatName(t)) + '</option>'; }).join('') + '</select></div>' +
-            '<div class="df-note">1 やさしい（N2程度）〜 5 とてもむずかしい。平均 ' + (rated ? (sum / rated).toFixed(2) : '—') + '　' + (df.lv ? 'レベル' + df.lv + 'だけ表示中（もう一度タップで全部）' : 'バーをタップでレベルを選べます') + '。行をタップすると問題が開きます。</div>' +
+            '<div class="df-note">1 やさしい（N2程度）〜 5 とても難しい。平均 ' + (rated ? (sum / rated).toFixed(2) : '—') + '　' + (df.lv ? '難易度' + df.lv + 'だけ表示中（もう一度タップするとすべて）' : 'バーをタップすると難易度を選べます') + '。行をタップすると問題が開きます。</div>' +
             list.map(function(q) {
                 var d = diffOf(q), lib = getLib(q.lib), c = DIFF_COLORS[d[0] - 1];
                 var meta = escapeHtml(lib.short || lib.title) + '・' + escapeHtml(placeLabel(lib, q.week, q.day)) + '・' + escapeHtml(qTypeName(q)) + (q.label ? '・' + escapeHtml(plain(q.label)) : '') + '　#' + q.id;
@@ -8406,7 +8406,7 @@
         var body = document.querySelector('#flash-view .flash-body');
         document.querySelector('#flash-view .flash-progress').textContent = '';
         var pct = Math.max(0, Math.min(100, Math.round(r.pct)));
-        var grade = pct === 100 ? ['満点', 'perfect'] : pct >= 80 ? ['お見事', 'great'] : pct >= 60 ? ['いい調子', 'good'] : pct >= 40 ? ['あと一歩', 'ok'] : ['伸びしろ十分', 'low'];
+        var grade = pct === 100 ? ['満点', 'perfect'] : pct >= 80 ? ['お見事', 'great'] : pct >= 60 ? ['いい調子', 'good'] : pct >= 40 ? ['あと一歩', 'ok'] : ['まだこれから', 'low'];
         flashUndoBtn(false); kaPaper();
         body.innerHTML = '<div class="wq-result ' + grade[1] + '">' +
             '<div class="wq-res-title"><span>' + escapeHtml(r.title) + (/^\d+秒/.test(r.note || '') ? ' ' + r.note.match(/^\d+秒/)[0] : '') + '</span></div>' +
@@ -8415,10 +8415,10 @@
             '<div class="wq-line"><i></i></div>' +
             (r.best ? '<div class="wq-best">' + r.best + '</div>' : '') +
             '<div class="wq-chips">' + (r.chips || []).map(function(c) { return '<div class="wq-chip"><small>' + c[0] + '</small><b>' + c[1] + '</b></div>'; }).join('') + '</div>' +
-            (r.missed && r.missed.length ? '<div class="wq-missed"><small>まちがえた語<span>（タップで読み上げ）</span></small><div>' +
+            (r.missed && r.missed.length ? '<div class="wq-missed"><small>間違えた語<span>（タップで読み上げ）</span></small><div>' +
                 r.missed.map(function(e) { return '<button class="wq-miss" data-id="' + e.id + '">' + entryWordHtml(e) + '</button>'; }).join('') + '</div></div>' : '') +
             (r.note ? '<div class="flash-done-note">' + r.note + '</div>' : '') +
-            '</div><div class="flash-actions wq-res-actions">' + (r.again ? '<button class="flash-done-btn wq-again">もう一度</button>' : '') + '<button class="flash-done-btn wq-back">' + (window.MogiStudyPath && MogiStudyPath.opened('cards') ? '合格への道' : '単語帳') + 'にもどる</button></div>';
+            '</div><div class="flash-actions wq-res-actions">' + (r.again ? '<button class="flash-done-btn wq-again">もう一度</button>' : '') + '<button class="flash-done-btn wq-back">' + (window.MogiStudyPath && MogiStudyPath.opened('cards') ? '合格への道' : '単語帳') + 'に戻る</button></div>';
         if (r.again) body.querySelector('.wq-again').addEventListener('click', r.again);
         body.querySelector('.wq-back').addEventListener('click', closeFlashcards);
         // the print behind the results: tap it (anywhere off the panels) for its title, artist and year
@@ -8446,7 +8446,7 @@
         else if (pct >= 80) wqConfetti(false);
     }
     // older callers
-    function wqDone(stats, note, again) { wqResult({ title: 'おつかれさまでした', pct: 100, chips: [], note: stats + (note ? '<br>' + note : ''), again: again }); }
+    function wqDone(stats, note, again) { wqResult({ title: 'お疲れさまでした', pct: 100, chips: [], note: stats + (note ? '<br>' + note : ''), again: again }); }
     // 四択 settings (remembered): kind of question, how many, and how many choices
     //   kind: 'w2m' word → meaning, 'm2w' meaning → word, 'mix' both, 'w2r' word → reading
     function mcOpts() {
@@ -8519,7 +8519,7 @@
             var bk = 'mc:' + again.kind + ':' + again.count + ':' + again.choices, best = wqBest(bk, Math.round(pctMC));
             wqResult({ title: '四択クイズ', pct: pctMC, big: wq.ok, bigLabel: '/ ' + n,
                 best: best.isNew ? '🏆 自己ベスト更新！（前回まで ' + best.old + '%）' : '',
-                chips: [['正答率', Math.round(pctMC) + '%'], ['最高連続', wq.bestStreak + '問'], ['時間', wqClock(Date.now() - wq.start)]],
+                chips: [['正答率', Math.round(pctMC) + '%'], ['最長連続', wq.bestStreak + '問'], ['時間', wqClock(Date.now() - wq.start)]],
                 missed: wq.missed, again: function() { runWordMC(again); } });
             return;
         }
@@ -8642,7 +8642,7 @@
                 (ta ? seg('time', { label: '制限時間', items: [[30, '30秒'], [60, '60秒'], [90, '90秒']] })
                     : seg('rounds', { label: '回数', items: [[1, '1回'], [3, '3回'], [5, '5回'], [0, 'すべて']] })) +
                 '<div class="wq-note">' + (pool < 3 ? '使える単語が足りません（' + pool + '語）' :
-                    ta ? '使える単語 ' + pool + '語<br>' + o.time + '秒でできるだけ多く組み合わせます<br>まちがえると −3秒、1回そろえると +5秒' + (taBest != null ? '<br>この設定の自己ベスト：' + taBest + '組' : '') :
+                    ta ? '使える単語 ' + pool + '語<br>' + o.time + '秒でできるだけ多く組み合わせます<br>間違えると −3秒、全部そろえると +5秒' + (taBest != null ? '<br>この設定の自己ベスト：' + taBest + '組' : '') :
                     '使える単語 ' + pool + '語 → ' + n + '回・' + Math.min(pool, n * per) + '組') +
                 (o.side === 'reading' ? '<br>漢字のある単語を、読み（ひらがな）と組み合わせます' : '') + '</div>' +
                 '</div><div class="flash-actions"><button class="flash-know" id="mset-go"' + (pool < 3 ? ' disabled' : '') + '>始める</button></div>';
@@ -8702,7 +8702,7 @@
         var o = st.opts, best = wqBest('matchta:' + o.side + ':' + o.pairs + ':' + o.time, st.score, false);
         wqResult({ title: 'マッチング タイムアタック', pct: st.score + st.miss ? st.score / (st.score + st.miss) * 100 : 0, big: st.score, bigLabel: '組',
             best: taBestLine(best, st.score),
-            chips: [['組', st.score], ['まちがい', st.miss], ['最高コンボ', st.bestCombo], ['クリア', st.cleared + '回']],
+            chips: [['組', st.score], ['間違い', st.miss], ['最高コンボ', st.bestCombo], ['クリア', st.cleared + '回']],
             missed: wqMissedEntries(st.missedIds), note: o.time + '秒のタイムアタック',
             again: function() { runWordMatch(o); } });
     }
@@ -8721,7 +8721,7 @@
         body.innerHTML = '<div class="wq-card"><div class="wq-dir">' + (reading ? '言葉と読みを組み合わせてください' : '言葉と意味を組み合わせてください') + '</div><div class="wq-match' + (wq.left.length > 5 ? ' compact' : '') + (reading ? ' reading' : '') + '">' +
             '<div class="wq-col">' + wq.left.map(function(e) { return tile(e, 'L'); }).join('') + '</div>' +
             '<div class="wq-col">' + wq.right.map(function(e) { return tile(e, 'R'); }).join('') + '</div>' +
-            '</div><div class="wq-hud">' + (wq.ta ? '<span class="ta-score">スコア <b>' + wq.score + '</b></span>' : '') + '<span>まちがい <b>' + wq.miss + '</b></span><span>コンボ <b>' + wq.combo + '</b></span>' +
+            '</div><div class="wq-hud">' + (wq.ta ? '<span class="ta-score">スコア <b>' + wq.score + '</b></span>' : '') + '<span>間違い <b>' + wq.miss + '</b></span><span>コンボ <b>' + wq.combo + '</b></span>' +
             (wq.ta ? (function() { var left = wq.deadline - Date.now(); return '<span>残り <b id="wq-clock"' + (left <= 10000 ? ' class="low"' : '') + '>' + taClock(left) + '</b></span>'; })()
                 : '<span>時間 <b id="wq-clock">' + wqClock(Date.now() - wq.start) + '</b></span>') + '</div></div>';
         fitWords(); meanFit(body);
@@ -8757,7 +8757,7 @@
                             setTimeout(function() {
                                 wqResult({ title: 'マッチング', pct: pctM, big: Math.round(ms / 1000), bigLabel: '秒',
                                     best: best.isNew ? '🏆 自己ベスト更新！（前回まで ' + wqClock(best.old * 1000) + '）' : bestNow != null ? 'ノーミスの自己ベスト ' + wqClock(bestNow * 1000) : '',
-                                    chips: [['組', n], ['まちがい', wq.miss], ['最高コンボ', wq.bestCombo], ['時間', wqClock(ms)]],
+                                    chips: [['組', n], ['間違い', wq.miss], ['最高コンボ', wq.bestCombo], ['時間', wqClock(ms)]],
                                     missed: missE, again: function() { runWordMatch(again); } });
                             }, 700);
                         }
@@ -8801,7 +8801,7 @@
             body.innerHTML = '<div class="wq-card mset">' +
                 seg('mode', 'モード', [['normal', '通常'], ['ta', 'タイムアタック']]) +
                 seg('side', '組み合わせ', [['meaning', '言葉 ↔ 意味'], ['reading', '言葉 ↔ 読み']]) +
-                seg('pairs', ta ? '1面のペア' : 'ペアの数', [[4, '4組'], [6, '6組'], [8, '8組'], [10, '10組']]) +
+                seg('pairs', ta ? '1面のペア数' : 'ペアの数', [[4, '4組'], [6, '6組'], [8, '8組'], [10, '10組']]) +
                 seg('peek', '最初に見る', [[0, 'なし'], [3, '3秒']]) +
                 (ta ? seg('time', '制限時間', [[60, '60秒'], [90, '90秒'], [120, '120秒']]) : '') +
                 '<div class="wq-note">' + (ok ? '使える単語 ' + pool + '語 → ' + o.pairs * 2 + '枚のカード' + (ta ? '・' + o.time + '秒' : '') : '使える単語が足りません（' + pool + '語・' + o.pairs + '組には' + o.pairs + '語以上必要）') +
@@ -8938,7 +8938,7 @@
                             wqResult({ title: '神経衰弱', pct: pairs / moves * 100, big: moves, bigLabel: '手',
                                 best: best.isNew ? '🏆 自己ベスト更新！（前回まで ' + best.old + '手）' : best.first ? 'この設定の初記録：' + moves + '手' : 'この設定の自己ベスト：' + best.old + '手',
                                 chips: [['ペア', pairs], ['手数', moves], ['最高コンボ', wq.bestCombo], ['時間', wqClock(ms)]],
-                                missed: missE, note: pairs === moves ? '一度もまちがえずに全部そろえました！' : 'いちばん少ない手数は ' + pairs + '手です。',
+                                missed: missE, note: pairs === moves ? '一度も間違えずに全部そろえました！' : '最短は ' + pairs + '手です。',
                                 again: function() { runWordMemory(again); } });
                         }, 1100);
                     }
@@ -9059,7 +9059,7 @@
                 seg('count', '問題数', [[5, '5問'], [10, '10問'], [20, '20問'], [0, 'すべて']]) +
                 seg('hint', 'ヒント', [['meaning', '意味'], ['first', '最初の字'], ['none', 'なし']]) +
                 '<div class="wq-note">' + (ok ? '使える単語 ' + pool + '語 → ' + q + '問' : '使える単語が足りません') +
-                '<br>単語を見つけた文が、その単語を空欄にして出題されます。' + (o.how === 'type' ? '漢字でも、かなでも、辞書形でも正解です。' : o.how === 'bank' ? '10問ごとの答えが語群に並びます。正しく入れた言葉は消えていきます。' : '4つから選びます。') + '</div>' +
+                '<br>単語を見つけたときの文で、その単語を空欄にして出題します。' + (o.how === 'type' ? '漢字でも、かなでも、辞書形でも正解です。' : o.how === 'bank' ? '語群には、10問分の答えが並びます。正しく入れた言葉は消えていきます。' : '4つから選びます。') + '</div>' +
                 '</div><div class="flash-actions"><button class="flash-know" id="mset-go"' + (ok ? '' : ' disabled') + '>始める</button></div>';
             body.querySelectorAll('.mset-seg button').forEach(function(b) {
                 b.addEventListener('click', function() {
@@ -9103,7 +9103,7 @@
             var bk = 'cloze:' + again.how + ':' + again.count + ':' + again.hint, best = wqBest(bk, Math.round(pct));
             wqResult({ title: '穴埋め', pct: pct, big: wq.ok, bigLabel: '/ ' + n,
                 best: best.isNew ? '🏆 自己ベスト更新！（前回まで ' + best.old + '%）' : '',
-                chips: [['正答率', Math.round(pct) + '%'], ['最高連続', wq.bestStreak + '問'], ['時間', wqClock(Date.now() - wq.start)]],
+                chips: [['正答率', Math.round(pct) + '%'], ['最長連続', wq.bestStreak + '問'], ['時間', wqClock(Date.now() - wq.start)]],
                 missed: wq.missed, again: function() { runWordCloze(again); } });
             return;
         }
@@ -9311,7 +9311,7 @@
         var itemHtml = function(e, i) {
             var d = new Date(e.added);
             return '<div class="word-item" data-id="' + e.id + '">' +
-                '<div class="word-item-word"><span class="word-item-no" aria-hidden="true">' + (i + 1) + '</span>' + entryWordHtml(e) + wordTypeHtml(e) + '<button class="word-item-speak" aria-label="「' + escapeHtml(e.word) + '」を読み上げ" title="読み上げ">' + VP_ICON + '</button>' + (isLearned(e) ? '<span class="word-learned" title="カードで3回続けて覚えた">覚えた</span>' : '') + '</div>' +
+                '<div class="word-item-word"><span class="word-item-no" aria-hidden="true">' + (i + 1) + '</span>' + entryWordHtml(e) + wordTypeHtml(e) + '<button class="word-item-speak" aria-label="「' + escapeHtml(e.word) + '」を読み上げ" title="読み上げ">' + VP_ICON + '</button>' + (isLearned(e) ? '<span class="word-learned" title="次の復習まで1週間以上あいた語">覚えた</span>' : '') + '</div>' +
                 dictFormHtml(e, 'word-item-dict') +
                 '<div class="word-item-meaning' + (meaningText(e) ? '' : ' empty') + '">' + (meaningText(e) ? meanHtml(meaningText(e)) : 'タップして意味・メモを追加') + '</div>' +
                 (e.writeDef ? '<div class="word-item-def"><b>書く練習</b>' + escapeHtml(e.writeDef) + '</div>' : '') +
@@ -9432,7 +9432,7 @@
     });
     document.getElementById('back-to-quiz-from-wordlist').addEventListener('click', returnHome);
     function wlOrders() { return [['new', activeDeck ? '本の順' : '新しい順'], ['kana', '五十音順']]; }
-    function wlOrderSay() { pkSay(document.getElementById('wordlist-order'), sortWords(wlOrders(), currentWordSort), '並び替え'); }
+    function wlOrderSay() { pkSay(document.getElementById('wordlist-order'), sortWords(wlOrders(), currentWordSort), '並べ替え'); }
     pickBind('wordlist-order', wlOrders, function() { return currentWordSort; }, function(v) { currentWordSort = v; wlOrderSay(); renderWordListItems(); });
 
     // ===================== Backup & restore =====================
@@ -9503,7 +9503,7 @@
     function backupSummary() {
         var c = window.mogiCloud, on = window.mogiGist && window.mogiGist.connected();
         if (on && c) {
-            if (c.state === 'error') return 'オンライン保存できていません';
+            if (c.state === 'error') return 'オンラインに保存できていません';
             if (c.state === 'connecting') return 'GitHubに接続中…';
             var d = c.savedAt ? new Date(c.savedAt) : null;
             return 'GitHubに保存' + (c.state === 'saving' ? '中…' : '済み') + (d ? '・' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '');
@@ -9538,7 +9538,7 @@
                 if (cancelled) return;
                 if (!ok) { copyBackupText(); return; }
                 markBackedUp();
-                showConfirm('バックアップを保存しました', IN_ANDROID_APP ? '「' + name + '」を保存しました。' : '「' + name + '」をダウンロードしました。\nファイルが見つからない場合は「テキストでコピー」を使ってください。', 'OK', false, function() {});
+                showConfirm('バックアップを保存しました', IN_ANDROID_APP ? '「' + name + '」を保存しました。' : '「' + name + '」をダウンロードしました。\nファイルが見つからない場合は「テキスト」の「コピー」を使ってください。', 'OK', false, function() {});
                 document.getElementById('confirm-cancel').style.display = 'none';
             });
         } catch (e) {
@@ -9548,7 +9548,7 @@
 
     function copyBackupText() {
         var json = buildBackupJson();
-        showTextDialog('バックアップ（テキスト）', '下のテキストをすべてコピーして、メモアプリなどに保存してください。復元するときは「テキストから復元」に貼り付けます。', json, 'コピー', function(value, close) {
+        showTextDialog('バックアップ（テキスト）', '下のテキストをすべてコピーして、メモアプリなどに保存してください。復元するときは「テキスト」の「復元」を押して貼り付けます。', json, 'コピー', function(value, close) {
             var area = document.getElementById('text-area');
             var done = function() {
                 markBackedUp();
@@ -9568,7 +9568,7 @@
 
     function parseBackup(text) {
         var obj;
-        try { obj = JSON.parse(text); } catch (e) { return { error: 'バックアップの形式が正しくありません（JSONとして読み込めません）。' }; }
+        try { obj = JSON.parse(text); } catch (e) { return { error: 'バックアップとして読み込めません。途中で切れていないか確かめてください。' }; }
         if (!obj || obj.app !== 'mogi' || typeof obj.data !== 'object' || !obj.data) return { error: 'モギのバックアップではありません。' };
         var keys = Object.keys(obj.data);
         if (!keys.length) return { error: 'バックアップにデータが入っていません。' };
@@ -9600,7 +9600,7 @@
             return;
         }
         var obj = result.backup;
-        showConfirm('バックアップから復元', summarizeBackup(obj) + '\n\n今のデータはすべてこのバックアップに置き換えられます。', '復元する', true, function() {
+        showConfirm('バックアップから復元', summarizeBackup(obj) + '\n\n今のデータはすべて消え、このバックアップの内容に置き換わります。', '復元する', true, function() {
             isResettingAll = true;  // stop the study timer from writing old data back
             clearInterval(timeSaveInterval);
             Object.keys(localStorage).forEach(function(k) { if (k.indexOf('jlpt') === 0) localStorage.removeItem(k); });
@@ -9623,13 +9623,13 @@
         var reader = new FileReader();
         reader.onload = function() { restoreBackup(String(reader.result)); };
         reader.onerror = function() {
-            showConfirm('読み込めません', 'ファイルを読み込めませんでした。「テキストから復元」を試してください。', 'OK', false, function() {});
+            showConfirm('読み込めません', 'ファイルを読み込めませんでした。「テキスト」の「復元」を試してください。', 'OK', false, function() {});
             document.getElementById('confirm-cancel').style.display = 'none';
         };
         reader.readAsText(file);
     });
     document.getElementById('backup-restore-text').addEventListener('click', function() {
-        showTextDialog('テキストから復元', '「テキストでコピー」で保存したテキストを貼り付けてください。', '', '復元する', function(value, close) {
+        showTextDialog('テキストから復元', '「テキスト」の「コピー」で保存したテキストを貼り付けてください。', '', '復元する', function(value, close) {
             if (!value.trim()) return;
             close();
             restoreBackup(value.trim());
@@ -9637,7 +9637,7 @@
     });
     document.getElementById('data-check-btn').addEventListener('click', showDataCheck);
     resetAllDataBtn.addEventListener('click', function() {
-        showConfirm('全データをリセット', 'これまでのすべての学習データ（統計、ブックマーク、成績表、誤答ノート、復習の記録）が削除されます。\nこの操作は元に戻せません。', '全データを削除', true, function() {
+        showConfirm('全データをリセット', 'これまでのすべての学習データ（成績表、統計、誤答ノート、ブックマーク、単語帳、復習の記録、庭と町、設定など）が削除されます。\nこの操作は元に戻せません。', '全データを削除', true, function() {
             // Stop everything that writes to storage first, so nothing is written back after clearing
             isResettingAll = true;
             clearInterval(timeSaveInterval);
@@ -10103,7 +10103,7 @@
                     var lastCorrectText = q.blanks[lb].options[q.blanks[lb].correct];
                     var lastOk = lastChoice === lastCorrectText;
                     feedbackHtml += '<div class="feedback ' + (lastOk ? 'correct' : 'incorrect') + '">空欄' + blankNum(q, lb) + '：' +
-                        (lastOk ? '正解！' : '不正解… 正解は「' + lastCorrectText + '」です。') + '</div>';
+                        (lastOk ? '正解！' : '不正解。正解は「' + lastCorrectText + '」です。') + '</div>';
                 }
             }
             if (isAnswered && !buildPassageExplanation(q, finalAnswers)) {
@@ -10242,7 +10242,7 @@
         } else if (q.input) {
             // 漢検 読み・書き取り: type the reading; write the kanji by hand on the pad (options[0] is the answer, so it is checked like a choice)
             var typed = userAnswers[q.id], okT = isAnswered && typed === q.options[0], kpOn = q.input === 'kanji' && !kpadKeyboard[q.id];
-            var fbT = !isAnswered ? '' : '<div class="feedback ' + (okT ? 'correct' : 'incorrect') + '" id="feedback">' + (okT ? '正解！' : '不正解… 正解は「' + q.options[0] + '」です。') + '</div>';
+            var fbT = !isAnswered ? '' : '<div class="feedback ' + (okT ? 'correct' : 'incorrect') + '" id="feedback">' + (okT ? '正解！' : '不正解。正解は「' + q.options[0] + '」です。') + '</div>';
             // (the note begins 「偉大」の読みは「いだい」。: that is the answer already; what comes after it says of the kanji)
             var noteP = String(q.note || '').split('<br>'), noteW = /^「([^」]*)」の(?:読み|書き)/.exec(plainWord(noteP[0])), noteT = isAnswered && q.note && explainOn() ? kaCard(kaTop(okT) + kaCmp({ w: q.options[0], side: noteW ? '← ' + escapeHtml(noteW[1]) : '' }, okT ? null : { w: escapeHtml(typed || '') }) + kaPart(noteW ? '漢字' : '', '<div class="gx-ext">' + (noteW ? noteP.slice(1) : noteP).join('<br>') + '</div>')) : '';
             if (noteT) fbT = '';
@@ -10689,7 +10689,7 @@
             case 'short': return ko ? j + '劃이 너무 짧습니다' : j + '画目が短すぎます';
             case 'pair': return ko ? j + '劃은 ' + b + '劃보다 짧게 씁니다' : j + '画目は' + b + '画目より短く書きます';
             case 'thru': return ko ? j + '劃이 ' + b + '劃 밖으로 나왔습니다' : j + '画目が' + b + '画目から突き出ています';
-            case 'reach': return ko ? j + '劃은 ' + b + '劃을 뚫고 나가게 씁니다' : j + '画目は' + b + '画目を突き抜けて書きます';
+            case 'reach': return ko ? j + '劃은 ' + b + '劃을 뚫고 나가게 씁니다' : j + '画目は' + b + '画目を突き抜けるように書きます';
         }
         return '';
     }
@@ -10708,7 +10708,7 @@
     }
     // the verdict line for △: lang 'ja' (漢検 pads) or 'ko' (the hanja practice, 국한문혼용)
     function kpadTriText(lang) { return lang === 'ko' ? '筆順이 틀렸습니다' : '筆順が違います'; }
-    function kpadTriHow(lang) { return lang === 'ko' ? '表示한 劃: 쓴 順序→바른 順序 · ↩ 거꾸로 쓴 劃' : '色の画：書いた順→正しい順 ・ ↩ 逆向き'; }
+    function kpadTriHow(lang) { return lang === 'ko' ? '表示한 劃: 쓴 順序→바른 順序 · ↩ 거꾸로 쓴 劃' : '色つきの画：書いた順→正しい順 ・ ↩ 逆向き'; }
     function kpadHtml(q, isAnswered, okT) {
         var ans = q.options[0].split('');
         if (!isAnswered) {
@@ -11046,7 +11046,7 @@
         if (!isAnswered) return '';
         if (isCorrect) return '正解！';
         var correctText = (q.options && q.options[q.correct] !== undefined) ? q.options[q.correct] : '';
-        return '不正解… 正解は「' + correctText + '」です。';
+        return '不正解。正解は「' + correctText + '」です。';
     }
 
     function setupDragAndDrop(q) {
@@ -11098,7 +11098,7 @@
             var holdingFromSlot = !!selectedItem && !!selectedItem.closest('.inline-slot');
             pool.classList.toggle('awaiting-return', holdingFromSlot);
             if (hint) {
-                if (selectedItem && holdingFromSlot) hint.textContent = '空欄をタップで移動／下の欄をタップで戻す';
+                if (selectedItem && holdingFromSlot) hint.textContent = '空欄をタップすると移動、下の欄をタップすると戻る';
                 else if (selectedItem) hint.textContent = '入れたい空欄をタップしてください';
                 else if (selectedSlot) hint.textContent = '入れる言葉をタップしてください';
                 else hint.textContent = '';
@@ -12985,7 +12985,7 @@
     }
     // your order, each piece marked where it is not the right one: user and right = lists of pieces, name(piece)
     function kaOrder(user, right, name, same) {
-        return kaPart('あなたの順番', '<div class="ka-ord gx-ext">' + user.map(function(f, i) { return '<span' + (same(f, right[i]) ? '' : ' class="ng"') + '>' + name(f) + '</span>'; }).join('<i>→</i>') + '</div>', 'ka-my');
+        return kaPart('あなたの並べ方', '<div class="ka-ord gx-ext">' + user.map(function(f, i) { return '<span' + (same(f, right[i]) ? '' : ' class="ng"') + '>' + name(f) + '</span>'; }).join('<i>→</i>') + '</div>', 'ka-my');
     }
     // the gloss (p: 'ko') or the level ('lv') of the pattern a 文法 question asks about, from the 文型さくいん (filled in as soon as that is loaded, with its
     // links); of a blank (b) only where the answer is the pattern
@@ -13073,7 +13073,7 @@
     function readExFor(q) { return (inReview || readMore[q.id]) && q.type === 'Comprehension' && explainOn() ? readExGet(q) : null; }
     // the traps of 読解 (READ_TRAP in traps.*.js, made by tools/traps.js from the notes): why a wrong choice looks right. A capital letter there: the
     // kind is beyond doubt, so the チューター may ask for it
-    var TRAP = { x: ['本文と食いちがう', '反対のことや、人・理由の入れかえ'], n: ['本文にない', 'どこにも書かれていない'], s: ['言いすぎ', '本文より強く、広く言っている'], z: ['本文にあるが、答えではない', '例や背景、答えの一部'], j: ['条件に合わない', '条件を一つ見落としている'] };
+    var TRAP = { x: ['本文と食い違う', '反対のことや、人・理由の入れ替え'], n: ['本文にない', 'どこにも書かれていない'], s: ['言いすぎ', '本文より強く、広く言っている'], z: ['本文にあるが、答えではない', '例や背景、答えの一部'], j: ['条件に合わない', '条件を一つ見落としている'] };
     function trapOf(id, k) { var t = typeof READ_TRAP !== 'undefined' && READ_TRAP[id] ? String(READ_TRAP[id][k] || '').toLowerCase() : ''; return TRAP[t] ? t : ''; }
     function trapTag(id, k) { var t = trapOf(id, k); return t ? '<span class="ka-tr">' + TRAP[t][0] + '</span>' : ''; }
     // which trap catches you: every wrong 読解 answer the app knows (the attempts, the answers kept of the 教材 and of 誤答ノート, the 模擬試験), each
@@ -13119,9 +13119,9 @@
             var k = orig.options.indexOf(o), note = k > -1 ? ex.opts[k] : '', mine = !isCorrect && plain(o) === picked;
             return i === q.correct || (!note && !mine) ? null : { n: optLabel(q, i), long: 1, mine: mine, w: mine ? escapeHtml(plain(o)) : '', note: trapTag(q.id, k) + escapeHtml(note || '') };
         }).filter(Boolean));
-        return kaCard(kaTop(isCorrect, '', reviewMisses(q.id) >= 3 ? '<span class="rx-tag">何度もまちがえた問題</span>' : '') +
+        return kaCard(kaTop(isCorrect, '', reviewMisses(q.id) >= 3 ? '<span class="rx-tag">何度も間違えた問題</span>' : '') +
             kaCmp({ w: escapeHtml(plain(q.options[q.correct])), n: optLabel(q, q.correct), d: escapeHtml(ex.why), lab: isCorrect ? '答え' : '' }, opts.mine, true) +
-            (ex.hl.length ? '<button type="button" class="rx-jump ka-go">本文の答えの場所を見る</button>' : '') + opts.others, 'rx-card');
+            (ex.hl.length ? '<button type="button" class="rx-jump ka-go">答えの場所を本文で見る</button>' : '') + opts.others, 'rx-card');
     }
     // highlight the spans in the passage: matched on its text without furigana and spaces, so ruby, footnote words and
     // line breaks inside a span don't matter
@@ -13471,7 +13471,7 @@
         if (!target) return text;
         var diff = Math.round(ms / 1000) - target * 60;
         var d = minSec(Math.abs(diff));
-        return text + '（目標' + target + '分' + (diff <= 0 ? 'より' + d + '速い' : 'を' + d + 'オーバー') + '）';
+        return text + '（目標' + target + '分' + (diff <= 0 ? 'より' + d + '短い' : 'を' + d + 'オーバー') + '）';
     }
 
     // ---------- 読解スピード (reading speed for 内容理解 passages) ----------
@@ -13638,7 +13638,7 @@
                     if (!it.id || !READINGS[it.id]) {
                         body += '<div class="ar-todo"><span class="ar-todo-main">' + label +
                             '<b>' + escapeHtml(it.title) + '</b>' + (it.author ? '<small>' + escapeHtml(it.author) + '</small>' : '') + '</span>' +
-                            '<span class="ar-todo-tag">' + (it.wait || '未追加') + '</span></div>';
+                            '<span class="ar-todo-tag">' + (it.wait || '未収録') + '</span></div>';
                         return;
                     }
                     var p = arProgress(it.id);
@@ -14013,7 +14013,7 @@
             setSetting(wl ? 'awFuri' : 'arFuri', on);
             document.getElementById('ar-view').classList.toggle(wl ? 'aw-nofuri' : 'ar-nofuri', !on);
             if (on) splitGroupRubyIn(document.getElementById('ar-view'));          // furigana shown again: fit them (hidden ones were skipped)
-            showToast(on ? 'ふりがなを表示' : 'ふりがなを非表示', 1200);
+            showToast(on ? 'ふりがなを表示しました' : 'ふりがなを隠しました', 1200);
             arRefreshTools();
             if (ar.tab === 'text' && arLayout(advState(ar.id)) === 'h') arPlacePageBadges(document.querySelector('#ar-view .ar-book.ar-h'));
         });
@@ -14447,7 +14447,7 @@
         book.querySelectorAll('.ar-goku').forEach(function(el) { arBindTap(el, function() {
             var w = el.dataset.w;
             arPopup(el, '<span class="ar-pop-k">＊ 語句</span><span class="footnote-pop-word">' + escapeHtml(w) + '</span>' + escapeHtml(r.goku[w] || '') +
-                '<span class="ar-pop-note">意味は Claude が書いた説明です。</span><button class="ar-pop-btn" data-act="word">単語帳に追加</button>');
+                '<span class="ar-pop-note">意味の説明は Claude が書きました。</span><button class="ar-pop-btn" data-act="word">単語帳に追加</button>');
             footnotePop.querySelector('[data-act=word]').addEventListener('click', function(e) {
                 e.stopPropagation(); hideFootnote();
                 var line = el.closest('.ar-line, p');
@@ -15021,7 +15021,7 @@
             }).join('') + '</section>';
     }
     function renderArQuestions(body, r, st) {
-        var html = (r.intro ? arIntroHtml(r) : '') + '<div class="ar-intro">答えは書くと自動で保存されます。' + (r.exNote ? '解答は' : '解答例は') + '、自分で考えてから開きましょう。</div>';
+        var html = (r.intro ? arIntroHtml(r) : '') + '<div class="ar-intro">書いた答えは自動で保存されます。' + (r.exNote ? '解答は' : '解答例は') + '、自分で考えてから開きましょう。</div>';
         var mk = Object.keys(r.marks || {});
         if (mk.length) html += '<section class="ar-sec"><h3 class="ar-sec-title">本文中の問い</h3>' + mk.map(function(n) {
             return arCardHtml('m' + n, '?', r.marks[n].q, { ex: r.marks[n].ex, show: 'mark:' + n });
@@ -15488,8 +15488,8 @@
                 return;
             }
             body.innerHTML = '<div class="kj-score"><span>正解 <b>' + right + '</b> / ' + ans.length + '</span><span><button class="ar-link" id="kw-show">答えを見る</button>　<button class="ar-link" id="kw-reset">やり直す</button></span></div>' +
-                '<div class="ar-intro">' + (player ? '本文に関連した会話です。音声を聞きながら（　）をタップして、下の語群から入る言葉を選びましょう。' + (kw.segs ? '' + VP_ICON + 'でその行だけをもう一度聞けます。' : '' + VP_ICON + 'は一行ずつの読み上げです。') + (kw.guess ? '答えは Claude が本文から推測したものです（本の解答が分かれば直します）。' : '答えは本の正答です。')
-                    : '本文に関連した会話です。（　）をタップして、下の語群から入る言葉を選びましょう（本ではCDを聞きながら書き取ります。' + VP_ICON + 'で読み上げを聞けます）。' + (kw.guess ? '答えは Claude が本文から推測したものです（本の解答が分かれば直します）。' : '答えは本の正答です。')) + '</div>' +
+                '<div class="ar-intro">' + (player ? '本文に関連した会話です。音声を聞きながら（　）をタップして、下の語群から入る言葉を選びましょう。' + (kw.segs ? '' + VP_ICON + 'でその行だけをもう一度聞けます。' : '' + VP_ICON + 'は一行ずつの読み上げです。') + (kw.guess ? '答えは Claude が本文から推測したものです（本の解答が分かれば直します）。' : '答えは本の解答と同じです。')
+                    : '本文に関連した会話です。（　）をタップして、下の語群から入る言葉を選びましょう（本ではCDを聞きながら書き取ります。' + VP_ICON + 'で読み上げを聞けます）。' + (kw.guess ? '答えは Claude が本文から推測したものです（本の解答が分かれば直します）。' : '答えは本の解答と同じです。')) + '</div>' +
                 '<div class="kw-dialog' + (player && kw.segs ? '' : ' kw-tts') + '">' + lines + '</div>' +
                 '<div class="kw-bank">' + (act ? '<div class="kw-bank-k">' + '①②③④⑤⑥⑦⑧⑨⑩'.charAt(act - 1) + ' に入る言葉</div><div class="kw-chips">' + bank + '</div>' : '<div class="kw-bank-k done">全部できました</div>') + '</div>';          // (all done: the used words would only cover the dialogue)
             arKwBindNotes(body, kw);
@@ -15821,9 +15821,9 @@
             var reads = rpReadsOf(p.q.id);
             body.innerHTML = '<div class="rp-ready"><div class="rp-ready-where">' + escapeHtml(p.label) + '</div>' +
                 '<div class="rp-ready-meta">' + escapeHtml(p.lib.title) + '<br>' + readKindName(p.size) + '・' + p.chars + '字' + (reads.length ? '・前回 ' + charsPerMin(reads[reads.length - 1].chars, reads[reads.length - 1].ms) + '字/分' : '') + '</div>' +
-                '<div class="rp-ready-how">「読みはじめる」を押すと文章が表示され、計測が始まります。問いは出ません。<br>ふだんの試験のように、内容を理解しながら読んでください。読み終わったら「読み終わった」を押します。' +
+                '<div class="rp-ready-how">「読み始める」を押すと文章が表示され、計測が始まります。問いは出ません。<br>試験のときのように、内容を理解しながら読んでください。読み終わったら「読み終わった」を押します。' +
                 (reads.length ? '<br>一度読んだ文章は内容を覚えているので、速い結果が出やすくなります。' : '') + '</div></div>';
-            foot.innerHTML = '<button id="rp-back">一覧へ</button><button class="primary" id="rp-go">読みはじめる</button>';
+            foot.innerHTML = '<button id="rp-back">一覧へ</button><button class="primary" id="rp-go">読み始める</button>';
             document.getElementById('rp-back').addEventListener('click', function() { rp.state = 'list'; renderRp(); });
             document.getElementById('rp-go').addEventListener('click', function() {
                 rp.state = 'reading'; rp.ms = 0; rp.last = Date.now();
@@ -15856,7 +15856,7 @@
                     var d = cpm - charsPerMin(rp.prev.chars, rp.prev.ms);
                     return '<div class="rp-result-prev ' + (d >= 0 ? 'up' : 'down') + '">この文章の前回より ' + (d >= 0 ? '+' : '−') + Math.abs(d) + '字/分</div>';
                 })() : '') + '</div>' +
-                '<div class="rp-box"><div class="rp-box-title">母語話者とくらべる</div>' + rpCompareHtml(cpm) +
+                '<div class="rp-box"><div class="rp-box-title">母語話者と比べる</div>' + rpCompareHtml(cpm) +
                 '<div class="stat-sub">日本人大学生の平均の約<b style="color:var(--text-main)">' + Math.round(cpm / NATIVE_REF[0].cpm * 100) + '%</b>の速さです（母語話者の数値は研究に基づく目安）。</div></div>' +
                 '<div class="rp-box"><div class="rp-box-title">内容はどのくらい分かりましたか？</div><div class="rp-und">' +
                 [[2, 'よく分かった'], [1, 'だいたい'], [0, 'あまり']].map(function(x) { return '<button data-v="' + x[0] + '"' + (e.und === x[0] ? ' class="active"' : '') + '>' + x[1] + '</button>'; }).join('') +
@@ -16002,9 +16002,9 @@
 
         var msg = pct === 100 ? '完璧です！この調子で続けましょう。'
             : pct >= 80 ? 'よくできました。間違えた問題を確認して満点を目指しましょう。'
-            : pct >= 60 ? '合格ラインです。弱い分野を復習しましょう。'
+            : pct >= 60 ? '合格の目安をこえています。弱い分野を復習しましょう。'
             : pct >= 40 ? 'あと一歩です。解説を読んで解き直しましょう。'
-            : 'お疲れ様でした。一つずつ復習すれば必ず力になります。';
+            : 'お疲れさまでした。一つずつ復習すれば必ず力になります。';
 
         var diffHtml = '';
         if (prev && prev.max === max) {
@@ -16049,7 +16049,7 @@
             '<p class="result-msg">' + msg.replace(/[^。！]+[。！]/g, '<span>$&</span>') + '</p>' +
             '</div>' +
             (nextRound ? '<button class="practice-btn" id="review-next">次の' + nextSize + '問へ<small>あと' + nextRound + '問</small></button>' : '') +
-            (readLater ? '<p class="review-later">読解の問題 ' + readLater + '問は、疲れないように次の回に回しました。</p>' : '') +
+            (readLater ? '<p class="review-later">読解の問題 ' + readLater + '問は、疲れないように、次の回に分けました。</p>' : '') +
             (tutorable || tutorRead ? '<button class="practice-btn tt-open' + (nextRound ? ' sub' : '') + '" id="tutor-open"><b>チューター</b><span>' + (!tutorRead ? '間違えた言葉と文型を学んで練習する' : tutorable ? '間違えた言葉・文型・読解を学び直す' : '間違えた読解を読み直す') + '</span></button>' : '') +
             (missed.length ? '<button class="practice-btn' + (nextRound || tutorable ? ' sub' : '') + '" id="retry-missed">間違えた問題だけ解き直す<small>' + missed.length + '問</small></button>' : '') +
             '<div class="stat-card"><div class="stat-card-title">分野別</div>' + typeRows + '</div>' +
@@ -16073,7 +16073,7 @@
         var retry = document.getElementById('retry-missed');
         if (retry) retry.addEventListener('click', function() {
             var ids = missed.map(function(m) { return m.q.id; });
-            pendingOrigin = sessionOrigin; pendingTitle = 'ミスの解き直し';
+            pendingOrigin = sessionOrigin; pendingTitle = '間違えた問題の解き直し';
             var fromReview = inReview;
             startListQuiz(ids, ids[0], false, 'practice');
             inReview = fromReview;
@@ -16725,7 +16725,7 @@
     }
     function tutorDay(n) { return ymd(addDays(new Date(), n)); }
     function tutorName(t) { return t.kind === 'c' ? mixName(t.a, t.b2) : t.kind === 'r' ? tutorRName(t) : t.kind === 'v' ? t.word + (t.dict ? '（' + t.dict.w + '）' : '') : t.e >= 0 ? gidxE[t.e].n : tutorInfo(t.p)[0]; }
-    function tutorSub(t) { return t.kind === 'c' ? '見分ける' + (t.n0 > 1 ? '　これまでに' + t.n0 + '回とりちがえた' : '') : t.kind === 'r' ? '読解　' + (getLib(findQuestion(t.qid).lib).short || getLib(findQuestion(t.qid).lib).title) : t.kind === 'v' ? (t.def ? t.def.jp : '') : t.e >= 0 ? gidxE[t.e].j : t.gl || ''; }
+    function tutorSub(t) { return t.kind === 'c' ? '見分ける' + (t.n0 > 1 ? '　これまでに' + t.n0 + '回取り違えた' : '') : t.kind === 'r' ? '読解　' + (getLib(findQuestion(t.qid).lib).short || getLib(findQuestion(t.qid).lib).title) : t.kind === 'v' ? (t.def ? t.def.jp : '') : t.e >= 0 ? gidxE[t.e].j : t.gl || ''; }
     // from a test's results: a new session (or the one already made from the same results, where it was left)
     function tutorStart(missed) {
         var title = ((document.getElementById('quiz-title') || {}).textContent || '').trim() || 'テスト';
@@ -16769,7 +16769,7 @@
             var T = tutorTargets(s.m.map(function(x) { return { id: x[0], a: x[1] }; })), by = {}, all = T.list.slice();
             (s.w || []).forEach(function(w) { var t = tutorWordTarget(w); if (t && !all.some(function(o) { return o.key === t.key; })) all.push(t); });          // (単語帳)
             (s.ge || []).forEach(function(n) { var t = tutorEntryTarget(n); if (t && !all.some(function(o) { return o.key === t.key; })) all.push(t); });          // (文型さくいん)
-            (s.cx || []).forEach(function(p) { var t = tutorCTarget(p); if (t) all.push(t); });          // (とりちがえた組)
+            (s.cx || []).forEach(function(p) { var t = tutorCTarget(p); if (t) all.push(t); });          // (取り違えた組)
             if (s.fk) all = all.filter(function(t) { return s.fk.indexOf(t.key) >= 0; });          // (苦手な文型: only those patterns)
             all.forEach(function(t) { by[t.key] = t; });
             var items = s.k ? s.k.map(function(k) { return by[k]; }).filter(Boolean) : all;
@@ -16942,7 +16942,7 @@
         };
         return list.map(function(P) {
             var b = col(P.n, false); if (!b) return '';
-            return '<div class="explain-sub tt-cxh">まちがえやすい' + (P.c ? '<span>（これまでに' + P.c + '回）</span>' : '') + '</div><div class="tt-cx">' + col(me, true) + b + '</div>';
+            return '<div class="explain-sub tt-cxh">間違えやすい' + (P.c ? '<span>（これまでに' + P.c + '回）</span>' : '') + '</div><div class="tt-cx">' + col(me, true) + b + '</div>';
         }).join('');
     }
     // 見分ける: one of its sentences, and the two to choose from
@@ -16972,7 +16972,7 @@
         if (tutorCanCx(t)) f.push('cx');
         return f;
     }
-    // ----- とりちがえた組: which word or pattern was taken for which, over everything answered: the 教材 (文法, 文脈規定), the 文型クイズ, the 文字・
+    // ----- 取り違えた組: which word or pattern was taken for which, over everything answered: the 教材 (文法, 文脈規定), the 文型クイズ, the 文字・
     // 語彙クイズ, and wrong choices here (jlptTutor.c). Gathered anew when the チューター opens (mixSync) and kept in jlptMix: { l: [[kind g|v, a, b, how many
     // times, when last, where: 'q<question>_<choice>' or 'b<quiz key>']], w: the part of the 文字・語彙クイズ, made when its questions are loaded }, those
     // worth doing first in front. Each day MIX_DAY of them join the 復習 (mixAdmit) as items of kind 'c': one or two sentences in which only one of the
@@ -17184,13 +17184,13 @@
         var PANELS = {
             mx: function() {
                 var mx = tutorMxGroups(), nAll = mx.reduce(function(n, g) { return n + g.m.length; }, 0);
-                if (!mx.length) { panel.innerHTML = lead('まちがえた語彙・文法・読解の問題がここに集まります。テストや練習を解くと、ここから学び直せます。'); return; }
-                panel.innerHTML = lead('まちがえた問題の言葉と文型はカードと練習で、読解は文章にもどって学び直します。') +
+                if (!mx.length) { panel.innerHTML = lead('間違えた語彙・文法・読解の問題がここに集まります。テストや練習を解くと、ここから学び直せます。'); return; }
+                panel.innerHTML = lead('間違えた問題の言葉と文型はカードと練習で、読解は文章に戻って学び直します。') +
                     (mx.length > 1 ? row('data-mx="all"', 'すべて', nAll + '問') : '') + mx.map(function(g, i) { return row('data-mx="' + i + '"', g.name, g.m.length + '問'); }).join('') + '<div class="tt-cxrow"></div>';
                 var cxRow = function() {          // the pairs not in the reviews yet, ten at a time
                     var R = tutorStore().r, L = mixLoad().l.filter(function(x) { return x[5] && !R['c:' + mixKey(x[0], x[1], x[2])]; }), at = panel.querySelector('.tt-cxrow'); if (!at || !L.length) return;
-                    at.innerHTML = row('data-cx="1"', 'とりちがえた組', L.length + '組');
-                    at.querySelector('[data-cx]').addEventListener('click', function() { go('とりちがえた組', [], { cx: L.slice(0, 10).map(function(x) { return [x[0], x[1], x[2]]; }) }); });
+                    at.innerHTML = row('data-cx="1"', '取り違えた組', L.length + '組');
+                    at.querySelector('[data-cx]').addEventListener('click', function() { go('取り違えた組', [], { cx: L.slice(0, 10).map(function(x) { return [x[0], x[1], x[2]]; }) }); });
                 };
                 cxRow();
                 if (!mixLoad().l.length) setTimeout(function() { gramLoad(function() { gidxLoad(function() { try { mixSync(); } catch (e) {} if (panel.isConnected && card.getAttribute('data-src') === 'mx') cxRow(); }); }); }, 400);
@@ -17208,8 +17208,8 @@
                     if (!window.MogiGram) { panel.innerHTML = loadFailBlock('文型のデータを読み込めませんでした。通信できるときにもう一度開いてください。'); return; }
                     var list = gramStats().slice(0, GRAM_TOP), m = [], seen = {};
                     list.forEach(function(st) { gramMissed(st).forEach(function(u) { if (!seen[u.id]) { seen[u.id] = 1; var a = userAnswers[u.id]; m.push([u.id, typeof a === 'string' ? a : '']); } }); });
-                    if (!m.length) { panel.innerHTML = lead('文法の問題でまちがえた文型が、まちがえた回数の多い順にここに並びます。'); return; }
-                    panel.innerHTML = lead('まちがえた回数の多い文型です。') + '<ol class="tt-gp">' + list.map(function(st) {
+                    if (!m.length) { panel.innerHTML = lead('文法の問題で間違えた文型が、間違えた回数の多い順にここに並びます。'); return; }
+                    panel.innerHTML = lead('間違えた回数の多い文型です。') + '<ol class="tt-gp">' + list.map(function(st) {
                         return '<li><span>' + escapeHtml(gramInfo(st.p)[0]) + '</span><em>' + st.miss + '回</em></li>';
                     }).join('') + '</ol><button class="practice-btn tt-go1">この' + list.length + '文型を学ぶ<small>' + m.length + '問から</small></button>';
                     panel.querySelector('.tt-go1').addEventListener('click', function() { go('苦手な文型', m, { fk: list.map(function(st) { return 'g:' + st.p; }) }); });
@@ -17254,7 +17254,7 @@
                         var hit = gidxE.filter(function(e) { return !e.kd && norm(e.n).indexOf(k) >= 0; }).sort(function(a, b) { return norm(a.n).indexOf(k) - norm(b.n).indexOf(k) || a.n.length - b.n.length; });
                         res.innerHTML = hit.length ? hit.slice(0, 8).map(function(e) {
                             return '<button class="tt-pick tt-pat" data-n="' + escapeHtml(e.n) + '"><span><b>' + escapeHtml(e.n) + '</b><small>' + escapeHtml(e.j || '') + '</small></span>' + (e.lv ? '<em>N' + escapeHtml(String(e.lv)) + '</em>' : '') + '</button>';
-                        }).join('') + (hit.length > 8 ? lead('ほか' + (hit.length - 8) + '件。もう少し入力すると絞りこめます。') : '') : lead('「' + escapeHtml(q.value) + '」の文型は見つかりません。');
+                        }).join('') + (hit.length > 8 ? lead('ほか' + (hit.length - 8) + '件。もう少し入力すると絞り込めます。') : '') : lead('「' + escapeHtml(q.value) + '」の文型は見つかりません。');
                         res.querySelectorAll('.tt-pat').forEach(function(p) { p.addEventListener('click', function() { var n = p.getAttribute('data-n'); go('文型：' + n, [], { ge: [n] }); }); });
                     });
                 });
@@ -17274,7 +17274,7 @@
         return '<div class="tt-sess' + (s.end ? ' end' : '') + '" data-id="' + escapeHtml(s.id) + '"><button class="tt-sess-main">' +
             '<span class="tt-sess-top"><b>' + escapeHtml(s.t) + '</b><span>' + (d.getMonth() + 1) + '/' + d.getDate() + '</span></span>' +
             (s.end ? '' : '<span class="home-rv-track" aria-hidden="true"><i style="width:' + p + '%"></i></span>') +
-            '</button><div class="tt-sess-sub"><span>' + (s.n ? s.dn + ' / ' + s.n + '項目 覚えた' : s.m.length ? s.m.length + '問から' : s.cx ? s.cx.length + '組' : 'まだ始めていません') + '</span><button class="tt-sess-del" aria-label="このセッションを削除">削除</button><em>' + (s.end ? '完了' : s.q ? '続ける' : '始める') + '</em></div></div>';
+            '</button><div class="tt-sess-sub"><span>' + (s.n ? s.dn + ' / ' + s.n + '項目 覚えた' : s.m.length ? s.m.length + '問から' : s.cx ? s.cx.length + '組' : 'まだ始めていません') + '</span><button class="tt-sess-del" aria-label="この学習を削除">削除</button><em>' + (s.end ? '完了' : s.q ? '続ける' : '始める') + '</em></div></div>';
     }
     function tutorHub() {
         var S = tutorStore(), R = S.r, keys = Object.keys(R), today = getTodayDateString();
@@ -17285,11 +17285,11 @@
         var meta = keys.length ? '<span class="tt-hub-meta"><span>復習中 <b>' + active + '</b></span><span>定着 <b>' + fixed + '</b></span></span>' : '';
         var rv = due ? '<div class="stat-card tt-hub-rv"><div class="stat-card-title">復習' + meta + '</div><button class="practice-btn tt-open" id="tt-rv-go"><b>復習する</b><span>' + due + '項目</span></button></div>'
             : keys.length ? '<div class="tt-hub-line"><span>' + (active ? '次の復習　<b>' + tutorMD(next) + '</b>（' + nextN + '項目）' : 'すべての項目が定着しました') + '</span>' + meta + '</div>'
-            : !S.s.length ? '<p class="tt-hub-intro">まちがえた言葉と文型を、カードで確かめてから練習で覚え直します。覚えたものは1日後・3日後・1週間後・2週間後・1か月後・2か月後に、ここで復習します。</p>' : '';
+            : !S.s.length ? '<p class="tt-hub-intro">間違えた言葉と文型を、カードで確かめてから練習で覚え直します。覚えたものは1日後・3日後・1週間後・2週間後・1か月後・2か月後に、ここで復習します。</p>' : '';
         quizContainer.innerHTML = '<div class="tt-hub">' + rv +
             (open.length ? '<div class="stat-card tt-hub-open"><div class="stat-card-title">続きから</div>' + open.map(tutorSessRow).join('') + '</div>' : '') +
             tutorNewHtml() +
-            (done.length ? '<div class="stat-card tt-hub-done collapsed"><div class="stat-card-title" role="button" tabindex="0" aria-expanded="false">完了したセッション（' + done.length + '）</div>' + done.map(tutorSessRow).join('') + '</div>' : '') + '</div>';
+            (done.length ? '<div class="stat-card tt-hub-done collapsed"><div class="stat-card-title" role="button" tabindex="0" aria-expanded="false">完了した学習（' + done.length + '）</div>' + done.map(tutorSessRow).join('') + '</div>' : '') + '</div>';
         tutorNewBind();
         var go = document.getElementById('tt-rv-go'); if (go) go.addEventListener('click', tutorReviewStart);
         var dc = quizContainer.querySelector('.tt-hub-done');
@@ -17303,7 +17303,7 @@
             row.addEventListener('click', function(e) { if (!e.target.closest('.tt-sess-del')) tutorOpen(s, true); });
             var del = row.querySelector('.tt-sess-del');
             del.addEventListener('click', function() {
-                if (!del.classList.contains('sure')) { del.classList.add('sure'); del.textContent = '本当に削除'; return; }
+                if (!del.classList.contains('sure')) { del.classList.add('sure'); del.textContent = '本当に削除？'; return; }
                 S.s.splice(S.s.indexOf(s), 1); tutorStoreSave(); tutorHub();          // (what it put into the reviews stays there)
             });
         });
@@ -17332,7 +17332,7 @@
         document.body.classList.add('tt-on');          // (the tutor's own bar, with its ×, in place of the test's: one bar, not two)
         var T = tutor, ex = T.items.filter(function(t) { return t.need; }), done = ex.filter(tutorLearnt).length, all = Math.max(1, ex.length);          // (an item with no exercise, only its card, is not counted)
         var rev = T.mode === 'rev', rdone = rev ? T.items.filter(function(t) { return t.r0 !== undefined; }).length : 0;
-        box.innerHTML = '<div class="tt-top"><button class="tt-x" aria-label="' + (tutorFromPath() ? '合格への道にもどる' : T.hub ? 'チューターのページにもどる' : 'チューターを閉じる') + '">' + (T.hub ? '‹' : '×') + '</button>' +
+        box.innerHTML = '<div class="tt-top"><button class="tt-x" aria-label="' + (tutorFromPath() ? '合格への道に戻る' : T.hub ? 'チューターのページに戻る' : 'チューターを閉じる') + '">' + (T.hub ? '‹' : '×') + '</button>' +
             '<span class="tt-title">' + (T.hub ? (rev ? '復習' : escapeHtml(T.s ? T.s.t : '')) : 'チューター') + '</span>' +
             '<button class="tt-furi' + (tutorFuriOn ? ' on' : '') + '" aria-pressed="' + tutorFuriOn + '" title="N2以上の言葉にふりがなをつける">ふりがな<small>N2〜</small></button>' +
             '<span class="tt-count">' + (rev ? '復習 ' + rdone + ' / ' + ex.length : done + ' / ' + ex.length + ' 覚えた') + '</span></div>' +
@@ -17448,14 +17448,14 @@
         // (which card of the few in a row this is: the questions on them come after the last)
         var T0 = tutor, run = [], k0 = T0.pos; while (k0 > 0 && T0.queue[k0 - 1].c !== undefined) k0--; for (var k1 = k0; k1 < T0.queue.length && T0.queue[k1].c !== undefined; k1++) run.push(k1);
         var cardN = run.length > 1 ? '<span class="tt-cardn">カード ' + (T0.pos - k0 + 1) + ' / ' + run.length + (T0.pos - k0 + 1 === run.length ? '　次は、この' + run.length + 'つの問題' : '') + '</span>' : '';
-        var box = tutorBox('<div class="explain-card mx tt-card"><div class="explain-title">' + (t.kind === 'v' ? 'ことば' : '文型') + cardN + '</div>' + html + tutorWhyMine(t) + '</div>', tutorFoot('tt-go', tutorNextIsCard() ? '次へ' : '練習する', T0.pos - k0 + 1, run.length));
+        var box = tutorBox('<div class="explain-card mx tt-card"><div class="explain-title">' + (t.kind === 'v' ? '言葉' : '文型') + cardN + '</div>' + html + tutorWhyMine(t) + '</div>', tutorFoot('tt-go', tutorNextIsCard() ? '次へ' : '練習する', T0.pos - k0 + 1, run.length));
         tutorSay(box);
         if (t.kind === 'g' && t.e >= 0) gidxBindDetail(box, gidxE[t.e], function(i) { gidxSheet(i); });
         box.querySelector('.tt-go').addEventListener('click', tutorNext);
     }
     function tutorNextIsCard() { var T = tutor, n = T && T.queue[T.pos + 1]; return !n || n.c !== undefined; }
     // ----- 読解: a question missed is read again in two or three steps, without a card. ln 根拠をさがす: which of four underlined sentences of the
-    // text its answer rests on (READ_EX.hl). w0–w3 わなを見ぬく: why a wrong choice is not the answer, yours first, then another (READ_TRAP; only
+    // text its answer rests on (READ_EX.hl). w0–w3 引っかけを見抜く: why a wrong choice is not the answer, yours first, then another (READ_TRAP; only
     // choices whose kind is beyond doubt). In the reviews one step, another each time.
     function tutorReadable(id) { return typeof READ_TRAP !== 'undefined' && /[xnsz]/i.test(READ_TRAP[id] || ''); }
     function tutorRTarget(q, chose) {
@@ -17506,7 +17506,7 @@
         var ask = '<div class="tt-rq"><div class="tt-rk">問い</div><div>' + q.sentence + '</div>';
         if (X.fmt === 'ln') {
             var L = readLines(q), W = shuffleInPlace(L.wrong.slice()).slice(0, 3), four = W.concat([L.right]).sort(function(a, b) { return a.a - b.a; });
-            X.label = '根拠をさがす'; X.dir = 'この答えの根拠になる文はどれですか。';
+            X.label = '根拠を探す'; X.dir = 'この答えの根拠になる文はどれですか。';
             X.pre = text(true); X.prompt = ask + '<div class="tt-rk">答え</div><div>' + q.options[q.correct] + '</div></div>';
             X.lines = four.map(function(s) { return s.s; });
             X.opts = four.map(function(s) { return { html: escapeHtml(s.s.length > 40 ? s.s.slice(0, 38) + '……' : s.s), full: s.s, ok: s === L.right, note: '' }; });
@@ -17519,9 +17519,9 @@
             for (j = 0; j < f.length; j++) { var inn = map[j] >= 0 ? s.r.some(function(x) { return map[j] >= x[0] && map[j] < x[1]; }) : on; if (inn !== on) { h += inn ? '<mark class="rx-hl">' : '</mark>'; on = inn; } h += escapeHtml(f[j]); }
             exc.push((last !== i - 1 && last >= 0 ? '<span class="tt-rdots">……</span>' : '') + h + (on ? '</mark>' : '')); last = i;
         });
-        X.k = k; X.kd = kd; X.label = 'わなを見ぬく'; X.dir = 'この選択肢が答えにならないのは、なぜですか。';
+        X.k = k; X.kd = kd; X.label = '引っかけを見抜く'; X.dir = 'この選択肢が答えにならないのは、なぜですか。';
         X.pre = '<div class="tt-exc"><div class="tt-rk">答えの根拠</div><div class="tt-exb">' + exc.join('') + '</div></div>' + '<details class="ka-f tt-whole"><summary><span>本文を全部読む</span></summary><div class="ka-fb">' + text(true) + '</div></details>';
-        X.prompt = ask + '<div class="tt-rk ng">' + (k === t.ci ? 'あなたが選んだ選択肢' : 'まちがいの選択肢') + '</div><div>' + q.options[k] + '</div></div>';
+        X.prompt = ask + '<div class="tt-rk ng">' + (k === t.ci ? 'あなたが選んだ選択肢' : '間違いの選択肢') + '</div><div>' + q.options[k] + '</div></div>';
         X.opts = ['x', 'n', 's', 'z'].map(function(c) { return { html: '<b>' + TRAP[c][0] + '</b><small>' + TRAP[c][1] + '</small>', kd: c, ok: c === kd, note: '' }; });
         X.note = X.ex.opts[k];
         return X;
@@ -17716,7 +17716,7 @@
             E2.wk = wk2; E2.segs = all;
             body = '<div class="sentence"><span class="sentence-text tt-prompt">' + mark(E2.before, 0) + '<u class="tt-seg" data-k="' + wk2 + '"><span class="tt-sn">' + CIRCLED[wk2] + '</span>' + escapeHtml(E2.wrong) + '</u>' + mark(E2.after, 1) + '</span></div>' +
                 '<div class="options tt-err1">' + all.map(function(x, k) { return '<button class="option-btn" data-k="' + k + '"><span class="option-prefix">' + CIRCLED[k] + '</span><span class="option-text">' + escapeHtml(x.w) + '</span></button>'; }).join('') + '</div>' +
-                '<div class="tt-err2" hidden><div class="direction-box">「' + escapeHtml(E2.wrong) + '」のところに入るのに、最もよいものを選びなさい。</div><div class="options">' +
+                '<div class="tt-err2" hidden><div class="direction-box">「' + escapeHtml(E2.wrong) + '」の代わりに入れるのに最もよいものを選びなさい。</div><div class="options">' +
                 E2.fix.map(function(o, k) { return '<button class="option-btn" data-f="' + k + '"><span class="option-prefix">' + CIRCLED[k] + '</span><span class="option-text">' + escapeHtml(o) + '</span></button>'; }).join('') + '</div></div>';
         } else body = (X.read ? X.pre + X.prompt : '<div class="sentence"><span class="sentence-text tt-prompt" id="tt-prompt">' + X.prompt + '</span></div>') + '<div class="options' + (X.read ? ' tt-ropt' : '') + '">' + X.opts.map(function(o, k) {
             return '<button class="option-btn" data-k="' + k + '"><span class="option-prefix">' + (X.lines ? kbox(TT_KANA[k]) : CIRCLED[k]) + '</span><span class="option-text">' + o.html + '</span></button>';
@@ -17748,7 +17748,7 @@
             if (me && me.r === me.n) me.r = '';
             var mean = me ? '<div class="gx-ext">' + escapeHtml(me.j) + kaKo(me.k) + '</div>' + (me.g ? '<div class="ka-gai">語源：' + escapeHtml(me.g) + '</div>' : '') : '';
             var self = me ? kaPart(t.kind === 'v' ? '言葉' : '文型', '<div class="ka-pat' + (me.r ? ' tt-nofuri' : '') + '"><b class="ka-pn">' + escapeHtml(me.n).replace(/／/g, '／<wbr>') + '</b>' + (me.r ? '<span class="vq-rd">' + escapeHtml(me.r) + '</span>' : '') + (me.lv || '') + '</div>' + mean) : '';
-            var pair = cxPn ? kaFold('まちがえやすい' + (t.kind === 'v' ? '言葉' : '文型'), '並べて見る', tutorContrastHtml(t, cxPn).replace(/^<div class="explain-sub tt-cxh">.*?<\/div>/, '')) : '', foot = next ? '<div class="ka-nx">' + next + '</div>' : '', h = '', say = '';
+            var pair = cxPn ? kaFold('間違えやすい' + (t.kind === 'v' ? '言葉' : '文型'), '並べて見る', tutorContrastHtml(t, cxPn).replace(/^<div class="explain-sub tt-cxh">.*?<\/div>/, '')) : '', foot = next ? '<div class="ka-nx">' + next + '</div>' : '', h = '', say = '';
             if (X.read) h = tutorRExplain(t, X, ok, pickK, foot);
             else if (X.comp) h = gidxExplain(X.comp, ok, -1, (X.userSlots || []).map(function(f) { return X.comp.order[f]; }), foot);
             else if (X.pair) {
@@ -17870,18 +17870,18 @@
             return '<div class="gx-qz-item ' + (rev ? (t.r0 ? 'ok' : 'ng') : learnt || !t.need ? 'ok' : 'ng') + '"><i>' + mark + '</i><span><b>' + escapeHtml(tutorName(t)) + '</b><span>' + escapeHtml(sub) + '</span></span></div>';
         }).join('');
         var nOk = T.items.filter(function(t) { return t.need && (rev ? t.r0 : tutorLearnt(t)); }).length, nEx = T.items.filter(function(t) { return t.need; }).length;
-        var box = tutorBox('<div class="gx-qz-score"><span>' + (rev ? '復習' : 'チューター') + '</span><b>' + nOk + '</b><div>/ ' + nEx + (rev ? '項目を一度で正解しました' : '項目を覚えました') + '</div></div>' +
-            '<div class="tt-legend">' + (rev ? '○ 一度で　△ 間違えてから　✕ もう少し（明日もう一度）' : '○ 一度で　△ 間違えてから　✕ もう少し') + '</div>' +
+        var box = tutorBox('<div class="gx-qz-score"><span>' + (rev ? '復習' : 'チューター') + '</span><b>' + nOk + '</b><div>/ ' + nEx + (rev ? '項目に一度で正解しました' : '項目を覚えました') + '</div></div>' +
+            '<div class="tt-legend">' + (rev ? '○ 一度で正解　△ やり直して正解　✕ 明日もう一度' : '○ 一度で正解　△ やり直して正解　✕ もう少し') + '</div>' +
             '<div class="gx-qz-list">' + rows + '</div>' +
             (rev ? '' : '<p class="stat-sub">覚えた項目は、ホームの「チューター」で1日後・3日後・1週間後…と復習します。</p>') +
             (rev || !T.ids.length ? '' : '<button class="practice-btn tt-retry">間違えた問題をもう一度解く<small>' + T.ids.length + '問</small></button>'),
-            tutorFoot('tt-back', tutorFromPath() ? '合格への道にもどる' : T.hub ? 'チューターにもどる' : '結果にもどる'));
+            tutorFoot('tt-back', tutorFromPath() ? '合格への道に戻る' : T.hub ? 'チューターに戻る' : '結果に戻る'));
         box.querySelector('.tt-back').addEventListener('click', tutorClose);
         var rt = box.querySelector('.tt-retry');
         if (rt) rt.addEventListener('click', function() {
             var ids = T.ids.slice(), hub = T.hub; tutor = null;
             quizContainer.querySelectorAll('.tutor').forEach(function(t) { t.parentNode.removeChild(t); });
-            pendingOrigin = hub ? 'home' : sessionOrigin; pendingTitle = 'ミスの解き直し';
+            pendingOrigin = hub ? 'home' : sessionOrigin; pendingTitle = '間違えた問題の解き直し';
             var fromReview = inReview;
             startListQuiz(ids, ids[0], false, 'practice');
             inReview = fromReview;
@@ -17897,12 +17897,12 @@
 
     // ---------- First-time tour ----------
     var TOUR_STEPS = [
-        { target: '#bottom-nav [data-tab="home"]', title: 'ホーム', text: '今日の目標と「続きから」「今日の復習」、学びの庭はここにあります。' },
-        { target: '#bottom-nav [data-tab="learn"]', title: '学ぶ', text: '教材から日を選んで始めます。誤答ノートとブックマークもここにあります。' },
+        { target: '#bottom-nav [data-tab="home"]', title: 'ホーム', text: '今日の目標、「続きから」、「今日の復習」、学びの庭があります。' },
+        { target: '#bottom-nav [data-tab="learn"]', title: '学ぶ', text: '教材を選んで、1日分ずつ進めます。誤答ノートとブックマークもここにあります。' },
         { target: '#bottom-nav [data-tab="words"]', title: '単語', text: '単語帳です。カードやゲームで覚えられます。' },
         { target: '#bottom-nav [data-tab="records"]', title: '記録', text: '学習日数・苦手分野などの統計と、成績表です。' },
         { target: '#home-settings', title: '設定', text: '右上の歯車から、文字サイズ・ふりがな・テーマの変更やバックアップができます。' },
-        { target: null, title: '単語を長押し', text: '問題の中の単語を長押しすると、単語帳に保存できます。' }
+        { target: null, title: '単語を長押し', text: '問題の中の単語を長押しすると、単語帳に追加できます。' }
     ];
     function startTour() {
         var overlay = document.createElement('div');
@@ -17924,7 +17924,7 @@
             overlay.querySelector('.tour-step').textContent = (i + 1) + ' / ' + TOUR_STEPS.length;
             overlay.querySelector('.tour-title').textContent = st.title;
             overlay.querySelector('.tour-text').textContent = st.text;
-            overlay.querySelector('.tour-next').textContent = i === TOUR_STEPS.length - 1 ? 'はじめる' : '次へ';
+            overlay.querySelector('.tour-next').textContent = i === TOUR_STEPS.length - 1 ? '始める' : '次へ';
             overlay.classList.toggle('centered', !lit);
         }
         overlay.querySelector('.tour-next').addEventListener('click', function() { i++; if (i >= TOUR_STEPS.length) finish(); else show(); });
@@ -18390,7 +18390,7 @@
                     return '<button class="' + cls + '" data-i="' + i + '">' + it.num + '</button>';
                 }).join('') + '</div></div>';
             }).join('') +
-            '<button class="mk-finish" id="mk-finish">' + (mk.lib.part ? '終わって採点する' : '試験を終了する') + '</button>';
+            '<button class="mk-finish" id="mk-finish">' + (mk.lib.part ? '終了して採点する' : '試験を終了する') + '</button>';
         document.querySelectorAll('#mk-grid-sheet .mk-cell').forEach(function(b) {
             b.addEventListener('click', function() { closeMockGrid(); mockGo(parseInt(b.dataset.i, 10)); });
         });
@@ -18400,7 +18400,7 @@
     function closeMockGrid() { var g = document.getElementById('mk-grid'); if (g) g.classList.remove('active'); }
     function mockConfirmFinish() {
         var left = mk.items.length - mockAnswered();
-        showConfirm(mk.lib.part ? '終わって採点' : '試験を終了', (left ? '未解答の問題が' + left + '問あります。' : '') + '終了して採点しますか？', '終了する', false, function() { mockFinish(false); });
+        showConfirm(mk.lib.part ? '終了して採点' : '試験を終了', (left ? '未解答の問題が' + left + '問あります。' : '') + '終了して採点しますか？', '終了する', false, function() { mockFinish(false); });
     }
     function mockFinish(timeUp) {
         if (!mk || mk.s.done) return;
@@ -18511,10 +18511,10 @@
             if (low.length) judge = '<b class="ng">' + low.join('・') + 'が基準点（19点）に届いていません。</b>この得点では不合格になります。';
             else {
                 need = Math.max(19, 100 - sum);
-                judge = need > 60 ? '言語知識・読解とも基準点（19点）以上ですが、総合得点が合格点（100点）に届くには聴解が満点でも足りません。'
+                judge = need > 60 ? '言語知識・読解とも基準点（19点）以上ですが、聴解が満点でも、総合得点は合格点（100点）に届きません。'
                     : '言語知識・読解とも基準点（19点）以上です。合格（総合100点以上）には、聴解で <b>' + need + '点</b> 以上が必要です。';
             }
-            verdict = low.length ? '不合格<small>（' + low.join('・') + 'が基準点未満）</small>' : need > 60 ? '不合格<small>（総合得点が届きません）</small>' : '合格圏<small>（聴解 ' + need + '点以上で合格）</small>';
+            verdict = low.length ? '不合格<small>（' + low.join('・') + 'が基準点未満）</small>' : need > 60 ? '不合格<small>（総合得点が足りません）</small>' : '合格圏<small>（聴解 ' + need + '点以上で合格）</small>';
             return { lang: lang, read: read, sum: sum, judge: judge, verdict: verdict };
         };
         var wv = function(x) { return x.wn ? [x.wok || 0, x.wn] : [x.ok, x.n]; }, vw = wv(c.v), gw = wv(c.g), rw = wv(c.r);
@@ -18550,7 +18550,7 @@
             '</div>' +
             '<div class="mr-foot"><div class="mr-verdict">' + P.verdict + '</div>' + repStampHtml(ts) + '</div>' +
             '<div class="mk-rep-judge">' + P.judge + '</div>' +
-            '<div class="mk-rep-note">' + (raw ? '素点は、正答数をそのまま60点満点に換算した目安です。' : '尺度得点は、やさしい問題ほど配点を高く、むずかしい問題ほど低くして換算した目安です。') + '本試験は等化による尺度得点で、配点も公表されていません。参考情報は正答率です。N1の合格は、総合得点100点以上（180点満点）かつ各区分19点以上です。</div>' +
+            '<div class="mk-rep-note">' + (raw ? '素点は、正答数をそのまま60点満点に換算した目安です。' : '尺度得点は、やさしい問題ほど配点を高く、難しい問題ほど低くして換算した、このアプリの目安です。') + '本試験の尺度得点は計算方法が違い、配点も公表されていません。参考情報は正答率です。N1の合格は、総合得点100点以上（180点満点）かつ各区分19点以上です。</div>' +
         '</div>';
     }
     function renderMockResult() {
@@ -18577,7 +18577,7 @@
                 var p = s.n ? Math.round(s.ok / s.n * 100) : 0;
                 return '<div class="mk-sec-row"><span class="mk-sec-name">' + escapeHtml(String(s.name).split(/\s+/).pop()) + '</span><span class="mk-bar"><i style="width:' + p + '%"></i></span><span class="mk-sec-num">' + s.ok + '/' + s.n + '</span></div>';
             }).join('') + '</div>' +
-            '<div class="mk-note">' + (lib.part ? '正答表です。行をタップすると、その問題を見直せます。まちがえた問題は、あとで今日の復習に出ます。</div>' : '正答表です。番号は問題用紙（本）の選択肢の番号です。行をタップすると、その問題を見直せます（解説はありません。解説・単語の意味は、ホームの教材「' + escapeHtml(lib.title) + '」で確認できます）。</div>') +
+            '<div class="mk-note">' + (lib.part ? '正答表です。行をタップすると、その問題を見直せます。間違えた問題は、あとで今日の復習に出ます。</div>' : '正答表です。番号は問題用紙（本）の選択肢の番号です。行をタップすると、その問題を見直せます（解説はありません。解説・単語の意味は、「学ぶ」の教材「' + escapeHtml(lib.title) + '」で確認できます）。</div>') +
             '<table class="mk-key"><thead><tr><th>問題</th><th>問</th><th>あなた</th><th>正答</th><th></th></tr></thead><tbody>' + key + '</tbody></table>' +
             (hist.length > 1 ? '<div class="mk-hist"><b>これまでの結果</b>' + hist.map(function(h) {
                 return '<div class="mk-hist-row"><span>' + mockDate(h.t) + '</span><span>' + h.ok + ' / ' + h.n + '（' + Math.round(h.ok / h.n * 100) + '%）</span><span>' + (h.timeUp ? '時間切れ' : mockClock(h.ms)) + '</span></div>';
@@ -18632,7 +18632,7 @@
         root.querySelectorAll('[data-mock-act]').forEach(function(b) {
             b.addEventListener('click', function() {
                 var id = b.dataset.mockLib, act = b.dataset.mockAct;
-                if (act === 'restart') showConfirm('最初から受け直す', '途中の解答と経過時間を消して、最初から始めますか？', '最初から', true, function() { openMock(id, 'new'); });
+                if (act === 'restart') showConfirm('最初から受け直す', '途中の解答と経過時間を消して、最初から始めますか？', '受け直す', true, function() { openMock(id, 'new'); });
                 else openMock(id, act);
             });
         });
@@ -18651,19 +18651,19 @@
     // it is set larger), with | as well. book = the work, shown after the author.
     // | in a quote: where a line may end, so that it never breaks in the middle of a phrase
     var EXAM_QUOTES = [
-        { text: '成長を|欲するものは|まず根を|確かに|おろさなくては|ならぬ。|上に伸びることを|のみ欲するな。|まず下に|食い入ることに|努めよ。',
-          who: '和辻哲郎', book: '「木の根」', src: '「木の根」（『偶像再興』）' },
+        { text: '成長を|欲するものは|まず根を|確かに|おろさなくては|ならぬ。|上にのびる事を|のみ欲するな。|まず下に|食い入ることを|努めよ。',
+          who: '和辻哲郎', book: '「樹の根」', src: '「樹の根」（『偶像再興』）' },
         { text: '小さいことを|重ねることが、|とんでもないところに|行くただひとつの道',
           who: 'イチロー', src: '2004年、メジャーリーグのシーズン最多安打記録を破ったあとの記者会見' },
         { text: '初心|忘るべからず',
-          gloss: '始めたときの気持ちと、|未熟だったころの|自分を|忘れてはならない。',
+          gloss: '未熟だったころの|自分を、|いつまでも|忘れてはならない。',
           who: '世阿弥', book: '『花鏡』', src: '『花鏡』' },
         // Short, modern lines
         { text: '憧れるのを|やめましょう。',
           gloss: '「今日一日だけは|彼らへの憧れを捨てて、|勝つことだけ|考えていきましょう」',
           who: '大谷翔平', src: '2023年WBC決勝前、ロッカールームでの声出し' },
         { text: '先入観は|可能を|不可能にする',
-          who: '大谷翔平', src: '座右の銘を聞かれて、好きな言葉として挙げたもの' },
+          who: '佐々木洋', book: '（大谷翔平の座右の銘）', src: '花巻東高校野球部監督。教え子の大谷翔平が好きな言葉に挙げた' },
         { text: '壁というのは、|できる人にしか|やってこない。|超えられる|可能性がある|人にしか|やってこない。',
           who: 'イチロー', src: '' },
         { text: '才能とは、|継続できる|情熱である',
@@ -18752,7 +18752,7 @@
         else if (n > 0) l = '<small>JLPT N1 まで</small><p class="n"><b>' + n + '</b>日</p>' + day;
         else if (n === 0) l = '<small>今日は試験日です</small><p class="w big">がんばって！</p>' + day;
         else l = '<small>試験お疲れさまでした</small><p class="w"><button id="exam-record">成績を記録<i class="go" aria-hidden="true"></i></button><button id="exam-set-next">次の試験日を設定<i class="go" aria-hidden="true"></i></button></p>' + day;
-        var msg = n === null ? '' : n > 0 ? examPaceMessage(n) : n === 0 ? '落ち着いて、いつもどおりに。自分を信じてください。' : '次の目標日を設定しましょう。';
+        var msg = n === null ? '' : n > 0 ? examPaceMessage(n) : n === 0 ? '落ち着いて、いつもどおりに。自分を信じてください。' : '次の試験日を設定しましょう。';
         return '<div class="hm-label"><div id="home-exam"' + (n === null ? '' : ' role="button" tabindex="0" aria-label="' + (n > 0 ? 'JLPT N1 まであと' + n + '日' : 'JLPT') + '：JLPTの成績を見る"') + '>' + l + '</div>' + examQuoteHtml() + '</div>' +
             (msg ? '<p class="hm-msg">' + msg + '</p>' : '');
     }
@@ -18971,7 +18971,7 @@
         }).join('');
         box.innerHTML = head + summary +
             (items ? '<div class="sc-list">' + items + '</div>' :
-             '<div class="sc-empty"><span class="sc-empty-mark">試</span><p>まだ記録がありません。</p><p class="sc-empty-sub">認定結果通知書の得点を記録しておくと、<br>科目ごとの伸びと次の目標が見えてきます。</p></div>') +
+             '<div class="sc-empty"><span class="sc-empty-mark">試</span><p>まだ記録がありません。</p><p class="sc-empty-sub">届いた結果の得点を記録しておくと、<br>得点区分ごとの伸びと次の目標が見えてきます。</p></div>') +
             '<div class="sc-foot"><button class="sc-add" id="score-add">成績を記録する</button></div>';
         document.getElementById('score-close').onclick = closeScores;
         document.getElementById('score-add').onclick = function() { renderScoreForm(null); };
@@ -18994,7 +18994,7 @@
             '<div class="sc-form">' +
             '<div class="sc-field"><span class="sc-label">試験日</span>' + pkBtn('score-day', '', '試験日') + '<select id="score-date" hidden>' + dateOpts + '</select></div>' +
             '<div class="sc-field"><span class="sc-label">レベル</span><span class="sc-levels" id="score-level">' + ['N1', 'N2', 'N3', 'N4', 'N5'].map(function(l) { return '<button type="button" data-v="' + l + '">' + l + '</button>'; }).join('') + '</span></div>' +
-            '<div class="sc-label sc-label-block">得点<small>認定結果通知書の「得点区分別得点」</small></div>' +
+            '<div class="sc-label sc-label-block">得点<small>証明書・合否結果通知書の「得点区分別得点」</small></div>' +
             '<div id="score-inputs" class="sc-secs sc-inputs"></div>' +
             '<div class="sc-sum" id="score-sum"></div>' +
             '<label class="sc-field sc-field-note"><span class="sc-label">メモ</span><input type="text" id="score-note" maxlength="80" placeholder="会場・感想など（任意）"></label>' +
@@ -19044,7 +19044,7 @@
             if (!valid()) {
                 var bad = s.some(function(v, i) { return v !== null && (!Number.isInteger(v) || v < 0 || v > spec.secs[i][2]); });
                 el.className = 'sc-sum';
-                el.innerHTML = bad ? '<span class="sc-warn">各科目の得点は 0〜満点 の整数で入力してください</span>' : '<span class="sc-hint">合格点 <b>' + spec.pass + '</b> / ' + scoreMax(level) + '　各科目の基準点 ' + spec.secs.map(function(x) { return x[3]; }).join('・') + '</span>';
+                el.innerHTML = bad ? '<span class="sc-warn">各区分の得点は、0から満点までの整数で入力してください</span>' : '<span class="sc-hint">合格点 <b>' + spec.pass + '</b> / ' + scoreMax(level) + '　各区分の基準点 ' + spec.secs.map(function(x) { return x[3]; }).join('・') + '</span>';
                 document.getElementById('score-save').disabled = true;
                 return;
             }
@@ -19074,7 +19074,7 @@
         };
         var del = document.getElementById('score-del');
         if (del) del.onclick = function() {
-            showConfirm('成績を削除', scoreSessionLabel(rec.date) + ' ' + rec.level + ' の記録を削除します。', '削除する', true, function() {
+            showConfirm('成績を削除', scoreSessionLabel(rec.date) + ' ' + rec.level + ' の記録を削除します。元には戻せません。', '削除する', true, function() {
                 saveScoreRecords(loadScoreRecords().filter(function(x) { return x.id !== rec.id; }));
                 renderScoreList();
             });
@@ -19152,7 +19152,7 @@
                 '<button class="lib-report-title" aria-expanded="' + isOpen + '" data-lib="' + lib.id + '">' + libCoverHtml(lib, 'small') +
                     '<span class="lib-report-name">' + escapeHtml(lib.title) + '</span><span class="lib-report-score">' + grandPct + '%</span><span class="lib-report-chev" aria-hidden="true"></span></button>' +
                 '<div class="lib-report-body">' + libHtml +
-                '<div class="score-summary">' + (isMultiLib() ? 'この教材の成績: ' : '総合成績: ') + grandEarned + ' / ' + grandMax + '点 (' + grandPct + '%)' +
+                '<div class="score-summary">' + (isMultiLib() ? 'この教材の成績：' : '総合成績：') + grandEarned + ' / ' + grandMax + '点 (' + grandPct + '%)' +
                 '<div style="font-size: 0.8rem; color: var(--text-sub); margin-top: 6px; font-weight: normal;">解答済み ' + grandAnswered + ' / ' + grandMax + '</div></div></div></div>';
         });
         dashboardContent.innerHTML = (overview ? pgHead('成績表', overview.split('class="dash-ov-row"').length - 1 + '冊') + '<div class="stat-card dash-overview">' + overview +
@@ -19297,8 +19297,8 @@
     function showDataCheck() {
         var issues = validateQuizData();
         var msg = issues.length === 0
-            ? '問題は見つかりませんでした。\n（' + quizData.length + '問・単語' + Object.keys(wordDefinitions).length + '語をチェック）'
-            : issues.length + '件の問題が見つかりました。\n\n' + issues.slice(0, 30).map(function(it) { return '・[' + it.id + '] ' + it.where + '：' + it.msg; }).join('\n') + (issues.length > 30 ? '\n…ほか' + (issues.length - 30) + '件' : '');
+            ? '異常は見つかりませんでした。\n（' + quizData.length + '問・単語' + Object.keys(wordDefinitions).length + '語をチェック）'
+            : issues.length + '件の異常が見つかりました。\n\n' + issues.slice(0, 30).map(function(it) { return '・[' + it.id + '] ' + it.where + '：' + it.msg; }).join('\n') + (issues.length > 30 ? '\n…ほか' + (issues.length - 30) + '件' : '');
         showConfirm('問題データのチェック', msg, '閉じる', false, function() {});
         document.getElementById('confirm-cancel').style.display = 'none';
     }
@@ -19335,7 +19335,7 @@
     // 統計: the cards in four groups, each under its own heading
     var STATS_GROUPS = [
         ['sg-habit', '今日と習慣', ['今日', '学習日数', '記録']],
-        ['sg-skill', '実力', ['習得状況', '解答範囲', '分野別の正答率', '苦手な文型', '初回正答率', '正答率の推移']],
+        ['sg-skill', '実力', ['習得状況', '進み具合', '分野別の正答率', '苦手な文型', '初回正答率', '正答率の推移']],
         ['sg-speed', 'スピード', ['解答スピード', '読解スピード']],
         ['sg-collect', 'コレクション', ['達成バッジ', 'おみくじ']]
     ];
@@ -19626,7 +19626,7 @@
         if (ids.length) { startListQuiz(ids, ids[0], false, 'practice'); reviewRound = true; inReview = true; }
     }
     function reviewLabel(rv) {
-        return rv.remaining.length ? 'あと' + rv.remaining.length + '問' : rv.ids.length ? '今日の分 完了' : '';
+        return rv.remaining.length ? 'あと' + rv.remaining.length + '問' : rv.ids.length ? '今日の分は完了' : '';
     }
 
     function computeCategoryStats() {
@@ -19722,7 +19722,7 @@
                 svg += '<text x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.6">' + (w.monday.getMonth() + 1) + '/' + w.monday.getDate() + '</text>';
             }
             if (w.acc === null) return;
-            var tip = (w.monday.getMonth() + 1) + '/' + w.monday.getDate() + 'の週: 正答率 ' + w.acc + '%（' + w.accN + '問）';
+            var tip = (w.monday.getMonth() + 1) + '/' + w.monday.getDate() + 'の週：正答率 ' + w.acc + '%（' + w.accN + '問）';
             svg += '<circle cx="' + x(i) + '" cy="' + y(w.acc) + '" r="4.5" fill="var(--active-blue)" stroke="#fff" stroke-width="2"/>' +
                 '<circle class="trend-hit" cx="' + x(i) + '" cy="' + y(w.acc) + '" r="14" fill="transparent" data-tip="' + tip + '" style="cursor:pointer"/>';
         });
@@ -19934,7 +19934,7 @@
         { id: 'n200', icon: '📚', text: '200問解く', n: 200, unit: '問' },
         { id: 'comp30', icon: '🧱', text: '文の組み立てを30問正解する', n: 30, unit: '問' },
         { id: 'retry10', icon: '🛠️', text: '前に間違えた問題を10問、解き直して正解する', n: 10, unit: '問' },
-        { id: 'all2', icon: '🧩', text: '7種類すべてを解く日を2日つくる', n: 2, unit: '日' },
+        { id: 'all2', icon: '🧩', text: '文字・語彙・文法の7種類をすべて解く日を2日つくる', n: 2, unit: '日' },
         { id: 'kanji50', icon: '🈁', text: '漢字読みを50問正解する', n: 50, unit: '問' },
         { id: 'mock1', icon: '📝', text: '模擬試験を1回受ける', n: 1, unit: '回', mock: true },
         { id: 'early3', icon: '🌅', text: '朝5時〜8時に学習する日を3日つくる', n: 3, unit: '日' },
@@ -20139,73 +20139,73 @@
             { id: 'daymax', cat: 'habit', icon: '📚', name: '1日の問題数', value: bestDay, unit: '問', tiers: tiers([20, 50, 100, 150, 200], '問'), hint: '1日に解いた問題の数（いちばん多かった日）' },
             { id: 'early', cat: 'habit', icon: '🌅', name: '朝活', value: earlyDays, unit: '日', tiers: tiers([1, 10, 30, 60, 100], '日'), hint: '朝5時〜8時に解答した日の数' },
             { id: 'late', cat: 'habit', icon: '🌙', name: '夜更かし', secret: true, ok: nb.late.length > 0, hint: '夜0時〜4時に解答する' },
-            { id: 'weekend', cat: 'habit', icon: '⚔️', name: '週末戦士', value: nb.weekends.length, unit: '回', tiers: tiers([4, 12, 30, 52, 100], '回'), hint: '土曜と日曜の両方に学習した週末の数' },
-            { id: 'readdaily', cat: 'habit', icon: '📖', name: '一日一文', value: nb.readBest, unit: '日', tiers: tiers([7, 14, 30, 60, 100], '日'), hint: '毎日1つ以上の文章（読解〈内容理解・統合理解・情報検索〉・文章の文法）を解き続けた日数（最長）' },
+            { id: 'weekend', cat: 'habit', icon: '⚔️', name: '週末の精進', value: nb.weekends.length, unit: '回', tiers: tiers([4, 12, 30, 52, 100], '回'), hint: '土曜と日曜の両方に学習した週末の数' },
+            { id: 'readdaily', cat: 'habit', icon: '📖', name: '一日一文', value: nb.readBest, unit: '日', tiers: tiers([7, 14, 30, 60, 100], '日'), hint: '毎日1編以上の文章（読解・文章の文法）を解き続けた日数（最長）' },
             { id: 'rush', cat: 'habit', icon: '🏁', name: '追い込み', value: nb.rush.length, unit: '日', tiers: tiers([10, 20, 25, 28, 30], '日'), hint: getSetting('examDate', '') ? '試験日までの30日間に学習した日の数（30日すべてで最高位）' : '試験日を設定すると、試験前の30日間に学習した日を数えます' },
             { id: 'path', cat: 'habit', icon: '🛤️', name: '合格への道', value: mb.path.length, unit: '日', tiers: tiers([1, 7, 30, 60, 100], '日'), hint: '「合格への道」で、その日にやることをすべて終えた日数' },
             { id: 'total', cat: 'habit', icon: '⛰️', name: '総問題数', value: answeredTotal(), unit: '問', tiers: tiers([1000, 3000, 5000, 10000, 20000], '問'), hint: 'これまでに解いた問題の数（教材・復習・模擬試験。同じ問題も解くたびに数えます）' },
             { id: 'weekly', cat: 'habit', icon: '📆', name: '週間チャレンジ', value: Object.keys(xb.weeks).length, unit: '週', tiers: tiers([1, 4, 12, 26, 52], '週'), hint: '「今週のチャレンジ」（毎週月曜に替わる目標）を達成した週の数' },
             // 学びの庭 (only once the garden is in the app)
-            { id: 'gdhours', cat: gardenLive() ? 'garden' : 'off', icon: '🌱', name: '庭づくり', value: Math.floor(gdT.total / 3600), unit: '時間', tiers: tiers([1, 10, 50, 150, gdEndHours()], '時間'), hint: '問題・読解・模試・単語帳のゲーム・文型クイズ・書き取り練習で、手を動かして学習した時間の合計（' + gdEndHours() + '時間で庭が完成）' },
+            { id: 'gdhours', cat: gardenLive() ? 'garden' : 'off', icon: '🌱', name: '庭づくり', value: Math.floor(gdT.total / 3600), unit: '時間', tiers: tiers([1, 10, 50, 150, gdEndHours()], '時間'), hint: '問題・読解・模擬試験・単語帳・クイズ・書き取り練習・集中モードで学習した時間の合計（' + gdEndHours() + '時間で庭が完成）' },
             { id: 'gdfocus', cat: gardenLive() ? 'garden' : 'off', icon: '🍵', name: '集中', value: gdBestDay, unit: '分', tiers: [{ n: 30, label: '30分' }, { n: 60, label: '1時間' }, { n: 120, label: '2時間' }, { n: 180, label: '3時間' }, { n: 300, label: '5時間' }], hint: '1日に手を動かして学習した時間（いちばん長かった日）' },
             { id: 'gdwater', cat: gardenLive() ? 'garden' : 'off', icon: '💧', name: '水やり', value: gdBestRun, unit: '日', tiers: tiers([3, 7, 14, 30, 100], '日'), hint: '毎日15分以上、手を動かして学習した連続日数（最長）' },
             { id: 'gdseasons', cat: gardenLive() ? 'garden' : 'off', icon: '🍁', name: '四季の庭', value: Object.keys(gdSeasons).length, unit: '季', tiers: [{ n: 1, label: '1季' }, { n: 2, label: '2季' }, { n: 3, label: '3季' }, { n: 4, label: '四季（1年）' }, { n: 8, label: '四季を2巡（2年）' }], hint: '1日1時間以上学習した日がある季節の数。年ごとに数えるので、同じ季節も次の年にまた数えます（8季で四季を2巡）' },
             { id: 'gdrare', cat: gardenLive() ? 'garden' : 'off', icon: '🐇', name: '出会い', value: Object.keys(rareSeen()).length, unit: '種', tiers: [{ n: 1, label: '1種' }, { n: 3, label: '3種' }, { n: 6, label: '6種' }, { n: 10, label: '10種' }, { n: Math.max(12, rareList('garden').length + rareList('town').length), label: 'すべて' }], hint: '庭や町にときどき現れるめずらしい生き物に出会った数' },
-            { id: 'gdsky', cat: gardenLive() ? 'garden' : 'off', icon: '🌈', name: '空の記録', value: Object.keys(skySeen()).length, unit: 'つ', tiers: [{ n: 1, label: '1つ' }, { n: 3, label: '3つ' }, { n: 5, label: '5つ' }, { n: 7, label: '7つ' }, { n: SKY_SIGHTS.length, label: 'すべて' }], hint: '庭や町で見た空模様（雨・雷雨・雪・虹・花火・流れ星・流星群・台風・吹雪）の数' },
+            { id: 'gdsky', cat: gardenLive() ? 'garden' : 'off', icon: '🌈', name: '空の記録', value: Object.keys(skySeen()).length, unit: 'つ', tiers: [{ n: 1, label: '1つ' }, { n: 3, label: '3つ' }, { n: 5, label: '5つ' }, { n: 7, label: '7つ' }, { n: SKY_SIGHTS.length, label: 'すべて' }], hint: '庭や町で見た空の景色（雨・雷雨・雪・虹・花火・流れ星・流星群・台風・吹雪）の数' },
             { id: 'gdtyphoon', cat: gardenLive() ? 'garden' : 'off', icon: '🌀', name: '嵐の日', secret: true, ok: !!skySeen().typhoon, hint: '庭や町で、めったにない台風に出会う' },
             { id: 'gdblizzard', cat: gardenLive() ? 'garden' : 'off', icon: '❄️', name: '吹雪の日', secret: true, ok: !!skySeen().blizzard, hint: '庭や町で、めったにない吹雪に出会う' },
             { id: 'gdweeds', cat: gardenLive() ? 'garden' : 'off', icon: '🌿', name: '草むしり', value: weedState().pulled || 0, unit: '本', tiers: tiers([1, 10, 50, 100, 300], '本'), hint: '庭に生えた雑草を抜いた数（雑草をタップ）' },
-            { id: 'gdmeteor', cat: gardenLive() ? 'garden' : 'off', icon: '🌠', name: '星に願いを', ok: !!skySeen().meteor, hint: '流星群の夜に、見上げた空で流れ星を見る' },
+            { id: 'gdmeteor', cat: gardenLive() ? 'garden' : 'off', icon: '🌠', name: '星に願いを', ok: !!skySeen().meteor, hint: 'ペルセウス座・ふたご座流星群の夜に、見上げた空で流れ星を見る' },
             // 誤答と復習
             { id: 'notezero', cat: 'review', icon: '🧹', name: '誤答ゼロ', value: nb.zero.length, unit: '回', tiers: tiers([1, 3, 10, 20, 50], '回'), hint: '誤答ノートの問題をすべて解き直して、ノートを空にした回数' },
-            { id: 'retry', cat: 'review', icon: '🛠️', name: '解き直し名人', value: nb.recover.length, unit: '問', tiers: tiers([10, 30, 100, 200, 400], '問'), hint: '一度間違えた問題を、後で正解した数' },
+            { id: 'retry', cat: 'review', icon: '🛠️', name: '解き直し名人', value: nb.recover.length, unit: '問', tiers: tiers([10, 30, 100, 200, 400], '問'), hint: '一度間違えた問題に、あとで正解した数' },
             { id: 'nanakoro', cat: 'review', icon: '🎎', name: '七転び八起き', value: nb.rise.length, unit: '問', tiers: tiers([1, 5, 20, 50, 100], '問'), hint: '2回以上間違えた問題を、ついに正解した数' },
             // 実力
-            { id: 'alltypes', cat: 'skill', icon: '🧩', name: '全種目', value: xb.all7.length, unit: '日', tiers: tiers([1, 5, 20, 50, 100], '日'), hint: '1日のうちに、漢字読み・文脈規定・言い換え類義・用法・文法形式・文の組み立て・文章の文法の7種類をすべて解いた日の数' },
+            { id: 'alltypes', cat: 'skill', icon: '🧩', name: '全種目', value: xb.all7.length, unit: '日', tiers: tiers([1, 5, 20, 50, 100], '日'), hint: '1日のうちに、漢字読み・文脈規定・言い換え類義・用法・文法形式の判断・文の組み立て・文章の文法の7種類をすべて解いた日の数' },
             { id: 'perfectday', cat: 'skill', icon: '💯', name: '完璧な一日', value: perfectDays, unit: '日', tiers: tiers([1, 5, 20, 50, 100], '日'), hint: '1日に10問以上解いて全問正解した日の数（その日が終わった0時に数えます）' },
             { id: 'perfectset', cat: 'skill', icon: '🎯', name: '満点', value: perfectSets, unit: '回', tiers: tiers([1, 5, 20, 50, 100], '回'), hint: '1日分（4問以上）を満点で終えた回数' },
             { id: 'weekacc', cat: 'skill', icon: '📊', name: '週間正答率', value: bestWeekAcc, unit: '%', noRemain: true, tiers: tiers([70, 80, 90, 95, 98], '%'), hint: '7日間で50問以上解いたときの正答率（いちばん高かった7日間）' },
             { id: 'mastery', cat: 'skill', icon: '🌳', name: '習得', value: masteredCount, unit: '問', tiers: tiers([100, 300, 600, 1000, 1400], '問'), hint: '2回以上続けて正解した問題の数' },
             { id: 'review', cat: 'skill', icon: '🔍', name: '復習', value: reviewCount, unit: '問', tiers: tiers([20, 100, 300, 600, 1000], '問'), hint: '「今日の復習」・苦手の練習・間違えた問題の解き直しで解いた問題の数' },
             { id: 'comeback', cat: 'skill', icon: '📈', name: 'リベンジ', value: comebacks, unit: '回', tiers: tiers([1, 5, 20, 50, 100], '回'), hint: '解き直して前回より点数を上げた回数' },
-            { id: 'intime', cat: 'skill', icon: '⏱️', name: '時間内', value: beatTargets, unit: '回', tiers: tiers([1, 5, 20, 50, 100], '回'), hint: '目標解答時間がある日を、時間内に正答率75%以上で終えた回数' },
+            { id: 'intime', cat: 'skill', icon: '⏱️', name: '時間内', value: beatTargets, unit: '回', tiers: tiers([1, 5, 20, 50, 100], '回'), hint: '目標解答時間のある1日分を、時間内に正答率75%以上で終えた回数' },
             { id: 'shelf', cat: 'skill', icon: '📚', name: '本棚', value: 0, unit: '冊', tiers: tiers([1, 3, 5, 10, 20], '冊'), hint: '最後まで解いた教材の数（教材のバッジがプラチナ以上）' },
             // 文型クイズ (gidxBadge keeps what the quiz itself does not)
             { id: 'gqans', cat: 'gram', icon: '🗂️', name: '文型の問題', value: gq.n, unit: '問', tiers: tiers([50, 200, 500, 1000, 2000], '問'), hint: '文型クイズで答えた問題の数（文章の文法は空欄ごとに数えます）' },
             { id: 'gqlearn', cat: 'gram', icon: '🧠', name: '覚えた文型', value: gq.learned, unit: '文型', tiers: tiers([10, 50, 150, 300, 500], '文型'), hint: '文型クイズで2回以上正解した文型の数' },
             { id: 'gqtour', cat: 'gram', icon: '🗺️', name: '文型めぐり', value: gq.met, unit: '文型', tiers: [{ n: 50, label: '50文型' }, { n: 150, label: '150文型' }, { n: 300, label: '300文型' }, { n: 450, label: '450文型' }, { n: gq.total, label: 'すべて（' + gq.total + '）' }], hint: '文型クイズで出会った文型の数（さくいんの' + gq.total + '文型）' },
-            { id: 'gqfix', cat: 'gram', icon: '💪', name: '苦手克服', value: gq.fixed, unit: '文型', tiers: tiers([5, 20, 50, 100, 200], '文型'), hint: '文型クイズで一度間違えた文型を、あとで正解した数' },
+            { id: 'gqfix', cat: 'gram', icon: '💪', name: '苦手克服', value: gq.fixed, unit: '文型', tiers: tiers([5, 20, 50, 100, 200], '文型'), hint: '文型クイズで一度間違えた文型に、あとで正解した数' },
             { id: 'gqrun', cat: 'gram', icon: '🏃', name: '連続正解', value: gq.best, unit: '問', tiers: tiers([10, 20, 30, 50, 100], '問'), hint: '文型クイズで続けて正解した数（いちばん長く続いたとき）' },
-            { id: 'gqperfect', cat: 'gram', icon: '🌟', name: 'クイズ満点', value: gq.perfect, unit: '回', tiers: tiers([1, 5, 20, 50, 100], '回'), hint: '10問以上の文型クイズを全問正解で終えた回数（「まちがえた文型だけ もう一度」は数えません）' },
-            { id: 'gqpass', cat: 'gram', icon: '🖋️', name: '文章の文法', value: gq.pass, unit: '編', tiers: [{ n: 1, label: '1編' }, { n: 5, label: '5編' }, { n: 15, label: '15編' }, { n: 30, label: '30編' }, { n: gq.passTotal, label: 'すべて（' + gq.passTotal + '）' }], hint: '文型クイズの文章の文法で、5つの空欄をすべて正解した文章の数' },
+            { id: 'gqperfect', cat: 'gram', icon: '🌟', name: 'クイズ満点', value: gq.perfect, unit: '回', tiers: tiers([1, 5, 20, 50, 100], '回'), hint: '10問以上の文型クイズを全問正解で終えた回数（間違えた問題だけの解き直しは数えません）' },
+            { id: 'gqpass', cat: 'gram', icon: '🖋️', name: '文章の文法', value: gq.pass, unit: '編', tiers: [{ n: 1, label: '1編' }, { n: 5, label: '5編' }, { n: 15, label: '15編' }, { n: 30, label: '30編' }, { n: gq.passTotal, label: 'すべて（' + gq.passTotal + '）' }], hint: '文型クイズの文章の文法で、5つの空欄すべてに正解した文章の数' },
             { id: 'gqfull', cat: 'gram', icon: '🏯', name: '完全制覇', secret: true, ok: !!gq.p30, hint: '30問の文型クイズを全問正解で終える' },
             { id: 'vqans', cat: 'goi', icon: '🔤', name: '語彙の問題', value: vb.n, unit: '問', tiers: tiers([50, 200, 500, 1000, 2000], '問'), hint: '文字・語彙クイズで答えた問題の数' },
-            { id: 'vqlearn', cat: 'goi', icon: '💡', name: '覚えた言葉', value: vb.learned, unit: '語', tiers: tiers([10, 50, 150, 300, 500], '語'), hint: '文字・語彙クイズで2回以上正解した言葉の数（形式がちがっても数えます）' },
+            { id: 'vqlearn', cat: 'goi', icon: '💡', name: '覚えた言葉', value: vb.learned, unit: '語', tiers: tiers([10, 50, 150, 300, 500], '語'), hint: '文字・語彙クイズで2回以上正解した言葉の数（違う形式の正解も合わせて数えます）' },
             { id: 'vqtour', cat: 'goi', icon: '🧳', name: '言葉めぐり', value: vb.met, unit: '語', tiers: tiers([100, 500, 1000, 2000, 4000], '語'), hint: '文字・語彙クイズで出会った言葉の数' },
-            { id: 'vqfix', cat: 'goi', icon: '🧗', name: '語彙の苦手克服', value: vb.fixed, unit: '語', tiers: tiers([5, 20, 50, 100, 200], '語'), hint: '文字・語彙クイズで一度間違えた言葉を、あとで正解した数' },
+            { id: 'vqfix', cat: 'goi', icon: '🧗', name: '語彙の苦手克服', value: vb.fixed, unit: '語', tiers: tiers([5, 20, 50, 100, 200], '語'), hint: '文字・語彙クイズで一度間違えた言葉に、あとで正解した数' },
             { id: 'vqrun', cat: 'goi', icon: '🚀', name: '語彙の連続正解', value: vb.best, unit: '問', tiers: tiers([10, 20, 30, 50, 100], '問'), hint: '文字・語彙クイズで続けて正解した数（いちばん長く続いたとき）' },
-            { id: 'vqperfect', cat: 'goi', icon: '🏆', name: '語彙クイズ満点', value: vb.perfect, unit: '回', tiers: tiers([1, 5, 20, 50, 100], '回'), hint: '10問以上の文字・語彙クイズを全問正解で終えた回数（「まちがえた問題をもう一度」は数えません）' },
+            { id: 'vqperfect', cat: 'goi', icon: '🏆', name: '語彙クイズ満点', value: vb.perfect, unit: '回', tiers: tiers([1, 5, 20, 50, 100], '回'), hint: '10問以上の文字・語彙クイズを全問正解で終えた回数（間違えた問題だけの解き直しは数えません）' },
             { id: 'vqy', cat: 'goi', icon: '🗣️', name: '漢字読みクイズ', value: vb.r.y || 0, unit: '問', tiers: tiers([30, 100, 250, 500, 1000], '問'), hint: '文字・語彙クイズの「漢字読み」で正解した数' },
             { id: 'vqb', cat: 'goi', icon: '🔑', name: '文脈規定クイズ', value: vb.r.b || 0, unit: '問', tiers: tiers([30, 100, 250, 500, 1000], '問'), hint: '文字・語彙クイズの「文脈規定」で正解した数' },
             { id: 'vqi', cat: 'goi', icon: '🎭', name: '言い換えクイズ', value: vb.r.i || 0, unit: '問', tiers: tiers([30, 100, 250, 500, 1000], '問'), hint: '文字・語彙クイズの「言い換え類義」で正解した数' },
             { id: 'vqu', cat: 'goi', icon: '🥢', name: '用法クイズ', value: vb.r.u || 0, unit: '問', tiers: tiers([30, 100, 250, 500, 1000], '問'), hint: '文字・語彙クイズの「用法」で正解した数' },
             { id: 'vqfull', cat: 'goi', icon: '🏰', name: '語彙の完全制覇', secret: true, ok: vb.p30, hint: '30問の文字・語彙クイズを全問正解で終える' },
             // 読む速さ
-            { id: 'pace', cat: 'speed', icon: '⚡', name: '読む速さ', value: bestPace, unit: '字/分', tiers: tiers([400, 600, 800, 900, 1000], '字/分'), hint: '文章を1分あたり何字で読めたか（読解〈内容理解・統合理解・情報検索〉・「読む速さを測る」の最高。問いに正解した文章、または理解度「よく分かった」「だいたい」の文章だけを数えます。母語話者は約650〜800字/分）' },
-            { id: 'fastread', cat: 'speed', icon: '👀', name: '目標ペース', value: fastReads, unit: '回', tiers: tiers([5, 20, 50, 100, 200], '回'), hint: '読解（内容理解・統合理解・情報検索）の文章を目標ペース内で読んだ回数' },
-            { id: 'measure', cat: 'speed', icon: '📏', name: '計測', value: roAllB.length, unit: '回', tiers: tiers([1, 10, 30, 60, 100], '回'), hint: 'ホームの「読む速さを測る」で読んだ回数' },
+            { id: 'pace', cat: 'speed', icon: '⚡', name: '読む速さ', value: bestPace, unit: '字/分', tiers: tiers([400, 600, 800, 900, 1000], '字/分'), hint: '文章を1分あたり何字読めたか（読解・「読む速さ」の最高。問いに正解した文章、または理解度「よく分かった」「だいたい」の文章だけを数えます。母語話者は約650〜800字/分）' },
+            { id: 'fastread', cat: 'speed', icon: '👀', name: '目標ペース', value: fastReads, unit: '回', tiers: tiers([5, 20, 50, 100, 200], '回'), hint: '読解の文章を目標ペース内で読んだ回数' },
+            { id: 'measure', cat: 'speed', icon: '📏', name: '計測', value: roAllB.length, unit: '回', tiers: tiers([1, 10, 30, 60, 100], '回'), hint: 'ホームの「読む速さ」で読んだ回数' },
             // 単語
             { id: 'wordlist', cat: 'words', icon: '📒', name: '単語帳', value: wordsStudied, unit: '語', tiers: tiers([10, 100, 500, 1000, 3000], '語'), hint: 'マイ単語帳にためた語と、本の単語帳で学習を始めた語の数' },
             { id: 'wtries', cat: 'write', icon: '✍️', name: '書き取り', value: wb.tries, unit: '回', tiers: tiers([10, 100, 500, 1000, 3000], '回'), hint: '漢検 書き取り練習・漢字 쓰기 練習で書いた回数（問題の解答には数えません）' },
             { id: 'wok', cat: 'write', icon: '🖌️', name: '書けた字', value: wb.ok, unit: '個', tiers: tiers([10, 50, 200, 500, 1000], '個'), hint: '書き取り練習で、最後に○（形も筆順も正しい）で書けた漢字と単語の数' },
-            { id: 'wfix', cat: 'write', icon: '🪶', name: '筆順なおし', value: wb.fixed, unit: '個', tiers: tiers([1, 5, 20, 50, 100], '個'), hint: '△（形は正しく、筆順がちがう）になった漢字や単語を、そのあと○で書けた数' },
+            { id: 'wfix', cat: 'write', icon: '🪶', name: '筆順なおし', value: wb.fixed, unit: '個', tiers: tiers([1, 5, 20, 50, 100], '個'), hint: '△（形は正しく、筆順が違う）になった漢字や単語を、そのあと○で書けた数' },
             { id: 'wdays', cat: 'write', icon: '🗒️', name: '筆まめ', value: wb.days, unit: '日', tiers: tiers([3, 10, 30, 60, 100], '日'), hint: '書き取り練習をした日の数' },
             { id: 'wperfect', cat: 'write', icon: '💮', name: '花丸', value: wb.perfect, unit: '回', tiers: tiers([1, 5, 20, 50, 100], '回'), hint: '書き取り練習の1回分（5問以上）を、全問○で終えた回数' },
-            { id: 'cards', cat: 'words', icon: '🃏', name: 'カード', value: learnedCards, unit: '語', tiers: tiers([10, 50, 200, 800, 1500], '語'), hint: 'カード・書いて覚えるで覚えた語の数（次の復習まで1週間以上あいた語。本の単語帳も含む）' },
+            { id: 'cards', cat: 'words', icon: '🃏', name: 'カード', value: learnedCards, unit: '語', tiers: tiers([10, 50, 200, 800, 1500], '語'), hint: 'カードの復習と「書いて覚える」で覚えた語の数（次の復習まで1週間以上あいた語。本の単語帳も含む）' },
             // 上級読解
             { id: 'advread', cat: 'adv', icon: '📖', name: '通読', ok: advP.some(function(pr) { return pr.read; }), hint: '読解の文章を通読する（「通読」にチェック）' },
             { id: 'advq', cat: 'adv', icon: '✍️', name: '問いに向き合う', ok: advP.some(function(pr) { return pr.qTotal && pr.answered === pr.qTotal; }), hint: '読解の1編（1課）で、すべての問いに答える' },
-            { id: 'advkanji', cat: 'adv', icon: '🈴', name: '漢字と語彙', value: advP.filter(function(pr) { return pr.kanjiTotal && pr.kanjiOk === pr.kanjiTotal; }).length, unit: '課', tiers: tiers([1, 3, 6, 10, 15], '課'), hint: '「漢字と語彙」「練習」をすべて正解した課の数（読解の1編・1課ごと）' },
+            { id: 'advkanji', cat: 'adv', icon: '🈴', name: '漢字と語彙', value: advP.filter(function(pr) { return pr.kanjiTotal && pr.kanjiOk === pr.kanjiTotal; }).length, unit: '課', tiers: tiers([1, 3, 6, 10, 15], '課'), hint: '「漢字と語彙」「練習」のすべてに正解した課の数（読解の1編・1課ごと）' },
             { id: 'advlisten', cat: 'adv', icon: '🎧', name: '聞き通す', value: advIds.filter(function(id) { return advState(id).heardAll; }).length, unit: '課', tiers: tiers([1, 3, 6, 10, 15], '課'), hint: '読解の文章の読み上げを、最後まで聞いた課の数' },
             { id: 'kwheard', cat: 'adv', icon: '📻', name: '会話を聞く', ok: advIds.some(function(id) { return advState(id).kaiwaHeard; }), hint: '「会話」の音声を、最後まで通して聞く' },
             { id: 'kwclear', cat: 'adv', icon: '👂', name: '聞き取り', value: advIds.filter(function(id) { return advState(id).kaiwaClear; }).length, unit: '課', tiers: tiers([1, 3, 6, 10, 15], '課'), hint: '「会話」の（　）を、「答えを見る」を使わずに全部正解する（課の数）' },
@@ -20221,14 +20221,14 @@
             var nm = d.id === 'kanken-jp' ? '漢検の級' : '語文會の級';
             badges.push({ id: 'wlv:' + d.id, cat: 'write', icon: d.id === 'kanken-jp' ? '🏯' : '🎐', name: nm, value: wb.lvDone[d.id] || 0, unit: '級', noRemain: true,
                 tiers: steps.map(function(s, i) { return { n: s, label: i === steps.length - 1 ? '全' + n + '級' : s + 'つの級' }; }),
-                hint: '「' + d.t.title + '」で、その級の漢字をすべて一度は○で書けた級の数（' + d.lv[0] + '〜' + d.lv[n - 1] + '）' });
+                hint: '「' + d.t.title + '」で、すべての漢字を一度は○で書けた級の数（' + d.lv[0] + '〜' + d.lv[n - 1] + '）' });
         });
         // 問題の種類 and 難易度: questions answered correctly at least once
         STAT_CATS.forEach(function(c) {
             var e = qb.cat[c];
             if (!e || !e.total) return;
             var nm = statCatName(c), got = e.times.length;
-            if (e.total < 5) { badges.push({ id: 'qt:' + c, cat: 'qtype', icon: QTYPE_ICONS[c] || '📝', name: nm, ok: got >= e.total, progress: got + ' / ' + e.total, hint: '「' + nm + '」の問題（全' + e.total + '問）をすべて一度は正解する' }); return; }
+            if (e.total < 5) { badges.push({ id: 'qt:' + c, cat: 'qtype', icon: QTYPE_ICONS[c] || '📝', name: nm, ok: got >= e.total, progress: got + ' / ' + e.total, hint: '「' + nm + '」の問題（全' + e.total + '問）のすべてに一度は正解する' }); return; }
             badges.push({ id: 'qt:' + c, cat: 'qtype', icon: QTYPE_ICONS[c] || '📝', name: nm, value: got, unit: '問', tiers: pctTiers(e.total),
                 hint: '「' + nm + '」の問題（全' + e.total + '問）のうち、一度でも正解した問題の数（文章の文法は空欄ごと）' });
         });
@@ -20236,7 +20236,7 @@
             var e = qb.lv[i + 1];
             if (!e || !e.total) return;
             var nm = '難易度' + (i + 1) + '・' + dn, got = e.times.length;
-            if (e.total < 5) { badges.push({ id: 'qd:' + (i + 1), cat: 'qdiff', icon: QDIFF_ICONS[i], name: nm, ok: got >= e.total, progress: got + ' / ' + e.total, hint: '難易度' + (i + 1) + '（' + dn + '）の問題（全' + e.total + '問）をすべて一度は正解する' }); return; }
+            if (e.total < 5) { badges.push({ id: 'qd:' + (i + 1), cat: 'qdiff', icon: QDIFF_ICONS[i], name: nm, ok: got >= e.total, progress: got + ' / ' + e.total, hint: '難易度' + (i + 1) + '（' + dn + '）の問題（全' + e.total + '問）のすべてに一度は正解する' }); return; }
             badges.push({ id: 'qd:' + (i + 1), cat: 'qdiff', icon: QDIFF_ICONS[i], name: nm, value: got, unit: '問', tiers: pctTiers(e.total),
                 hint: '難易度' + (i + 1) + '（' + dn + '）の問題（全' + e.total + '問）のうち、一度でも正解した問題の数' });
         });
@@ -20266,7 +20266,7 @@
         }
         // 本試験: from the results entered in JLPTの成績
         badges.push(
-            { id: 'goukaku', cat: 'exam', icon: '🎓', name: '合格', value: mb.level, noRemain: true, tiers: JLPT_UP.map(function(l, i) { return { n: i + 1, label: l }; }), hint: '合格したいちばん上のレベル（「JLPTの成績」に入れた結果から）' },
+            { id: 'goukaku', cat: 'exam', icon: '🎓', name: '合格', value: mb.level, noRemain: true, tiers: JLPT_UP.map(function(l, i) { return { n: i + 1, label: l }; }), hint: '合格した中で最も高いレベル（「JLPTの成績」に入れた結果から）' },
             { id: 'n1score', cat: 'exam', icon: '🏅', name: 'N1の得点', value: mb.best, unit: '点', tiers: tiers([100, 120, 140, 160, 180], '点'), hint: 'N1の総合得点（「JLPTの成績」に入れた結果のうち、いちばん高いもの）' });
         // 教材: one badge per book, filled unit by unit
         LIBRARIES.forEach(function(lib) {
@@ -20281,7 +20281,7 @@
             var all = 0, right = 0;
             if (units) libQuestions(lib.id).forEach(function(q) { (q.type === 'Text Grammar' ? q.blanks.map(function(x, i) { return i; }) : [-1]).forEach(function(b) { all++; if (qb.first[unitKey(q.id, b)] !== undefined) right++; }); });
             if (units) badges.push({ id: 'book:' + lib.id, cat: 'book', icon: '🎓', name: lib.short || lib.title, value: all && right === all ? 200 : done === units ? 100 + Math.floor(right / all * 100) : Math.floor(done / units * 100), unit: '%', noRemain: true, tiers: BOOK_TIERS, progress: done + ' / ' + units,
-                hint: '「' + lib.title + '」の' + (lib.units ? '項目' : '週') + 'の問題をすべて解いた割合（' + done + ' / ' + units + '）。全問正解でダイヤ（間違えた問題も、あとで正解すれば数えます。いま ' + right + ' / ' + all + '問）' });
+                hint: '「' + lib.title + '」のうち、すべての問題を解いた' + (lib.units ? '項目' : '週') + 'の割合（' + done + ' / ' + units + '）。全問正解でダイヤ（間違えた問題も、あとで正解すれば数えます。いま ' + right + ' / ' + all + '問）' });
         });
         // 読解の本も1冊ずつ: 追加済みの課・編をすべて終える
         READING_BOOKS.forEach(function(b) {
@@ -20290,17 +20290,17 @@
             if (!ids.length) return;
             var done = ids.filter(function(id) { return arProgress(id).pct === 100; }).length;
             badges.push({ id: 'rbook:' + b.id, cat: 'book', icon: '📕', name: b.short || b.title, value: Math.floor(done / (b.all || ids.length) * 100), unit: '%', noRemain: true, tiers: BOOK_TIERS.slice(0, 4), progress: done + ' / ' + (b.all || ids.length),
-                hint: '「' + b.title + '」の追加済みの' + (b.unit || '編') + 'を100%にした割合（' + done + ' / ' + (b.all || ids.length) + '）' });
+                hint: '「' + b.title + '」のうち、100%まで終えた' + (b.unit || '編') + 'の割合（' + done + ' / ' + (b.all || ids.length) + '）' });
         });
         // コレクション: the opening screens
         badges = badges.concat([
-            { id: 'seasons', cat: 'collect', icon: '🍂', name: '四季', ok: seasonsSeen === 4, hint: '起動画面で春・夏・秋・冬の演出をすべて見る（「自動」のとき）' },
-            { id: 'events', cat: 'collect', icon: '🎏', name: '年中行事', value: eventsSeen, unit: 'つ', tiers: [{ n: 3, label: '3つ' }, { n: 5, label: '5つ' }, { n: 7, label: '7つ' }, { n: 9, label: '9つ' }, { n: 11, label: '皆勤（11）' }], hint: '起動画面で見た行事の演出の数（「自動」のとき）' },
-            { id: 'jlptday', cat: 'collect', icon: '🎌', name: '合格祈願', ok: !!seenOp.jlpt, hint: 'JLPT試験日の起動画面を見る（「自動」のとき）' },
-            { id: 'fuji', cat: 'collect', icon: '🗻', name: '富士と桜', ok: !!seenOp.fuji, hint: '春の起動画面で、まれに出会える景色を見る（「自動」のとき）' },
-            { id: 'ootama', cat: 'collect', icon: '🎆', name: '三尺玉', ok: !!seenOp.ootama, hint: '花火の夜に、ひときわ大きな一輪を見る（「自動」のとき）' },
-            { id: 'hoo', cat: 'collect', icon: '🌅', name: '鳳凰', ok: !!seenOp.hoo, secret: true, hint: 'お正月の空に、ごくまれに舞うものを見る（「自動」のとき）' },
-            { id: 'nagare', cat: 'collect', icon: '🌠', name: '流れ星', ok: !!seenOp.nagare, secret: true, hint: '七夕の夜空を横切るものを見る（「自動」のとき）' },
+            { id: 'seasons', cat: 'collect', icon: '🍂', name: '四季', ok: seasonsSeen === 4, hint: '起動画面で春・夏・秋・冬の演出をすべて見る（演出がオンのとき）' },
+            { id: 'events', cat: 'collect', icon: '🎏', name: '年中行事', value: eventsSeen, unit: 'つ', tiers: [{ n: 3, label: '3つ' }, { n: 5, label: '5つ' }, { n: 7, label: '7つ' }, { n: 9, label: '9つ' }, { n: 11, label: '皆勤（11）' }], hint: '起動画面で見た行事の演出の数（演出がオンのとき）' },
+            { id: 'jlptday', cat: 'collect', icon: '🎌', name: '合格祈願', ok: !!seenOp.jlpt, hint: 'JLPT試験日の起動画面を見る（演出がオンのとき）' },
+            { id: 'fuji', cat: 'collect', icon: '🗻', name: '富士と桜', ok: !!seenOp.fuji, hint: '春の起動画面で、まれに出会える景色を見る（演出がオンのとき）' },
+            { id: 'ootama', cat: 'collect', icon: '🎆', name: '三尺玉', ok: !!seenOp.ootama, hint: '花火の夜に、ひときわ大きな一輪を見る（演出がオンのとき）' },
+            { id: 'hoo', cat: 'collect', icon: '🌅', name: '鳳凰', ok: !!seenOp.hoo, secret: true, hint: 'お正月の空に、ごくまれに舞うものを見る（演出がオンのとき）' },
+            { id: 'nagare', cat: 'collect', icon: '🌠', name: '流れ星', ok: !!seenOp.nagare, secret: true, hint: '七夕の夜空を横切るものを見る（演出がオンのとき）' },
             { id: 'omikuji', cat: 'collect', icon: '⛩️', name: 'おみくじ', value: omikujiDrawDates().length, unit: '回', tiers: tiers([1, 10, 50, 100, 365], '回'), hint: '今日の目標を達成して、おみくじを引く' },
             { id: 'daikichi', cat: 'collect', icon: '🎊', name: '大吉', ok: omikujiDrawDates('大吉').length > 0, secret: true, hint: 'おみくじで大吉を引く' },
             { id: 'tokizome', cat: 'collect', icon: '🎍', name: '解き初め', ok: mb.solve.length > 0, hint: '1月1日〜3日に問題を解く（クイズでも）' },
@@ -20395,8 +20395,8 @@
         rows.sort(function(x, y) { return (y.t || 0) - (x.t || 0) || (x.k < y.k ? -1 : 1); });
         var out = '', cur = null;
         rows.forEach(function(r) {
-            var d = r.t ? new Date(r.t) : null, g = d ? d.getFullYear() + '年' + (d.getMonth() + 1) + '月' : '日付の記録より前';
-            if (g !== cur) { var n = rows.filter(function(x) { var e = x.t ? new Date(x.t) : null; return (e ? e.getFullYear() + '年' + (e.getMonth() + 1) + '月' : '日付の記録より前') === g; }).length; out += '<div class="badge-cat"><span>' + g + '</span><span>' + n + '</span></div>'; cur = g; }
+            var d = r.t ? new Date(r.t) : null, g = d ? d.getFullYear() + '年' + (d.getMonth() + 1) + '月' : '日付の記録なし';
+            if (g !== cur) { var n = rows.filter(function(x) { var e = x.t ? new Date(x.t) : null; return (e ? e.getFullYear() + '年' + (e.getMonth() + 1) + '月' : '日付の記録なし') === g; }).length; out += '<div class="badge-cat"><span>' + g + '</span><span>' + n + '</span></div>'; cur = g; }
             out += '<div class="blog-row"' + (r.bid ? ' role="button" tabindex="0" data-bid="' + escapeHtml(r.bid) + '"' : '') + '><span class="blog-date">' + (d ? (d.getMonth() + 1) + '/' + d.getDate() : '') + '</span>' +
                 '<span class="blog-icon">' + r.icon + '</span><span class="blog-name">' + escapeHtml(r.name) + '</span>' +
                 (r.sub ? '<span class="blog-sub" style="color:' + r.col + '">' + escapeHtml(r.sub) + '</span>' : '') + '</div>';
@@ -20636,7 +20636,7 @@
                         '<div class="bs-mname">' + escapeHtml(it.b.name) + '</div>' +
                         (it.b.tiers || it.sub ? '<div class="bs-mtier">' + escapeHtml(it.sub || tierText(it).replace(/（.*?）/g, '')) + '</div>' : '') + '</div>';
                 }).join('') + '</div>' +
-                (rest ? '<div class="bs-more">ほかに ' + rest + ' 個（記録 › 達成バッジ）</div>' : '') + '</div>';
+                (rest ? '<div class="bs-more">ほかに ' + rest + ' 個（記録 › コレクション）</div>' : '') + '</div>';
         } else {
             var item = badgeQueue.shift(), b = item.b;
             wrap.innerHTML = '<div class="badge-stamp" role="status" style="--seal:' + badgeColor(b, item.lv) + '"><div class="bs-kicker">バッジ獲得</div>' +
@@ -20747,7 +20747,7 @@
     }
     function gramCardHtml() {
         return '<div class="stat-card"><div class="stat-card-title">苦手な文型</div><div id="gp-box"></div>' +
-            '<div class="stat-sub" style="margin-top:8px;">文法形式の判断・文の組み立て・文章の文法の解答を、問われている文型ごとに数えます。まちがえた回数の多い順。全モードの解答が対象です。</div></div>';
+            '<div class="stat-sub" style="margin-top:8px;">文法形式の判断・文の組み立て・文章の文法の解答を、問われている文型ごとに数えます。間違えた回数の多い順。すべての練習と試験の解答が対象です。</div></div>';
     }
     function gramFill(failed) {
         var box = document.getElementById('gp-box'); if (!box) return;
@@ -20759,7 +20759,7 @@
         }
         gidxLoad();          // 文型さくいん, for the link from each pattern to its meaning and examples
         var list = gramStats();
-        if (!list.length) { note('文法の問題でまちがえると、その文型がここに並びます。'); return; }
+        if (!list.length) { note('文法の問題で間違えると、その文型がここに並びます。'); return; }
         var html = '<div class="gp-list">';
         list.forEach(function(s, i) {
             var info = gramInfo(s.p), pct = Math.round((s.att - s.miss) / s.att * 100);
@@ -21106,7 +21106,7 @@
         if (on && !body.firstChild) {
             var c = gidxCounts()[e.i], ids = gidxPracticeIds(e.g), ql = gidxQzLog[e.n];
             body.innerHTML = gidxDetailHtml(e, true) +
-                (c && c.att ? '<div class="gx-rec">あなたの解答：' + c.att + '回中' + c.miss + '回ミス（正答率' + Math.round((c.att - c.miss) / c.att * 100) + '%）</div>' : '') +
+                (c && c.att ? '<div class="gx-rec">あなたの答え：' + c.att + '回中' + (c.att - c.miss) + '回正解（正答率' + Math.round((c.att - c.miss) / c.att * 100) + '%）</div>' : '') +
                 (ql ? '<div class="gx-rec' + (c && c.att ? ' two' : '') + '">文型クイズ：' + (ql[0] + ql[1]) + '回中' + ql[0] + '回正解</div>' : '') +
                 (ids.length ? '<button class="practice-btn gx-go">この文型を練習<small>' + ids.length + '問</small></button>' : '') +
                 (e.kd ? '' : '<button class="practice-btn sub gx-tt">💡 チューターで学ぶ</button>');
@@ -21138,9 +21138,9 @@
     function gidxSyncChips() {
         var st = gidxState, lv = document.getElementById('gx-lv'), tg = document.getElementById('gx-tg'), by = document.getElementById('gx-by');
         if (!lv) return;
-        pkSay(lv, st.missed ? (st.lv ? 'N' + st.lv + '・ミス' : 'まちがえた文型') : st.lv ? 'N' + st.lv : '全レベル', 'レベル', st.lv || st.missed);
+        pkSay(lv, st.missed ? (st.lv ? 'N' + st.lv + '・ミス' : '間違えた文型') : st.lv ? 'N' + st.lv : '全レベル', 'レベル', st.lv || st.missed);
         if (tg) pkSay(tg, st.tag ? gidxFtName[st.tag] : 'ニュアンス', 'ニュアンス', st.tag);
-        pkSay(by, sortWords(GIDX_BY, st.by), '並び方');
+        pkSay(by, sortWords(GIDX_BY, st.by), '並べ替え');
     }
     function gidxSetBy(by) {
         var st = gidxState; if (st.by === by) return;
@@ -21190,7 +21190,7 @@
             if (!flat) {
                 if (e.kd) {
                     if (!keigo) { keigo = true; html += '<h3 class="gx-kana" id="gx-k-keigo">敬語</h3><div id="gx-kgo"></div>'; }
-                    if (e.kd !== lastKd) { lastKd = e.kd; html += '<h4 class="gx-kind">' + (e.kd === '依頼' ? 'ていねいな依頼' : e.kd) + '</h4>'; }
+                    if (e.kd !== lastKd) { lastKd = e.kd; html += '<h4 class="gx-kind">' + (e.kd === '依頼' ? '丁寧な依頼' : e.kd) + '</h4>'; }
                 } else {
                     var k = gidxKana(e.y);
                     if (k !== last) { html += '<h3 class="gx-kana" id="gx-k-' + k.charCodeAt(0) + '">' + k + '</h3>'; last = k; heads[k] = 1; }
@@ -21207,7 +21207,7 @@
                     '<div class="gx-gbody" hidden></div></section>';
             }).join('');
         }
-        if (!n) html = '<div class="empty-bookmarks">' + (q ? '「' + escapeHtml(st.q.trim()) + '」に合う文型は見つかりませんでした。' : st.missed ? '文法の問題でまちがえると、その文型がここに並びます。' : st.tag ? '「' + (gidxFtName[st.tag] || '') + '」の文型は、この条件ではありません。' : '文型がありません。') + '</div>';
+        if (!n) html = '<div class="empty-bookmarks">' + (q ? '「' + escapeHtml(st.q.trim()) + '」に合う文型は見つかりませんでした。' : st.missed ? '文法の問題で間違えると、その文型がここに並びます。' : st.tag ? 'この条件に合う「' + (gidxFtName[st.tag] || '') + '」の文型はありません。' : '文型がありません。') + '</div>';
         box.innerHTML = html;
         document.getElementById('gx-count').textContent = flat || st.lv || st.tag ? n + '件' : E.length + '文型';
         var jump = document.getElementById('gx-jump');
@@ -21219,7 +21219,7 @@
                     var lastK = '';
                     body.innerHTML = (g === 'KG' ? '<div id="gx-kgo"></div>' : '') + (groups[g] || []).map(function(i) {
                         var kd = E[i].kd, h = '';
-                        if (kd && kd !== lastK) { lastK = kd; h = '<h4 class="gx-kind">' + (kd === '依頼' ? 'ていねいな依頼' : kd) + '</h4>'; }
+                        if (kd && kd !== lastK) { lastK = kd; h = '<h4 class="gx-kind">' + (kd === '依頼' ? '丁寧な依頼' : kd) + '</h4>'; }
                         return h + rowHtml(i, false);
                     }).join('');
                     bindRows(body);
@@ -21266,7 +21266,7 @@
         if (focusPat !== undefined && gidxByPat && gidxByPat[focusPat] !== undefined) { focus = gidxByPat[focusPat]; st.q = ''; st.missed = false; st.lv = 0; st.tag = ''; st.open = focus; st.gopen[gidxE[focus].fg] = 1; }
         grammarContent.innerHTML = '<div class="pg-head"><h2>文型さくいん<small id="gx-count"></small></h2><button class="pg-act" id="gx-quiz">クイズ</button></div>' +
             '<div class="gx-tools"><input type="search" id="gx-search" class="gx-search" placeholder="検索（文型・読み・意味・韓国語）" aria-label="文型を検索（文型・読み・意味・韓国語）" autocomplete="off" lang="ja"></div>' +
-            '<div class="pg-bar">' + pkBtn('gx-lv', '全レベル', 'レベル') + (gidxFT.length ? pkBtn('gx-tg', 'ニュアンス', 'ニュアンス') : '') + pkBtn('gx-by', '五十音順', '並び方') + '</div>' +
+            '<div class="pg-bar">' + pkBtn('gx-lv', '全レベル', 'レベル') + (gidxFT.length ? pkBtn('gx-tg', 'ニュアンス', 'ニュアンス') : '') + pkBtn('gx-by', '五十音順', '並べ替え') + '</div>' +
             '<div class="gx-jump" id="gx-jump">' + GIDX_ROWS.map(function(r, i) { return '<button data-r="' + i + '" aria-label="' + r.charAt(0) + '行へ">' + r.charAt(0) + '</button>'; }).join('') +
             '<button data-r="k" class="gx-jk" aria-label="敬語へ">敬語</button></div>' +
             '<div id="gx-list"></div>';
@@ -21277,7 +21277,7 @@
         var again = function() { st.open = -1; gidxSyncChips(); gidxRenderList(); };
         var lvB = document.getElementById('gx-lv'), tgB = document.getElementById('gx-tg');
         lvB.addEventListener('click', function() {
-            pickOpen(lvB, [[0, 'すべて'], [1, 'N1'], [2, 'N2'], [3, 'N3']].map(function(l) { return { v: l[0], t: l[1], on: st.lv === l[0] }; }).concat([{ v: 'missed', t: 'まちがえた文型だけ', on: st.missed, line: true }]),
+            pickOpen(lvB, [[0, 'すべて'], [1, 'N1'], [2, 'N2'], [3, 'N3']].map(function(l) { return { v: l[0], t: l[1], on: st.lv === l[0] }; }).concat([{ v: 'missed', t: '間違えた文型だけ', on: st.missed, line: true }]),
                 function(v) { if (v === 'missed') st.missed = !st.missed; else st.lv = v; again(); });
         });
         if (tgB) tgB.addEventListener('click', function() {
@@ -21307,7 +21307,7 @@
     // you missed in 文法 questions, and patterns whose last answer here was wrong.
     var GIDX_QZ_KEY = 'jlptGramQuiz', GIDX_QZ_SET_KEY = 'jlptGramQuizSet';
     var gidxQzLog = loadJSON(GIDX_QZ_KEY, {}), gidxQzSet = loadJSON(GIDX_QZ_SET_KEY, null) || {};
-    var GIDX_QZ_TYPES = [['m2p', '意味 → 文型', '意味から文型を選ぶ'], ['p2m', '文型 → 意味', '文型から意味を選ぶ'], ['cloze', '例文の穴うめ', '（　）に入る文型を選ぶ'],
+    var GIDX_QZ_TYPES = [['m2p', '意味 → 文型', '意味から文型を選ぶ'], ['p2m', '文型 → 意味', '文型から意味を選ぶ'], ['cloze', '例文の穴埋め', '（　）に入る文型を選ぶ'],
         ['conn', '接続', '前に来る動詞の形を選ぶ'], ['comp', '文の組み立て', '並べて★の言葉を決める'], ['pass', '文章の文法', '長い文章の空欄5つを選ぶ']];
     var GIDX_QZ_IDS = GIDX_QZ_TYPES.map(function(t) { return t[0]; });
     function gidxKindName(t) { return GIDX_QZ_TYPES[GIDX_QZ_IDS.indexOf(t)][1]; }
@@ -21316,7 +21316,7 @@
         p2m: '次の文型の意味として最もよいものを、1・2・3・4から一つ選びなさい。',
         cloze: '次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。',
         conn: '次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。',
-        comp: '次の文の★に入る最もよいものを選びなさい。（言葉をタップしてから、入れたい空欄をタップしてください）',
+        comp: '次の文の＿★＿に入る最もよいものを選びなさい。（言葉をタップしてから、入れたい空欄をタップしてください）',
         pass: '次の文章を読んで、文章全体の趣旨を踏まえて、1から5の中に入る最もよいものを、1・2・3・4から一つ選びなさい。'
     };
     // 難易度 on the setup page (gidxQzSet.d: 0 all, 3 N1標準, 4 むずかしい and above): 穴うめ, 組み立て and 文章の文法 are
@@ -21574,27 +21574,27 @@
         if ([0, 3, 4].indexOf(S.d) < 0) S.d = 0;
         var ranges = [['all', 'すべて'], ['1', 'N1'], ['2', 'N2'], ['3', 'N3'], ['keigo', '敬語'], ['weak', '苦手']];
         var left = gidxQzSaved();
-        grammarContent.innerHTML = '<div class="gx-qs"><div class="pg-head"><h2>文型クイズ</h2><button class="pg-act gx-qs-back">さくいんにもどる</button></div>' +
-            (left ? '<div class="gx-qs-resume" id="gx-qs-resume"><div class="gx-qs-resume-t"><b>前回のつづき</b><span><span>' + gidxQzTotal(left.items) + '問中 ' + (left.log.length + 1) + '問目から</span> <span>' +
+        grammarContent.innerHTML = '<div class="gx-qs"><div class="pg-head"><h2>文型クイズ</h2><button class="pg-act gx-qs-back">さくいんに戻る</button></div>' +
+            (left ? '<div class="gx-qs-resume" id="gx-qs-resume"><div class="gx-qs-resume-t"><b>前回の続き</b><span><span>' + gidxQzTotal(left.items) + '問中 ' + (left.log.length + 1) + '問目から</span> <span>' +
                 left.log.filter(function(l) { return l.ok; }).length + ' / ' + left.log.length + ' 正解</span></span></div>' +
-                '<button class="gx-qs-resume-go">つづける</button><button class="gx-qs-resume-x" aria-label="前回のクイズを消す">×</button></div>' : '') +
-            '<div class="gx-qs-h">出題形式<span>押した形式がまざって出ます</span></div><div class="gx-qs-types">' + GIDX_QZ_TYPES.map(function(t) {
+                '<button class="gx-qs-resume-go">続ける</button><button class="gx-qs-resume-x" aria-label="前回のクイズを消す">×</button></div>' : '') +
+            '<div class="gx-qs-h">出題形式<span>選んだ形式が混ざって出ます</span></div><div class="gx-qs-types">' + GIDX_QZ_TYPES.map(function(t) {
                 return '<button class="gx-qs-type" data-t="' + t[0] + '" aria-pressed="false"><b>' + t[1] + '</b><span>' + t[2] + '</span></button>';
             }).join('') + '</div>' +
-            '<div class="gx-qs-set">' + [['範囲', 'r', ranges], ['難易度', 'd', [[0, 'すべて'], [3, 'N1標準'], [4, 'むずかしい']]], ['問題数', 'n', [[10, '10問'], [20, '20問'], [30, '30問']]]].map(function(g) {
+            '<div class="gx-qs-set">' + [['範囲', 'r', ranges], ['難易度', 'd', [[0, 'すべて'], [3, 'N1標準'], [4, '難しい']]], ['問題数', 'n', [[10, '10問'], [20, '20問'], [30, '30問']]]].map(function(g) {
                 return '<div class="gx-qs-h" id="gx-qs-l' + g[1] + '">' + g[0] + '</div><div class="gx-qs-grid" role="group" aria-labelledby="gx-qs-l' + g[1] + '">' + g[2].map(function(o) {
                     return '<button class="gx-qs-chip" data-' + g[1] + '="' + o[0] + '" aria-pressed="false">' + o[1] + (g[1] === 'r' ? '<i></i>' : '') + '</button>';
                 }).join('') + '</div>';
             }).join('') + '</div>' +
             '<details class="gx-qs-how"><summary><span id="gx-qs-rest"></span><span class="gx-qs-how-t">しくみ</span></summary><ul>' + [
-                '<b>正解した問題</b>はしばらく休みます。次に出るのは' + GIDX_REST[0] + '問あと（2回つづけて正解なら' + GIDX_REST[1] + '問あと、3回からは' + GIDX_REST[2].toLocaleString() + '問あと）です。',
-                '<b>まちがえた問題</b>は、このあと' + GIDX_WRONG_WITHIN + '回のクイズのうちにまた出ます。まちがえたことのある文型は、先に出ます。',
-                '<b>範囲</b>の数字は、選んだ形式で出題できる文型の数です。<b>苦手</b>は、文法の問題でまちがえた文型と、このクイズで最後にまちがえた文型です。',
-                '<b>難易度</b>は、例文の穴うめ・文の組み立て・文章の文法の問題にかかります。',
-                '<b>文章の文法</b>は、約750字のN1の文章1つにつき5問です。範囲が「すべて」か「N1」のときに、クイズの最後に出ます。一度出た文章は、ほかの文章を' + GPASS_GAP + '編解きおえるまで出ません。まだ出ていない文章があるうちは、半分以上がはじめての文章です。',
+                '<b>正解した問題</b>はしばらく出ません（休み中）。次に出るのは' + GIDX_REST[0] + '問よりあと（2回続けて正解なら' + GIDX_REST[1] + '問、3回目からは' + GIDX_REST[2].toLocaleString() + '問よりあと）です。',
+                '<b>間違えた問題</b>は、このあと' + GIDX_WRONG_WITHIN + '回のクイズのうちにまた出ます。間違えたことのある文型は、先に出ます。',
+                '<b>範囲</b>の数字は、選んだ形式で出題できる文型の数です。<b>苦手</b>は、文法の問題で間違えた文型と、このクイズで前回間違えた文型です。',
+                '<b>難易度</b>を選べるのは、例文の穴埋め・文の組み立て・文章の文法の問題だけです。',
+                '<b>文章の文法</b>は、約750字のN1の文章1つにつき5問です。範囲が「すべて」か「N1」のときに、クイズの最後に出ます。一度出た文章は、ほかの文章を' + GPASS_GAP + '編解き終えるまで出ません。まだ出ていない文章があるうちは、半分以上がはじめての文章です。',
                 '問題・選択肢・例文の<b>言葉を長押し</b>すると、単語帳に追加できます（マウスならドラッグかダブルクリック）。'
             ].map(function(x) { return '<li>' + x + '</li>'; }).join('') + '</ul></details>' +
-            '<div class="gx-qs-bar"><div class="gx-qs-note" id="gx-qs-note" hidden></div><button class="practice-btn gx-qs-go">はじめる</button></div></div>';
+            '<div class="gx-qs-bar"><div class="gx-qs-note" id="gx-qs-note" hidden></div><button class="practice-btn gx-qs-go">始める</button></div></div>';
         // a chip of the setup page: [the setting it sets, the value]
         var chip = function(b) { return b.hasAttribute('data-r') ? ['range', b.getAttribute('data-r')] : b.hasAttribute('data-d') ? ['d', +b.getAttribute('data-d')] : ['n', +b.getAttribute('data-n')]; };
         var sync = function() {
@@ -21606,7 +21606,7 @@
             // with 文章の文法 pressed the quiz closes with pw passages (five questions each); the rest are asked by pattern
             var pw = gidxPassWant(S, n > 0), pattN = Math.min(n, Math.max(0, S.n - 5 * pw)), total = pattN + 5 * pw;
             go.disabled = !total;
-            go.innerHTML = total ? 'はじめる<small>' + total + '問</small>' : S.types.length ? 'はじめる' : '出題形式をえらんでください';
+            go.innerHTML = total ? '始める<small>' + total + '問</small>' : S.types.length ? '始める' : '出題形式を選んでください';
             // the 文章の文法 card says what it adds to this quiz, or why it adds nothing
             var passOn = S.types.indexOf('pass') >= 0, inRange = S.range === 'all' || S.range === '1';
             grammarContent.querySelector('.gx-qs-type[data-t="pass"] span').textContent = !passOn ? GIDX_QZ_TYPES[GIDX_QZ_IDS.indexOf('pass')][2]
@@ -21616,13 +21616,13 @@
             var freshN = gidxQzPool(S.range, cnt).filter(function(e) { return S.types.some(function(t) { return !!gidxQPick(e, t, false); }); }).length;
             var restN = gidxRankN([3]), wrongN = gidxRankN([0, 4]), nt = document.getElementById('gx-qs-note');
             nt.textContent = !S.types.length ? ''
-                : !total && S.range === 'weak' ? '苦手な文型はまだありません。文法の問題やこのクイズでまちがえると、ここから出題できます。'
+                : !total && S.range === 'weak' ? '苦手な文型はまだありません。文法の問題やこのクイズで間違えると、ここから出題できます。'
                 : !total && passOn && !inRange && S.types.length === 1 ? '文章の文法は、範囲が「すべて」か「N1」のときに出ます。'
                 : !total ? 'この組み合わせで出せる問題はありません。'
                 : freshN < pattN ? 'この範囲で休んでいない問題は' + freshN + '問分です。足りない' + (pattN - freshN) + '問は、いちばん長く休んでいる問題から出します。' : '';
             nt.hidden = !nt.textContent;
-            document.getElementById('gx-qs-rest').innerHTML = (restN ? '<span>正解して休み中 <b>' + restN.toLocaleString() + '</b></span>' : '') + (wrongN ? '<span>まちがえて再出題待ち <b>' + wrongN.toLocaleString() + '</b></span>' : '') ||
-                '<span>くり返し出題について</span>';
+            document.getElementById('gx-qs-rest').innerHTML = (restN ? '<span>正解して休み中 <b>' + restN.toLocaleString() + '</b></span>' : '') + (wrongN ? '<span>間違えて再出題待ち <b>' + wrongN.toLocaleString() + '</b></span>' : '') ||
+                '<span>繰り返し出題について</span>';
             gidxStore(GIDX_QZ_SET_KEY, S);
         };
         grammarContent.querySelectorAll('.gx-qs-type').forEach(function(b) { b.addEventListener('click', function() {
@@ -21854,7 +21854,7 @@
             '<div style="display: flex; justify-content: space-between; align-items: center; width: 100%;"><span class="question-type">' + (Q.w ? '文字・語彙 - ' + vqKindName(kind) : '文型さくいん - ' + gidxKindName(kind)) + '</span>' +
             (d ? diffMark(d) : '') + '</div>' +
             '<div class="direction-box">' + dirHtml((Q.w ? VQ_DIR : GIDX_QZ_DIR)[kind]) + '</div></div>' + body + '</div>' +
-            '<footer class="gx-qz-footer">' + ansBtn(false) + '<button class="gx-next" disabled>' + (Q.view != null ? (Q.hist ? 'もどる' : Q.pos >= Q.items.length ? '結果に戻る' : '現在の問題に戻る') : Q.pos + 1 >= Q.items.length ? '結果を見る' : '次の問題へ') + '</button></footer>' +
+            '<footer class="gx-qz-footer">' + ansBtn(false) + '<button class="gx-next" disabled>' + (Q.view != null ? (Q.hist ? '戻る' : Q.pos >= Q.items.length ? '結果に戻る' : '現在の問題に戻る') : Q.pos + 1 >= Q.items.length ? '結果を見る' : '次の問題へ') + '</button></footer>' +
             '<div class="gx-qz-hist"><button class="history-title history-toggle">解答履歴 <span class="gx-qz-hn"></span><span class="history-chevron">▸</span></button><div class="history-list"></div></div></div>';
     }
     // 解答履歴 under 次の問題へ, as on the other question screens (their look, and one open / closed setting for all): how many
@@ -22199,10 +22199,10 @@
                     '<span><b>文章の文法「' + escapeHtml(ps.title) + '」（' + (l.k + 1) + '）</b><span>' + escapeHtml(ps.bl[l.k][0]) + '</span></span></div>';
                 return '<button class="gx-qz-item ' + (l.ok ? 'ok' : 'ng') + '" data-i="' + l.i + '">' + mark + '<span><b>' + escapeHtml(e.n) + '</b><span>' + escapeHtml(e.j) + '</span></span></button>';
             }).join('') + '</div>' +
-            (wrong.length ? '<button class="practice-btn gx-qz-redo">まちがえた' + wrong.length + '問をもう一度</button>' : '') +
+            (wrong.length ? '<button class="practice-btn gx-qz-redo">間違えた' + wrong.length + '問をもう一度</button>' : '') +
             '<button class="practice-btn' + (wrong.length ? ' sub' : '') + ' gx-qz-again">同じ設定でもう一度</button>' +
             '<button class="practice-btn sub gx-qz-set">設定を変える</button>' +
-            '<button class="practice-btn sub gx-qz-back">さくいんにもどる</button></div>';
+            '<button class="practice-btn sub gx-qz-back">さくいんに戻る</button></div>';
         if (window.MogiStudyPath) MogiStudyPath.result(grammarContent.querySelector('.gx-qz'));
         window.scrollTo(0, 0);
         grammarContent.querySelector('.gx-qz-quit').addEventListener('click', function() { gidxQuizLeave(Q); });
@@ -22306,7 +22306,7 @@
                     by[x.k] = x; list.push(x);
                 }); });
                 vqBank = { by: by, list: list };
-                try { mixWords(); } catch (e) {}          // (とりちがえた組)
+                try { mixWords(); } catch (e) {}          // (取り違えた組)
             }
             if (sc.parentNode && failed) sc.parentNode.removeChild(sc);
             var w = vqWaiters; vqWaiters = []; w.forEach(function(f) { try { f(!vqBank); } catch (e) {} });
@@ -22373,25 +22373,25 @@
         var S = vqFixSet(), left = vqSaved();
         if (!S.types.length) S.types = VQ_IDS.slice();          // nothing pressed last time: start from both
         grammarContent.innerHTML = '<div class="gx-qs vq-qs">' +
-            (left ? '<div class="gx-qs-resume" id="gx-qs-resume"><div class="gx-qs-resume-t"><b>前回のつづき</b><span><span>' + left.items.length + '問中 ' + (left.log.length + 1) + '問目から</span> <span>' +
+            (left ? '<div class="gx-qs-resume" id="gx-qs-resume"><div class="gx-qs-resume-t"><b>前回の続き</b><span><span>' + left.items.length + '問中 ' + (left.log.length + 1) + '問目から</span> <span>' +
                 left.log.filter(function(l) { return l.ok; }).length + ' / ' + left.log.length + ' 正解</span></span></div>' +
-                '<button class="gx-qs-resume-go">つづける</button><button class="gx-qs-resume-x" aria-label="前回のクイズを消す">×</button></div>' : '') +
-            '<div class="gx-qs-h">出題形式<span>押した形式がまざって出ます</span></div><div class="gx-qs-types">' + VQ_KINDS.map(function(t) {
+                '<button class="gx-qs-resume-go">続ける</button><button class="gx-qs-resume-x" aria-label="前回のクイズを消す">×</button></div>' : '') +
+            '<div class="gx-qs-h">出題形式<span>選んだ形式が混ざって出ます</span></div><div class="gx-qs-types">' + VQ_KINDS.map(function(t) {
                 return '<button class="gx-qs-type" data-t="' + t[0] + '" aria-pressed="false"><b>' + t[1] + '</b><span>' + t[2] + '</span></button>';
             }).join('') + '</div>' +
-            '<div class="gx-qs-set">' + [['範囲', 'r', [['all', 'すべて'], ['1', 'N1'], ['2', 'N2'], ['weak', '苦手']]], ['難易度', 'd', [[0, 'すべて'], [3, 'N1標準'], [4, 'むずかしい']]], ['問題数', 'n', [[10, '10問'], [20, '20問'], [30, '30問']]]].map(function(g) {
+            '<div class="gx-qs-set">' + [['範囲', 'r', [['all', 'すべて'], ['1', 'N1'], ['2', 'N2'], ['weak', '苦手']]], ['難易度', 'd', [[0, 'すべて'], [3, 'N1標準'], [4, '難しい']]], ['問題数', 'n', [[10, '10問'], [20, '20問'], [30, '30問']]]].map(function(g) {
                 return '<div class="gx-qs-h" id="gx-qs-l' + g[1] + '">' + g[0] + '</div><div class="gx-qs-grid" role="group" aria-labelledby="gx-qs-l' + g[1] + '">' + g[2].map(function(o) {
                     return '<button class="gx-qs-chip" data-' + g[1] + '="' + o[0] + '" aria-pressed="false">' + o[1] + (g[1] === 'r' ? '<i></i>' : '') + '</button>';
                 }).join('') + '</div>';
             }).join('') + '</div>' +
             '<details class="gx-qs-how"><summary><span id="gx-qs-rest"></span><span class="gx-qs-how-t">しくみ</span></summary><ul>' + [
-                '<b>問題</b>は、単語帳の言葉から作ったこのアプリの問題です。教材や模試の問題は出ません。',
-                '<b>正解した問題</b>はしばらく休みます。次に出るのは' + GIDX_REST[0] + '問よりあと（2回つづけて正解なら' + GIDX_REST[1] + '問、3回からは' + GIDX_REST[2].toLocaleString() + '問よりあと）です。',
-                '<b>まちがえた問題</b>は、このあと' + GIDX_WRONG_WITHIN + '回のクイズのうちにまた出ます。',
-                '<b>範囲</b>の数字は、選んだ形式と難易度の問題の数です。<b>苦手</b>は、教材の文字・語彙の問題でまちがえた言葉と、このクイズで最後にまちがえた言葉です。苦手な言葉は、ほかの範囲でも多めに出ます。',
+                '<b>問題</b>は、単語帳の言葉からこのアプリが作ったものです。教材や模擬試験の問題は出ません。',
+                '<b>正解した問題</b>はしばらく出ません（休み中）。次に出るのは' + GIDX_REST[0] + '問よりあと（2回続けて正解なら' + GIDX_REST[1] + '問、3回目からは' + GIDX_REST[2].toLocaleString() + '問よりあと）です。',
+                '<b>間違えた問題</b>は、このあと' + GIDX_WRONG_WITHIN + '回のクイズのうちにまた出ます。',
+                '<b>範囲</b>の数字は、選んだ形式と難易度の問題の数です。<b>苦手</b>は、教材の文字・語彙の問題で間違えた言葉と、このクイズで前回間違えた言葉です。苦手な言葉は、ほかの範囲でも多めに出ます。',
                 '問題・選択肢・例文の<b>言葉を長押し</b>すると、単語帳に追加できます（マウスならドラッグかダブルクリック）。'
             ].map(function(x) { return '<li>' + x + '</li>'; }).join('') + '</ul></details>' +
-            '<div class="gx-qs-bar"><div class="gx-qs-note" id="gx-qs-note" hidden></div><button class="practice-btn gx-qs-go">はじめる</button></div></div>';
+            '<div class="gx-qs-bar"><div class="gx-qs-note" id="gx-qs-note" hidden></div><button class="practice-btn gx-qs-go">始める</button></div></div>';
         var all = function(sel, f) { grammarContent.querySelectorAll(sel).forEach(f); };
         var chip = function(b) { return b.hasAttribute('data-r') ? ['range', b.getAttribute('data-r')] : b.hasAttribute('data-d') ? ['d', +b.getAttribute('data-d')] : ['n', +b.getAttribute('data-n')]; };
         var sync = function() {
@@ -22401,13 +22401,13 @@
             var pool = vqPool(S, S.range), total = Math.min(pool.length, S.n), go = grammarContent.querySelector('.gx-qs-go'), nt = document.getElementById('gx-qs-note');
             var free = pool.filter(function(x) { return gidxQRank(x.k, vqSeen)[0] < 3; }).length, restN = gidxRankN([3], vqSeen), wrongN = gidxRankN([0, 4], vqSeen);
             go.disabled = !total;
-            go.innerHTML = total ? 'はじめる<small>' + total + '問</small>' : S.types.length ? 'はじめる' : '出題形式をえらんでください';
+            go.innerHTML = total ? '始める<small>' + total + '問</small>' : S.types.length ? '始める' : '出題形式を選んでください';
             nt.textContent = !S.types.length ? ''
-                : !total && S.range === 'weak' ? '苦手な言葉はまだありません。教材の文字・語彙の問題やこのクイズでまちがえると、ここから出題できます。'
+                : !total && S.range === 'weak' ? '苦手な言葉はまだありません。教材の文字・語彙の問題やこのクイズで間違えると、ここから出題できます。'
                 : !total ? 'この組み合わせで出せる問題はありません。'
                 : free < total ? 'この範囲で休んでいない問題は' + free + '問です。足りない' + (total - free) + '問は、いちばん長く休んでいる問題から出します。' : '';
             nt.hidden = !nt.textContent;
-            document.getElementById('gx-qs-rest').innerHTML = (restN ? '<span>正解して休み中 <b>' + restN.toLocaleString() + '</b></span>' : '') + (wrongN ? '<span>まちがえて再出題待ち <b>' + wrongN.toLocaleString() + '</b></span>' : '') || '<span>くり返し出題について</span>';
+            document.getElementById('gx-qs-rest').innerHTML = (restN ? '<span>正解して休み中 <b>' + restN.toLocaleString() + '</b></span>' : '') + (wrongN ? '<span>間違えて再出題待ち <b>' + wrongN.toLocaleString() + '</b></span>' : '') || '<span>繰り返し出題について</span>';
             gidxStore(VQ_SET_KEY, S);
         };
         all('.gx-qs-type', function(b) { b.addEventListener('click', function() {
@@ -22587,8 +22587,8 @@
                 return '<button class="gx-qz-item ' + (l.ok ? 'ok' : 'ng') + '" data-p="' + p + '"><i>' + (l.ok ? '○' : '✕') + '</i><span><b>' + escapeHtml(c.word) + (hasKanji(c.word) && c.reading ? '<span class="vq-rd">' + escapeHtml(c.reading) + '</span>' : '') + '</b>' +
                     '<span' + (x.jp ? '' : ' lang="ko"') + '>' + escapeHtml(x.jp || c.ko || c.meaning) + '</span></span></button>';
             }).join('') + '</div>' +
-            (wrong.length ? '<button class="practice-btn gx-qz-redo">まちがえた' + wrong.length + '問をもう一度</button>' : '') +
-            '<button class="practice-btn' + (wrong.length ? ' sub' : '') + ' gx-qz-again">同じ設定でもう一度</button><button class="practice-btn sub gx-qz-set">設定を変える</button><button class="practice-btn sub gx-qz-back">単語帳にもどる</button></div>';
+            (wrong.length ? '<button class="practice-btn gx-qz-redo">間違えた' + wrong.length + '問をもう一度</button>' : '') +
+            '<button class="practice-btn' + (wrong.length ? ' sub' : '') + ' gx-qz-again">同じ設定でもう一度</button><button class="practice-btn sub gx-qz-set">設定を変える</button><button class="practice-btn sub gx-qz-back">単語帳に戻る</button></div>';
         if (window.MogiStudyPath) MogiStudyPath.result(grammarContent.querySelector('.gx-qz'));
         window.scrollTo(0, 0);
         var on = function(sel, f) { var b = grammarContent.querySelector(sel); if (b) b.addEventListener('click', f); };
@@ -22805,7 +22805,7 @@
             '<span><i style="background:' + MASTERY_COLORS.review + '"></i>要復習 ' + counts.review + '</span>' +
             '<span><i style="background:' + MASTERY_COLORS.none + '; border:1px solid #ccc"></i>未学習 ' + counts.none + '</span>' +
             '</div>' +
-            '<div class="stat-sub" style="margin-top:8px;">習得済み＝2回以上続けて正解。全モードの解答が対象です。</div>' +
+            '<div class="stat-sub" style="margin-top:8px;">習得済み＝2回以上続けて正解。すべての練習と試験の解答が対象です。</div>' +
             '</div>';
 
         // ---------- 4. Coverage (成績表 answers) ----------
@@ -22825,7 +22825,7 @@
         });
         var covPct = covMax ? Math.round(covAnswered / covMax * 100) : 0;
         html += '<div class="stat-card">' +
-            '<div class="stat-card-title">解答範囲</div>' +
+            '<div class="stat-card-title">進み具合</div>' +
             '<div class="st-now"><b>' + covPct + '</b><span>%</span><span class="r">' + covAnswered.toLocaleString() + ' / ' + covMax.toLocaleString() + '問</span></div><span class="st-line"><i style="width:' + covPct + '%"></i></span>' +
             '<div class="stat-sub" style="margin-bottom:12px;">週・日の練習で解答した問題の割合です（成績表と同じ集計）。</div>' +
             weekRows + '</div>';
@@ -22844,7 +22844,7 @@
             '<button class="practice-btn" id="weak-btn" ' + (weak.length ? '' : 'disabled') + '>' +
             (weak.length ? '苦手を練習<small>' + weak.map(function(c) { return statCatName(c); }).join('・') + '</small>' : '<small>各分野' + WEAK_MIN_ATTEMPTS + '問以上解くと苦手が表示されます</small>') +
             '</button>' +
-            '<div class="stat-sub" style="margin-top:8px;">全モードの解答が対象。（ ）内は解答数。練習の結果は成績表に影響しません。</div>' +
+            '<div class="stat-sub" style="margin-top:8px;">すべての練習と試験の解答が対象。（ ）内は解答数。練習の結果は成績表に影響しません。</div>' +
             '</div>';
 
         // ---------- 苦手な文型 (filled by gramFill once its index is in) ----------
@@ -22958,8 +22958,8 @@
                     rsBars(rsShown.map(function(r) { return charsPerMin(r.chars, r.ms); }), goalLine, '目標 ' + goalLine + '字/分' + (rsGoal ? '' : '（標準・平均）'), '問題を解くときの読む速さ',
                         rsShown.map(function(r) { return rsTip(r, goalMs(r)); })) +
                     '<div class="stat-sub" style="margin-top:8px;">問いと選択肢を読む時間も含みます。' +
-                    (rsWithTarget.length ? '目標ペース内：<b style="color:var(--text-main)">' + rsInPace + ' / ' + rsWithTarget.length + '文</b>。' : '') +
-                    (rsGoal ? '目標は' + rsGoal + '字/分です' : '目標は標準（最低' + READ_GOAL_FLOOR + '字/分。本の目標解答時間のほうが速い日はそのペース）です') + '（設定で変更できます）。</div>';
+                    (rsWithTarget.length ? '目標ペース内：<b style="color:var(--text-main)">' + rsInPace + ' / ' + rsWithTarget.length + '編</b>。' : '') +
+                    (rsGoal ? '目標は' + rsGoal + '字/分です' : '目標は標準（最低' + READ_GOAL_FLOOR + '字/分。本の目標解答時間から出したペースのほうが速い日は、そのペース）です') + '（設定で変更できます）。</div>';
             }
             rsHtml += '<div' + (readingLog.length ? ' class="rs-compare"' : '') + '>';
             if (roAll.length) {
@@ -22970,10 +22970,10 @@
                 var cmpTop = Math.max.apply(null, cmpRows.map(function(x) { return x.cpm; }).concat([1]));
                 var und = [0, 0, 0];
                 roAll.forEach(function(r) { if (r.und !== undefined) und[r.und]++; });
-                rsHtml += '<div class="rs-section-title">文章だけを読む速さ<span>ホームの「読む速さを測る」・' + roAll.length + '回</span></div>' + rsMetrics(roAll) +
+                rsHtml += '<div class="rs-section-title">文章だけを読む速さ<span>ホームの「読む速さ」・' + roAll.length + '回</span></div>' + rsMetrics(roAll) +
                     rsBars(roAll.slice(-20).map(function(r) { return charsPerMin(r.chars, r.ms); }), NATIVE_REF[0].cpm, '日本人大学生の平均 約' + NATIVE_REF[0].cpm + '字/分', '文章だけを読む速さ',
                         roAll.slice(-20).map(function(r) { return rsTip(r, 0); })) +
-                    '<div class="rs-section-title" style="margin-top:16px;">母語話者とくらべる<span>直近の平均</span></div>' +
+                    '<div class="rs-section-title" style="margin-top:16px;">母語話者と比べる<span>直近の平均</span></div>' +
                     cmpRows.map(function(x) {
                         var tip = x.label + '：' + (x.me ? '直近' + Math.min(10, x.sub ? readingLog.length : roAll.length) + '回の平均 ' : '約') + x.cpm + '字/分' + (x.note ? '／' + x.note : '');
                         return '<div class="category-row rs-cmp-row' + (x.me ? ' me' : '') + (x.sub ? ' sub' : '') + '" data-tip="' + escapeHtml(tip) + '"><div class="category-label">' + x.label + '</div>' +
@@ -22984,14 +22984,14 @@
                     (und[0] + und[1] + und[2] ? '内容の理解：よく分かった ' + und[2] + '・だいたい ' + und[1] + '・あまり ' + und[0] + '。' : '') +
                     '母語話者の数値は研究に基づく目安です：' + NATIVE_REF.map(function(x) { return x.note; }).join('／') + '。</div>';
             } else {
-                rsHtml += '<div class="stat-sub">ホームの「読む速さを測る」で文章だけを読むと、ここで母語話者の読む速さ（約650〜800字/分）とくらべられます。</div>';
+                rsHtml += '<div class="stat-sub">ホームの「読む速さ」で文章だけを読むと、ここで母語話者の読む速さ（約650〜800字/分）と比べられます。</div>';
             }
             rsHtml += '</div>';
             html += '<div class="stat-card" id="rs-card"><div class="stat-card-title">読解スピード</div>' + rsHtml + '</div>';
         }
 
         // (before the first draw there is nothing to show yet: the コレクション tab says where the おみくじ comes from)
-        html += omikujiStatsHtml() || '<div class="stat-card"><div class="stat-card-title">おみくじ</div><div class="stat-sub" style="padding:6px 0;">今日の目標を達成すると、ホームでおみくじが引けます。引いたおみくじと御朱印帳は、ここに集まります。</div></div>';
+        html += omikujiStatsHtml() || '<div class="stat-card"><div class="stat-card-title">おみくじ</div><div class="stat-sub" style="padding:6px 0;">今日の目標を達成すると、ホームでおみくじが引けます。引いたおみくじは、ここの「おみくじ帳」に残ります。</div></div>';
 
         // ---------- 10. Milestones ----------
         var badges = computeBadges(streaks, bestDay, counts.mastered);
@@ -22999,7 +22999,7 @@
         var earned = badges.filter(function(bg) { return badgeLevel(bg) > 0; }).length, bSort = getSetting('badgeSort', 'cat');
         html += '<div class="stat-card" id="badge-card">' +
             '<div class="stat-card-title">達成バッジ（' + earned + ' / ' + badges.length + '）</div>' + (!collTab ? '</div>' : weeklyCardHtml() + badgeSoonHtml(badges) +          // (its 1,000+ tiles only on コレクション, where it shows)
-            '<div class="badge-sort">' + pkBtn('badge-sort', sortWords(BADGE_SORTS, bSort), '並び方') + '</div>' +
+            '<div class="badge-sort">' + pkBtn('badge-sort', sortWords(BADGE_SORTS, bSort), '並べ替え') + '</div>' +
             '<div class="badge-by-date"' + (bSort === 'date' ? '' : ' hidden') + '>' + badgeLogHtml(badges) + '</div>' +
             '<div class="badge-by-cat"' + (bSort === 'date' ? ' hidden' : '') + '>' + BADGE_CATS.map(function(c) {
                 var list = badges.filter(function(bg) { return bg.cat === c[0]; });
@@ -23013,8 +23013,8 @@
         // ---------- 11. What's counted ----------
         html += '<div class="stat-sub" style="padding: 0 4px 8px;">' +
             '・学習時間は、アプリが表示されていて3分以内に操作があった時間だけを数えます。<br>' +
-            '・今日・カレンダー・推移・習得状況・分野別・スピードは、全モード（全範囲・復習を含む）の解答が対象です。<br>' +
-            '・解答範囲は成績表と同じく、週・日の練習の解答だけが対象です。' +
+            '・今日・カレンダー・推移・習得状況・分野別・スピードは、すべての練習と試験（全範囲・復習を含む）の解答が対象です。<br>' +
+            '・進み具合は成績表と同じく、週・日の練習の解答だけが対象です。' +
             '</div>';
 
         statsContent.innerHTML = html;
@@ -23038,7 +23038,7 @@
             t.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
         });
         pickBind('badge-sort', function() { return BADGE_SORTS; }, function() { return getSetting('badgeSort', 'cat'); }, function(v) {
-            setSetting('badgeSort', v); pkSay(document.getElementById('badge-sort'), sortWords(BADGE_SORTS, v), '並び方');
+            setSetting('badgeSort', v); pkSay(document.getElementById('badge-sort'), sortWords(BADGE_SORTS, v), '並べ替え');
             var card = document.getElementById('badge-card');
             card.querySelector('.badge-by-date').hidden = v !== 'date';
             card.querySelector('.badge-by-cat').hidden = v === 'date';
@@ -23129,7 +23129,7 @@
         setNav('learn', 'bookmarks'); currentReviewSub = 'bookmarks';
         quizView.style.display = 'none'; dashboardView.style.display = 'none'; statsView.style.display = 'none'; mistakesView.style.display = 'none'; wordlistView.style.display = 'none'; settingsView.style.display = 'none'; bookmarksView.style.display = 'block'; closePopup();
         if (bookmarkedQuestions.length === 0) {
-            bookmarksContent.innerHTML = pgHead('ブックマーク', '0問') + '<div class="empty-bookmarks">ブックマークした問題はありません。<br>問題の星をタップして追加してください。</div>';
+            bookmarksContent.innerHTML = pgHead('ブックマーク', '0問') + '<div class="empty-bookmarks">ブックマークした問題はありません。<br>問題の画面の星をタップすると追加できます。</div>';
             return;
         }
         var html = pgHead('ブックマーク', bookmarkedQuestions.length + '問');
@@ -23164,7 +23164,7 @@
         });
     }
 
-    var MX_SORTS = [['time', '時間順'], ['type', '種類順'], ['weekday', '週/日順']];
+    var MX_SORTS = [['time', '時間順'], ['type', '種類順'], ['weekday', '週・日順']];
 
     function getMistakeQuestions() {
         var list = [];
@@ -23264,7 +23264,7 @@
 
         if (entries.length === 0) {
             document.getElementById('mistakes-head').innerHTML = '';
-            mistakesContent.innerHTML = '<div class="empty-mistakes">誤答はありません。<br>間違えた問題がここに表示されます。</div>';
+            mistakesContent.innerHTML = '<div class="empty-mistakes">間違えた問題はまだありません。<br>間違えた問題は、ここに表示されます。</div>';
             return;
         }
         // the decks: one per question type that has mistakes, the largest first
@@ -23294,8 +23294,8 @@
             }).join('') + '</div>';
         if (currentMistakeType !== 'all') entries = decks[currentMistakeType].slice();
         // the head: what is listed below the decks (one kind once its deck is tapped, with すべて表示 to go back) and its order
-        document.getElementById('mistakes-head').innerHTML = pgHead(currentMistakeType === 'all' ? 'まちがえた問題' : statCatName(currentMistakeType), entries.length + '問',
-            (currentMistakeType === 'all' ? '' : '<button class="pg-act" id="mx-all">すべて表示</button>') + pkBtn('mx-order', sortWords(MX_SORTS, currentMistakeSort), '並び替え'));
+        document.getElementById('mistakes-head').innerHTML = pgHead(currentMistakeType === 'all' ? '間違えた問題' : statCatName(currentMistakeType), entries.length + '問',
+            (currentMistakeType === 'all' ? '' : '<button class="pg-act" id="mx-all">すべて表示</button>') + pkBtn('mx-order', sortWords(MX_SORTS, currentMistakeSort), '並べ替え'));
         pickBind('mx-order', function() { return MX_SORTS; }, function() { return currentMistakeSort; }, function(v) { currentMistakeSort = v; showMistakes(); document.getElementById('mx-order').focus({ preventScroll: true }); });
         var mxAll = document.getElementById('mx-all'); if (mxAll) mxAll.addEventListener('click', function() { currentMistakeType = 'all'; showMistakes(); });
         if (currentMistakeSort === 'time') {
@@ -23322,7 +23322,7 @@
                     explanation = def ? '「' + word + '」の意味は「' + def.jp + '」です。' : '「' + word + '」の定義は登録されていません。';
                 }
             }
-            var rationaleHtml = (q.type === 'Composition') ? '<div style="margin-top:8px; font-size:0.8rem; color:#555;"><strong>解説:</strong> ' + q.rationale + '</div>' : '';
+            var rationaleHtml = (q.type === 'Composition') ? '<div style="margin-top:8px; font-size:0.8rem; color:#555;"><strong>解説：</strong> ' + q.rationale + '</div>' : '';
             if (!explainOn()) { explanation = ''; rationaleHtml = ''; }     // 解説 turned off in 設定
             var sourceTag = entry.source === 'all'
                 ? '<span style="font-size:0.7rem; border:1px solid var(--active-blue); color:var(--active-blue); padding:1px 6px; margin-left:6px;">全範囲</span>'
@@ -23334,7 +23334,7 @@
             return '<div class="mistake-item" data-id="' + q.id + '" data-source="' + entry.source + '">' +
                 '<div class="mistake-item-header"><span>' + mxTypeChip(statCat(q)) + qWhere(q) + sourceTag + '</span></div>' +
                 '<div class="mistake-item-sentence">' + previewSentence(q) + '</div>' +
-                '<div class="mistake-explanation"><div>あなたの回答: ' + desc.user + '</div><div><span>正解: ' + desc.correct + '</span></div><div>' + explanation + '</div>' + rationaleHtml + '</div>' +
+                '<div class="mistake-explanation"><div>あなたの答え：' + desc.user + '</div><div><span>正解: ' + desc.correct + '</span></div><div>' + explanation + '</div>' + rationaleHtml + '</div>' +
                 '<div class="mistake-timestamp">' + formatMistakeTime(entry.time) + '</div>' +
                 deleteBtn +
                 '</div>';

@@ -190,7 +190,7 @@
 (function() {
     var fmt = function(t) { var d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
     var ERR = { offline: 'GitHubにつながりません（インターネットやVPNを確認してください）。つながったら自動で保存します。', badkey: 'キーが使えません。期限切れか、入力ミスの可能性があります。新しいキーを作って貼り直してください。',
-                denied: 'GitHubに断られました。キーに「gist」の権限がないか、ほかの理由で使えない状態です。', limited: 'GitHubの利用回数の上限に達しました。しばらくしてから自動でもう一度保存します。', format: 'ghp_ で始まるキーを貼り付けてください。' };
+                denied: 'GitHubに保存できませんでした。キーに「gist」の権限がないか、ほかの理由で使えない状態です。', limited: 'GitHubの利用回数の上限に達しました。しばらくしてから自動でもう一度保存します。', format: 'ghp_ で始まるキーを貼り付けてください。' };
     var TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     function paint() {
         var c = window.mogiCloud, on = window.mogiGist && window.mogiGist.connected();
@@ -206,7 +206,7 @@
         }
         if (sub) sub.textContent = 'GitHub' + (on && c.savedAt ? '・最終保存 ' + fmt(c.savedAt) : '');
         if (note) note.textContent = on ? '変更は自動でGitHubに保存されます。ファイルやテキストでも控えを残せます。'
-            : '学習データはこの端末のブラウザにだけ保存されています。機種変更やブラウザのデータ消去に備えて、定期的に保存してください。ファイルを保存できない環境では「テキストでコピー」を使ってください。';
+            : '学習データはこの端末のブラウザにだけ保存されています。機種変更やブラウザのデータ消去に備えて、定期的に保存してください。ファイルを保存できない環境では「テキスト」の「コピー」を使ってください。';
         if (!on) return;
         st.textContent = c.state === 'error' ? (ERR[c.error] || 'いまは保存できません。あとで自動でもう一度保存します。') +
                 (c.detail && c.detail.status ? '（GitHubの返事：' + c.detail.status + (c.detail.msg ? ' ' + c.detail.msg : '') + '／' + c.detail.step + '）' : '') : '';

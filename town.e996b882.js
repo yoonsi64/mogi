@@ -254,17 +254,17 @@ var STAGE_DEFS=[
 [STAGE_MIN[5],'田んぼ','道の両側に田んぼが開かれました',[22,0,14],'paddy'],
 [STAGE_MIN[6],'茶畑','街道沿いに茶畑が開かれました','tea','tea'],
 [STAGE_MIN[7],'鍛冶屋','農家のとなりに鍛冶屋ができ、槌の音が響きます','smithy','smithy'],
-[STAGE_MIN[8],'祠','杉木立に小さな祠がまつられました',[3.8,1.8,29.6],'shrine'],
+[STAGE_MIN[8],'祠','杉木立に小さな祠（ほこら）が建ちました',[3.8,1.8,29.6],'shrine'],
 [STAGE_MIN[9],'鳥居','祠の前に鳥居が奉納されました',[3.38,2.2,25.42],'torii'],
-[STAGE_MIN[10],'水車小屋','川辺に水車小屋ができ、水車が回りはじめました',[-17.4,1.8,37.4],'mill'],
-[STAGE_MIN[11],'高札場','橋の手前に高札場が設けられました','kosatsu','kosatsu'],
+[STAGE_MIN[10],'水車小屋','川辺に水車小屋ができ、水車が回り始めました',[-17.4,1.8,37.4],'mill'],
+[STAGE_MIN[11],'高札場','橋の手前に高札場（こうさつば）が設けられました','kosatsu','kosatsu'],
 [STAGE_MIN[12],'商家','橋のたもとに大きな商家が建ちました','shoka','shoka'],
 [STAGE_MIN[13],'長屋','裏通りに長屋が軒を連ねました','nagaya','nagaya'],
-[STAGE_MIN[14],'旅籠','旅人を迎える旅籠ができました','inn','inn'],
+[STAGE_MIN[14],'旅籠','旅人を迎える旅籠（はたご）ができました','inn','inn'],
 [STAGE_MIN[15],'土蔵','川沿いになまこ壁の土蔵が並びました','kura','kura'],
 [STAGE_MIN[16],'火の見櫓','町を見守る火の見櫓が立ちました','tower','tower'],
 [STAGE_MIN[17],'市場','橋のたもとに市が立ち、にぎわっています','market','market'],
-[STAGE_MIN[18],'町家の通り','格子の町家が通りを埋めました','street','machiya'],
+[STAGE_MIN[18],'町家の通り','格子の町家が通りに立ち並びました','street','machiya'],
 [STAGE_MIN[19],'酒蔵','町の東に酒蔵ができ、軒先に杉玉が下がりました','sakagura','sakagura'],
 [STAGE_MIN[20],'木戸と番屋','大通りに木戸が設けられ、番屋ができました','kido','kido'],
 [STAGE_MIN[21],'寺','山すそに寺が建ちました',[-26.3,5,88],'temple'],
@@ -274,9 +274,9 @@ var STAGE_DEFS=[
 [STAGE_MIN[25],'船着き場','船着き場に舟が出入りします',[21.4,0.5,36.5],'landing'],
 [STAGE_MIN[26],'太鼓橋','板橋が木の太鼓橋に架け替えられました',[2,2.5,41],'stoneBridge'],
 [STAGE_MIN[27],'芝居小屋','幟がはためく芝居小屋ができました','theatre','theatre'],
-[STAGE_MIN[28],'五重塔','寺に五重塔がそびえ立ちました',[-47,12,94],'pagoda'],
+[STAGE_MIN[28],'五重塔','寺に五重塔が建ちました',[-47,12,94],'pagoda'],
 [STAGE_MIN[29],'石垣','城山に高い石垣が築かれました',[32.5,3,90.5],'ishigaki'],
-[STAGE_MIN[30],'天守','石垣の上に天守がそびえました',[34.5,13,103.5],'keep'],
+[STAGE_MIN[30],'天守','石垣の上に天守が建ちました',[34.5,13,103.5],'keep'],
 [STAGE_MIN[31],'城下町の完成','提灯が灯り、城下町の祭りが始まりました','centre','festival']
 ];
 var NST=STAGE_DEFS.length;
@@ -11595,7 +11595,7 @@ var T=u*22*VISIT_K,d0=12.2+22*(VISIT_K-1),d1=14.2+22*(VISIT_K-1);if(T<d0+0.5||T>
 for(var r=0;r<3;r++){var rr=(0.05+su*0.5-r*0.09)*c.k;if(rr<=0)continue;ctx.strokeStyle='rgba(236,244,250,'+(0.55*(1-su))+')';ctx.lineWidth=Math.max(0.5,0.012*c.k);ctx.beginPath();ctx.ellipse(c.x,c.y,rr,rr*CAM.s*0.9,0,0,TAU);ctx.stroke();}
 },
 loose:function(ctx,g,st,u,t){townKingfisher(ctx,g,st,u*22*VISIT_K,t);}},
-{id:'tanuki',name:'狸',season:['spring','summer','autumn'],light:['night'],minStage:SI.teahouse,w:0.9,dur:50*VISIT_K,desc:'夜道を、狸がとことこ歩いていきます',
+{id:'tanuki',name:'タヌキ',season:['spring','summer','autumn'],light:['night'],minStage:SI.teahouse,w:0.9,dur:50*VISIT_K,desc:'夜道を、タヌキがとことこ歩いていきます',
 setup:function(){
 var tb=teaFrame(),n=(RARE_N.tanuki=(RARE_N.tanuki||0)+1),A=tb.L(7.6,1.5,0),A2=tb.L(6.2,-4.0,0),s1=tb.L(1.2+(n%2),-5.4,0),s2=tb.L(3.6,-6.4,0);
 var pl=landPlan([A[0],A[2]],[{go:[A2[0],A2[2]],v:0.7},{go:[s1[0],s1[2]],v:0.7},{wait:6,act:'forage'},{go:[s2[0],s2[2]],v:0.7},{wait:5,act:'sit'},{go:[-12,6],v:0.85}],50*VISIT_K);
@@ -11625,7 +11625,7 @@ return{fish:[main].concat(mates),main:main,p0:[c.x,0,c.z],p1:[c.x,0,c.z]};
 draw:function(){},
 water:function(ctx,g,st,u,t){st.fish.forEach(function(f,i){drawKoiWater(ctx,g,f,clamp(u-i*0.015),t+i*1.7);});},
 loose:function(ctx,g,st,u,t){var m=st.main;if(m.lu>1)return;var a=polyAt(m.pa,m.pa.len*0.45),q=P(a.x,WL,a.z),k=q.k;drawCut(ctx,g,[q.x-6*k,q.y-3*k,q.x+6*k,q.y+1.5*k],q.d-0.5,function(cx){drawKoiAir(cx,g,m,u,t);});}},
-{id:'inu',name:'野良犬',season:ALL_S,light:['morning','day','dusk'],minStage:SI.shoka,w:1,dur:50*VISIT_K,desc:'野良犬が、通りをとことこ駆けていきます',
+{id:'inu',name:'野良犬',season:ALL_S,light:['morning','day','dusk'],minStage:SI.shoka,w:1,dur:50*VISIT_K,desc:'野良犬が、通りを軽やかに駆けていきます',
 setup:function(){
 var A=stPt(39.5,0.5),dl=doorList().filter(function(d){return d.kind==='shoka'||d.kind==='machiya'||d.kind==='inn';}).sort(function(p,q){var a1=p.W.at(p.s1,0,1),b1=q.W.at(q.s1,0,1);return Math.hypot(a1[0]-BR_FAR[0],a1[2]-BR_FAR[1])-Math.hypot(b1[0]-BR_FAR[0],b1[2]-BR_FAR[1]);});
 var dv=dl.slice(0,8).filter(function(d){var q=d.W.at(d.s1+0.7,0,1.25),q2=d.W.at(d.s1+2.2,0,1.7);return Math.min(rareSeen(q[0],0,q[2],0.55,1.0),rareSeen(q2[0],0,q2[2],0.55,1.0))>=0.85;}),dL=dv.length?dv:dl;

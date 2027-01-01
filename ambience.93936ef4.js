@@ -382,42 +382,42 @@ var CONST_INFO = {
   Ori: { ja: 'オリオン座', note: '冬の夜空の王者。赤いベテルギウス（平家星）と青白いリゲル（源氏星）、まん中に三つ星。' },
   CMa: { ja: 'おおいぬ座', note: '全天でいちばん明るい恒星シリウスが輝く。日本では「青星（あおぼし）」。' },
   CMi: { ja: 'こいぬ座', note: 'プロキオンはベテルギウス・シリウスと冬の大三角をつくる。' },
-  Gem: { ja: 'ふたご座', note: 'カストルとポルックスの兄弟星。和名は「銀星」と「金星」。' },
+  Gem: { ja: 'ふたご座', note: 'カストルとポルックスの兄弟星。和名は「銀星（ぎんぼし）」と「金星（きんぼし）」。' },
   Tau: { ja: 'おうし座', note: '赤いアルデバランが牛の目。肩にはすばる（プレアデス星団）。' },
   Aur: { ja: 'ぎょしゃ座', note: '黄色いカペラを先頭に、大きな五角形をえがく冬の星座。' },
-  Cas: { ja: 'カシオペヤ座', note: 'W字の五つ星（山形星）。北極星をさがす目じるし。' },
+  Cas: { ja: 'カシオペヤ座', note: 'W字に並ぶ五つの星（山形星）。北極星を探す目じるし。' },
   UMa: { ja: 'おおぐま座・北斗七星', note: 'ひしゃくの先の二つの星の間を5倍のばすと北極星にとどく。' },
   UMi: { ja: 'こぐま座', note: '小びしゃくの柄の先が北極星。' },
   Leo: { ja: 'しし座', note: '「？」を裏がえした形がししの頭。胸に青白いレグルス。' },
   Vir: { ja: 'おとめ座', note: '白く輝くスピカは「真珠星」。春の大曲線の終点。' },
   Boo: { ja: 'うしかい座', note: 'オレンジ色のアークトゥルスは「麦星」。麦の刈り入れのころ高く輝く。' },
-  Sco: { ja: 'さそり座', note: '赤いアンタレスはさそりの心臓。瀬戸内では釣り針に見立て「魚釣り星」。' },
+  Sco: { ja: 'さそり座', note: '赤いアンタレスはさそりの心臓。瀬戸内では釣り針に見立てて「魚釣り星」と呼ぶ。' },
   Sgr: { ja: 'いて座', note: '南斗六星。この方向の天の川の奥に銀河系の中心がある。' },
   Cyg: { ja: 'はくちょう座', note: '天の川を飛ぶ白鳥。北十字とも。尾のデネブは夏の大三角のひとつ。' },
   Lyr: { ja: 'こと座', note: '小さな星座だが、七夕の織姫星ベガが輝く。' },
   Aql: { ja: 'わし座', note: 'アルタイルは七夕の彦星。両わきの星を従えて天の川のほとりに。' },
-  Peg: { ja: 'ペガスス座', note: '秋の四辺形（ペガススの大四辺形）。秋の星さがしの出発点。' },
+  Peg: { ja: 'ペガスス座', note: '秋の四辺形（ペガススの大四辺形）。秋の星探しの出発点。' },
   And: { ja: 'アンドロメダ座', note: 'アンドロメダ銀河は肉眼で見える最も遠い天体（約250万光年）。' }
 };
 /* named stars: title, constellation, note, asterism to draw */
 var STAR_INFO = {
-  Vega: { ja: '織姫星（ベガ）', c: 'Lyr', note: '七夕の夜、天の川をはさんで彦星と年に一度だけ会う。夏の大三角のひとつ。', ast: 'summer' },
+  Vega: { ja: '織姫星（ベガ）', c: 'Lyr', note: '天の川をはさんで彦星と向かい合い、年に一度、七夕の夜に会う。夏の大三角のひとつ。', ast: 'summer' },
   Altair: { ja: '彦星（アルタイル）', c: 'Aql', note: '牽牛星。天の川の向こう岸に織姫星（ベガ）。夏の大三角のひとつ。', ast: 'summer' },
   Deneb: { ja: 'デネブ', c: 'Cyg', note: 'はくちょうの尾。ベガ・アルタイルと夏の大三角をつくる。', ast: 'summer' },
   Betelgeuse: { ja: 'ベテルギウス（平家星）', c: 'Ori', note: '赤い超巨星。シリウス・プロキオンと冬の大三角をつくる。', ast: 'winter' },
   Sirius: { ja: 'シリウス（青星）', c: 'CMa', note: '夜空でいちばん明るい恒星。冬の大三角のひとつ。', ast: 'winter' },
   Procyon: { ja: 'プロキオン', c: 'CMi', note: '「犬の先に昇るもの」。冬の大三角のひとつ。', ast: 'winter' },
-  Rigel: { ja: 'リゲル（源氏星）', c: 'Ori', note: '青白いオリオンの足。赤い平家星と向かい合う源平の星。' },
-  Polaris: { ja: '北極星（子の星）', c: 'UMi', note: 'ほぼ真北、高さは東京の緯度と同じ約36°。一晩じゅう動かない。' },
-  Alcyone: { ja: 'すばる', c: 'Tau', note: '「星はすばる」——枕草子で清少納言がまず挙げた星。六連星（むつらぼし）とも。' },
+  Rigel: { ja: 'リゲル（源氏星）', c: 'Ori', note: 'オリオンの足に光る青白い星。赤い平家星と向かい合う源平の星。' },
+  Polaris: { ja: '北極星（子の星）', c: 'UMi', note: 'ほぼ真北、高さは東京の緯度と同じ約36°。一晩じゅう、ほとんど動かない。' },
+  Alcyone: { ja: 'すばる', c: 'Tau', note: '「星はすばる」——『枕草子』で清少納言がまず挙げた星。六連星（むつらぼし）とも。' },
   Aldebaran: { ja: 'アルデバラン', c: 'Tau', note: 'おうしの赤い目。「後に続くもの」——すばるを追って昇る。' },
   Capella: { ja: 'カペラ', c: 'Aur', note: '黄色い一等星。冬の夜、天頂近くに輝く。' },
-  Arcturus: { ja: 'アークトゥルス（麦星）', c: 'Boo', note: '北斗七星の柄のカーブをのばすと春の大曲線、その先にスピカ。', ast: 'spring' },
+  Arcturus: { ja: 'アークトゥルス（麦星）', c: 'Boo', note: '北斗七星の柄のカーブをのばした先にある星。さらにのばすとスピカ（春の大曲線）。', ast: 'spring' },
   Spica: { ja: 'スピカ（真珠星）', c: 'Vir', note: '春の大曲線の終点。白く清らかな一等星。', ast: 'spring' },
   Regulus: { ja: 'レグルス', c: 'Leo', note: 'ししの心臓。「小さな王」という意味。' },
   Antares: { ja: 'アンタレス（赤星）', c: 'Sco', note: '火星（アレス）と赤さを競う星。夏の南の低い空に。' },
-  Pollux: { ja: 'ポルックス（金星）', c: 'Gem', note: 'ふたごの弟。兄カストルより少し明るく、少し金色。' },
-  Castor: { ja: 'カストル（銀星）', c: 'Gem', note: 'ふたごの兄。白っぽく光る。' },
+  Pollux: { ja: 'ポルックス（きんぼし）', c: 'Gem', note: 'ふたごの弟。兄カストルより少し明るく、少し金色。' },
+  Castor: { ja: 'カストル（ぎんぼし）', c: 'Gem', note: 'ふたごの兄。白っぽく光る。' },
   Fomalhaut: { ja: 'フォーマルハウト', c: null, note: '「南のひとつ星」。秋の南の低い空で、ひとつだけ明るい一等星。' },
   Mizar: { ja: 'ミザール', c: 'UMa', note: 'すぐそばのアルコルと見分けられるか——昔の視力だめし。' }
 };
@@ -435,11 +435,11 @@ var PLANET_INFO = {
 };
 var MW_INFO = { ja: '天の川', note: '銀河系を内側から見た姿。七夕では織姫と彦星をへだてる川。' };
 function moonName(age) {
-  if (age < 1.5 || age > 28.3) return ['新月', '月は太陽のそばにあって見えません。'];
+  if (age < 1.5 || age > 28.3) return ['新月', '太陽と同じ方角にあって、見えない月。'];
   if (age < 4.5) return ['三日月', '夕方の西の空に細く光る月。'];
   if (age < 6.3) return ['夕月', '夕方の空に浮かぶ若い月。'];
-  if (age < 8.7) return ['上弦の月', '夕方に南の空、夜半に西へ沈む半月。'];
-  if (age < 12.4) return ['十日夜の月', '日ごとにふくらんでいく月。'];
+  if (age < 8.7) return ['上弦の月', '夕方は南の空に見え、夜半に西へ沈む半月。'];
+  if (age < 12.4) return ['十日夜（とおかんや）の月', '日ごとにふくらんでいく月。'];
   if (age < 13.6) return ['十三夜', '十五夜についで美しいとされる月。'];
   if (age < 15.5) return ['十五夜（満月）', 'まんまるの月。うさぎが餅をつく姿が見える。'];
   if (age < 16.5) return ['十六夜（いざよい）', 'ためらうように少し遅れて昇る月。'];
@@ -9555,12 +9555,12 @@ function mountSky(el, opts) {
     if (st.moonScr) { var dm = Math.hypot(x - st.moonScr.x, y - st.moonScr.y); cand(dm - st.moonScr.r, 14, function () {
       var nm = moonName(st.moonAge), alt = altAzOf(st.moonDir)[0];
       st.hl = { ring: [st.moonScr.x, st.moonScr.y, st.moonScr.r + 6] };
-      showLabel(st.moonScr.x, st.moonScr.y - st.moonScr.r, '月 · ' + nm[0], '月齢 ' + st.moonAge.toFixed(1) + ' · 高さ ' + Math.round(alt) + '°', nm[1]);
+      showLabel(st.moonScr.x, st.moonScr.y - st.moonScr.r, '月・' + nm[0], '月齢 ' + st.moonAge.toFixed(1) + '・高さ ' + Math.round(alt) + '°', nm[1]);
     }); }
     if (st.starFade > 0) {
       (st.planetScr || []).forEach(function (p) { cand(Math.hypot(x - p.x, y - p.y), 20, function () {
         var note = PLANET_INFO[p.id]; if (p.id === 'venus') note = (p.evening ? '「宵の明星」' : '「明けの明星」') + '。いちばん明るい惑星。';
-        st.hl = { ring: [p.x, p.y, 9] }; showLabel(p.x, p.y, p.ja, '惑星 · ' + p.mag.toFixed(1) + '等', note);
+        st.hl = { ring: [p.x, p.y, 9] }; showLabel(p.x, p.y, p.ja, '惑星・' + p.mag.toFixed(1) + '等', note);
       }); });
       for (k in STAR_INFO) {
         var idx = SKY_NAMED[k], p = st.ls[idx]; if (!p) continue;
@@ -9568,7 +9568,7 @@ function mountSky(el, opts) {
         (function (k, p, star) { cand(Math.hypot(x - p[0], y - p[1]) - (k === 'Alcyone' ? 6 : 0), 22, function () {
           var info = STAR_INFO[k], cn = info.c ? CONST_INFO[info.c].ja : 'みなみのうお座';
           st.hl = { c: info.c, ast: info.ast, ring: [p[0], p[1], k === 'Alcyone' ? 14 : 8] };
-          var sub = cn + (k === 'Alcyone' ? ' · プレアデス星団' : ' · ' + star.mag.toFixed(1) + '等');
+          var sub = cn + (k === 'Alcyone' ? '・プレアデス星団' : '・' + star.mag.toFixed(1) + '等');
           if (info.ast) sub += ' · ' + ASTERISMS[info.ast].ja;
           showLabel(p[0], p[1], info.ja, sub, info.note);
         }); })(k, p, star);

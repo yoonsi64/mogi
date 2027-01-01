@@ -50,8 +50,8 @@ window.MogiStudyPath = (function() {
     // where the seal goes, as on a Japanese form: a dashed circle with 印 in it (the dashes are a share of the circle, so they always close evenly)
     var SEAL_AT = '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16.2" pathLength="52"/><path d="M18.02 11.98V25.5H18.23C18.91 25.5 19.35 25.15 19.35 25.05V12.46H23.09V21.39C23.09 21.64 23.01 21.74 22.71 21.74C22.36 21.74 20.73 21.63 20.73 21.63V21.89C21.48 21.99 21.86 22.16 22.11 22.36C22.34 22.57 22.42 22.91 22.47 23.34C24.2 23.16 24.42 22.56 24.42 21.56V12.71C24.75 12.63 25.02 12.5 25.12 12.36L23.57 11.2L22.92 11.98H19.55L18.02 11.22ZM16.12 10.5C15.01 11.2 13.73 11.86 12.6 12.36L10.88 11.7V24.37H11.05C11.83 24.37 12.18 24.05 12.2 23.95V22.19H17C17.24 22.19 17.4 22.11 17.45 21.92C16.84 21.36 15.82 20.54 15.82 20.54L14.94 21.71H12.2V17.15H16.87C17.1 17.15 17.28 17.07 17.32 16.89C16.74 16.34 15.77 15.57 15.77 15.57L14.92 16.67H12.2V12.99C13.58 12.79 15.42 12.4 16.77 11.85C17.09 11.98 17.27 11.96 17.42 11.83Z"/></svg>';
     var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.6 4.6L19 7.6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    var KINDS = { base: ['土台づくり', '単語帳のカード、新しい文型、クイズ'], solve: ['問題を解く', '教材の問題を毎日。単語と文型もつづける'],
-                  real: ['本番の形で', '週に1回の模擬試験。ほかの日は苦手と見直し'], final: ['仕上げ', 'まちがえた問題の見直し、単語、クイズ'] };
+    var KINDS = { base: ['土台づくり', '単語帳のカード、新しい文型、クイズ'], solve: ['問題を解く', '教材の問題を毎日。単語と文型も続ける'],
+                  real: ['本番の形で', '週に1回の模擬試験。ほかの日は苦手と見直し'], final: ['仕上げ', '間違えた問題の見直し、単語、クイズ'] };
     // (おまかせ: what its periods hold)
     var AUTO_KINDS = { base: '単語帳のカード、新しい文型、レベルに合うクイズと読解', solve: '読解をふやして、レベルに合う問題を毎日', real: '週に1回の模擬試験と見直し。ほかの日はレベルに合う問題', final: '新しい文型は終わり。復習とレベルに合う問題' };
     var VOCAB = ['Kanji Reading', 'Orthography', 'Word Formation', 'Context', 'Paraphrases', 'Usage'], GRAM = ['Grammar', 'Composition', 'Text Grammar'];
@@ -778,7 +778,7 @@ window.MogiStudyPath = (function() {
         if (id === 'words') {
             var D = deckState(P.deck) || { title: '', fresh: 0, due: 0, did: 0 };
             s.done = D.fresh + D.due === 0; s.sec = D.fresh * 27 + D.due * 13;
-            s.title = (R.au ? '語彙　' : '単語　') + ([D.fresh ? '新しい語 ' + D.fresh : '', D.due ? '復習 ' + D.due : ''].filter(Boolean).join('・') || '今日のカード'); s.sub = D.title + ' › カードで復習'; s.short = '単語のカード'; s.pr = [D.did, D.did + D.fresh + D.due];
+            s.title = (R.au ? '語彙　' : '単語　') + ([D.fresh ? '新しい語 ' + D.fresh : '', D.due ? '復習 ' + D.due : ''].filter(Boolean).join('・') || '今日のカード'); s.sub = D.title + ' › カードで復習'; s.short = '単語カード'; s.pr = [D.did, D.did + D.fresh + D.due];
         } else if (id === 'tnew') {
             s.done = tutorEnded(tutorTitle(key)); n = R.ge ? R.ge.length : R.nn;
             s.title = (R.au ? '文法　' : '文型　') + '新しい文型 ' + n + 'つ'; s.sub = R.ge ? R.ge.join('・') : R.au ? 'レベル' + lvR(P, 'g') + '・チューター' : 'チューター › 説明カードと確認'; s.short = '文型 ' + n + 'つ（チューター）'; s.pr = tutorPr(tutorTitle(key)) || [0, n]; s.sec = (s.pr[1] - s.pr[0]) * 165;
@@ -787,10 +787,10 @@ window.MogiStudyPath = (function() {
             s.done = !due; s.title = (tutorDueKeys().some(function(k) { return /^r:/.test(k); }) ? '文型・言葉・読解の復習' : '文型と言葉の復習') + (due ? '　' + due + '項目' : ''); s.sub = 'チューター › 復習'; s.short = 'チューターの復習'; s.sec = due * 32 + tutorDueKeys().filter(function(k) { return /^r:/.test(k); }).length * 45; if (!(R.tr >= due)) R.tr = due; s.pr = [R.tr - due, R.tr];          // (R.tr: as many as there were when the day began)
         } else if (id === 'mrev') {
             s.done = tutorEnded(mrevTitle(R.mr.end)); if (s.done && P.mrev !== R.mr.end) { P.mrev = R.mr.end; save(P); }
-            s.title = '模擬試験の見直し　' + R.mr.m.length + '問'; s.sub = R.mr.n > R.mr.m.length ? 'チューター › まちがえた' + R.mr.n + '問のうち' : 'チューター › まちがえた語彙・文法'; s.short = '模擬試験の見直し'; s.pr = tutorPr(mrevTitle(R.mr.end)) || [0, R.mr.m.length]; s.sec = (s.pr[1] - s.pr[0]) * 100;
+            s.title = '模擬試験の見直し　' + R.mr.m.length + '問'; s.sub = R.mr.n > R.mr.m.length ? 'チューター › 間違えた' + R.mr.n + '問のうち' : 'チューター › 間違えた語彙・文法'; s.short = '模擬試験の見直し'; s.pr = tutorPr(mrevTitle(R.mr.end)) || [0, R.mr.m.length]; s.sec = (s.pr[1] - s.pr[0]) * 100;
         } else if (id === 'mread') {          // its 読解: done when each question has been answered again today
             var left9 = mreadLeft(R);
-            s.done = !left9.length; s.title = '模擬試験の読解　' + R.md.ids.length + '問'; s.short = '模擬試験の読解'; s.sub = mockTitle(mockLib(R.md.lib) || {}) + (R.md.n > R.md.ids.length ? '・' + R.md.n + '問のうち' : '・まちがえた問題'); s.pr = [R.md.ids.length - left9.length, R.md.ids.length]; s.sec = sumSec(left9);
+            s.done = !left9.length; s.title = '模擬試験の読解　' + R.md.ids.length + '問'; s.short = '模擬試験の読解'; s.sub = mockTitle(mockLib(R.md.lib) || {}) + (R.md.n > R.md.ids.length ? '・' + R.md.n + '問のうち' : '・間違えた問題'); s.pr = [R.md.ids.length - left9.length, R.md.ids.length]; s.sec = sumSec(left9);
             if (s.done && (!P.mrd || P.mrd.end !== R.md.end || R.md.ids.some(function(x) { return P.mrd.done.indexOf(x) < 0; }))) { if (!P.mrd || P.mrd.end !== R.md.end) P.mrd = { end: R.md.end, done: [] }; R.md.ids.forEach(function(x) { if (P.mrd.done.indexOf(x) < 0) P.mrd.done.push(x); }); save(P); }
         } else if (id === 'timed') {
             var S9 = mockStore.timed, on9 = S9 && S9.part && S9.part.key === key ? S9 : null;
@@ -806,10 +806,10 @@ window.MogiStudyPath = (function() {
         } else if (id === 'rset') {
             n = answeredToday()[1];
             s.done = n >= R.rn; s.title = '読解　' + R.rn + '問'; s.short = '読解 ' + R.rn + '問'; s.sec = Math.max(0, R.rn - n) * typeSec('Comprehension');
-            s.sub = 'レベル' + lvR(P, 'r') + '・アプリがえらんだ文章'; s.pr = [n, R.rn];
+            s.sub = 'レベル' + lvR(P, 'r') + '・アプリが選んだ文章'; s.pr = [n, R.rn];
         } else if (id === 'gquiz' || id === 'wquiz') {
             var g = id === 'gquiz'; n = Math.max(0, (g ? gidxBadge().n || 0 : vqSeen.n) - (g ? R.g : R.w));
-            s.done = n >= QUIZ_N; s.title = (g ? '文型クイズ' : '文字・語彙クイズ') + '　' + QUIZ_N + '問'; s.sub = 'すぐに' + QUIZ_N + '問はじまります'; s.pr = [n, QUIZ_N];
+            s.done = n >= QUIZ_N; s.title = (g ? '文型クイズ' : '文字・語彙クイズ') + '　' + QUIZ_N + '問'; s.sub = '押すと、すぐに始まります'; s.pr = [n, QUIZ_N];
             s.sec = Math.max(0, QUIZ_N - n) * (g ? 28 : 14); s.short = (g ? '文型クイズ' : '文字・語彙クイズ') + ' ' + QUIZ_N + '問';
         } else if (id === 'book') {
             ans = answeredToday(); n = R.t.indexOf('read') >= 0 ? ans[0] : ans[0] + ans[1];
@@ -817,7 +817,7 @@ window.MogiStudyPath = (function() {
             if (R.bw) { s.title = '苦手を練習　' + R.bn + '問'; s.short = '苦手を練習 ' + R.bn + '問'; s.sub = R.bw.map(function(x) { return x[0] + ' ' + x[1] + '%'; }).join('・'); }
             else {
                 s.title = '教材　' + R.bn + '問'; s.short = '教材 ' + R.bn + '問';
-                if (!lite) { part = nextPart(P, 'b'); var last = part ? null : getLastSession(); if (!part && last) part = { lib: getLib(last.lib), w: last.week, d: last.day }; s.sub = part ? partLabel(part) : '学ぶ › 教材からえらぶ'; }
+                if (!lite) { part = nextPart(P, 'b'); var last = part ? null : getLastSession(); if (!part && last) part = { lib: getLib(last.lib), w: last.week, d: last.day }; s.sub = part ? partLabel(part) : '学ぶ › 教材から選ぶ'; }
             }
         } else if (id === 'read') {
             n = answeredToday()[1];
@@ -825,10 +825,10 @@ window.MogiStudyPath = (function() {
             if (!lite) { part = nextPart(P, 'r'); s.sub = part ? partLabel(part) : ''; }
         } else if (id === 'review') {
             s.done = rv.ids.length > 0 && !rv.remaining.length; s.title = '今日の復習　' + rv.ids.length + '問';
-            s.sub = 'まちがえた問題の解き直し'; s.pr = [rv.done, rv.ids.length]; s.sec = sumSec(rv.remaining); s.short = '今日の復習';
+            s.sub = '間違えた問題の解き直し'; s.pr = [rv.done, rv.ids.length]; s.sec = sumSec(rv.remaining); s.short = '今日の復習';
         } else if (id === 'mock') {
             var mid = mockHalf(), lb = mid ? mockLib(mid) : mockLibs()[0], lim = ((lb && lb.mockMinutes) || 110) * 60;
-            s.done = mockToday(); s.title = '模擬試験　1回分'; s.sub = mid ? mockTitle(lb) + '・つづきから' : '言語知識・読解　' + Math.round(lim / 60) + '分・試験はえらべます'; s.sec = Math.max(60, mockSec(lim) - (mid ? mockStore[mid].ms / 1000 : 0)); s.short = '模擬試験'; if (!lite) s.pr = mockPr();
+            s.done = mockToday(); s.title = '模擬試験　1回分'; s.sub = mid ? mockTitle(lb) + '・続きから' : '言語知識・読解　' + Math.round(lim / 60) + '分・試験は選べます'; s.sec = Math.max(60, mockSec(lim) - (mid ? mockStore[mid].ms / 1000 : 0)); s.short = '模擬試験'; if (!lite) s.pr = mockPr();
         }
         s.min = id === 'mock' || id === 'timed' ? Math.max(1, Math.round(s.sec / 60)) : minOf(P, id, s.sec);
         return s;
@@ -914,7 +914,7 @@ window.MogiStudyPath = (function() {
         } else if (id === 'tnew') {
             showToast('文型を準備しています…', 1500);
             gramLoad(function() { gidxLoad(function(failed) {
-                if (failed || !gidxE) { showToast('文型を読み込めませんでした。通信できるときにもう一度開いてください。'); return; }
+                if (failed || !gidxE) { showToast('文型を読み込めませんでした。通信できるときにもう一度開いてください'); return; }
                 if (!R.ge) {          // the patterns you have missed first, then the next not yet met: N1 first, in the order of the 文型さくいん
                     var met = tutorStore().r, cnt = gidxCounts(), names = [], left = 0;
                     var fresh = function(e) { var l = gidxQzLog[e.n]; return !e.kd && !met['g:' + (e.g.length ? e.g[0] : 'e' + e.i)] && !(l && l[0] >= 2); };
@@ -922,7 +922,7 @@ window.MogiStudyPath = (function() {
                     var lvs = !R.au || P.lv.g >= 26 ? [1, 2, 3] : P.lv.g >= 16 ? [2, 1, 3] : [3, 2, 1];          // (おまかせ: the JLPT level your 文法 stands at comes first)
                     lvs.forEach(function(lv) { gidxE.forEach(function(e) { if (e.lv !== lv || !fresh(e)) return; if (lv === 1) left++; if (names.length < R.nn && names.indexOf(e.n) < 0) names.push(e.n); }); });
                     P.pat = { left: left, at: key };
-                    if (!names.length) { P.noNew = 1; R.t = R.t.filter(function(x) { return x !== 'tnew'; }); save(P); pending = null; showToast('新しい文型は、もうありません'); if (isOpen()) page(); else returnHome(); return; }
+                    if (!names.length) { P.noNew = 1; R.t = R.t.filter(function(x) { return x !== 'tnew'; }); save(P); pending = null; showToast('新しい文型は、ひととおり学びました'); if (isOpen()) page(); else returnHome(); return; }
                     R.ge = names; save(P);
                 }
                 tutorOpenFrom('home', tutorTitle(key), [], { ge: R.ge });
@@ -938,7 +938,7 @@ window.MogiStudyPath = (function() {
             var S9 = mockStore.timed, half = S9 && !S9.done && S9.part && S9.part.key === key && S9.ms > 0;
             var begin = function() { pending = { id: 'timed' }; openTimed(half ? S9.part : R.tm); };
             pending = null;
-            if (half) begin(); else showConfirm(R.tm.title, R.tm.n + '問・' + R.tm.min + '分です。はじめると時計が動きます。解説は出ません。', 'はじめる', false, begin);
+            if (half) begin(); else showConfirm(R.tm.title, R.tm.n + '問・' + R.tm.min + '分です。始めると時計が動きます。解説は出ません。', '始める', false, begin);
         }
         else if (R.au && id === 'gquiz') {          // おまかせ: patterns of the JLPT level your 文法 stands at (N3 under 16, N2 under 26), the ones you have missed first; every kind of question but 文章の文法, the hard ones only from level 40
             openSub('learn', 'grammar');
@@ -1046,7 +1046,7 @@ window.MogiStudyPath = (function() {
             }
             if (!root || !pending || (pending.id !== 'gquiz' && pending.id !== 'wquiz' && pending.id !== 'kquiz') || !active() || root.querySelector('.sp-ret')) return;
             var first = root.querySelector('.practice-btn'), b = document.createElement('button');
-            b.className = 'practice-btn sp-ret'; b.textContent = '合格への道にもどる';
+            b.className = 'practice-btn sp-ret'; b.textContent = '合格への道に戻る';
             root.querySelectorAll('.practice-btn').forEach(function(x) { x.classList.add('sub'); });
             if (first) first.parentNode.insertBefore(b, first); else root.appendChild(b);
             b.addEventListener('click', function() { returnHome(); });
@@ -1066,7 +1066,7 @@ window.MogiStudyPath = (function() {
             var b = document.createElement('button'); b.className = 'hm-line';
             if (!P) {
                 var TT = tLoad(), half = TT && TT.resp.length;
-                b.innerHTML = '<b>合格への道</b><span>' + (half ? '実力チェックのつづき' : '試験日までの計画をつくる') + '</span><u>›</u>';
+                b.innerHTML = '<b>合格への道</b><span>' + (half ? '実力チェックの続き' : '試験日までの計画を作る') + '</span><u>›</u>';
                 b.addEventListener('click', function() { if (half) testIntro(); else setup(); });
                 rows.appendChild(b); return;
             }
@@ -1107,19 +1107,19 @@ window.MogiStudyPath = (function() {
         var key = tday(), s = spans(P), fin = s.filter(function(x) { return x.k === 'final'; })[0], until = fin && fin.from > key ? fin.from : P.exam, out = '', D = deckState(P.deck);
         if (D) {
             var left = D.total - D.seen, per = getSetting('srsNewPerDay', 20), end = per && left > 0 ? studyDay(P, key, Math.ceil(left / per), until) : '';
-            var nm = '単語帳' + (left > 0 ? '　のこり' + left.toLocaleString() + '語' : '');
+            var nm = '単語帳' + (left > 0 ? '　残り' + left.toLocaleString() + '語' : '');
             if (left <= 0) out += row(nm, 'ひととおり学びました');
             else if (!per) out += row(nm, '新しいカードは無制限です');
             else if (end) out += row(nm, md(parseYmd(end)) + 'ごろに終わります');
             else {
                 var want = Math.ceil(left / Math.max(1, studyDays(P, key, until))), step = NEW_STEPS.filter(function(x) { return x >= want && x > per; })[0];
-                out += row(nm, '1日' + per + '語では、' + (until === P.exam ? '試験' : '仕上げの時期') + 'までに終わりません' + (step ? '' : '。1日' + NEW_STEPS[NEW_STEPS.length - 1] + '語でも足りません。小さい単語帳にするか、復習を中心にしてください。'), 1) +
+                out += row(nm, '1日' + per + '語では、' + (until === P.exam ? '試験' : '仕上げの時期') + 'までに終わりません' + (step ? '' : '。1日' + NEW_STEPS[NEW_STEPS.length - 1] + '語でも足りません。語数の少ない単語帳にするか、復習を中心にしてください。'), 1) +
                     (step ? '<button class="sr-act sp-pace" data-n="' + step + '">新しい語を1日' + step + '語にする</button>' : '');
             }
         }
         if (P.pat && P.pat.left > 0 && !P.noNew) {
             var pend = studyDay(P, key, Math.ceil(P.pat.left / Math.max(1, R.nn)), P.exam);
-            out += row('N1の文型　のこり' + P.pat.left, pend ? md(parseYmd(pend)) + 'ごろに終わります' : '1日' + R.nn + 'つでは、試験までに終わりません', !pend);
+            out += row('N1の文型　残り' + P.pat.left, pend ? md(parseYmd(pend)) + 'ごろに終わります' : '1日' + R.nn + 'つでは、試験までに終わりません', !pend);
         }
         return out;
     }
@@ -1132,7 +1132,7 @@ window.MogiStudyPath = (function() {
         var say = function(h) { return md(new Date(h.t)) + '　<b>' + Math.round(h.ok / h.n * 100) + '%</b>'; }, C = isAuto(P) && P.cal && P.cal.length ? P.cal[P.cal.length - 1] : null;
         return '<details><summary class="sr-row"><span>前の模擬試験</span><span>' + say(all[0]) + '<i class="sr-ch" aria-hidden="true"></i></span></summary>' +
             all.slice(1, 6).map(function(h, i) { return row(i ? '' : 'その前', say(h)); }).join('') +
-            '<p class="sr-tx">合格の目安は' + PASS + '%（総合100点）です。聴解はふくみません。' + (C ? 'この前の模擬試験は、レベルからの予想が' + C.pred + '%、結果が' + C.real + '%でした。レベルと合格の目安は、この結果に合わせて直しました。' : '') + '</p></details>';
+            '<p class="sr-tx">合格の目安は、聴解を除いた正答率で' + PASS + '%（総合100点にあたる割合）です。' + (C ? 'この前の模擬試験は、レベルからの予想が' + C.pred + '%、結果が' + C.real + '%でした。レベルと合格の目安は、この結果に合わせて直しました。' : '') + '</p></details>';
     }
     // ----- 合格への道, the page: 今日 (today's list) and 全体 (the whole road) -----
     // The landscape of 今日 and of 灯り in 全体 (see heroHtml) is drawn in layers, one over the other: the sky, the sun, far ridges, mist, the
@@ -1314,7 +1314,7 @@ window.MogiStudyPath = (function() {
         return '<div class="sr-days"><svg viewBox="0 0 379 ' + Math.ceil(24 + 7 * cw + 13) + '" role="img" aria-label="試験日までの毎日">' + out + '</svg></div>' +
             '<div class="sr-ph">' + s.map(function(x) {          // (the line: the days of the period gone by, today with them; red once it is over)
                 var all = gap(x.from, x.to) + 1, n = Math.max(0, Math.min(all, gap(x.from, key) + 1));
-                return '<div class="' + (x.no === cur.no ? 'on' : x.no < cur.no ? 'done' : '') + '"><span class="no" aria-label="第' + x.no + '期">' + NUM.charAt(x.no - 1) + '</span><span>' + x.name + '</span><span class="dt">' + short(x.from) + ' – ' + short(x.to) + '</span>' +
+                return '<div class="' + (x.no === cur.no ? 'on' : x.no < cur.no ? 'done' : '') + '"><span class="no" aria-label="第' + x.no + '期">' + NUM.charAt(x.no - 1) + '</span><span>' + x.name + '</span><span class="dt">' + short(x.from) + '〜' + short(x.to) + '</span>' +
                     '<span class="sp-pr" aria-hidden="true"><i style="width:' + Math.round(n / all * 1000) / 10 + '%"></i></span><span class="sp-pn">' + n + ' / ' + all + '日</span></div>';
             }).join('') + '</div>';
     }
@@ -1341,12 +1341,12 @@ window.MogiStudyPath = (function() {
         var V0 = P.lv0 ? ['k', 'r', 'g', 'v'].map(function(a) { return Math.round(P.lv0[a]); }) : null, chg = function(d) { return d > 0 ? '＋' + d : d < 0 ? '−' + -d : '±0'; }, K = ['k', 'r', 'g', 'v'], ch = function(i) { var d = V0 && V[i] - V0[i]; return V0 && !isWide(P, K[i]) ? '<tspan class="ch' + (d > 0 ? ' up' : '') + '" dx="4">' + chg(d) + '</tspan>' : ''; }, dA = V0 ? lvAll(L) - lvAll(P.lv0) : 0;
         var pt = function(i, v) { return [[cx, cy - r * v / 50], [cx + r * v / 50, cy], [cx, cy + r * v / 50], [cx - r * v / 50, cy]][i].map(function(n) { return Math.round(n * 10) / 10; }); }, poly = function(c, v) { return '<polygon class="' + c + '" points="' + v.map(function(x, i) { return pt(i, x).join(','); }).join(' ') + '"/>'; };
         var at = function(i, x, y) { return '<text class="ln" x="' + x + '" y="' + (y - 23) + '">' + nm[i] + '</text><text class="lv" x="' + x + '" y="' + y + '">' + lvSay(P, K[i]) + ch(i) + '</text>'; };          // (the same at every corner: the name, under it the level, beside that the change)
-        return '<div class="sr-hd"><h3>レベル</h3><span>ぜんたい<b>' + allSay(P) + '</b>' + (V0 && !allWide(P) ? '<em class="' + (dA > 0 ? 'up' : '') + '">' + chg(dA) + '</em>' : '') + '/ 50</span></div><div class="sr-lv"><svg viewBox="0 0 379 292" role="img" aria-label="' + V.map(function(v, i) { return nm[i] + ' ' + lvSay(P, K[i]) + (V0 && !isWide(P, K[i]) ? '（' + chg(v - V0[i]) + '）' : ''); }).join('、') + '。' + (goalOf(P) > 100 ? '目標 ' + LV_GOAL : '合格の目安 ' + LV_PASS) + '">' +
+        return '<div class="sr-hd"><h3>レベル</h3><span>全体<b>' + allSay(P) + '</b>' + (V0 && !allWide(P) ? '<em class="' + (dA > 0 ? 'up' : '') + '">' + chg(dA) + '</em>' : '') + '/ 50</span></div><div class="sr-lv"><svg viewBox="0 0 379 292" role="img" aria-label="' + V.map(function(v, i) { return nm[i] + ' ' + lvSay(P, K[i]) + (V0 && !isWide(P, K[i]) ? '（' + chg(v - V0[i]) + '）' : ''); }).join('、') + '。' + (goalOf(P) > 100 ? '目標 ' + LV_GOAL : '合格の目安 ' + LV_PASS) + '">' +
             [10, 20, 30, 40, 50].map(function(v) { return poly('gr', [v, v, v, v]); }).join('') + '<path class="gr" d="M' + cx + ',' + (cy - r) + ' V' + (cy + r) + ' M' + (cx - r) + ',' + cy + ' H' + (cx + r) + '"/>' + poly('ar', V) + (V0 ? poly('wa', V0) + V0.map(function(v, i) { var q = pt(i, v); return '<circle class="w0" cx="' + q[0] + '" cy="' + q[1] + '" r="2.7"/>'; }).join('') : '') + poly('pa', [LV_GOAL, LV_GOAL, LV_GOAL, LV_GOAL]) +
             K.map(function(a, i) { if (!isWide(P, a)) return ''; var r = span(L[a], P.sd[a]), p = pt(i, r[0]), q = pt(i, r[1]); return '<path class="bd" d="M' + p + ' L' + q + '"/>'; }).join('') +          // (a level still open: its range)
             V.map(function(v, i) { var q = pt(i, v); return '<circle class="dt" cx="' + q[0] + '" cy="' + q[1] + '" r="4"/>'; }).join('') + at(0, cx - 14, 38) + at(1, cx + r + 14, cy + 11) + at(2, cx - 14, 288) + at(3, cx - r - 66, cy + 11) + '</svg>' +
             '<div class="sr-lg"><span><i></i>いま</span>' + (V0 ? '<span><i class="w"></i>はじめ' + (P.lvFrom ? '（' + md(new Date(P.lvFrom)) + '）' : '') + '</span>' : '') + '<span><i class="p"></i>' + (goalOf(P) > 100 ? '目標 ' + goalRow(P)[1].replace('余裕をもって', '120点') + ' ' + LV_GOAL : '合格の目安 ' + LV_PASS) + '</span></div></div>' +
-            '<details class="sr-how"><summary>レベルの見かた<i class="sr-ch" aria-hidden="true"></i></summary><p class="sr-tx">レベルは1から50までです。合格の目安（レベル' + LV_PASS + '）は、模擬試験で' + PASS + '%ほどになるレベルです。' + (goalOf(P) > 100 ? '目標（レベル' + LV_GOAL + '）は、総合' + goalOf(P) + '点、模擬試験で' + Math.round(goalOf(P) / 1.8) + '%ほどになるレベルです。問題の数は、目標から遠い分野ほど多くなります。' : '') + '問題集・クイズ・模擬試験の答えで動きます。むずかしい問題の正解ほど大きく上がり、やさしい問題のまちがいほど大きく下がります。もう一度解いた問題は小さく数えます。' + (AREAS.some(function(a) { return isWide(P, a[0]); }) ? '「' + lvSay(P, AREAS.filter(function(a) { return isWide(P, a[0]); })[0][0]) + '」のような幅は、まだ答えが少なく、はっきりしていないしるしです。答えがたまると、ひとつの数字になります。' : '') + (P.lv0 && !allWide(P) ? 'はじめのレベルは' + lvAll(P.lv0) + 'でした。' : '') + '</p></details>';
+            '<details class="sr-how"><summary>レベルの見方<i class="sr-ch" aria-hidden="true"></i></summary><p class="sr-tx">レベルは1から50までです。合格の目安（レベル' + LV_PASS + '）は、模擬試験で' + PASS + '%ほど正解できるレベルです。' + (goalOf(P) > 100 ? '目標（レベル' + LV_GOAL + '）は、総合' + goalOf(P) + '点、模擬試験で' + Math.round(goalOf(P) / 1.8) + '%ほど正解できるレベルです。問題の数は、目標から遠い分野ほど多くなります。' : '') + 'レベルは、教材・クイズ・模擬試験の答えで動きます。難しい問題に正解すると大きく上がり、やさしい問題を間違えると大きく下がります。もう一度解いた問題では、少ししか動きません。' + (AREAS.some(function(a) { return isWide(P, a[0]); }) ? '「' + lvSay(P, AREAS.filter(function(a) { return isWide(P, a[0]); })[0][0]) + '」のような幅は、まだ答えが少なく、はっきりしていないしるしです。答えがたまると、ひとつの数字になります。' : '') + (P.lv0 && !allWide(P) ? '最初のレベルは' + lvAll(P.lv0) + 'でした。' : '') + '</p></details>';
     }
     // 目標, under the diamond: a tap opens the form where it is chosen; under it how far the points of 言語知識 and of 読解 are from what it takes: those of the last
     // 模擬試験 (scored as its own report is), or what the levels foretell when none has been taken. 聴解 is not in the app: what it has to bring is said
@@ -1356,16 +1356,16 @@ window.MogiStudyPath = (function() {
         var pc = function(t) { return Math.round((V.rate[t] || 0) * 100); }, few = function(t) { return V.rate[t] === undefined; };
         var ks = ['n', 'x', 's', 'z', 'j'].filter(function(t) { return V.seen[t] >= 10; }), mx = Math.max.apply(null, ks.map(pc).concat([1]));
         ks.sort(function(x, y) { return (y === V.top) - (x === V.top) || few(x) - few(y) || pc(y) - pc(x); });
-        return '<div class="sr-hd"><h3>読解のわな</h3><span>選んでしまった割合</span></div><div class="sr-pts sr-trap">' + ks.map(function(t) {
+        return '<div class="sr-hd"><h3>読解の引っかけ</h3><span>選んだ割合</span></div><div class="sr-pts sr-trap">' + ks.map(function(t) {
             return '<div class="sr-pt' + (t === V.top ? ' top' : '') + '"><span>' + TRAP[t][0].split('、').map(function(x, i, l) { return '<span class="nobr">' + x + (i < l.length - 1 ? '、' : '') + '</span>'; }).join('<wbr>') + '</span>' + (few(t) ? '<span class="n few">まだ回数が少ない</span>' : '<span class="t" aria-hidden="true"><i style="width:' + Math.round(pc(t) / mx * 100) + '%"></i></span><span class="n"><b>' + pc(t) + '</b>%</span>') + '</div>'; }).join('') + '</div>' +
-            (V.top ? '<p class="sr-tx">いちばん引っかかりやすいのは「' + TRAP[V.top][0] + '」です。' + { n: '選ぶ前に、それが書いてある文を指でさしてみましょう。', x: '「だれが」「なぜ」が本文と同じか、もう一度くらべましょう。', s: '「必ず」「だけ」「すべて」があったら、本文にもあるか確かめましょう。', z: '本文にあっても、聞かれたことの答えかどうかを確かめましょう。' }[V.top] + (isAuto(active() || {}) ? '毎日の読解は、このわなのある文章を多めに出します。' : '') + '</p>' : '');
+            (V.top ? '<p class="sr-tx">いちばん引っかかりやすいのは「' + TRAP[V.top][0] + '」です。' + { n: '選ぶ前に、本文のどこに書いてあるかを確かめましょう。', x: '「だれが」「なぜ」が本文と同じか、もう一度比べましょう。', s: '「必ず」「だけ」「すべて」があったら、本文にもあるか確かめましょう。', z: '本文にあっても、聞かれたことの答えかどうかを確かめましょう。' }[V.top] + (isAuto(active() || {}) ? '毎日の読解では、この引っかけのある文章を多めに出します。' : '') + '</p>' : '');
     }
     function goalHtml(P) {
         var G = goalRow(P), M = lastMock(), W = G[3], N = M ? pointsOf(M) : foretell2(P.lv), top = function(n) { return Math.max(0, Math.min(60, n)); };
         var line = function(name, now, want) { return '<div class="sr-pt' + (now >= want ? ' ok' : '') + '"><span>' + name + '</span><span class="t" aria-hidden="true"><i style="width:' + Math.round(top(now) / 0.6) + '%"></i><s style="left:' + Math.round(want / 0.6) + '%"></s></span><span class="n"><b>' + now + '</b> → ' + want + '</span></div>'; };
         return '<div class="sr-rows sr-goal"><button class="sr-row sp-goal"><span>目標</span><span>' + G[1] + '（' + G[0] + '点）<i class="sr-ch" aria-hidden="true"></i></span></button></div>' +
             (N ? '<div class="sr-hd"><h3>' + (G[0] === 100 ? '合格' : G[0] === 120 ? '120点' : 'C1') + 'まで</h3><span><b>' + (N[0] + N[1]) + '</b> → ' + (W[0] + W[1]) + '点</span></div><div class="sr-pts">' + line('言語知識', N[0], W[0]) + line('読解', N[1], W[1]) + '</div>' +
-                '<p class="sr-tx">' + (M ? md(new Date(M.s.end)) + 'の模擬試験の得点（目安）です。' : 'いまのレベルからの見込みです。') + '聴解はふくみません。聴解で' + (G[0] - W[0] - W[1]) + '点とると、合わせて' + G[0] + '点になります。</p>' : '');
+                '<p class="sr-tx">' + (M ? md(new Date(M.s.end)) + 'の模擬試験の得点（目安）です。' : 'いまのレベルからの見込みです。') + '聴解は含みません。聴解で' + (G[0] - W[0] - W[1]) + '点とると、合わせて' + G[0] + '点になります。</p>' : '');
     }
     // the points of a 模擬試験, 言語知識 and 読解 out of 60 each, as in its 成績表 (jlptReportHtml)
     function pointsOf(M) {
@@ -1396,15 +1396,15 @@ window.MogiStudyPath = (function() {
                 '<p class="sr-tx" style="margin-top:14px">聴解はこのアプリにありません。別に時間をとってください。</p><button class="sr-act sp-edit">計画を変える</button></div>';
         } else body = '<div class="sr">' + dawnHtml(T) + weekHtml(P) +
             '<p class="sr-meta"><span>試験まで <b>' + left + '日</b></span><span>' + phaseName(ph) + '</span>' + (isAuto(P) ? '<span>レベル <b>' + allSay(P) + '</b></span>' : '') + '</p>' +
-            (offer ? '<div class="sr-catch"><b>' + (R.miss === 1 ? 'きのうはお休みでした' : R.miss + '日あきました') + '</b><p class="sr-tx">今日は軽めにして、また流れにもどりませんか。単語のカードと復習、クイズだけにします。</p>' +
+            (offer ? '<div class="sr-catch"><b>' + (R.miss === 1 ? 'きのうはお休みでした' : R.miss + '日あきました') + '</b><p class="sr-tx">今日は軽めにして、少しずつ調子を取り戻しましょう。単語カードと復習、クイズだけにします。</p>' +
                 '<div class="sp-two"><button class="practice-btn sp-light">軽めにする</button><button class="practice-btn sub sp-full">いつもどおり</button></div></div>' : '') +
-            (R.rest ? '<p class="sr-tx" style="margin-top:18px">今日は計画のない日です。</p><button class="practice-btn sub sp-anyway">それでもやる</button>'
+            (R.rest ? '<p class="sr-tx" style="margin-top:18px">今日は休みの日です。</p><button class="practice-btn sub sp-anyway">今日も学習する</button>'
                 : '<div class="sr-hd"><h3>今日やること</h3><span>' + (T.k ? T.k + ' / ' + T.n + (total ? '・' : '') : '') + (total ? (T.k ? 'あと' : '') + '約' + total + '分' : '') + '</span></div><div class="sr-list">' + T.list.map(function(s) {
                 return '<' + (s.done ? 'div' : 'button') + ' class="sp-row' + (s.done ? ' done' : '') + '" data-id="' + s.id + '"><span class="sp-st' + (s.done ? ' on" role="img" aria-label="済' : '') + '">' + (s.done ? '' : SEAL_AT) + '</span>' +
                     '<span class="sp-t"><b>' + escapeHtml(s.title) + '</b><span>' + escapeHtml(s.sub) + '</span></span><span class="sp-m">' + (s.done ? s.took ? s.took + '分' : '' : '約' + s.min + '分') + '</span><span class="sp-ch" aria-hidden="true"></span>' +
                     (s.pr ? '<span class="sp-pr" aria-hidden="true"><i style="width:' + Math.round(s.pr[0] / s.pr[1] * 1000) / 10 + '%"></i></span><span class="sp-pn">' + s.pr[0] + ' / ' + s.pr[1] + '</span>' : '') + '</' + (s.done ? 'div' : 'button') + '>';
             }).join('') + '</div>') + (window.MogiStory ? MogiStory.foot() : '') + '<button class="sr-act sp-edit">計画を変える</button></div>';
-        show('<div class="pg-head"><h2>合格への道</h2><button class="pg-act sp-back">もどる</button></div>' +
+        show('<div class="pg-head"><h2>合格への道</h2><button class="pg-act sp-back">戻る</button></div>' +
             '<div class="sp-tabs" role="tablist">' + [['today', '今日'], ['all', '全体']].map(function(x) { return '<button role="tab" class="sp-tab' + (tab === x[0] ? ' on' : '') + '" data-tab="' + x[0] + '" aria-selected="' + (tab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
             body);
         watchHero();
@@ -1528,7 +1528,7 @@ window.MogiStudyPath = (function() {
         var J = P.jl; if (!J || !J.say) return '';
         var moved = AREAS.some(function(x) { return J.d && J.d[x[0]] !== undefined; }), df = J.real - J.pred, lv = J.say.split('・');
         return '<details><summary class="sr-row"><span>JLPT ' + lv[0] + '</span><span>' + lv[1] + '　<b>' + J.tot + '点' + (J.ok ? '・合格' : '') + '</b><i class="sr-ch" aria-hidden="true"></i></span></summary><p class="sr-tx">' +
-            (J.pred ? '言語知識と読解の得点は' + J.real + '%、レベルからの予想は' + J.pred + '%でした。' + (Math.abs(df) <= 6 ? '合格の目安は、だいたい合っています。' : df < 0 ? '本番のほうが低いので、合格の目安には余裕を見てください。' : '本番のほうが高いので、合格の目安はすこしきびしめです。') : '') +
+            (J.pred ? '言語知識と読解の得点は' + J.real + '%、レベルからの予想は' + J.pred + '%でした。' + (Math.abs(df) <= 6 ? '合格の目安は、だいたい合っています。' : df < 0 ? '本番のほうが低いので、合格の目安には余裕を見てください。' : '本番のほうが高いので、合格の目安は少しきびしめです。') : '') +
             (moved ? 'レベルは、この結果に合わせて直しました。' : 'レベルはもうこの試験より上なので、そのままです。') + '</p></details>';
     }
     // The levels after a 実力チェック and how far each may be off: { L, S, kept: 1 when answers from before had a part in them }. In an area the app knows
@@ -1609,7 +1609,7 @@ window.MogiStudyPath = (function() {
             e = gidxE[c.i]; x = gidxBankAll(e, c.t)[c.b];
             if (c.t === 'f') return { type: '文法 - ' + gidxKindName('cloze'), dir: GIDX_QZ_DIR.cloze, body: sent(gidxQuizSentence({ e: e, t: 'cloze', sent: x[1].replace(/（　　）/g, '\u0001'), parts: x[2].split('／') }, false)), opts: c.ord.map(function(o) { return x[2 + o]; }), right: c.ord.indexOf(0) };
             var slot = 0;          // 文の組み立て as the test paper asks it: which piece stands at ★
-            return { type: '文法 - ' + gidxKindName('comp'), dir: '次の文の★に入る最もよいものを、1・2・3・4から一つ選びなさい。',
+            return { type: '文法 - ' + gidxKindName('comp'), dir: '次の文の＿★＿に入る最もよいものを、1・2・3・4から一つ選びなさい。',
                 body: '<div class="comp-container"><div class="comp-sentence gx-ext">' + boxMarks(gidxRuby(x[1] + '\u0001\u0001\u0001\u0001' + x[6]), '\\u0001', function() { var star = slot++ === x[7]; return '<span class="inline-slot' + (star ? ' star-zone' : '') + '">' + (star ? '<span class="star-mark">★</span>' : '') + '</span>'; }) + '</div></div>',
                 opts: c.ord.map(function(o) { return gidxRuby(x[2 + o]); }), right: c.ord.indexOf(x[7]) };
         }
@@ -1633,13 +1633,13 @@ window.MogiStudyPath = (function() {
         if (n && tOver(T)) { testResult(); return; }
         var J = fromJlpt(), P0 = load(), known = !!(P0 && P0.lv && P0.sd), jl = known ? '' : J && !J.old ? 'JLPTの成績（' + J.say + '）も出発点にします。' : J ? 'JLPTの成績（' + J.say + '）は、古いので使いません。' : 'JLPTの成績があれば、それも出発点にします。';
         var span = function(a) { return (T_MIN[a] === T_MAX[a] ? '' : T_MIN[a] + '〜') + T_MAX[a] + '問'; };
-        show('<div class="pg-head"><h2>実力チェック</h2><button class="pg-act sp-back">もどる</button></div>' +
-            '<div class="stat-card"><div class="sp-big"><b>' + tSum(T_MIN) + '〜' + tSum(T_MAX) + '<small>問</small></b><span>およそ35〜50分・途中でやめても、つづきからできます</span></div></div>' +
+        show('<div class="pg-head"><h2>実力チェック</h2><button class="pg-act sp-back">戻る</button></div>' +
+            '<div class="stat-card"><div class="sp-big"><b>' + tSum(T_MIN) + '〜' + tSum(T_MAX) + '<small>問</small></b><span>およそ35〜50分・途中でやめても、続きからできます</span></div></div>' +
             '<div class="stats-group-head">出る問題</div><div class="stat-card">' +
-            [['漢字', '読み方', 'k'], ['語彙', '文脈規定・言い換え・用法', 'v'], ['文法', '例文の穴うめ・文の組み立て・文章の文法', 'g'], ['読解', '短い文章・中くらいの文章・統合理解', 'r']].map(function(x) { return '<div class="sp-ev"><b style="white-space:nowrap">' + x[0] + '</b><span>' + x[1] + '　<span style="white-space:nowrap;font-size:inherit">' + span(x[2]) + '</span></span></div>'; }).join('') +          // (on a narrow screen the kinds wrap; the name of the area and the number of questions do not break)
-            '<p class="sp-note">問題は毎回ちがい、クイズでまだ答えていない問題から出ます。正解すると、つぎはすこしむずかしい問題が出て、まちがえるとやさしくなります。レベルがはっきりした分野は早く終わります。高いレベルは、むずかしい問題に正解してはじめて出ます。</p>' +
-            '<p class="sp-note"><b>わからない問題は、あてずっぽうでえらばずに「わからない」をえらんでください。</b>そのほうがレベルが正しく出ます。これまでの答えがあれば、それを出発点にします。' + (n ? '' : jl) + '正解と解説は出ません。</p>' + (known || n ? '' : '<button class="sr-act sp-jl">JLPTの成績を' + (J ? '見る' : '記録する') + '</button>') + '</div>' +
-            '<button class="practice-btn sp-tgo">' + (n ? 'つづきから<small>' + (n + 1) + '問め</small>' : 'はじめる') + '</button>' + (n ? '<button class="practice-btn sub sp-tnew">はじめからやりなおす</button>' : ''));
+            [['漢字', '読み方', 'k'], ['語彙', '文脈規定・言い換え・用法', 'v'], ['文法', '例文の穴埋め・文の組み立て・文章の文法', 'g'], ['読解', '短い文章・中くらいの文章・統合理解', 'r']].map(function(x) { return '<div class="sp-ev"><b style="white-space:nowrap">' + x[0] + '</b><span>' + x[1] + '　<span style="white-space:nowrap;font-size:inherit">' + span(x[2]) + '</span></span></div>'; }).join('') +          // (on a narrow screen the kinds wrap; the name of the area and the number of questions do not break)
+            '<p class="sp-note">問題は毎回違い、クイズでまだ答えていない問題から出ます。正解すると、次は少し難しい問題が出て、間違えるとやさしくなります。レベルがはっきりした分野は早く終わります。高いレベルは、難しい問題に正解してはじめて出ます。</p>' +
+            '<p class="sp-note"><b>わからない問題は、当てずっぽうで選ばずに「わからない」を選んでください。</b>そのほうがレベルが正しく出ます。これまでの答えがあれば、それを出発点にします。' + (n ? '' : jl) + '正解と解説は出ません。</p>' + (known || n ? '' : '<button class="sr-act sp-jl">JLPTの成績を' + (J ? '見る' : '記録する') + '</button>') + '</div>' +
+            '<button class="practice-btn sp-tgo">' + (n ? '続きから<small>' + (n + 1) + '問目</small>' : '始める') + '</button>' + (n ? '<button class="practice-btn sub sp-tnew">最初からやり直す</button>' : ''));
         on('.sp-back', function() { setup(); });
         on('.sp-tgo', function() { testRun(); });
         on('.sp-jl', function() {          // (once it is closed the page is drawn again, with the result now there)
@@ -1653,7 +1653,7 @@ window.MogiStudyPath = (function() {
         if (!tLoad()) { setup(); return; }
         if (!(vqBank && gidxE)) showToast('問題を準備しています…', 1500);
         metaLoad(function() { vqLoad(function(f1) { gramLoad(function() { gidxLoad(function(f2) {
-            if (f1 || f2 || !vqBank || !gidxE) { showToast('問題を読み込めませんでした。通信できるときにもう一度開いてください。'); return; }
+            if (f1 || f2 || !vqBank || !gidxE) { showToast('問題を読み込めませんでした。通信できるときにもう一度開いてください'); return; }
             var T = tLoad(); if (!T || !isOpen()) return;
             if (!T.pri || !T.resp.length) { T.pri = prior(); tSave(T); }
             tDraw(T);
@@ -1668,7 +1668,7 @@ window.MogiStudyPath = (function() {
         var c = T.cur, q = tQuestion(c), done = false, at = T.resp.length, ai = AREAS.map(function(x) { return x[0]; }).indexOf(a), pct = Math.round((ai + Math.min(1, tOf(T, a).length / T_MAX[a])) / AREAS.length * 100);
         show('<div class="pg-head"><h2>実力チェック</h2><button class="pg-act sp-back">中断する</button></div>' +
             '<div class="question-card sp-pt"><div class="question-header"><div class="q-progress-row"><div class="q-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="q-progress-fill" style="width:' + pct + '%"></div></div>' +
-            '<span class="q-progress-label">' + (at + 1) + '問め</span></div><div style="display: flex; justify-content: space-between; align-items: center; width: 100%;"><span class="question-type">' + q.type + '</span></div>' +
+            '<span class="q-progress-label">' + (at + 1) + '問目</span></div><div style="display: flex; justify-content: space-between; align-items: center; width: 100%;"><span class="question-type">' + q.type + '</span></div>' +
             '<div class="direction-box">' + dirHtml(q.dir) + '</div></div>' + q.body +
             '<div class="options">' + q.opts.map(function(o, k) { return '<button class="option-btn" data-k="' + k + '"><span class="option-prefix">' + (q.labels ? q.labels[k] : CIRCLED[k]) + '</span><span class="option-text">' + o + '</span></button>'; }).join('') +
             '<button class="option-btn sp-dk" data-k="-1"><span class="option-text">わからない</span></button></div>' +
@@ -1695,14 +1695,14 @@ window.MogiStudyPath = (function() {
         var hasOld = running(old), P = { start: hasOld && old.start <= tk && old.start < exam ? old.start : tk, exam: exam, min: min, minWe: 0, mockDow: 0, rest: [], mode: 'auto', lv: L, goal: goalOf(T.f) };
         var m = splitOf(P), by = AREAS.slice().sort(function(a, b) { return L[a[0]] - L[b[0]]; }), what = { k: '読み方のクイズ', v: 'クイズ', g: '新しい文型とクイズ', r: 'レベルに合う文章' };
         var over = function(low) { return by.every(function(a) { return (low && isWide(N, a[0]) ? span(L[a[0]], W.S[a[0]])[0] : L[a[0]]) >= LV_PASS; }); }, ok = over(1), near = over(0);
-        show('<div class="pg-head"><h2>実力チェックの結果</h2><button class="pg-act sp-back">もどる</button></div>' +
+        show('<div class="pg-head"><h2>実力チェックの結果</h2><button class="pg-act sp-back">戻る</button></div>' +
             '<div class="stat-card"><div class="sp-big"><span>いまのレベル</span><b>' + allSay(N) + '<small> / 50</small></b></div></div>' +
             '<div class="stats-group-head">分野ごと</div><div class="stat-card">' + levelHtml(N) +
-            '<p class="sp-note">たての線は合格の目安（レベル' + LV_PASS + '：模擬試験で' + PASS + '%ほどになるレベル）です。' + (ok ? 'どの分野も目安をこえています。' : near ? 'どの分野も目安のあたりか、それより上です。' : 'いちばん伸ばすのは <b>' + by[0][1] + '</b>、つぎに <b>' + by[1][1] + '</b> です。') + 'レベルは、正解した問題のむずかしさできまります。' + (W.kept ? '' : 'あるレベルになるには、それに近いむずかしさの問題に2問は正解していることが必要です。') + '' + (W.kept ? 'これまでの答えも合わせて出しています。' : '') + ((T.pri || {}).say && !(old && old.sd) ? 'JLPTの成績（' + T.pri.say + '）も合わせて出しています。' : '') + (open.length ? '「' + lvSay(N, open[0][0]) + '」のような幅は、まだはっきりしていないしるしです。毎日の答えで、ひとつの数字になっていきます。' : '') + '</p></div>' +
-            '<div class="stats-group-head">1日の分けかた（復習のほか）</div><div class="stat-card"><div class="sp-ev"><b>単語帳</b><span>約' + CARD_MIN + '分・毎日のカード</span></div>' +
+            '<p class="sp-note">たての線は合格の目安（レベル' + LV_PASS + '：模擬試験で' + PASS + '%ほど正解できるレベル）です。' + (ok ? 'どの分野も目安をこえています。' : near ? 'どの分野も目安のあたりか、それより上です。' : 'いちばん伸ばしたいのは <b>' + by[0][1] + '</b>、次に <b>' + by[1][1] + '</b> です。') + 'レベルは、正解した問題の難しさで決まります。' + (W.kept ? '' : 'レベルが上がるには、そのレベルに近い難しさの問題に2問以上正解する必要があります。') + '' + (W.kept ? 'これまでの答えも合わせて出しています。' : '') + ((T.pri || {}).say && !(old && old.sd) ? 'JLPTの成績（' + T.pri.say + '）も合わせて出しています。' : '') + (open.length ? '「' + lvSay(N, open[0][0]) + '」のような幅は、まだはっきりしていないしるしです。毎日の答えで、ひとつの数字になっていきます。' : '') + '</p></div>' +
+            '<div class="stats-group-head">1日の時間の分け方（復習を除く）</div><div class="stat-card"><div class="sp-ev"><b>単語帳</b><span>約' + CARD_MIN + '分・毎日のカード</span></div>' +
             by.map(function(a) { return '<div class="sp-ev"><b>' + a[1] + '</b><span>' + (m[a[0]] ? '約' + m[a[0]] + '分・' : '') + what[a[0]] + '</span></div>'; }).join('') +
-            '<p class="sp-note">教材はアプリがえらびます。レベルは、毎日の答えと模擬試験で上がり下がりします。</p></div>' +
-            '<button class="practice-btn sp-take">この道ではじめる</button>');
+            '<p class="sp-note">教材はアプリが選びます。レベルは、毎日の答えと模擬試験で上がり下がりします。</p></div>' +
+            '<button class="practice-btn sp-take">この計画で始める</button>');
         on('.sp-back', function() { setup(); });
         on('.sp-take', function() {
             var Q = hasOld ? old : newPlan(old); if (!hasOld && old) ['cal', 'pat', 'noNew', 'mrev', 'mrd', 'pace'].forEach(function(k) { if (old[k]) Q[k] = old[k]; });
@@ -1726,7 +1726,7 @@ window.MogiStudyPath = (function() {
     }
     function booksLabel(ids) {
         var I = libInfo(), r = ids.filter(function(id) { return I.kind[id] === 'r'; }).length;
-        return !ids.length ? 'えらんでいません' : ids.length === 1 ? (getLib(ids[0]).short || getLib(ids[0]).title) : ids.length + '冊' + (r ? '（読解 ' + r + '冊）' : '');
+        return !ids.length ? '選んでいません' : ids.length === 1 ? (getLib(ids[0]).short || getLib(ids[0]).title) : ids.length + '冊' + (r ? '（読解 ' + r + '冊）' : '');
     }
     function setup() {
         var old = load(), today = new Date(); today.setHours(0, 0, 0, 0);
@@ -1745,13 +1745,13 @@ window.MogiStudyPath = (function() {
             if (!META && !F.jw) { F.jw = 1; metaLoad(function() { if (META && form === F && quizContainer.querySelector('.sp-modes')) setup(); }); }
         }
         var dows = [1, 2, 3, 4, 5, 6, 0], chips = function(attr, list, label) { return list.map(function(v) { return '<button class="gx-qs-chip" data-' + attr + '="' + v + '" aria-pressed="false">' + label(v) + '</button>'; }).join(''); };
-        show('<div class="pg-head"><h2>合格への道</h2><button class="pg-act sp-back">もどる</button></div>' + jr +
-            '<p class="sp-lead">試験日までの毎日の分を、このアプリの学習から組みます。つくりかたをえらんでください。あとから変えられます。</p>' +
-            '<div class="gx-qs-types sp-modes" role="group" aria-label="つくりかた"><button class="gx-qs-type" data-mode="auto" aria-pressed="false"><b>おまかせ</b><span>実力チェックの結果から、教材と1日の量をアプリがきめます</span></button>' +
-            '<button class="gx-qs-type" data-mode="self" aria-pressed="false"><b>自分で組む</b><span>単語帳、教材、休む日、模擬試験の日を自分でえらびます</span></button></div>' +
+        show('<div class="pg-head"><h2>合格への道</h2><button class="pg-act sp-back">戻る</button></div>' + jr +
+            '<p class="sp-lead">試験日まで毎日することを、このアプリの中から組み立てます。作り方を選んでください。あとから変えられます。</p>' +
+            '<div class="gx-qs-types sp-modes" role="group" aria-label="作り方"><button class="gx-qs-type" data-mode="auto" aria-pressed="false"><b>おまかせ</b><span>実力チェックの結果から、教材と1日の量をアプリが決めます</span></button>' +
+            '<button class="gx-qs-type" data-mode="self" aria-pressed="false"><b>自分で組む</b><span>単語帳、教材、休む日、模擬試験の日を自分で選びます</span></button></div>' +
             '<div class="gx-qs-set sp-set">' +
             '<div class="gx-qs-h" id="sp-le">試験日</div><div class="gx-qs-grid" role="group" aria-labelledby="sp-le">' + days.map(function(k) { var d = parseYmd(k); return '<button class="gx-qs-chip" data-e="' + k + '" aria-pressed="false">' + md(d) + '<i>' + d.getFullYear() + '年</i></button>'; }).join('') +
-            '<button class="gx-qs-chip" data-e="" aria-pressed="false">ほかの日<i>えらぶ</i></button></div>' +
+            '<button class="gx-qs-chip" data-e="" aria-pressed="false">ほかの日<i>選ぶ</i></button></div>' +
             '<div class="sp-other" hidden><input type="date" class="sp-date" aria-label="試験日" min="' + dateKey(addDays(today, 1)) + '"></div>' +
             '<div class="gx-qs-h sp-so" id="sp-lm">1日の時間</div><div class="gx-qs-grid n5 sp-so" role="group" aria-labelledby="sp-lm">' + chips('m', MINS, function(m) { return m + '分'; }) + '</div>' +
             '<div class="gx-qs-h sp-ao sp-gh" id="sp-lg">目標</div><div class="sp-gl sp-ao" role="group" aria-labelledby="sp-lg">' + GOALS.map(function(x) { return '<button data-g="' + x[0] + '" aria-pressed="false"><i aria-hidden="true"></i><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span><u></u></button>'; }).join('') + '</div>' +
@@ -1760,9 +1760,9 @@ window.MogiStudyPath = (function() {
             '<div class="gx-qs-h sp-so" id="sp-lr">休む日</div><div class="gx-qs-grid n7 sp-so" role="group" aria-labelledby="sp-lr">' + chips('r', dows, function(d) { return WEEK.charAt(d); }) + '</div>' +
             (mockLibs().length ? '<div class="gx-qs-h sp-so" id="sp-lk">模擬試験の日</div><div class="gx-qs-grid n7 sp-so" role="group" aria-labelledby="sp-lk">' + chips('k', dows, function(d) { return WEEK.charAt(d); }) + '</div>' : '') +
             '<div class="gx-qs-h sp-dk" id="sp-ld">単語帳</div><div class="sp-dk"><select class="sp-deck" aria-labelledby="sp-ld">' + WORD_DECKS.map(function(d) { return '<option value="' + d.id + '">' + escapeHtml(d.title) + '（' + d.words.length.toLocaleString() + '語）</option>'; }).join('') + '</select></div>' +
-            '<div class="gx-qs-h sp-so" id="sp-lb">教材</div><div class="sp-so"><button class="sp-pick" aria-labelledby="sp-lb"><span>' + escapeHtml(booksLabel(F.books)) + '</span><i>えらぶ<i class="go" aria-hidden="true"></i></i></button></div>' +
+            '<div class="gx-qs-h sp-so" id="sp-lb">教材</div><div class="sp-so"><button class="sp-pick" aria-labelledby="sp-lb"><span>' + escapeHtml(booksLabel(F.books)) + '</span><i>選ぶ<i class="go" aria-hidden="true"></i></i></button></div>' +
             '</div><div class="stats-group-head" style="margin-top:20px">この計画</div><div class="stat-card" id="sp-prev"></div>' +
-            '<button class="practice-btn sp-save"></button><button class="practice-btn sub sp-retest" hidden>実力チェックをやりなおす</button>' +
+            '<button class="practice-btn sp-save"></button><button class="practice-btn sub sp-retest" hidden>実力チェックをやり直す</button>' +
             (hasOld ? '<button class="practice-btn sub sp-off">計画をやめる</button>' : ''));
         var other = quizContainer.querySelector('.sp-other'), dateIn = quizContainer.querySelector('.sp-date'), deckSel = quizContainer.querySelector('.sp-deck'), saveB = quizContainer.querySelector('.sp-save');
         deckSel.value = F.deck; if (F.other) dateIn.value = F.exam;
@@ -1778,8 +1778,8 @@ window.MogiStudyPath = (function() {
             quizContainer.querySelectorAll('.sp-set .sp-so').forEach(function(el) { el.hidden = auto; });
             quizContainer.querySelectorAll('.sp-set .sp-ao').forEach(function(el) { el.hidden = !auto; });
             quizContainer.querySelectorAll('.sp-set .sp-dk').forEach(function(el) { el.hidden = auto && !hasLv; });          // (おまかせ picks the first word book from the levels; after that it can be changed here)
-            saveB.textContent = auto && !hasLv ? (TT && TT.resp.length && tOver(TT) ? '実力チェックの結果へ' : TT && TT.resp.length ? '実力チェックのつづきへ' : '実力チェックへ') : hasOld ? 'この計画に変える' : 'この計画ではじめる';
-            if (retest) { retest.hidden = !(auto && hasLv); retest.textContent = TT && TT.resp.length ? (tOver(TT) ? '実力チェックの結果へ' : '実力チェックのつづきへ') : '実力チェックをやりなおす'; }
+            saveB.textContent = auto && !hasLv ? (TT && TT.resp.length && tOver(TT) ? '実力チェックの結果へ' : TT && TT.resp.length ? '実力チェックの続きへ' : '実力チェックへ') : hasOld ? 'この計画に変える' : 'この計画で始める';
+            if (retest) { retest.hidden = !(auto && hasLv); retest.textContent = TT && TT.resp.length ? (tOver(TT) ? '実力チェックの結果へ' : '実力チェックの続きへ') : '実力チェックをやり直す'; }
             var ok = !!parseYmd(F.exam) && F.exam > tk, prev = document.getElementById('sp-prev'), cn = quizContainer.querySelector('.sp-cn'), gm = {};
             if (auto && hasLv && ok && META) {          // (how long a day each goal makes, once there are levels to measure it by)
                 var Pg = { start: hasOld && old.start <= tk && old.start < F.exam ? old.start : tk, exam: F.exam, mockDow: 0, rest: [], mode: 'auto', lv: old.lv, pat: old.pat, noNew: old.noNew, pace: old.pace, deck: deckById(F.deck) ? F.deck : autoDeck(old.lv.v) };
@@ -1788,13 +1788,13 @@ window.MogiStudyPath = (function() {
             quizContainer.querySelectorAll('.sp-gl button').forEach(function(b) { var m = gm[b.getAttribute('data-g')]; b.querySelector('u').textContent = m ? '1日 約' + m + '分' : ''; });
             cn.textContent = F.cap && gm[F.goal] > F.cap * 1.05 ? 'この目標には1日約' + gm[F.goal] + '分かかります。上限をこえる分は減らすので、目標に届きにくくなります。' : ''; cn.hidden = !auto || !cn.textContent;
             saveB.disabled = !ok;
-            if (!ok) { prev.innerHTML = '<p class="sp-note" style="margin:0">試験日をえらんでください。</p>'; return; }
+            if (!ok) { prev.innerHTML = '<p class="sp-note" style="margin:0">試験日を選んでください。</p>'; return; }
             var P = { start: hasOld && old.start <= tk && old.start < F.exam ? old.start : tk, exam: F.exam, min: F.min, deck: F.deck, mockDow: auto ? 0 : F.mockDow, rest: auto ? [] : F.rest, mode: F.mode }, s = spans(P), hasMock = mockLibs().length > 0, dn = WEEK.charAt(P.mockDow) + '曜';
             prev.innerHTML = s.map(function(x) {
                 return '<div class="sp-ev sp-ph"><span class="sp-ph-h"><b>' + phaseName(x) + '</b><span>' + md(parseYmd(x.from)) + '〜' + md(parseYmd(x.to)) + '</span></span><span class="sp-ph-s">' + (auto ? AUTO_KINDS[x.k] : KINDS[x.k][1]) + '</span></div>';
             }).join('') + '<div class="sp-ev"><b>' + mdw(parseYmd(P.exam)) + '</b><span>JLPT N1・あと' + gap(tk, P.exam) + '日</span></div>' +
-                '<p class="sp-note">' + (hasMock ? '模擬試験は' + dn + 'です。' + (auto ? '' : 'はじめの' + dn + 'に1回、そのあと') + '4週に1回、第' + ((s.filter(function(x) { return x.k === 'real'; })[0] || {}).no || s.length) + '期は毎週。' : '') +
-                (auto ? (hasLv ? '' : '単語帳と') + '問題はアプリがえらびます。' : planBooks({ books: F.books }, 'r').length ? '' : '教材に読解の本をえらぶと、読解の日が入ります。') + '聴解はこのアプリにありません。別に時間をとってください。</p>';
+                '<p class="sp-note">' + (hasMock ? '模擬試験は' + dn + 'です。' + (auto ? '' : '最初の' + dn + 'に1回、そのあと') + '4週に1回、第' + ((s.filter(function(x) { return x.k === 'real'; })[0] || {}).no || s.length) + '期は毎週。' : '') +
+                (auto ? (hasLv ? '' : '単語帳と') + '問題はアプリが選びます。' : planBooks({ books: F.books }, 'r').length ? '' : '教材に読解の本を選ぶと、読解の日が入ります。') + '聴解はこのアプリにありません。別に時間をとってください。</p>';
         };
         quizContainer.querySelectorAll('.sp-set .gx-qs-chip').forEach(function(b) { b.addEventListener('click', function() {
             var has = function(a) { return b.hasAttribute('data-' + a); }, v = function(a) { return b.getAttribute('data-' + a); };
@@ -1833,19 +1833,19 @@ window.MogiStudyPath = (function() {
             page('today');
         });
         on('.sp-off', function() {
-            showConfirm('計画をやめる', 'ホームはもとの表示にもどります。これまでの学習の記録はそのままです。', 'やめる', true, function() { var P = load(); if (P) { P.on = 0; save(P); } form = null; returnHome(); });
+            showConfirm('計画をやめる', 'ホームはもとの表示に戻ります。これまでの学習の記録はそのままです。', 'やめる', true, function() { var P = load(); if (P) { P.on = 0; save(P); } form = null; returnHome(); });
         });
         sync();
     }
     // the 教材 of the plan: the books are worked through in the order of 学ぶ › 教材, a part at a time
     function chooser() {
         var F = form, I = libInfo(), a = answeredByLib();
-        show('<div class="pg-head"><h2>教材をえらぶ</h2><button class="pg-act sp-back">決める</button></div>' +
-            '<p class="sp-lead">えらんだ本を、上から順に、まだ解いていないところから出します。読解の本は、読解の日に出ます。</p>' +
+        show('<div class="pg-head"><h2>教材を選ぶ</h2><button class="pg-act sp-back">決める</button></div>' +
+            '<p class="sp-lead">選んだ本を、上から順に、まだ解いていないところから出します。読解の本は、読解の日に出ます。</p>' +
             '<div class="stat-card sp-list">' + LIBRARIES.map(function(l) {
                 var n = I.n[l.id] || 0, d = Math.min(n, a[l.id] || 0);
                 return '<button class="sp-row" data-lib="' + escapeHtml(l.id) + '" aria-pressed="false"><span class="sp-st"></span><span class="sp-t"><b>' + escapeHtml(l.short || l.title) + '</b><span>' +
-                    (I.kind[l.id] === 'r' ? '読解・' : '') + n.toLocaleString() + '問' + (d ? '（' + d.toLocaleString() + '問 解答ずみ）' : '') + '</span></span><span class="sp-m"></span><span></span></button>';
+                    (I.kind[l.id] === 'r' ? '読解・' : '') + n.toLocaleString() + '問' + (d ? '（' + d.toLocaleString() + '問 解答済み）' : '') + '</span></span><span class="sp-m"></span><span></span></button>';
             }).join('') + '</div><button class="practice-btn sp-done">決める</button>');
         var draw = function() { quizContainer.querySelectorAll('.sp-row[data-lib]').forEach(function(b) {
             var sel = F.books.indexOf(b.getAttribute('data-lib')) >= 0, st = b.querySelector('.sp-st');
@@ -1866,9 +1866,9 @@ window.MogiStudyPath = (function() {
     // whose 難度 stands furthest from their 難易度 first. Each list can be searched: words (of the question, its place and number, the word or
     // the 文型), a range of 難度, and what the list adds (with or without a 難度, 難易度, N1 / N2). A bank list draws at most DV_MAX rows.
     var dv = { tab: '', kind: 'y', sort: 'hi', wait: 0, q: '', lo: '', hi: '', st: 'all', mk: 'all', nl: 'all', t: 0 }, DV_MAX = 2000;
-    var DV_NOTE = '難度は0〜100（本試験の問題とくらべた位置。35・65・90が難易度2・3・4・5の境目）。';
+    var DV_NOTE = '難度は0〜100（本試験の問題と比べた位置。35・65・90が難易度2・3・4・5の境目）。';
     // a 文章の文法: its 難度 is the mean of its blanks', so passages stand closer together than single questions; its 難易度 is cut among the real papers' passages (pc)
-    function dvPassNote() { var c = (META || META0).pc; return c && c.length === 4 ? '文章の文法の難度は空欄の平均で、難易度は本試験の文章とくらべて決めます（難度 ' + c.map(function(v) { return Math.round(v); }).join('・') + ' が難易度2・3・4・5の境目）。' : ''; }
+    function dvPassNote() { var c = (META || META0).pc; return c && c.length === 4 ? '文章の文法の難度は空欄の平均で、難易度は本試験の文章と比べて決めます（難度 ' + c.map(function(v) { return Math.round(v); }).join('・') + ' が難易度2・3・4・5の境目）。' : ''; }
     function dvBand(m) { return m < 35 ? 2 : m <= 65 ? 3 : m <= 90 ? 4 : 5; }
     function dvSel(cls, opts, cur, label) { return '<select class="' + cls + '" aria-label="' + label + '">' + opts.map(function(o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; }
     function dvStyle() {
@@ -1880,7 +1880,7 @@ window.MogiStudyPath = (function() {
     }
     // the search fields: words, a range of 難度, and what the list adds (more selects); under them a line that says what was found
     function dvFindHtml(hint, extra) {
-        return '<div class="df-filters dv-find"><input class="dv-q" type="search" placeholder="さがす（' + hint + '）" aria-label="さがす">' +
+        return '<div class="df-filters dv-find"><input class="dv-q" type="search" placeholder="探す（' + hint + '）" aria-label="探す">' +
             '<span class="dv-rg">難度 <input class="dv-n dv-lo" type="number" min="0" max="100" inputmode="numeric" placeholder="0" aria-label="難度の下限">〜<input class="dv-n dv-hi" type="number" min="0" max="100" inputmode="numeric" placeholder="100" aria-label="難度の上限"></span>' + extra + '</div><div class="dv-info" aria-live="polite"></div>';
     }
     function dvBind(box, run) {
@@ -1938,7 +1938,7 @@ window.MogiStudyPath = (function() {
             }); });
             var pcut = !W && dv.kind === 'p' && MT.pc && MT.pc.length === 4 ? MT.pc : null, gap = function(r) { return r[1] < 0 ? -1 : pcut ? Math.abs((r[1] < pcut[0] ? 1 : r[1] < pcut[1] ? 2 : r[1] <= pcut[2] ? 3 : r[1] <= pcut[3] ? 4 : 5) - r[0]) : Math.abs(dvBand(r[1]) - Math.max(2, r[0])); }, unit = !W && dv.kind === 'p' ? '編' : '問';          // (a passage's mark is cut among passages: pc)
             body.innerHTML = '<div class="df-tabs"><button data-m="q">問題</button><button data-m="p">文章</button><button data-b="w"' + (W ? ' class="on"' : '') + '>語彙</button><button data-b="g"' + (W ? '' : ' class="on"') + '>文型</button></div>' +
-                '<div class="df-filters">' + dvSel('dv-kind', kinds.map(function(k) { return [k, escapeHtml(name(k))]; }), dv.kind, '問題の種類') + dvSel('dv-sort', [['hi', '難度が高い順'], ['lo', '難度が低い順'], ['gap', '難易度との差が大きい順']], dv.sort, '並べ方') + '</div>' +
+                '<div class="df-filters">' + dvSel('dv-kind', kinds.map(function(k) { return [k, escapeHtml(name(k))]; }), dv.kind, '問題の種類') + dvSel('dv-sort', [['hi', '難度が高い順'], ['lo', '難度が低い順'], ['gap', '難易度との差が大きい順']], dv.sort, '並べ替え') + '</div>' +
                 dvFindHtml(W ? '語・文' : '文型・文', dvSel('dv-mk', [['all', '難易度すべて'], [1, '難易度1'], [2, '難易度2'], [3, '難易度3'], [4, '難易度4'], [5, '難易度5']], dv.mk, '難易度') + (W ? dvSel('dv-nl', [['all', 'N1・N2'], [1, 'N1'], [2, 'N2']], dv.nl, 'レベル') : '')) + '<div class="dv-list"></div>';
             var list = body.querySelector('.dv-list'), info = body.querySelector('.dv-info'), cnt = v.querySelector('.df-count'), tmp = document.createElement('div');
             var fill = function() {
@@ -1946,7 +1946,7 @@ window.MogiStudyPath = (function() {
                 var hit = rows.filter(function(r) { return (dv.mk === 'all' || r[0] === +dv.mk) && (!W || dv.nl === 'all' || r[4] === +dv.nl) && ok(r[1], function() { if (!r[5]) { tmp.innerHTML = r[2] + ' ' + r[3]; r[5] = tmp.textContent.toLowerCase(); } return r[5]; }); });
                 hit.sort(dv.sort === 'lo' ? function(a, b) { return (a[1] < 0) - (b[1] < 0) || a[1] - b[1]; } : dv.sort === 'gap' ? function(a, b) { return gap(b) - gap(a) || b[1] - a[1]; } : function(a, b) { return b[1] - a[1]; });
                 hit.forEach(function(r) { if (r[1] >= 0) { sum += r[1]; n++; } });
-                info.textContent = (W ? '文字・語彙クイズ' : '文型クイズ') + 'の問題。該当 ' + hit.length + unit + (n ? '・難度の平均 ' + Math.round(sum / n) : '') + (hit.length > DV_MAX ? '・はじめの' + DV_MAX + unit + 'を表示' : '') + '。左の数字は難易度（1〜5）。' + (unit === '編' && dvPassNote() ? dvPassNote() : DV_NOTE);
+                info.textContent = (W ? '文字・語彙クイズ' : '文型クイズ') + 'の問題。該当 ' + hit.length + unit + (n ? '・難度の平均 ' + Math.round(sum / n) : '') + (hit.length > DV_MAX ? '・最初の' + DV_MAX + unit + 'を表示' : '') + '。左の数字は難易度（1〜5）。' + (unit === '編' && dvPassNote() ? dvPassNote() : DV_NOTE);
                 list.innerHTML = hit.slice(0, DV_MAX).map(function(r) {
                     return '<details class="df-row" style="--lv:' + DIFF_COLORS[Math.max(1, Math.min(5, r[0])) - 1] + '"><summary><span class="df-lv">' + r[0] + '</span><span class="df-main"><span class="df-meta">' + r[2] + '　<b class="df-md">難度 ' + (r[1] >= 0 ? r[1] : '—') + '</b></span><div class="df-q">' + r[3] + '</div></span></summary></details>';
                 }).join('');
@@ -1965,10 +1965,10 @@ window.MogiStudyPath = (function() {
     // A level is chosen with the line at the top (or by a tap on one of your own); everything under it follows: how often a question of each
     // 難易度 is answered right (pOk), what the app's 模擬試験 would come out at, the round levels side by side, a question of each area at that
     // level, what おまかせ changes and at which level, and how far one answer moves the level.
-    var lx = { th: 0, b: null, seed: {} }, LX_B = [14, 24, 34, 44, 54], LX_N = ['やさしい（N2程度）', 'ややかんたん', 'N1標準', 'むずかしい', 'とてもむずかしい'];
+    var lx = { th: 0, b: null, seed: {} }, LX_B = [14, 24, 34, 44, 54], LX_N = ['やさしい（N2程度）', '少しやさしい', 'N1標準', '難しい', 'とても難しい'];
     // [level, area, what comes from there on]
     var LX_CH = [[16, 'g', '新しい文型と文型クイズが、N3中心からN2中心になる'], [22, 'v', 'すすめる単語帳が、N2からN1になる（まだ使っている単語帳がないとき）'], [26, 'g', '新しい文型と文型クイズが、N1中心になる'],
-        [28, 'r', '短い文章だけでなく、中くらいの文章も出る'], [36, 'r', '長い文章・統合理解・情報検索も出る'], [40, 'g', '文型クイズの穴うめと組み立てが、「むずかしい」以上だけになる']];
+        [28, 'r', '短い文章だけでなく、中くらいの文章も出る'], [36, 'r', '長い文章・統合理解・情報検索も出る'], [40, 'g', '文型クイズの穴埋めと組み立てが、「難しい」以上だけになる']];
     function lxMock(th) {          // the share of the questions of a 模擬試験 answered right at a level, in %: of the tests taken, else of all (as passLevel)
         if (!lx.b || lx.m !== !!META) { lx.b = []; lx.m = !!META; var ids = Object.keys(mockHist).filter(function(id) { return Array.isArray(mockHist[id]) && mockHist[id].length > 0; }); (ids.length ? ids : mockLibs().map(function(l) { return l.id; })).forEach(function(id) { mockItems(id).forEach(function(it) { if (areaOf(it.q.type)) lx.b.push(lvQ(it.q, it.blank)); }); }); }
         return Math.round(lx.b.reduce(function(n, b) { return n + pOk(th, b); }, 0) / (lx.b.length || 1) * 100);
@@ -2024,7 +2024,7 @@ window.MogiStudyPath = (function() {
         if (auto) pass = LV_PASS;
         at('.lx-n').textContent = th; at('.lx-m').textContent = m + '%';
         var r = at('input'); r.value = th; r.style.setProperty('--at', (th - 1) / 49 * 100 + '%'); r.setAttribute('aria-valuetext', 'レベル' + th);
-        at('.lx-say').innerHTML = 'N1標準の問題は10問のうち<b>' + ten(34) + '問</b>、むずかしい問題は<b>' + ten(44) + '問</b>ほど正解できる力です。模擬試験（文字・語彙・文法・読解）なら、およそ<b>' + m + '%</b>になります。' +
+        at('.lx-say').innerHTML = 'N1標準の問題は10問のうち<b>' + ten(34) + '問</b>、難しい問題は<b>' + ten(44) + '問</b>ほど正解できる力です。模擬試験（文字・語彙・文法・読解）なら、およそ<b>' + m + '%</b>になります。' +
             (th === pass ? 'ちょうど合格の目安です。' : th > pass ? '合格の目安（レベル' + pass + '）を' + (th - pass) + 'こえています。' : '合格の目安（レベル' + pass + '）まで、あと' + (pass - th) + 'です。');
         at('.lx-ba').innerHTML = LX_B.map(function(b, i) { var p = lxPct(th, b); return '<span>' + LX_N[i] + '</span><div><i style="width:' + p + '%"></i>' + (th > 10 ? '<u style="left:' + lxPct(th - 10, b) + '%"></u>' : '') + '</div><span>' + p + '%</span>'; }).join('');
         at('.lx-gh').style.display = th > 10 ? '' : 'none'; at('.lx-gh b').textContent = th - 10;
@@ -2046,8 +2046,8 @@ window.MogiStudyPath = (function() {
         var v = document.getElementById('lv-view'), P = active(), auto = P && isAuto(P);
         lxStyle();
         if (!v) {
-            v = document.createElement('div'); v.id = 'lv-view'; v.className = 'rp-view df-view'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'レベルのちがい');
-            v.innerHTML = '<div class="rp-head"><button class="flash-close" aria-label="閉じる">✕</button><span class="rp-title">レベルのちがい</span></div><div class="rp-body"></div>';
+            v = document.createElement('div'); v.id = 'lv-view'; v.className = 'rp-view df-view'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'レベルの違い');
+            v.innerHTML = '<div class="rp-head"><button class="flash-close" aria-label="閉じる">✕</button><span class="rp-title">レベルの違い</span></div><div class="rp-body"></div>';
             document.body.appendChild(v);
             v.querySelector('.flash-close').addEventListener('click', function() { v.classList.remove('active'); });
             v.addEventListener('input', function(e) { if (e.target.type === 'range') { lx.th = +e.target.value; lxDraw(); } });
@@ -2060,13 +2060,13 @@ window.MogiStudyPath = (function() {
         var tick = function(n, c) { return '<span' + (c ? ' class="' + c + '"' : '') + ' style="left:' + (n - 1) / 49 * 100 + '%">' + n + '</span>'; };
         v.querySelector('.rp-body').innerHTML = '<div class="lx"><div class="lx-top"><p class="lx-now"><span>レベル<b class="lx-n"></b></span><span>模擬試験で<b class="lx-m"></b></span></p>' +
             '<input type="range" min="1" max="50" step="1" aria-label="レベル"><div class="lx-tk" aria-hidden="true">' + [1, 10, 20, 30, 40, 50].map(function(n) { return tick(n); }).join('') + '</div></div>' +
-            (auto ? '<p class="lx-me"><small>いまのレベル（タップでその説明）</small>' + [['', 'ぜんたい', lvAll(P.lv)]].concat(AREAS.map(function(a) { return [a[0], a[1], lvR(P, a[0])]; })).map(function(x) { return '<button data-v="' + x[2] + '"><b>' + x[2] + '</b>' + x[1] + '</button>'; }).join('') + '</p>' : '') +
+            (auto ? '<p class="lx-me"><small>いまのレベル（タップでその説明）</small>' + [['', '全体', lvAll(P.lv)]].concat(AREAS.map(function(a) { return [a[0], a[1], lvR(P, a[0])]; })).map(function(x) { return '<button data-v="' + x[2] + '"><b>' + x[2] + '</b>' + x[1] + '</button>'; }).join('') + '</p>' : '') +
             '<section><p class="lx-say"></p></section>' +
-            '<section><h3>正解できる割合</h3><div class="lx-ba"></div><p class="lx-nt lx-gh"><i></i>10下のレベル（<b></b>）では、ここまで</p><p class="lx-nt">四択なので、まったく分からなくても25%は当たります。自分とちょうど同じレベルの問題は、10問のうち6問ほど正解できます。</p></section>' +
-            '<section><h3>くらべる</h3><table><thead><tr><th>レベル</th><th>N1標準</th><th>むずかしい</th><th>模擬試験</th></tr></thead><tbody></tbody></table><p class="lx-nt">合格の目安は、模擬試験で' + PASS + '%ほどになるレベルです。' + (Object.keys(mockHist).length ? '受けた模擬試験の問題から計算しています。' : '') + 'アプリの中の目安で、JLPTが決めたものではありません。聴解は入っていません。</p></section>' +
+            '<section><h3>正解できる割合</h3><div class="lx-ba"></div><p class="lx-nt lx-gh"><i></i>10低いレベル（<b></b>）では、ここまで</p><p class="lx-nt">四択なので、まったく分からなくても25%は当たります。自分とちょうど同じレベルの問題は、10問のうち6問ほど正解できます。</p></section>' +
+            '<section><h3>比べる</h3><table><thead><tr><th>レベル</th><th>N1標準</th><th>難しい</th><th>模擬試験</th></tr></thead><tbody></tbody></table><p class="lx-nt">合格の目安は、模擬試験で' + PASS + '%ほど正解できるレベルです。' + (Object.keys(mockHist).length ? '受けた模擬試験の問題から計算しています。' : '') + 'アプリの中の目安で、JLPTが決めたものではありません。聴解は入っていません。</p></section>' +
             '<section><h3>このくらいの問題</h3><div class="lx-qs"></div></section>' +
             '<section><h3>おまかせで変わること</h3><div class="lx-cs"></div><p class="lx-nt">漢字と語彙は、いつもレベルにいちばん近い問題から出ます。問題の数は、目標のレベルから遠い分野ほど多くなります。</p></section>' +
-            '<section><h3>10問でどれだけ動くか</h3><table><thead><tr><th>問題</th><th>10問とも正解</th><th>10問とも不正解</th></tr></thead><tbody class="lx-mv"></tbody></table><p class="lx-nt">はじめのレベルは実力チェックで決まります。そのあとは、文型クイズ、文字・語彙クイズ、教材と今日の復習の答えで動きます。答えがたまるほどレベルはたしかになり、動く幅は小さくなります。今日の復習や「もう一度」で解いた問題は、はじめて解いた問題の3割だけ数えます。模擬試験の答えは、ふだんより大きく数えます。単語帳のカードとチューターでは動きません。</p>' +
+            '<section><h3>10問でどれだけ動くか</h3><table><thead><tr><th>問題</th><th>10問とも正解</th><th>10問とも不正解</th></tr></thead><tbody class="lx-mv"></tbody></table><p class="lx-nt">最初のレベルは実力チェックで決まります。そのあとは、文型クイズ、文字・語彙クイズ、教材と今日の復習の答えで動きます。答えがたまるほどレベルはたしかになり、動く幅は小さくなります。今日の復習や「もう一度」で解いた問題は、はじめて解いた問題の3割の重みで数えます。模擬試験の答えは、ふだんより重く数えます。単語帳のカードとチューターでは動きません。</p>' +
             (auto && P.cal && P.cal.length ? '<p class="lx-nt">模擬試験の予想と結果：' + P.cal.map(function(c) { return md(new Date(c.t)) + '　予想' + c.pred + '%・結果' + c.real + '%'; }).join('、') + '</p>' : '') + '</section></div>';
         v.classList.add('active'); v.querySelector('.rp-body').scrollTop = 0;
         lx.fail = 0; lxDraw(); syncNavHistory();

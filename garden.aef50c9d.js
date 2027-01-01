@@ -172,19 +172,19 @@ return out;
 })();
 var STAGE_DEFS=[
 [STAGE_MIN[0],'空き地','雑草の茂る空き地。ここから庭づくりが始まります',[0.9,0.05,3.2],'base'],
-[STAGE_MIN[1],'整地','土をならし、砂利敷きの縁取りを描きました',[-2.7,0,1.45],'leveled'],
+[STAGE_MIN[1],'整地','土をならし、砂利で縁取りをしました',[-2.7,0,1.45],'leveled'],
 [STAGE_MIN[2],'砂紋と石','白砂に砂紋を引き、石をひとつ据えました',[-2.3,0.35,1.6],'gravel'],
 [STAGE_MIN[3],'もみじの苗','もみじの苗を植えました',[-4.4,0.55,4.2],'maple'],
 [STAGE_MIN[4],'飛び石','飛び石の小道ができました',[0.45,0,1.6],'path'],
-[STAGE_MIN[5],'苔','庭に苔が広がりはじめました',[-1.2,0,3.0],'moss'],
+[STAGE_MIN[5],'苔','庭に苔が広がり始めました',[-1.2,0,3.0],'moss'],
 [STAGE_MIN[6],'つつじ','つつじの株を植えました',[-3.25,0.4,5.4],'azaleas'],
 [STAGE_MIN[7],'松の苗','若い松を植えました',[5.9,0.5,3.7],'pine'],
 [STAGE_MIN[8],'石灯籠','飛び石のそばに石灯籠を据えました',[-0.85,0.9,3.95],'lantern'],
 [STAGE_MIN[9],'池','池を掘り、水を引きました',[2.4,0,4.6],'pond'],
 [STAGE_MIN[10],'錦鯉','池に錦鯉を放ちました',[2.0,0,4.0],'koi'],
-[STAGE_MIN[11],'蹲踞','筧の水が落ちる蹲踞を据えました',[-2.2,0.3,6.35],'tsukubai'],
+[STAGE_MIN[11],'蹲踞','筧（かけい）の水が落ちる蹲踞（つくばい）を据えました',[-2.2,0.3,6.35],'tsukubai'],
 [STAGE_MIN[12],'鹿おどし','鹿おどしの音が庭に響きます',[0.75,0.45,3.25],'shishi'],
-[STAGE_MIN[13],'睡蓮と菖蒲','睡蓮が浮かび、菖蒲が水辺を彩ります',[3.2,0,4.5],'lilies'],
+[STAGE_MIN[13],'睡蓮と花菖蒲','睡蓮が浮かび、花菖蒲が水辺を彩ります',[3.2,0,4.5],'lilies'],
 [STAGE_MIN[14],'流れ','池から流れを引き、せせらぎが生まれました',[4.95,0,2.0],'nagare'],
 [STAGE_MIN[15],'石橋','流れに一枚石の石橋を渡しました',[4.79,0.2,0.97],'ishibashi'],
 [STAGE_MIN[16],'雪見灯籠','水辺に雪見灯籠を据えました',[5.35,0.7,2.04],'yukimi'],
@@ -192,16 +192,16 @@ var STAGE_DEFS=[
 [STAGE_MIN[18],'枯山水','白砂に石組みを据え、枯山水を整えました',[-3.5,0.5,1.2],'kare'],
 [STAGE_MIN[19],'竹林','庭の奥に竹林が育ちました',[-3.8,5.0,10.5],'chikurin'],
 [STAGE_MIN[20],'藤棚','池のほとりに藤棚を組みました',[1.15,1.75,6.6],'wisteria'],
-[STAGE_MIN[21],'八つ橋','菖蒲の沢に八つ橋を渡しました',[2.7,0,2.3],'yatsu'],
-[STAGE_MIN[22],'茶室','苔むした茶室が建ちました',[-1.95,1.7,8.8],'teahouse'],
-[STAGE_MIN[23],'延段','茶室へ向かう延段を敷きました',[-0.7,0,5.5],'nobedan'],
+[STAGE_MIN[21],'八つ橋','花菖蒲の沢に八つ橋を渡しました',[2.7,0,2.3],'yatsu'],
+[STAGE_MIN[22],'茶室','苔の庭に茶室が建ちました',[-1.95,1.7,8.8],'teahouse'],
+[STAGE_MIN[23],'延段','茶室へ向かう延段（のべだん）を敷きました',[-0.7,0,5.5],'nobedan'],
 [STAGE_MIN[24],'袖垣','茶室の脇に竹の袖垣を添えました',[-0.25,1.0,7.88],'sodegaki'],
 [STAGE_MIN[25],'桜並木','垣根沿いに桜並木が育ちました',[7.7,2.9,11.55],'namiki'],
-[STAGE_MIN[26],'山門','竹垣に山門を構えました',[2.65,1.6,11.0],'gate'],
+[STAGE_MIN[26],'庭門','竹垣に庭門を構えました',[2.65,1.6,11.0],'gate'],
 [STAGE_MIN[27],'太鼓橋','池に朱の太鼓橋を架けました',null,'bridge'],
 [STAGE_MIN[28],'五重塔','遠くの山に五重塔が見えます','pagoda','pagoda'],
 [STAGE_MIN[29],'苔庭と大もみじ','苔が庭を覆い、もみじが大きく育ちました',[-4.05,3.2,4.2],'mature'],
-[STAGE_MIN[30],'築山と滝','築山を盛り、滝を落としました',[5.3,0.9,7.9],'hill'],
+[STAGE_MIN[30],'築山と滝','築山を設け、滝を落としました',[5.3,0.9,7.9],'hill'],
 [STAGE_MIN[31],'枝垂れ桜','枝垂れ桜が咲き、庭が完成しました',[6.1,3.9,9.7],'cherry']
 ];
 STAGE_DEFS.forEach(function(d){var f=d[3];if(f&&typeof f!=='string')d[3]=[LX(f[0]),f[1],LZ(f[2])];});
@@ -9615,8 +9615,8 @@ for(var i=0;i<S.floats.length;i++){var f=S.floats[i];ctx.globalAlpha=Math.min(1,
 ctx.restore();ctx.globalAlpha=1;
 }
 var RARE=[
-{id:'ooruri',name:'オオルリ',season:['spring','summer'],light:['morning','day'],need:function(F){return F.pine>0;},desc:'青い背中の夏鳥。松の上で美しい声でさえずる',w:1},
-{id:'kawasemi',name:'カワセミ',season:['spring','summer','autumn'],light:['morning','day'],need:function(F){return F.pond;},desc:'水辺の宝石。岩から池に飛び込み小魚をとる',w:1},
+{id:'ooruri',name:'オオルリ',season:['spring','summer'],light:['morning','day'],need:function(F){return F.pine>0;},desc:'青い背中の夏鳥。松の上で、美しくさえずります',w:1},
+{id:'kawasemi',name:'カワセミ',season:['spring','summer','autumn'],light:['morning','day'],need:function(F){return F.pond;},desc:'水辺の宝石。岩から池に飛び込み、小魚をとります',w:1},
 {id:'rurubitaki',name:'ルリビタキ',season:['winter'],light:['morning','day'],need:function(F){return F.lantern;},desc:'雪の灯籠にとまる、冬の小さな青い鳥',w:1},
 {id:'usagi',name:'白いノウサギ',season:['winter'],light:['morning','day','dusk','night'],need:null,desc:'雪の上を跳ねる、冬毛の白いノウサギ',w:1},
 {id:'kitsune',name:'キツネ',season:['autumn','winter'],light:['dusk','night'],need:function(F){return F.fence;},desc:'垣根沿いを音もなく歩くキツネ',w:0.9},
@@ -9625,8 +9625,8 @@ var RARE=[
 {id:'sagi',name:'白鷺',season:['summer'],light:['morning','day'],need:function(F){return F.pond;},desc:'池の浅瀬をそっと歩く白い鷺',w:0.8},
 {id:'mejiro',name:'メジロ',season:['spring'],light:['morning','day'],need:function(F){return F.ycherry>=0.3;},desc:'桜の花に来た、目のまわりの白い小鳥のつがい',w:1},
 {id:'uguisu',name:'ウグイス',season:['spring'],light:['morning','day','dusk'],need:function(F){return F.azaleas>0;},desc:'茂みにちらりと姿を見せた春告げ鳥',w:0.9},
-{id:'hotaru',name:'ゲンジボタルの群れ',season:['summer'],light:['night'],need:function(F){return F.pond;},desc:'池のほとりを舞う、めったに見られないほたるの群れ',w:0.14},
-{id:'tsuru',name:'丹頂鶴',season:['winter'],light:['morning'],need:null,desc:'雪の庭に舞い降りた丹頂鶴。めったに見られない',w:0.08}
+{id:'hotaru',name:'ゲンジボタルの群れ',season:['summer'],light:['night'],need:function(F){return F.pond;},desc:'水辺を舞う、めったに見られないほたるの群れ',w:0.14},
+{id:'tsuru',name:'丹頂鶴',season:['winter'],light:['morning'],need:null,desc:'雪の庭に舞い降りた丹頂鶴。めったに見られません',w:0.08}
 ];
 function rareHas(r,Fx){return!r.need||!!(Fx&&r.need(Fx));}
 RARE.forEach(function(r){r.minStage=0;while(r.minStage<NST-1&&!rareHas(r,features(r.minStage)))r.minStage++;});

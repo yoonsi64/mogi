@@ -270,11 +270,11 @@ window.MogiQuizHist = (function() {
         var S = load(w).s[si]; if (!S) { home(w); return; }
         var st = stat(w, S), kinds = w ? VQ_KINDS : GIDX_QZ_TYPES, wrong = S.a.filter(function(a) { return a && !okOf(w, a); });
         var wrongN = wrong.reduce(function(n, a) { return n + ansN(w, a) - ansRight(w, a); }, 0);
-        page('<div class="pg-head"><h2>' + dDay(S.at) + '<small>' + dTime(S.at) + '</small></h2><button class="pg-act qh-back">もどる</button></div>' +
+        page('<div class="pg-head"><h2>' + dDay(S.at) + '<small>' + dTime(S.at) + '</small></h2><button class="pg-act qh-back">戻る</button></div>' +
             '<div class="gx-qz-score"><span>' + (S.r ? 'もう一度' : '結果') + '</span><b>' + st.right + '</b> / ' + st.n + '問正解<i>' + Math.round(st.right / Math.max(1, st.n) * 100) + '%</i></div>' +
             '<div class="gx-qz-by">' + kinds.map(function(t) { var b = st.by[t[0]]; return b ? '<span>' + t[1] + '　<b>' + b[0] + '</b> / ' + b[1] + '</span>' : ''; }).join('') + '</div>' +
             '<div class="gx-qz-list">' + S.a.map(function(a, p) { return a ? row(w, a, 'data-p="' + p + '"', 'name') : ''; }).join('') + '</div>' +
-            (wrongN ? '<button class="practice-btn qh-redo">まちがえた' + wrongN + '問をもう一度</button>' : '') +
+            (wrongN ? '<button class="practice-btn qh-redo">間違えた' + wrongN + '問をもう一度</button>' : '') +
             '<button class="practice-btn sub qh-all">解いた問題をすべて見る</button>');
         window.scrollTo(0, y || 0);
         on('.qh-back', function() { home(w); });
@@ -324,12 +324,12 @@ window.MogiQuizHist = (function() {
             recs.push({ si: si, p: p, a: a, at: H.s[si].at, inf: info(w, a) }); total += ansN(w, a);
         }
         L.recs = recs;          // newest first
-        page('<div class="pg-head"><h2>解いた問題<small>' + total.toLocaleString() + '問</small></h2><button class="pg-act qh-back">もどる</button></div>' +
+        page('<div class="pg-head"><h2>解いた問題<small>' + total.toLocaleString() + '問</small></h2><button class="pg-act qh-back">戻る</button></div>' +
             '<div class="gx-tools"><input type="search" class="gx-search qh-q" placeholder="' + (w ? '検索（言葉・読み・意味）' : '検索（文型・読み・意味）') + '" aria-label="解いた問題を検索" autocomplete="off" lang="ja"></div>' +
-            '<div class="gx-qs-set qh-set"><div class="gx-qs-h" id="qh-lm">並び</div><div class="gx-qs-grid" role="group" aria-labelledby="qh-lm">' +
+            '<div class="gx-qs-set qh-set"><div class="gx-qs-h" id="qh-lm">並べ替え</div><div class="gx-qs-grid" role="group" aria-labelledby="qh-lm">' +
             '<button class="gx-qs-chip" data-m="g" aria-pressed="false">' + (w ? '言葉ごと' : '文型ごと') + '</button><button class="gx-qs-chip" data-m="t" aria-pressed="false">新しい順</button></div>' +
             '<div class="gx-qs-h" id="qh-lo">表示</div><div class="gx-qs-grid" role="group" aria-labelledby="qh-lo">' +
-            '<button class="gx-qs-chip" data-o="0" aria-pressed="false">すべて</button><button class="gx-qs-chip" data-o="1" aria-pressed="false">まちがえた問題</button></div></div>' +
+            '<button class="gx-qs-chip" data-o="0" aria-pressed="false">すべて</button><button class="gx-qs-chip" data-o="1" aria-pressed="false">間違えた問題</button></div></div>' +
             '<div class="qh-rows" id="qh-rows"></div>');
         var input = grammarContent.querySelector('.qh-q'), rows = document.getElementById('qh-rows');
         input.value = L.q;
@@ -388,7 +388,7 @@ window.MogiQuizHist = (function() {
         left = groups.length - L.n;
         box.innerHTML = groups.length ? html + more(left) : none();
     }
-    function more(left) { return left > 0 ? '<button class="practice-btn sub qh-more">もっと見る（あと' + left.toLocaleString() + '件）</button>' : ''; }
+    function more(left) { return left > 0 ? '<button class="practice-btn sub qh-more">続きを表示（あと' + left.toLocaleString() + '件）</button>' : ''; }
 
     return {
         log: log, setup: setup,
