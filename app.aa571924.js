@@ -22719,6 +22719,31 @@
     }
     function gidxSheetClose() { var s = document.getElementById('gx-sheet'); if (s) s.parentNode.removeChild(s); document.removeEventListener('keydown', gidxSheetKey); }
     function gidxSheetKey(ev) { if (ev.key === 'Escape') gidxSheetClose(); }
+    // A sheet at the bottom of the screen that can be pulled down to close it, as the menus can (pickOpen): it follows the finger, the page behind grows
+    // lighter with it, and it goes when let go far enough or fast enough; else it springs back. What scrolls in it scrolls first: only from its top does a
+    // pull take the sheet along
+    function sheetPull(s, box, body, close) {
+        var x0 = 0, y0 = 0, dy = 0, pull = 0, way = [];          // way: where the finger was, for its speed when it lets go
+        box.addEventListener('touchstart', function(e) { if (e.touches.length > 1) { let_(true); pull = 2; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dy = pull = 0; way = [[Date.now(), 0]]; }, { passive: true });
+        box.addEventListener('touchmove', function(e) {
+            dy = e.touches[0].clientY - y0; var dx = e.touches[0].clientX - x0;
+            if (!pull && (dy || dx)) pull = dy > 0 && dy >= Math.abs(dx) && !(body.contains(e.target) && body.scrollTop > 0) ? 1 : 2;          // 2: the text itself is being scrolled
+            if (pull !== 1) return;
+            if (e.cancelable) e.preventDefault();
+            way.push([Date.now(), dy]);
+            var y = Math.max(0, dy); box.style.transition = s.style.transition = 'none'; box.style.transform = 'translateY(' + y + 'px)'; s.style.backgroundColor = 'rgba(0,0,0,' + (0.45 * (1 - Math.min(1, y / (box.offsetHeight || 1)))).toFixed(3) + ')';
+        }, { passive: false });
+        var let_ = function(back) {
+            if (pull !== 1) return;
+            pull = 0; var now = Date.now(), w = way.filter(function(x) { return now - x[0] < 130; })[0] || [now - 130, dy], go = back !== true && (dy > 90 || dy > 24 && (dy - w[1]) / Math.max(16, now - w[0]) > 0.3), still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (go && still) { close(); return; }
+            box.style.transition = 'transform .24s cubic-bezier(.2, .8, .3, 1)'; s.style.transition = 'background-color .24s';
+            if (!go) { box.style.transform = s.style.backgroundColor = ''; return; }
+            s.style.pointerEvents = 'none'; box.style.transform = 'translateY(' + (box.offsetHeight + 40) + 'px)'; s.style.backgroundColor = 'rgba(0,0,0,0)';
+            setTimeout(function() { if (s.isConnected) close(); }, 230);
+        };
+        box.addEventListener('touchend', function() { let_(); }); box.addEventListener('touchcancel', function() { let_(true); });
+    }
     // the sheet itself, with what is in its head and body; the caller gets the element
     function gidxSheetBox(label, head, body) {
         gidxSheetClose();
@@ -22731,6 +22756,7 @@
         s.querySelector('.gx-sheet-x').addEventListener('click', gidxSheetClose);
         document.addEventListener('keydown', gidxSheetKey);
         var box = s.querySelector('.gx-sheet-box'); box.setAttribute('tabindex', '-1'); box.focus();
+        sheetPull(s, box, s.querySelector('.gx-sheet-body'), function() { if (document.getElementById('gx-sheet') === s) gidxSheetClose(); });
         return s;
     }
     // one entry in the sheet; all: the entries of a point the book teaches together (〜に堪える／〜に堪えない), each a press away
