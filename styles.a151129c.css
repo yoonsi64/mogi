@@ -5424,6 +5424,8 @@ html.dark .flash-view.learn .flash-card::before { background-image: var(--ka-mat
 .cs-res { display: inline-flex; align-items: center; gap: 8px; font-size: .96rem; font-weight: bold; white-space: nowrap; } .cs-res.ok { color: var(--ai); } .cs-res.ng { color: var(--shu); }
 .cs-res svg, .wq-opt > svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 .cs-top .flash-speak { position: static; margin: 0 -10px 0 auto; }
+.cs-top .ka-furi { min-height: 44px; margin: 0 6px 0 auto; padding: 0; border: 0; background: none; font-size: .82rem; color: var(--text-sub); white-space: nowrap; } .cs-top .ka-furi.on { font-weight: bold; color: var(--ai); } .cs-top .ka-furi + .flash-speak { margin-left: 0; }
+.flash-context .fx-t, .flash-context .fx-t * { font-family: inherit; } .cs-s .flash-context.kf { line-height: 2.25; } .flash-context.kf .word-mark { line-height: 1.9; } html.no-furigana .flash-context.kf rt { display: revert; }
 .flash-card .flash-word, .flash-card.anki .flash-word { margin: clamp(20px, 6.4vh, 76px) 0 clamp(22px, 7vh, 80px); font-size: clamp(2.6rem, 12.4vw, 3.7rem); font-weight: 600; line-height: 1.45; text-align: center; }
 .flash-card .flash-word { word-break: auto-phrase; } .flash-card .flash-word[style*="text-wrap"] { line-height: 1.85; }
 .write-card .flash-word { margin: 8px 0 20px; }

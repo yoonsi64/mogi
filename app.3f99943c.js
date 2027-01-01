@@ -7306,7 +7306,7 @@
         if (flash.revealed) {
             body.querySelectorAll('.srs-btn').forEach(function(b) { b.addEventListener('click', function() { gradeCard(+b.dataset.g); }); });
             body.querySelector('.flash-speak').addEventListener('click', function(ev) { ev.stopPropagation(); speakText(escapeHtml(ttsWord(e.word, e.reading))); });
-            flashSayBind(body, e);
+            flashSayBind(body, e); flashFuri();
         } else {
             body.querySelector('.flash-reveal').addEventListener('click', function() { flashFlip(card); });
         }
@@ -7316,7 +7316,35 @@
     }
     // the card's sentence, and the button that reads it out: at the right, under that of the word, whatever the length of the sentence
     function flashContextHtml(e) {
-        return e.context ? '<div class="flash-context">' + highlightIn(e.context, e.word) + '<button class="flash-say" aria-label="例文を読み上げ">' + VP_ICON + '</button></div>' : '';
+        return e.context ? '<div class="flash-context" data-id="' + escapeHtml(String(e.id)) + '"><span class="fx-t">' + highlightIn(e.context, e.word) + '</span><button class="flash-say" aria-label="例文を読み上げ">' + VP_ICON + '</button></div>' : '';
+    }
+    // ふりがな over the sentence (the switch in the card's first line: the one of the 解説 cards, kfOn). The word of the card has the card's own reading, in
+    // an ending of its own too (名付ける: 名付けた); the rest is read as on the 解説 cards (kfPut). Called when a card is shown, the switch is pressed or the data has come
+    function flashFuri() {
+        document.querySelectorAll('#flash-view .flash-context').forEach(function(c) {
+            var t = c.querySelector('.fx-t'), e = wordList.find(function(w) { return String(w.id) === c.dataset.id; }), on = kfOn(); if (!t || !e) return;
+            if (on && !kfDict()) { kfLoad(); on = false; }
+            c.classList.toggle('kf', on); t.innerHTML = on ? flashCtxOwn(e) : highlightIn(e.context, e.word); if (!on) return;
+            kfPut(t); splitGroupRubyIn(t);
+        });
+    }
+    function flashCtxOwn(e) {
+        var s = String(e.context), w = String(e.word || ''), K = /[\u3400-\u9fff々]/, i = s.indexOf(w), d, n = 0, out = '', free = function(a, b) { return !(K.test(s[a]) && K.test(s[a - 1] || '')) && !(K.test(s[b - 1]) && K.test(s[b] || '')); };
+        if (!w || !/^[ぁ-んァ-ヶー]+$/.test(e.reading || '') || !hasKanji(w) || i >= 0 && !free(i, i + w.length)) return highlightIn(s, w);
+        if (i >= 0) return escapeHtml(s.slice(0, i)) + '<mark class="word-mark">' + entryWordHtml(e) + '</mark>' + escapeHtml(s.slice(i + w.length));
+        // another ending: as much of the word as stands there. One kanji alone only before an ending of the word (懐いた of 懐く; 出した is not of 出る); 来る, 行く: as ever
+        var b = w.replace(/[ぁ-ん]$/, ''), m = b.length, fl = { く: 'かきけこい', ぐ: 'がぎげごい', す: 'さしせそ', つ: 'たちてとっ', ぬ: 'なにねのん', ぶ: 'ばびべぼん', む: 'まみめもん', う: 'わいえおっ', る: 'らりれろったてなまよ', い: 'くかけさそ' }[w.slice(-1)];
+        if (/[来行][るく]$/.test(w)) return escapeHtml(s);
+        if (m === 1) { for (i = -1; (i = s.indexOf(b, i + 1)) >= 0 && !(free(i, i + 1) && fl && s[i + 1] && fl.indexOf(s[i + 1]) >= 0);); if (i < 0 || w.length !== 2) return escapeHtml(s); }
+        else while (m > 1 && ((i = s.indexOf(b.slice(0, m))) < 0 || !free(i, i + m))) { if (K.test(b[m - 1])) return escapeHtml(s); m--; }
+        if (i < 0 || m < 2 && b.length > 1) return escapeHtml(s);
+        d = document.createElement('div'); d.innerHTML = entryWordHtml(e);
+        [].some.call(d.childNodes, function(x) {          // the pieces of the word, as far as they go
+            var t = x.nodeType === 1 ? [].map.call(x.childNodes, function(y) { return y.nodeName === 'RT' ? '' : y.textContent; }).join('') : x.textContent;
+            if (x.nodeType === 1 && n + t.length <= m) { out += x.outerHTML; n += t.length; } else { var k = Math.min(t.length, m - n); out += escapeHtml(t.slice(0, k)); n += k; }
+            return n >= m;
+        });
+        return escapeHtml(s.slice(0, i)) + out + escapeHtml(s.slice(i + m));
     }
     // (the word in it is said by the reading of the card, but not inside a longer word: 人々, 株式市場)
     function flashSayHtml(e) {
@@ -7517,7 +7545,7 @@
         fitWords();
         body.querySelectorAll('.srs-btn').forEach(function(b) { b.addEventListener('click', function() { gradeCard(+b.dataset.g); }); });
         body.querySelector('.flash-speak').addEventListener('click', function() { speakText(escapeHtml(ttsWord(e.word, e.reading))); });
-        flashSayBind(body, e);
+        flashSayBind(body, e); flashFuri();
     }
     function srsTomorrowNote() {
         var m = srsMode(), k = srsK(m), t = dateKey(addDays(new Date(), 1)), n = wordList.filter(function(e) { return e[k.srs] && !srsIsNew(e, m) && e[k.due] === t; }).length;
@@ -7526,7 +7554,7 @@
     function srsKind(e) { var m = srsMode(); return srsIsNew(e, m) ? 'fresh' : e[srsK(m).srs].state === 'review' ? 'review' : 'learn'; }
     // A card of カードで復習 and 書いて覚える. At its head what it is (or how it went) and the voice; at its foot where the word comes from (it breaks after ・)
     function cardTop(e, say, res) {
-        return '<div class="cs-top">' + (res || srsKindHtml(e)) + (say ? '<button class="flash-speak" aria-label="読み上げ">' + VP_ICON + '</button>' : '') + '</div>';
+        return '<div class="cs-top">' + (res || srsKindHtml(e)) + (say && e.context && hasKanji(e.context) ? kfBtn() : '') + (say ? '<button class="flash-speak" aria-label="読み上げ">' + VP_ICON + '</button>' : '') + '</div>';
     }
     function cardFrom(label) { return label ? '<div class="flash-source">' + label.split('・').map(function(p, i, a) { return '<span>' + escapeHtml(p + (i < a.length - 1 ? '・' : '')) + '</span>'; }).join('<wbr>') + '</div>' : ''; }
     function cardRes(ok) { return '<span class="cs-res ' + (ok ? 'ok' : 'ng') + '" role="status">' + (ok ? KA_OK : KA_NG) + '<span>' + (ok ? '正解' : '不正解') + '</span></span>'; }
@@ -12648,7 +12676,7 @@
     // Every text of a card (.ka) has its readings. They are not kept with the texts: furi.*.js (its head says how it is made) holds how words are read,
     // and kfRead looks a text up in it, the longest piece first. One switch in the first line of every card, remembered; until it is pressed it follows
     // 設定's ふりがな. The チューター has a switch of its own (tutorFuriApply): its cards are left alone. (README › 解説)
-    var KF_SRC = 'furi.846b6cc6.js', KF_KEY = 'jlptKaFuri', kfSet = null, kfAsked = false, kfSoon = false, kfMap = null;
+    var KF_SRC = 'furi.91df36e7.js', KF_KEY = 'jlptKaFuri', kfSet = null, kfAsked = false, kfSoon = false, kfMap = null;
     try { kfSet = localStorage.getItem(KF_KEY); } catch (e) {}
     function kfOn() { return kfSet === null ? getSetting('furigana', true) !== false : kfSet === '1'; }
     function kfBtn() { var on = kfOn(); return '<button class="ka-furi' + (on ? ' on' : '') + '" aria-pressed="' + on + '">ふりがな</button>'; }
@@ -12731,6 +12759,12 @@
         var on = kfOn(); c.classList.toggle('kf', on); c.classList.toggle('kf-off', !on); c.setAttribute('data-kf', on ? '1' : '0');
         if (!on) { c.querySelectorAll('ruby[data-kr]').forEach(function(x) { x.querySelectorAll('rt').forEach(function(z) { z.remove(); }); x.replaceWith(document.createTextNode(x.textContent)); }); c.normalize(); if (kfOb) kfOb.takeRecords(); return; }
         if (!kfDict()) { c.setAttribute('data-kf', 'w'); kfLoad(); return; }
+        if (!kfPut(c)) return;
+        kfTwice(c);
+        splitGroupRubyIn(c);
+        if (kfOb) { kfOb.observe(c, { childList: true, subtree: true }); kfMore(kfOb.takeRecords(), c); }
+    }
+    function kfPut(c) {          // the readings over all the texts of c
         // the card's texts, those of one line of thought together (a word can go on behind a tag: 見<b>込み</b>)
         var w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, null), n, s = '', was = null, at = [], cut = {}, skip = new Map();
         while ((n = w.nextNode())) {
@@ -12740,7 +12774,7 @@
             if (bl !== was) { s += '¶¶'; was = bl; }          // (¶: where a text begins or ends, in the data too)
             cut[s.length] = 1; at.push([s.length, n, !!pe.closest('ruby')]); s += n.data;
         }
-        if (!at.length) return;
+        if (!at.length) return false;
         var R = [], r = 0;
         kfRead(s + '¶', cut).forEach(function(p) {          // a word with a tag inside it: a reading for each part
             var c1 = []; for (var z = p[0] + 1; z < p[1]; z++) if (cut[z]) c1.push(z);
@@ -12762,9 +12796,7 @@
             if (k < t.length) out.appendChild(document.createTextNode(t.slice(k)));
             tn.parentNode.replaceChild(out, tn);
         });
-        kfTwice(c);
-        splitGroupRubyIn(c);
-        if (kfOb) { kfOb.observe(c, { childList: true, subtree: true }); kfMore(kfOb.takeRecords(), c); }
+        return true;
     }
     // a word whose reading is printed beside it: one of the two is enough. The app's own reading is the right one, should they differ
     function kfTwice(c) {
@@ -12782,7 +12814,7 @@
         var S = []; L.forEach(function(x) { var c = x.target.isConnected && x.target.closest && x.target.closest('.ka'); if (c && c !== but && S.indexOf(c) < 0) S.push(c); });
         S.forEach(kfCard);
     }
-    function kfAll(fresh) { if (!fresh) document.querySelectorAll('.ka-furi').forEach(function(x) { gidxPressed(x, kfOn()); }); document.querySelectorAll(fresh ? '.ka:not([data-kf])' : '.ka').forEach(kfCard); }
+    function kfAll(fresh) { if (!fresh) { document.querySelectorAll('.ka-furi').forEach(function(x) { gidxPressed(x, kfOn()); }); flashFuri(); } document.querySelectorAll(fresh ? '.ka:not([data-kf])' : '.ka').forEach(kfCard); }
     // a new card is put on the page right after kaCard has made it: before it is painted, and once more for one that comes later
     function kfNext() {
         if (kfSoon) return;
