@@ -332,7 +332,7 @@
     var MAX_ATTEMPTS = 6000;
     var attemptLog = loadJSON('jlptAttempts', []);
     if (!Array.isArray(attemptLog)) attemptLog = [];
-    if (!window.MogiClock && localStorage.getItem('mogiClockSort')) { localStorage.removeItem('mogiClockSort'); attemptLog.sort(function(a, b) { return (a.t || 0) - (b.t || 0); }); }          // (昨日の続き: what was answered in that hour stands before what had been answered today)
+    if (!window.MogiClock && localStorage.getItem('mogiClockSort')) { localStorage.removeItem('mogiClockSort'); attemptLog.sort(function(a, b) { return (a.t || 0) - (b.t || 0); }); clockKept(); }          // (前の日の続き: what was answered in that hour stands before what had been answered since)
     var dailyStats = loadJSON('jlptDaily', {});
     var dailyGoal = parseInt(localStorage.getItem('jlptDailyGoal'), 10) || 20;
     var questionShownAt = Date.now();
@@ -3468,20 +3468,30 @@
             say(sm, t);
         });
     }
-    // 昨日の続き: the clock set back is in index.html, before everything else
-    function clockSay() {
-        var C = window.MogiClock, b = document.getElementById('dev-clock'), n = document.getElementById('dev-clock-note'), m = C ? Math.min(60, Math.ceil((3600000 - (RealDate.now() - C.a)) / 60000)) : 0; b.textContent = C ? '今の時刻に戻す' : '23時に戻す';
-        n.textContent = !C ? 'アプリの時計だけを、昨日の23時に戻します。0時になるまで、あと一時間、昨日の分として記録されます。' : m > 0 ? 'アプリの時計は、昨日のままです。0時まで、あと' + m + '分。' : 'アプリの時計は0時を過ぎました。次に開くと、今の時刻に戻ります。';
+    // 前の日の続き: the clock set back is in index.html, before everything else
+    // what is kept for one day only (今日の復習, the new cards of the day, the word of the day) is put aside while the app is in an earlier day, and is there again afterwards
+    function clockKeep() {
+        var t = getTodayDateString(), s = {}; Object.keys(appSettings).forEach(function(k) { var v = appSettings[k]; if (v && typeof v === 'object' && v.d === t) s[k] = v; });
+        localStorage.setItem('mogiClockKeep', JSON.stringify({ d: t, r: loadJSON('jlptReviewToday', null), s: s }));
     }
-    function clockTurn() {
+    function clockKept() {          // (at the start of the page, before the settings are read)
+        var K = loadJSON('mogiClockKeep', null), S = loadJSON('jlptSettings', {}); localStorage.removeItem('mogiClockKeep'); if (!K || K.d !== getTodayDateString()) return;
+        if (K.r && K.r.date === K.d) localStorage.setItem('jlptReviewToday', JSON.stringify(K.r));
+        if (S && typeof S === 'object' && K.s) { Object.keys(K.s).forEach(function(k) { S[k] = K.s[k]; }); localStorage.setItem('jlptSettings', JSON.stringify(S)); }
+    }
+    function clockSay() {
+        var C = window.MogiClock, b = document.getElementById('dev-clock'), b2 = document.getElementById('dev-clock2'), n = document.getElementById('dev-clock-note'), m = C ? Math.min(60, Math.ceil((3600000 - (RealDate.now() - C.a)) / 60000)) : 0; b.textContent = C ? '今の時刻に戻す' : '昨日へ'; b2.hidden = !!C;
+        n.textContent = !C ? 'アプリの時計だけを、その日の23時に戻します。0時までの一時間は、その日の分になります。' : m > 0 ? 'アプリは、' + (C.n === 2 ? 'おととい' : '昨日') + 'のままです。0時まで、あと' + m + '分。' : 'アプリの時計は0時を過ぎました。次に開くと、今の時刻に戻ります。';
+    }
+    function clockTurn(n) {          // n: days back, 1 or 2
         try {
             if (window.MogiClock) { localStorage.removeItem('mogiClock'); sessionStorage.setItem('mogiClockSay', 'end'); }
-            else { var t = RealDate.now(), d = new RealDate(t); d.setHours(0, 0, 0, 0); localStorage.setItem('mogiClock', JSON.stringify({ a: t, o: t - d.getTime() + 3600000 })); localStorage.setItem('mogiClockSort', '1'); sessionStorage.setItem('mogiClockSay', 'on'); }
+            else { if (window.MogiStudyPath) MogiStudyPath.day(); var t = RealDate.now(), d = new RealDate(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n + 1); clockKeep(); localStorage.setItem('mogiClock', JSON.stringify({ a: t, o: t - d.getTime() + 3600000, n: n, l: attemptLog.length ? attemptLog[attemptLog.length - 1].t || 0 : 0 })); localStorage.setItem('mogiClockSort', '1'); sessionStorage.setItem('mogiClockSay', n === 2 ? 'on2' : 'on'); }
         } catch (e) { showToast('時計を変えられませんでした'); return; }
         location.reload();
     }
     (function() {
-        var s = null; try { s = sessionStorage.getItem('mogiClockSay'); sessionStorage.removeItem('mogiClockSay'); } catch (e) {} if (s) setTimeout(function() { showToast(s === 'on' ? '昨日の23時です' : '今の時刻に戻りました', 5000); }, 3200);
+        var s = null; try { s = sessionStorage.getItem('mogiClockSay'); sessionStorage.removeItem('mogiClockSay'); } catch (e) {} if (s) setTimeout(function() { showToast(s === 'on2' ? 'おとといの23時です' : s === 'on' ? '昨日の23時です' : '今の時刻に戻りました', 5000); }, 3200);
         // left open past the app's midnight: the phone's clock again when the app is next looked at from ホーム
         document.addEventListener('visibilitychange', function() { var C = window.MogiClock; if (C && !document.hidden && RealDate.now() - C.a >= 3600000 && navActiveTab() === 'home') location.reload(); });
     })();
@@ -3768,7 +3778,7 @@
             card.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
         document.getElementById('dev-gallery').addEventListener('click', function() { openGallery(0); });
-        document.getElementById('dev-clock').addEventListener('click', clockTurn);
+        document.getElementById('dev-clock').addEventListener('click', function() { clockTurn(1); }); document.getElementById('dev-clock2').addEventListener('click', function() { clockTurn(2); });
         document.getElementById('dev-diff').addEventListener('click', function() { openDiffView(); });
         document.getElementById('dev-level').addEventListener('click', function() { if (window.MogiStudyPath) MogiStudyPath.levels(); });
         document.getElementById('dev-explain').addEventListener('click', function() { openExplainReader(); });

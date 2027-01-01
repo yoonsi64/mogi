@@ -4,7 +4,7 @@
 // that opens Mogi with older or missing data is filled from it. Each item is kept separately with the time it
 // last changed, so studying on two devices does not wipe either out: for one item, the newer change wins.
 (function() {
-    var Date = window.RealDate || window.Date;          // (always the phone's own clock: see 昨日の続き in index.html)
+    var Date = window.RealDate || window.Date;          // (always the phone's own clock: see 前の日の続き in index.html)
     var TOKEN = 'mogiGistToken', GIST = 'mogiGistId', SYNCED = 'mogiGistSynced', DIRTY = 'mogiGistDirty', SEEN = 'mogiGistSeen';
     var FILE = 'mogi.json', DESC = 'Mogi save data (JLPT N1)';
     var SKIP = { jlptReadingCache: 1 };

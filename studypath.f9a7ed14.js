@@ -492,7 +492,7 @@ window.MogiStudyPath = (function() {
     }
     function bump(P, a, b, ok, w) {
         if (!P.lv || !P.sd || !(P.lv[a] >= 1)) return;
-        var t = tday(); if (P.sdDay !== t) { if (P.sdDay) widen(P.sd, gap(P.sdDay, t)); P.sdDay = t; }
+        var t = tday(); if (!(P.sdDay >= t)) { if (P.sdDay) widen(P.sd, gap(P.sdDay, t)); P.sdDay = t; }
         step(P.lv, P.sd, a, b, ok, w || 1); settle(P);
     }
     function aKey(x) { return x.id + '_' + (x.b >= 0 ? x.b : ''); }
@@ -527,7 +527,7 @@ window.MogiStudyPath = (function() {
     }
     function recount(P) {
         var R = tally(P), M = R.M;
-        P.lv = R.L; P.sd = R.S; P.sdDay = tday(); settle(P); P.lvAt = attemptLog.length ? attemptLog[attemptLog.length - 1].t : Date.now(); if (M) P.lvMock = M.s.end;
+        P.lv = R.L; P.sd = R.S; P.sdDay = tday(); settle(P); P.lvAt = attemptLog.length ? attemptLog.reduce(function(m, a) { return Math.max(m, a.t || 0); }, 0) : Date.now(); if (window.MogiClock) P.lvB = [MogiClock.a, Date.now()]; if (M) P.lvMock = M.s.end;
         P.pass = P.glv = 0; passMemo = null; P.pass = LV_PASS = passLevel(); if (goalOf(P) > 100) P.glv = passLevel(goalOf(P)); setGoal(P);
     }
     var recWait = false;
@@ -543,8 +543,9 @@ window.MogiStudyPath = (function() {
     function learn(P) {
         if (!isAuto(P)) return false;
         if (!P.sd) { recountSoon(); LV_PASS = P.pass || LV_PASS0; setGoal(P); return false; }
-        var from = P.lvAt || 0, last = from, ch = false, i = attemptLog.length - 1, q, a, seen = null;
-        while (i >= 0 && attemptLog[i].t > from) i--;
+        var C = window.MogiClock, b0 = C ? C.a - C.o : 0, in9 = function(t) { return t >= b0 && t < b0 + 7200000 ? t : 0; };          // (前の日の続き: the answers of that hour are older than those already counted, so they have a mark of their own, lvB)
+        var from = C ? Math.max(b0 - 1, P.lvB && P.lvB[0] === C.a ? P.lvB[1] : in9(C.l)) : P.lvAt || 0, last = from, ch = false, i = attemptLog.length - 1, q, a, seen = null;
+        while (i >= 0 && attemptLog[i].t > from && (!C || in9(attemptLog[i].t))) i--;
         if (i < attemptLog.length - 1) { seen = {}; for (var j = 0; j <= i; j++) seen[aKey(attemptLog[j])] = 1; }
         for (i = i + 1; i < attemptLog.length; i++) { q = findQuestion(attemptLog[i].id); a = q && areaOf(q.type); if (!a) continue; bump(P, a, lvQ(q, attemptLog[i].b), attemptLog[i].ok, attemptLog[i].rv || seen[aKey(attemptLog[i])] ? LV_AGAIN : 1); seen[aKey(attemptLog[i])] = 1; last = Math.max(last, attemptLog[i].t); ch = true; }
         var M = lastMock();
@@ -565,7 +566,7 @@ window.MogiStudyPath = (function() {
         if (!P.goal && META) { P.goal = nextGoal(P.lv); P.glv = 0; ch = true; var R9 = P.days[tday()]; if (R9 && !R9.k) delete R9.t; }          // (a day not begun yet is made again, for the goal)
         if (goalOf(P) > 100 && !P.glv && META) { P.glv = passLevel(goalOf(P)); ch = true; }
         LV_PASS = P.pass || LV_PASS0; setGoal(P);
-        if (ch) P.lvAt = last;
+        if (ch) { if (C) P.lvB = [C.a, last]; else P.lvAt = last; }
         return ch;
     }
     // 合格の目安: the level at which a 模擬試験 is expected to come out at the pass mark (PASS %): of the tests taken, else of all
@@ -664,9 +665,19 @@ window.MogiStudyPath = (function() {
         AREAS.forEach(function(a) { m[a[0]] = n ? Math.round(m[a[0]] / n) : 0; });
         return m;
     }
+    // The two quizzes are counted from where their counters stood when the day began (R.g, R.w). Their counters as last seen on the day are R.gl, R.wl, and P.at is the day
+    // last looked at: a day looked at again after another one (前の日の続き) goes on from there, and what was done on the other day does not count for it.
+    function dayAgain(P, key, R) {
+        var g = gidxBadge().n || 0, w = vqSeen.n; if (P.at === key && R.gl === g && R.wl === w) return;
+        if (P.at !== key) {
+            var N = P.days[Object.keys(P.days).sort().filter(function(k) { return k > key && P.days[k].g >= 0; })[0]] || {}, was = function(a, b, c) { return a >= 0 ? a : b >= 0 ? b : c; };
+            if (R.g >= 0) R.g += Math.max(0, g - was(R.gl, N.g, g)); if (R.w >= 0) R.w += Math.max(0, w - was(R.wl, N.w, w));
+        }
+        P.at = key; R.gl = g; R.wl = w; save(P);
+    }
     // today's record, made at the first look of the day: the things that have nothing to do today are left out
     function dayRec(P) {
-        var key = tday(), R = P.days[key]; if (R && Array.isArray(R.t)) return R;
+        var key = tday(), R = P.days[key]; if (R) dayAgain(P, key, R); if (R && Array.isArray(R.t)) return R;
         var old = R || {}, ph = phaseOf(P, key), B = minsOf(P, key), rv = todaysReview(), n = gap(P.start, key);
         var cats = computeCategoryStats(), wa = weakerArea(cats), hasRead = planBooks(P, 'r').length > 0, rest = isRest(P, key) && !old.go;
         var alt = planFor(P, key, wa, false).filter(function(x) { return x === 'gquiz' || x === 'wquiz'; })[0] || (n % 2 ? 'wquiz' : 'gquiz');
@@ -691,6 +702,7 @@ window.MogiStudyPath = (function() {
         R = P.days[key] = { t: t, d: old.d || {}, k: 0, g: old.g >= 0 ? old.g : gidxBadge().n || 0, w: old.w >= 0 ? old.w : vqSeen.n,
                             bn: Math.max(10, bookN(ph.k, B) - (read ? 10 : 0)), rn: B >= 60 ? 6 : 4, nn: newN(ph.k, B), miss: old.miss >= 0 ? old.miss : n > 0 ? missed(P, key) : 0 };
         if (A) { R.au = 1; R.rn = A.rn || 1; R.nn = A.nn || 3; R.qg = A.qg || 10; R.qk = A.qk || 10; R.qv = A.qv || 10; }
+        P.at = key; R.gl = gidxBadge().n || 0; R.wl = vqSeen.n;
         if (old.ge) R.ge = old.ge; if (old.lc) R.lc = old.lc; if (old.go) R.go = old.go; if (mr) R.mr = mr; if (md0) R.md = md0; if (tm) R.tm = tm; if (old.sec) R.sec = old.sec; if (old.p0) R.p0 = old.p0; if (old.took) R.took = old.took; if (wa) R.wa = wa; if (weak.length) R.bw = weak; if (rest) R.rest = 1;
         if (A && P.cap > 0 && t[0] !== 'mock') { trim(P, R, rv); t = R.t; }
         Object.keys(R.d).forEach(function(id) { if (t.indexOf(id) < 0) delete R.d[id]; });
@@ -750,9 +762,13 @@ window.MogiStudyPath = (function() {
     }
     // questions of the 教材 answered today (今日の復習 has its own line): [not 読解, 読解]
     function answeredToday() {
-        var from = parseYmd(tday()).getTime(), n = [0, 0];
-        for (var i = attemptLog.length - 1; i >= 0 && attemptLog[i].t >= from; i--) { if (attemptLog[i].rv) continue; var q = findQuestion(attemptLog[i].id); n[q && q.type === 'Comprehension' ? 1 : 0]++; }
+        var n = [0, 0];
+        eachToday(function(a) { if (a.rv) return; var q = findQuestion(a.id); n[q && q.type === 'Comprehension' ? 1 : 0]++; });
         return n;
+    }
+    function eachToday(f) {          // (前の日の続き: the answers of the days since then stand among them, and are left out)
+        var d = parseYmd(tday()), from = d.getTime(), to = addDays(d, 1).getTime();
+        for (var i = attemptLog.length - 1; i >= 0; i--) { var t = attemptLog[i].t; if (!(t >= from)) { if (window.MogiClock) continue; break; } if (t < to) f(attemptLog[i]); }
     }
     function tutorTitle(key) { return '合格への道 ' + md(parseYmd(key)); }
     function tutorEnded(title) { var s = tutorStore().s.filter(function(x) { return x.t === title; })[0]; return !!(s && s.end); }
@@ -834,7 +850,7 @@ window.MogiStudyPath = (function() {
         return s;
     }
     // the questions of 模擬試験の読解 not answered yet today
-    function mreadLeft(R) { var from = parseYmd(tday()).getTime(), did = {}; for (var i = attemptLog.length - 1; i >= 0 && attemptLog[i].t >= from; i--) did[attemptLog[i].id] = 1; return R.md.ids.filter(function(id) { return !did[id] && findQuestion(id); }); }
+    function mreadLeft(R) { var did = {}; eachToday(function(a) { did[a.id] = 1; }); return R.md.ids.filter(function(id) { return !did[id] && findQuestion(id); }); }
     function mockHalf() { return Object.keys(mockStore).filter(function(k) { var x = mockStore[k]; return k !== 'timed' && x && !x.done && x.a && Object.keys(x.a).length; })[0] || ''; }          // the 模擬試験 begun and not finished
     function mockSec(lim) { var v = []; Object.keys(mockHist).forEach(function(id) { (Array.isArray(mockHist[id]) ? mockHist[id] : []).forEach(function(h) { if (h && h.ms && h.lim >= 5400000) v.push([h.t, h.ms / h.lim]); }); }); v.sort(function(a, b) { return b[0] - a[0]; }); v = v.slice(0, 3); return v.length ? lim * v.reduce(function(n, x) { return n + x[1]; }, 0) / v.length : lim; }
     // today as it stands: { R, list, k (done), n, next }. A thing once done stays done for the day.
