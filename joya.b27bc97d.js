@@ -219,7 +219,7 @@ window.MogiJoya = (function() {
         if (over) { finale(true); return; } var t = p === 'pre' ? rung() : 0; if (t >= TRY) { enough(true); return; }
         var g = gather({});          // (nothing missed so far: the questions are answered or new ones)
         var b = put(ring('<p class="jy-lead">' + (g[0].length || g[1].length ? '前に間違えた問題に、<br>もう一度。' : '百八つの問題で、<br>年を越そう。') + '</p><p class="jy-lead2">正しく答えるたびに、鐘が一つ鳴ります。</p>') +
-            '<p class="jy-say2">' + (FREE ? (n ? 'あと' + kan(ALL - n) + '。<br>' : '') + '開発者メニューから開いています。<br>記録は残りません。' : p === 'pre' ? '今日は試し撞き。' + (t ? 'あと' + kan(TRY - t) + 'つ' : '三つまで') + '鳴らせます。<br>本番は、あすの大晦日です。' : p === 'eve' ? (n ? 'あと' + kan(ALL - n) + '。' : '') + '百八つ目は、<span class="nobr">年が明けてから鳴らします。</span>' : 'あと' + kan(ALL - n) + '。<span class="nobr">1月3日まで鳴らせます。</span>') + '</p>' + badgeLine() +
+            '<p class="jy-say2">' + (FREE ? (n ? 'あと' + kan(ALL - n) + '。<br>' : '') + '開発者メニューから開いています。<br>記録は残りません。' : p === 'pre' ? '今日は試し<ruby>撞<rt>づ</rt></ruby>き。' + (t ? 'あと' + kan(TRY - t) + 'つ' : '三つまで') + '鳴らせます。<br>本番は、あすの大晦日です。' : p === 'eve' ? (n ? 'あと' + kan(ALL - n) + '。' : '') + '百八つ目は、<span class="nobr">年が明けてから鳴らします。</span>' : 'あと' + kan(ALL - n) + '。<span class="nobr">1月3日まで鳴らせます。</span>') + '</p>' + badgeLine() +
             '<div class="jy-foot"><button class="jy-go">' + ((p === 'pre' ? t : n) ? '続ける' : '始める') + '</button></div>');
         $('.jy-go').addEventListener('click', start);
     }
