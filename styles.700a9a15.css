@@ -2695,7 +2695,7 @@
         .option-btn { font-size: calc(1rem * var(--rs)); }
         .comp-sentence { font-size: calc(1.1rem * var(--rs)); }
         html.no-furigana rt { display: none; }
-        html.no-furigana ruby:not(#mock-view ruby, .ka ruby, .tutor ruby) { margin-inline: 0 !important; }      /* (those three can show their readings all the same) */
+        html.no-furigana ruby:not(#mock-view ruby, .ka ruby, .tutor ruby, .flash-word ruby) { margin-inline: 0 !important; }      /* (those can show their readings all the same) */
 
         /* Circled answer numbers + ○/× marks */
         .option-prefix { border-right: none !important; padding-right: 0; margin-right: 12px; font-size: 1.25em; line-height: 1; position: relative;
@@ -5427,9 +5427,12 @@ html.dark .flash-view.learn .flash-card::before { background-image: var(--ka-mat
 .cs-top .flash-speak { position: static; margin: 0 -10px 0 auto; }
 .cs-top .ka-furi { min-height: 44px; margin: 0 6px 0 auto; padding: 0; border: 0; background: none; font-size: .82rem; color: var(--text-sub); white-space: nowrap; } .cs-top .ka-furi.on { font-weight: bold; color: var(--ai); } .cs-top .ka-furi + .flash-speak { margin-left: 0; }
 .flash-context .fx-t, .flash-context .fx-t * { font-family: inherit; } .cs-s .flash-context.kf, .flash-card.anki .cs-s .flash-context.kf { line-height: 2.4; } .flash-context.kf .word-mark { display: inline; line-height: inherit; } html.no-furigana .flash-context.kf rt { display: revert; }
-.flash-card .flash-word, .flash-card.anki .flash-word { margin: clamp(20px, 6.4vh, 76px) 0 0; font-size: clamp(2.6rem, 12.4vw, 3.7rem); font-weight: 600; line-height: 1.45; text-align: center; }
-.flash-card .flash-word { word-break: auto-phrase; } .flash-card .flash-word[style*="text-wrap"] { line-height: 1.85; }
-.flash-card.write-card .flash-word { margin: 8px 0 0; } .fw-r { min-height: 1.6em; margin: -2px 0 clamp(14px, 5vh, 56px); font: normal 1.12rem/1.6 var(--reading-font, var(--mincho)); letter-spacing: .05em; text-align: center; text-wrap: balance; color: var(--text-sub); } .write-card .fw-r { margin-bottom: 14px; }
+/* the word of a card: each reading stands under its own kanji, always (ふりがな in the card's first line is for the sentence). The line is as high on the front, where there is no reading yet: the word does not move when the card is turned */
+.flash-card .flash-word, .flash-card.anki .flash-word { margin: calc(clamp(20px, 6.4vh, 76px) - .4em) 0 clamp(14px, 5vh, 56px); font-size: clamp(2.6rem, 12.4vw, 3.7rem); font-weight: 600; line-height: 2.3; text-align: center; }
+.flash-card .flash-word { word-break: auto-phrase; } .flash-card .flash-word rt { padding-top: .2em; font-family: inherit; font-size: .37em; line-height: 1.5; } html.no-furigana .flash-card .flash-word rt { display: revert; }
+.flash-card .flash-word .word-type { margin-top: calc(1.6em + .425 * clamp(2.6rem, 12.4vw, 3.7rem)); } .flash-card .flash-word .word-type.under { margin-top: -8px; }
+/* (the front has the same readings, unseen: the letters stand, and a long one breaks, as on the back) */ .flash-card .flash-word.front rt { visibility: hidden; }
+.flash-card.write-card .flash-word { margin: -13px 0 19px; } .flash-card.write-card:not(.revealed) .flash-word { margin-bottom: -20px; }
 .cs-s { position: relative; padding: 11px 0 14px; border-top: 1px solid var(--kei); } .cs-ask { margin-top: 4px; border-top: 0; }
 .cs-l { display: block; margin-bottom: 2px; font: bold .74rem/1.7 var(--sans); color: var(--text-sub); }
 .cs-s .flash-meaning, .flash-card.anki .flash-meaning { font-family: var(--reading-font, var(--mincho)); font-size: 1.22rem; font-weight: normal; line-height: 1.65; } .flash-meaning.empty { color: var(--text-sub); }

@@ -7319,7 +7319,7 @@
         if (flash.write) { renderWriteCard(e, label, body); return; }
         body.innerHTML = '<div class="flash-card anki' + (flash.revealed ? ' revealed' : '') + '">' +
             cardTop(e, flash.revealed) +
-            '<div class="flash-word">' + escapeHtml(e.word) + (flash.revealed ? wordTypeHtml(e) : '') + '</div>' + cardReading(e, flash.revealed) +
+            '<div class="flash-word' + (flash.revealed ? '' : ' front') + '">' + entryWordHtml(e) + (flash.revealed ? wordTypeHtml(e) : '') + '</div>' +
             (flash.revealed ?
                 dictFormHtml(e, 'flash-dict') +
                 cardPart('意味', '<div class="flash-meaning' + (meaningText(e) ? '' : ' empty') + '">' + (meaningText(e) ? meanHtml(meaningText(e)) : '（意味・メモなし）') + '</div>') +
@@ -7330,7 +7330,7 @@
             '</div>' +
             '<div class="flash-actions">' + (flash.revealed ? srsButtonsHtml(e) : '<button class="flash-reveal">答えを見る</button>') + '</div>';
         var card = body.querySelector('.flash-card');
-        if (!flash.revealed) body.querySelector('.flash-word')._later = escapeHtml(e.word) + wordTypeHtml(e);
+        if (!flash.revealed) body.querySelector('.flash-word')._later = entryWordHtml(e) + wordTypeHtml(e);
         fitWords();
         if (flash.revealed) {
             body.querySelectorAll('.srs-btn').forEach(function(b) { b.addEventListener('click', function() { gradeCard(+b.dataset.g); }); });
@@ -7578,7 +7578,7 @@
         var lastKey = toWord ? 'wroteWord' : 'wrote';
         body.innerHTML = '<div class="flash-card write-card revealed">' +
             cardTop(e, true, toWord ? cardRes(right) : '') +
-            '<div class="flash-word">' + escapeHtml(e.word) + '</div>' + cardReading(e, true) + dictFormHtml(e, 'flash-dict') +
+            '<div class="flash-word">' + entryWordHtml(e) + '</div>' + dictFormHtml(e, 'flash-dict') +
             cardPart('あなたの答え', '<div class="cs-t' + (mine ? '' : ' empty') + '">' + (mine ? escapeHtml(mine) : '（空欄）') + '</div>', toWord ? (right ? 'mine ok' : 'mine ng') : 'mine') +
             cardPart(writeDefLabel(e), '<div class="flash-meaning">' + meanHtml(writeDefOf(e)) + '</div>') +
             (meaningText(e) && meaningText(e) !== writeDefOf(e) ? cardPart('単語帳の意味', '<div class="flash-meaning">' + meanHtml(meaningText(e)) + '</div>') : '') +
@@ -7600,10 +7600,6 @@
     // A card of カードで復習 and 書いて覚える. At its head what it is (or how it went) and the voice; at its foot where the word comes from (it breaks after ・)
     function cardTop(e, say, res) {
         return '<div class="cs-top">' + (res || srsKindHtml(e)) + (say && e.context && hasKanji(e.context) ? kfBtn() : '') + (say ? '<button class="flash-speak" aria-label="読み上げ">' + VP_ICON + '</button>' : '') + '</div>';
-    }
-    function cardReading(e, say) {
-        var rd = String(e.reading || ''); if (!rd && e.furigana) rd = (parseBracketFurigana(e.furigana) || {}).reading || '';
-        return '<div class="fw-r">' + (say && hasKanji(e.word) ? escapeHtml(rd) : '') + '</div>';
     }
     function cardFrom(label) { return label ? '<div class="flash-source">' + label.split('・').map(function(p, i, a) { return '<span>' + escapeHtml(p + (i < a.length - 1 ? '・' : '')) + '</span>'; }).join('<wbr>') + '</div>' : ''; }
     function cardRes(ok) { return '<span class="cs-res ' + (ok ? 'ok' : 'ng') + '" role="status">' + (ok ? KA_OK : KA_NG) + '<span>' + (ok ? '正解' : '不正解') + '</span></span>'; }
