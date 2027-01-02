@@ -5543,7 +5543,7 @@ html.dark .flash-view .wq-result { border-color: var(--ka-line-d, var(--kei)); }
 
 .flash-card .flash-hint { word-break: auto-phrase; text-wrap: balance; }
 
-/* 前の日の続き: what is left of the hour (clockBar): a line of its own at the top; the pages and the views one studies in begin below it */
+/* 前の日の続き: what is left of the evening, and the way back (clockBar): a line of its own at the top; the pages and the views one studies in begin below it */
 html.clk { --clk-h: 30px; scroll-padding-top: 30px; }
 html.clk body { padding-top: var(--clk-h); }
 html.clk .rp-view, html.clk .flash-view, html.clk #mock-view { top: var(--clk-h); }
@@ -5554,10 +5554,11 @@ html.dark #clk { --gold: #d9b65a; }
 #clk .clk-p { --z: 22px; flex: none; width: var(--z); height: var(--z); margin-right: 7px; background: var(--sheet) calc(var(--c) * var(--z) * -1) calc(var(--r) * var(--z) * -1) / calc(9 * var(--z)) auto no-repeat; }
 #clk .clk-t { margin-left: auto; color: var(--text-sub); }
 #clk .clk-t span { display: inline-block; min-width: 3.1em; margin-left: 2px; text-align: right; font-variant-numeric: tabular-nums; font-size: .9rem; color: var(--text-main); }
+@media (max-width: 350px) { #clk .clk-p { display: none; } }
 #clk::after, #clk .clk-l { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; }
 #clk::after { background: var(--border-light, #dcdfe4); opacity: .7; }
 #clk .clk-l { z-index: 1; background: var(--gold); transform-origin: left; }
 #clk.soon .clk-t span { color: var(--shu, #c0392b); } #clk.soon .clk-l { background: var(--shu, #c0392b); }
 html.dark #clk.soon .clk-t span { color: #ef8a7c; } html.dark #clk.soon .clk-l { background: #ef8a7c; }
-#clk button { border: 0; background: none; margin: 0 -16px 0 0; padding: 0 16px; height: 28px; font: inherit; font-family: var(--mincho); font-weight: 600; color: #24507f; }
+#clk button { flex: none; border: 0; background: none; margin: 0 -16px -2px 0; padding: 0 16px 2px 14px; height: 30px; font: inherit; font-family: var(--mincho); font-weight: 600; color: #24507f; }
 html.dark #clk button { color: #8fb8e6; }

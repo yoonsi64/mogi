@@ -543,9 +543,10 @@ window.MogiStudyPath = (function() {
     function learn(P) {
         if (!isAuto(P)) return false;
         if (!P.sd) { recountSoon(); LV_PASS = P.pass || LV_PASS0; setGoal(P); return false; }
-        var C = window.MogiClock, b0 = C ? C.a - C.o : 0, in9 = function(t) { return t >= b0 && t < b0 + 7200000 ? t : 0; };          // (前の日の続き: the answers of that hour are older than those already counted, so they have a mark of their own, lvB)
-        var from = C ? Math.max(b0 - 1, P.lvB && P.lvB[0] === C.a ? P.lvB[1] : in9(C.l)) : P.lvAt || 0, last = from, ch = false, i = attemptLog.length - 1, q, a, seen = null;
-        while (i >= 0 && attemptLog[i].t > from && (!C || in9(attemptLog[i].t))) i--;
+        var C = window.MogiClock, b0 = C ? C.a - C.o : 0, in9 = function(t) { return t >= b0 && t < b0 + (C.h || 3600000) + 3600000; }, st = -1;          // (前の日の続き: the answers of that evening are older than those already counted, so they have a mark of their own, lvB: [which evening, up to when, and the latest of all such marks]; they are the ones behind the last answer there was before, C.l)
+        if (C && C.l) for (st = attemptLog.length - 1; st >= 0 && attemptLog[st].t !== C.l; st--) ;
+        var B = P.lvB || [0, 0], from = C ? Math.max(b0 - 1, B[0] === C.a ? B[1] : 0) : Math.max(P.lvAt || 0, B[2] || B[1] || 0), last = from, ch = false, i = attemptLog.length - 1, q, a, seen = null;
+        while (i > st && attemptLog[i].t > from && (!C || in9(attemptLog[i].t))) i--;
         if (i < attemptLog.length - 1) { seen = {}; for (var j = 0; j <= i; j++) seen[aKey(attemptLog[j])] = 1; }
         for (i = i + 1; i < attemptLog.length; i++) { q = findQuestion(attemptLog[i].id); a = q && areaOf(q.type); if (!a) continue; bump(P, a, lvQ(q, attemptLog[i].b), attemptLog[i].ok, attemptLog[i].rv || seen[aKey(attemptLog[i])] ? LV_AGAIN : 1); seen[aKey(attemptLog[i])] = 1; last = Math.max(last, attemptLog[i].t); ch = true; }
         var M = lastMock();
@@ -566,7 +567,7 @@ window.MogiStudyPath = (function() {
         if (!P.goal && META) { P.goal = nextGoal(P.lv); P.glv = 0; ch = true; var R9 = P.days[tday()]; if (R9 && !R9.k) delete R9.t; }          // (a day not begun yet is made again, for the goal)
         if (goalOf(P) > 100 && !P.glv && META) { P.glv = passLevel(goalOf(P)); ch = true; }
         LV_PASS = P.pass || LV_PASS0; setGoal(P);
-        if (ch) { if (C) P.lvB = [C.a, last]; else P.lvAt = last; }
+        if (ch) { if (C) P.lvB = [C.a, last, Math.max(last, B[2] || B[1] || 0)]; else P.lvAt = last; }
         return ch;
     }
     // 合格の目安: the level at which a 模擬試験 is expected to come out at the pass mark (PASS %): of the tests taken, else of all

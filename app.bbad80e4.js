@@ -3479,41 +3479,47 @@
         if (K.r && K.r.date === K.d) localStorage.setItem('jlptReviewToday', JSON.stringify(K.r));
         if (S && typeof S === 'object' && K.s) { Object.keys(K.s).forEach(function(k) { S[k] = K.s[k]; }); localStorage.setItem('jlptSettings', JSON.stringify(S)); }
     }
+    var CLOCK_H = 10800000;          // from 21:00 to midnight
+    function clockLeft(C) { return (C.h || 3600000) - (RealDate.now() - C.a); }
     function clockSay() {
-        var C = window.MogiClock, b = document.getElementById('dev-clock'), b2 = document.getElementById('dev-clock2'), n = document.getElementById('dev-clock-note'), m = C ? Math.min(60, Math.ceil((3600000 - (RealDate.now() - C.a)) / 60000)) : 0; b.textContent = C ? '今の時刻に戻す' : '昨日へ'; b2.hidden = !!C;
-        n.textContent = !C ? 'アプリの時計だけを、その日の23時に戻します。0時までの一時間は、その日の分になります。' : m > 0 ? 'アプリは、' + (C.n === 2 ? 'おととい' : '昨日') + 'のままです。0時まで、あと' + m + '分。' : 'アプリの時計は0時を過ぎました。次に開くと、今の時刻に戻ります。';
+        var C = window.MogiClock, b = document.getElementById('dev-clock'), b2 = document.getElementById('dev-clock2'), n = document.getElementById('dev-clock-note'), m = C ? Math.max(0, Math.ceil(clockLeft(C) / 60000)) : 0; b.textContent = C ? '今の時刻に戻す' : '昨日へ'; b2.hidden = !!C;
+        n.textContent = !C ? 'アプリの時計だけを、その日の21時に戻します。0時までの3時間は、その日の分になります。' : m > 0 ? 'アプリは、' + (C.n === 2 ? 'おととい' : '昨日') + 'のままです。0時まで、あと' + (m >= 60 ? Math.floor(m / 60) + '時間' : '') + (m % 60 ? m % 60 + '分' : '') + '。' : 'アプリの時計は0時を過ぎました。次に開くと、今の時刻に戻ります。';
     }
     function clockTurn(n) {          // n: days back, 1 or 2
         try {
+            if (window.MogiStudyPath) MogiStudyPath.day();          // (what has been answered is counted before the clock changes)
             if (window.MogiClock) { localStorage.removeItem('mogiClock'); sessionStorage.setItem('mogiClockSay', 'end'); }
-            else { if (window.MogiStudyPath) MogiStudyPath.day(); var t = RealDate.now(), d = new RealDate(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n + 1); clockKeep(); localStorage.setItem('mogiClock', JSON.stringify({ a: t, o: t - d.getTime() + 3600000, n: n, l: attemptLog.length ? attemptLog[attemptLog.length - 1].t || 0 : 0 })); localStorage.setItem('mogiClockSort', '1'); sessionStorage.setItem('mogiClockSay', n === 2 ? 'on2' : 'on'); }
+            else { var t = RealDate.now(), d = new RealDate(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n + 1); clockKeep(); localStorage.setItem('mogiClock', JSON.stringify({ a: t, o: t - d.getTime() + CLOCK_H, h: CLOCK_H, n: n, l: attemptLog.length ? attemptLog[attemptLog.length - 1].t || 0 : 0 })); localStorage.setItem('mogiClockSort', '1'); sessionStorage.setItem('mogiClockSay', n === 2 ? 'on2' : 'on'); }
         } catch (e) { showToast('時計を変えられませんでした'); return; }
-        location.reload();
+        reloadNow();
     }
     (function() {
-        var s = null; try { s = sessionStorage.getItem('mogiClockSay'); sessionStorage.removeItem('mogiClockSay'); } catch (e) {} if (s) setTimeout(function() { showToast(s === 'on2' ? 'おとといの23時です' : s === 'on' ? '昨日の23時です' : '今の時刻に戻りました', 5000); }, 3200);
+        var s = null; try { s = sessionStorage.getItem('mogiClockSay'); sessionStorage.removeItem('mogiClockSay'); } catch (e) {} if (s) setTimeout(function() { showToast(s === 'on2' ? 'おとといの21時です' : s === 'on' ? '昨日の21時です' : '今の時刻に戻りました', 5000); }, 3200);
         // left open past the app's midnight: the phone's clock again when the app is next looked at from ホーム
-        document.addEventListener('visibilitychange', function() { var C = window.MogiClock; if (C && !document.hidden && RealDate.now() - C.a >= 3600000 && navActiveTab() === 'home') location.reload(); });
+        document.addEventListener('visibilitychange', function() { var C = window.MogiClock; if (C && !document.hidden && clockLeft(C) <= 0 && navActiveTab() === 'home') location.reload(); });
     })();
-    // what is left of that hour: a line at the very top of every page (the pages begin below it, the garden and the games lie over it)
+    // what is left of that evening, and the way back: a line at the very top of every page (the pages begin below it, the garden and the games lie over it)
     function clockBar() {
         var C = window.MogiClock; if (!C || document.getElementById('clk')) return;
-        var HOUR = 3600000, el = document.createElement('div'), root = document.documentElement, was = '', over = false;
+        var day = C.n === 2 ? 'おととい' : '昨日', el = document.createElement('div'), root = document.documentElement, was = '', over = false;
         el.id = 'clk'; el.setAttribute('role', 'timer');
-        el.innerHTML = '<span class="clk-p" aria-hidden="true"></span><b>' + (C.n === 2 ? 'おととい' : '昨日') + 'の続き</b><span class="clk-t"></span><i class="clk-l" aria-hidden="true"></i>';
+        el.innerHTML = '<span class="clk-p" aria-hidden="true"></span><b>' + day + 'の続き</b><span class="clk-t"></span><button type="button">今の時刻に戻す</button><i class="clk-l" aria-hidden="true"></i>';
         var P = el.firstChild, T = el.querySelector('.clk-t'), L = el.lastChild;
         setPic(P, 31 + SET_PICS.indexOf('dev-clock')); el.style.setProperty('--sheet', 'url("' + SET_SHEET + '")');
         document.body.appendChild(el); root.classList.add('clk');
+        el.querySelector('button').addEventListener('click', function() {
+            if (over) clockTurn(); else showConfirm('今の時刻に戻す', day + 'の続きを終わって、今の日時に戻ります。\n開いている画面は閉じます。\n記録はそのまま残ります。', '今の時刻に戻す', false, function() { clockTurn(); });
+        });
         var tick = function() {
             if (over || document.hidden) return;
-            var left = HOUR - (RealDate.now() - C.a), s = Math.max(0, Math.ceil(left / 1000)), say = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2);
+            var s = Math.max(0, Math.ceil(clockLeft(C) / 1000)), two = function(n) { return ('0' + n).slice(-2); }, m = Math.floor(s / 60), say = (m >= 60 ? Math.floor(m / 60) + ':' + two(m % 60) : m) + ':' + two(s % 60);
             if (say === was) return;
-            if (was && say.split(':')[0] !== was.split(':')[0] && settingsView.style.display !== 'none') clockSay();
-            was = say; T.innerHTML = '残り<span>' + say + '</span>'; L.style.transform = 'scaleX(' + Math.min(1, s / 3600).toFixed(4) + ')';
+            if (was && say.slice(0, -3) !== was.slice(0, -3) && settingsView.style.display !== 'none') clockSay();
+            was = say; T.innerHTML = '残り<span>' + say + '</span>'; L.style.transform = 'scaleX(' + Math.min(1, s * 1000 / (C.h || 3600000)).toFixed(4) + ')';
             el.classList.toggle('soon', s <= 300);
             if (s > 0) return;
             over = true; el.classList.add('over'); el.querySelector('b').textContent = '0時になりました';
-            T.innerHTML = '<button type="button">今の時刻に戻す</button>'; T.firstChild.addEventListener('click', function() { clockTurn(); });
+            T.textContent = '';
         };
         tick(); setInterval(tick, 250); document.addEventListener('visibilitychange', tick);
     }
@@ -3970,6 +3976,8 @@
 
     // In-app confirmation dialog. The browser's built-in confirm() is blocked in some viewers
     // (file previews, in-app browsers), where it silently returns false — which made the reset buttons do nothing.
+    // a fresh start of the page. Closing a confirmation takes its entry out of the history (syncNavHistory), and that step back can undo a reload begun at the same moment: then once more
+    function reloadNow() { window.addEventListener('popstate', function() { location.reload(); }); location.reload(); }
     function showConfirm(title, message, okLabel, danger, onOk) {
         var overlay = document.getElementById('confirm-overlay');
         var okBtn = document.getElementById('confirm-ok');
@@ -9723,7 +9731,7 @@
             Object.keys(localStorage).forEach(function(k) { if (k.indexOf('jlpt') === 0) localStorage.removeItem(k); });
             Object.keys(obj.data).forEach(function(k) { localStorage.setItem(k, obj.data[k]); });
             localStorage.setItem('jlptLastBackup', String(Date.now()));
-            location.reload();
+            reloadNow();
         });
     }
 
@@ -9778,7 +9786,7 @@
             localStorage.setItem('jlptDataVersion', '2');
 
             returnHome();
-            location.reload();
+            reloadNow();
         });
     });
 
