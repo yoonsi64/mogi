@@ -6598,10 +6598,10 @@ nyNanten(L,[x-side*0.12*sc,Hb,z-0.02*sc],0.36*sc,-side*0.32,rng,sc);nyNanten(L,[
 nyHabotan(L,[x-side*0.03*sc,Hb+0.035*sc,z-R*0.86],0.1*sc,side>0,rng);nyHabotan(L,[x+side*0.105*sc,Hb+0.02*sc,z-R*0.72],0.072*sc,side<0,rng);
 nyPaint(ctx,L,{ns:320,sf:0.2});
 }
-// the gate's 大注連縄
+// the gate's 注連縄: it hangs between the posts, from one inner side to the other, two thirds as thick as they are
 function nyGateRope(ctx,xa,xb,y,z){
-var L=[],xm=(xa+xb)/2,p=function(u){return[lerp(xa,xb,u),y-0.075*Math.sin(Math.PI*u)+0.02*Math.cos(TAU*u),z];};
-nyRope(L,p,function(u){return 0.026+0.092*Math.pow(Math.sin(Math.PI*clamp(0.02+0.96*u)),1.15);},7.5,{N:150,m:12,fib:15,fuzz:70,seed:3});
+var L=[],xm=(xa+xb)/2,p=function(u){return[lerp(xa,xb,u),y-0.06*Math.sin(Math.PI*u)+0.02*Math.cos(TAU*u),z];};
+nyRope(L,p,function(u){return 0.022+0.056*Math.pow(Math.sin(Math.PI*clamp(0.02+0.96*u)),1.15);},9.5,{N:150,m:12,fib:15,fuzz:70,seed:3});
 [xa,xb].forEach(function(x){L.push(nyTube([[x,y+0.1,z],[x,y,z-0.01],[x,y-0.02,z]],0.018,5,6,nyFlat([206,170,102])));});
 [0.22,0.5,0.78].forEach(function(u,i){var q=p(u);nyTassel(L,q[0],q[1]-0.03,z-0.02,0.05,0.27,11+i);});
 [0.11,0.36,0.64,0.89].forEach(function(u,i){var q=p(u);nyShide(L,q[0],q[1]-0.045,z-0.09,0.07,0.3,i<2,0);});
@@ -6870,7 +6870,7 @@ if(S.cand.length){if(F.gate)S.tall.forEach(function(q){lamp(q[0],1.75,q[1]-0.45,
 if(S.fire)lamp(S.fire[0],1.1,S.fire[1],1.5,1.8);
 if(NY==='eve'&&F.teahouse)lamp((TH.X0+TH.X1)/2+0.3,1.0,TH.ZE-1.1,1.0,1.0);
 S.kado.forEach(function(q){o(q[0],q[1],function(c){nyKado(c,q[0],q[1],q[2],q[3]);},{noRefl:true});});
-if(F.gate)o(X,zf-0.17,function(c){nyGateRope(c,g.xa+0.09,g.xb-0.09,1.83,zf-0.2);},{key:P(X,0,zf-0.62).d,noRefl:true,noShadow:true});
+if(F.gate)o(X,zf-0.17,function(c){nyGateRope(c,g.xa+0.125,g.xb-0.14,1.82,zf-0.06);},{key:P(X,0,zf-0.62).d,noRefl:true,noShadow:true});
 if(F.teahouse){
 o((TH.X0+TH.X1)/2,TH.ZE-0.1,nyHutRope,{vk:[(TH.X0+TH.X1)/2,TH.ZE-0.1,1],key:P(0,0,TH.ZE-0.4).d,noRefl:true,noShadow:true});
 o(TH.X1,TH.ZE-0.1,function(c){nyMochibana(c,TH.X1-0.02,2.02,TH.ZE-0.03,1,5);},{vk:[TH.X1,TH.ZE-0.1,1],key:P(0,0,TH.ZE-0.5).d,noRefl:true});
@@ -16322,7 +16322,7 @@ if(o.label!==false){ctx.fillStyle='rgba(255,255,255,0.85)';ctx.font=Math.round(c
 return L;
 }finally{restoreState(st);}
 }
-var VERSION='1.5.8';
+var VERSION='1.5.9';
 var SEASON_KEYS=['spring','summer','autumn','winter'],LIGHT_KEYS=['morning','day','dusk','night'];
 function withScene(o,fn){
 var st=saveState();
