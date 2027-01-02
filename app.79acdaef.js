@@ -7313,8 +7313,8 @@
         buildFlashView();
         learnBg();
         document.querySelector('#flash-view .flash-title').textContent = write === 'word' ? '言葉を書く' : write ? '意味を書く' : 'カードで復習';
+        document.getElementById('flash-view').classList.add('active');          // (first: a card that is not on the screen has no width to fit its word to)
         renderFlash();
-        document.getElementById('flash-view').classList.add('active');
     }
     function closeFlashcards() {
         var v = document.getElementById('flash-view');
@@ -23793,9 +23793,10 @@
         if (!/^https?:$/.test(location.protocol)) return;
         var R = window.RealDate || Date, NAME = /(?:src|href)="([\w-]+\.[0-9a-f]{8}\.(?:js|css))"/g;
         var OWN = {}, fresh = null, asking = false, last = 0, tries = 0, back = 0, touched = R.now(), away = 0;
-        document.querySelectorAll('script[src], link[rel="stylesheet"]').forEach(function(x) { OWN[(x.getAttribute('src') || x.getAttribute('href') || '').split('/').pop()] = 1; });
         function ask() {
             if (asking || fresh || navigator.onLine === false) return;
+            // the files this page is made of: looked up now, not at the start, for some stand behind this one in the page (garden, town …) and would look new every time
+            document.querySelectorAll('script[src], link[rel="stylesheet"]').forEach(function(x) { OWN[(x.getAttribute('src') || x.getAttribute('href') || '').split('/').pop()] = 1; });
             asking = true; last = R.now();
             fetch(location.pathname, { cache: 'no-cache' }).then(function(r) { return r.ok ? r.text() : ''; }).then(function(t) {
                 var L = [], m; NAME.lastIndex = 0; while ((m = NAME.exec(t))) if (!OWN[m[1]] && L.indexOf(m[1]) < 0) L.push(m[1]);
