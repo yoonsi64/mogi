@@ -5435,7 +5435,9 @@ html.dark .flash-view.learn .flash-card::before { background-image: var(--ka-mat
 .cs-s { position: relative; padding: 11px 0 14px; border-top: 1px solid var(--kei); } .cs-ask { margin-top: 4px; border-top: 0; }
 .cs-l { display: block; margin-bottom: 2px; font: bold .74rem/1.7 var(--sans); color: var(--text-sub); }
 .cs-s .flash-meaning, .flash-card.anki .flash-meaning { font-family: var(--reading-font, var(--mincho)); font-size: 1.22rem; font-weight: normal; line-height: 1.65; } .flash-meaning.empty { color: var(--text-sub); }
-.flash-meaning .mn, .cs-ask .mn { font-family: inherit; text-wrap: pretty; } .flash-meaning .mn-ko { font-family: var(--sans); font-size: .82em; color: var(--text-sub); } .flash-meaning .mn-ko:only-child { font-size: .95em; color: var(--text-main); }
+.flash-meaning .mn, .cs-ask .mn { font-family: inherit; text-wrap: pretty; }
+/* the Korean first and strong, where there is one; the Japanese under it */
+.flash-meaning { display: flex; flex-direction: column; } .flash-meaning .mn-ko { order: -1; font-family: var(--sans); font-size: 1.08em; font-weight: bold; line-height: 1.5; color: var(--text-main); } .flash-meaning:has(.mn-ko) .mn-ja { margin-top: 3px; font-size: .9em; }
 .cs-t { display: flex; align-items: center; justify-content: space-between; font: normal 1.22rem/1.65 var(--reading-font, var(--mincho)); overflow-wrap: anywhere; } .cs-t.empty { color: var(--text-sub); } .cs-s.mine.ng > .cs-l, .cs-s.mine.ng .cs-t { color: var(--shu); } .cs-s.mine.ok > .cs-l, .cs-s.mine.ok .cs-t { color: var(--ai); }
 .cs-s .flash-context, .flash-card.anki .cs-s .flash-context { margin: 0; padding: 0 40px 0 0; border: 0; text-align: left; font-family: var(--reading-font, var(--mincho)); font-size: 1.08rem; line-height: 1.8; color: var(--text-main); word-break: auto-phrase; }
 .cs-s .flash-say { position: absolute; right: -10px; top: 50%; width: 44px; height: 44px; margin-top: -16px; }
