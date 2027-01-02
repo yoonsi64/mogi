@@ -7396,10 +7396,55 @@
         document.querySelectorAll('#flash-view .flash-context').forEach(function(c) {
             var t = c.querySelector('.fx-t'), e = wordList.find(function(w) { return String(w.id) === c.dataset.id; }), on = fcFuriOn(); if (!t || !e) return;
             if (on && !kfDict()) { kfLoad(); on = false; }
-            c.classList.toggle('kf', on); t.innerHTML = flashCtxOwn(e, on); if (!on) return;
-            kfPut(t); splitGroupRubyIn(t);
+            t.classList.remove('ph'); c.style.maxWidth = '';
+            for (var k = 0, L; k < 5; k++) {          // (furigana may need more room than the kanji: then a little narrower)
+                c.classList.remove('kf'); t.classList.remove('ph'); t.innerHTML = flashCtxOwn(e); flashKeep(t); if (!on) { L = flashLines(t); if (L.moved && !flashBreak(t, L)) t.classList.remove('ph'); return; }
+                if (k) c.style.maxWidth = 'calc(100% - ' + k + 'em)';
+                L = /\n/.test(t.textContent) ? null : flashLines(t); c.style.maxWidth = '';
+                c.classList.add('kf'); t.innerHTML = flashCtxOwn(e, true); kfPut(t); splitGroupRubyIn(t); if (!L || flashBreak(t, L)) return;
+            }
+            t.classList.remove('ph');
         });
     }
+    // no line ends inside a word written in kana (どう|ぞ, ペー|ジ): the phone's own phrases sometimes do
+    function flashKeep(el) {
+        if (arJaSeg === null) arJaWrap([['あ']]); if (!arJaSeg) return;
+        var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), L = [], n; while ((n = w.nextNode())) if (!n.parentNode.closest('ruby, .word-mark')) L.push(n);
+        L.forEach(function(x) {
+            var f = document.createDocumentFragment(), s = '', any = false, put = function() { if (s) f.appendChild(document.createTextNode(s)); s = ''; };
+            Array.from(arJaSeg.segment(x.data)).forEach(function(g) {
+                if (!/^[ぁ-ゖァ-ヶー]{3,9}$/.test(g.segment)) { s += g.segment; return; }
+                put(); any = true; var b = document.createElement('span'); b.className = 'nobr'; b.textContent = g.segment; f.appendChild(b);
+            });
+            put(); if (any) x.replaceWith(f);
+        });
+    }
+    // The sentence with furigana has its lines end where they end without: the phone finds the phrases (word-break: auto-phrase), but not past
+    // a ruby (さん|ざん待たされて結局会えなかった). flashLines: where a line begins, asked before the furigana are put in; flashBreak: a <wbr>
+    // there, the one place where a line may end (.ph). True if the lines fit
+    function flashTexts(el) { var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), L = [], n, at = 0; while ((n = w.nextNode())) if (!n.parentNode.closest('rt, rp')) { L.push([n, at]); at += n.data.length; } return L; }
+    function flashLines(el) {
+        var r = document.createRange(), out = [], was = null;
+        flashTexts(el).forEach(function(x) { for (var i = 0, q; i < x[0].data.length; i++) { r.setStart(x[0], i); r.setEnd(x[0], i + 1); q = r.getClientRects(); q = q[q.length - 1]; if (!q || !q.width) continue; if (was && q.top > was.top + 8 && q.left < was.left) out.push(x[1] + i); was = q; } });
+        // (お悔や|み申し上げます: the phone breaks a phrase longer than the line anywhere; then before the word)
+        if (arJaSeg && out.length) Array.from(arJaSeg.segment(el.textContent)).forEach(function(g, i, a) {
+            if (/[㐀-鿿]/.test(g.segment)) out.forEach(function(x, z) { if (x > g.index && x < g.index + g.segment.length) { out[z] = g.index - (i && /^[おご]$/.test(a[i - 1].segment) ? 1 : 0); out.moved = true; } });
+        });
+        return out;
+    }
+    function flashBreak(el, at) {
+        flashTexts(el).reverse().forEach(function(x) {          // from the end, so that what stands before is not moved
+            var t = x[0], rb = t.parentNode.closest('ruby'), n, o;
+            for (var i = t.data.length - 1; i >= 0; i--) {
+                if (at.indexOf(x[1] + i) < 0 || rb && (i || rb.firstChild !== t)) continue;
+                o = rb || (i ? t.splitText(i) : t); while (!o.previousSibling && o.parentNode !== el) o = o.parentNode;
+                if (o.previousSibling) o.parentNode.insertBefore(document.createElement('wbr'), o);
+            }
+        });
+        el.classList.add('ph'); var c = el.parentNode;
+        return el.getBoundingClientRect().right <= c.getBoundingClientRect().right - parseFloat(getComputedStyle(c).paddingRight) + 1;
+    }
+    window.addEventListener('resize', function() { if (document.querySelector('#flash-view .flash-context.kf')) flashFuri(); });
     // where the word stands in the sentence: [from, to, to with its ending], the piece in the middle being as much of the word as is written as in the word.
     // One kanji alone counts only before an ending of the word (懐いた of 懐く; 出した is not of 出る). own: not inside a longer word (人々, 株式市場)
     var CTX_FL = { く: 'かきけこい', ぐ: 'がぎげごい', す: 'さしせそ', つ: 'たちてとっ', ぬ: 'なにねのん', ぶ: 'ばびべぼん', む: 'まみめもん', う: 'わいえおっ', る: 'らりれろったてなまよ', い: 'くかけさそ', な: 'にでだ' };
@@ -12789,7 +12834,7 @@
     // Every text of a card (.ka) has its readings. They are not kept with the texts: furi.*.js (its head says how it is made) holds how words are read,
     // and kfRead looks a text up in it, the longest piece first. One switch in the first line of every card, remembered; until it is pressed it follows
     // 設定's ふりがな. The チューター has a switch of its own (tutorFuriApply): its cards are left alone. (README › 解説)
-    var KF_SRC = 'furi.324ff1eb.js', KF_KEY = 'jlptKaFuri', kfSet = null, kfAsked = false, kfSoon = false, kfMap = null;
+    var KF_SRC = 'furi.fd746436.js', KF_KEY = 'jlptKaFuri', kfSet = null, kfAsked = false, kfSoon = false, kfMap = null;
     try { kfSet = localStorage.getItem(KF_KEY); } catch (e) {}
     function kfOn() { return kfSet === null ? getSetting('furigana', true) !== false : kfSet === '1'; }
     // the word cards have a switch of their own (カードで復習, 書いて覚える): off until it is pressed, and then as it was left
@@ -12815,7 +12860,7 @@
     setTimeout(function() { if (kfOn() || fcFuriOn()) kfLoad(); }, 5000);          // (there before the first card is)
     function kfDict() {
         if (kfMap || !window.MogiFuri) return kfMap;
-        kfMap = { d: new Map(), f: new Set(), n: 0, days: window.MogiFuri.days, after: window.MogiFuri.after, two: new Set(window.MogiFuri.two.match(/../g)) };
+        kfMap = { d: new Map(), f: new Set(), n: 0, days: window.MogiFuri.days, after: window.MogiFuri.after, rest: window.MogiFuri.rest, two: new Set(window.MogiFuri.two.match(/../g)) };
         window.MogiFuri.words.split(';').forEach(function(x) { var i = x.indexOf(':'), k = x.slice(0, i); kfMap.d.set(k, x.slice(i + 1)); kfMap.f.add(k[0]); if (k.length > kfMap.n) kfMap.n = k.length; });
         window.MogiFuri.words = '';
         return kfMap;
@@ -12840,6 +12885,8 @@
     // cut, where a tag begins or ends: 終始<b>和やか</b>)
     var KF_SUF = '者人員会社語的化所性感力家学式品店点物界業法論文書案場室院部署長代用製型風系流派率費料金賃税額量数度値気体心地国県市町村区駅線道路橋港川山島湖海族類種権罪犯師士手役側面層圏帯期末後前中内外上下間時日年月週歳際別制策戦争党団隊軍校館園庁省局課科寺城証状票券札箱袋具器機車船服着食酒茶水火油薬液剤病症炎死像画図曲歌劇詞題集誌紙版号巻章節項等達様君殿氏';
     var KF_NUM = '一二三四五六七八九十百千万億', KF_PRE = '御新不無未再非最各全諸総高低大小多少長短好悪名超反半両某毎同別前元旧現今来翌昨先';
+    // words of time and manner: each is a word of its own when a kanji follows (結局|会えなかった, 毎日|食べる, 一番|上), except before these
+    var KF_ADV = /^(毎[日晩朝夜](?!新聞|放送)|(?:毎年|毎週|毎月|先週|先月|来週|来月|去年|翌日|翌朝)(?![末度中号分比国初版付])|(?:昨日|昨夜|昨晩|今朝|今晩|今夜)(?![中付])|明日(?![中香])|(?:今年|昨年|来年|翌年)(?![末度中産分来比国初版])|今日(?![中本的付分])|[一二何]度(?![目数分])|全部(?![屋員門署])|結局|偶然(?![的性])|一切(?![合経])|直接(?![的性税話])|大勢(?![力])|突然(?![死変])|最近(?![隣年])|普段(?![着通使])|全然|一番(?![手星乗弟地目線札人煎風槍館組茶搾]))(?=[一-鿿])/;
     function kfRead(t, cut) {
         var K = kfDict(), n = t.length, i = 0, out = [], KJ = /[㐀-䶿一-鿿々〆]+/g, m, L, k, v;
         while (i < n) {
@@ -12849,6 +12896,12 @@
             }
             // after a figure what counts is read as such: 100人, 10月15日 (分: by the figure)
             if (i && /[0-9０-９]/.test(t[i - 1]) && (v = K.after[t[i]]) && !/[㐀-䶿一-鿿々]/.test(t[i + 1] || '')) { out.push([i, i + 1, t[i] === '分' && /[13468０１３４６８0]/.test(t[i - 1]) ? 'ぷん' : v]); i++; continue; }
+            if ((m = KF_ADV.exec(t.substr(i, 8))) && (v = K.d.get(m[1])) && !/[㐀-䶿一-鿿々]/.test(t[i - 1] || '')) {          // what stands behind it is read as at the beginning, or as `rest` has it (上: うえ)
+                out.push([i, i + m[1].length, v, 1]); k = i; i += m[1].length;
+                for (L = 7; L && !((v = K.rest[t.slice(k, i + L)] || K.rest[t.substr(i, L)]) && !/[㐀-䶿一-鿿々]{2}/.test(t.substr(i + L - 1, 2))); L--);
+                if (L) { z = /^[㐀-䶿一-鿿々]+/.exec(t.substr(i, L))[0].length; out.push([i, i + z, v]); i += z; }
+                continue;
+            }
             L = 0;
             if (K.f.has(t[i]) && !(/[0-9０-９]/.test(t[i]) && i && /[0-9０-９.．]/.test(t[i - 1])))
                 for (L = Math.min(K.n, n - i); L > 0; L--) if ((v = K.d.get(k = t.substr(i, L))) !== undefined && !(/[㐀-䶿一-鿿々〆]$/.test(k) && /[㐀-䶿一-鿿々〆]/.test(t[i + L] || '') && /[^㐀-䶿一-鿿々〆]/.test(k))) break;          // (a key with kana in it does not end inside a run: い方 in よい方法)
