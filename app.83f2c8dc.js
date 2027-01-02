@@ -3495,6 +3495,29 @@
         // left open past the app's midnight: the phone's clock again when the app is next looked at from ホーム
         document.addEventListener('visibilitychange', function() { var C = window.MogiClock; if (C && !document.hidden && RealDate.now() - C.a >= 3600000 && navActiveTab() === 'home') location.reload(); });
     })();
+    // what is left of that hour: a line at the very top of every page (the pages begin below it, the garden and the games lie over it)
+    function clockBar() {
+        var C = window.MogiClock; if (!C || document.getElementById('clk')) return;
+        var HOUR = 3600000, el = document.createElement('div'), root = document.documentElement, was = '', over = false;
+        el.id = 'clk'; el.setAttribute('role', 'timer');
+        el.innerHTML = '<span class="clk-p" aria-hidden="true"></span><b>' + (C.n === 2 ? 'おととい' : '昨日') + 'の続き</b><span class="clk-t"></span><i class="clk-l" aria-hidden="true"></i>';
+        var P = el.firstChild, T = el.querySelector('.clk-t'), L = el.lastChild;
+        setPic(P, 31 + SET_PICS.indexOf('dev-clock')); el.style.setProperty('--sheet', 'url("' + SET_SHEET + '")');
+        document.body.appendChild(el); root.classList.add('clk');
+        var tick = function() {
+            if (over || document.hidden) return;
+            var left = HOUR - (RealDate.now() - C.a), s = Math.max(0, Math.ceil(left / 1000)), say = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2);
+            if (say === was) return;
+            if (was && say.split(':')[0] !== was.split(':')[0] && settingsView.style.display !== 'none') clockSay();
+            was = say; T.innerHTML = '残り<span>' + say + '</span>'; L.style.transform = 'scaleX(' + Math.min(1, s / 3600).toFixed(4) + ')';
+            el.classList.toggle('soon', s <= 300);
+            if (s > 0) return;
+            over = true; el.classList.add('over'); el.querySelector('b').textContent = '0時になりました';
+            T.innerHTML = '<button type="button">今の時刻に戻す</button>'; T.firstChild.addEventListener('click', function() { clockTurn(); });
+        };
+        tick(); setInterval(tick, 250); document.addEventListener('visibilitychange', tick);
+    }
+    clockBar();
     function devGamesFold(on) { document.getElementById('dev-games').hidden = on; document.getElementById('dev-games-t').setAttribute('aria-expanded', String(!on)); }          // 季節のゲーム: a menu in the 開発者メニュー
     function setFold(card, on) { card.classList.toggle('collapsed', on); var t = card.querySelector('.stat-card-title'); if (t) t.setAttribute('aria-expanded', String(!on)); }
     function setCards() { return [].slice.call(settingsView.children).filter(function(el) { return el.classList.contains('stat-card') && el.style.display !== 'none'; }); }
