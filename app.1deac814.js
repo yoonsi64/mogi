@@ -11384,7 +11384,7 @@
     // the way the furigana says; those are spoken from the kanji (the accent is more natural), every other furigana word from its
     // furigana. Until the list is in, all of them are spoken from the furigana. In the middle of a sentence a voice may cut ひらがな in the
     // wrong place (東京のふくとしんの: ふく・と・しん); a word of the list with a third part, its カタカナ (two readings in use), is given in that.
-    var SAY_SRC = 'ttssafe.c3954ccd.js', sayLoading = false, saySafe = null, sayKata = {};
+    var SAY_SRC = 'ttssafe.591ff1d7.js', sayLoading = false, saySafe = null, sayKata = {};
     function sayLoad() {
         if (sayLoading || saySafe) return;
         sayLoading = true;
@@ -12789,7 +12789,7 @@
     // Every text of a card (.ka) has its readings. They are not kept with the texts: furi.*.js (its head says how it is made) holds how words are read,
     // and kfRead looks a text up in it, the longest piece first. One switch in the first line of every card, remembered; until it is pressed it follows
     // 設定's ふりがな. The チューター has a switch of its own (tutorFuriApply): its cards are left alone. (README › 解説)
-    var KF_SRC = 'furi.21fdd56e.js', KF_KEY = 'jlptKaFuri', kfSet = null, kfAsked = false, kfSoon = false, kfMap = null;
+    var KF_SRC = 'furi.324ff1eb.js', KF_KEY = 'jlptKaFuri', kfSet = null, kfAsked = false, kfSoon = false, kfMap = null;
     try { kfSet = localStorage.getItem(KF_KEY); } catch (e) {}
     function kfOn() { return kfSet === null ? getSetting('furigana', true) !== false : kfSet === '1'; }
     // the word cards have a switch of their own (カードで復習, 書いて覚える): off until it is pressed, and then as it was left
