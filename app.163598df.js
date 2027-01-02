@@ -16459,6 +16459,13 @@
         var q = fmt === 'read' ? findQuestion(t.qid) : null, k = q ? q.options.map(plainWord).indexOf(w) : -1;
         return k >= 0 ? kaVko('Kanji Reading', w, q.id + '_' + k) : '';
     }
+    // the Korean of a word, from wherever the app has it: the 教材, the word notes, the 文字・語彙クイズ, a card of a word book
+    var tutorCardKo = null;
+    function tutorKoWord(w) {
+        var k = (window.MogiVocKo && window.MogiVocKo.ko[w]) || (wordDefinitions[w] || {}).kr || ((window.MogiWordBank || {}).ko || {})[w]; if (k) return k;
+        if (!tutorCardKo) { tutorCardKo = {}; WORD_DECKS.forEach(function(d) { (d.words || []).forEach(function(c) { var m = c.ko || c.meaning; if (c.word && !tutorCardKo[c.word] && /[가-힣]/.test(m || '')) tutorCardKo[c.word] = m; }); }); }
+        return tutorCardKo[w] || '';
+    }
     function tutorKoNote(note) {
         var m = /^(.*?「)([^」]+)(」)(.*)$/.exec(note), k = m ? kaVko('word', m[2], '') : '';
         return m && k ? escapeHtml(m[1] + m[2] + m[3]) + k + (/^[。、]/.test(m[4]) ? '' : ' ') + escapeHtml(m[4]) : escapeHtml(note);
@@ -16772,18 +16779,22 @@
         if (oku === 'い') return 'かくけさ'.indexOf(t[at] || '') >= 0;          // an adjective: 潔く, 潔かった
         return !!TUTOR_ROW[oku] && TUTOR_ROW[oku].indexOf(t[at] || '') >= 0;
     }
+    // a name on a button: a line may end before a 〜, at ／ and before という, never behind a 〜 or inside （よ）う (the rest the styles see to: .tt-chip)
+    function tutorChip(x) { return escapeHtml(x).replace(/）(?=う)/g, '）\u2060').replace(/(.)(?=ではない|とし(?=ない)|ともしない|いけない|さしつかえ|なんだろう|いられない|いただけ)/g, '$1<wbr>').replace(/とい(?=[うえっ])/g, '<wbr>と\u2060い').replace(/／(?=.)/g, '／<wbr>').replace(/[〜～](?=[^／])/g, function(c, i) { return (i ? '<wbr>' : '') + c + '\u2060'; }); }
     function tutorFuriApply(root) {
         if (!root) return;
         var no = function(el) { return !!(el.closest && el.closest('.tt-nofuri, .tt-reading u, .question-header, .feedback, .explain-title, .explain-sub, .mx-k, .gx-key, .ka-top, .ka-l, .ka-cl, .ka-asm, .ka-nx, .tt-rk, .ka-tr, .practice-btn, .check-btn, .reset-btn')); };          // (not on the screen's labels)
+        if (tutorFuriOn) root.querySelectorAll('.tt-r0').forEach(function(sp) { if (sp.ttRb) sp.replaceWith(sp.ttRb); });          // (taken off with the switch: the same again)
         root.querySelectorAll('ruby').forEach(function(rb) {
             if (!rb.classList.contains('tt-rb') && rb.closest('.reading-box')) return;          // (a text's own ふりがな stays)
             var base = ''; rb.childNodes.forEach(function(n) { if (!(n.nodeName === 'RT' || n.nodeName === 'RP')) base += n.textContent; });
             if (rb.classList.contains('tt-rb') && tutorFuriOn && !no(rb)) return;
+            if (!tutorFuriOn && !no(rb) && (rb.ttSrc || !rb.classList.contains('tt-rb'))) { var s0 = document.createElement('span'); s0.className = 'tt-r0'; s0.textContent = base; rb.replaceWith(s0); s0.ttRb = rb; return; }
             if (tutorFuriOn && !no(rb)) {          // (printed over the kanji only: the word goes on in the kana after it, 起(お)こる)
                 var nx = rb.nextSibling && rb.nextSibling.nodeType === 3 ? (/^[ぁ-ゖ]+/.exec(rb.nextSibling.data) || [''])[0] : '', forms = [base];
                 for (var q = nx.length; q >= 1; q--) forms.push(base + nx.slice(0, q));
                 var me = rb.nextSibling ? tutorRdMap()[base] : null; if (me && nx) me.s.forEach(function(x) { if (tutorOku(x[0], nx, 0)) forms.push(x[2]); });          // and the word it is a form of (使わな: 使う)
-                if (tutorHard(base.replace(/[ぁ-ゖ]+$/, ''), forms)) { rb.classList.add('tt-rb'); return; }
+                if (tutorHard(base.replace(/[ぁ-ゖ]+$/, ''), forms)) { rb.classList.add('tt-rb'); rb.ttSrc = 1; return; }
             }
             rb.parentNode.replaceChild(document.createTextNode(base), rb);
         });
@@ -17184,7 +17195,7 @@
             var n = 0; shuffleInPlace(tutorBankRows(d[0]).slice()).forEach(function(x) {
                 if (n >= 6) return; for (var k = 3; k <= 5; k++) { var e = mixEntry(x[k]); if (!e || e.i !== d[1].i) continue;
                     var id = gidxBankKey(d[0], 'f', x), h = function(y) { return gidxFuri(gidxRuby(y), x[7]); }; n++;
-                    put('f' + id, d[2], h(x[1]).replace(/（　　）/, '<span class="tt-blank">（　　）</span>'), h(x[1].replace('（　　）', '<b>' + x[2] + '</b>')), x[2], x[k], gidxWhy && gidxWhy.f ? (gidxWhy.f[id] || [])[k - 3] : ''); break; }
+                    put('f' + id, d[2], gidxFuriGap(x[1], x[2], x[7], '<span class="tt-blank">（　　）</span>'), h(x[1].replace('（　　）', '<b>' + x[2] + '</b>')), x[2], x[k], gidxWhy && gidxWhy.f ? (gidxWhy.f[id] || [])[k - 3] : ''); break; }
             });
         });
         else {
@@ -17742,7 +17753,7 @@
             else if (fmt === 'q') X.q = findQuestion(shuffleInPlace((tutorGIndex()[t.p] || []).filter(function(id) { return t.src.every(function(s) { return s.id !== id; }); }))[0]);
             else if (fmt === 'pair') {
                 var PP = tutorPairPat(t), ra = shuffleInPlace(tutorBankRows(PP.e))[0], rb = shuffleInPlace(tutorBankRows(PP.o))[0];
-                var gap = function(x) { return gidxFuri(gidxRuby(x[1]), x[7]).replace(/（　　）/, '<span class="tt-blank">（　　）</span>'); }, fill = function(x) { return gidxFuri(gidxRuby(x[1].replace('（　　）', '<b>' + x[2] + '</b>')), x[7]); };
+                var gap = function(x) { return gidxFuriGap(x[1], x[2], x[7], '<span class="tt-blank">（　　）</span>'); }, fill = function(x) { return gidxFuri(gidxRuby(x[1].replace('（　　）', '<b>' + x[2] + '</b>')), x[7]); };
                 X.pair = { a: PP.e.n, b: PP.o.n, rows: shuffleInPlace([{ s: { gap: gap(ra), html: fill(ra) }, ans: 'a' }, { s: { gap: gap(rb), html: fill(rb) }, ans: 'b' }]), ea: PP.e, eb: PP.o };
             }
             else if (fmt === 'err') {
@@ -17819,7 +17830,7 @@
             var P2 = X.pair; X.dir = P2.rows.length > 1 ? '（　）に入るのはどちらですか。それぞれ選んでから「解答する」を押してください。' : '（　）に入るのはどちらですか。';
             body = '<div class="tt-pair">' + P2.rows.map(function(r, k) {
                 return '<div class="tt-prow" data-r="' + k + '"><div class="sentence-text">' + (P2.rows.length > 1 ? '<span class="tt-pn">' + CIRCLED[k] + '</span>' : '') + r.s.gap + '</div>' +
-                    '<div class="tt-pick"><button class="tt-chip" data-v="a">' + escapeHtml(r.oa || P2.a) + '</button><button class="tt-chip" data-v="b">' + escapeHtml(r.ob || P2.b) + '</button></div></div>';
+                    '<div class="tt-pick"><button class="tt-chip" data-v="a">' + tutorChip(r.oa || P2.a) + '</button><button class="tt-chip" data-v="b">' + tutorChip(r.ob || P2.b) + '</button></div></div>';
             }).join('') + '<div class="btn-group"><button class="check-btn" id="tt-check" disabled>解答する</button></div></div>';
         } else if (X.err) {          // 誤用: four underlined parts, one of them wrong; then what should be there
             var E2 = X.err, all = E2.segs || [{ w: E2.wrong, side: 2 }].concat(tutorOtherSegs(E2.before, E2.after) || []);          // (segs: drawn before, its answer taken back)
@@ -17841,7 +17852,7 @@
         var head = headF(), noRd = X.fmt === 'read' || (X.q && (X.q.type === 'Kanji Reading'));
         var box = tutorBox('<div class="question-card tt-q' + (X.fmt === 'read' ? ' tt-nofuri' : noRd ? ' tt-reading' : '') + '">' + head + body + '<div class="feedback" id="tt-fb"></div><div id="tt-ex"></div></div>', tutorFoot('tt-go', '次へ', 0, 0, true));
         if (X.read) tutorRShow(box, X);
-        var go = box.querySelector('.tt-go'), done = false, picks = [null, null], pickF = -1;          // picks: 使い分け, pickF: 誤用, what you put there
+        var go = box.querySelector('.tt-go'), done = false, picks = (X.pair ? X.pair.rows : [0, 0]).map(function() { return null; }), pickF = -1;          // picks: 使い分け, pickF: 誤用, what you put there
         var finish = function(ok, pickK) {
             done = true; vibrateFor(ok);
             tutorAnsBegin(t, X, X.comp ? X.userSlots.slice() : null);
@@ -17869,10 +17880,11 @@
             if (X.read) h = tutorRExplain(t, X, ok, pickK, foot);
             else if (X.comp) h = gidxExplain(X.comp, ok, -1, (X.userSlots || []).map(function(f) { return X.comp.order[f]; }), foot);
             else if (X.pair) {
-                var P3 = X.pair, nameOf = function(a, r) { return a === 'a' ? r.oa || P3.a : r.ob || P3.b; };
-                h = kaCard(kaTop(ok) + '<div class="ka-prs">' + P3.rows.map(function(r, k) { return '<div class="ka-pr"><span class="ka-n">' + (P3.rows.length > 1 ? CIRCLED[k] : '') + '</span><b class="ka-a s gx-ext">' + escapeHtml(nameOf(r.ans, r)) + '</b>' + (ok || picks[k] === r.ans ? '' : '<span class="ka-prm">あなたの答え：' + escapeHtml(nameOf(picks[k], r)) + '</span>') + '<div class="ka-full gx-ext">' + r.s.html + (r.note ? '<div class="ka-ox">' + escapeHtml(mixNote(r)) + '</div>' : '') + '</div></div>'; }).join('') + '</div>' +
-                    (X.co ? self + kaPart('組み合わせ', collOf(t) ? '<div class="tt-cl">' + collOf(t) + '</div>' : '') + foot : kaPart('使い分け', P3.ea ? [P3.ea, P3.eb].map(function(pe) { return '<div class="ka-two"><b class="ka-pn">' + escapeHtml(pe.n).replace(/／/g, '／<wbr>') + '</b><div class="gx-ext">' + escapeHtml(pe.j) + (tutorKr() ? kaKo(pe.k) : '') + '</div>' + (pe.sn ? '<div class="ka-gai">' + escapeHtml(pe.sn) + '</div>' : '') + '</div>'; }).join('')
-                        : [P3.a, P3.b].map(function(x) { var d = tutorDef(x); return d ? '<div class="ka-two"><b class="ka-pn">' + escapeHtml(x) + '</b><div class="gx-ext">' + escapeHtml(d.jp) + (tutorKr() ? kaKo(d.kr) : '') + '</div></div>' : ''; }).join('')) + foot));
+                var P3 = X.pair, nameOf = function(a, r) { return a === 'a' ? r.oa || P3.a : r.ob || P3.b; }, prSaid = {};          // prSaid: whose Korean stands beside it already
+                var prKo = function(r) { if (!tutorKr()) return ''; var a = r.ans, e = a === 'a' ? P3.ea : P3.eb, k = e ? e.k : tutorKoWord(nameOf(a, r)) || tutorKoWord(a === 'a' ? P3.a : P3.b); if (k) prSaid[a] = 1; return k ? ' <span class="explain-kr ka-prk" lang="ko">' + escapeHtml(k) + '</span>' : ''; };
+                h = kaCard(kaTop(ok) + '<div class="ka-prs">' + P3.rows.map(function(r, k) { return '<div class="ka-pr"><span class="ka-n">' + (P3.rows.length > 1 ? CIRCLED[k] : '') + '</span><div class="ka-prw"><b class="ka-a s gx-ext">' + escapeHtml(nameOf(r.ans, r)) + '</b>' + prKo(r) + '</div>' + (ok || picks[k] === r.ans ? '' : '<span class="ka-prm">あなたの答え：' + escapeHtml(nameOf(picks[k], r)) + '</span>') + '<div class="ka-full gx-ext">' + r.s.html + (r.note ? '<div class="ka-ox">' + escapeHtml(mixNote(r)) + '</div>' : '') + '</div></div>'; }).join('') + '</div>' +
+                    (X.co ? self + kaPart('組み合わせ', collOf(t) ? '<div class="tt-cl">' + collOf(t) + '</div>' : '') + foot : kaPart('使い分け', P3.ea ? [P3.ea, P3.eb].map(function(pe, pi) { return '<div class="ka-two"><b class="ka-pn">' + escapeHtml(pe.n).replace(/／/g, '／<wbr>') + '</b><div class="gx-ext">' + escapeHtml(pe.j) + (tutorKr() && !prSaid['ab'[pi]] ? kaKo(pe.k) : '') + '</div>' + (pe.sn ? '<div class="ka-gai">' + escapeHtml(pe.sn) + '</div>' : '') + '</div>'; }).join('')
+                        : [P3.a, P3.b].map(function(x, pi) { var d = tutorDef(x); return d ? '<div class="ka-two"><b class="ka-pn">' + escapeHtml(x) + '</b><div class="gx-ext">' + escapeHtml(d.jp) + (tutorKr() && !prSaid['ab'[pi]] ? kaKo(d.kr) : '') + '</div></div>' : ''; }).join('')) + foot));
             } else if (X.err) {
                 var E3 = X.err, note = E3.why || (E3.ex && E3.ex.opts ? plainWord(E3.ex.opts[E3.wi] || '') : ''), ri = E3.fix.indexOf(E3.right);
                 h = kaCard(kaTop(ok) + kaSen(escapeHtml(E3.before) + kaFill(escapeHtml(E3.right)) + escapeHtml(E3.after)) +
@@ -20993,17 +21005,33 @@
     // in the order of the text's kanji words, "よみ" for the rest of a run of kanji and "2よみ" for its next two kanji.
     // html is text with <b> tags; a reading never reaches across a tag.
     var GIDX_KANJI = /[㐀-䶿一-鿿豈-﫿々〆]/;
+    // the reading of a run of kanji that a tag cuts (身勝手|以外: みがっていがい), for each part; null when it cannot be told
+    function gidxFuriCut(w, rd, cut) {
+        var P = [0].concat(cut).map(function(c, q) { return w.slice(c, cut[q]); }), M = tutorRdMap(), a, b, r;
+        if (P.length === 2) for (a = 0; a < 2; a++) { r = P[a].length > 1 && M[P[a]] && M[P[a]].r; if (r && rd.length > r.length && (a ? rd.slice(-r.length) : rd.slice(0, r.length)) === r) return a ? [rd.slice(0, -r.length), r] : [r, rd.slice(r.length)]; }
+        b = kanjiSplitGuess(w, rd); if (!b || b.length !== w.length) return null;
+        return P.map(function(x, q) { var c = q ? cut[q - 1] : 0; return b.slice(c, c + x.length).map(function(y) { return y[1]; }).join(''); });
+    }
+    // a sentence of the bank with its blank (html: what stands there): read with the answer in it, which is then taken out with its readings
+    function gidxFuriGap(s, ans, fu, html) { return gidxFuri(gidxRuby(String(s).replace('（　　）', '\u0002<b>' + ans + '</b>\u0003')), fu).replace(/\u0002[\s\S]*?\u0003/, html); }
     function gidxFuri(html, fu) {
         if (!fu) return html;
-        var toks = String(fu).split(' '), ti = 0, out = '', i = 0, n = html.length;
-        while (i < n) {
-            var ch = html[i];
-            if (ch === '<') { var j = html.indexOf('>', i); if (j < 0) j = n - 1; out += html.slice(i, j + 1); i = j + 1; continue; }
-            if (ti >= toks.length || !GIDX_KANJI.test(ch)) { out += ch; i++; continue; }
-            var t = toks[ti++], m = /^(\d)(.+)$/.exec(t), need = m ? +m[1] : 99, s = i;
-            while (i < n && i - s < need && GIDX_KANJI.test(html[i])) i++;
-            out += '<ruby>' + html.slice(s, i) + '<rt>' + (m ? m[2] : t) + '</rt></ruby>';
+        // (the text without its tags first: a run of kanji can go on behind one, 身勝手<b>以外</b>, and has one reading)
+        var toks = String(fu).split(' '), ti = 0, out = '', at = [], i, j, n = html.length, R = {}, t, m, need, s, w, cut, sp;
+        for (i = 0; i < n; i++) { if (html[i] === '<') { j = html.indexOf('>', i); i = j < 0 ? n : j; } else if (html[i] !== '\u0002' && html[i] !== '\u0003') at.push(i); }
+        var runs = function(apart) { ti = 0; R = {};          // (apart: a few rows have a reading for each part, 行為<b>以外</b>: こうい いがい. Then one more reading than runs)
+        for (i = 0; i < at.length && ti < toks.length;) {
+            if (!GIDX_KANJI.test(html[at[i]])) { i++; continue; }
+            t = toks[ti++]; m = /^(\d)(.+)$/.exec(t); need = m ? +m[1] : 99; if (m) t = m[2]; s = i;
+            while (i < at.length && i - s < need && GIDX_KANJI.test(html[at[i]]) && !(apart && i > s && at[i] !== at[i - 1] + 1)) i++;
+            w = at.slice(s, i).map(function(k) { return html[k]; }).join(''); cut = [];          // cut: where a tag stands in it
+            for (j = s + 1; j < i; j++) if (at[j] !== at[j - 1] + 1) cut.push(j - s);
+            if (!cut.length) { R[at[s]] = [i - s, t]; continue; }
+            sp = gidxFuriCut(w, t, cut); if (sp) [0].concat(cut).forEach(function(c, q) { if (sp[q]) R[at[s + c]] = [(cut[q] || i - s) - c, sp[q]]; });
         }
+        return ti === toks.length; };
+        if (!runs(false)) runs(true);
+        for (i = 0; i < n;) { if (R[i]) { out += '<ruby>' + html.substr(i, R[i][0]) + '<rt>' + R[i][1] + '</rt></ruby>'; i += R[i][0]; } else out += html[i++]; }
         return out;
     }
     // the whole sentence in the 解説 and what goes on the card's first line for it: 読む and 한국어 (when it has a gloss, which opens under it;
@@ -23599,7 +23627,7 @@
     // page cures it either way, so the message comes with 再読み込み. On a list page it stands in the title line, where
     // the page's own blue words are; in a card or a sheet, under the message. `back` names the screen to return to
     // (tab/sub of openSub), so that the reload ends where it was pressed.
-    var appUpdatedHere = false;
+    var appUpdatedHere = false, renewedBack = null;
     var RELOAD_ICON = '<svg class="rl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>';
     function reloadActHtml(back) { return '<button type="button" class="pg-act" data-reload="' + (back || '') + '">' + RELOAD_ICON + '再読み込み</button>'; }
     function loadFailText(msg) { return appUpdatedHere ? 'アプリが新しくなりました。再読み込みすると表示されます。' : msg; }
@@ -23616,6 +23644,7 @@
         var back = null; try { back = sessionStorage.getItem('mogiReopen'); sessionStorage.removeItem('mogiReopen'); } catch (e) {}
         if (!back) return;
         var p = back.split('/'); try { openSub(p[0], p[1]); } catch (e) {}
+        if (renewedBack) renewedBack();
     }
 
     // When the app is served from a website (not opened as a local file), link the manifest and
@@ -23634,6 +23663,68 @@
                 navigator.serviceWorker.register('sw.js').catch(function() { /* no sw.js next to the page: fine */ });
             });
         }
+    })();
+
+    // ---------- A new version comes by itself (README: A new version) ----------
+    // An app on a home screen stays open behind the others for days, and the page in it stays the version it was opened with. So each time it is looked at
+    // again, when it is put away, and every five minutes, the site's page is asked which files it is made of now. When they are others, the changed ones are
+    // fetched, and then the page opens itself again on the same screen: never while something is being done (calm), at once when the app has just been
+    // opened or put away, otherwise when nothing has been touched for twenty seconds.
+    (function() {
+        if (!/^https?:$/.test(location.protocol)) return;
+        var R = window.RealDate || Date, NAME = /(?:src|href)="([\w-]+\.[0-9a-f]{8}\.(?:js|css))"/g;
+        var OWN = {}, fresh = null, asking = false, last = 0, tries = 0, back = 0, touched = R.now(), away = 0;
+        document.querySelectorAll('script[src], link[rel="stylesheet"]').forEach(function(x) { OWN[(x.getAttribute('src') || x.getAttribute('href') || '').split('/').pop()] = 1; });
+        function ask() {
+            if (asking || fresh || navigator.onLine === false) return;
+            asking = true; last = R.now();
+            fetch(location.pathname, { cache: 'no-cache' }).then(function(r) { return r.ok ? r.text() : ''; }).then(function(t) {
+                var L = [], m; NAME.lastIndex = 0; while ((m = NAME.exec(t))) if (!OWN[m[1]] && L.indexOf(m[1]) < 0) L.push(m[1]);
+                if (!L.length) { tries = 0; return; }
+                if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(function(g) { if (g) g.update(); }).catch(function() {});
+                // (for some minutes the site can name files that it does not have yet: then once more a little later)
+                return Promise.all(L.map(function(f) { return fetch(f).then(function(r) { if (!r.ok) throw f; return r.blob(); }); })).then(function() { fresh = L.join(); tries = 0; look(); },
+                    function() { if (++tries < 12) setTimeout(ask, 20000); });
+            }).catch(function() {}).then(function() { asking = false; });
+        }
+        // the screen that can be opened again as it is: a list, or the garden; '' while anything else is open, played, typed or saved
+        function place() {
+            var b = document.body, tab = navActiveTab(), d = navDepth(), g = gardenOpen(), path = !!(window.MogiStudyPath && MogiStudyPath.isOpen()), c = window.mogiCloud, el = document.activeElement;
+            if (welcomeView.style.display !== 'none' || tab === 'settings' || b.classList.contains('in-quiz') || b.classList.contains('gx-quiz-on') || studyMediaPlaying() || (c && c.state === 'saving')) return null;
+            if (d !== (tab !== 'home' ? 1 : 0) + (path ? 1 : 0) + (g ? 1 : 0)) return null;
+            if (path && !quizContainer.querySelector('.sp-tab')) return null;
+            if (el && /^(?:INPUT|TEXTAREA|SELECT)$/.test(el.nodeName)) return null;
+            if ([].some.call(document.querySelectorAll('input, textarea'), function(x) { return x.offsetParent && !/^(?:checkbox|radio|range|hidden|button|file)$/.test(x.type) && x.value !== x.defaultValue; })) return null;
+            return { t: tab, s: tab === 'learn' ? currentReviewSub : tab === 'records' ? currentRecordsSub : tab === 'words' ? 'list' : '', y: window.scrollY, p: path ? MogiStudyPath.tabNow() : '', g: g ? 1 : 0 };
+        }
+        function look() {
+            if (!fresh) return;
+            var n = R.now(), since = n - back, still = n - touched, P;
+            if (document.hidden ? n - away < 3000 : since < 20000 ? still < 1200 : still < 20000 || gardenOpen()) return;
+            P = place(); if (!P) return;
+            try {          // (not again and again for the same files, should the site go on giving the old page)
+                var was = JSON.parse(sessionStorage.getItem('mogiRenewed') || 'null'), k = was && was.f === fresh && n - was.at < 1800000 ? was.k + 1 : 1; if (k > 2) { fresh = null; return; }
+                P.f = fresh; P.k = k; P.at = n; P.say = 1; sessionStorage.setItem('mogiRenewed', JSON.stringify(P)); sessionStorage.setItem('mogiReopen', P.t + '/' + P.s);
+            } catch (e) { return; }
+            fresh = null; location.reload();
+        }
+        ['pointerdown', 'touchstart', 'wheel', 'keydown', 'scroll'].forEach(function(e) { window.addEventListener(e, function() { touched = R.now(); }, { capture: true, passive: true }); });
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) { away = R.now(); [3200, 6500, 12000, 25000].forEach(function(ms) { setTimeout(function() { if (document.hidden) look(); }, ms); }); if (R.now() - last > 60000) ask(); }
+            else { back = R.now(); touched = back - 1000; if (fresh) look(); else if (R.now() - last > 10000) { tries = 0; ask(); } }
+        });
+        window.addEventListener('load', function() { setTimeout(ask, 15000); });
+        setInterval(look, 1500); setInterval(function() { if (!document.hidden) ask(); }, 300000);
+        // after it: the page of 合格への道 or the garden opened again, and where the list stood
+        renewedBack = function() {
+            var P = null; try { P = JSON.parse(sessionStorage.getItem('mogiRenewed') || 'null'); if (P && P.say) { var Q = Object.assign({}, P); delete Q.say; sessionStorage.setItem('mogiRenewed', JSON.stringify(Q)); } } catch (e) {}
+            if (!P || !P.say) return;
+            if (P.p && window.MogiStudyPath) try { MogiStudyPath.page(P.p); } catch (e) {}
+            if (P.y) [0, 250, 800].forEach(function(ms) { setTimeout(function() { if (R.now() - touched > ms) window.scrollTo(0, P.y); }, ms); });
+            var garden = function(n) { if (!P.g || gardenOpen() || R.now() - touched < 400) return; if (gdEngine()) openGarden(); else if (n) setTimeout(function() { garden(n - 1); }, 300); }; garden(40);
+            var say = function() { showToast('アプリが新しくなりました', 3000); };
+            if (document.hidden) document.addEventListener('visibilitychange', function f() { if (document.hidden) return; document.removeEventListener('visibilitychange', f); setTimeout(say, 500); }); else setTimeout(say, 500);
+        };
     })();
 
     // ---------- Book and deck labels in Japanese ----------

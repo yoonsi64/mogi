@@ -4596,6 +4596,7 @@ html.no-furigana .tutor.tt-furi-on rt { display: revert; }       /* the チュ�
 .tt-prow .sentence-text { font-size: 1.05rem; line-height: 1.9; }
 .tt-pn { margin-right: 4px; font-weight: bold; color: var(--text-sub); }
 .tt-pick { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.tt-prow .tt-pick { align-items: stretch; } .tt-chip { word-break: auto-phrase; text-wrap: balance; line-height: 1.5; }
 .tt-chip { flex: 1; min-width: 40%; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: 4px; background: var(--bg-paper); color: var(--text-main); font: inherit; font-size: 1rem; cursor: pointer; }
 .tt-chip.on { border-color: var(--active-blue); color: var(--active-blue); background: var(--accent-soft); font-weight: bold; }
 .tt-chip.right { border-color: var(--correct-color); color: var(--correct-color); background: rgba(0, 128, 0, 0.07); font-weight: bold; }
@@ -5238,6 +5239,8 @@ html.dark .ka::before { background-image: var(--ka-mat-d); } .ka-bare::before { 
 /* チューター */
 .ka-nx { padding: 10px 0 8px; border-top: 1px solid var(--kei); font-size: .82rem; line-height: 1.7; color: var(--text-sub); }
 .ka-pr { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 2px 11px; padding: 4px 0 11px; } .ka-pr + .ka-pr { padding-top: 11px; border-top: 1px solid var(--kei); } .ka-pr .ka-full { grid-column: 2 / -1; font-size: .97rem; } .ka-prm { font-family: var(--sans); font-size: .78rem; color: var(--shu); }
+.ka-prw { min-width: 0; } .ka .ka-prk { display: inline; margin-left: .45em; font-size: .92rem; word-break: keep-all; }          /* 使い分け: the Korean to the right of the word */
+.ka-prw + .ka-prm { grid-column: 2 / -1; } .ka-pr .ka-ox, .ka-pr .ka-full { word-break: auto-phrase; text-wrap: pretty; }
 .ka-two + .ka-two { margin-top: 10px; } .ka .tt-cx { margin: 0; }
 .ka .rat-say { margin: -6px 0; }
 #quiz-container .ka + .reading-speed { margin-top: 16px; }

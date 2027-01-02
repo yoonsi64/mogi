@@ -2092,5 +2092,5 @@ window.MogiStudyPath = (function() {
         gramLoad(function() { gidxLoad(function(f) { if (f) lx.fail = 1; again(); }); });
     }
 
-    return { home: home, day: day, levels: levels, isOpen: isOpen, close: function() { returnHome(); }, left: left, opened: opened, result: result, devList: devList };
+    return { home: home, page: page, tabNow: function() { return tab; }, day: day, levels: levels, isOpen: isOpen, close: function() { returnHome(); }, left: left, opened: opened, result: result, devList: devList };
 })();
