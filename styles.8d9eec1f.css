@@ -2053,7 +2053,7 @@
         .cs-box { width: min(100%, 560px); max-height: 82vh; overflow-y: auto; background: var(--surface); border-radius: 4px 4px 0 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 20px rgba(0,0,0,0.2); }
         .cs-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
         .cs-head .cs-book { flex: 1; min-width: 0; font-size: 0.8rem; color: var(--text-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .cs-head .cs-close { position: static; }
+        .cs-head .cs-close { position: relative; inset: auto; }
         .cs-inks { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
         .cs-inks button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; min-height: 36px; border: 1px solid var(--border-light); border-radius: 4px; background: var(--surface); color: var(--text-main); font-size: 0.82rem; cursor: pointer; }
         .cs-inks button i { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); }
@@ -4260,6 +4260,11 @@ button.gx-simrow { cursor: pointer; }
 .gx-sheet-box { width: 100%; max-width: 640px; max-height: 82vh; display: flex; flex-direction: column; background: var(--bg-paper); color: var(--text-main); border-radius: 4px 4px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.25); }
 .gx-sheet-box:focus { outline: none; }
 .gx-sheet-box { position: relative; padding-top: 24px; } .gx-sheet-box::before { content: ''; position: absolute; left: 50%; top: 9px; width: 38px; height: 4px; margin-left: -19px; border-radius: 2px; background: var(--border-light); }          /* (to be pulled down by, as the menus are) */
+/* the other sheets that can be pulled down (sheetPull): the same grip */
+.blank-popup, .definition-popup { padding-top: 26px; overscroll-behavior: contain; } .cs-box { position: relative; padding-top: 24px; } .mk-grid-sheet { position: relative; padding-top: 28px; } .dict-panel-head { padding-top: 18px; }
+.cs-box, .mk-grid-sheet, .score-box, .jy-sb, .sg-sb { overscroll-behavior: contain; }
+.blank-popup::before, .definition-popup::before, .dict-panel::before, .cs-box::before, .mk-grid-sheet::before, .jy-sheet::before, .sg-sheet::before { content: ''; position: absolute; z-index: 2; left: 50%; top: 9px; width: 38px; height: 4px; margin-left: -19px; border-radius: 2px; background: var(--border-light); pointer-events: none; }
+.popup-header, .dict-panel-head, .mk-grid-head, .cs-head, .jy-sh, .sg-sh { touch-action: none; }
 .gx-sheet-head { touch-action: none; } .gx-sheet-body { overscroll-behavior: contain; }
 .gx-sheet-head { display: flex; align-items: flex-start; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border-light); }
 .gx-sheet-x { flex: none; width: 40px; height: 40px; margin: -6px -8px 0 0; border: none; background: none; color: var(--text-sub); font-size: 1.5rem; line-height: 1; cursor: pointer; }

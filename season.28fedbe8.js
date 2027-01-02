@@ -173,7 +173,7 @@ window.MogiSeason = (function() {
     }
     function sheet(h, title) {          // the 解説 over the lower part of the screen
         var s = $('.sg-sheet'), was = !s.hidden; s.hidden = !h; var top = /class="ka-top"/.test(h); s.classList.toggle('sg-kt', top); s.innerHTML = h ? (top ? '' : '<div class="sg-sh"><b>' + (title || '解説') + '</b></div>') + '<button class="flash-close sg-sx" aria-label="解説を閉じる"></button><div class="sg-sb">' + h + '</div>' : '';
-        if (h) { $('.sg-sx').addEventListener('click', function() { sheet(''); }); splitGroupRubyIn(s); } if (was !== !!h && isOn()) syncNavHistory();
+        if (h) { $('.sg-sx').addEventListener('click', function() { sheet(''); }); splitGroupRubyIn(s); sheetPull(s, function() { sheet(''); }, { stay: 1 }); } if (was !== !!h && isOn()) syncNavHistory();
     }
     function after(why, next, label) { foot((explainOn() && why ? [['解説', function() { sheet(why()); }, 'sub']] : []).concat([[label || '次へ', next]])); }
 

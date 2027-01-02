@@ -3223,7 +3223,7 @@
             }).join('') + '</div>' +
             '<button type="button" class="cs-reset"' + (own ? '' : ' disabled') + '>元に戻す</button></div>';
         v.classList.add('active');
-        v.querySelector('.cs-close').addEventListener('click', closeCoverSheet);
+        v.querySelector('.cs-close').addEventListener('click', closeCoverSheet); sheetPull(v.querySelector('.cs-box'), closeCoverSheet, { stay: 1, dim: v, alpha: 0.35 });
         v.querySelectorAll('.cs-inks button').forEach(function(b) { b.addEventListener('click', function() { libCvInk = b.dataset.ink; libCoverSheet(id); }); });
         v.querySelectorAll('.cs-pat').forEach(function(b) {
             b.addEventListener('click', function() {
@@ -6530,6 +6530,7 @@
             });
             document.body.appendChild(dim);
             document.body.appendChild(panel);
+            sheetPull(panel, closeDictionaryPanel, { stay: 1, dim: dim, fade: 1 });          // (by its head: the page of the dictionary keeps its touches)
         }
         panel.querySelector('.dict-panel-title').textContent = title;
         panel.querySelector('.dict-panel-open').href = url;
@@ -18525,6 +18526,7 @@
         });
         document.getElementById('mk-finish').addEventListener('click', function() { closeMockGrid(); mockConfirmFinish(); });
         document.getElementById('mk-grid').classList.add('active');
+        sheetPull(document.getElementById('mk-grid-sheet'), closeMockGrid, { stay: 1, dim: document.getElementById('mk-grid'), alpha: 0.35 });
     }
     function closeMockGrid() { var g = document.getElementById('mk-grid'); if (g) g.classList.remove('active'); }
     function mockConfirmFinish() {
@@ -22795,29 +22797,44 @@
     function gidxSheetKey(ev) { if (ev.key === 'Escape') gidxSheetClose(); }
     // A sheet at the bottom of the screen that can be pulled down to close it, as the menus can (pickOpen): it follows the finger, the page behind grows
     // lighter with it, and it goes when let go far enough or fast enough; else it springs back. What scrolls in it scrolls first: only from its top does a
-    // pull take the sheet along
-    function sheetPull(s, box, body, close) {
-        var x0 = 0, y0 = 0, dy = 0, pull = 0, way = [];          // way: where the finger was, for its speed when it lets go
+    // pull take the sheet along. o: { dim: the dark behind it, alpha: how dark (when the dim is a background), fade: the dim goes by its opacity,
+    // stay: the sheet is not thrown away but put aside by a class (its inline styles are taken off again) }
+    function sheetPull(box, close, o) {
+        if (box.sheetPulls) return; box.sheetPulls = 1; o = o || {};
+        var x0 = 0, y0 = 0, dy = 0, pull = 2, way = [], dim = o.dim;          // way: where the finger was, for its speed when it lets go
+        var scrolled = function(t) { for (; t && t.nodeType === 1; t = t.parentNode) { if (t.scrollTop > 0) return true; if (t === box) return false; } return false; };
+        var shade = function(f) { if (!dim) return; if (o.fade) dim.style.opacity = f; else dim.style.backgroundColor = 'rgba(0,0,0,' + ((o.alpha || 0.45) * f).toFixed(3) + ')'; };
+        var move = function(how) { box.style.transition = how ? 'transform ' + how : 'none'; if (dim) dim.style.transition = how ? (o.fade ? 'opacity' : 'background-color') + ' .24s' : 'none'; };
+        var clear = function(all) { [box, dim].forEach(function(x) { if (x) ['transition', 'transform', 'backgroundColor', 'opacity', 'pointerEvents'].concat(all ? ['animation'] : []).forEach(function(k) { x.style[k] = ''; }); }); };
         box.addEventListener('touchstart', function(e) { if (e.touches.length > 1) { let_(true); pull = 2; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dy = pull = 0; way = [[Date.now(), 0]]; }, { passive: true });
         box.addEventListener('touchmove', function(e) {
             dy = e.touches[0].clientY - y0; var dx = e.touches[0].clientX - x0;
-            if (!pull && (dy || dx)) pull = dy > 0 && dy >= Math.abs(dx) && !(body.contains(e.target) && body.scrollTop > 0) ? 1 : 2;          // 2: the text itself is being scrolled
+            if (!pull && (dy || dx)) { pull = dy > 0 && dy >= Math.abs(dx) && !scrolled(e.target) ? 1 : 2; if (pull === 1) box.style.animation = 'none'; }          // 2: the text itself is being scrolled
             if (pull !== 1) return;
             if (e.cancelable) e.preventDefault();
             way.push([Date.now(), dy]);
-            var y = Math.max(0, dy); box.style.transition = s.style.transition = 'none'; box.style.transform = 'translateY(' + y + 'px)'; s.style.backgroundColor = 'rgba(0,0,0,' + (0.45 * (1 - Math.min(1, y / (box.offsetHeight || 1)))).toFixed(3) + ')';
+            var y = Math.max(0, dy); move(''); box.style.transform = 'translateY(' + y + 'px)'; shade(1 - Math.min(1, y / (box.offsetHeight || 1)));
         }, { passive: false });
         var let_ = function(back) {
             if (pull !== 1) return;
-            pull = 0; var now = Date.now(), w = way.filter(function(x) { return now - x[0] < 130; })[0] || [now - 130, dy], go = back !== true && (dy > 90 || dy > 24 && (dy - w[1]) / Math.max(16, now - w[0]) > 0.3), still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (go && still) { close(); return; }
-            box.style.transition = 'transform .24s cubic-bezier(.2, .8, .3, 1)'; s.style.transition = 'background-color .24s';
-            if (!go) { box.style.transform = s.style.backgroundColor = ''; return; }
-            s.style.pointerEvents = 'none'; box.style.transform = 'translateY(' + (box.offsetHeight + 40) + 'px)'; s.style.backgroundColor = 'rgba(0,0,0,0)';
-            setTimeout(function() { if (s.isConnected) close(); }, 230);
+            pull = 2; var now = Date.now(), w = way.filter(function(x) { return now - x[0] < 130; })[0] || [now - 130, dy], go = back !== true && (dy > 90 || dy > 24 && (dy - w[1]) / Math.max(16, now - w[0]) > 0.3), still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var end = function() { if (!box.isConnected) return; move(''); close(); if (o.stay) { void box.offsetHeight; clear(true); box.style.transition = 'none'; void box.offsetHeight; box.style.transition = ''; } };
+            if (go && still) { end(); return; }
+            move('.24s cubic-bezier(.2, .8, .3, 1)');
+            if (!go) { box.style.transform = 'translateY(0)'; shade(1); setTimeout(function() { if (pull !== 1 && box.style.pointerEvents !== 'none') { clear(); } }, 250); return; }
+            box.style.pointerEvents = 'none'; if (dim) dim.style.pointerEvents = 'none'; box.style.transform = 'translateY(' + (box.offsetHeight + 40) + 'px)'; shade(0);
+            setTimeout(end, 230);
         };
         box.addEventListener('touchend', function() { let_(); }); box.addEventListener('touchcancel', function() { let_(true); });
     }
+    // the sheets that are always in the page
+    (function() {
+        var $ = function(id) { return document.getElementById(id); };
+        sheetPull(definitionPopup, closePopup, { stay: 1 });
+        sheetPull(blankPopup, function() { blankPopup.classList.remove('active'); }, { stay: 1 });
+        sheetPull($('word-sheet'), closeWordSheet, { stay: 1, dim: $('word-sheet-dim'), fade: 1 });
+        sheetPull($('score-box'), closeScores, { stay: 1, dim: $('score-overlay'), alpha: 0.5 });
+    })();
     // the sheet itself, with what is in its head and body; the caller gets the element
     function gidxSheetBox(label, head, body) {
         gidxSheetClose();
@@ -22830,7 +22847,7 @@
         s.querySelector('.gx-sheet-x').addEventListener('click', gidxSheetClose);
         document.addEventListener('keydown', gidxSheetKey);
         var box = s.querySelector('.gx-sheet-box'); box.setAttribute('tabindex', '-1'); box.focus();
-        sheetPull(s, box, s.querySelector('.gx-sheet-body'), function() { if (document.getElementById('gx-sheet') === s) gidxSheetClose(); });
+        sheetPull(box, function() { if (document.getElementById('gx-sheet') === s) gidxSheetClose(); }, { dim: s, alpha: 0.45 });
         return s;
     }
     // one entry in the sheet; all: the entries of a point the book teaches together (〜に堪える／〜に堪えない), each a press away

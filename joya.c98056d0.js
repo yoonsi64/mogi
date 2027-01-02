@@ -280,7 +280,7 @@ window.MogiJoya = (function() {
     }
     function sheet(h, title) {          // the 解説 over the lower part of the screen
         var s = $('.jy-sheet'), was = !s.hidden; s.hidden = !h; var top = /class="ka-top"/.test(h); s.classList.toggle('jy-kt', top); s.innerHTML = h ? (top ? '' : '<div class="jy-sh"><b>' + (title || '解説') + '</b></div>') + '<button class="flash-close jy-sx" aria-label="解説を閉じる"></button><div class="jy-sb">' + h + '</div>' : '';
-        if (h) { $('.jy-sx').addEventListener('click', function() { sheet(''); }); splitGroupRubyIn(s); }
+        if (h) { $('.jy-sx').addEventListener('click', function() { sheet(''); }); splitGroupRubyIn(s); sheetPull(s, function() { sheet(''); }, { stay: 1 }); }
         if (was !== !!h && isOn()) syncNavHistory();
     }
     function enough(was) { G = null; put(ring('<p class="jy-lead">' + (was ? '試し撞きは済みました。' : 'よい音でした。') + '</p><p class="jy-lead2">百八つの本番は、あすの大晦日に。</p>') + badgeLine() + '<div class="jy-foot"><button class="jy-go">閉じる</button></div>'); $('.jy-n').textContent = ''; $('.jy-go').addEventListener('click', close); syncNavHistory(); }
