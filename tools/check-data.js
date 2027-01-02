@@ -22,7 +22,7 @@
 //     a Korean meaning wherever there is a Japanese one, no word twice
 //   - 君 without furigana after a word in kanji: a name must be in KUN_NAME (app.*.js), or the voice may say きみ for くん;
 //     any other word (主君, 今日君に) goes into KUN_NOT below
-// 漢検 questions (types starting with "Kanken") carry their explanation in q.note and are left out.
+// 漢検 questions (types starting with "Kanken") carry their explanation in q.note and their word in q.kkw; the rest is not asked of them.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const R = path.join(__dirname, '..');
 const file = p => { const f = fs.readdirSync(R).find(x => x.startsWith(p + '.') && x.endsWith('.js')); if (!f) throw new Error('no ' + p + '.*.js'); return path.join(R, f); };
@@ -37,7 +37,10 @@ const out = [];
 const bad = (q, msg) => out.push((name[q.lib] || q.lib) + ' ' + (q.label || q.id) + ' [' + q.id + ']: ' + msg);
 const fmt = require('./format.js'); let offStandard = 0;
 for (const q of Q) {
-  if (/^Kanken/.test(q.type)) continue;
+  if (/^Kanken/.test(q.type)) {          // (its word, whole, with reading, meaning and Korean: shown on the 解説)
+    const w = q.kkw, a = String(q.options[q.correct]); if (q.type !== 'Kanken Radical' && !(w && w.length === 4 && /^[ぁ-ゖー]+$/.test(w[1]) && w[2] && /[가-힣]/.test(w[3]) && (q.type === 'Kanken Reading' ? w[1] : w[0]).includes(a))) bad(q, 'a 漢検 question needs kkw [the whole word, its reading, meaning, Korean]');
+    continue;
+  }
   fmt.structure(q).forEach(m => bad(q, m));
   fmt.rules(q).forEach(c => { offStandard++; bad(q, c.path.join('.') + ' is not written to the standard (' + fmt.RULE_NAME[c.rule] + '): ' + JSON.stringify(c.old).slice(0, 60)); });
   if (!QD[q.id]) bad(q, 'no difficulty rating (Q_DIFF in meta.*.js)');

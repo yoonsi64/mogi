@@ -10338,7 +10338,7 @@
             var typed = userAnswers[q.id], okT = isAnswered && typed === q.options[0], kpOn = q.input === 'kanji' && !kpadKeyboard[q.id];
             var fbT = !isAnswered ? '' : '<div class="feedback ' + (okT ? 'correct' : 'incorrect') + '" id="feedback">' + (okT ? '正解！' : '不正解。正解は「' + q.options[0] + '」です。') + '</div>';
             // (the note begins 「偉大」の読みは「いだい」。: that is the answer already; what comes after it says of the kanji)
-            var noteP = String(q.note || '').split('<br>'), noteW = /^「([^」]*)」の(?:読み|書き)/.exec(plainWord(noteP[0])), noteT = isAnswered && q.note && explainOn() ? kaCard(kaTop(okT) + kaCmp({ w: q.options[0], side: noteW ? '← ' + escapeHtml(noteW[1]) : '' }, okT ? null : { w: escapeHtml(typed || '') }) + kaPart(noteW ? '漢字' : '', '<div class="gx-ext">' + (noteW ? noteP.slice(1) : noteP).join('<br>') + '</div>')) : '';
+            var noteP = String(q.note || '').split('<br>'), noteW = /^「([^」]*)」の(?:読み|書き)/.exec(plainWord(noteP[0])), noteT = isAnswered && q.note && explainOn() ? kaCard(kaTop(okT) + kaCmp({ w: q.options[0], side: noteW ? '← ' + escapeHtml(noteW[1]) : '' }, okT ? null : { w: escapeHtml(typed || '') }) + kaKkw(q) + kaPart(noteW ? '漢字' : '', '<div class="gx-ext">' + (noteW ? noteP.slice(1) : noteP).join('<br>') + '</div>'), 'ka-kk') : '';
             if (noteT) fbT = '';
             quizContainer.innerHTML = '<div class="question-card">' +
                 renderHeader(q, qTypeName(q)) +
@@ -12742,7 +12742,7 @@
     // Every text of a card (.ka) has its readings. They are not kept with the texts: furi.*.js (its head says how it is made) holds how words are read,
     // and kfRead looks a text up in it, the longest piece first. One switch in the first line of every card, remembered; until it is pressed it follows
     // 設定's ふりがな. The チューター has a switch of its own (tutorFuriApply): its cards are left alone. (README › 解説)
-    var KF_SRC = 'furi.cf36f783.js', KF_KEY = 'jlptKaFuri', kfSet = null, kfAsked = false, kfSoon = false, kfMap = null;
+    var KF_SRC = 'furi.b640a820.js', KF_KEY = 'jlptKaFuri', kfSet = null, kfAsked = false, kfSoon = false, kfMap = null;
     try { kfSet = localStorage.getItem(KF_KEY); } catch (e) {}
     function kfOn() { return kfSet === null ? getSetting('furigana', true) !== false : kfSet === '1'; }
     // the word cards have a switch of their own (カードで復習, 書いて覚える): off until it is pressed, and then as it was left
@@ -12823,7 +12823,7 @@
         }
         return res.filter(function(p) { return p[2]; });
     }
-    var KF_NOT = 'rt, rp, button, script, style, svg, .ka-top, .ka-l, .ka-cl, .ka-cs, .ka-tr, .ka-nx, .ka-tools, .ka-nf, .gx-key, .lv-mark, .vq-rd, .eo-rd, .explain-kr, .gx-ko, [lang=ko], .ka-f > summary', KF_IN = { B: 1, U: 1, I: 1, EM: 1, STRONG: 1, SMALL: 1, MARK: 1, RUBY: 1, RB: 1, A: 1, SPAN: 1 };
+    var KF_NOT = 'rt, rp, button, script, style, svg, .ka-kk .ka-cw, .ka-top, .ka-l, .ka-cl, .ka-cs, .ka-tr, .ka-nx, .ka-tools, .ka-nf, .gx-key, .lv-mark, .vq-rd, .eo-rd, .explain-kr, .gx-ko, [lang=ko], .ka-f > summary', KF_IN = { B: 1, U: 1, I: 1, EM: 1, STRONG: 1, SMALL: 1, MARK: 1, RUBY: 1, RB: 1, A: 1, SPAN: 1 };
     function kfCard(c) {
         if (c.closest('.tutor')) { c.setAttribute('data-kf', 't'); return; }
         var on = kfOn(); c.classList.toggle('kf', on); c.classList.toggle('kf-off', !on); c.setAttribute('data-kf', on ? '1' : '0');
@@ -12901,6 +12901,8 @@
     function kaFill(html) { return '<span class="ka-in' + (kaLen(html) <= 12 ? ' nobr' : '') + '">' + html + '</span>'; }
     // a word that stands above its sentences (用法): its name, reading, level, meaning
     function kaWord(name, side, mean) { return '<div class="ka-wd"><b class="gx-ext">' + name + '</b>' + (side || '') + (mean ? '<div class="ka-wm">' + mean + '</div>' : '') + '</div>'; }
+    // 漢検: the whole word the kanji stands in (q.kkw: word, reading, meaning, Korean), under the answer
+    function kaKkw(q) { var w = q.kkw; return w ? kaPart('言葉', kaWord(escapeHtml(w[0]), '<span class="vq-rd">' + escapeHtml(w[1]) + '</span>', escapeHtml(w[2]) + (getSetting('showKorean', true) ? kaKo(w[3]) : ''))) : ''; }
     function kaLen(h) { return String(h || '').replace(/<rt>[\s\S]*?<\/rt>/g, '').replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, 'x').replace(/[\x20-\x7e]/g, function(c) { return /[ilj.,' ]/.test(c) ? '' : c; }).length; }
     // the right answer (r) and, when it was missed, yours (m): { w: the words (html), side: reading or level, d: meaning or note (html), n: its number, for
     // choices that are sentences, lab: another label }. Beside each other as long as both are short
@@ -13295,7 +13297,7 @@
         else if (t === 'Context') mean = defLine(correct);
         else if (t === 'Grammar' && q.meaning) mean = kaMean(q.meaning, correct) + kaGramKo(q, -1, 'ko');
         else if (!q.note) return '';
-        return kaCard(kaTop(isCorrect) + (use && target ? kaWord(escapeHtml(target), '', mean) : kaSen(kaSentence(q))) + kaCmp({ w: escapeHtml(correct.replace(/\//g, '…')), side: t === 'Grammar' ? kaGramKo(q, -1, 'lv') : '', d: use ? '' : mean, n: use ? optLabel(q, q.correct) : '' }, opts.mine, use) + kaWhy(q.note || '') + opts.others);
+        return kaCard(kaTop(isCorrect) + (use && target ? kaWord(escapeHtml(target), '', mean) : kaSen(kaSentence(q))) + kaCmp({ w: escapeHtml(correct.replace(/\//g, '…')), side: t === 'Grammar' ? kaGramKo(q, -1, 'lv') : '', d: use ? '' : mean, n: use ? optLabel(q, q.correct) : '' }, opts.mine, use) + kaKkw(q) + kaWhy(q.note || '') + opts.others, /^Kanken/.test(t) ? 'ka-kk' : '');
     }
     // 文の組み立て: the sentence whole, the ★ piece beside yours, your order, the written point, and how the pieces are found (組み立て方, open when you
     // missed it). bare: without the result (解説リーダー)

@@ -37,7 +37,7 @@ Every question needs more than the question itself. Before committing new materi
 
     node tools/check-data.js
 
-It prints `OK` or lists what is missing, and exits with code 1 if anything is. For each question (漢検 questions, which carry their explanation in `note`, are left out) it checks for:
+It prints `OK` or lists what is missing, and exits with code 1 if anything is. For each question (漢検 questions carry their explanation in `note` and, but for 部首, the whole word with reading, meaning and Korean in `kkw`; only that is asked of them) it checks for:
 
 | What | Where |
 |---|---|
