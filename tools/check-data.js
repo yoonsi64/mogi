@@ -16,6 +16,8 @@
 //   - and a short meaning in Japanese (wordja.*.js, else wordDefinitions)
 //   - an entry of wordDefinitions has a Japanese meaning (jp), and its reading (r), where it has one, in ひらがな
 //   - every question of the 文字・語彙クイズ (wordbank.*.js) rests on a card of a word book and has all the app shows for it
+//   - a foreign word of the word books and of that quiz has its origin (gairai.*.js); one in katakana that is no foreign word goes into NOT_GAIRAI below
+//   - a 用法 question whose meaning is the very word that belongs in a wrong sentence has a ポイント that says what sets the two apart
 //   - a word of two readings (tworead.*.js): readings in ひらがな, the usual one first and without a pattern, the others with one,
 //     a Korean meaning wherever there is a Japanese one, no word twice
 //   - 君 without furigana after a word in kanji: a name must be in KUN_NAME (app.*.js), or the voice may say きみ for くん;
@@ -112,6 +114,13 @@ Object.keys(WD).forEach(w => {
     // a sense of its own (word@kind:cardId) names a question that notes the word
     { const noted = {}; [['y', 7], ['b', 6], ['i', 7], ['u', 4]].forEach(([t, f]) => (W[t] || []).forEach(r => { noted[t + ':' + r[2]] = JSON.stringify(r[f]); }));
       Object.keys(W.ko || {}).forEach(k => { const m = /^(.+)@(.+)$/.exec(k); if (m && (!(noted[m[2]] || '').includes(m[1]) || !W.ko[m[1]])) out.push('MogiWordBank.ko: 「' + k + '」 names no question that notes the word, or the word has no usual sense'); }); }
+    // 外来語の語源
+    const NOT_GAIRAI = /^(?:〜?[ァ-ヴー]|ポタリ|鼻クソ|ガサツ|ダチョウ|コツ|ハッと|バラバラ|アクをすくう|アクとり|ダシ|裏ワザ|ボケる|マグロ|トウモロコシ|サトウキビ|タテ社会|アジャパー|[ラサイ]抜き|サ入れ|レ足す|キットカット|コケコッコー|ワンワン|絵に描いたモチ|ボソリ|ヒヤリ|モテる|ムラ|ヒトES細胞|キレる|ヤバい|夏バテ|逆ギレ|ツキ|ツケ|カン|バテる|コマ|ノミ|クワ|ハサミ|ズサン|キザ|チグハグ|トントン|ヒリリ|ヒラリ|ピリリ)/;
+    const gg = { window: {} }; vm.createContext(gg); vm.runInContext(fs.readFileSync(file('gairai'), 'utf8'), gg); const G = gg.window.MogiGairai, lone = new Set();
+    for (const w in G) { const e = G[w]; if (!Array.isArray(e) || e.length !== 4 || !e[0] || !e[1] || (!/^和製/.test(e[0]) && !e[2]) || (/^和製/.test(e[0]) && !e[3]) || /。$/.test(e[2]) || (e[3] && !/。$/.test(e[3]))) out.push('gairai.*.js: 「' + w + '」 is written [language, source word, its meaning there (not for 和製), why。]'); }
+    const origin = w => { w = String(w || ''); if (!/[ァ-ヴ]{1}[ァ-ヴー]/.test(w) || lone.has(w) || NOT_GAIRAI.test(w) || G[w] || (w.match(/[ァ-ヴ][ァ-ヴー]*(?:・[ァ-ヴ][ァ-ヴー]*)*/g) || []).some(x => x.length > 1 && G[x])) return; lone.add(w); out.push('gairai.*.js: no origin for 「' + w + '」'); };
+    decks.forEach(d => d.words.forEach(w => origin(w.word))); ['y', 'b', 'i'].forEach(t => (W[t] || []).forEach(r => [].concat(r[3], r[4], r[5]).forEach(x => { if (typeof x === 'string' && x.length < 20) origin(x); })));
+    (W.u || []).forEach(r => { const m = String(r[6]).split(/[。、・（）]/); if (!r[5] && r[4].some(x => m.includes(x[1]))) out.push('wordbank u (' + r[2] + ' ' + r[3] + '): its meaning says 「' + r[6] + '」 and a note says that word belongs elsewhere: a ポイント must tell them apart'); });
     ['y', 'b'].forEach(t => {
       const seen = new Set();
       W[t].forEach((r, k) => {

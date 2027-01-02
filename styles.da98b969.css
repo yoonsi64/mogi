@@ -5192,7 +5192,10 @@ html.dark .ka::before { background-image: var(--ka-mat-d); } .ka-bare::before { 
 .ka .mx-ex { padding: 0; line-height: 1.85; } .ka .mx-ex p { margin: 0; }
 .ka .ka-full { line-height: 1.9; } .ka .ka-full:has(rt) { line-height: 2.25; }
 .ka .gx-ko { margin: 2px 0 0; padding: 0; border: 0; background: none; font-size: .86rem; line-height: 1.65; color: var(--text-sub); } .ka .gx-ko p { margin: 0 0 4px; }
-.ka-gai { font-size: .85rem; color: var(--text-sub); } span.ka-gai { display: block; }
+.ka-gai { font-size: .92rem; line-height: 1.7; color: var(--text-sub); } span.ka-gai { display: block; }
+/* 語源: the source word and what it means there; under it why it means this in Japanese */
+.gai-k { margin-right: .7em; font-size: .82em; font-weight: bold; } .gai-o, .gai-w { font-family: var(--reading-font, var(--mincho)); } .gai-w .nobr { font-family: inherit; } .gai-o { color: var(--text-main); overflow-wrap: anywhere; word-break: auto-phrase; } .gai-w { display: block; word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }
+.ka-wm > .ka-gai, .gx-ext + .ka-gai { margin-top: 6px; } .cs-s .ka-gai { font-size: 1.02rem; } .ka-gai + .ka-gai { margin-top: 8px; }
 .ka-pat { line-height: 1.6; } .ka-pn { font-size: 1.18rem; } .ka-pat .vq-rd { margin-left: 10px; font-size: .86rem; color: var(--text-sub); } .ka-pat .lv-mark, .ka-why > .lv-mark { margin-left: 10px; vertical-align: -1px; }
 .ka-gk .lv-mark { margin-left: 8px; }
 /* a choice: its number, itself (with its gloss), and what is said of it */

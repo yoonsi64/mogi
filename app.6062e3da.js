@@ -7334,7 +7334,7 @@
             (flash.revealed ?
                 dictFormHtml(e, 'flash-dict') +
                 cardPart('意味', '<div class="flash-meaning' + (meaningText(e) ? '' : ' empty') + '">' + (meaningText(e) ? meanHtml(meaningText(e)) : '（意味・メモなし）') + '</div>') +
-                (e.context ? cardPart('例文', flashContextHtml(e)) : '')
+                (e.context ? cardPart('例文', flashContextHtml(e)) : '') + cardGai(e)
                 : '') +
             '<div class="flash-stamp good" aria-hidden="true">普通</div><div class="flash-stamp again" aria-hidden="true">もう一度</div>' +
             cardFrom(label) +
@@ -7597,7 +7597,7 @@
             cardPart(writeDefLabel(e), '<div class="flash-meaning">' + meanHtml(writeDefOf(e)) + '</div>') +
             (meaningText(e) && meaningText(e) !== writeDefOf(e) ? cardPart('単語帳の意味', '<div class="flash-meaning">' + meanHtml(meaningText(e)) + '</div>') : '') +
             (e[lastKey] && e[lastKey] !== mine ? cardPart('前回の答え', '<div class="cs-t">' + escapeHtml(e[lastKey]) + '</div>') : '') +
-            (e.context ? cardPart('例文', flashContextHtml(e)) : '') + cardFrom(label) +
+            (e.context ? cardPart('例文', flashContextHtml(e)) : '') + cardGai(e) + cardFrom(label) +
             '</div>' +
             (toWord && !right ? '<div class="write-override">合っていたら「難しい」〜「簡単」から選んでください</div>' : '') +
             '<div class="flash-actions">' + srsButtonsHtml(e, right ? [2, 3, 4] : null) + '</div>';
@@ -7622,6 +7622,7 @@
     function cardWord(e, shown, type) {
         var l = readList(e); return '<div class="flash-word' + (shown ? '' : ' front') + '">' + (l ? escapeHtml(e.word) : entryWordHtml(e)) + type + '</div>' + (l && shown ? '<div class="fw-r">' + escapeHtml(e.reading).replace(/[^・\/]+(?:・| \/|$)/g, '<span class="nobr">$&</span><wbr>') + '</div>' : '');
     }
+    function cardGai(e) { var g = gairaiHtml(e.word); return g ? cardPart('語源', '<div class="ka-gai">' + g + '</div>') : ''; }          // (where a foreign word comes from, and why it means this)
     function cardPart(name, html, cls) { return '<div class="cs-s' + (cls ? ' ' + cls : '') + '"><small class="cs-l">' + name + '</small>' + html + '</div>'; }
     function srsKindHtml(e) { return flash.practiceAll ? '<div class="srs-kind">おさらい</div>' : '<div class="srs-kind ' + srsKind(e) + '">' + { fresh: '新しいカード', learn: '学習中', review: '復習' }[srsKind(e)] + '</div>'; }
     function srsButtonsHtml(e, grades) {
@@ -12740,7 +12741,7 @@
     // Every text of a card (.ka) has its readings. They are not kept with the texts: furi.*.js (its head says how it is made) holds how words are read,
     // and kfRead looks a text up in it, the longest piece first. One switch in the first line of every card, remembered; until it is pressed it follows
     // 設定's ふりがな. The チューター has a switch of its own (tutorFuriApply): its cards are left alone. (README › 解説)
-    var KF_SRC = 'furi.91df36e7.js', KF_KEY = 'jlptKaFuri', kfSet = null, kfAsked = false, kfSoon = false, kfMap = null;
+    var KF_SRC = 'furi.cf36f783.js', KF_KEY = 'jlptKaFuri', kfSet = null, kfAsked = false, kfSoon = false, kfMap = null;
     try { kfSet = localStorage.getItem(KF_KEY); } catch (e) {}
     function kfOn() { return kfSet === null ? getSetting('furigana', true) !== false : kfSet === '1'; }
     // the word cards have a switch of their own (カードで復習, 書いて覚える): off until it is pressed, and then as it was left
@@ -13117,19 +13118,34 @@
         if (blank !== undefined && blank !== null) return (typeof EXPLAIN !== 'undefined' && EXPLAIN[q.id + '_' + blank]) || null;
         return MOCK_EX[q.id] || (typeof EXPLAIN !== 'undefined' && EXPLAIN[q.id]) || null;
     }
-    // 外来語の語源 (gairai.*.js, written for this app): 「英語 risk」「ドイツ語 Arbeit（…）」「和製英語（one＋pattern）」 for a word
-    // in katakana (or a word that starts with one: リスクを → リスク), or ''
-    function gairaiNote(w) {
-        var G = window.MogiGairai; if (!G) return '';
-        w = String(w || '').trim(); var e = G[w];
-        if (!e) { var m = /^[ァ-ヴー・]{2,}/.exec(w); e = m && G[m[0]]; }
-        if (!e) return '';
-        var lang = e[0], src = e[1], note = e[2] || '';
-        if (lang === '日本語') return '日本でできた語（' + src + '）';
-        if (/^和製/.test(lang)) return lang + '（' + src + '）' + (note ? '。' + note : '');
-        return lang + ' ' + src + (note === '略' ? ' の略' : note ? '（' + note + '）' : '');
+    // 外来語の語源 (gairai.*.js, written for this app): the entry of a word in katakana, of a word that begins with one (リスクを → リスク) or has one in it
+    // (温室効果ガス → ガス): [the katakana, its entry], or null
+    function gairaiOf(w) {
+        var G = window.MogiGairai; if (!G) return null;
+        w = String(w || '').trim(); if (G[w]) return [w, G[w]];
+        var t = w.match(/[ァ-ヴ][ァ-ヴー]*(?:・[ァ-ヴ][ァ-ヴー]*)*/g) || [], i = 0;
+        for (; i < t.length; i++) if (G[t[i]] && t[i].length > 1) return [t[i], G[t[i]]];
+        return null;
     }
-    function gairaiRow(w) { var g = gairaiNote(w); return g ? '<div class="mx-mean mx-gairai"><span class="mx-k">語源</span><span lang="ja">' + escapeHtml(g) + '</span></div>' : ''; }
+    // 「英語 wet「ぬれた、湿った」」「和製英語（one＋pattern）」, or ''; two source words: 「英語 diagram「図表」／diamond「ダイヤモンド」」
+    function gairaiNote(w) {
+        var g = gairaiOf(w), e = g && g[1]; if (!e) return '';
+        if (/^和製/.test(e[0])) return e[0] + '（' + e[1] + '）';
+        var s = e[1].split('／'), m = e[2] ? e[2].split('／') : [], q = function(x) { return '「' + x + '」'; };
+        return e[0] + ' ' + (s.length === m.length ? s.map(function(x, i) { return x + q(m[i]); }).join('／') : s.join('／') + m.map(q).join(''));
+    }
+    // the same with the reason why it means what it means, on a line of its own. The word is named where the entry is only a part of it
+    function gairaiHtml(w, name) {          // (name: always named)
+        var g = gairaiOf(w), n = g ? gairaiNote(w) : ''; if (!n) return '';
+        return '<span class="gai-o">' + (!name && (g[0] === String(w).trim() || String(w).trim().indexOf(g[0]) === 0 && !/[ァ-ヴー一-鿿]/.test(String(w).trim().slice(g[0].length))) ? '' : escapeHtml(g[0]) + '：') + escapeHtml(n) + '</span>' + (g[1][3] ? '<span class="gai-w">' + gaiLines(g[1][3]) + '</span>' : '');
+    }
+    // its lines break between the words, also with furigana on: after 、 and where a word in kanji or katakana begins behind kana (not in 割り切る, 付け足す)
+    function gaiLines(s) {
+        return s.replace(/([ぁ-ん])(?=[一-鿿ァ-ヴ「（A-Za-z])/g, function(m, c, i, t) { return /[一-鿿]/.test(t[i - 1] || '') && /[りきみちいびぎしけえめれせべげ]/.test(c) ? c : c + '\u0001'; }).replace(/([、。]|[）」](?=[一-鿿]))(?=.)/g, '$1\u0001')
+            .split('\u0001').map(function(x) { var w = x.replace(/[ -~]{2}/g, '.').length; return w > 15 ? escapeHtml(x) : '<span class="nobr">' + escapeHtml(x) + '</span>'; }).join('<wbr>');
+    }
+    function gairaiPart(w) { var g = gairaiHtml(w); return g ? '<div class="ka-gai"><b class="gai-k">語源</b>' + g + '</div>' : ''; }
+    function gairaiRow(w) { var g = gairaiHtml(w); return g ? '<div class="mx-mean mx-gairai"><span class="mx-k">語源</span><span class="ka-gai" lang="ja">' + g + '</span></div>' : ''; }
     // 模擬試験 問題1–4, the 教材: a written explanation for every question (reading or meaning, why the answer fits, what each
     // other choice is, and an example sentence), keyed by question id
     function buildMockExplanation(q, ex, selectedText, isCorrect, plain, bare) {
@@ -13138,9 +13154,10 @@
         var words = function(o) { return use ? String(o).replace(/<rt>.*?<\/rt>/g, '').replace(/<(?!\/?u>)[^>]+>/g, '') : escapeHtml(plain(o).replace(/\//g, '…')); };
         // 文法: the book's one-line meaning of the pattern, with the level and the gloss of the 文型さくいん
         var line = ex.meaning || (gram ? orig.meaning : ''), mean = (gram ? kaMean(line, correct) : escapeHtml(line || '')) + (ex.kr && kr ? kaKo(ex.kr) : gram ? kaGramKo(q, -1, 'ko') : '');
+        var gais = '';          // 語源: in 用法 under the meaning of the word, else a part of its own under the two answers
         if (t === 'Context' || t === 'Paraphrases' || use) {
             var gw = t === 'Context' ? [correct] : t === 'Paraphrases' ? [target, correct] : [target];
-            gw.filter(function(w, i) { return w && gw.indexOf(w) === i; }).forEach(function(w) { var g = gairaiNote(w); if (g) mean += '<div class="ka-gai">語源：' + (gw.length > 1 ? escapeHtml(w) + '：' : '') + escapeHtml(g) + '</div>'; });
+            gw.filter(function(w, i) { return w && gw.indexOf(w) === i; }).forEach(function(w) { if (use) mean += gairaiPart(w); else { var g = gairaiHtml(w, gw.length > 1); if (g) gais += '<div class="ka-gai">' + g + '</div>'; } });
         }
         var opts = kaOpts(q.options.map(function(o, i) {
             if (i === q.correct) return null;
@@ -13150,7 +13167,7 @@
             return { n: optLabel(q, i), long: use, mine: mine, w: words(o), k: use ? '' : gram ? kaGko(plain(o), q.id) : kaVko(t, plain(o), q.id + '_' + k), note: vkoNote(t, wn[1], q.id + '_' + k) + (og ? '<span class="ka-gai">語源：' + escapeHtml(og) + '</span>' : '') };
         }).filter(Boolean));
         var right = { w: words(q.options[q.correct]), side: gram ? kaGramKo(q, -1, 'lv') : t === 'Context' ? escapeHtml(localReading(correct, '', q) || '') : '', d: use ? '' : mean, n: use ? optLabel(q, q.correct) : '' };
-        return kaCard((bare ? '' : kaTop(isCorrect)) + (use ? kaWord(escapeHtml(target), '', mean) : kaSen(kaSentence(q))) + kaCmp(right, opts.mine, use) + kaWhy(ex.point ? escapeHtml(ex.point) : '') + kaEx(ex.ex) + opts.others + gidxLinksHtml(orig));
+        return kaCard((bare ? '' : kaTop(isCorrect)) + (use ? kaWord(escapeHtml(target), '', mean) : kaSen(kaSentence(q))) + kaCmp(right, opts.mine, use) + (gais ? kaPart('語源', gais) : '') + kaWhy(ex.point ? escapeHtml(ex.point) : '') + kaEx(ex.ex) + opts.others + gidxLinksHtml(orig));
     }
     // 読解 help: a reading question answered in 今日の復習 (何度もまちがえた問題 when missed there 3 times or more) shows the part(s) of the
     // passage the answer rests on (highlighted) and why the answer is right and the others are not. The notes are in
@@ -17843,10 +17860,10 @@
             var next = [learnt, ok ? '' : 'もう少しあとで、別の形で出ます。', rvMsg || ''].filter(Boolean).map(function(x) { return escapeHtml(x); }).join('<br>');
             var plainOpt = function(o) { return plainWord(o.html.replace(/<span class="gx-qz-okr"[\s\S]*$/, '')); };
             // what is being learnt: its name, reading or 辞書形, meaning, gloss
-            var me = t.kind === 'v' ? (t.def ? { n: t.word, r: t.dict ? '辞書形 ' + t.dict.w : t.reading || tutorReadingOf(t.word) || '', j: t.def.jp, k: tutorKr() ? t.def.kr : '', g: gairaiNote(t.word) } : null)
+            var me = t.kind === 'v' ? (t.def ? { n: t.word, r: t.dict ? '辞書形 ' + t.dict.w : t.reading || tutorReadingOf(t.word) || '', j: t.def.jp, k: tutorKr() ? t.def.kr : '', g: gairaiPart(t.word) } : null)
                 : t.e >= 0 ? { n: gidxE[t.e].n, r: '', j: gidxE[t.e].j, k: tutorKr() ? gidxE[t.e].k : '', lv: gidxLv(gidxE[t.e]) } : t.gl ? { n: tutorInfo(t.p)[0], r: '', j: t.gl, k: '' } : null;
             if (me && me.r === me.n) me.r = '';
-            var mean = me ? '<div class="gx-ext">' + escapeHtml(me.j) + kaKo(me.k) + '</div>' + (me.g ? '<div class="ka-gai">語源：' + escapeHtml(me.g) + '</div>' : '') : '';
+            var mean = me ? '<div class="gx-ext">' + escapeHtml(me.j) + kaKo(me.k) + '</div>' + (me.g || '') : '';
             var self = me ? kaPart(t.kind === 'v' ? '言葉' : '文型', '<div class="ka-pat' + (me.r ? ' tt-nofuri' : '') + '"><b class="ka-pn">' + escapeHtml(me.n).replace(/／/g, '／<wbr>') + '</b>' + (me.r ? '<span class="vq-rd">' + escapeHtml(me.r) + '</span>' : '') + (me.lv || '') + '</div>' + mean) : '';
             var pair = cxPn ? kaFold('間違えやすい' + (t.kind === 'v' ? '言葉' : '文型'), '並べて見る', tutorContrastHtml(t, cxPn).replace(/^<div class="explain-sub tt-cxh">.*?<\/div>/, '')) : '', foot = next ? '<div class="ka-nx">' + next + '</div>' : '', h = '', say = '';
             if (X.read) h = tutorRExplain(t, X, ok, pickK, foot);
@@ -22328,7 +22345,7 @@
     //   b  文脈規定: the word is taken out of its sentence, choose it among four of the same form
     // What is kept: VQ_REST_KEY, laid out as GIDX_REST_KEY, by the question's kind and card id (y:spd1-101-034); it is not
     // part of the 統計. 苦手 = words missed in the 文字・語彙 questions of the 教材, and words whose last answer here was wrong.
-    var VQ_SRC = 'wordbank.1501fbe9.js', vqBank = null, vqLoading = false, vqWaiters = [];
+    var VQ_SRC = 'wordbank.b78133ac.js', vqBank = null, vqLoading = false, vqWaiters = [];
     var VQ_KINDS = [['y', '漢字読み', '下線の読み方を選ぶ'], ['b', '文脈規定', '（　）の言葉を選ぶ'], ['i', '言い換え類義', '近い意味を選ぶ'], ['u', '用法', '正しい使い方を選ぶ']];
     var VQ_IDS = VQ_KINDS.map(function(t) { return t[0]; });
     var VQ_DIR = { y: '＿＿＿の言葉の読み方として最もよいものを、1・2・3・4から一つ選びなさい。', b: '（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。',
@@ -22611,23 +22628,23 @@
             var why = x.why[o - 1], w = x.opts[o], r = { n: CIRCLED[k], long: x.t === 'u', mine: k === pick };
             // 用法: the word that belongs in that sentence; 言い換え類義: the word this choice says the same as
             if (x.t === 'u') { r.w = vqOpt(x, o); r.note = '「<b>' + escapeHtml(why[1]) + '</b>」' + (why[2] ? '（' + escapeHtml(why[2]) + '）' : '') + '<span class="nobr">が合う</span>' + kaKoIn(K(why[1])); return r; }
-            r.w = escapeHtml(w);
-            if (x.t === 'i') { var g = /^([^（]+)(（[^）]*）)?$/.exec(why); r.ko = K(g[1]); r.note = '「' + escapeHtml(g[1]) + '」' + (g[2] || '') + 'の言い換え'; return r; }
+            r.w = escapeHtml(w); var og = x.t === 'b' || x.t === 'i' ? gairaiNote(w) : ''; og = og ? '<span class="ka-gai">語源：' + escapeHtml(og) + '</span>' : '';          // (a choice in katakana: where it comes from)
+            if (x.t === 'i') { var g = /^([^（]+)(（[^）]*）)?$/.exec(why); r.ko = K(g[1]); r.note = '「' + escapeHtml(g[1]) + '」' + (g[2] || '') + 'の言い換え' + og; return r; }
             // (漢字読み: only of a reading that is a word; はさい, where the note names the 波 of は, is none)
             if (x.t === 'y') { why.split('。').forEach(function(s) { var y = /^(?:「([^」]*)」は)?「([^」]*)」の読み方$/.exec(s); if (y && (!y[1] || y[1] === w)) r.ko = K(y[2].replace(/（[^）]*）/g, '')); }); r.note = escapeHtml(why); return r; }
             // 文脈規定: the word's reading and meaning; a word that stands in another form in the choice is named in its own
             var m = /^([^（＝]+)(?:（([^）]*)）)?＝([\s\S]*)$/.exec(why); r.ko = m ? K(m[1]) : '';
             if (m && m[1] === w && m[2]) r.side = escapeHtml(m[2]);
             r.note = !m ? escapeHtml(why) : m[1] === w ? escapeHtml(m[3]) : escapeHtml(m[1]) + (m[2] ? '（' + escapeHtml(m[2]) + '）' : '') + '：' + escapeHtml(m[3]);
-            return r;
+            r.note += og; return r;
         }).filter(Boolean));
         var F = gidxFullParts(full, c.ctxTr ? escapeHtml(c.ctxTr) : ''), rk = CIRCLED[q.ord.indexOf(0)], right = q.ord[pick] === 0, use = x.t === 'u';
         // (読む and 한국어 are for the sentence: in 用法 it is the answer itself)
-        var gai = hasKanji(c.word) || !gairaiNote(c.word) ? '' : '<div class="ka-gai">語源：' + escapeHtml(gairaiNote(c.word)) + '</div>', rd = hasKanji(c.word) && c.reading ? escapeHtml(c.reading) : '', mean = escapeHtml(x.jp || '') + ko + gai;
+        var gws = [c.word].concat(x.t === 'i' ? [x.opts[0]] : []).filter(function(w, i, L) { return L.indexOf(w) === i && gairaiOf(w); }), gai = use ? gairaiPart(c.word) : '', gais = use || !gws.length ? '' : kaPart('語源', gws.map(function(w) { return '<div class="ka-gai">' + gairaiHtml(w, gws.length > 1) + '</div>'; }).join('')), rd = hasKanji(c.word) && c.reading ? escapeHtml(c.reading) : '', mean = escapeHtml(x.jp || '') + ko + gai;
         // what the word is: named with its reading where the answer is not the word as the word book has it
         var self = c.word === (x.t === 'y' ? x.f : x.opts[0]) ? '' : '<div class="ka-self"><b>' + escapeHtml(c.word) + '</b>' + (rd ? '<span class="vq-rd">' + rd + '</span>' : '') + '</div>';
         return [kaCard(kaTop(right, '', F[0]) + (use ? kaWord(escapeHtml(c.word), gidxLv(x) + (rd ? '<span class="vq-rd">' + rd + '</span>' : ''), mean) : '<div class="ka-sen">' + F[1] + '</div>') +
-            kaCmp(use ? { w: F[1], n: rk } : { w: escapeHtml(x.opts[0]), side: gidxLv(x) + (x.t === 'b' && x.rd && hasKanji(x.f) ? escapeHtml(x.rd) : ''), d: self + mean }, opts.mine, use) + kaWhy(x.pt ? escapeHtml(x.pt) : '') + opts.others),
+            kaCmp(use ? { w: F[1], n: rk } : { w: escapeHtml(x.opts[0]), side: gidxLv(x) + (x.t === 'b' && x.rd && hasKanji(x.f) ? escapeHtml(x.rd) : ''), d: self + mean }, opts.mine, use) + gais + kaWhy(x.pt ? escapeHtml(x.pt) : '') + opts.others),
             full.replace(/<\/?b\b[^>]*>/g, '')];
     }
     function vqRender() {
