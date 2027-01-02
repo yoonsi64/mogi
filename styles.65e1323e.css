@@ -5151,7 +5151,7 @@ button.gx-simrow::after { background: var(--text-sub); }
    beside yours; ポイント; what is long is a line that opens. Between hairlines, with small labels; no box in the box, no fills. ===== */
 .ka { --shu: #b3372a; --sans: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; position: relative; isolation: isolate; margin-top: 16px; border: 1px solid var(--ka-line, var(--kei)); border-radius: 4px; background: var(--surface); color: var(--text-main); line-height: 1.75; text-align: left; }
 html.dark .ka { --shu: #ef8a7c; border-color: var(--ka-line-d, var(--kei)); }
-.ka::before { content: ''; position: absolute; left: 0; right: 0; top: 0; z-index: -1; height: min(100%, 224px); border-radius: 3px 3px 0 0; background: var(--ka-mat) center top / var(--ka-size); -webkit-mask: linear-gradient(#000 0, #000 54px, rgba(0,0,0,.46) 104px, transparent); mask: linear-gradient(#000 0, #000 54px, rgba(0,0,0,.46) 104px, transparent); pointer-events: none; }
+.ka::before { content: ''; position: absolute; left: 0; right: 0; top: 0; z-index: -1; opacity: .9; height: min(100%, 224px); border-radius: 3px 3px 0 0; background: var(--ka-mat) center top / var(--ka-size); -webkit-mask: linear-gradient(#000 0, #000 54px, rgba(0,0,0,.46) 104px, transparent); mask: linear-gradient(#000 0, #000 54px, rgba(0,0,0,.46) 104px, transparent); pointer-events: none; }
 html.dark .ka::before { background-image: var(--ka-mat-d); } .ka-bare::before { top: -54px; clip-path: inset(54px 0 0 0); }
 .ka-b { container-type: inline-size; padding: 4px 16px 5px; } .ka-bare > .ka-b { padding-top: 13px; }
 .ka, .ka * { font-family: var(--reading-font, var(--mincho, serif)); }
@@ -5420,7 +5420,7 @@ html.dark .flash-view .srs-btn.g1 { --g: #ef8a7c; } html.dark .flash-view .srs-b
 /* the sheet */
 .flash-card, .flash-card.anki { isolation: isolate; justify-content: flex-start; align-items: stretch; gap: 0; margin-bottom: 14px; padding: 0 16px 10px; border-color: var(--ka-line, var(--kei)); box-shadow: none; text-align: left; }
 html.dark .flash-card { border-color: var(--ka-line-d, var(--kei)); }
-.flash-view.learn .flash-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; z-index: -1; height: min(100%, 230px); border-radius: 3px 3px 0 0; background: var(--ka-mat) center top / var(--ka-size); -webkit-mask: linear-gradient(#000 0, #000 50px, rgba(0,0,0,.5) 110px, transparent); mask: linear-gradient(#000 0, #000 50px, rgba(0,0,0,.5) 110px, transparent); pointer-events: none; }
+.flash-view.learn .flash-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; z-index: -1; opacity: .9; height: min(100%, 230px); border-radius: 3px 3px 0 0; background: var(--ka-mat) center top / var(--ka-size); -webkit-mask: linear-gradient(#000 0, #000 50px, rgba(0,0,0,.5) 110px, transparent); mask: linear-gradient(#000 0, #000 50px, rgba(0,0,0,.5) 110px, transparent); pointer-events: none; }
 html.dark .flash-view.learn .flash-card::before { background-image: var(--ka-mat-d); }
 .cs-top { flex: none; display: flex; align-items: center; min-height: 52px; }
 .srs-kind { position: static; padding: 0; border: 0; border-radius: 0; background: none; font-size: .84rem; } .srs-kind.fresh { color: var(--ai); } .srs-kind.learn { color: var(--shu); }
