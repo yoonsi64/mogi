@@ -11382,8 +11382,9 @@
     var TTS_KANA_ALL = { '拝聴': 'ハイチョウ', '異者': 'いしゃ' };   // 異者: without furigana some voices say ことなもの   // (in katakana: a は on its own is read as the particle わ)
     // 読み上げ follows the furigana. SAY_SRC (window.MogiSay) lists the furigana words whose kanji a voice can be trusted to read
     // the way the furigana says; those are spoken from the kanji (the accent is more natural), every other furigana word from its
-    // furigana. Until the list is in, all of them are spoken from the furigana.
-    var SAY_SRC = 'ttssafe.3624e9c8.js', sayLoading = false, saySafe = null;
+    // furigana. Until the list is in, all of them are spoken from the furigana. In the middle of a sentence a voice may cut ひらがな in the
+    // wrong place (東京のふくとしんの: ふく・と・しん); a word of the list with a third part, its カタカナ (two readings in use), is given in that.
+    var SAY_SRC = 'ttssafe.c3954ccd.js', sayLoading = false, saySafe = null, sayKata = {};
     function sayLoad() {
         if (sayLoading || saySafe) return;
         sayLoading = true;
@@ -11392,7 +11393,7 @@
         sc.onload = function() {
             sayLoading = false;
             var m = {};
-            String(window.MogiSay || '').split(',').forEach(function(x) { var i = x.indexOf(':'); if (i > 0) m[x.slice(0, i)] = x.slice(i + 1); });
+            String(window.MogiSay || '').split(',').forEach(function(x) { x = x.split(':'); if (x[2]) sayKata[x[0] + ':' + x[1]] = x[2]; else if (x[1]) m[x[0] + ':' + x[1]] = 1; });
             saySafe = m;
         };
         sc.onerror = function() { sayLoading = false; if (sc.parentNode) sc.parentNode.removeChild(sc); };
@@ -11410,7 +11411,9 @@
     function ttsRubySay(base, rd) {
         base = String(base || ''); rd = String(rd || '').replace(/[\s　]/g, '');
         if (!rd || !/^[\u3040-\u30ffー]+$/.test(rd) || !/[\u3400-\u9fff々〆ヶ]/.test(base)) return base;      // no kana reading over kanji: as written
-        if (saySafe && saySafe[base] === toHiragana(rd)) return base;
+        var k = base + ':' + toHiragana(rd);
+        if (saySafe && saySafe[k]) return base;
+        if (sayKata[k]) return sayKata[k];
         // は and へ inside a word would be taken for the particles (かわはば → かわ・わ・ば): such a reading goes in katakana
         return /[はへ]/.test(rd) ? rd.replace(/[ぁ-ゖ]/g, function(c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); }) : rd;
     }
