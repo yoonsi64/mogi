@@ -17545,7 +17545,7 @@
             html = '<div class="tt-head tt-nofuri"><b class="tt-word">' + escapeHtml(t.word) + '</b>' + (rd && rd !== t.word ? '<span class="tt-read">' + escapeHtml(rd) + '</span>' : '') +
                 '<button class="speak-btn tt-say" data-say="' + escapeHtml(dc ? dc.w : t.word) + '">' + VP_ICON + '</button></div>' +
                 (dc ? '<div class="mx-mean tt-dict"><span class="mx-k">辞書形</span><b>' + escapeHtml(dc.w) + '</b>' + (dc.r ? '<span class="tt-read">' + escapeHtml(dc.r) + '</span>' : '') + '</div>' : '') +
-                (t.def ? '<div class="mx-mean tt-m"><span class="mx-k">意味</span>' + escapeHtml(t.def.jp) + (t.def.kr && tutorKr() ? '<span class="explain-kr" lang="ko">' + escapeHtml(t.def.kr) + '</span>' : '') + '</div>' : '') +
+                (t.def ? '<div class="mx-mean tt-m"><span class="mx-k">意味</span><span class="tt-mj">' + escapeHtml(t.def.jp) + '</span>' + (t.def.kr && tutorKr() ? '<span class="explain-kr" lang="ko">' + escapeHtml(t.def.kr) + '</span>' : '') + '</div>' : '') +
                 gairaiRow(dc ? dc.w : t.word) + (coll ? '<div class="mx-mean tt-coll"><span class="mx-k">組み合わせ</span><span class="tt-cl">' + coll + '</span></div>' : '') +
                 (t.type === 'Paraphrases' ? '<div class="mx-mean"><span class="mx-k">言い換え</span>≒ ' + escapeHtml(t.ans) + '</div>' : '') +
                 (ex && ex.point ? '<div class="mx-point">' + escapeHtml(plainWord(ex.point)) + '</div>' : '');
@@ -17556,7 +17556,7 @@
             var e = t.e >= 0 ? gidxE[t.e] : null, info = e ? null : tutorInfo(t.p);
             html = '<div class="tt-head tt-nofuri"><b class="tt-word">' + escapeHtml(e ? e.n : info[0]) + '</b>' + (e ? gidxLv(e) : '') + '</div>' +
                 (!e && tutorInfo(t.p)[2] ? '<div class="mx-mean"><span class="mx-k">ポイント</span>' + escapeHtml(tutorInfo(t.p)[2]) + '</div>' : '') +
-                (e || t.gl ? '<div class="mx-mean tt-m"><span class="mx-k">意味</span>' + escapeHtml(e ? e.j : t.gl) + (e && tutorKr() ? '<span class="explain-kr" lang="ko">' + escapeHtml(e.k) + '</span>' : '') + '</div>' : '') +
+                (e || t.gl ? '<div class="mx-mean tt-m"><span class="mx-k">意味</span><span class="tt-mj">' + escapeHtml(e ? e.j : t.gl) + '</span>' + (e && tutorKr() ? '<span class="explain-kr" lang="ko">' + escapeHtml(e.k) + '</span>' : '') + '</div>' : '') +
                 (ex && ex.point ? '<div class="mx-point">' + escapeHtml(plainWord(ex.point)) + '</div>' : '') +
                 (e ? gidxDetailHtml(e) : '');
         }

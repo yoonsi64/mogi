@@ -4917,6 +4917,7 @@ html.dark #quiz-footer #next-btn:disabled { color: var(--text-sub); }
 /* チューター: the card of a word or a pattern */
 .tt-card .mx-mean.tt-m { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin: 0 0 4px; font-size: 1rem; }
 .tt-card .mx-mean.tt-m > .mx-k { display: none; }
+.tt-mj { min-width: 0; font-family: inherit; }          /* (the meaning in one piece: a reading put over a word of it would make boxes of the pieces, with the line's gap between them) */
 .tt-card .mx-mean.tt-m .explain-kr { font-size: 0.82rem; }
 .tt-card .tt-ex li { padding-left: 0; }          /* (under the label 例文: no 例 before each) */
 .tt-card .tt-ex li::before { display: none; }
