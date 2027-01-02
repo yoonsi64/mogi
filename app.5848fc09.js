@@ -7324,7 +7324,7 @@
                 dictFormHtml(e, 'flash-dict') +
                 cardPart('意味', '<div class="flash-meaning' + (meaningText(e) ? '' : ' empty') + '">' + (meaningText(e) ? meanHtml(meaningText(e)) : '（意味・メモなし）') + '</div>') +
                 (e.context ? cardPart('例文', flashContextHtml(e)) : '')
-                : '<div class="flash-hint">読みと意味を思い出したら、カードをタップしてめくる</div>') +
+                : '') +
             '<div class="flash-stamp good" aria-hidden="true">普通</div><div class="flash-stamp again" aria-hidden="true">もう一度</div>' +
             cardFrom(label) +
             '</div>' +

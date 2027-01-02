@@ -1996,7 +1996,6 @@
         /* the review card as in Anki: the front where it was, a rule, the answer under it; solid grade buttons in one bar */
         .flash-card.anki { justify-content: flex-start; gap: 0; padding-top: clamp(44px, 11vh, 110px); }
         .flash-card.anki .flash-word { font-size: clamp(2.4rem, 11vw, 3.4rem); font-weight: 600; line-height: 1.45; }
-        .flash-card.anki .flash-hint { margin-top: 18px; font-size: 0.76rem; opacity: .8; }
         .fc-answer { width: 88%; height: 0; border: none; border-top: 1px solid color-mix(in srgb, var(--text-main) 30%, transparent); margin: 16px auto 18px; }
         .flash-card.anki .flash-meaning { font-size: clamp(1.25rem, 5.4vw, 1.65rem); line-height: 1.5; font-weight: 500; }
         .flash-card.anki .flash-context { margin-top: 18px; border-top: none; padding: 0 32px; text-align: center; font-size: 0.95rem; }
@@ -5443,7 +5442,7 @@ html.dark .flash-view.learn .flash-card::before { background-image: var(--ka-mat
 .flash-context .word-mark, .word-item-context .word-mark, .word-sheet-context .word-mark, html.dark .flash-context .word-mark, html.dark .word-item-context .word-mark, html.dark .word-sheet-context .word-mark { display: inline-block; max-width: 100%; line-height: 1.4; padding: 0 0 1px; border-bottom: 1.5px solid var(--ai); background: none; color: var(--ai); font-weight: 600; }
 .flash-dict { margin: -14px 0 18px; }
 .flash-card .flash-source { position: static; margin-top: auto; padding-top: 14px; font-size: .72rem; font-weight: normal; line-height: 1.5; text-align: center; text-wrap: balance; color: var(--text-sub); } .flash-source span { display: inline-block; }
-.write-card .flash-hint { text-align: left; } .flash-card .flash-hint, .flash-card.anki .flash-hint { margin: 0; font-size: .8rem; line-height: 1.7; opacity: 1; } .flash-card.anki .flash-hint { text-align: center; }
+.write-card .flash-hint { text-align: left; } .flash-card .flash-hint { margin: 0; font-size: .8rem; line-height: 1.7; opacity: 1; }
 .flash-card > * { flex: none; } 
 /* writing: on a line */
 .flash-card .write-input { min-height: 0; margin: 14px 0 10px; padding: 6px 2px; border: 0; border-bottom: 2px solid var(--kei); border-radius: 0; background: none; font-family: var(--reading-font, var(--mincho)); font-size: 1.3rem; resize: none; }
