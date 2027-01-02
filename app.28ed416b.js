@@ -5999,21 +5999,30 @@
     // The words are measured first, all of them, with nothing changed in between; only in a paragraph where one reaches past
     // a line's edge are they then fixed one by one, from that word on (a change there can move the line breaks after it).
     // Measuring and changing word by word made the browser lay the page out again for every word: seconds for a long list.
+    // While a card is being turned or swiped its lines are not where they will be (edge-on they are a few points long, and every reading seemed to
+    // reach past their end: わたし hung to the left of 私): such a paragraph waits until it lies flat, 1.5 s at most.
+    var rubyEdgeWait = 0;
+    // how far a reading may reach past the ends of a line, in px: on a word card into the margin, so that it stands over its kanji there too
+    function rubyOut(blk) { return blk.closest && blk.closest('.flash-context, .flash-card .flash-word') ? 15 : 0; }
+    function rubyTurned(blk, br) { return blk.offsetWidth !== undefined && Math.abs(br.width - blk.offsetWidth) > 1.5 && rubyEdgeWait < 30; }
+    function rubyEdgeLater(list) { rubyEdgeWait++; setTimeout(function() { rubyEdgeQ = list.concat(rubyEdgeQ); rubyEdgeFlush(); }, 50); }
     function rubyEdgeFlush() {
         var q = rubyEdgeQ; rubyEdgeQ = []; rubyEdgeT = 0;
-        var items = [], blocks = new Map();
+        var items = [], blocks = new Map(), later = [];
         q.forEach(function(rb) {
             if (!rb.isConnected || !rb.dataset.rf) return;
             var blk = rubyBlock(rb); if (!blk) return;
             var bi = blocks.get(blk);
             if (!bi) {
                 var cs = getComputedStyle(blk), br = blk.getBoundingClientRect();
-                bi = { ok: /^horizontal/.test(cs.writingMode || 'horizontal-tb'), ltr: cs.direction !== 'rtl',
+                bi = { out: rubyOut(blk), turned: rubyTurned(blk, br), ok: /^horizontal/.test(cs.writingMode || 'horizontal-tb'), ltr: cs.direction !== 'rtl',
                     lo: br.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft), hi: br.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight) };
                 blocks.set(blk, bi);
             }
+            if (bi.turned) { later.push(rb); return; }
             if (bi.ok) items.push({ rb: rb, blk: blk, need: !!rb.dataset.re || rubyEdgeHit(rb, bi) });
         });
+        if (later.length) rubyEdgeLater(later); else rubyEdgeWait = 0;
         // Paragraphs on screen are done now, before the screen is drawn; the rest in short turns right after (a long list
         // would otherwise hold the new screen back), each paragraph still in order
         var jobs = new Map(), vh = window.innerHeight || 800;
@@ -6037,7 +6046,7 @@
         if (rubyEdgeWork.length) rubyEdgeWT = setTimeout(rubyEdgeWorkRun, 0);
     }
     function rubyEdgeHit(rb, bi) {          // (reads only) does a reading of this word reach past its line's start or end?
-        var rts = rb.getElementsByTagName('rt'), lo = bi.lo, hi = bi.hi, ltr = bi.ltr, rbx = null, lead = 0, tail = 0;
+        var rts = rb.getElementsByTagName('rt'), lo = bi.lo, hi = bi.hi, ltr = bi.ltr, out = bi.out + 0.5, rbx = null, lead = 0, tail = 0;
         for (var i = 0; i < rts.length; i++) {
             var rt = rts[i], m = parseFloat(rt.style.marginInlineStart) || 0, e = parseFloat(rt.style.marginInlineEnd) || 0;
             if (!m && !e) continue;
@@ -6045,8 +6054,8 @@
             var box = rt.getBoundingClientRect();
             var atStart = i === 0 && lead > 0 && (ltr ? rbx.left - lead <= lo + 1 : rbx.right + lead >= hi - 1);
             var atEnd = i === rts.length - 1 && tail > 0 && (ltr ? rbx.right + tail >= hi - 1 : rbx.left - tail <= lo + 1);
-            if (m && (atStart || (ltr ? box.left < lo - 0.5 : box.right > hi + 0.5))) return true;
-            if (e && (atEnd || (ltr ? box.right > hi + 0.5 : box.left < lo - 0.5))) return true;
+            if (m && (atStart || (ltr ? box.left < lo - out : box.right > hi + out))) return true;
+            if (e && (atEnd || (ltr ? box.right > hi + out : box.left < lo - out))) return true;
         }
         return false;
     }
@@ -6055,9 +6064,9 @@
             if (!rb.isConnected || !rb.dataset.rf) return;
             var blk = rubyBlock(rb);
             if (!blk || !/^horizontal/.test(getComputedStyle(blk).writingMode || 'horizontal-tb')) return;
-            var cs = getComputedStyle(blk), br = blk.getBoundingClientRect();
+            var cs = getComputedStyle(blk), br = blk.getBoundingClientRect(); if (rubyTurned(blk, br)) { rubyEdgeLater([rb]); return; }
             var lo = br.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft), hi = br.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
-            var rts = Array.prototype.slice.call(rb.getElementsByTagName('rt')), ltr = cs.direction !== 'rtl', whole = false;
+            var rts = Array.prototype.slice.call(rb.getElementsByTagName('rt')), ltr = cs.direction !== 'rtl', whole = false, out = rubyOut(blk) + 0.5, bs = out > 1 ? parseFloat(getComputedStyle(rb).fontSize) || 0 : 0;
             // Second look at a word that got space before it at the end of a line: if that space moved it to the next line,
             // it is now at a line start, so the space goes after it and the reading leans the other way (same width: it stays)
             if (rb.dataset.re) {
@@ -6079,14 +6088,16 @@
                 var lead = parseFloat(getComputedStyle(rb).marginInlineStart) || 0, tail = parseFloat(getComputedStyle(rb).marginInlineEnd) || 0;
                 var atStart = i === 0 && lead > 0 && (ltr ? rbx.left - lead <= lo + 1 : rbx.right + lead >= hi - 1);          // space before a word that begins a line
                 var atEnd = i === rts.length - 1 && tail > 0 && (ltr ? rbx.right + tail >= hi - 1 : rbx.left - tail <= lo + 1);
-                if (m && (atStart || (ltr ? box.left < lo - 0.5 : box.right > hi + 0.5))) {
+                if (m && (atStart || (ltr ? box.left < lo - out : box.right > hi + out))) {
+                    if (bs && ms * bs < out) { rb.style.marginInlineStart = ''; return; }          // (the margin has room for it: no space before the word, and the reading stays where it is)
                     var rest = tot - Math.min(fr, tot);
                     if (rest > 0.05 && rts.length > 1) { whole = true; return; }          // no space inside a word: one reading over it
                     rt.style.marginInlineStart = ''; rt.style.marginInlineEnd = em(tot);
                     rb.style.marginInlineStart = ''; rb.style.marginInlineEnd = rest > 0.05 ? (rest + (f[6] || 0)).toFixed(3) + 'em' : '';
                     return;
                 }
-                if (e && (atEnd || (ltr ? box.right > hi + 0.5 : box.left < lo - 0.5))) {
+                if (e && (atEnd || (ltr ? box.right > hi + out : box.left < lo - out))) {
+                    if (bs && me * bs < out) { rb.style.marginInlineEnd = ''; return; }
                     var rest2 = tot - Math.min(fl, tot);
                     if (rest2 > 0.05 && rts.length > 1) { whole = true; return; }
                     rt.style.marginInlineEnd = ''; rt.style.marginInlineStart = em(tot); rb.style.marginInlineEnd = '';
@@ -7319,7 +7330,7 @@
         if (flash.write) { renderWriteCard(e, label, body); return; }
         body.innerHTML = '<div class="flash-card anki' + (flash.revealed ? ' revealed' : '') + '">' +
             cardTop(e, flash.revealed) +
-            '<div class="flash-word' + (flash.revealed ? '' : ' front') + '">' + entryWordHtml(e) + (flash.revealed ? wordTypeHtml(e) : '') + '</div>' +
+            cardWord(e, flash.revealed, flash.revealed ? wordTypeHtml(e) : '') +
             (flash.revealed ?
                 dictFormHtml(e, 'flash-dict') +
                 cardPart('意味', '<div class="flash-meaning' + (meaningText(e) ? '' : ' empty') + '">' + (meaningText(e) ? meanHtml(meaningText(e)) : '（意味・メモなし）') + '</div>') +
@@ -7330,7 +7341,7 @@
             '</div>' +
             '<div class="flash-actions">' + (flash.revealed ? srsButtonsHtml(e) : '<button class="flash-reveal">答えを見る</button>') + '</div>';
         var card = body.querySelector('.flash-card');
-        if (!flash.revealed) body.querySelector('.flash-word')._later = entryWordHtml(e) + wordTypeHtml(e);
+        if (!flash.revealed) body.querySelector('.flash-word')._later = (readList(e) ? escapeHtml(e.word) : entryWordHtml(e)) + wordTypeHtml(e);
         fitWords();
         if (flash.revealed) {
             body.querySelectorAll('.srs-btn').forEach(function(b) { b.addEventListener('click', function() { gradeCard(+b.dataset.g); }); });
@@ -7347,11 +7358,11 @@
     function flashContextHtml(e) {
         return e.context ? '<div class="flash-context" data-id="' + escapeHtml(String(e.id)) + '"><span class="fx-t">' + flashCtxOwn(e) + '</span><button class="flash-say" aria-label="例文を読み上げ">' + VP_ICON + '</button></div>' : '';
     }
-    // ふりがな over the sentence (the switch in the card's first line: the one of the 解説 cards, kfOn). The word of the card has the card's own reading, in
+    // ふりがな over the sentence (the switch in the card's first line: the word cards' own, fcFuriOn). The word of the card has the card's own reading, in
     // an ending of its own too (名付ける: 名付けた); the rest is read as on the 解説 cards (kfPut). Called when a card is shown, the switch is pressed or the data has come
     function flashFuri() {
         document.querySelectorAll('#flash-view .flash-context').forEach(function(c) {
-            var t = c.querySelector('.fx-t'), e = wordList.find(function(w) { return String(w.id) === c.dataset.id; }), on = kfOn(); if (!t || !e) return;
+            var t = c.querySelector('.fx-t'), e = wordList.find(function(w) { return String(w.id) === c.dataset.id; }), on = fcFuriOn(); if (!t || !e) return;
             if (on && !kfDict()) { kfLoad(); on = false; }
             c.classList.toggle('kf', on); t.innerHTML = flashCtxOwn(e, on); if (!on) return;
             kfPut(t); splitGroupRubyIn(t);
@@ -7421,7 +7432,10 @@
             if (!flash) return;
             flash.flipping = false; flash.revealed = !flash.revealed; renderFlash();
             var c = document.querySelector('#flash-view .flash-card');
-            if (c) { c.classList.add('flip-in'); void c.offsetWidth; c.classList.remove('flip-in'); }
+            if (!c) return;
+            // (half way the card lies flat and unseen for one frame: its readings are fitted to the lines then, and nothing moves after the turn)
+            c.style.visibility = 'hidden';
+            requestAnimationFrame(function() { for (var i = 0; i < 3 && rubyEdgeQ.length; i++) rubyEdgeFlush(); c.style.visibility = ''; c.classList.add('flip-in'); void c.offsetWidth; c.classList.remove('flip-in'); });
         }, 150);
     }
     // swipe the card: right = 普通 (remembered), left = もう一度; it follows the finger and tilts, its stamp shows,
@@ -7578,7 +7592,7 @@
         var lastKey = toWord ? 'wroteWord' : 'wrote';
         body.innerHTML = '<div class="flash-card write-card revealed">' +
             cardTop(e, true, toWord ? cardRes(right) : '') +
-            '<div class="flash-word">' + entryWordHtml(e) + '</div>' + dictFormHtml(e, 'flash-dict') +
+            cardWord(e, true, '') + dictFormHtml(e, 'flash-dict') +
             cardPart('あなたの答え', '<div class="cs-t' + (mine ? '' : ' empty') + '">' + (mine ? escapeHtml(mine) : '（空欄）') + '</div>', toWord ? (right ? 'mine ok' : 'mine ng') : 'mine') +
             cardPart(writeDefLabel(e), '<div class="flash-meaning">' + meanHtml(writeDefOf(e)) + '</div>') +
             (meaningText(e) && meaningText(e) !== writeDefOf(e) ? cardPart('単語帳の意味', '<div class="flash-meaning">' + meanHtml(meaningText(e)) + '</div>') : '') +
@@ -7599,10 +7613,15 @@
     function srsKind(e) { var m = srsMode(); return srsIsNew(e, m) ? 'fresh' : e[srsK(m).srs].state === 'review' ? 'review' : 'learn'; }
     // A card of カードで復習 and 書いて覚える. At its head what it is (or how it went) and the voice; at its foot where the word comes from (it breaks after ・)
     function cardTop(e, say, res) {
-        return '<div class="cs-top">' + (res || srsKindHtml(e)) + (say && e.context && hasKanji(e.context) ? kfBtn() : '') + (say ? '<button class="flash-speak" aria-label="読み上げ">' + VP_ICON + '</button>' : '') + '</div>';
+        return '<div class="cs-top">' + (res || srsKindHtml(e)) + (say && e.context && hasKanji(e.context) ? kfBtn(fcFuriOn()) : '') + (say ? '<button class="flash-speak" aria-label="読み上げ">' + VP_ICON + '</button>' : '') + '</div>';
     }
     function cardFrom(label) { return label ? '<div class="flash-source">' + label.split('・').map(function(p, i, a) { return '<span>' + escapeHtml(p + (i < a.length - 1 ? '・' : '')) + '</span>'; }).join('<wbr>') + '</div>' : ''; }
     function cardRes(ok) { return '<span class="cs-res ' + (ok ? 'ok' : 'ng') + '" role="status">' + (ok ? KA_OK : KA_NG) + '<span>' + (ok ? '正解' : '不正解') + '</span></span>'; }
+    // the word of a card with its readings under the kanji; a kanji with a list of them (エン / けむ(る)・けむり) has the list in lines of its own
+    function readList(e) { return /[\/・(（]/.test(e.reading || ''); }
+    function cardWord(e, shown, type) {
+        var l = readList(e); return '<div class="flash-word' + (shown ? '' : ' front') + '">' + (l ? escapeHtml(e.word) : entryWordHtml(e)) + type + '</div>' + (l && shown ? '<div class="fw-r">' + escapeHtml(e.reading).replace(/[^・\/]+(?:・| \/|$)/g, '<span class="nobr">$&</span><wbr>') + '</div>' : '');
+    }
     function cardPart(name, html, cls) { return '<div class="cs-s' + (cls ? ' ' + cls : '') + '"><small class="cs-l">' + name + '</small>' + html + '</div>'; }
     function srsKindHtml(e) { return flash.practiceAll ? '<div class="srs-kind">おさらい</div>' : '<div class="srs-kind ' + srsKind(e) + '">' + { fresh: '新しいカード', learn: '学習中', review: '復習' }[srsKind(e)] + '</div>'; }
     function srsButtonsHtml(e, grades) {
@@ -12724,9 +12743,13 @@
     var KF_SRC = 'furi.91df36e7.js', KF_KEY = 'jlptKaFuri', kfSet = null, kfAsked = false, kfSoon = false, kfMap = null;
     try { kfSet = localStorage.getItem(KF_KEY); } catch (e) {}
     function kfOn() { return kfSet === null ? getSetting('furigana', true) !== false : kfSet === '1'; }
-    function kfBtn() { var on = kfOn(); return '<button class="ka-furi' + (on ? ' on' : '') + '" aria-pressed="' + on + '">ふりがな</button>'; }
+    // the word cards have a switch of their own (カードで復習, 書いて覚える): off until it is pressed, and then as it was left
+    var FC_FURI = 'jlptCardFuri';
+    function fcFuriOn() { try { return localStorage.getItem(FC_FURI) === '1'; } catch (e) { return false; } }
+    function kfBtn(on) { if (on === undefined) on = kfOn(); return '<button class="ka-furi' + (on ? ' on' : '') + '" aria-pressed="' + on + '">ふりがな</button>'; }
     document.addEventListener('click', function(e) {
         var b = e.target.closest && e.target.closest('.ka-furi'); if (!b) return;
+        if (b.closest('#flash-view')) { gidxStore(FC_FURI, fcFuriOn() ? '0' : '1'); gidxPressed(b, fcFuriOn()); flashFuri(); return; }
         kfSet = kfOn() ? '0' : '1'; gidxStore(KF_KEY, kfSet);
         kfAll();
     });
@@ -12740,7 +12763,7 @@
         sc.onerror = function() { kfAsked = false; if (sc.parentNode) sc.parentNode.removeChild(sc); };
         document.head.appendChild(sc);
     }
-    setTimeout(function() { if (kfOn()) kfLoad(); }, 5000);          // (there before the first card is)
+    setTimeout(function() { if (kfOn() || fcFuriOn()) kfLoad(); }, 5000);          // (there before the first card is)
     function kfDict() {
         if (kfMap || !window.MogiFuri) return kfMap;
         kfMap = { d: new Map(), f: new Set(), n: 0, days: window.MogiFuri.days, after: window.MogiFuri.after, two: new Set(window.MogiFuri.two.match(/../g)) };
@@ -12859,7 +12882,7 @@
         var S = []; L.forEach(function(x) { var c = x.target.isConnected && x.target.closest && x.target.closest('.ka'); if (c && c !== but && S.indexOf(c) < 0) S.push(c); });
         S.forEach(kfCard);
     }
-    function kfAll(fresh) { if (!fresh) { document.querySelectorAll('.ka-furi').forEach(function(x) { gidxPressed(x, kfOn()); }); flashFuri(); } document.querySelectorAll(fresh ? '.ka:not([data-kf])' : '.ka').forEach(kfCard); }
+    function kfAll(fresh) { if (!fresh) { document.querySelectorAll('.ka-furi').forEach(function(x) { gidxPressed(x, x.closest('#flash-view') ? fcFuriOn() : kfOn()); }); flashFuri(); } document.querySelectorAll(fresh ? '.ka:not([data-kf])' : '.ka').forEach(kfCard); }
     // a new card is put on the page right after kaCard has made it: before it is painted, and once more for one that comes later
     function kfNext() {
         if (kfSoon) return;

@@ -5431,6 +5431,7 @@ html.dark .flash-view.learn .flash-card::before { background-image: var(--ka-mat
 .flash-card .flash-word { word-break: auto-phrase; } .flash-card .flash-word rt { padding-top: .2em; font-family: inherit; font-size: .37em; line-height: 1.5; } html.no-furigana .flash-card .flash-word rt { display: revert; }
 .flash-card .flash-word .word-type { margin-top: calc(1.6em + .425 * clamp(2.6rem, 12.4vw, 3.7rem)); } .flash-card .flash-word .word-type.under { margin-top: -8px; }
 /* (the front has the same readings, unseen: the letters stand, and a long one breaks, as on the back) */ .flash-card .flash-word.front rt { visibility: hidden; }
+.fw-r { margin: -22px 0 clamp(14px, 5vh, 56px); font: normal 1.12rem/1.6 var(--reading-font, var(--mincho)); text-align: center; text-wrap: balance; color: var(--text-sub); } .flash-word:has(+ .fw-r) { margin-bottom: 0 !important; } .fw-r .nobr { font-family: inherit; } .write-card .fw-r { margin-bottom: 19px; }
 .flash-card.write-card .flash-word { margin: -13px 0 19px; } .flash-card.write-card:not(.revealed) .flash-word { margin-bottom: -20px; }
 .cs-s { position: relative; padding: 11px 0 14px; border-top: 1px solid var(--kei); } .cs-ask { margin-top: 4px; border-top: 0; }
 .cs-l { display: block; margin-bottom: 2px; font: bold .74rem/1.7 var(--sans); color: var(--text-sub); }
