@@ -13175,7 +13175,7 @@
     // 読解 help: a reading question answered in 今日の復習 (何度もまちがえた問題 when missed there 3 times or more) shows the part(s) of the
     // passage the answer rests on (highlighted) and why the answer is right and the others are not. The notes are in
     // readex.*.js (READ_EX, written by Claude, not from the books), loaded the first time one is needed.
-    var READ_EX_SRC = 'readex.f2553c54.js', readExWait = null, readMore = {};
+    var READ_EX_SRC = 'readex.34c28d8e.js', readExWait = null, readMore = {};
     function reviewMisses(id) { var n = 0; attemptLog.forEach(function(at) { if (at.id === id && at.rv && !at.ok) n++; }); return n; }
     function readExLoad(cb) {
         if (typeof READ_EX !== 'undefined') { if (cb) cb(true); return; }
